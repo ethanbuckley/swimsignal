@@ -1,0 +1,57 @@
+{
+ "record": "docs/RAIN-NORM-CHECK-2026-12.md",
+ "places": 63,
+ "weeks": 9683,
+ "gauge_requests": 46,
+ "skipped": {
+  "no gauge": 10,
+  "no common weeks": 2,
+  "no hydrology daily": 5,
+  "fetch failed": 1,
+  "under 3 years": 41
+ },
+ "agreement": 0.731,
+ "agreement_ci95": [
+  0.72,
+  0.74
+ ],
+ "chance_if_unrelated": 0.375,
+ "wetter_said": 2929,
+ "wetter_precision": 0.724,
+ "wetter_but_gauge_drier": 0.02,
+ "drier_said": 2840,
+ "drier_precision": 0.781,
+ "drier_but_gauge_wetter": 0.015,
+ "by_year": {
+  "2023": 0.715,
+  "2024": 0.744,
+  "2025": 0.733
+ },
+ "confusion_model_rows_gauge_cols": {
+  "drier": {
+   "drier": 2217,
+   "usual": 491,
+   "wetter": 58
+  },
+  "usual": {
+   "drier": 580,
+   "usual": 2739,
+   "wetter": 751
+  },
+  "wetter": {
+   "drier": 43,
+   "usual": 684,
+   "wetter": 2120
+  }
+ },
+ "median_abs_diff_mm": 6.0,
+ "median_ratio_model_to_gauge": 1.07,
+ "bars": {
+  "agreement_ge_0.70": true,
+  "ci_low_ge_0.65": true,
+  "wetter_precision_ge_0.70": true,
+  "wetter_but_drier_le_0.03": true,
+  "each_year_ge_0.60": true
+ },
+ "passes": true
+}

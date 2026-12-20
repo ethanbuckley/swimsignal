@@ -12,7 +12,7 @@
 
 import { BadImage, cleanJpeg } from './jpeg.js';
 import { MODERATE_CSS, MODERATE_JS, moderatePage } from './moderate.js';
-import { ILLNESS_DAYS_BACK, ILLNESS_KEEP_DAYS, ILLNESS_MIN, ILLNESS_PER_DAY, ILLNESS_SPOT_DAY, ILLNESS_SYMPTOMS, LIMITS, MAX_NAME, MAX_PENDING,
+import { ILLNESS_DAYS_BACK, ILLNESS_KEEP_DAYS, ILLNESS_MIN, ILLNESS_PER_DAY, ILLNESS_SPOT_DAY, ILLNESS_SYMPTOMS, LIMITS, WILDLIFE_CHECK, MAX_NAME, MAX_PENDING,
   MAX_PENDING_PARTNER, MAX_PENDING_VISITS, MAX_PARTNER_CSV, MAX_PARTNER_EMAIL, MAX_PARTNER_MESSAGE, MAX_PARTNER_NAME, MAX_PARTNER_ORG,
   MAX_PARTNER_ROWS, MAX_PHOTOS, MAX_TEXT, MAX_VERIFIED, MAX_VISIT_TEXT, PARTNER_KEEP_DAYS, PHOTOS_PER_DAY,
   PHOTO_STORAGE_LIMIT, PHOTO_STORAGE_WARN, PUBLISHED_LISTED, PUBLISH_TICKS_AT_ONCE, REASONS, SAMPLE_COLUMNS, SAMPLE_COLUMNS_V1, VISIT_KINDS, VISIT_REASONS } from './rules.js';
@@ -392,7 +392,9 @@ async function published(env) {
     .bind(addDays(londonDay(), -1)).all();
   const illness = await illnessPublished(env);
   return { generated_at: nowISO(), reviews: results.map((r) => { const { created_at, ...out } = fromRow(r); return out; }),
-    visits: visits.results.map((v) => { const { created_at, ...out } = fromVisit(v); return out; }), ...(illness ? { illness } : {}) };
+    visits: visits.results.map((v) => { const { created_at, ...out } = fromVisit(v); return out; }),
+    // The ticks this Worker takes, so the site offers a new one only once the Worker that accepts it is deployed.
+    visit_kinds: Object.keys(VISIT_KINDS), ...(illness ? { illness } : {}) };
 }
 
 async function servePhoto(request, env, id, n, thumb) {
@@ -434,7 +436,7 @@ async function queue(env) {
     pending: pending.map(fromRow),
     reported: reported.map((r) => ({ ...fromRow(r), ...reasons(r) })),
     published: recent.map(fromRow),
-    visits: { pending: vPending.map(fromVisit), reported: vReported.map((v) => ({ ...fromVisit(v), ...reasons(v) })), published: vRecent.map(fromVisit) },
+    visits: { pending: vPending.map(checkWildlife), reported: vReported.map((v) => ({ ...fromVisit(v), ...reasons(v) })), published: vRecent.map(fromVisit) },
     illness: await illnessQueue(env),
     partners: await partnerQueue(env),
   };
@@ -508,6 +510,8 @@ export function visitUntil(kinds, seenOn, confirmedOn = null) {
 }
 
 const parseList = (text) => { try { const v = JSON.parse(text); return Array.isArray(v) ? v : []; } catch { return []; } };
+// For the operator only: a wildlife note whose words may point to a nest, den or roost, or a protected species.
+const checkWildlife = (v) => { const out = fromVisit(v); return out.kinds.includes('wildlife') && WILDLIFE_CHECK.test(out.text || '') ? { ...out, check: true } : out; };
 const fromVisit = (v) => ({
   id: v.id, spot: v.spot, seen_on: v.seen_on, kinds: parseList(v.kinds).filter((k) => VISIT_FIELDS.has(k)), text: v.body,
   photos: parseList(v.photo), confirmed_on: v.confirmed_on, confirmations: v.confirmations, verified: v.verified, until: v.until,
@@ -545,10 +549,15 @@ async function submitVisit(request, env) {
   check(form.get('photo1') === null && form.get('thumb1') === null, 'one photo at most');
   check(!photos.length || field('consent') === 'yes', 'confirm that the photo is yours to share');
 
-  const atOnce = PUBLISH_TICKS_AT_ONCE && !body && !photos.length;
+  const waits = kinds.some((k) => VISIT_KINDS[k].waits);
+  check(!kinds.includes('wildlife') || body, 'say what wildlife you saw');
+  // A wildlife note stands alone, so its words go with it after a week: with a tick that lasts 30 days, or that "Still
+  // like this" extends, the words would stay up without the wildlife tick and its caveat (review, 20 December 2026).
+  check(!kinds.includes('wildlife') || kinds.length === 1, 'send wildlife as a note of its own');
+  const atOnce = PUBLISH_TICKS_AT_ONCE && !waits && !body && !photos.length;
   if (!atOnce) {
     const waiting = await env.DB.prepare("SELECT count(*) AS n FROM visits WHERE status = 'pending'").first();
-    if (waiting.n >= MAX_PENDING_VISITS) throw new Refused(503, 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
+    if (waiting.n >= MAX_PENDING_VISITS) throw new Refused(503, waits ? 'Too many notes are waiting to be checked just now. Try again tomorrow' : 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
   }
   const id = randomHex(10), token = b64url(crypto.getRandomValues(new Uint8Array(32))), now = nowISO();
   const sizes = photos.map((p) => ({ w: p.full.width, h: p.full.height, tw: p.thumb.width, th: p.thumb.height }));
@@ -557,7 +566,7 @@ async function submitVisit(request, env) {
       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ? OR (SELECT count(*) FROM visits WHERE status = 'pending') < ? RETURNING id`)
       .bind(id, spot, seenOn, JSON.stringify(kinds), body, JSON.stringify(sizes), visitUntil(kinds, seenOn), atOnce ? 'published' : 'pending',
         now, atOnce ? now : null, await sha256(token), atOnce ? 1 : 0, MAX_PENDING_VISITS).first();
-    if (!stored) throw new Refused(503, 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
+    if (!stored) throw new Refused(503, waits ? 'Too many notes are waiting to be checked just now. Try again tomorrow' : 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
   });
   return { id, token, published: atOnce };
 }

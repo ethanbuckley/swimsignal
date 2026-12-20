@@ -1,0 +1,37 @@
+case,page,end,into,old,new,excluded,old_48h,new_48h,excl_named_this_river,excl_within_500m,kept_named_river_below_near_mouth,kept_some_water_may_leave
+Meets a bigger river,river-wharfe,meets,River Ouse,214,75,139,25,9,0,0,0,0
+Meets a bigger river,river-aire,meets,River Ouse,817,674,143,58,46,0,0,0,0
+Meets a bigger river,river-erewash,meets,River Trent,427,69,358,16,5,0,0,0,0
+Meets a bigger river,river-soar,meets,River Trent,484,241,243,21,3,0,0,0,55
+Meets a bigger river,river-cherwell,meets,River Thames,68,43,25,6,4,0,0,0,0
+Meets a bigger river,river-kennet,meets,River Thames,39,20,19,9,8,0,0,0,0
+Meets a bigger river,river-irk,meets,River Irwell,337,61,276,34,0,0,2,0,0
+Meets a bigger river,river-chew,meets,River Avon,282,17,265,42,6,0,1,0,0
+Meets a bigger river,river-derwent-derby,meets,River Trent,341,245,96,39,37,0,1,0,0
+Meets a bigger river,river-calder-wakefield,meets,River Aire,697,380,317,50,19,0,0,0,2
+Runs on under another name,river-ure,runs,River Ouse,125,121,4,15,14,0,0,0,0
+Runs on under another name,great-stour,runs,River Stour,38,37,1,6,6,0,0,0,0
+Runs on under another name,woolwich-reach,runs,River Thames,222,166,56,26,22,0,0,1,11
+Runs on under another name,river-thames,sea,,472,472,0,89,89,0,0,0,1
+Reaches the sea or an estuary,river-bure,runs,,68,22,46,3,1,0,0,0,0
+Reaches the sea or an estuary,river-taw,runs,,150,88,62,78,45,0,1,0,0
+Reaches the sea or an estuary,river-tyne,sea,,453,453,0,14,14,0,0,0,0
+Reaches the sea or an estuary,river-exe,sea,,186,186,0,58,58,0,0,0,0
+A stream joins at the mouth node,river-bollin,runs,Manchester Ship Canal,314,52,262,14,6,0,0,0,0
+A stream joins at the mouth node,hockley-brook,sea,,104,5,99,0,0,0,6,0,0
+A stream joins at the mouth node,river-bure,runs,,68,22,46,3,1,0,0,0,0
+A stream joins at the mouth node,river-aire,meets,River Ouse,817,674,143,58,46,0,0,0,0
+Two rivers meet to form a third,river-allen-truro,runs,Truro River,19,5,14,5,3,0,8,0,0
+Two rivers meet to form a third,river-kenwyn,runs,Truro River,19,14,5,5,2,0,4,0,0
+Two rivers meet to form a third,river-goyt,runs,River Mersey,101,77,24,3,2,0,1,0,0
+Two rivers meet to form a third,river-tame-romiley,runs,River Mersey,101,24,77,3,1,0,1,0,1
+Own arm ends at the mouth,river-medlock,sea,,50,49,1,0,0,0,0,0,0
+Own arm ends at the mouth,river-wheelock,sea,,53,53,0,2,2,0,0,0,0
+Own arm ends at the mouth,sketchley-brook,sea,,7,7,0,0,0,0,0,0,0
+Same name elsewhere,chorlton-brook,meets,River Mersey,166,16,150,5,0,2,0,0,0
+Same name elsewhere,mill-stream,meets,River Brue,27,5,22,11,1,3,0,0,0
+Same name elsewhere,river-avon-bristol,runs,Swash Channel,549,549,0,78,78,0,0,0,0
+Same name elsewhere,river-derwent-malton,meets,River Ouse,245,116,129,28,16,0,0,0,1
+Mouth node has two ways out,river-rea,meets,River Tame,72,72,0,0,0,0,0,0,0
+Mouth node has two ways out,ford-brook,runs,River Tame,23,23,0,1,1,0,0,0,0
+Mouth node has two ways out,river-torne,meets,North Engine Drain,15,15,0,0,0,0,0,0,0

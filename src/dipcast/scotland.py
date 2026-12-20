@@ -25,7 +25,9 @@ from dipcast import config
 from dipcast.coastal import TZ, instant, when
 
 LAYER = "https://map.sepa.org.uk/server/rest/services/Open/Environmental_Monitoring/MapServer/1/query"
-SOURCE = "https://www.sepa.org.uk/environment/environmental-data/"
+# SEPA took the environmental-data page down by 20 December 2026 ("Page Not Found"): its copy of 22 October 2026,
+# which names the layer and its licence, until SEPA says where the list went.
+SOURCE = "https://web.archive.org/web/20261022094115/https://www.sepa.org.uk/environment/environmental-data/"
 LICENCE = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/"
 CREDIT = ("Contains public sector information licensed under the Open Government Licence v2.0: "
           "SEPA bathing water points.")

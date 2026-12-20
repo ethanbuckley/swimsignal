@@ -1,0 +1,162 @@
+slug,river,into,site_id,site_name,company,live_state,link_name,receiving_watercourse,snap_dist_m,straight_to_stem_m,straight_to_mouth_m,to_stem_m
+brook-dike,Brook Dike,River Dearne,YWS00700,BOLTON ON DEARNE/STW/6XDWF OVERFLOW,Yorkshire Water,quiet,River Dearne,River Dearne,6,7,7,3
+brook-dike,Brook Dike,River Dearne,YWS00699,BOLTON ON DEARNE/STW/3XDWF OVERFLOW,Yorkshire Water,quiet,River Dearne,River Dearne,6,7,7,3
+coxhoe-beck,Coxhoe Beck,Tursdale Beck,NWL01411,Tursdale PS - NWL name,Northumbrian Water,quiet,Tursdale Beck,Coxhoe Beck,2,13,13,13
+by-brook,By Brook,River Avon,WXW00831,BATHFORD OSTLING LANE,Wessex Water,recent,River Avon,RIVER AVON,16,17,20,12
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS00703,WOODHOUSE MILL/NO 2 STW,Yorkshire Water,quiet,River Rother,River Rother,17,24,24,17
+shirtcliff-brook,Shirtcliff Brook,River Rother,YWS01533,RETFORD RD REC GND/2 CSO,Yorkshire Water,recent,River Rother,River Rother,10,15,26,24
+river-blakewater,River Blakewater,River Darwen,UUP00032,Preston Old Road CSO,United Utilities,quiet,River Darwen,River Blakewater,6,27,27,26
+river-blakewater,River Blakewater,River Darwen,UUP00031,293 PRESTON OLD ROAD CSO,United Utilities,quiet,River Darwen,River Darwen,6,27,27,26
+river-trym,River Trym,River Avon,WXW00967,BRISTOL SEA MILLS LANE NR BRIDGE,Wessex Water,quiet,River Avon,RIVER AVON VIA SWS (ESTUARINE),17,23,30,24
+river-trym,River Trym,River Avon,WXW00966,BRISTOL PORTWAY BRIDGE,Wessex Water,quiet,River Avon,RIVER AVON VIA SWS (ESTUARINE),17,23,30,24
+river-hipper,River Hipper,River Rother,YWS01455,SPITAL LANE/CSO,Yorkshire Water,quiet,River Rother,River Rother,5,37,37,37
+hockley-brook,Hockley Brook,,SVT01933,SALFORD CIRCUS - SALFORD BRIDGE (CSO),Severn Trent Water,quiet,River Tame,RIVER TAME,18,39,39,35
+hockley-brook,Hockley Brook,,SVT01357,SALFORD CIRCUS - LICHFIELD ROAD (CSO),Severn Trent Water,quiet,River Tame,RIVER TAME,18,39,39,35
+river-sence-near-leicester,River Sence,River Soar,SVT02308,ENDERBY - FOXHUNTER JUBILEE PARK (CSO),Severn Trent Water,quiet,River Soar,RIVER SOAR,4,40,40,40
+river-ryburn,River Ryburn,River Calder,YWS02120,TOWN HALL STREET/CSO,Yorkshire Water,quiet,River Calder,River Calder,23,43,43,37
+river-avon-sherston-branch,River Avon (Sherston Branch),River Avon,WXW01042,MALMESBURY ST JOHNS STREET,Wessex Water,quiet,River Avon (Tetbury Branch),RIVER AVON (TETBURY BRANCH),1,48,48,48
+whitewell-brook,Whitewell Brook,River Irwell,UUP00056,OPPOSITE 709 BACUP ROAD CSO,United Utilities,quiet,River Irwell,River Irwell,6,51,59,58
+hebden-water,Hebden Water,River Calder,YWS01313,FIELDING STREET/CSO,Yorkshire Water,quiet,River Calder,River Calder,1,63,63,63
+church-burn,Church Burn,River Wansbeck,NWL00906,MORPETH CSO D,Northumbrian Water,quiet,River Wansbeck,River Wansbeck,10,67,67,67
+longwood-brook,Longwood Brook,River Colne,YWS01972,SCAR LANE/CSO,Yorkshire Water,quiet,River Colne,River Colne,8,70,74,71
+river-allen-truro,River Allen,Truro River,SBB00438,FAIRMANTLE ST CAR PARK_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN(E),22,75,75,67
+rea-brook,Rea Brook,River Severn,SVT00706,SHREWSBURY - LONGDEN COLEHAM PS (CSO),Severn Trent Water,quiet,River Severn,RIVER SEVERN,29,75,77,63
+yazor-brook,Yazor Brook,River Wye,DCW00055,Hereford Beneath Greyfriars Bridge,Dwr Cymru Welsh Water,none,River Wye,River Wye,18,80,80,78
+river-foss,River Foss,River Ouse,YWS00451,TERRY AVENUE/CSO,Yorkshire Water,recent,River Ouse,River Ouse,16,78,81,80
+river-dane,River Dane,River Weaver,UUP00423,"Castle Street, Northwich",United Utilities,quiet,River Weaver,The River Weaver Navigation,8,81,81,81
+river-dove-wombwell,River Dove,River Dearne,YWS00904,DARFIELD/NO 2 STW,Yorkshire Water,quiet,River Dearne,River Dearne,1,86,87,87
+black-burn,Black Burn,River Team,NWL01178,SEVENTH AVENUE CSO,Northumbrian Water,quiet,River Team,River Team,3,90,90,88
+black-burn,Black Burn,River Team,NWL00493,EASTERN AVENUE CSO,Northumbrian Water,quiet,River Team,River Team,3,90,90,88
+hockley-brook,Hockley Brook,,SVT00566,ERDINGTON - CLARENCE ROAD 54 (CSO),Severn Trent Water,quiet,River Tame,RIVER TAME,0,91,96,96
+singing-clough,Singing Clough,River Irwell,UUP02235,Prestolee PS,United Utilities,quiet,River Irwell,River Irwell,20,97,97,95
+holgate-beck,Holgate Beck,River Ouse,YWS00471,YORK LANDING LANE/CSO,Yorkshire Water,quiet,River Ouse,River Ouse,20,107,107,98
+river-dove-ashbourne,River Dove,River Trent,SVT01649,NEWTON SOLNEY - BLACKSMITHS LANE (SSO),Severn Trent Water,quiet,River Trent,RIVER TRENT (NON-TIDAL),32,113,113,99
+river-isbourne,River Isbourne,River Avon,SVT01033,EVESHAM - HAMPTON SYPHON 19  (CSO),Severn Trent Water,quiet,River Avon,RIVER AVON,17,113,113,109
+yazor-brook,Yazor Brook,River Wye,DCW00109,St Martins Allotments CSO Hereford,Dwr Cymru Welsh Water,none,River Wye,River Wye,29,116,116,112
+beechburn-beck,Beechburn Beck,River Wear,NWL00819,LOW WADSWORTH STW,Northumbrian Water,quiet,River Wear,River Wear,18,62,116,114
+longwood-brook,Longwood Brook,River Colne,YWS01873,MORLEY LANE/CSO,Yorkshire Water,quiet,River Colne,River Colne,8,116,116,119
+yazor-brook,Yazor Brook,River Wye,DCW00016,Hereford Belmont Roundabout,Dwr Cymru Welsh Water,none,River Wye,River Wye,33,119,119,115
+river-sett,River Sett,River Goyt,UUP00822,Goyt Side PS,United Utilities,offline,River Goyt,"River Goyt, A Tributary of the River Mersey",3,124,124,122
+hockley-brook,Hockley Brook,,SVT00985,GRAVELLY HILL -  OFF WALKER DR (CSO),Severn Trent Water,quiet,River Tame,RIVER TAME,17,125,125,126
+river-sence-near-leicester,River Sence,River Soar,SVT00865,ENDERBY - BLABY ROAD (ST JOHNS) (CSO),Severn Trent Water,quiet,River Soar,RIVER SOAR,9,125,128,128
+river-kenwyn,River Kenwyn,Truro River,SBB01282,TRELANDER HIGHWAY_CSO_TRURO,South West Water,recent,River Allen,RIVER ALLEN(ESTUARINE) VIA SWS,41,133,133,132
+river-sheaf,River Sheaf,River Don,YWS02029,WAINGATE/CSO,Yorkshire Water,offline,River Don,River Don,23,136,136,127
+river-rother-staveley,River Rother,River Don,YWS01506,MARSH STREET/CSO,Yorkshire Water,quiet,River Don,River Don,19,138,138,136
+river-kenwyn,River Kenwyn,Truro River,SBB01125,ST CLEMENTS HILL_CSO_TRURO,South West Water,recent,River Allen,RIVER ALLEN VIA SWS(ESTUARINE),54,143,143,137
+woodnook-water,Woodnook Water,River Hyndburn,UUP01278,MELBOURNE STREET / WATER STREET CSO,United Utilities,quiet,Pleck Brook,Culverted tributary of River Hyndburn,7,147,147,145
+bradford-beck,Bradford Beck,River Aire,YWS02135,BRIGHTON STREET/CSO,Yorkshire Water,none,River Aire,RIVER AIRE,97,149,149,221
+car-brook,Car Brook,River Don,YWS00117,UPWELL STREET/CSO,Yorkshire Water,none,Bagley Dike,Not matched in EA Consents Database,11,122,155,155
+river-len,River Len,River Medway,SWS00485,KNIGHTRIDER STREET MAIDSTONE CSO - 108667,Southern Water,quiet,River Medway,MEDWAY,18,138,156,151
+carrwood-park-brook,Carrwood Park Brook,Lady Brook,UUP00302,Bramhall Island CSO,United Utilities,quiet,Lady Brook,Lady Brook,0,160,160,178
+river-tame-romiley,River Tame,River Mersey,UUP00161,Avenue Street/Brewery Street CSO,United Utilities,quiet,River Goyt,River Goyt,93,148,172,107
+aller-brook,Aller Brook,River Teign,SBB00468,FORDE ROAD SPS_PSCSOEO_NEWTON ABBOT,South West Water,recent,River Teign,RIVER TEIGN VIA S/W SEWER(S),9,153,173,173
+river-south-tyne,River South Tyne,River Tyne,NWL01452,WARDEN VILLAGE STW,Northumbrian Water,quiet,River North Tyne,River North Tyne,23,175,175,174
+bitton-brook,Bitton Brook,River Teign,SBB00774,MILFORD PARK SPST_PSCSOEO_TEIGNMOUTH,South West Water,quiet,River Teign,RIVER TEIGN VIA SWS ESTUARINE,129,146,179,115
+river-rivelin,River Rivelin,River Loxley,YWS01990,WISEWOOD ROAD/CSO,Yorkshire Water,quiet,River Loxley,River Loxley,8,150,182,186
+river-hipper,River Hipper,River Rother,YWS00680,HASLAND HORNS BRIDGE/CSO,Yorkshire Water,quiet,River Rother,River Rother,8,152,189,198
+bailey-brook,Bailey Brook,River Erewash,SVT01316,LANGLEY MILL - MILNHAY ROAD (CSO),Severn Trent Water,quiet,River Erewash,TRIBUTARY OF RIVER EREWASH,48,181,190,235
+rea-brook,Rea Brook,River Severn,SVT01014,SHREWSBURY - VICTORIA AV (CSO),Severn Trent Water,quiet,River Severn,RIVER SEVERN,19,192,192,201
+river-kensey,River Kensey,River Tamar,SBB01143,ST LEONARDS STW_SO_LAUNCESTON,South West Water,recent,River Tamar,RIVER TAMAR,12,175,192,194
+river-kensey,River Kensey,River Tamar,SBB01144,ST LEONARDS STW_SSO_LAUNCESTON,South West Water,discharging,River Tamar,RIVER TAMAR,12,175,192,194
+bailey-brook,Bailey Brook,River Erewash,SVT01570,HEANOR - MILNHAY STW (CSO),Severn Trent Water,none,River Erewash,RIVER EREWASH,33,188,193,233
+whitewell-brook,Whitewell Brook,River Irwell,UUP00550,Cowpe Road SSO,United Utilities,quiet,River Irwell,River Irwell,2,167,193,194
+bailey-brook,Bailey Brook,River Erewash,SVT01571,HEANOR - MILNHAY STW (SSTO),Severn Trent Water,quiet,River Erewash,RIVER EREWASH,33,188,193,233
+river-irk,River Irk,River Irwell,UUP00208,"Beaumont Building, Jnt New Bridge Street / Great Ducie Street CSO",United Utilities,quiet,River Irwell,River Irwell,17,195,195,194
+river-avon-tetbury-branch,River Avon (Tetbury Branch),River Avon,WXW01045,MALMESBURY LOWER HIGH STREET,Wessex Water,quiet,River Avon (Sherston Branch),SHERSTON AVON,13,195,202,203
+river-skerne,River Skerne,River Tees,NWL01321,STRESSHOLME STW,Northumbrian Water,quiet,River Tees,River Tees,17,157,211,209
+brook-dike,Brook Dike,River Dearne,YWS02145,MEXBOROUGH EAST/CSO,Yorkshire Water,quiet,River Dearne,River Dearne,56,211,211,230
+chester-burn,Chester Burn,River Wear,NWL00794,LINDOM AVENUE CSO,Northumbrian Water,quiet,River Wear,River Wear,20,211,211,210
+hebden-water,Hebden Water,River Calder,YWS01287,MARKET STREET/CSO,Yorkshire Water,quiet,River Calder,River Calder,4,212,212,213
+hebden-water,Hebden Water,River Calder,YWS02152,HANGINGROYD ROAD/CSO,Yorkshire Water,quiet,River Calder,River Calder,4,212,212,213
+river-isbourne,River Isbourne,River Avon,SVT00019,EVESHAM - ABBEY ROAD (CSO),Severn Trent Water,quiet,River Avon,RIVER AVON,9,221,221,226
+river-chew,River Chew,River Avon,WXW00591,KEYNSHAM STORM TANK,Wessex Water,quiet,River Avon,RIVER AVON,16,223,223,283
+warney-brook,Warney Brook,River Derwent,SVT00738,DARLEY DALE - STATION ROAD (CSO),Severn Trent Water,quiet,River Derwent,RIVER DERWENT,15,85,224,218
+holywell-brook,Holywell Brook,Black Brook,YWS01904,SUNNYBANK/CSO,Yorkshire Water,quiet,Black Brook,Black Brook,4,224,224,237
+warney-brook,Warney Brook,River Derwent,SVT00737,DARLEY DALE - FOUR LANE ENDS (SSO),Severn Trent Water,recent,River Derwent,RIVER DERWENT,15,87,225,219
+hartley-brook-dike,Hartley Brook Dike,Blackburn Brook,YWS00662,BUTTERTHWAITE LANE/CSO,Yorkshire Water,quiet,Blackburn Brook,Blacburn Brook,4,194,226,227
+river-worth,River Worth,River Aire,YWS02013,BRIDGE INN KEIGHLEY/CSO,Yorkshire Water,offline,River Aire,River Aire,9,226,226,232
+river-team,River Team,River Tyne,NWL01149,SCOTSWOOD ROAD CSO (C43-105),Northumbrian Water,quiet,River Tyne,River Tyne Estuary,118,229,229,196
+river-team,River Team,River Tyne,NWL00301,CLUMBER STREET CSO,Northumbrian Water,quiet,River Tyne,River Tyne Estuary,118,229,229,196
+river-leven,River Leven,River Tees,NWL00299,CLOCKWOOD SEWAGE PUMPING STATION,Northumbrian Water,quiet,River Tees,River Tees,33,231,231,224
+river-leven,River Leven,River Tees,NWL00298,CLOCKWOOD SEWAGE PUMPING STATION,Northumbrian Water,quiet,River Tees,River Tees,33,231,231,224
+lam-brook,Lam Brook,River Avon,WXW00636,BATH BATHEASTON BY-PASS,Wessex Water,quiet,River Avon,RIVER AVON VIA SWS,22,231,231,227
+river-spodden,River Spodden,River Roch,UUP01947,Toad Lane - High Street CSO,United Utilities,quiet,River Roch,River Roch via surface water sewer,10,234,234,380
+chaddesden-brook,Chaddesden Brook,River Derwent,SVT00833,DERBY - WAYZGOOSE DRIVE (CSO),Severn Trent Water,quiet,River Derwent,RIVER DERWENT,18,239,239,231
+chaddesden-brook,Chaddesden Brook,River Derwent,SVT00834,DERBY - EASTGATE/PENTAGON ISLAND (CSO),Severn Trent Water,quiet,River Derwent,RIVER DERWENT,18,239,239,231
+river-avon-tetbury-branch,River Avon (Tetbury Branch),River Avon,WXW00843,MALMESBURY PARLIAMENT ROW,Wessex Water,quiet,River Avon (Sherston Branch),RIVER AVON (SHERSTON BRANCH),8,246,246,277
+carrwood-park-brook,Carrwood Park Brook,Lady Brook,UUP00303,Bramhall Lane South (No 221),United Utilities,quiet,Lady Brook,Lady Brook,100,247,247,296
+river-allen-truro,River Allen,Truro River,SBB01200,TABERNACLE ST_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN VIA SWS,15,194,249,249
+river-worth,River Worth,River Aire,YWS01652,BAR LANE/CSO,Yorkshire Water,quiet,River Aire,River Aire,14,251,251,249
+river-etherow,River Etherow,River Goyt,UUP00529,Compstall Road CSO,United Utilities,quiet,River Goyt,River Goyt,14,235,252,268
+river-derwent-consett,River Derwent,River Tyne,NWL01151,SCOTSWOOD ROAD PUMPING STATION NO 2,Northumbrian Water,offline,River Tyne,River Tyne,93,256,256,238
+river-spodden,River Spodden,River Roch,UUP01228,Manchester Road (Near the Esplanade) CSO,United Utilities,quiet,River Roch,River Roch via surface water sewer,7,257,257,533
+wallsend-burn,Wallsend Burn,River Tyne,NWL01044,POINT PLEASANT PUMPING STATION,Northumbrian Water,quiet,River Tyne,River Tyne,108,230,259,230
+porter-brook,Porter Brook,River Sheaf,YWS02032,ST MARYS ROAD/CSO,Yorkshire Water,quiet,River Sheaf,River Sheaf,11,259,261,269
+lyme-brook,Lyme Brook,River Trent,SVT01048,HANFORD - STONE ROAD (CSO),Severn Trent Water,quiet,River Trent,RIVER TRENT,6,229,261,271
+porter-brook,Porter Brook,River Sheaf,YWS00873,GRANVILLE ROAD/CSO,Yorkshire Water,quiet,River Sheaf,River Sheaf,2,265,267,272
+river-colne-huddersfield,River Colne,River Calder,YWS00971,COOPER BRIDGE/CSO,Yorkshire Water,quiet,Huddersfield Broad Canal,River Calder,10,269,269,286
+walverden-water,Walverden Water,Pendle Water,UUP00194,Barrowford CSO,United Utilities,quiet,Pendle Water,Pendle Water (tributary of River Calder),18,241,269,319
+river-worth,River Worth,River Aire,YWS00697,GRANGE ROAD 7/CSO,Yorkshire Water,quiet,River Aire,River Aire,17,269,269,268
+river-kenwyn,River Kenwyn,Truro River,SBB00870,OLD BRIDGE ST CAR PARK_CSO_TRURO,South West Water,quiet,River Allen,RIVER ALLEN,10,189,273,280
+sherburn-beck,Sherburn Beck,Sherburnhouse Beck,NWL01285,STATION BANK (DU21),Northumbrian Water,quiet,Pittington Beck,Pittington Beck,10,263,276,350
+river-don,River Don,River Tyne,NWL00713,HOWDON STW,Northumbrian Water,recent,River Tyne,River Tyne Estuary,108,277,278,250
+wallsend-burn,Wallsend Burn,River Tyne,NWL00146,BLACKETT STREET,Northumbrian Water,quiet,River Tyne,River Tyne Estuary,142,278,278,247
+river-don,River Don,River Tyne,NWL00712,HOWDON STW,Northumbrian Water,quiet,River Tyne,River Tyne Estuary,108,277,278,250
+river-don,River Don,River Tyne,NWL00714,HOWDON STW,Northumbrian Water,recent,River Tyne,River Tyne,100,283,284,261
+river-don,River Don,River Tyne,NWL00711,HOWDON STW,Northumbrian Water,quiet,River Tyne,River Tyne,100,283,284,261
+river-foss,River Foss,River Ouse,YWS01094,CASTLE MILLS/CSO,Yorkshire Water,quiet,River Ouse,River Ouse,24,130,289,288
+the-malago,The Malago,River Avon,WXW00316,BRISTOL COMMERCIAL ROAD / BEDMIN BRIDGE,Wessex Water,quiet,River Avon,RIVER AVON (ESTUARINE),16,260,290,288
+bradford-beck,Bradford Beck,River Aire,YWS00623,GREEN LANE JUNCTION/2 CSO,Yorkshire Water,quiet,River Aire,River Aire,19,291,291,341
+marton-west-beck,Marton West Beck,Ormesby Beck,NWL01426,VERONICA STREET CSO,Northumbrian Water,quiet,Ormesby Beck,Ormesby Beck,0,291,292,293
+river-hipper,River Hipper,River Rother,YWS00620,VALLEY CRESCENT/CSO,Yorkshire Water,offline,Spital Brook,Spital Brook (Culverted),1,292,292,394
+yazor-brook,Yazor Brook,River Wye,DCW00128,"Hereford Cycle Track CSO, Hereford",Dwr Cymru Welsh Water,none,River Wye,River Wye,169,269,304,253
+hockley-brook,Hockley Brook,,SVT00102,NECHELLS - ARGYLE STREET (CSO),Severn Trent Water,quiet,River Tame,RIVER TAME,14,307,307,312
+hardshaw-brook,Hardshaw Brook,Sankey Brook,UUP00778,Gaskell Street CSO,United Utilities,quiet,Sutton Brook,Sutton Brook,3,310,310,329
+ouse-burn,Ouse Burn,River Tyne,NWL01141,SALTMEADOWS PUMPING STATION,Northumbrian Water,quiet,River Tyne,River Tyne Estuary,74,306,312,335
+herrington-burn,Herrington Burn,Lumley Park Burn,NWL00069,AVENUE VIVIAN CSO SU013,Northumbrian Water,quiet,Moors Burn,Moors Burn,218,317,317,129
+old-river-tees,Old River Tees,River Tees,NWL00364,MIDDLESBROUGH ROAD SPS,Northumbrian Water,quiet,River Tees,River Tees Estuary,20,322,322,324
+new-mill-dike,New Mill Dike,River Holme,YWS01778,LONGLANDS ROAD/NO 2 CSO,Yorkshire Water,quiet,River Holme,River Holme,20,314,330,349
+adel-beck,Adel Beck,Meanwood Beck,YWS01387,ADEL RING ROAD/CSO,Yorkshire Water,quiet,,Tributary Of Meanwood Beck (Via Public Sewer),6,298,330,354
+river-allen-truro,River Allen,Truro River,SBB01033,ROBERTS OPE_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN[S],8,201,336,338
+hebble-brook,Hebble Brook,River Calder,YWS01420,HALIFAX COPLEY/STW,Yorkshire Water,quiet,River Calder,River Calder,8,328,338,380
+river-lostock,River Lostock,River Yarrow,UUP00575,CROSTON WwTW,United Utilities,offline,River Yarrow,River Yarrow,3,332,349,375
+river-sence-ibstock,River Sence,River Anker,SVT01917,ATHERSTONE - ROYAL MEADOW DRIVE  (CSO),Severn Trent Water,quiet,River Anker,TRIBUTARY OF RIVER ANKER,246,359,359,277
+shire-brook,Shire Brook,River Rother,YWS00650,TULIP TREE CLOSE/CSO,Yorkshire Water,quiet,River Rother,River Rother,8,365,365,369
+river-allen-truro,River Allen,Truro River,SBB00635,KING ST_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN VIA SWS,6,217,377,382
+bentley-brook,Bentley Brook,River Derwent,SVT01367,MATLOCK - BANK ROAD (POST OFFICE) (CSO),Severn Trent Water,recent,River Derwent,RIVER DERWENT,17,378,378,397
+river-allen-truro,River Allen,Truro River,SBB00680,LEMON MEWS_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN(S),11,238,382,396
+gipton-beck,Gipton Beck,Lady Beck,YWS00041,SHEEPSCAR LANE/NO 2 CSO,Yorkshire Water,quiet,Sheepscar Beck,Sheepscar Beck (Culverted) (Via 2 Pipes),6,360,384,426
+bitham-brook,Bitham Brook,River Biss,WXW00814,NORTH BRADLEY CHURCHLANDS,Wessex Water,quiet,Biss Brook,TRIBUTARY OF BISS BROOK(S),260,384,384,565
+river-foss,River Foss,River Ouse,YWS00445,SKELDERGATE BRIDGE/CSO,Yorkshire Water,discharging,River Ouse,River Ouse,32,189,386,385
+river-taw,River Taw,,SBB00047,APPLEDORE SPS_PSCSOEO_APPLEDORE,South West Water,quiet,River Torridge,RIVER TORRIDGE ESTUARY (E),165,387,387,378
+river-kenwyn,River Kenwyn,Truro River,SBB00208,CAMPFIELD HILL_CSO_TRURO,South West Water,quiet,River Allen,RIVER ALLEN,1,216,388,407
+river-foss,River Foss,River Ouse,YWS00450,SKELDERGATE/CSO,Yorkshire Water,recent,River Ouse,River Ouse,23,233,395,394
+river-dove-ashbourne,River Dove,River Trent,SVT01650,NEWTON SOLNEY - NEWTON PARK (WEST) (SSO),Severn Trent Water,quiet,River Trent,RIVER TRENT,45,284,402,383
+river-goyt,River Goyt,River Mersey,UUP01533,Penny Lane (Grimesbottom) CSO,United Utilities,quiet,River Tame,River Tame,22,404,404,422
+river-gaunless,River Gaunless,River Wear,NWL01468,WEAR CHARE CSO,Northumbrian Water,offline,River Wear,River Wear,8,407,407,429
+river-irk,River Irk,River Irwell,UUP01037,Julia Street CSO,United Utilities,quiet,River Irwell,River Irwell via surface water sewer,20,406,408,432
+moss-brook,Moss Brook,River Irk,UUP01772,Smedley Road CSO,United Utilities,quiet,River Irk,River Irk,1,319,410,460
+river-yare,River Yare,,AWS01134,RUNHAM-SIDE GATE RD SP,Anglian Water,quiet,River Bure,THE TIDAL RIVER BURE,12,410,410,442
+day-brook,Day Brook,River Leen,SVT00409,BULWELL - VERNON ROAD 129 (CSO),Severn Trent Water,quiet,River Leen,RIVER LEEN,4,399,412,537
+fowlea-brook,Fowlea Brook,River Trent,SVT00500,HANLEY - CAULDON ROAD (CSO),Severn Trent Water,quiet,River Trent,RIVER TRENT,5,331,415,505
+fowlea-brook,Fowlea Brook,River Trent,SVT00312,HANLEY - BOUGHEY ROAD (CSO),Severn Trent Water,quiet,River Trent,RIVER TRENT,5,331,415,505
+river-derwent-derby,River Derwent,River Trent,SVT01984,SHARDLOW STW (SSTO),Severn Trent Water,quiet,Trent and Mersey Canal,TRENT AND MERSEY CANAL,28,351,419,425
+porter-brook,Porter Brook,River Sheaf,YWS01057,QUEENS ROAD SHEFFIELD/CSO,Yorkshire Water,quiet,River Sheaf,River Sheaf,8,382,420,428
+river-isbourne,River Isbourne,River Avon,SVT02297,EVESHAM - WATERSIDE (CSO),Severn Trent Water,quiet,River Avon,RIVER AVON,17,423,423,428
+bitton-brook,Bitton Brook,River Teign,SBB00634,SHALDON SPST_PSCSOEO_TEIGNMOUTH,South West Water,recent,River Teign,TEIGN ESTUARY(E),294,427,427,504
+river-allen-truro,River Allen,Truro River,SBB00201,CALENICK ST REPEATER STATION_CSO_TRURO,South West Water,quiet,River Kenwyn,RIVER KENWYN VIA SWS,1,238,446,465
+river-allen-truro,River Allen,Truro River,SBB00861,CALENICK ST NO8_CSO_TRURO,South West Water,none,River Kenwyn,KENWYN RIVER (E),2,238,447,465
+sankey-brook,Sankey Brook,River Mersey,UUP02023,WARRINGTON NORTH WwTW,United Utilities,quiet,River Mersey,River Mersey,57,255,448,449
+sankey-brook,Sankey Brook,River Mersey,UUP02022,WARRINGTON NORTH WwTW,United Utilities,quiet,River Mersey,River Mersey,57,255,448,449
+eagley-brook,Eagley Brook,River Tonge,UUP00154,Astley Bridge Combined Sewer Overflow (Site ID 071WP) (BOL0056),United Utilities,recent,Astley Brook,Astley Brook a tributary of the River Crowle,10,452,452,520
+marton-west-beck,Marton West Beck,Ormesby Beck,NWL00628,GROVE ROAD CSO M009,Northumbrian Water,quiet,Ormesby Beck,Ormesby Beck,2,455,455,466
+river-team,River Team,River Tyne,NWL00953,NEWTON STREET CSO,Northumbrian Water,quiet,River Tyne,River Tyne,113,380,457,443
+herrington-burn,Herrington Burn,Lumley Park Burn,NWL01176,SEDGELETCH STW,Northumbrian Water,quiet,Moors Burn,Moors Burn,8,331,458,522
+herrington-burn,Herrington Burn,Lumley Park Burn,NWL01175,SEDGELETCH STW,Northumbrian Water,recent,Moors Burn,Moors Burn,8,331,458,522
+river-allen-truro,River Allen,Truro River,SBB01310,VICTORIA SQUARE_CSO_TRURO,South West Water,recent,River Kenwyn,RIVER KENWYN,1,241,459,479
+river-beal,River Beal,River Roch,UUP00671,Dyehouse Lane CSO,United Utilities,quiet,River Roch,Ash Brook,228,447,462,443
+wallsend-burn,Wallsend Burn,River Tyne,NWL01442,WAGONWAY ROAD SPS,Northumbrian Water,recent,River Tyne,River Tyne Estuary,139,464,464,447
+hockley-brook,Hockley Brook,,SVT02579,WITTON - GEC GROUNDS (CSO),Severn Trent Water,quiet,Hawthorn Brook,TRIB RIVER TAME,15,469,483,553
+gipton-beck,Gipton Beck,Lady Beck,YWS02232,NORTHSIDE BUSN PARK/CSO,Yorkshire Water,quiet,Sheepscar Beck,Sheepscar Beck (Culverted),1,459,485,526
+swanspool-brook,Swanspool Brook,River Ise,AWS00004,WELLINGBOROUGH-RAIL STATION SSO,Anglian Water,quiet,River Ise,Trib River Ise,2,332,498,535
+bitton-brook,Bitton Brook,River Teign,SBB00166,BROADMEADOW ESTATE SPS_PSCSOEO_TMOUTH,South West Water,quiet,River Teign,TEIGN ESTUARY(E),112,499,499,506

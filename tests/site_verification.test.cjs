@@ -485,3 +485,15 @@ test('the warning figures as dots, the warnings by lead, and the contents in the
   const none = await render({live: {...OCT24, warning_table: {...OCT24.warning_table, n: 0}}});
   assert.ok(!none.top.innerHTML.includes('class="dots"'), none.top.innerHTML);
 });
+
+// 20 December 2026: one clause when both leads give the same verdict, and "none" in place of "At 0 of the 9".
+test('the two simple rules: one clause when the same day and in advance agree', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'dipcast', 'pages', 'verification.html'), 'utf8');
+  const src = page.match(/function againstRules\(c\) \{[\s\S]*?\n\}/)[0] + page.match(/function rulesSaid\(r0, r1\) \{[\s\S]*?\n\}/)[0];
+  const rulesSaid = new Function(`${src}; return rulesSaid;`)();
+  const same = { verdict: { persistence: 'unclear', rain: 'beats' } };
+  assert.equal(rulesSaid(same, same), 'on the same day and in advance, SwimSignal is not shown better or worse than persistence and beats the rain rule');
+  assert.equal(rulesSaid(same, { verdict: { persistence: 'worse', rain: 'beats' } }),
+    'on the same day, SwimSignal is not shown better or worse than persistence and beats the rain rule; in advance, it does worse than persistence and beats the rain rule');
+  assert.match(page, /At none of the \$\{C\.length\} companies did that flat forecast score better than SwimSignal\./);
+});

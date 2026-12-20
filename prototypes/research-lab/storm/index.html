@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Research Lab exhibit 11, a storm on the Wharfe: a replay of 12 to 19 December 2026 above Tadcaster, hour by hour.
+     Every figure is read from data/research/storm_wharfe_2026_12.v1.json, made by scripts/make_storm_replay.py from
+     records (EA levels and rain gauges, overflow monitors as polled) and one dated forecast (the river twin's, issued
+     15 December 18:00, the river twin's snapshot). Nothing is simulated and nothing here is live. The guided steps' text is
+     the file's own `tour`, computed from its numbers. Built into the site at lab/ by scripts/build_site.py write_lab. -->
+<title>A storm on the Wharfe · SwimSignal Research Lab</title>
+<meta name="description" content="A replay of 12 to 19 December 2026 on the River Wharfe: rain at the gauges, the river rising gauge by gauge down to Tadcaster, storm overflows reporting, and a forecast made halfway through set against what happened.">
+<link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
+<link rel="stylesheet" href="../lab.css?v=16">
+<link rel="stylesheet" href="storm.css?v=3">
+</head>
+<body class="lab">
+<!-- A stand-in for a repository preview: the site build puts the site's own header here (build_site.site_header). -->
+<header class="top"><a class="brand" href="https://swimsignal.co.uk/">SwimSignal</a></header>
+<nav class="crumb" aria-label="Research Lab"><div class="wrap"><a href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>Research Lab</a></div></nav>
+
+<div class="front"><div class="wrap">
+  <div>
+    <h1>A storm on the Wharfe</h1>
+    <p class="q">When rain falls on the Dales, how does the river rise, and did a forecast made halfway through see it coming?</p>
+    <div class="answer" id="front-answer">Loading the replay…</div>
+    <p class="status"><b>A replay of 12 to 19 December 2026, from records.</b> Not a live forecast. The forecast in it was made at 6 pm on 15 December by a research model that swimmers were never shown. Nothing here changes what the site tells a swimmer.</p>
+    <p class="status" data-asof="storm" data-base="../"></p>
+  </div>
+</div></div>
+
+<main>
+  <section class="sec" id="s-replay"><div class="wrap">
+    <div class="sec-head"><span class="no">1</span><h2>The replay</h2><span class="aside">hour by hour, UK time (GMT)</span></div>
+    <div class="st-app">
+      <div class="st-stage">
+        <div class="st-clock"><span class="st-tag">Replay</span> <b id="clock">…</b></div>
+        <figure class="st-map" id="map" aria-label="Map of the River Wharfe above Tadcaster"></figure>
+        <figure class="st-strip" id="strip" aria-label="Every gauge's level against its own week, from the top of the river to Tadcaster"></figure>
+      </div>
+      <div class="st-sheet" id="sheet">
+        <!-- On a phone the map's clock scrolls away under the sheet: the sheet says it is a replay, the hour, and where
+             the limits are, so the dated record and its uncertainty stay in view. Hidden from 901 px. -->
+        <p class="st-sheetclock"><span class="st-tag">Replay from records</span> <b id="clock2" aria-hidden="true">…</b> <a href="#s-not">Limits</a></p>
+        <div class="st-step" id="step" aria-live="polite"></div>
+        <div class="st-nav">
+          <button type="button" id="prev" aria-keyshortcuts="[">Back</button>
+          <span id="stepno" class="note"></span>
+          <button type="button" id="next" aria-keyshortcuts="]">Next</button>
+        </div>
+        <div class="st-dock">
+          <button type="button" id="play" class="st-play">Play</button>
+          <button type="button" id="speed" class="st-speed" aria-label="Replay speed: 1 hour a tick">1×</button>
+          <div class="st-scrub">
+            <div class="st-marks" id="marks" aria-hidden="true"></div>
+            <div class="st-track"><svg id="tl" aria-hidden="true"></svg>
+              <label><span class="vh">Time in the replay</span><input type="range" id="time" min="0" max="162" step="1" value="0"></label></div>
+          </div>
+        </div>
+      </div>
+      <details class="st-layers" id="layers-box" open>
+        <summary><h3>Layers</h3><span class="note">what each mark is, and its source</span></summary>
+        <ul id="layers"></ul>
+      </details>
+      <div class="st-chartbox">
+        <label class="st-pick"><span>Gauge on the chart</span><select id="gauge"></select></label>
+        <p class="note" id="gauge-line"></p>
+        <p class="st-readout" id="readout"></p>
+        <figure class="st-chart" id="chart" tabindex="0" aria-label="Rain and river level at the chosen gauge. Tap or drag across it, or use the arrow keys, to move the replay an hour at a time."></figure>
+        <div class="st-chartkey" id="chart-key"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="sec" id="s-read"><div class="wrap">
+    <div class="sec-head"><span class="no">2</span><h2>What each layer is</h2><span class="aside">measured, estimated or forecast</span></div>
+    <div class="st-read">
+      <p><b>River levels, measured.</b> The Environment Agency's 10 gauges on the Wharfe and its becks, read every 15 minutes and averaged by hour. Each stretch of river takes the shade of the gauge below it: darker means higher, against that gauge's own lowest and highest in this week. A stretch between gauges was not measured.</p>
+      <p><b>Rain at gauges, measured.</b> Five Environment Agency rain gauges, summed by hour. The circles grow with the rain in the hour. A gauge with no reading for an hour is drawn hollow, never as dry.</p>
+      <p><b>Rain over the land, estimated.</b> The squares are a weather model's estimate (Open-Meteo) of rain in each 3 hours, as read for the river model on 15 December. They stop at 6 pm that day. They are not radar and not a measurement.</p>
+      <p><b>Storm overflows, as reported.</b> <span id="ov-count">The</span> monitors' own start and end times, as SwimSignal read them from the National Storm Overflow Hub. Where an end was never reported, the next poll reading "not discharging" ends it. A monitor that was not reporting shows nothing, which does not mean it did not spill.</p>
+      <p><b>The forecast, made at 6 pm on 15 December.</b> SwimSignal's research river model forecast each gauge's level for five days, with a range it expected the level to fall inside 8 times in 10. It is shown as it was made, from that hour on. It was never used for swimmers' advice.</p>
+      <p><b>No satellite rain.</b> We hold no satellite rainfall estimate for this week, so none is drawn.</p>
+    </div>
+  </div></section>
+
+  <section class="sec" id="s-not"><div class="wrap">
+    <div class="sec-head"><span class="no">3</span><h2>What it cannot tell you</h2></div>
+    <ul class="lim">
+      <li><b>Not a test, and not a good model.</b> One forecast in one storm shows what a forecast looks like against the river. It cannot say how often the model is right. Tested on 21 months of past levels, this model did worse than assuming the river stays where it is, and its range held only 27 to 36% of levels. A refitted version did better from 6 hours ahead. See <a href="https://github.com/ethanbuckley/swimsignal/blob/main/docs/RIVER-TWIN-PHASE2-RESULTS-2026-12.md">the river model's backtest</a>.</li>
+      <li><b>Not water quality.</b> A high river and spilling overflows often go with dirtier water, but nothing here measures it. Nobody samples the Wharfe in December.</li>
+      <li><b>Not safety advice.</b> Levels are at the gauges, not at a swim spot. Each place's own page gives the forecast and official advice.</li>
+      <li><b>Not every overflow.</b> Only monitored overflows on the Wharfe and its becks above Tadcaster that report to the national feed are drawn.</li>
+    </ul>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <nav class="pager" aria-label="Exhibits">
+      <a class="prev" href="../beach-rain/"><small>&larr; Exhibit 10</small><b>Rain at the beach</b></a>
+      <a class="next" href="../"><small>All eleven exhibits &rarr;</small><b>Research Lab</b></a>
+    </nav>
+    <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a></p>
+  </div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p id="attrib"></p>
+  <p>Method: <a href="https://github.com/ethanbuckley/swimsignal/blob/main/scripts/make_storm_replay.py">make_storm_replay.py</a> builds the replay from the
+     river model's snapshot of 15 December and the readings.
+     Data: <a href="../../../data/research/storm_wharfe_2026_12.v1.json">storm_wharfe_2026_12.v1.json</a>.</p>
+  <p>Exploratory work on data already read. It changes nothing in the forecast.</p>
+  <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
+</div></footer>
+<script src="../lab.js?v=9"></script>
+<script src="storm.js?v=3"></script>
+</body>
+</html>

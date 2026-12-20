@@ -1,0 +1,13 @@
+# River flow interval diagnostics
+
+Run `python3 example.py` and `python3 -m unittest discover -s . -p 'test_*.py'` from this folder. Python standard library only.
+
+Supply chronological, non-overlapping rows with numeric `observed`, `lower`, and `upper` fields. Fit `conformal_widening(earlier_rows, .9)` only after predictions are fixed, then call `diagnostics(later_rows, q, group_key='season')`. The result reports sample counts, empirical coverage and mean interval width overall and by group. Compare baseline by omitting `q`. Group labels may be any hashable value. Boundaries count as covered.
+
+The method adds one constant nonnegative amount to both bounds, based on the finite-sample conformal score rank. An infinite widening means the calibration sample is too small for the requested nominal level. Keep the later evaluation set untouched during model selection; use a still-later holdout after any iteration. The example is synthetic.
+
+The usual conformal marginal coverage guarantee relies on exchangeability. River flows are often serially correlated, seasonal, or subject to distribution shift, so a chronological split does not itself ensure 90% future coverage. Group coverage is descriptive, not guaranteed; small groups are noisy. Review temporal drift and dependence, and use suitable time-series validation and uncertainty analysis before relying on results.
+
+Use time_split_report(rows, cutoff) for time separation. Supply unique forecast_id and offset-aware ISO issued_at, target_at and observed_at (when the observation became available). Forecasts issued before the cutoff with results arriving later are excluded. Keep forecasts fixed and supply one record per forecast.
+
+For held-out high-flow diagnostics, call `high_flow_diagnostics(calibration, evaluation, widening=q, gauge_key='gauge', quantile=.9)`. Each row needs a numeric `prediction` for signed bias (prediction minus observed). A peak case has observed level at or above its gauge's nearest-rank calibration quantile; this is a high-level classification, not an independent flood event. Alternatively provide `thresholds={gauge: value}` fixed before evaluation. The report gives peak and other counts, coverage and mean signed bias. Missing gauge identifiers and gauges without a threshold are counted separately and excluded; empty categories return null coverage and bias. Calibration and evaluation must be the same chronologically separated sets used in the time-split report, with observations available by the cutoff. Thresholds derived from few observations may be unstable, and repeated observations from one event are not independent.

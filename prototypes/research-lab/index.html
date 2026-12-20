@@ -8,7 +8,7 @@
 <title>Research Lab · SwimSignal</title>
 <meta name="description" content="SwimSignal's Research Lab: exploratory exhibits on satellite pictures of lakes, the rivers joining sewage overflows to swim spots, how past E. coli estimates did, where lab samples are thin, how many overflows the forecast model counts at each spot in England, two tests of the river estimate on samples no model had seen, the lake tests, whether a warm week tells you when algae will be seen at a lake, and each beach's samples by rain in England, Wales, Northern Ireland and Ireland.">
 <link rel="stylesheet" href="../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="lab.css?v=15">
+<link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="pollution/pollution.css?v=4">
 <style>
   /* Each exhibit is a tile, as an area is on the home page: its picture, its name, a line on what it holds, and a line
@@ -157,13 +157,22 @@
         <p class="used">On the site: a beach's own split leads the Research Lab tile on its page.</p>
       </div>
     </a>
+    <a class="ex" href="storm/">
+      <div class="cover" aria-hidden="true"><div class="br-cover" id="st-cover"></div></div>
+      <div class="txt">
+        <h2>A storm on the Wharfe</h2>
+        <p>A replay of 12 to 19 December 2026: rain at the gauges, the river rising gauge by gauge to Tadcaster, overflows reporting, and a forecast made halfway through set against what happened.</p>
+        <p class="kind">Exhibit 11 · Replay · one week, Dec 2026</p>
+        <p class="used">On the site: not on a place's page yet. A replay of records, never a live forecast.</p>
+      </div>
+    </a>
   </div>
-  <p class="status" data-asof="satellite,paths,forecast-record,workspace,sampling,ledger,river-reads,beach-rain"></p>
+  <p class="status" data-asof="satellite,paths,forecast-record,workspace,sampling,ledger,river-reads,beach-rain,storm"></p>
   <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a>: every observation, test and record.</p>
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Covers: Contains modified Copernicus Sentinel data [2026]. <span id="map-credit"></span> Exhibit 2's cover: the mapped rivers joining every English spot's overflows to it (OS Open Rivers). Exhibit 3's cover is one dot per sample over 900 and per false alarm, rivers and lakes, 2024–2026, in date order. Exhibit 5's: every spot in England, filled where it has lab samples, ringed where it has none. Exhibit 6's: every monitored overflow the model traces to a listed spot in England. Exhibit 7's: the river monitoring points of its summer test. Exhibit 8's: the lake bathing waters its tests read, filled where the model had their own level. Exhibit 9's: the lake bathing waters whose algae checks it shows, larger where algae is seen more often. Exhibit 10's: each nation's share of samples over 500 E. coli after rain (dark) and after 2 dry days (light): England, Wales, Northern Ireland, Ireland.</p>
+  <p>Covers: Contains modified Copernicus Sentinel data [2026]. <span id="map-credit"></span> Exhibit 2's cover: the mapped rivers joining every English spot's overflows to it (OS Open Rivers). Exhibit 3's cover is one dot per sample over 900 and per false alarm, rivers and lakes, 2024–2026, in date order. Exhibit 5's: every spot in England, filled where it has lab samples, ringed where it has none. Exhibit 6's: every monitored overflow the model traces to a listed spot in England. Exhibit 7's: the river monitoring points of its summer test. Exhibit 8's: the lake bathing waters its tests read, filled where the model had their own level. Exhibit 9's: the lake bathing waters whose algae checks it shows, larger where algae is seen more often. Exhibit 10's: each nation's share of samples over 500 E. coli after rain (dark) and after 2 dry days (light): England, Wales, Northern Ireland, Ireland. Exhibit 11's: the Wharfe's rivers at 1 pm on 16 December 2026, each stretch shaded by its gauge's level against that gauge's own week.</p>
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
@@ -244,6 +253,18 @@
     document.getElementById('br-cover').innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><line x1="0" x2="${W}" y1="${H - 8}" y2="${H - 8}" stroke="#98aab2"/>`
       + ks.map((k, i) => { const x = 22 + i * (W - 40) / ks.length, a = d.nations[k].after_rain.share_over_500, b = d.nations[k].dry.share_over_500;
         return `<rect x="${x}" y="${y(a)}" width="${bw}" height="${H - 8 - y(a)}" fill="#0b6e78"/><rect x="${x + bw + 4}" y="${y(b)}" width="${bw}" height="${H - 8 - y(b)}" fill="#9fc6cb"/>`; }).join('') + '</svg>';
+  });
+  // exhibit 11's cover: the Wharfe's rivers at the hour the second rise reached Tadcaster, shaded as the exhibit shades
+  // them (each gauge's level against its own week), from the exhibit's file
+  fetch('../../data/research/storm_wharfe_2026_12.v1.json').then(r => r.json()).then(d => {
+    const h = d.tour[6].h, pts = p => { let s = ''; for (let k = 0; k < p.length; k += 2) s += `${p[k]},${p[k + 1]} `; return s; };
+    const shade = g => { const v = g.level.filter(x => x != null), lo = Math.min(...v), hi = Math.max(...v), f = (g.level[h] - lo) / (hi - lo || 1);
+      return `rgb(${[205, 226, 232].map((a, k) => Math.round(a + ([9, 61, 74][k] - a) * f)).join(',')})`; };
+    const col = d.gauges.map(shade);
+    document.getElementById('st-cover').innerHTML = `<svg viewBox="0 0 ${d.frame.w} ${d.frame.h}" aria-hidden="true" focusable="false">`
+      + `<polygon points="${pts(d.outline)}" fill="#fff" stroke="#c3ced4" stroke-width="3"/>`
+      + d.links.map(l => `<polyline points="${pts(l.p)}" fill="none" stroke="${l.g == null ? '#c3ced4' : col[l.g]}" stroke-width="${(2 + 9 * l.w).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+      + '</svg>';
   });
 </script>
 </body>

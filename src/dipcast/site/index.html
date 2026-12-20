@@ -1705,7 +1705,7 @@
 </svg>
 <a class="skip" href="#panel">Skip to forecasts</a>
 <header class="top" id="top">
-  <a class="brand" href="./"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
+  <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>SwimSignal</a>
   <!-- A phone shows none of these: Plan, Saved and Map are in the bar at the bottom, and the rest under its More. -->
   <nav aria-label="Site">
     <a href="plan/" class="hbtn" id="planbtn">Plan a swim</a>
@@ -3417,8 +3417,8 @@ const coverLine = (d, iso = null, carded = false) => { const w = coverWords(d, i
 // it before you swim"): two sentences, the link on the second. '' where a reviewed notice shows (eaTodayCover) or there is none.
 const eaAdviceLine = (d, stop = true) => { const reviewed = typeof eaTodayCover === 'function' ? eaTodayCover(d) : '';
   if (reviewed || !eaUnchecked(d)) return '';
-  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = 'Check Environment Agency advice';
-  return `Today's official advice was not checked. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
+  const url = (d.classification || {}).url, fold = typeof eaTodayFold === 'function' && eaTodayFold(d), words = "Check the Environment Agency's advice";
+  return `SwimSignal cannot see today's official advice here. ${fold ? `<a href="#ea-today">${words}</a>` : /^https:\/\//.test(url || '') ? `<a href="${esc(url)}">${words}</a>` : words}${stop ? '.' : ''}`; };
 
 // "Lowest pollution risk this week": the day with the most low spots (levels.js, bestDay), a tap
 // away, as a phrase, on the Saved page, with how many of your spots are low. While the five days
@@ -3520,7 +3520,7 @@ async function shareImage(d) {
   if (why) { g.fillStyle = v('--muted'); g.font = `600 36px ${F}`; y = wrapText(g, cap(why), 60, y + 6, W - 120, 46); }
   if (live && !lead && !head.startsWith(live)) { g.fillStyle = v('--ink'); g.font = `500 32px ${F}`; y = wrapText(g, live + '.', 60, y + 6, W - 120, 42); }
   if (later) { g.fillStyle = v('--ink'); g.font = `600 36px ${F}`; y = wrapText(g, later, 60, y + 6, W - 120, 46); }
-  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not checked: see the EA's page" : ''].filter(Boolean);
+  const notes = [walesWords(d, true), trialWords(d, true), eaUnchecked(d) ? "Today's EA advice not shown: see the EA's page" : ''].filter(Boolean);
   if (notes.length) { g.fillStyle = v('--ink'); g.font = `500 30px ${F}`; y = wrapText(g, notes.join('. ') + '.', 60, y + 10, W - 120, 40); }
   // Under each day, the E. coli estimate only while all five days are in its tested season (May to
   // September), else the rain, as at a spot without the estimate: a picture in a chat is read as the
@@ -6270,10 +6270,10 @@ const nowTiles = d => { const fx = facts(d).filter(o => o.live && !IN_CONDITIONS
 // print, and the rain and the air were folded away). Each says at the figure what kind it is, measured or an estimate,
 // and when; a missing reading says so in the figure's place. The tiles under "Why this level" keep the explanations.
 function conditionsSummary(d) {
-  const rs = d.river_state, observed = rs && Date.parse(rs.observed_at);
-  const age = Number.isFinite(observed) ? Math.max(0, (Date.now() - observed) / 3600000) : null;
+  const now = Date.now(), rs = d.river_state, observed = rs && Date.parse(rs.observed_at);
+  const age = Number.isFinite(observed) && observed <= now ? (now - observed) / 3600000 : null;
   const w = waterTile(d.water_temp, d.water_temp_est, d.kind);
-  const lv = riverTile(rs && age !== null && age > 24 ? {...rs, stale: true, age_hours: age} : rs, d.rise_history);
+  const lv = riverTile(rs && (age === null || age > 24) ? {...rs, stale: true, age_hours: age} : rs, d.rise_history);
   const x0 = (d.days || []).find(x => x.date === today()), wx = ((d.weather || {}).days || []).find(x => x.date === today());
   const lake = (rs && rs.water === 'lake') || d.kind === 'lake';
   const cell = (label, fig, sub, vis = '', more = '', after = '') => `<div class="tile cell"><h3 class="t-lab">${label}</h3><p class="cfig">${fig}</p>${vis}<p class="csub">${sub}</p>${after}`
@@ -6281,7 +6281,15 @@ function conditionsSummary(d) {
   const water = !w ? cell('Water temperature', '–', 'No reading or estimate here')
     : w.live ? cell('Water temperature', w.fig, (w.say || '').split(/(?<=\.) /)[0], '', w.more)   // its first sentence: where it was measured, how long ago
     : cell('Water temperature', w.fig, w.fig === '–' ? 'Not estimated today' : /provisional/.test(w.unit) ? 'Provisional estimate' : 'Estimate', '', w.more);
-  const at = rs && rs.observed_at ? new Date(rs.observed_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const at = age !== null ? new Date(observed).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
+  const gauge = [rs && rs.station ? esc(rs.station) : '', at, rs && rs.same_river === false ? 'on a different watercourse' : ''].filter(Boolean).join(', ');
+  const measured = !lv || lv.fig === '–' || age === null ? '' : `Measured ${agoSpan(observed)} ago`;
+  const last = age === null ? 'Reading time unavailable' : `Last reading ${new Date(observed).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}`;
+  // Use the planner's measured change and London clocks. Its window can end before the latest level.
+  const from = rs && Date.parse(rs.rise_from), to = rs && Date.parse(rs.rise_to);
+  const trend = !lake && rs && rs.same_river === true && !rs.stale && age !== null && age <= 24
+    && Number.isFinite(rs.rise_6h_m) && to - from >= 36e5 && to - from <= 6 * 36e5 && to <= now && now - to <= 6 * 36e5
+    && typeof outingTrend === 'function' ? outingTrend(rs) : '';
   // A river's past quick rises in this month, under its reading in the same small type (riverTile's past): history only.
   // At a Thames spot, the Environment Agency's stream board for its reach, dated, in the same small type (experience.js,
   // thamesStreamLine): a warning, none, or the reading unavailable, never left out to read as none. Not part of the level.
@@ -6292,8 +6300,9 @@ function conditionsSummary(d) {
   const past = (lv && lv.past ? `<p class="csub">${lv.past}</p>` : '') + (thames ? `<p class="csub thames">${thames}</p>` : '')
     + (cloud ? `<p class="csub clarity">${cloud}</p>` : '');
   const level = !lv ? cell(lake ? 'Lake level' : 'River level', '–', 'No gauge here', '', '', past)
-    : lv.fig === '–' ? cell(lv.label || 'River level', '–', 'No current reading', '', [lv.say, lv.more].filter(Boolean).join(' '), past)
-    : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, rs && rs.station ? `${esc(rs.station)}, ${at}` : ''].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '), past);
+    : lv.fig === '–' ? cell(lv.label || 'River level', '–', `No current reading · ${last}`, '', [lv.say, lv.more].filter(Boolean).join(' '), past)
+    : cell(lv.label || 'River level', `${lv.fig}&nbsp;m`, [lv.word, gauge, measured].filter(Boolean).join(' · '), lv.vis || '', [lv.say, lv.more].filter(Boolean).join(' '),
+      (trend ? `<p class="csub" data-trend-until="${to + 6 * 36e5}">${trend}</p>` : '') + past);
   const rain = x0 && !nil(x0.rain_48h_mm) ? cell('Rain here', `${fmt(x0.rain_48h_mm, x0.rain_48h_mm < 1 && x0.rain_48h_mm > 0 ? 1 : 0)}&nbsp;mm`, 'In the 2 days to midday today') : '';
   const air = wx && !nil(wx.tmax) ? cell('Air today', `${wx.tmax}°`, `High${wx.sunrise && wx.sunset ? ` · light ${esc(wx.sunrise)} to ${esc(wx.sunset)}` : ''}`) : '';
   return `<section class="cond" aria-labelledby="conditions-h"><h2 class="sr" id="conditions-h">Conditions at the spot</h2>${water}${level}${rain}${air}</section>`;
@@ -6757,6 +6766,9 @@ const newerOut = () => fetch('data/spots-lite.json', { method: 'HEAD', cache: 'n
 async function stillCurrent(nowMs = Date.now()) {
   if (!DATA) return;
   refreshNotices();
+  document.querySelectorAll('[data-trend-until]').forEach(el => {
+    if (nowMs > Number(el.dataset.trendUntil)) el.remove();
+  });
   document.querySelectorAll('[data-ago]').forEach(el => { if (!el.closest('[role=alert]')) el.textContent = ago(Math.max(0, (nowMs - Number(el.dataset.ago)) / 60000)); });
   if (document.visibilityState !== 'visible') return;
   const aged = s => ((s.now && s.now.aged) || []).length, before = DATA.spots.reduce((n, s) => n + aged(s), 0);

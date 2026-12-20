@@ -79,7 +79,7 @@ main.doc .toc h2 { border-top:0; padding-top:0; }
 .rail:has(> #rail:empty) { display:none; }
 @media print { .dots i { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 </style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#0f5a61"/><path d="M430-20C330 110 470 230 300 290S110 380 190 540" fill="none" stroke="#5CC2B5" stroke-width="70" stroke-linecap="round"/><circle cx="318" cy="138" r="38" fill="#F08A4B"/><circle cx="165" cy="358" r="46" fill="none" stroke="#fff" stroke-width="22"/></svg>SwimSignal</a>
+<header class="top"><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a aria-current="page" href="/verification">Accuracy</a><a href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
 <main class="doc wide" id="main" data-sections="fold">
 <h1>How good is the forecast?</h1>
@@ -163,7 +163,7 @@ function againstBoth(o, byCompany) {
   }
   // Not the overflows with no company (NO_COMPANY): "2 of the 10 companies" counted them as a tenth (5 Nov 2026).
   const C = (byCompany || []).filter(r => r.flat_brier !== undefined && r.brier_cal !== undefined && r.company !== NO_COMPANY), worse = C.filter(r => r.brier_cal > r.flat_brier);
-  if (C.length) t += ` At ${worse.length} of the ${C.length} companies, that flat forecast scored better than SwimSignal.`;
+  if (C.length) t += worse.length ? ` At ${worse.length} of the ${C.length} companies, that flat forecast scored better than SwimSignal.` : ` At none of the ${C.length} companies did that flat forecast score better than SwimSignal.`;
   return t;
 }
 // Some tables are wider than a phone: each scrolls sideways in its own box, so the page does not.
@@ -194,6 +194,12 @@ function againstRules(c) {
   const v = c.verdict || {}, say = {beats: 'beats', worse: 'does worse than', unclear: 'is not shown better or worse than', too_few: 'has too few spills to judge against'};
   if (v.persistence === v.rain) return `${say[v.rain]} ${v.rain === 'beats' || v.rain === 'worse' ? 'both rules' : 'either rule'}`;
   return `${say[v.persistence]} persistence and ${say[v.rain]} the rain rule`;
+}
+// Both leads in one clause when they say the same ("on the same day and in advance, SwimSignal beats both rules"):
+// until 20 December 2026 the same verdict was written out twice, joined by a semicolon.
+function rulesSaid(r0, r1) {
+  if (r0 && r1 && againstRules(r0) === againstRules(r1)) return `on the same day and in advance, SwimSignal ${againstRules(r0)}`;
+  return [r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ');
 }
 const ruleCell = (R, lg) => (R.cells || []).find(c => c.company === 'All companies' && c.leads === lg && c.skill);
 function simpleRules(R) {
@@ -688,7 +694,7 @@ function liveMeaning(W, live, spills, warnings) {
 function rulesLine(L) {
   const R = L.simple_refs, r0 = R && ruleCell(R, '0'), r1 = R && ruleCell(R, '1-4');
   if (!r0 && !r1) return '';
-  return `<p>Against two simple rules anyone could use (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${[r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ')}. <a href="#simple-rules">Details</a></p>`;
+  return `<p>Against two simple rules anyone could use (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a></p>`;
 }
 // The warnings by company in one line: the share of spills warned of at the company the spill model learned from,
 // against the other companies together, and the range among those with enough spills for a share to mean
@@ -730,7 +736,7 @@ function inShort(d) {
     pts.push(`<b>Live, against what the overflows then did:</b> ${scoredWords(L)}. The error is ${liveSkill}% lower than each overflow's long-run rate${O.climatology_mean !== undefined ? `, which ran high: ${pct(O.climatology_mean)} a day against ${pct(O.calibrated.base_rate)} observed` : ''}.${flatWords ? ` It is ${flatWords}.` : ''}${short ? ` ${short} day${short === 1 ? ' is' : 's are'} too few to judge across different weather.` : ''} <a href="#live-scoring">Details</a>`);
     // Against the two simple rules (10 Nov 2026): said in words, whichever way they fall.
     const R = L.simple_refs, r0 = R && ruleCell(R, '0'), r1 = R && ruleCell(R, '1-4');
-    if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${[r0 && `on the same day, SwimSignal ${againstRules(r0)}`, r1 && `in advance, it ${againstRules(r1)}`].filter(Boolean).join('; ')}. <a href="#simple-rules">Details</a>`);
+    if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a>`);
     // Whose spills the warnings caught (11 Oct 2026): the headline figures are mostly the training company's.
     if (own && WT.hits) { const rest = WT.by_company.filter(r => r !== own && r.company !== NO_COMPANY), sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), h = rest.reduce((a, r) => a + r.hits, 0);
       pts.push(`<b>Live warnings${own.hits > WT.hits / 2 ? ', mostly at one company' : ', by company'}:</b> ${n0(own.hits)} of the ${n0(WT.hits)} warnings that came true were at ${own.company}, where the spill model was trained.${sp ? ` At the other companies, ${n0(h)} of ${n0(sp)} forecasts for a day with a spill were warnings.` : ''} <a href="#warnings">Warnings by company</a>`); }

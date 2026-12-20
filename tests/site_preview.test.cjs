@@ -15,7 +15,7 @@ Object.assign(globalThis, L, EA);   // in the page the two files' names are glob
 const M = require(path.join(SITE, 'preview/model.js'));
 const PLAN = require(path.join(SITE, 'plan.js')), LISTS = require(path.join(SITE, 'lists.js'));   // the live site's own rules, which the page calls
 const read = f => fs.readFileSync(path.join(SITE, 'preview', f), 'utf8');
-const PAGE = read('index.html'), JS = read('app.js'), MODEL = read('model.js'), CSS = read('preview.css'), MAP = read('map.js'), ALERTS = read('alerts.js'), HOST = read('host.js');
+const PAGE = read('index.html'), JS = read('app.js'), MODEL = read('model.js'), CSS = read('preview.css'), MAP = read('map.js'), ALERTS = read('alerts.js'), HOST = read('host.js'), RIVER = read('river.js');
 const LIVE = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
 
 const GEN = '2026-11-24T13:21:00+00:00', NOW = Date.parse('2026-11-24T14:00:00Z');
@@ -37,11 +37,11 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/alerts.js', 'preview/map.js', 'preview/app.js']);
+      'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/wildlife.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
-  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
+  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
-  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
+  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS], ['river.js', RIVER]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
   // The app look (8 December 2026): one typeface, a light bar, and every corner one of three tokens.
   assert.match(CSS, /--font-text: "Figtree", system-ui/); assert.match(CSS, /--font-display: var\(--font-text\);/); assert.doesNotMatch(CSS, /Source S/);
@@ -51,7 +51,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
 });
 
 test('nothing in the scripts stops an older iPhone', () => {
-  for (const [name, text] of [['app.js', JS], ['model.js', MODEL], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST]]) {
+  for (const [name, text] of [['app.js', JS], ['model.js', MODEL], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
     assert.doesNotMatch(text, /\(\?<[=!]/, `${name}: a lookbehind is refused by Safari before 16.4, and stops the whole script`);
     assert.doesNotMatch(text, /behavior:\s*'instant'/, `${name}: refused by Safari before 15.4`);
     assert.doesNotMatch(text, /\.at\(|structuredClone|\?\?=|\|\|=|&&=/, name);
@@ -63,7 +63,7 @@ test('nothing is called safe or clean, and no em-dash is written', () => {
   // One sentence may use the word: the alerts' own, the live page's, which says what no alert does not mean.
   const NOT_CLEAN = 'so no alert does not mean the water is clean';
   assert.ok(LIVE.includes(NOT_CLEAN) && JS.includes(NOT_CLEAN));
-  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST]]) {
+  for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
     assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
     assert.doesNotMatch(text, /—/, name);
   }
@@ -421,11 +421,12 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.match(page, /<h2 class="level lv-moderate" id="answer-h"><span class="lv-word">Moderate risk<\/span> <span class="lv-of">from sewage spills<\/span><\/h2>/);   // today, as issued
   assert.match(page, /guides\/photos\/geograph-1\.jpg/);
   assert.match(page, /One monitored storm overflow within 60 km upstream/); assert.doesNotMatch(page, /Reading the overflows upstream|Reading what is known/);
-  assert.match(page, /Issued 13:21 ·/); assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');
+  assert.match(page, /Issued 13:21(?: ·|<\/p>)/);   // the place's own page since PR #1069 says it after the date assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');
   assert.equal(ageless('Issued 13:21, 0 min ago · A forecast'), 'Issued 13:21 · A forecast'); assert.equal(ageless('Issued Tue 13:21, 3 days ago.'), 'Issued Tue 13:21.');
   // Its links are the places' own addresses and the opening's, each a page the build writes.
   assert.match(page, /href="preview\/spot\/a\/\?day=2026-11-28" data-day="2026-11-28"/); assert.match(page, /<a class="brand" href="preview\/">/);
-  assert.match(page, /<span class="tag">Preview<\/span>/); assert.match(page, /href="\.\/">Current site<\/a>/);
+  // The next look is the site's look since 20 December 2026: its header and its four tabs, drawn as a first visit sees them.
+  assert.match(page, /<header class="bar nx-bar">/); assert.match(page, /<nav class="tabbar nx-tabs" aria-label="Main">/);
   assert.match(page, /src="guides\/photos\/geograph-1\.jpg"/); assert.match(page, /href="methods\.html"/);
   // As the site's own pages: the same page at the site's addresses, with no word of a preview, and since 8 December
   // 2026 no link to the earlier version either (classic/ addresses open these pages).
@@ -727,7 +728,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, load, tiles \};/);
+  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, load, tiles, layers, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is
@@ -1137,11 +1138,21 @@ test('the map draws the bathing waters outside the forecast as plain rings, with
 
 test('Conditions gives the river level for today while the gauge reading is fresh, and for no other day', () => {
   const day = DAYS[0], next = DAYS[1];
-  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12 } });
+  const s = spot(ALL, { river_state: { station: 'Ilkley', level_m: 0.292, label: 'low', stale: false, same_river: true, rise_6h_m: 0.12,
+    observed_at: '2026-11-24T13:45:00Z', rise_from: '2026-11-24T08:00:00Z', rise_to: '2026-11-24T13:45:00Z' } });
   const row = (sp, d) => M.answer(sp, d, data([sp]), NOW).conditions.find(c => /level/.test(c.k));
-  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley' });
+  assert.deepEqual(row(s, day), { k: 'River level', v: 'Low, rising', note: '0.29 m at Ilkley. Measured 24 Nov 2026, 13:45. Rose 0.12 m, 08:00 to 13:45.' });
   assert.equal(row(s, next), undefined);
-  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day), undefined);
+  assert.equal(row({ ...s, river_state: { ...s.river_state, stale: true } }, day).v, 'No current reading');
+  for (const patch of [{same_river: false}, {rise_from: null}, {rise_to: '2026-11-24T15:00:00Z'}, {rise_6h_m: Infinity}]) {
+    const c = row({...s, river_state: {...s.river_state, ...patch}}, day);
+    assert.equal(c.v, 'Low');
+    assert.doesNotMatch(c.note, /Rose|Fell/);
+  }
+  assert.match(row({...s, river_state: {...s.river_state, same_river: false}}, day).note, /different watercourse/);
+  assert.equal(M.gaugeCondition(s, NOW + 6 * 36e5).v, 'Low');
+  assert.equal(M.gaugeCondition(s, NOW + 24 * 36e5).v, 'No current reading');
+  assert.equal(M.gaugeCondition(s, NOW - 36e5).v, 'No current reading');
   assert.equal(row({ ...s, river_state: { ...s.river_state, rise_6h_m: null, label: 'very high', water: 'lake', same_river: false } }, day).v, 'Very high');
 });
 
@@ -1173,13 +1184,29 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   // By tile and only when zoomed in: the whole file is 6 MB.
   assert.match(MAP, /const OV_ZOOM = 10/);
   // Further out, no tile is read: only the discharging ones the index lists, as dots with no words, and the count.
-  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[^\n]*\n[^\n]*\n[^\n]*/)[0];
+  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[\s\S]*?return; \}/)[0];
   assert.match(far, /for \(const p of now \|\| \[\]\)/); assert.match(far, /interactive: false/); assert.match(far, /return; \}/);
   assert.doesNotMatch(far, /ovFetch/);
   assert.match(APP, /with a live reading/); assert.match(APP, /Zoom in for each one's name and status\./);
   assert.match(MAP, /fetch\(`data\/overflows\/\$\{k\}\.json`\)/); assert.doesNotMatch(MAP + APP, /overflows\.geojson/);
   // The mark and the words are Upstream's own (model.js markOf, statusSaid), so a stale "not discharging" is 'unknown'.
-  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusSaid\(p, now\(\)\)/);
+  assert.match(APP, /mark: p => P\.markOf\(p, now\(\)\)/); assert.match(APP, /P\.statusLine\(p, now\(\)\)/);
+  // Its last spill, in Upstream's words, unless it is discharging: an overflow on no river page and above no place
+  // (Queenborough, 18 Dec 2026) otherwise read only "Not discharging." (docs/RIVER-MOUTH-AUDIT-2026-12.md).
+  const NOW3 = Date.parse('2026-12-20T12:10:00Z'), fresh = '2026-12-20T11:37:00Z';
+  assert.match(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3),
+    /^Not discharging\. Last spill ended 15:20 GMT on 18 Dec\.$/);
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh }, NOW3), 'Not discharging.');
+  assert.equal(M.statusLine({ status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging now.');
+  // The end to the minute in UK time with its zone where the feed gives a full time, else the source's date only.
+  assert.equal(M.endSaid('2026-07-18T15:20:00Z', NOW3), '16:20 BST on 18 Jul');
+  assert.equal(M.endSaid('2025-12-31T23:30:00-01:00', NOW3), '00:30 GMT on 1 Jan');
+  for (const v of ['2099-01-01T00:00:00Z', '2099-01-01']) assert.equal(M.endSaid(v, NOW3), '', `${v}: an end after now is not given`);
+  assert.equal(M.statusLine({ status: -3, last_status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, NOW3), 'Discharging when the feed last answered.');
+  assert.equal(M.endSaid('2025-12-18', NOW3), '18 Dec 2025');
+  assert.equal(M.endSaid('2026-12-18T15:20', NOW3), '18 Dec', 'no zone: the date only, no invented time');
+  for (const v of [null, '', 'yesterday', '2026-13-45']) assert.equal(M.endSaid(v, NOW3), '', String(v));
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', feed_updated_at: fresh, latest_event_end: 'soon' }, NOW3), 'Not discharging.');
   const NOW2 = Date.parse('2026-12-04T12:00:00Z');
   assert.equal(M.markOf({ status: 1 }, NOW2), 'spilling');
   assert.equal(M.markOf({ status: 0, data_state: 'live', feed_updated_at: '2026-12-04T11:00:00Z' }, NOW2), 'quiet');
@@ -1188,6 +1215,127 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
   // The key and the count show only while overflows are drawn, and a tap on one is not read as a tap on the water.
   assert.match(APP, /<p class="mapkey ovkey" id="ovkey" hidden>/); assert.match(APP, /el\.hidden = !total && !all/);
   assert.match(MAP, /if \(hit\) \{ hit\.openPopup\(\); return; \}/);
+});
+
+test('the spills in the last 48 hours on the map: off by default, first of the overflow layers, failing closed', () => {
+  const MAP = read('map.js'), APP = read('app.js');
+  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), and the first of the two
+  // overflow layers in the sheet (review of #1075, 20 Dec 2026).
+  assert.match(APP, /const NX_LAYERS = \{ waters: false, overflows: false, recent: false, cluster: true \}/);
+  assert.ok(APP.indexOf("chk('recent'") > 0 && APP.indexOf("chk('recent'") < APP.indexOf("chk('overflows'"));
+  assert.match(MAP, /const SHOW = \{ waters: true, overflows: true, cluster: false, recent: false \}/);
+  // A stop is a ring around paper, never filled with the spill's colour.
+  assert.match(MAP, /recent: \{ radius: 5, color: SPILL, weight: 2, fillColor: PAPER, fillOpacity: 1 \}/);
+  // Alone it draws only what is discharging and what stopped. Every zoom takes its stops from the checked index:
+  // zoomed in, a ring needs the checked index to list it (recentStop, status 0); the tile alone never makes one.
+  assert.match(MAP, /\.filter\(o => SHOW\.overflows \|\| o\.mark === 'spilling' \|\| o\.mark === 'recent'\)/);
+  assert.match(MAP, /const recent = SHOW\.recent && ov\.stops \? ov\.stops\(idx\) : null;/);
+  assert.match(MAP, /const markOf = p => recent && ov\.recent && ov\.recent\(p, recent\) \?/);
+  assert.match(APP, /recent: \(p, stops\) => P\.recentStop\(p, stops\), stops: idx => P\.recentStops\(idx, now\(\)\)/);
+  const far = MAP.match(/if \(HOME\.map\.getZoom\(\) < OV_ZOOM\) \{[\s\S]*?return; \}/)[0];
+  assert.ok(far.indexOf('recent.stops') < far.indexOf('of now || []'), 'rings first, so the discharging dots sit on top');
+
+  const H = 3600e3, MIN = 60e3, POLL = '2026-12-20T12:01:45Z', P0 = Date.parse(POLL), NOW = P0 + 30 * MIN;
+  assert.equal(M.RECENT_H, 48); assert.equal(M.RECENT_FEED_H, 6);
+  const idx = (rows, extra = {}) => ({ polled_at: POLL, recent_h: 48, feed_h: 6, recent: rows, recent_unread: 3, ...extra });
+  const ids = r => r.stops.map(x => x.id);
+  // [site_id, lat, lon, minutes from the stop to the poll, minutes from its feed's last update to the poll]
+  const rows = [['A', 51, -1, 60, 20], ['B', 52, -1, 2880 - 30, 20], ['C', 53, -1, 120, 330], ['D', 54, -1, 120, 331]];
+  const r = M.recentStops(idx(rows), NOW);
+  // 30 minutes after the poll: B ended 48 h before now exactly (in); C's feed is 6 h old now exactly (in), D's a minute more (out).
+  assert.deepEqual(ids(r), ['A', 'B', 'C']); assert.equal(r.unread, 3);
+  assert.equal(r.stops[0].end, P0 - 60 * MIN); assert.equal(r.stops[0].fed, P0 - 20 * MIN);
+  assert.deepEqual(ids(M.recentStops(idx(rows), NOW + MIN)), ['A'], 'a minute on, B is past 48 h and C past 6 h');
+  // A stop or a feed after this device's clock is no stop.
+  assert.deepEqual(ids(M.recentStops(idx([['E', 51, -1, 0, 0]]), P0 - MIN)), [], 'the poll itself is after the clock');
+  // Malformed rows are dropped: no id, an id that is not text, a missing or negative minute, a number as text.
+  const bad = [[null, 51, -1, 60, 20], [7, 51, -1, 60, 20], ['F', 51, -1, 60], ['G', 51, -1, -5, 20], ['H', 51, -1, 60, -1], ['I', '51', -1, 60, 20], ['J', 51, -1, NaN, 20]];
+  assert.deepEqual(ids(M.recentStops(idx([...bad, ['A', 51, -1, 60, 20]]), NOW)), ['A']);
+  // The poll's own time: missing, unreadable, without a zone, after the clock, or over 6 hours before it: no stops.
+  for (const [pa, why] of [[undefined, 'invalid'], ['noon', 'invalid'], ['2026-12-20T12:01:45', 'invalid'], [12345, 'invalid']]) {
+    const x = M.recentStops(idx(rows, { polled_at: pa }), NOW); assert.equal(x[why], true, String(pa)); assert.equal(x.stops.length, 0); }
+  const fut = M.recentStops(idx(rows), P0 - 1); assert.equal(fut.future, true); assert.equal(fut.stops.length, 0);
+  assert.equal(M.recentStops(idx(rows), P0 + 6 * H).old, undefined, 'exactly 6 hours after the poll is still current');
+  const old = M.recentStops(idx(rows), P0 + 6 * H + 1); assert.equal(old.old, true); assert.equal(old.stops.length, 0);
+  // An index from before the layer, and one whose build withheld the list.
+  assert.equal(M.recentStops({ z: 10, tiles: [], discharging: [] }, NOW), null);
+  assert.equal(M.recentStops({ z: 10, recent_withheld: 'poll older than the feed limit' }, NOW).withheld, 'poll older than the feed limit');
+  assert.equal(M.recentStops(null, NOW), null);
+
+  // Zoomed in: a ring only for an overflow the checked index lists, not discharging on its tile.
+  assert.equal(M.recentStop({ site_id: 'A', status: 0 }, r), true);
+  assert.equal(M.recentStop({ site_id: 'D', status: 0 }, r), false, 'its feed is too old now');
+  assert.equal(M.recentStop({ site_id: 'A', status: 1 }, r), false);
+  assert.equal(M.recentStop({ site_id: 'A', status: 0 }, old), false, 'an old index lists none');
+  assert.equal(M.recentStop({ site_id: 'A', status: 0 }, null), false);
+  // A tile overflow with no feed time and no index entry is never a ring, however it reads.
+  assert.equal(M.recentStop({ site_id: 'Z', status: 0, has_live: true, data_state: 'live', latest_event_end: POLL }, r), false);
+
+  // The words, zoomed out, give the reading's UK time with its zone, and why no ring is drawn when none is.
+  assert.equal(M.recentSaid(r, 604, NOW), 'At the reading of 12:01 GMT on 20 Dec, 604 overflows were discharging. 3 had stopped in the last 48 hours, on a reading under 6 hours old (rings, not discharging). 3 more had stopped but have no current reading, so are not shown.');
+  assert.equal(M.recentSaid(old, 1, P0 + 9 * H), 'At the reading of 12:01 GMT on 20 Dec, 9 h ago, 1 overflow was discharging. Spills that have stopped are not shown: the reading is over 6 hours old, and one may have started again.');
+  assert.match(M.recentSaid(fut, 0, P0 - 1), /no overflows were discharging\. Spills that have stopped are not shown: the reading's time is later than this device's clock\.$/);
+  assert.match(M.recentSaid(M.recentStops(idx(rows, { polled_at: 'noon' }), NOW), 2, NOW), /^At the last reading, 2 overflows were discharging\. Spills that have stopped are not shown: this data has no reading time that can be checked\.$/);
+  assert.equal(M.recentSaid(null, 3, NOW), 'At the last reading, 3 overflows were discharging. Spills that have stopped are not in this data, so none is shown.');
+  assert.equal(M.recentSaid({ ...r, stops: [], unread: 0 }, 0, NOW), 'At the reading of 12:01 GMT on 20 Dec, no overflows were discharging. None had stopped in the last 48 hours, on a reading under 6 hours old (rings, not discharging).');
+
+  // When a spill ended: the feed's minute in UK time with its zone, the source's date where there is no full time.
+  const Dec = Date.parse('2026-12-20T15:40:00Z');
+  assert.equal(M.endSaid('2026-12-18T15:20:01+00:00', Dec), '15:20 GMT on 18 Dec');
+  assert.equal(M.endSaid('2026-07-18T15:20:00Z', Dec), '16:20 BST on 18 Jul');
+  assert.equal(M.endSaid('2025-12-31T23:30:00-01:00', Dec), '00:30 GMT on 1 Jan', 'the UK date, not the offset\'s');
+  assert.equal(M.endSaid('2025-12-18', Dec), '18 Dec 2025');
+  assert.equal(M.endSaid('2026-12-18T15:20', Dec), '18 Dec', 'no zone: the date only, no invented time');
+  for (const v of [null, undefined, '', 'yesterday', '2026-13-45', '2026-12-18 15:20+00:00']) assert.equal(M.endSaid(v, Dec), '', String(v));
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', latest_event_end: '2026-12-18T15:20:00Z' }, Dec), 'Not discharging. Last spill ended 15:20 GMT on 18 Dec.');
+  assert.equal(M.statusLine({ status: 0, data_state: 'live', latest_event_end: 'soon' }, Dec), 'Not discharging.');
+
+  // The map's own mark and words fail closed on the feed's time (the tiles carry it): markOf and statusSaid, which the
+  // place pages' lists also use, read a missing time as current, so the map does not use them alone.
+  const q = (f, extra = {}) => ({ status: 0, has_live: true, data_state: 'live', feed_updated_at: f, latest_event_end: '2026-12-19T10:00:00Z', ...extra });
+  const at6 = new Date(Dec - 6 * H).toISOString();
+  for (const [f, mark, words] of [
+    [undefined, 'unknown', 'No current reading: the feed gives no update time that can be checked. Last spill ended 10:00 GMT on 19 Dec.'],
+    [null, 'unknown', 'No current reading: the feed gives no update time that can be checked. Last spill ended 10:00 GMT on 19 Dec.'],
+    ['soon', 'unknown', 'No current reading: the feed gives no update time that can be checked. Last spill ended 10:00 GMT on 19 Dec.'],
+    ['2026-12-20T15:00', 'unknown', 'No current reading: the feed gives no update time that can be checked. Last spill ended 10:00 GMT on 19 Dec.'],
+    [Dec, 'unknown', 'No current reading: the feed gives no update time that can be checked. Last spill ended 10:00 GMT on 19 Dec.'],
+    [new Date(Dec + 60e3).toISOString(), 'unknown', "No current reading: the feed's update time is later than this device's clock. Last spill ended 10:00 GMT on 19 Dec."],
+    [new Date(Dec).toISOString(), 'quiet', 'Not discharging. Last spill ended 10:00 GMT on 19 Dec.'],
+    [at6, 'quiet', 'Not discharging. Last spill ended 10:00 GMT on 19 Dec.'],
+  ]) {
+    assert.equal(M.feedNow(q(f), Dec), mark === 'quiet', String(f));
+    assert.equal(M.mapMark(q(f), Dec), mark, String(f));
+    assert.equal(M.mapLine(q(f), Dec), words, String(f));
+  }
+  const past6 = new Date(Dec - 6 * H - 60e3).toISOString();
+  assert.equal(M.mapMark(q(past6), Dec), 'unknown', 'six hours and a minute: not current');
+  assert.match(M.mapLine(q(past6), Dec), /^Not discharging at .*, over six hours ago, so not current\. Last spill ended 10:00 GMT on 19 Dec\.$/);
+  assert.equal(M.feedNow(q(new Date(Dec - 6 * H - 1).toISOString()), Dec), false, 'six hours and a millisecond');
+  assert.equal(M.mapMark(q(undefined, { data_state: undefined }), Dec), 'unknown', 'no data state and no time');
+  // A discharge stays red; without a current time its words give the reading's time, or say it has none.
+  assert.equal(M.mapMark({ status: 1, data_state: 'live' }, Dec), 'spilling');
+  assert.equal(M.mapLine({ status: 1, data_state: 'live' }, Dec), "Discharging at the last reading, which has no time that can be checked against this device's clock.");
+  assert.equal(M.mapLine({ status: 1, data_state: 'live', feed_updated_at: '2026-12-20T01:00:00Z' }, Dec), 'Discharging at the reading of 01:00 GMT on 20 Dec, over six hours ago, so it may have stopped.');
+  assert.equal(M.mapLine({ status: 1, data_state: 'live', feed_updated_at: '2026-12-20T15:00:00Z' }, Dec), 'Discharging now.');
+  // Stale, offline and feed-down overflows keep their own words, which already give their time.
+  assert.equal(M.mapLine({ status: 0, data_state: 'stale' }, Dec), 'No update time from the company.');
+  assert.equal(M.mapLine({ status: -3, last_status: 1, latest_event_end: '2026-12-18T15:20:00Z' }, Dec), 'Discharging when the feed last answered.');
+  // The map uses them at the zoomed-in path, and the reading's time leads the words there too.
+  assert.match(MAP, /const markOf = p => recent && ov\.recent && ov\.recent\(p, recent\) \? 'recent' : \(ov\.markNow \|\| ov\.mark\)\(p\);/);
+  assert.match(MAP, /t = \(ov\.saidNow \|\| ov\.said\)\(f\.properties\)/);
+  assert.match(MAP, /ov\.shown\(n, null, recent\);/);
+  assert.equal((APP.match(/markNow: p => P\.mapMark\(p, now\(\)\), saidNow: p => \[overflowNames\(p\)\.plain, P\.mapLine\(p, now\(\)\), companyName\(p\.company\)\]/g) || []).length, 2, 'both maps');
+  assert.equal(M.readingSaid({ at: Date.parse('2026-12-20T12:01:00Z') }, Dec), 'At the reading of 12:01 GMT on 20 Dec');
+  assert.equal(M.readingSaid({ at: Date.parse('2026-12-20T05:01:00Z') }, Dec), 'At the reading of 05:01 GMT on 20 Dec, 11 h ago', '10 h 39 min, to the nearest hour');
+  assert.equal(M.readingSaid(null, Dec), 'At the last reading');
+  assert.equal(M.readingSaid({ at: Date.parse('2026-12-20T09:00:00Z'), old: true }, Dec), 'At the reading of 09:00 GMT on 20 Dec, 7 h ago', 'too old for stops: its age');
+  assert.equal(M.mapLine(q('2026-12-20T09:00Z'), Dec), 'Not discharging at 09:00 GMT on 20 Dec, over six hours ago, so not current. Last spill ended 10:00 GMT on 19 Dec.');
+  // Zoomed in, the count says how many stops are drawn, or that none can be: never "0 stopped" for a reading too old.
+  assert.equal(M.recentInView({ h: 48, stops: [] }, 2), ', 2 stopped in the last 48 hours');
+  for (const r of [null, { h: 48, old: true }, { h: 48, future: true }, { h: 48, invalid: true }, { withheld: 'no poll time' }])
+    assert.equal(M.recentInView(r, 0), '; spills that have stopped are not shown, with no current reading', JSON.stringify(r));
+  assert.match(APP, /const stops = n && NX_LAYERS\.recent \? P\.recentInView\(r, n\.recent\) : '';/);
 });
 
 test('a link can open the map on a named water, and only on the map view', () => {
@@ -1277,7 +1425,8 @@ test('searched on a phone, the home page gives its room to the field and the res
 // reason before the action and the photo at 17% of the small viewport it is at 111. At 390 x 844: 123, now 140.
 test('a phone\'s first screen of a place: the level, one reason, what to do', () => {
   assert.match(JS, /\$\{a\.modelled \? `<p class="why\$\{a\.why\.length \? ' after' : ''\}">/, 'how the level was made waits where there is a reason');
-  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{a\.why\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
+  // In the next look the first reason is nxWhy's: the same words, with why a low level sits beside an expected spill.
+  assert.match(JS, /\$\{a\.why\.length \? `<p class="why">\$\{\(NEXT \? \[nxWhy\(s, day\), \.\.\.a\.why\.slice\(1\)\] : a\.why\)\.map\(esc\)\.join\(' '\)\}<\/p>` : ''\}/, 'the reason is never moved');
   assert.match(JS, /\$\{a\.clears \? `<p class="why\$\{a\.why\.length \|\| a\.modelled \? ' after' : ''\}">/);
   assert.match(JS, /<p class="apart after">/);
   const order = ['a.modelled ? `<p class="why', 'a.why.length ? `<p class="why">', 'a.clears ? `<p class="why', '<p class="apart after">', '<div class="act">'].map(s => JS.indexOf(s));
