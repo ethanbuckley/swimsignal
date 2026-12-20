@@ -28,6 +28,8 @@ def _load(name: str):
     return mod
 
 
+# points.py does "import fetch"; another test in this worker may have cached a different scripts/*/fetch.py.
+sys.modules.pop("fetch", None)
 pts = _load("points")
 TOKEN = ("https://cds.climate.copernicus.eu/api", "made-up-token", "test")
 
