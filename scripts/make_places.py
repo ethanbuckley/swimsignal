@@ -4,6 +4,11 @@ someone types a starting point, so a town's name never leaves the device.
 
     uv run python scripts/make_places.py                      # downloads OS Open Names (103 MB)
     uv run python scripts/make_places.py opname_csv_gb.zip    # or reads a copy already downloaded
+    uv run python scripts/make_places.py --scotland opname_csv_gb.zip
+
+--scotland writes data/raw/places_scotland.json instead, the same kinds of place in Scotland. It is a file of
+its own so that places.json, which the site reads, is unchanged: only the new location search reads it
+(src/dipcast/site/placesearch.js, not yet on any page).
 
 Kept: every city, town, village, suburban area (Headingley, Didsbury) and "other settlement" in
 England and Wales, about 26,000 names. OS files London's districts (Hackney, Hampstead) and many
@@ -39,6 +44,7 @@ OUT = config.RAW / "places.json"
 URL = "https://api.os.uk/downloads/v1/products/OpenNames/downloads?area=GB&format=CSV&redirect"
 KINDS = {"City": 0, "Town": 1, "Suburban Area": 2, "Other Settlement": 2, "Village": 3}   # the order the list runs in
 COUNTRIES = {"England", "Wales"}
+SCOTLAND = config.RAW / "places_scotland.json"
 CREDIT = "Contains OS data © Crown copyright and database right 2026"
 
 
@@ -64,11 +70,11 @@ def rows(zf: zipfile.ZipFile):
                 yield dict(zip(cols, r))
 
 
-def places(zf: zipfile.ZipFile) -> list[list]:
+def places(zf: zipfile.ZipFile, countries: set[str] = COUNTRIES) -> list[list]:
     to_wgs84 = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy=True)
     found = []
     for d in rows(zf):
-        if d["COUNTRY"] not in COUNTRIES or d["LOCAL_TYPE"] not in KINDS:
+        if d["COUNTRY"] not in countries or d["LOCAL_TYPE"] not in KINDS:
             continue
         lon, lat = to_wgs84.transform(float(d["GEOMETRY_X"]), float(d["GEOMETRY_Y"]))
         # Welsh areas come in both languages ("Sir Benfro - Pembrokeshire"): the English, as the page is.
@@ -93,19 +99,21 @@ def places(zf: zipfile.ZipFile) -> list[list]:
 
 
 def main() -> None:
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else config.CACHE / "os_open_names" / "opname_csv_gb.zip"
+    args = [a for a in sys.argv[1:] if a != "--scotland"]
+    out, countries = (SCOTLAND, {"Scotland"}) if "--scotland" in sys.argv else (OUT, COUNTRIES)
+    src = Path(args[0]) if args else config.CACHE / "os_open_names" / "opname_csv_gb.zip"
     if not src.exists():
         print(f"Downloading OS Open Names to {src}")
         download(src)
     with zipfile.ZipFile(src) as zf:
-        found = places(zf)
+        found = places(zf, countries)
     doc = {"source": "Ordnance Survey, OS Open Names (https://www.ordnancesurvey.co.uk/products/os-open-names)",
            "licence": "Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)",
            "credit": CREDIT,
            "fields": ["name", "lat", "lon"],
            "places": found}
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
-    print(f"{len(found):,} places, {OUT.stat().st_size / 1e3:,.0f} kB: {OUT}")
+    out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"{len(found):,} places, {out.stat().st_size / 1e3:,.0f} kB: {out}")
 
 
 if __name__ == "__main__":

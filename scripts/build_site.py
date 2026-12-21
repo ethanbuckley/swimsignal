@@ -3350,7 +3350,8 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "returning.css", "returning.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "returning.css", "returning.js",
+                 "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
 # every script, stylesheet and typeface preview/index.html names, by the same address, and the two other pages.

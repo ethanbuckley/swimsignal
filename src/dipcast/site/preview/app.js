@@ -1694,6 +1694,7 @@ function saveFile(blob, name) { const a = document.createElement('a'); a.href = 
 // Said in the line under the place's name, looked up when said: the page may have been drawn again meanwhile.
 const toolSaid = msg => { const t = document.getElementById('tool-said'); if (t) t.textContent = msg; };
 async function sharePicture(s, day) {
+  if (window.PVShare) return window.PVShare.card(s, day, 'post', HERO[s.id], DATA);
   const p = P.pictureOf(s, day, DATA, now()), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const v = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const g = c.getContext('2d'), F = v('--font-text'), FD = v('--font-display');
@@ -3080,8 +3081,15 @@ function draw(opts = {}) {
     if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
   if (NEXT) wlMount(key !== lastKey, s);
   if (NEXT && window.PVReturn) window.PVReturn.drawn(route, s);
+  extras(s);
   lastKey = key;
   watchTabs();
+}
+// share.js and keep.js add their own parts to the page just drawn: sharing, the Home Screen, offline.
+function extras(s) {
+  const x = { route, data: DATA, spot: s, day: s ? placeDay(s) : null, photo: s ? HERO[s.id] : null, list: shownList(LISTS).spots, saved: allSaved(LISTS) };
+  if (window.PVShare) window.PVShare.mount(x);
+  if (window.PVKeep) window.PVKeep.mount(x);
 }
 // On a phone the day tabs stay at the top of the screen for the whole page, so the date shown is always in view.
 // Once they have left their own place they drop the level word and keep the day and its mark.
