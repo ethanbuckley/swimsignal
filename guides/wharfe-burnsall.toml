@@ -1,5 +1,6 @@
 # River Wharfe, Burnsall. Desk check of the Yorkshire Dales National Park Authority's page, 29 October 2026.
 # The old riverside car park has closed, so older directions are wrong: recheck before changing "checked".
+# Facts added from the publishers' pages, 21 December 2026 (desk check, not on site).
 checked = 2026-10-29
 how = "desk"
 
@@ -32,3 +33,10 @@ source = "https://www.geograph.org.uk/photo/8120688"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."
+
+[[fact]]
+topic = "rules"
+text = "The National Park Authority says many rivers and lakes in the Yorkshire Dales are privately owned: check access arrangements and get permission where required before entering the water. This is general advice, not permission for this spot."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/plan-your-visit/essential-information/take-care/water-safety-and-swimming/"
+source_name = "Yorkshire Dales National Park Authority"

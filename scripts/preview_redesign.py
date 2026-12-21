@@ -42,7 +42,7 @@ FONTS = ROOT / "src" / "dipcast" / "pages" / "fonts"
 GUIDES = ROOT / "guides"
 LIVE = "https://swimsignal.co.uk"
 sys.path.insert(0, str(ROOT / "src"))
-from dipcast.hero_photos import hero  # noqa: E402  (standard library only: the build's own rule for the photo)
+from dipcast.hero_photos import hero, sizes, with_sizes  # noqa: E402  (standard library only: the build's own rule for the photo)
 
 
 def map_tiles() -> dict:
@@ -56,11 +56,11 @@ def map_tiles() -> dict:
 
 def hero_photos() -> dict:
     """Each spot's opening photo, from guides/<id>.toml by the build's rule, for the files that exist."""
-    out = {}
+    out, held = {}, sizes()
     for path in sorted(GUIDES.glob("*.toml")):
         h = hero(tomllib.loads(path.read_text()).get("photo"))
         if h and (GUIDES / "photos" / h["file"]).is_file():
-            out[path.stem] = h
+            out[path.stem] = with_sizes(h, held)
     return out
 
 
@@ -68,7 +68,6 @@ class Handler(SimpleHTTPRequestHandler):
     data: Path
     offline = False
     built: Path | None = None
-    photos: Path | None = None
 
     def log_message(self, fmt, *args):   # one quiet line per miss, nothing per hit
         if args and str(args[1]).startswith(("4", "5")):
@@ -85,9 +84,6 @@ class Handler(SimpleHTTPRequestHandler):
         if rel.startswith("fonts/"):
             return str(FONTS / rel[len("fonts/"):])
         if rel.startswith("guides/photos/"):
-            larger = self.photos / rel[len("guides/photos/"):] if self.photos else None
-            if larger and larger.is_file():
-                return str(larger)
             return str(GUIDES / "photos" / rel[len("guides/photos/"):])
         if rel.startswith("satview/"):
             return str(self.data / rel)
@@ -102,7 +98,7 @@ class Handler(SimpleHTTPRequestHandler):
         if rel == "":
             return self.redirect("/preview/")
         if rel == "preview/hero-photos.json":
-            return self.send_json(self.larger(hero_photos()))
+            return self.send_json(hero_photos())
         if rel == "water/index.json":   # the bathing waters with no forecast, kept with the forecast files
             kept = self.data / "water-index.json"
             if not kept.is_file() and not self.offline:
@@ -145,16 +141,6 @@ class Handler(SimpleHTTPRequestHandler):
         page = (SITE / "preview" / "index.html").read_text().replace('<base href="../">', '<base href="../../../">', 1)
         self.send_page(page.encode())
 
-    def larger(self, photos: dict) -> dict:
-        """The photo index with the size of each larger copy --photos holds (its manifest.json has them)."""
-        path = self.photos / "manifest.json" if self.photos else None
-        sizes = json.loads(path.read_text()) if path and path.is_file() else {}
-        for h in photos.values():
-            got = sizes.get(h["file"])
-            if got and (self.photos / h["file"]).is_file():
-                h.update(w=got["w"], h=got["h"])
-        return photos
-
     def send_page(self, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
         self.send_response(200)
         self.send_header("Content-Type", kind)
@@ -178,12 +164,9 @@ def main() -> None:
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--built", type=Path, default=None,
                     help="a preview/ folder the build wrote (build_site.write_preview): its pages are served in place of the source's")
-    ap.add_argument("--photos", type=Path, default=None,
-                    help="larger copies of the guides' photos (scripts/fetch_post_photos.py), served in their place")
     args = ap.parse_args()
     args.data.mkdir(parents=True, exist_ok=True)
     Handler.data, Handler.offline = args.data.resolve(), args.offline
-    Handler.photos = args.photos.resolve() if args.photos else None
     Handler.built = args.built.resolve() if args.built else None
     print(f"Redesign preview: http://localhost:{args.port}/preview/   (forecast files in {args.data})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

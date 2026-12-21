@@ -1212,8 +1212,9 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
             f'<span class="d"><span class="dn">{e(d["day"])}</span><span class="bar" style="background:{day_bar(d["level"])}"></span>'
             f'<span class="dw" style="color:{word_colour(d["level"])}">{e(day_word(d["level"]))}</span></span>'
             for d in p.get("days", []))
+        notice = f'<span class="o-tag">{e(p["official"])}</span>' if p.get("official") else ""   # before the levels, never in them
         pl_items.append(f'<li><a href="spot/{e(p["id"])}/">{e(p["name"])}</a> <span class="pkm">{km_said(p["km"])} down</span>'
-                        f'<div class="days">{cells}</div></li>')
+                        f'{notice}<div class="days">{cells}</div></li>')
     places_html = ('<p class="rl-note">Sewage spill risk by day at each listed place, checked by hand and forecast with the rain at the place itself. '
                    f'Low risk is the forecast for sewage pollution, not a safety check.</p><ul class="pls">{"".join(pl_items)}</ul>'
                    if pl_items else "<p>No listed place on this river yet.</p>")
@@ -1261,6 +1262,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 """
 
 
+DESCRIPTION_MAX = 155   # about what a search result shows before cutting
 TITLE_MAX = 60   # a search result shows about this many characters of a title
 
 
@@ -1272,10 +1274,23 @@ def page_title(head: str) -> str:
 
 
 def description(stem: Stem, joins: list, n_dis: int, n_rec: int, as_of: str, along: bool) -> str:
-    """The figures, each with the time they are as at."""
-    lead = (f"Sewage spill risk along the {stem.name} for the next five days, and its" if along else f"The {stem.name}'s")
-    return (f"{lead} {len(joins)} storm overflows on the river and the streams that feed it: {n_dis} discharging and "
-            f"{n_rec} more spilled in the 48 hours to {as_of}. A forecast, not a water test.")
+    """The figures, each with the time they are as at, within DESCRIPTION_MAX so a search result does not cut the
+    caveat off the end. Where the whole would pass it, the least wanted goes first: "for the next five days", then the
+    weekday of the time, then the spills of the last 48 hours. The name, the overflow count and the caveat stay."""
+    name, n = stem.name, len(joins)
+    count = f"{n} storm overflow{'' if n == 1 else 's'}"
+    lead = f"{name} sewage spill risk" if along else f"{name} sewage overflows"
+    short_as_of = re.sub(r"\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day ", "", as_of)
+    text = ""
+    for first, spills in [(f"{lead}, next five days: {count}" if along else f"{lead}: {count}",
+                           f"{n_dis} discharging, {n_rec} more spilled in the 48 hours to {as_of}"),
+                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more spilled in the 48 hours to {as_of}"),
+                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more spilled in 48 h to {short_as_of}"),
+                          (f"{lead}: {count}", "")]:
+        text = f"{first}{'; ' + spills if spills else ''}. A forecast, not a water test."
+        if len(text) <= DESCRIPTION_MAX:
+            return text
+    return text
 
 
 BRAND_SVG = ('<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>')
@@ -1321,7 +1336,7 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .ovs li { padding:10px 0; border-top:1px solid var(--line); font-size:var(--fs-note); line-height:1.45; }
 .ovs li b { font-weight:600; } .ovs .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; box-sizing:border-box; }
 .dot-dis { background:var(--veryhigh); } .dot-rec { border:2.4px solid var(--veryhigh); }
-.pls li { padding:12px 0; border-top:1px solid var(--line); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
+.pls li { padding:12px 0; border-top:1px solid var(--line); } .pls .o-tag { display:block; margin:3px 0 4px; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-note); color:var(--ink); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
 .d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:13px; color:var(--muted); } .bar { height:6px; border-radius:3px; }
 .dw { font-size:13px; font-weight:600; }
@@ -1938,7 +1953,7 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
             continue
         short = re.sub(rf"^{re.escape(name)}(,| at| in)\s*|,\s*{re.escape(name)}$", "", v["name"])
         short = re.sub(rf"^{re.escape(name.removeprefix('River '))} at\s+", "", short)
-        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", [])))
+        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", []), official=v.get("official")))
     return out
 
 
@@ -2061,8 +2076,8 @@ def index_page(rows: list[dict], now: pd.Timestamp, foot: str = "") -> str:
         said = f'<p class="small">{e(REGION_SAID[g][0].upper() + REGION_SAID[g][1:])}.</p>' if g in REGION_SAID else ""
         groups.append(f'<h2 id="{slug(g)}">{e(g)}</h2>{said}<ul class="rivers">{items}</ul>')
     n = len(rows)
-    desc = (f"Sewage spill risk for the next five days along {n} rivers in England and on the Welsh border, and every "
-            "monitored storm overflow on them, by region. A forecast, not a water test.")
+    desc = (f"{n} rivers in England and on the Welsh border: five-day sewage spill risk and every monitored storm "
+            "overflow, by region. A forecast, not a water test.")
     return f"""<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="../"><title>{e(INDEX_TITLE)} · SwimSignal</title><meta name="description" content="{e(desc)}">

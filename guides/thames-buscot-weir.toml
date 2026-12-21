@@ -1,6 +1,7 @@
 # River Thames, Buscot Weir. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
 # who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Facts added from the publishers' pages, 21 December 2026 (desk check, not on site).
+checked = 2026-12-21
 how = "desk"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 263 m from the spot's pin, its camera 257 m; checked against its title, its words, its grid reference and the picture.
@@ -18,3 +19,31 @@ source = "https://www.geograph.org.uk/photo/8024836"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."
+
+[[fact]]
+topic = "parking"
+text = "There is no car park at Buscot Lock. The Environment Agency points to the National Trust car park in Buscot village, about a quarter of a mile away."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/river-thames-lock-and-weir-fishing-site-guides/buscot-lock-and-weir-fishing-site-guide"
+source_name = "Environment Agency lock and weir fishing site guide"
+
+[[fact]]
+topic = "path"
+text = "From the village, follow the public footpath towards the river and take the right fork to the lock."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/river-thames-lock-and-weir-fishing-site-guides/buscot-lock-and-weir-fishing-site-guide"
+source_name = "Environment Agency lock and weir fishing site guide"
+
+[[fact]]
+topic = "toilets"
+text = "The National Trust's Thames walk says there are toilets in Buscot village."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/oxfordshire-buckinghamshire-berkshire/buscot-and-coleshill-estates/thames-walk"
+source_name = "National Trust"
+
+[[fact]]
+topic = "rules"
+text = "The Environment Agency's Thames safety advice says not to go in near weirs, locks, pipes and sluices, which are often linked with strong currents, and not to jump or dive in."
+status = "confirmed"
+source = "https://www.gov.uk/government/news/stay-safe-around-the-river-thames"
+source_name = "Environment Agency"

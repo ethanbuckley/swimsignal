@@ -125,8 +125,9 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;
     // On a wide screen in the next look the search, the days and the place's card float over the map's left 432 px, so
     // the places are fitted into the rest of it (premium pass, 21 December 2026).
-    const side = natural() && matchMedia('(min-width: 960px)').matches;
-    HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), side ? { paddingTopLeft: [448, 24], paddingBottomRight: [72, 24], animate: false } : { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
+    const wide = natural() && matchMedia('(min-width: 960px)').matches, low = natural() && !wide && matchMedia('(max-height: 500px) and (min-width: 600px)').matches, side = wide || low;
+    // On a phone the same controls lie across the top and the foot, so no place starts out beneath them.
+    HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), side ? { paddingTopLeft: [low ? 316 : 448, 24], paddingBottomRight: [72, 24], animate: false } : natural() ? { paddingTopLeft: [16, 128], paddingBottomRight: [16, 118], animate: false } : { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
   homeOverflows().catch(() => {});
 }
 // The places' dots. With clustering on (the next look) and the map zoomed out past CLUSTER_ZOOM, places within
