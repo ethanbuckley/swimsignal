@@ -3,9 +3,12 @@
 Two components for a place's page, working on saved, real records from 21 December 2026. Nothing is on the live site.
 Screenshots are in `prototypes/swim-weather-2026-12/screenshots/`.
 
-- **The next two days, hour by hour** puts rain, wind, gusts, air temperature, cloud, UV, daylight, waves and tide times on
-  one clock. Water temperature and river or lake level sit beside them. Each figure says if it is a forecast, a
-  measurement or an estimate.
+- **Pick a day and an hour** is one strip of six days that scrolls sideways, so it always reaches a weekend. Choose Saturday
+  and 08:00, and the figures for that hour stand above it. They come in three groups that are never mixed:
+  - **The hour:** wind, gusts, direction, rain, air temperature, cloud, UV, and at a beach waves and the next tide.
+  - **The whole day:** the sewage spill forecast, water temperature and daylight.
+  - **The latest reports:** reported spills, flood alerts, bathing advice and the river or lake level. The heading says they
+    are not a forecast for the hour picked.
 - **What the wind crosses to reach you** is a map of a lake. It shows how much open water, and how much high land, lies
   upwind of each part, for the hour picked or any direction the reader turns the wind to.
 
@@ -20,7 +23,7 @@ Code: `prototypes/swim-weather-2026-12/` (components and page), `scripts/wind_ex
 
 | Asked for | On the site today | What this does |
 |---|---|---|
-| Rain | Hourly, from Open-Meteo's API | Same hours, on the shared clock |
+| Rain | Hourly, from Open-Meteo's API | How much in each hour, on the shared clock |
 | Chance of rain | Not shown | How many of the Met Office's 3 other forecast runs have rain |
 | Wind and gusts | The day's strongest, with one direction | Each hour |
 | Air temperature | The day's high | Each hour |
@@ -31,6 +34,9 @@ Code: `prototypes/swim-weather-2026-12/` (components and page), `scripts/wind_ex
 | Tide times | Yes (`tide_gauge.py`) | Reused, with their measured error |
 | Waves and swell | Written but off (`waves_ahead.py`) | Height, time between waves and direction, from a coarser model |
 | River and lake level | Yes | Reused: the last 48 hours |
+| Daily spill forecast | Five days, one level a day | Reused. Shown for the day, never for an hour, with the likeliest overflow and its chance |
+| Reported spills | Yes | Reused: discharging now, and stopped in the 48 hours before |
+| Flood alerts, bathing notices | Yes | Reused. A notice goes above everything else |
 | Water upwind of a lake place | Eight directions, one sentence (`lake_fetch`, `shoreSaid`) | The whole lake, 24 directions, and the land as well |
 
 ## The forecast source, its limits and its cost
@@ -42,9 +48,9 @@ only. So this uses neither. Open-Meteo publishes the same database as files in a
 | | Measured on 21 December |
 |---|---|
 | API calls used | none |
-| 14 points, 8 variables, 48 hours, and waves at one point | 23 seconds |
+| 15 points, six days from both models, waves at one point, and the site's own files | under 35 seconds |
 | 60 points, 1 variable, 48 hours | 6 seconds, six at a time |
-| All 142 listed places, 8 variables | about 2 minutes, scaled up from the line above, not run |
+| All 142 listed places, 8 variables | about 2 minutes for 48 hours from the 2 km model, scaled up from the line above, not run |
 | Cost | £0 |
 
 It needs two Python packages the site does not have (`omfiles`, `s3fs`). They are not added to `pyproject.toml` here.
@@ -66,12 +72,18 @@ promises no uptime either. A build that cannot read it must keep the figures it 
 
 | Figure | Kind | From | Known limit |
 |---|---|---|---|
-| Wind, gust, air, cloud, UV, rain | forecast | Met Office 2 km model | One figure for each 2 km square. Not compared with stations here |
+| Wind, gust, air, cloud, rain, UV: about the first two days | forecast | Met Office 2 km model | One figure for each 2 km square. Not compared with stations here |
+| The same without UV: the days after | forecast | Met Office 10 km model | A 10 km square can hold a lake and a fell. Its rain at this range is one figure for three hours, and the card says so |
+| UV after the first two days | forecast | The site's daily highest, five days | One figure a day. After that it is not known |
+| Sewage spills | forecast | The site's own | One level for a whole day, five days. None for beaches. The chance shown is for the single likeliest overflow, not for any spill at all |
+| Reported spills | reported | Water companies' monitors | A monitor with no reading is counted as not known. A report says a discharge happened, not what is in the water |
+| Flood alerts | official | Environment Agency | Not read for beaches here |
+| Bathing advice | official | Environment Agency | The build cannot read the current list, so the card says "Not read" and links to it. It never says there is none |
 | "None of 3 other forecast runs have rain" | forecast | Met Office ensemble | Three runs can only say 0, 1, 2 or 3. It is not shown as a percentage, because 33% would look more exact than it is |
 | Waves | forecast | Météo-France and Copernicus, about 8 km | The nearest sea point to Combe Martin is 10 km out. **Not checked at any beach** |
-| Sea temperature | forecast | Copernicus | The day's average, about 1 km off the beach |
+| Sea temperature | forecast | Copernicus | The day's average, about 1 km off the beach. Three days |
 | Tide times | estimate | The site's own | 9 times in 10 within 14 minutes at Ilfracombe |
-| Lake and river temperature | estimate | The site's own | Typically within 2 °C |
+| Lake and river temperature | estimate | The site's own | Typically within 2 °C. Rivers have four days ahead. Lakes have today only, so a later day says not known |
 | River and lake level | measured | Environment Agency | The gauge can be some way off, and the page says how far |
 | Sunrise and sunset | worked out | The sun's position | Hills are ignored |
 | Water upwind, land upwind | shape on a map | Environment Agency outlines, OS Terrain 50 | Unvalidated as a guide to wind |
@@ -126,35 +138,39 @@ This would reverse a decided line, so it needs Ethan's yes. No live file is chan
 For the owner of the shared frontend files. Each step stands on its own.
 
 1. **The hourly part, all places.** Load `swim-hours.js` and `swim-weather.css`, give the script an empty element, and call
-   `SwimHours.mount(element, forecast, place)`. It replaces the wind, air, UV and sunset cells, so take those out or the page
-   says them twice. It has its own card with a white ground, made to sit on the Waterline page.
+   `SwimHours.mount(element, forecast, place, { nameOf })`. It replaces the wind, air, UV and sunset cells, so take those out or
+   the page says them twice. The page's own answer for the day stays the main one: this shows the spill forecast alone, and the
+   page's level also counts a poor rating, a sample or algae. If the two differ, pass the page's level in. It has its own card with a white ground, made to sit on the Waterline page.
 2. **The data step.** Run `forecast.py`'s reading in the site build once for each Met Office run (four a day), into one small file a place:
-   about 3 kB each, or 5 kB compressed for the six here together. Build it beside the current figures for two weeks and compare
+   about 7 kB each, or 2 kB compressed. Build it beside the current figures for two weeks and compare
    them before showing it. Keep the last good file, and say its age when it is over 12 hours old.
 3. **The lake map, for lakes with a listed place.** `LakeWind.mount(element, lake, { image, spot, wind })`, loaded when a reader
    opens it. The shapes never change, so they are built once and stored. Pass `setWind` the hour picked in the timeline.
-4. **Not yet:** waves at beaches, until they are compared with buoys as `WAVES-AHEAD` did for the finer model.
+4. **Fill the two gaps at the weekend.** On a Monday, Saturday is day six: past the five-day spill forecast, and past any lake
+   temperature. The page says so. Carrying the spill forecast to a sixth day needs its own check first.
+5. **Not yet:** waves at beaches, until they are compared with buoys as `WAVES-AHEAD` did for the finer model.
    Any wind figure for part of a lake.
 
 Colours come from the site's variables. The `--sw-` names on `.sw` restyle all the parts. No colour kept for risk is used.
 
 | Size, compressed | |
 |---|---|
-| `swim-hours.js`, `lake-wind.js`, `swim-weather.css` | 7, 6 and 3 kB |
+| `swim-hours.js`, `lake-wind.js`, `swim-weather.css` | 9, 6 and 3 kB |
 | One lake: shapes and picture | 53 and 41 kB for Windermere, the largest |
 
-Design marks (docs/DESIGN.md's rule). **New:** the shared hourly clock, the lake map, the two upwind shapes, rain said as runs out of three.
+Design marks (docs/DESIGN.md's rule). **New:** the six-day strip and its three groups, UV by the hour, the lake map, the two upwind shapes, rain said as runs out of three.
 **Already decided:** no score or verdict on a swim, tide times with their error, no lake wave height, UK clock times,
 each figure's kind said. **Reversing:** UV below "high" is shown here because the hours need a figure (the site leaves it out);
 `shoreSaid`'s "sheltered", only if Ethan agrees. DESIGN.md itself is unchanged, because another branch is editing it.
 
 ## Checked
 
-- 20 Python tests and 12 Node tests on the shapes, the forecast grid, missing figures, the words and every saved file.
-- Headless Chrome at 320, 390, 768, 1,280 and 1,440 px on five places and six lakes: no sideways scroll and no script error.
+- 23 Python tests and 16 Node tests on the shapes, the join of the two models, missing figures, the words and every saved file,
+  at every hour of the six days.
+- Headless Chrome at 320, 390, 768, 1,280 and 1,440 px on six places and six lakes: no sideways scroll and no script error.
 - axe-core 4 found no failure at 320, 390 and 1,280 px, with the tables open.
 - The hour and wind sliders by keyboard. With reduced motion set, the wind does not move until the reader presses Play.
-- Millerground's hourly wind, gusts and high temperature agreed with the site's own daily figures for 22 and 23 December.
+- In the first build, Millerground's hourly wind, gusts and high temperature agreed with the site's own daily figures for 22 and 23 December.
 
 **Not checked.** Safari and Firefox, a real phone, a screen reader, whether swimmers understand it, the forecasts against
 weather stations, and a summer day. "Water upwind" is a new idea for most readers. Test with a few swimmers whether they read "little water upwind"
@@ -174,7 +190,8 @@ uv run python scripts/wind_exposure/build.py <OS Terrain 50 zip> <folder>
 | Hourly weather | Met Office, through the Open-Meteo Weather API Database | CC BY-SA 4.0; CC BY 4.0. See the question above |
 | Waves | Météo-France and Copernicus Marine, through the same | CC BY 4.0; Copernicus Marine terms |
 | Sea temperature, tide times | Copernicus Marine Service Information | Copernicus Marine terms |
-| Lake outlines, levels | Environment Agency | OGL v3.0 |
+| Reported spills | Water companies, National Storm Overflow Hub | CC BY 4.0 |
+| Lake outlines, levels, flood alerts, bathing notices | Environment Agency | OGL v3.0 |
 | Height of the land | OS Terrain 50 | OGL v3.0 |
 | Lake buoys | UK Centre for Ecology & Hydrology | OGL v3.0 |
 | Regional wind in the test | ERA5, Copernicus Climate Change Service | CC BY 4.0 |

@@ -12,7 +12,8 @@ python3 -m http.server 8899 --bind 127.0.0.1
 
 Then open <http://127.0.0.1:8899/prototypes/swim-weather-2026-12/>. The buttons at the top change the place.
 
-- `swim-hours.js`: `SwimHours.mount(element, forecast, place, { hour, onHour })`
+- `swim-hours.js`: `SwimHours.mount(element, forecast, place, { hour, onHour, nameOf })`. `nameOf` writes an
+  overflow's name as the site does; the page passes `overflowNames` from the live `levels.js`
 - `lake-wind.js`: `LakeWind.mount(element, lake, { image, spot, wind, onFree })`
 - `buoys.js`: `Buoys.mount(element, buoys)`, the four buoys against the failed estimate. For the research page only
 - `swim-weather.css`: every rule is under `.sw`

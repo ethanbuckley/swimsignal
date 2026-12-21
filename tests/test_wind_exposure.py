@@ -85,6 +85,30 @@ def test_wave_direction_is_turned_to_where_the_waves_come_from(monkeypatch):
     assert got["w_from"][0][0] == 90
 
 
+def test_all_figures_of_an_hour_come_from_one_model():
+    nan, n = np.nan, 6
+    near = {k: np.arange(n, dtype=float)[None] for k in (*forecast.NOW_VARS, *forecast.AFTER_VARS)}
+    near["gust"] = np.array([[1, 1, 1, nan, 1, 1.0]])            # one figure missing at hour 3 sends every figure to the later model
+    got = {**near, **{f"g_{k}": np.full((1, n), 9.0) for k in near if k != "uv"}}
+    assert forecast.join(got) == 3
+    assert got["wind"].tolist() == [[0, 1, 2, 9, 9, 9]] and got["rain"].tolist() == [[0, 1, 2, 9, 9, 9]]
+    assert np.isnan(got["uv"][0, 3:]).all() and got["uv"][0, 2] == 2
+
+
+def test_a_monitor_with_no_reading_is_counted_apart():
+    row = {"site_id": "A", "site_name": "A", "distance_km": 1, "status": 0, "data_state": "live", "latest_event_end": "2026-12-21T10:00:00+00:00"}
+    up = [row, {**row, "site_id": "B", "site_name": "B", "data_state": "offline", "status": 1}, {**row, "site_id": "C", "site_name": "C", "status": 1},
+          {**row, "site_id": "D", "site_name": "D", "latest_event_end": "2026-12-18T10:00:00+00:00"}]
+    r = forecast.reported(up, {"C": {"latest_event_start": "2026-12-21T09:00:00+00:00"}}, "2026-12-21T21:00:00+00:00")
+    assert (r["overflows"], r["reading"]) == (4, 3)
+    assert [(x["name"], x["end"] is None) for x in r["list"]] == [("C", True), ("A", False)]
+
+
+def test_an_unread_official_list_is_never_said_to_be_empty():
+    assert forecast.official({"classification": {"url": "https://x"}, "official": None}) == {"state": "unread", "link": "https://x"}
+    assert forecast.official({}) is None
+
+
 def lakes():
     return [json.loads((DATA / f"{x['id']}.json").read_text()) for x in json.loads((DATA / "lakes.json").read_text())]
 
@@ -107,6 +131,7 @@ def test_every_hour_of_the_saved_forecast_is_a_figure_or_none():
             assert len(v) == d["hours"], (p["id"], name)
         assert all(x is None or 0 <= x <= 360 for x in p["hourly"]["from"])
         assert all(g is None or w is None or g >= 0 <= w for g, w in zip(p["hourly"]["gust"], p["hourly"]["wind"], strict=True))
+    assert 48 <= d["coarse_from"] < d["hours"]
     assert set(d["lakes"]) == {x["id"] for x in lakes()}
 
 
