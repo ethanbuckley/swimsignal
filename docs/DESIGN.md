@@ -9965,3 +9965,15 @@ rain, water, weather, official advice, freshness and no feed time, the markup, n
 on the live data of 21 December (a river and a lake). **Not checked:** Safari, a screen reader other than the accessible names
 and the live region, a December build with the grid in the prerender (the screenshots were taken with the grid injected into
 the live prerender).
+
+## Search: river descriptions, a bathing-waters index, a lake pilot (21 December 2026)
+
+[SEARCH-2026-12](SEARCH-2026-12.md) has the audit these come from.
+
+- **River descriptions** (**changes** "Every river", 14 December, "Search"): at most 155 characters. Where the whole
+  would pass that, "next five days" goes first, then the weekday, then the 48-hour counts; the name, the overflow
+  count and "A forecast, not a water test." stay.
+- **`water/`** (**new**): every bathing water's page as a plain link, by nation. Names and counties only.
+- **Lake pages** (**new**, off): the places on one lake, the overflows upstream of any of them with each one's latest
+  annual return, and measured water temperatures by month. No SwimSignal level. A place with overflows upstream and no
+  file of them stops the pages being written, so a fault is never shown as none found.

@@ -699,6 +699,54 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     return {"waters": out}
 
 
+HUB_TITLE = "Bathing waters in the UK and Ireland"
+
+
+def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
+    """water/index.html: every water with a page, by nation and A-Z, as plain links. Names only: no rating and no
+    level, which would go stale in a search result. Where two waters share a name the county, if any, is added."""
+    by: dict[str, list[dict]] = {}
+    for nation, site, _ in waters(directories):
+        if site["id"] in written:
+            by.setdefault(nation, []).append(site)
+    n = sum(map(len, by.values()))
+    desc = f"{n} bathing and monitored waters in the UK and Ireland, each with its official records. Not a water test."
+    url = f"{root}{FOLDER}/"
+    toc, groups = [], []
+    for nation in NATIONS:
+        rows = sorted(by.get(nation, []), key=lambda s: str(s["name"]).casefold())
+        if not rows:
+            continue
+        heading = NATIONS[nation]["place"].removeprefix("the ")
+        hid = nation.replace("_", "-")
+        toc.append(f'<li><a href="{FOLDER}/#{hid}">{escape(heading)}</a> <span class="n">{len(rows)}</span></li>')
+        items = "".join(f'<li><a href="{path(s)}">{escape(str(s["name"]))}</a>'
+                        + (f' <span class="n">{escape(str(s["county"]))}</span>' if s.get("county") else "") + "</li>"
+                        for s in rows)
+        groups.append(f'<h2 id="{hid}">{escape(heading)}</h2><ul class="hub">{items}</ul>')
+    title = f"{HUB_TITLE} · SwimSignal"
+    return f"""<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../"><title>{escape(title)}</title><meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{escape(url)}">
+{share_tags(title, desc, url, root)}<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>ul.hub {{ list-style:none; padding:0; columns:2; column-gap:24px; }} ul.hub li {{ break-inside:avoid; padding:4px 0; }}
+.n {{ color:var(--muted); font-size:var(--fs-note); }} @media (max-width: 480px) {{ ul.hub {{ columns:1; }} }}</style></head>
+<body><header class="top"><a class="brand" href="./">{mark}SwimSignal</a><nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="about.html">About</a></nav></header>
+<main class="doc">
+<h1>Bathing waters</h1>
+<p class="lead">{n} bathing and monitored waters, each with what its official body publishes: ratings, samples and
+notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
+<nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
+{"".join(groups)}
+</main>
+<footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>
+</body></html>
+"""
+
+
 def waters(directories: dict) -> list[tuple[str, dict, dict]]:
     """(nation, site, snapshot) for every water with an id that can be a folder name, in the order given. An id two
     directories share keeps its first water: one address, one page. directories: {nation: snapshot or None}."""

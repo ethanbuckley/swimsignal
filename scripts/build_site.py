@@ -4613,12 +4613,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
                                          "northern_ireland": northern_ireland}, token, root=root, spots=paged)   # water/<id>/, the coverage page's rows
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
-    write_every_spot(site, paged, root, token, river_rows)   # spots.html, the spots' pages as plain links
+    lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
+    write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs))   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
-                                              + (["wildlife/"] if wildlife_page else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["wildlife/"] if wildlife_page else []) + (["water/"] if water_ids else [])
+                                              + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -6656,6 +6658,43 @@ def write_wildlife_page(site: Path, spots: list[dict], directories: dict, water_
         return False
 
 
+def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, root: str | None = None,
+                     returns: Path | None = None, temps: Path | None = None, now: pd.Timestamp | None = None) -> list[str]:
+    """lake/<slug>/ and lake/ (src/dipcast/lake_pages.py, docs/SEARCH-2026-12.md), with DIPCAST_LAKE_PAGES=1 only.
+    Returns the slugs written, for the sitemap; with the switch off, or on any failure, none and no lake/ folder."""
+    from dipcast import lake_pages, overflow_record
+    shutil.rmtree(site / lake_pages.FOLDER, ignore_errors=True)
+    if os.environ.get("DIPCAST_LAKE_PAGES", "").strip() != "1":
+        return []
+    try:
+        root = root or site_url()
+        lakes = lake_pages.plan(spots)
+        if not lakes:
+            return []
+        upstream = upstream_rows(site, spots)
+        ids = {o["id"] for lake in lakes for o in lake_pages.overflows(lake, upstream)}
+        try:
+            held = overflow_record.load_returns(returns or config.PROCESSED / "annual_returns.parquet", ids)
+        except Exception as e:  # noqa: BLE001 - without the returns the table cannot say what was counted
+            announce(f"Lake pages not written: the annual returns could not be read ({e})")
+            return []
+        doc = lake_pages.read_temperatures(temps or LAKE_TEMPS)
+        paged = overflow_page_ids(site, spots)
+        now = now if now is not None else pd.Timestamp.now(tz="Europe/London")
+        as_of = now.tz_convert("Europe/London").strftime("%-d %B %Y")
+        pages = {lake["slug"]: lake_pages.page(lake, upstream, held, doc, paged, as_of, root, MARK) for lake in lakes}
+        pages[""] = lake_pages.index_page(lakes, root, MARK)
+        for name, html in pages.items():
+            folder = site / lake_pages.FOLDER / name
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        return [lake["slug"] for lake in lakes]
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Lake pages not written: {e}")
+        shutil.rmtree(site / "lake", ignore_errors=True)
+        return []
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -6728,6 +6767,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
     log.info("water share cards: %d drawn, %d kept from the cache, %d left with the shared picture, %.1f s",
              n_cards["drawn"], n_cards["kept"], n_cards["none"], cards_s)
+    if ids:   # water/, every one of these pages as a plain link: without it some had no link from any page
+        hub = water_pages.hub_page(directories, set(ids), MARK, root)
+        (site / water_pages.FOLDER / "index.html").write_text(with_counter(with_phone_nav(hub), token))
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
                                                                          ensure_ascii=False, separators=(",", ":")))
@@ -6817,7 +6859,7 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
     return rows
 
 
-def every_spot_body(spots: list[dict], rivers: list[dict] | None = None) -> str:
+def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters: int = 0, lakes: bool = False) -> str:
     """The page's <main>: the opening, the areas as a contents list, then each area's spots, then the river pages
     (write_river_pages' rows), when there are any."""
     by: dict[str, list[dict]] = {}
@@ -6841,13 +6883,19 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None) -> str:
                    'and up the streams that feed it, and which spilled in the last 48 hours. The rivers with a listed place:</p>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
                                                    for r in sorted(placed, key=lambda r: r["title"].casefold())) + '</ul>')
+    if lakes:
+        out.append('<h2 id="lakes">Lakes</h2><p><a href="lake/">Lakes with more than one listed place</a>.</p>')
+    if waters:
+        out.append(f'<h2 id="waters">Bathing waters</h2><p><a href="water/">{waters} bathing and monitored waters</a> on the '
+                   'coast and inland in the UK and Ireland, each with what its official body publishes.</p>')
     out.append('<p>A spot missing? <a href="feedback.html?type=spot">Ask for it to be added</a>.</p>')
     return "\n".join(out)
 
 
-def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None) -> None:
+def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None,
+                     waters: int = 0, lakes: bool = False) -> None:
     """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote) and the river pages."""
-    slots = {"mark": MARK, "body": every_spot_body(spots, rivers), "description": escape(EVERY_SPOT_DESCRIPTION)}
+    slots = {"mark": MARK, "body": every_spot_body(spots, rivers, waters, lakes), "description": escape(EVERY_SPOT_DESCRIPTION)}
     page = EVERY_SPOT.read_text()
     missing = set(re.findall(r"\{\{(\w+)\}\}", page)) - slots.keys()
     if missing:
