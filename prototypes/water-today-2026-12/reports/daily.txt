@@ -1,0 +1,25 @@
+Water Today, daily briefing: 21:08 on 21 December 2026
+PROTOTYPE. Not published by SwimSignal and not for quotation.
+
+- 527 of 13,907 storm overflows in the nine English companies' feeds with a current reading were reported as discharging at 21:08 on 21 December 2026.
+- In the 24 hours before that, a discharge began at 1,556 overflows and ended at 1,423.
+- 307 of 14,214 overflows had no current reading, so what they were doing is not known.
+- On 20 December 2026 the middle one of 835 Environment Agency rain gauges in England recorded 1.1 mm, and the wettest 32.6 mm.
+- 35 of 2,051 river gauges in England were above their typical range at 22:39 on 21 December 2026. Over 24 hours 253 rose and 183 fell, of 2,048 that could be compared.
+- No severe flood warnings, no flood warnings and 23 flood alerts were in force in England at 22:39 on 21 December 2026. Official bathing notices could not be read in full for any nation, so none are counted here. That does not mean there are none.
+
+A count of discharges says nothing of how much was discharged or what is in the water. It is not a measure of contamination and not swimming advice.
+
+How each figure is counted
+- Discharging when last read: Storm overflows whose monitor was reporting a discharge when the feeds were last read. 13,907 of 14,214 overflows had a current reading. The rest were offline or their record had stopped updating.
+- Began in the last 24 hours: Overflows with at least one discharge that began in the 24 hours to the last reading. An overflow counts once, however many times it started. 13,957 of 14,214 overflows had a current reading at least once on that day or the day before. A feed gives only each overflow's latest event, so a short discharge between two readings can be missed.
+- Ended in the last 24 hours: Overflows with at least one discharge that the company reported as ended in those 24 hours. The same overflow can also be in the figure for discharges that began. 13,957 of 14,214 overflows had a current reading at least once on that day or the day before. A feed gives only each overflow's latest event, so a short discharge between two readings can be missed. An end is missed when a new discharge replaces it in the feed first, so this is the more likely of the two to be low.
+- Rain at the middle gauge: The median of the gauges' totals for the day, midnight to midnight UTC: half the gauges had more, half had less. The gauges are not evenly spread, so it is not the average rain over the land. 835 gauges had at least 90% of the day's readings and a position. 2 more were incomplete.
+- River gauges above their typical range: River gauges reading above the typical range the Environment Agency publishes for them. The range is one range for the whole year, so this does not say whether a river is high for the time of year. 2,051 of 2,216 river gauges with a typical range had a recent reading.
+- River gauges rising: Gauges up by at least a tenth of their typical range since 24 hours before their latest reading. 2,048 of 2,051 gauges could be compared.
+
+Sources
+- The nine English water companies' live storm overflow feeds, National Storm Overflow Hub, CC BY 4.0
+- Environment Agency real-time flood-monitoring API (Beta), Open Government Licence v3.0
+
+Written by fixed rules from the data, not by a language model.
