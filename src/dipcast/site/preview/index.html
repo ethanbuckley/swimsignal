@@ -18,6 +18,7 @@
      under html.nx, so the page above is drawn in it from the first paint. "?ui=current" opens the earlier look in
      this browser and keeps it; "?ui=next" goes back. preview/app.js reads the class this sets. -->
 <link rel="stylesheet" href="preview/next.css">
+<link rel="stylesheet" href="preview/returning.css">
 <script>(function (d) { try { var q = new URLSearchParams(location.search).get('ui');
   if (q === 'current') localStorage.setItem('dipcast.ui', 'current'); else if (q === 'next') localStorage.removeItem('dipcast.ui');
   if (localStorage.getItem('dipcast.ui') === 'current') d.classList.remove('nx');
@@ -80,6 +81,8 @@
 <script src="preview/fivedays.js"></script>
 <!-- Wildlife recorded nearby: shades the sheet's map for a group and years picked (the build writes the sheet). -->
 <script src="preview/wildlife.js"></script>
+<!-- Coming back: the first save, what changed, the swimming days ahead and watched swims. -->
+<script src="preview/returning.js"></script>
 <script src="preview/app.js"></script>
 </body>
 </html>

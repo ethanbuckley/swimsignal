@@ -436,7 +436,7 @@ function nxResults(day) {
   if (TREAT) return TREAT.homeBody(day);
   const mine = knownSaved().map(spotOf).filter(Boolean), picks = nxPicks(day), shown = [];
   const t = P.tally(DATA.spots, day);
-  return `${mine.length ? nxYours(mine, day, shown) : ''}${here ? nxNearby(day) : ''}${nxPickRow(picks, day, shown)}${nxAreas(day, shown)}
+  return `${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxYours(mine, day, shown) : ''}${here ? nxNearby(day) : ''}${nxPickRow(picks, day, shown)}${nxAreas(day, shown)}
     <p class="meta nx-issued">${t.low} of the ${t.n} places at low risk ${esc(dayWord(day))}. ${nxIssued()}. <a href="${link({ view: 'map', day })}">See them on the map</a>.</p>
     ${nxCredits(shown)}
     ${supportHtml()}`;
@@ -469,7 +469,7 @@ function nxYours(mine, day, shown) {
   const brief = briefSpots(), cold = brief.some(x => P.coldSaid(P.waterTemp(x, today(), now())));
   const card = (x, i) => `<li class="nx-pc${i === 0 ? ' nx-lead' : ''}"><a class="nx-pcph" href="${link({ id: x.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(x.id, 'nx-photo', i === 0)}</a>
     <div class="nx-pcb"><div class="nx-fhead"><a class="nx-fname" href="${link({ id: x.id, day })}"><b>${esc(x.name)}</b>${sub(x) ? `<span>${esc(sub(x))}</span>` : ''}</a>${nxChip(dayLevel(x, day))}</div>
-    ${nxNotice(x, true)}<div class="nx-pcdays">${nxDayHead()}${nxCells(x)}</div>${i === 0 ? changed : ''}</div>${NX_IC.chev}</li>`;
+    ${nxNotice(x, true)}<div class="nx-pcdays">${nxDayHead()}${nxCells(x)}</div>${i === 0 && !window.PVReturn ? changed : ''}</div>${NX_IC.chev}</li>`;
   return `<section class="nx-sec nx-yours" aria-labelledby="yours-h"><div class="nx-h"><h2 id="yours-h">Your places</h2><a href="${link({ view: 'saved' })}">${mine.length > list.length ? `All ${mine.length}` : 'See all'}</a></div>
     <ul class="nx-pcards">${list.map(card).join('')}</ul>
     <p class="nx-more-line"><button type="button" class="textbtn" data-do="jump" data-to="nx-brief">Today's readings for your places</button></p></section>
@@ -709,6 +709,7 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
+      ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
@@ -2653,6 +2654,7 @@ function pnPlaceHtml(s) {
       ${actions}
       ${share}
       </div>
+      ${window.PVReturn ? window.PVReturn.placeSlot(s, day) : ''}
     </div>
     <div class="pn-right">
       <div class="pn-col">
@@ -2905,6 +2907,7 @@ function draw(opts = {}) {
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }
+  if (NEXT && window.PVReturn) window.PVReturn.drawn(route, s);
   if (NEXT && LOOK === 'c' && !s && !route.view) nxHomeMap();
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
   if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;
@@ -3164,6 +3167,10 @@ window.PVBuilt = {
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
+
+// Coming back (returning.js): what it may read and do here.
+if (window.PVReturn) window.PVReturn.init({ P, data: () => DATA, now, spot: spotOf, saved: savedIds, add: id => setLists(addToList(LISTS, shownList(LISTS).id, id)), note: noteMorning,
+  link, route: () => route, draw, count: (e, id) => countAction(e, id), alertsChanged: () => { alertsOn = null; } });
 
 // As the site's own pages they are kept for the water's edge as the app's are, by the site's worker (sw.js), unless
 // the offline copy has been turned off in this browser (the app's "Your data"). A preview starts no worker: it is
