@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Upstream explorer (experimental) · SwimSignal</title>
+<!-- Published only with DIPCAST_UPSTREAM_EXPLORER=1 (scripts/build_site.py, write_upstream_explorer), and linked from no page. -->
+<link rel="stylesheet" href="explorer.css">
+<style>
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(../fonts/Figtree-latin.woff2) format("woff2"); }
+body { margin: 0; background: #07303a; color: #f2f9f8; font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.note { margin: 0; padding: 10px 16px; font-size: 14px; line-height: 1.4; color: #3a2a05; background: #fff4dc; } .note a { color: inherit; } .places { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 4px 16px; font-size: 15px; background: #07303a; } .places a { display: inline-flex; align-items: center; min-height: 44px; color: #a9e6e5; } .places a[aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+@media (max-width: 899px) { .places { flex-wrap: nowrap; overflow-x: auto; } .places a { flex: none; } }
+</style>
+</head>
+<body>
+<header><p class="note"><b>A trial, not a live page.</b> It shows saved records read on <span id="made">an earlier day</span>. Do not use it to decide on a swim.</p></header>
+<nav class="places" aria-label="Places"></nav>
+<main><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Upstream explorer</h1><div id="explorer"><p style="padding:24px 16px">Reading the records.</p></div></main>
+<script src="upstream.js"></script>
+<script src="explorer.js"></script>
+<script>
+(async () => {
+  const get = async f => { const r = await fetch(`data/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
+  const places = (await get('index.json')).places.filter(p => p.files.includes('latest')), id = new URLSearchParams(location.search).get('place'), p = places.find(x => x.id === id) || places[0];
+  const nav = document.querySelector('.places');
+  for (const x of places) { const a = document.createElement('a'); a.href = `?place=${encodeURIComponent(x.id)}`; a.textContent = x.name; if (x === p) a.setAttribute('aria-current', 'page'); nav.append(a); }
+  const now = nav.querySelector('[aria-current]'); nav.scrollLeft = Math.max(0, now.offsetLeft - 16);
+  const [latest, replay] = await Promise.all(['latest', 'replay'].map(k => (p.files.includes(k) ? get(`${p.id}.${k}.json`) : null)));
+  document.getElementById('made').textContent = new Date(latest.made_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+  window.explorer = UpstreamExplorer.mount(document.getElementById('explorer'), { latest, replay });
+  document.body.dataset.ready = '1';
+})().catch(e => { document.getElementById('explorer').innerHTML = '<p style="padding:24px 16px">The saved records could not be read. Try again later.</p>'; console.error(e); });
+</script>
+</body>
+</html>

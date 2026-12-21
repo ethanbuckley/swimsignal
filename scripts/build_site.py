@@ -165,8 +165,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 17 November 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 17 November 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 22 December 2026.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 22 December 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -815,7 +815,7 @@ def with_tiles(html: str, name: str, tiles: dict | None) -> str:
 
 
 def privacy_updated(html: str, what: str) -> str:
-    """Say after the privacy notice's date what a setting added: "Last updated 17 November 2026
+    """Say after the privacy notice's date what a setting added: "Last updated 22 December 2026
     (page-view counter, tips)"."""
     return re.sub(r"(Last updated [^.<(]*?)(?: \(([^)]*)\))?\.", lambda m: f"{m[1]} ({m[2] + ', ' if m[2] else ''}{what}).",
                   html, count=1)
@@ -3348,7 +3348,8 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "returning.css", "returning.js",
+                 "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
 # every script, stylesheet and typeface preview/index.html names, by the same address, and the two other pages.
@@ -4648,6 +4649,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / GOOGLE_VERIFY).write_text(f"google-site-verification: {GOOGLE_VERIFY}")
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
+    write_upstream_explorer(site)   # upstream-explorer/, only with DIPCAST_UPSTREAM_EXPLORER=1
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
     write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
     write_samples(site, token, root, results)   # every EA E. coli sample at a bathing water, from the research export: before the data page lists data/research/
@@ -5165,6 +5167,27 @@ def write_lakes(site: Path, token: str | None = None, root: str | None = None) -
     write_lake_observations(site)
     write_lake_imagery(site)
     return write_scripted_page(site, "lakes.html", ("lakes.js",), ("lakes.js",), token, root)
+
+
+# The upstream explorer (docs/UPSTREAM-EXPLORER-2026-12.md): an experiment, published only with
+# DIPCAST_UPSTREAM_EXPLORER=1. Its page is asked not to be listed, no page links to it, and it is not in the sitemap or
+# the offline copy. It reads the demonstration's saved records and its rules for reading them; the build fetches nothing.
+UPSTREAM_EXPLORER_PAGE = TEMPLATE.parent / "upstream-explorer"
+UPSTREAM_DEMO = ROOT / "prototypes" / "upstream-history-2026-12"
+
+
+def write_upstream_explorer(site: Path, on: bool | None = None) -> int:
+    """upstream-explorer/ beside the app, or, switched off, no such folder. Returns the number of files."""
+    out = site / "upstream-explorer"
+    shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
+    if not (config.UPSTREAM_EXPLORER if on is None else on):
+        return 0
+    (out / "data").mkdir(parents=True)
+    files = [(f, out / f.name) for f in sorted(UPSTREAM_EXPLORER_PAGE.iterdir()) if f.is_file()] + [(UPSTREAM_DEMO / "upstream.js", out / "upstream.js")]
+    files += [(f, out / "data" / f.name) for f in sorted((UPSTREAM_DEMO / "data").glob("*.json")) if not f.name.endswith(".history.json")]
+    for a, b in files:
+        shutil.copyfile(a, b)
+    return len(files)
 
 
 # The Research Lab (docs/RESEARCH-LAB-LIVE-2026-11.md): exploratory exhibits on data already read, written and run

@@ -10048,3 +10048,46 @@ caption that says so.
 
 The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day marker follows the finger. A place's photo is
 carried from Home to its page where the browser can (view transitions). With reduced motion on, nothing moves.
+
+## Coming back to a saved place (21 December 2026)
+
+On the redesign's Home, Saved and place pages (`preview/returning.js`, `returning.css`). The journey as it was, what was built
+and what is counted are in `docs/RETURNING-2026-12.md`.
+
+- **What saving does, said before and after a save** (**new**).
+- **What has changed, on Home** (**already decided**, "Your places first: a morning briefing", 15 December: this browser's own
+  notes, the time of the look, no reason for a change). **New:** the last look is compared first, then an earlier day, and
+  later days whose level moved are listed. It takes the place of the redesign's one "Changed" line.
+- **Your weekend, against what suits you** (**new**). The levels are the day strip's. A missing figure is "Cannot say", never a
+  match. No score and no ranking. "Matches what you chose" is about the swimmer's choices, never "safe".
+- **Watch this swim** (**new**). The comparison is the outing's (`outingwatch.js`). It is the one way to ask about
+  a day: a raised place's own offer for its next low day gives way to it, and an alert already on there can still be stopped.
+- **Alerts turned on from a place's page** (**reversing** "Nothing is turned on from a spot", written with the alert for a date).
+  That rule kept the wording about what is sent in one place. Here the same facts are shown on the place's page, before the
+  browser asks, and only after a day is watched and "Notify me" is pressed.
+- **Why notifications cannot work here is said** (**reversing** "nothing is said, as on a saved card"), but only to someone who
+  is watching a day.
+- No account, no new alert service and no new message (**already decided**).
+
+Each part is one call in `app.js` (`PVReturn.homeSlot`, `placeSlot`, `savedSlot`, `drawn`), returning markup or nothing, so a
+new treatment of Home or the place page can move it.
+
+## Sharing and keeping (21 December 2026)
+
+`preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at
+the end of `draw()`.
+
+- **The picture** of a place now carries the place's photo, the water and air where the page
+  has them, when it was made, and the place's address for that day. "For a story" is the same at 1080 x 1920, clear of a
+  story app's own buttons at the foot. In Facebook's and Instagram's browsers, where a download often does nothing, the
+  picture is shown to press and hold.
+- **The photo's licence** (CC BY-SA 2.0). A card travels without the page around it, so under the photo it gives the
+  title, the photographer, the date, the address of the original, the licence's address, that the photo was cropped, and
+  that the crop is shared under the same licence. A photo whose licence cannot be named is left off the card.
+- **A day with friends**: on Saved, the places in the list shown and one day, as a link (`lists.js` `shareHash` with
+  `day=`). A link for a day the forecast no longer covers says so.
+- **The Home Screen**: offered only once a place is saved, on Saved and on a saved place's page, in the page's flow,
+  never fixed over the tab bar. "Not now" puts it away for good. An iPhone's Home Screen app keeps its own storage, so
+  the steps start with copying the link to the saved places.
+- **Offline**: a notice with the forecast's issue time whenever the device says it is offline. A page left for more than
+  30 minutes is loaded afresh on return, unless something typed would be lost.
