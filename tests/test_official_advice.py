@@ -339,4 +339,4 @@ def test_restricts_is_the_reviewers_explicit_true_or_false_and_is_carried_as_giv
     # The repo's own file gives both approvals (EA and Waverley, Frensham) as restricting.
     mine = oa.load_approvals(oa.APPROVALS_FILE, now=datetime.now(oa.TZ))
     assert [a["restricts"] for a in mine.values()] == [True, True]
-    assert [a["line"] for a in mine.values()] == [LINE]
+    assert [a["line"] for a in mine.values()] == [LINE, "Waverley Borough Council: notice (blue green algae) since 19 Jun 2026"]
