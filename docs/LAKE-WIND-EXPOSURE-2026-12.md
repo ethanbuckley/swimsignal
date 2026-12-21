@@ -66,8 +66,8 @@ direction is the wind over the hills; in a valley the wind on the water can blow
 ## Results
 
 Added 21 December 2026, after the run. Everything above the line is as committed in 43bc2c8, before ERA5 was fetched.
-`validate.py`'s fetch was changed after that commit to read the same bucket another way; the scoring code was not. The
-full output is `LAKE-WIND-EXPOSURE-2026-12-score.json`.
+`validate.py`'s fetch was changed after that commit to read the same bucket another way; the scoring code was not. Later
+the score file gained one more list, `held_out_ratio`, to draw the picture from; every figure below stayed the same. The full output is `LAKE-WIND-EXPOSURE-2026-12-score.json`.
 
 **Verdict: the test fails. The page may not combine hills and water into one shelter figure.** Conditions 1 and 2 fail.
 Conditions 3 and 4 hold.

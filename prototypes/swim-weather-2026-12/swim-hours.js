@@ -35,16 +35,16 @@ const SwimHours = (() => {
     const i = Math.round((t - Date.parse(w.start)) / (w.step_h * HOUR)), h = w.height[i];
     return nil(h) ? null : { height: h, period: w.period[i], from: w.from[i], at: Date.parse(w.start) + i * w.step_h * HOUR };
   }
-  // What a gauge measured, in plain numbers: no word such as "safe" or "normal".
+  // What a gauge measured, in plain numbers, with no verdict.
   function levelSaid(l) {
     if (!l) return null;
     const a = l.mm[0], b = l.mm.at(-1), cm = Math.round((b - a) / 10);
     return { now: `${(b / 1000).toFixed(2)} m`, change: nil(a) || nil(b) ? 'Change not known' : cm === 0 ? 'The same as 48 hours before' : `${cm > 0 ? 'Up' : 'Down'} ${Math.abs(cm)} cm in 48 hours`,
       range: nil(l.low_mm) || nil(l.high_mm) || nil(b) ? '' : b > l.high_mm ? 'Above its usual range' : b < l.low_mm ? 'Below its usual range' : 'Within its usual range' };
   }
-  function waterSaid(p) {
+  function waterSaid(p, date) {
     const w = p.water; if (!w) return { v: 'Not known', tag: '', note: 'No sensor or estimate here' };
-    if (w.kind === 'model') return { v: `About ${w.days[0][1]}°`, tag: 'Forecast', note: `Sea model’s average for the day, ${w.km < 1.5 ? 'about 1 km' : `${Math.round(w.km)} km`} off the beach` };
+    if (w.kind === 'model') { const d = w.days.find(x => x[0] === date); return !d ? { v: 'Not known', tag: 'Forecast', note: 'No sea model figure for this day' } : { v: `About ${d[1]}°`, tag: 'Forecast', note: `Sea model’s average for the day, ${w.km < 1.5 ? 'about 1 km' : `${Math.round(w.km)} km`} off the beach` }; }
     return w.kind === 'measured' ? { v: `${w.temp_c}°`, tag: 'Measured', note: '' } : { v: `About ${w.temp_c}°`, tag: 'Estimate', note: `Worked out from air temperature, typically within ${w.within_c}°` };
   }
 
@@ -60,10 +60,11 @@ const SwimHours = (() => {
     const rule = (l, v, m) => { const yy = l.bot - v / m * l.h; return `<line class="sw-grid" x1="${L}" x2="${w - R}" y1="${yy}" y2="${yy}"/><text class="sw-tick" x="${L - 6}" y="${yy + 4}" text-anchor="end">${v}</text>`; };
     // Rain
     const rm = nice(max('rain'), [1, 2, 4, 8, 16]), rain = lane('Rain', 'mm in the hour', 46);
-    out.push(rule(rain, 0, rm), rule(rain, rm, rm), ...ks.map(k => { const v = at(k, 'rain'); if (nil(v) || v < 0.05) return ''; const h = Math.max(2, v / rm * rain.h), bw = Math.min(24, cw - 2), r = Math.min(4, h, bw / 2), x = mid(k) - bw / 2; return `<path class="sw-rain" d="M${x} ${rain.bot}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>`; }));
-    if (max('rain') < 0.05) out.push(`<text class="sw-none" x="${L + 8}" y="${rain.top + rain.h / 2 + 4}">None forecast in these hours</text>`);
+    out.push(rule(rain, 0, rm), rule(rain, rm, rm), ...ks.map(k => { const v = at(k, 'rain'); if (nil(v)) return `<text class="sw-tick" x="${mid(k)}" y="${rain.bot - 4}" text-anchor="middle">?</text>`; if (v < 0.05) return ''; const h = Math.max(2, v / rm * rain.h), bw = Math.min(24, cw - 2), r = Math.min(4, h, bw / 2), x = mid(k) - bw / 2; return `<path class="sw-rain" d="M${x} ${rain.bot}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>`; }));
+    const gaps = ks.filter(k => nil(at(k, 'rain'))).length;
+    if (max('rain') < 0.05) out.push(`<text class="sw-none" x="${L + 8}" y="${rain.top + rain.h / 2 - 2}">${gaps === n ? 'Not known in these hours' : gaps ? 'None forecast. A ? marks an hour not known' : 'None forecast in these hours'}</text>`);
     // Wind and gusts, one scale; arrows point the way the wind blows.
-    const wm = nice(mph(max('gust')), [20, 30, 40, 60, 80, 100]), wind = lane('Wind', 'mph', 84), Y = v => wind.bot - v / wm * wind.h;
+    const wm = nice(mph(Math.max(max('gust'), max('wind'))), [20, 30, 40, 60, 80, 100]), wind = lane('Wind', 'mph', 84), Y = v => wind.bot - v / wm * wind.h;
     const g = ks.map(k => [mid(k), nil(at(k, 'gust')) ? null : Y(at(k, 'gust') / 1.609344)]), s = ks.map(k => [mid(k), nil(at(k, 'wind')) ? null : Y(at(k, 'wind') / 1.609344)]);
     out.push(rule(wind, 0, wm), rule(wind, wm / 2, wm), rule(wind, wm, wm));
     if (g.every(p => p[1] !== null) && s.every(p => p[1] !== null) && n > 1) out.push(`<path class="sw-band" d="${line(g)}${line([...s].reverse()).replace('M', 'L')}Z"/>`);
@@ -74,7 +75,8 @@ const SwimHours = (() => {
     y += 20;
     // Air
     const av = ks.map(k => at(k, 'air')).filter(v => !nil(v)), lo = Math.floor(Math.min(...av) - 1), hi = Math.ceil(Math.max(...av) + 1), air = lane('Air', '°C', 44), YA = v => air.bot - (v - lo) / (hi - lo) * air.h;
-    out.push(...[lo, hi].map(v => `<line class="sw-grid" x1="${L}" x2="${w - R}" y1="${YA(v)}" y2="${YA(v)}"/><text class="sw-tick" x="${L - 6}" y="${YA(v) + 4}" text-anchor="end">${v}</text>`), `<path class="sw-air" d="${line(ks.map(k => [mid(k), nil(at(k, 'air')) ? null : YA(at(k, 'air'))]))}"/>`);
+    if (!av.length) out.push(`<text class="sw-none" x="${L + 8}" y="${air.top + air.h / 2 + 4}">Not known in these hours</text>`);
+    else out.push(...[lo, hi].map(v => `<line class="sw-grid" x1="${L}" x2="${w - R}" y1="${YA(v)}" y2="${YA(v)}"/><text class="sw-tick" x="${L - 6}" y="${YA(v) + 4}" text-anchor="end">${v}</text>`), `<path class="sw-air" d="${line(ks.map(k => [mid(k), nil(at(k, 'air')) ? null : YA(at(k, 'air'))]))}"/>`);
     // Cloud, as a strip of tones
     const cl = lane('Cloud', '% of sky', 14); out.push(...ks.map(k => (nil(at(k, 'cloud')) ? '' : `<rect class="sw-cloud" x="${X(k) + 1}" y="${cl.top}" width="${Math.max(1, cw - 2)}" height="${cl.h}" rx="3" style="opacity:${(0.1 + at(k, 'cloud') / 100 * 0.8).toFixed(2)}"/>`)));
     if (place.waves) {
@@ -82,7 +84,7 @@ const SwimHours = (() => {
       out.push(rule(wl, 0, m), rule(wl, m, m), `<path class="sw-wave" d="${line(ws.map((v, k) => [mid(k), nil(v) ? null : wl.bot - v / m * wl.h]))}"/>`);
     }
     if (place.tide) {
-      const tl = lane('Tide', `at ${esc(place.tide.gauge)}`, 26), a = day.hours[0].t, b = day.hours.at(-1).t + HOUR;
+      const tl = lane('Tide', `at ${esc(place.tide.gauge)}`, w < 480 ? 42 : 26), a = day.hours[0].t, b = day.hours.at(-1).t + HOUR;
       place.tide.times.forEach(([iso, k]) => { const t = Date.parse(iso); if (t < a || t >= b) return; const x = L + (t - a) / HOUR * cw, end = x > w - 70 ? 'end' : x < L + 30 ? 'start' : 'middle'; out.push(`<path class="sw-tide" d="M${x} ${k === 'high' ? tl.top : tl.top + 9}l5 ${k === 'high' ? 9 : -9}h-10z"/><text class="sw-tick" x="${x}" y="${tl.bot - 1}" text-anchor="${end}">${w < 480 ? `<tspan x="${x}" dy="-13">${k === 'high' ? 'High' : 'Low'}</tspan><tspan x="${x}" dy="13">${HHMM.format(t)}</tspan>` : `${k === 'high' ? 'High' : 'Low'} ${HHMM.format(t)}`}</text>`); });
     }
     const foot = y + 2;
@@ -102,7 +104,7 @@ const SwimHours = (() => {
     add('Wind', nil(H.wind[i]) ? 'Not known' : `${mph(H.wind[i])} mph`, 'Forecast', nil(H.from[i]) ? '' : `From the ${fromSaid(H.from[i])}${nil(H.gust[i]) ? '' : `, gusts to ${mph(H.gust[i])}`}`);
     add('Rain', rainSaid(H.rain[i]), 'Forecast', runs ? `In the hour. ${runs[0].toUpperCase()}${runs.slice(1)} other forecast runs have rain` : 'In the hour');
     add('Air', nil(H.air[i]) ? 'Not known' : `${Math.round(H.air[i])}°`, 'Forecast', nil(H.cloud[i]) ? '' : `Cloud ${H.cloud[i]}%, UV index ${nil(H.uv[i]) ? 'not known' : Math.round(H.uv[i])}`);
-    const w = waterSaid(place); add('Water', w.v, w.tag, w.note);
+    const w = waterSaid(place, sun && sun.date); add('Water', w.v, w.tag, w.note);
     const v = waveAt(place, h.t); if (v) add('Waves', `${v.height.toFixed(1)} m`, 'Forecast', `Every ${Math.round(v.period)} s from the ${fromSaid(v.from)}, in open water ${Math.round(place.waves.km)} km away`);
     const t = tideSaid(place, h.t); if (t) add('Tide', t, 'Estimate', `At ${esc(place.tide.gauge)}, ${Math.round(place.tide.km)} km away. 9 times in 10 within ${place.tide.within_min} minutes`);
     if (sun) add('Daylight', `${sun.sunrise} to ${sun.sunset}`, 'Worked out', { dark: 'Dark at this hour', light: 'Light at this hour', part: 'The sun rises or sets in this hour' }[light(h.clock, sun)]);
