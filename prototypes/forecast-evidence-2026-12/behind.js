@@ -1,5 +1,5 @@
 // "How reliable is this forecast?": how past forecasts did at this spot, what today's level rests on and what is
-// missing. A prototype (docs/FORECAST-EVIDENCE-2026-12.md); nothing on the live site loads it.
+// missing. A prototype; nothing on the live site loads it.
 //
 // It adds to evidence.js rather than replacing it: the ages, the overflow and lab sample sentences are that
 // file's own. New here: each row says what kind of thing it is (measured, reported, forecast, estimate),
