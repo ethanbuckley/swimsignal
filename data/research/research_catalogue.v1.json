@@ -1788,6 +1788,13 @@
    "branch": "research/sat-rutland-olci-20261220",
    "branch_exists": true,
    "date": "2026-12-20"
+  },
+  "1106": {
+   "n": 1106,
+   "state": "open",
+   "branch": "claude/forecast-evidence",
+   "branch_exists": true,
+   "date": "2026-12-21"
   }
  },
  "entries": [
@@ -6290,6 +6297,28 @@
    ],
    "prs": [
     1083
+   ]
+  },
+  {
+   "id": "forecast-evidence-2026-12",
+   "title": "Can the forecast's record be judged one spot at a time?",
+   "section": "promising",
+   "topics": [
+    "rivers",
+    "lakes"
+   ],
+   "verdict": "Mostly not yet. For forecasts made the day before, 2 of 90 spots have enough High risk days to compare with a simple average, and at both the difference is not clear.",
+   "scope": "Published level scores, 13 October to 20 December 2026, on seen data. Checked against reported spills, not water samples. The checked days are not a fair sample: half of the High forecasts fall in weeks that mostly could not be checked.",
+   "stage": "development",
+   "stage_note": "Prototype panel (#1106, draft), not on the site. Count the spots again after the winter, by the same rule.",
+   "records": [
+    {
+     "doc": "docs/FORECAST-EVIDENCE-2026-12.md",
+     "quote": "have enough High risk days to compare the forecast with a simple average."
+    }
+   ],
+   "prs": [
+    1106
    ]
   }
  ],
