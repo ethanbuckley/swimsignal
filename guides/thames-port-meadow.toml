@@ -1,6 +1,7 @@
 # River Thames, Port Meadow, Oxford. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
 # who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Facts added from the publishers' pages, 21 December 2026 (desk check, not on site).
+checked = 2026-12-21
 how = "desk"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 98 m from the spot's pin, its camera 53 m; checked against its title, its words, its grid reference and the picture.
@@ -18,3 +19,24 @@ source = "https://www.geograph.org.uk/photo/5957638"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 426, with all metadata removed."
+
+[[fact]]
+topic = "rules"
+text = "Oxford City Council says swimming is not advised at Port Meadow: it is not a designated bathing area and the council does not recommend swimming there, because of water quality risks and submerged objects."
+status = "confirmed"
+source = "https://www.oxford.gov.uk/info/20003/parks_and_open_spaces/823/port_meadow"
+source_name = "Oxford City Council"
+
+[[fact]]
+topic = "parking"
+text = "Godstow Road car park, at the north end, OX2 8PU: 72 spaces with 2 disabled bays, open all hours, 2.1 m height limit. £1.10 up to 1 hour, £3 for 3 to 5 hours, paid by phone or card."
+status = "confirmed"
+source = "https://oxford.gov.uk/directory-record/83/godstow-road-car-park-port-meadow-north"
+source_name = "Oxford City Council"
+
+[[fact]]
+topic = "parking"
+text = "Walton Well Road car park, at the south end, OX2 6ED: 28 spaces with 1 disabled bay, open all hours, 2.1 m height limit. £1.40 up to 1 hour, £4.60 for 3 to 5 hours."
+status = "confirmed"
+source = "https://www.oxford.gov.uk/directory-record/92/walton-well-road-car-park-port-meadow-south"
+source_name = "Oxford City Council"

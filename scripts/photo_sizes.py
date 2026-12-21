@@ -57,7 +57,7 @@ def main() -> None:
             refused.append(h["file"])
         rec = {"sm": write(big if use else GUIDES / "photos" / h["file"], OUT / f"{stem}-sm.webp", SMALL, 72)}
         if use and man[h["file"]]["w"] > h["w"]:
-            rec["lg"] = write(big, OUT / f"{stem}-lg.webp", LARGE, 76)
+            rec["lg"] = write(big, OUT / f"{stem}-lg.webp", LARGE, 66)
             rec["from"] = "Geograph" if man[h["file"]]["via"].startswith("geograph") else "Wikimedia Commons"
         index[h["file"]] = rec
     (OUT / "index.json").write_text(json.dumps(index, indent=0, sort_keys=True) + "\n")

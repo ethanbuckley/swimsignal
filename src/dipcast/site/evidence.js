@@ -112,7 +112,7 @@ function evidenceSample(s, nowMs, html = false) {
   const cmp = q === '<' ? (n <= 900 ? 'under 900' : '') : q === '>' ? (n >= 900 ? 'over 900' : '')
     : n > 900 ? 'over 900' : n === 900 ? 'not over 900' : 'under 900';
   return `${count} E.${sp}coli per 100${sp}ml, taken ${evidenceDate(s.taken_at, nowMs)}`
-    + (cmp ? `: ${html ? `<a href="#about-ecoli">${cmp}</a>` : cmp}` : '') + '.';
+    + (cmp ? `: ${html ? `<a href="about.html#ecoli">${cmp}</a>` : cmp}` : '') + '.';
 }
 
 // The one link from the latest lab sample to every sample here (samples.html), where the build found this bathing
@@ -196,13 +196,13 @@ function evidenceTile(d, nowMs, generatedAt) {
 // applies:
 //  - live: on a plan for today, a low level whose right now is not known (levels.js, nowUnknown) is a forecast
 //    only, after the live status in counts, as a saved card and the answer lead with it (liveHead);
-//  - the track record: whose overflows these are, by their reach (evidenceCompanies), and the share of spills
-//    the live warnings caught there, from the Accuracy page's own figures (verification.json,
-//    live.warning_table: by_company and trained_on), the share linking to its table. The spill model learned
-//    from one company's spills, United Utilities'. On 20 Oct 2026 its warnings had caught 37% of United
-//    Utilities' spills and 2% of the other companies', so the line says which side of that the spot is on. A
-//    share is of forecasts, as on the Accuracy page: each spill was forecast up to five times, from four days
-//    ahead to that morning.
+//  - the company's record: whose overflows these are, by their reach (evidenceCompanies), and the share of
+//    spills the live warnings caught across that company's network, from the Accuracy page's own figures
+//    (verification.json, live.warning_table: by_company and trained_on), the share linking to its table. It is
+//    labelled as the network's, so that nobody reads it as the spot's (Ethan, 21 Dec 2026; until then the line
+//    pooled every company the model did not learn from). The spill model learned from one company's spills,
+//    United Utilities', and the line says so. A share is of forecasts, as on the Accuracy page: each spill was
+//    forecast up to five times, from four days ahead to that morning.
 // Short, since every row in a place says much the same: the counts are a tap away. A spot with no daily
 // forecast (a plain level, a failed forecast) has no track record to give. W is the warning table, or null
 // while it loads or when it failed; the live part does not need it. Returns HTML, or ''.
@@ -221,7 +221,7 @@ function evidenceCompanies(s) {
 // The line in two parts, since a plan says the second once where its spots share it (index.html, planBasis),
 // not the same sentence under each of eight Oxford rows. The first is the row's own: on a plan for today, a
 // low level whose right now is not known. The second is whose overflows these are, with how the live warnings
-// have done at that company, which is often the same for every spot near one place.
+// have done across that company's network, which is often the same for every spot near one place.
 const evidenceForecasts = s => Boolean(s && !s.unlisted && !s.error && evidenceRules().daily(s));
 function evidenceNowGap(s, isToday = false) {
   const R = evidenceRules();
@@ -231,17 +231,23 @@ function evidenceCompanyLine(s, W) {
   if (!evidenceForecasts(s)) return '';
   const by = evidenceCompanies(s), total = [...by.values()].reduce((a, b) => a + b, 0), own = W && W.trained_on;
   if (!own || !(total > 0) || !W.first_day) return '';
-  const since = evidenceDate(W.first_day, Date.parse(W.last_day || W.first_day)), mine = (by.get(own) || 0) >= total / 2;
-  const rows = (W.by_company || []).filter(r => (r.company === own) === mine);
-  const hits = rows.reduce((a, r) => a + (r.hits || 0), 0), made = rows.reduce((a, r) => a + (r.hits || 0) + (r.misses || 0), 0);
-  // Whose: the company the model learned from alone, or the others holding most of the reach, at most two,
-  // each with a quarter of it or more. "Mostly" when those named hold under nine tenths of it.
-  const named = mine ? [[own, by.get(own)]] : [...by].filter(([n, w]) => n !== 'unknown' && n !== own && w >= total / 4).sort((a, b) => b[1] - a[1]).slice(0, 2);
-  const whose = named.length ? `${named.reduce((a, [, w]) => a + w, 0) < 0.9 * total ? 'Mostly ' : ''}${evidenceOwners(named.map(([n]) => n))} overflows` : '';
-  const share = `<a href="verification.html#warnings">${evidencePct(made ? hits / made : 0)} of ${mine ? 'their' : 'other companies\''} spills</a>`;
-  if (made && mine) return `${evidenceCap(whose)}, whose spills the model learned from. Since ${since} it has warned of ${share}.`;
-  if (made) return `${whose ? whose + '. ' : ''}The model learned from ${evidenceOwners([own])}; since ${since} it has warned of ${share}.`;
-  return '';
+  const since = evidenceDate(W.first_day, Date.parse(W.last_day || W.first_day));
+  // Whose: every company with an overflow upstream, the largest share of the reach first, whether or not it has
+  // a record. "Mostly" when those named hold under nine tenths of it (the rest has no company on file). A record
+  // is given only for a company that has one, and with none at all there is no line.
+  const upstream = [...by].filter(([n]) => n !== 'unknown').sort((a, b) => b[1] - a[1]);
+  const names = upstream.map(([n]) => n);
+  const named = names.map(n => ({ n, row: (W.by_company || []).find(r => r.company === n) || {} }))
+    .map(c => ({ ...c, made: (c.row.hits || 0) + (c.row.misses || 0) })).filter(c => c.made);
+  if (!named.length) return '';
+  const owners = names.map(n => evidenceOwners([n]));
+  const whose = `${upstream.reduce((a, [, w]) => a + w, 0) < 0.9 * total ? 'mostly ' : ''}`
+    + (owners.length > 1 ? `${owners.slice(0, -1).join(', ')} and ${owners[owners.length - 1]}` : owners[0]);
+  // Said as the company's, never the spot's: the figure covers every overflow of that company with a live score.
+  const records = named.map(c => `Across ${evidenceOwners([c.n])} network, not only upstream of here, the forecast has warned of `
+    + `<a href="verification.html#warnings">${evidencePct(c.row.hits / c.made)} of spills</a> since ${since}.`);
+  const learned = names.length === 1 && names[0] === own ? 'The spill model learned from these spills.' : `The spill model learned from ${evidenceOwners([own])} spills.`;
+  return `Overflows upstream: ${whose}. ${records.join(' ')} ${learned}`;
 }
 const evidenceCoverage = (s, W, isToday = false) => [evidenceNowGap(s, isToday), evidenceCompanyLine(s, W)].filter(Boolean).join(' ');
 // The warning table, once a visit: a promise of it, or of null when it could not be had.

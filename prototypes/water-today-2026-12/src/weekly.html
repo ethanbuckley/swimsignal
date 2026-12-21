@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>%%TITLE%%</title>
+<style>%%CSS%%</style>
+</head>
+<body data-until="%%UNTIL%%" data-ends="%%ENDS%%">
+<a class="skip" href="#main">Skip to content</a>
+<p class="proto"><b>Prototype.</b> Not published and not for quotation.</p>
+<header class="top wrap"><a class="brand" href="https://swimsignal.co.uk/">SwimSignal</a></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="h1">
+  <p class="name">Water Today, %%RANGE%%</p>
+  <h1 id="h1">%%HEAD%%</h1>
+  <p class="lead">%%LEAD%%</p>
+</section>
+<div class="wrap">
+  <div class="unread" id="older" hidden><h2 class="h3">This is an older week</h2><p>The figures below are for %%RANGE%% only. They do not say what is happening now, so the list of latest discharges is no longer shown.</p></div>
+  <p class="note">%%FIXED%%</p>
+</div>
+<section class="wrap sec" aria-labelledby="d-h">
+  <h2 id="d-h">Day by day</h2>
+  <p class="note">Overflows with at least one discharge that began on the day. An overflow counts once a day, however many times it started.</p>
+  <div class="scroll">%%DAYS%%</div>
+</section>
+<section class="wrap sec" aria-labelledby="r-h">
+  <h2 id="r-h">River basin districts side by side</h2>
+  <p class="note">In name order, not ranked. Districts differ in how many overflows they have and how much rain fell, so a bigger figure does not mean a worse record. %%STEADY%%</p>
+  <div class="scroll">%%DISTRICTS%%</div>
+</section>
+<section class="wrap sec" id="list" aria-labelledby="l-h" hidden>
+  <h2 id="l-h">Latest discharges by river</h2>
+  <p class="note">The last discharge that began in the week on each river, newest first. The water is the one the company lists. A river is listed once for each catchment. %%UNNAMED%%</p>
+  <div class="find"><label>Find a river or catchment<input id="q" type="search" autocomplete="off"></label><label>District<select id="dd"><option value="">All of England</option>%%OPTIONS%%</select></label></div>
+  <p class="note" id="found" role="status"></p>
+  <div class="scroll">%%RIVERS%%</div>
+  <p class="actions"><button type="button" class="btn quiet" id="more">Show 50 more</button></p>
+</section>
+<noscript><p class="wrap note">The list of latest discharges needs JavaScript, which checks that the page is not out of date.</p></noscript>
+<section class="wrap sec" aria-labelledby="c-h">
+  <h2 id="c-h">About these figures</h2>
+  <p class="note">Storm overflows in the nine English water companies' feeds only. A feed gives only each overflow's latest event, so a short discharge between two readings can be missed. The page is not made if any company's feed was late, had a gap of over 6 hours, or had a current reading for under 90% of its overflows on any day.</p>
+  <h3>Corrections</h3>
+  %%CORRECTIONS%%
+</section>
+</main>
+<footer class="wrap foot"><p>Source: %%SOURCE%%. River basin districts and catchments: Environment Agency, Open Government Licence v3.0. Written by fixed rules from the data, not by a language model.</p></footer>
+<script>%%JS%%</script>
+</body>
+</html>
