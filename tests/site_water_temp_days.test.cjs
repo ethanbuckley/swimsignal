@@ -81,6 +81,9 @@ test('the built page shows the later day\'s figure in the day\'s conditions', ()
     out = prerender(site, '');
   } finally { fs.rmSync(site, {recursive: true, force: true}); }
   // The prerendered page is today's: today's line, not a later day's.
-  assert.match(out.spots.a, /About 9 °C/);
-  assert.doesNotMatch(out.spots.a, /give or take 3/);
+  // "The next five days" (fivedays.js) is its own section and says each later day's estimate with its give or take, so it is
+  // taken out: this test is about the day's conditions, which must not carry a later day's figure.
+  const page = out.spots.a.replace(/<section class="fivedays"[\s\S]*?<\/section>/, '');
+  assert.match(page, /About 9 °C/);
+  assert.doesNotMatch(page, /give or take 3/);
 });

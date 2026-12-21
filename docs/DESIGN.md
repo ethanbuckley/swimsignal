@@ -9864,3 +9864,50 @@ open point. Each item is marked **new** or **already decided** (with where).
   Utilities, South West Water) was read as none: 1,011 of 13,820 ends on 20 December. The confirmed lists did not show
   it, because the build reads each spill from the poll history (no river page changes with the fix), but the section
   reads the table. Each time is now read as ISO 8601.
+
+## Five days here (21 December 2026)
+
+Ethan's brief of 21 December: an interactive five-day conditions timeline on a place's page. **New.** The page already had
+the day strip (the pollution level for each day, in the answer card), "Rain day by day" (rain only), the river level's
+chart (a gauge only) and, for the day shown, a Conditions tile. No place showed the days side by side for more than one
+thing, and nothing said how old each input was in one place.
+
+**What it is** (`preview/fivedays.js`, `fiveDaysHtml` in `app.js`; on the current place page and the next look's). A table
+under the day's conditions: a column for each forecast day, a row for each thing a swimmer plans round.
+- **Pollution**: the day strip's own words and mark (`dayTabs`), so it cannot disagree with the strip. That level is the combined one: the sewage-spill forecast joined with the water's standing record (the Environment Agency's rating, algae, recent samples). A water rated poor with a low spill forecast shows High, and the grid says so under the row and in its footer line (tested in `tests/site_five_days.test.cjs`). Spill probability is still not a water test.
+- **Rain**: the forecast rain in the 2 days to midday that day (`days[].rain_48h_mm`), the figure the Conditions tile uses. A day
+  with part of the forecast missing says "part missing" and that it is not a forecast of no rain; a day with no figure says
+  "no figure". Neither is 0.
+- **River** (rivers only): today the gauge's last reading ("no reading" when it is stale, never the old figure as today's); the
+  next three days the level forecast `outing.js` keeps (`aheadCurrent` drops an expired or superseded row); after that "not
+  forecast". Reading and forecast are marked as such. This is **already decided** (19 December: hide expired forecasts) and
+  reuses that rule rather than copying it.
+- **Water**: today's estimate and the four days of `water_temp_days`, always "estimate", never a reading.
+- **Air**: the day's highest temperature, with the wind in km/h under it; the sentence adds gusts and daylight.
+
+**Words.** The pollution row uses the day strip's own short words ("Low", "Moderate"), as the strip above it does; the rule that a level is always written "Low risk" is the sites view's and Plan's tables' (`site_sites.test.cjs`), and the grid's buttons and sentences say "low risk". A day with no level says "No forecast". The forecast's time is `generated_at`, as the page's "Issued" line uses it; a place's `query.issued_at` can be a few minutes earlier (14:03 against 14:08 on 21 December).
+
+**Interaction.** Each column is a button (`aria-pressed`); a tap or Left and Right arrows read that day in sentences under the
+grid (`role="status"`, so a screen reader hears it), with a link "Show Thursday above" that changes the day the page is drawn
+for. Nothing in the grid changes the page by itself. The grid scrolls sideways under 340 px.
+
+**Freshness: "How current is each input".** A fold under the grid, closed. One line for each input with its own time and age:
+the pollution forecast's issue, the overflow monitors' feeds (a range where they differ by more than 15 minutes; "no feed time
+within the last 6 hours" when none is current, said as no current time and never as fresh), the river gauge's reading, the
+rain forecast's issue and the water temperature estimate's time. "Older than usual" appears only where the page's own rule says
+it (the forecast over 8 hours, the gauge stale). **Not decided and not done:** an age rule for the rain forecast and the water
+temperature estimate; their age is stated and not judged.
+
+**Kept** (all already decided, 20 October and 15 December 2026): no percentage; official advice stays above in full and the grid
+says it applies and is not changed by any row; a forecast or estimate is never drawn as a reading; the river's level, the water's
+temperature and the rain are said once to be separate from the pollution level, so a usual river is never read as clean water;
+the line "A forecast, not a water test."
+
+**Not done.** Coastal and bathing-water pages (`/water/...`) are drawn by a different template and have no grid; a point picked on
+the map has no daily forecast and none is drawn. Tides are not in it.
+
+**Checked:** `tests/site_five_days.test.cjs` (12 cases: columns, the river's three rows, a stale gauge, a lake, missing and partial
+rain, water, weather, official advice, freshness and no feed time, the markup, no forecast), headless Chrome at 390 and 1,440 px
+on the live data of 21 December (a river and a lake). **Not checked:** Safari, a screen reader other than the accessible names
+and the live region, a December build with the grid in the prerender (the screenshots were taken with the grid injected into
+the live prerender).

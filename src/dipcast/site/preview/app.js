@@ -2406,6 +2406,12 @@ function swimmersSaid(s) {
   if (sc.n) return `<span class="fig-k">Reviews</span><span class="fig">${sc.n}<small>${sc.n === 1 ? 'review' : 'reviews'}</small></span><span class="say">${esc(reviewSentence(sc))}${notes}</span>`;
   return `<span class="fig-k">Reviews</span><span class="fig words">None yet</span><span class="say">${notes ? notes.trim() : 'Been here? Say whether you would swim here again.'}</span>`;
 }
+// Five days here (preview/fivedays.js; docs/DESIGN.md, "Five days here"): the next days as one grid under the day's conditions.
+// Not for a point picked on the map, which has no daily forecast of its own.
+function fiveDaysHtml(s, day) {
+  if (!window.FiveDays || s.unlisted) return '';
+  return window.FiveDays.html(window.FiveDays.model(s, DATA, now(), P), day, c => link({ id: s.id, day: c.date }));
+}
 function placeHtml() {
   const s = spotOf(route.id), pt = route.point ? POINTS.get(route.id) : null;
   if (PN && s && !s.unlisted && !s.error) return pnPlaceHtml(s);
@@ -2427,6 +2433,7 @@ function placeHtml() {
           s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`}</p>${
           s.unlisted ? '' : '<p class="meta chat-said" id="chat-said" role="status"></p>'}` : ''}</div>
       ${condsHtml(s, day)}
+      ${fiveDaysHtml(s, day)}
     </div>
     ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
@@ -2548,6 +2555,7 @@ function pnPlaceHtml(s) {
     </div>
     <div class="pn-right">
       ${pnConds(s, day)}
+      ${fiveDaysHtml(s, day)}
       ${window.RiverChart ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
       ${rainDaysTile(s)}
       ${group('Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}
@@ -2786,7 +2794,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.FiveDays) window.FiveDays.mount(app, now()); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') mountOuting();
