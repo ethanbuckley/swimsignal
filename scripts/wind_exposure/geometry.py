@@ -93,6 +93,11 @@ def effective_fetch(rays: np.ndarray) -> np.ndarray:
     return _fan(rays, FETCH_FAN_DEG, lambda a: (math.cos(a) ** 2, math.cos(a)))
 
 
+def water_upwind(rays: np.ndarray) -> np.ndarray:
+    """What the page shows: the plain distance to the upwind shore, the mean of the rays within 10 degrees of the wind."""
+    return _fan(rays, 10, lambda a: (1.0, 1.0))
+
+
 def hill_angle(land: Grid, x, y, z0: float) -> np.ndarray:
     """(points, directions): the shelter angle, degrees, 0 where no land upwind stands above the eye."""
     x, y = np.asarray(x, float), np.asarray(y, float)

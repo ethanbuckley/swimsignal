@@ -197,12 +197,14 @@ def score(cache: Path, ceh: Path, terrain_zip: Path, out: Path) -> dict:
         boots.append(held_out(yb, xs)[0])
     lo, hi = np.percentile(boots, [2.5, 97.5])
 
-    hourly = {}
+    hourly, held = {}, {}
     for i, n in enumerate(names):
         h, x = hours[n], xs[i]
         others = [j for j in range(len(names)) if j != i]
         b = fit_all([ys[j] for j in others], [xs[j] for j in others])
-        rel = np.exp((x - x[np.isfinite(ys[i])].mean(axis=0)) @ b)[h.sector]
+        shape = (x - x[np.isfinite(ys[i])].mean(axis=0)) @ b
+        held[n] = np.exp(shape + np.nanmean(ys[i]))        # drawn at the lake's own mean, which the test removes
+        rel = np.exp(shape)[h.sector]
         early = h.index < h.index[len(h) // 2]          # the lake's own level from its first half, scored on the second
         flat, turned = h.ratio[early].median(), (h.ratio / rel)[early].median()
         late = h[~early]
@@ -227,6 +229,7 @@ def score(cache: Path, ceh: Path, terrain_zip: Path, out: Path) -> dict:
         "lakes": info,
         "sectors": {n: {"observed_ratio": [None if not np.isfinite(v) else round(float(np.exp(v)), 3) for v in observed(hours[n])],
                         "hours": [int((hours[n].sector == k).sum()) for k in range(SECTORS)],
+                        **({"held_out_ratio": [round(float(v), 3) for v in held[n]]} if n in held else {}),
                         "fetch_m": [round(float(v)) for v in at_sectors(fetch_x[n])],
                         "hill_deg": [round(float(v), 1) for v in at_sectors(hill_x[n])]} for n in hours},
     }

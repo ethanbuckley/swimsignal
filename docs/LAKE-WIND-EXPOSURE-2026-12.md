@@ -91,9 +91,9 @@ a share of the regional wind, for the direction the wind came from.
 | Esthwaite Water | 28,378 | 0.21 (east) | 0.85 (north north west) |
 | Blelham Tarn | 35,570 | 0.21 (south south east) | 0.78 (east north east) |
 
-- **At Windermere the estimate worked.** Wind along the lake reached the buoy at nearly full strength, wind across it at about
-  a third. Using direction cut the hourly error from 1.45 to 1.16 m/s.
-- **At Bassenthwaite it was wrong the dangerous way.** With wind from the east, high land stands 11.6 degrees above the water
+- **At Windermere the estimate worked.** Wind from the north reached the buoy at full strength, and wind across the lake at a
+  third to a half. Using direction cut the hourly error from 1.45 to 1.16 m/s.
+- **At Bassenthwaite it was the wrong way round.** With wind from the east, high land stands 11.6 degrees above the water
   and the estimate says sheltered. The buoy read 1.41 times the regional wind. Using direction raised the hourly error from
   1.77 to 2.46 m/s. Wind speeding up as it comes down off Skiddaw would do this, and so would ERA5 reading easterlies too
   low there. This test cannot separate them.

@@ -1,0 +1,74 @@
+[
+ {
+  "id": "windermere",
+  "name": "Windermere",
+  "points": 1145,
+  "surface_m": 38,
+  "longest_fetch_m": 4740,
+  "highest_hill_deg": 27.8,
+  "spots": 4
+ },
+ {
+  "id": "coniston",
+  "name": "Coniston Water",
+  "points": 906,
+  "surface_m": 43,
+  "longest_fetch_m": 3670,
+  "highest_hill_deg": 22.1,
+  "spots": 3
+ },
+ {
+  "id": "ullswater",
+  "name": "Ullswater",
+  "points": 1032,
+  "surface_m": 145,
+  "longest_fetch_m": 3624,
+  "highest_hill_deg": 37.4,
+  "spots": 1
+ },
+ {
+  "id": "derwent-water",
+  "name": "Derwent Water",
+  "points": 1015,
+  "surface_m": 74,
+  "longest_fetch_m": 3598,
+  "highest_hill_deg": 35.3,
+  "spots": 2
+ },
+ {
+  "id": "wast-water",
+  "name": "Wast Water",
+  "points": 880,
+  "surface_m": 63,
+  "longest_fetch_m": 3298,
+  "highest_hill_deg": 43.6,
+  "spots": 1
+ },
+ {
+  "id": "rutland-water",
+  "name": "Rutland Water",
+  "points": 930,
+  "surface_m": 83,
+  "longest_fetch_m": 3680,
+  "highest_hill_deg": 9.6,
+  "spots": 2
+ },
+ {
+  "id": "semer-water",
+  "name": "Semerwater",
+  "points": 839,
+  "surface_m": 248,
+  "longest_fetch_m": 783,
+  "highest_hill_deg": 19.3,
+  "spots": 1
+ },
+ {
+  "id": "frensham-great-pond",
+  "name": "Frensham Great Pond",
+  "points": 852,
+  "surface_m": 60,
+  "longest_fetch_m": 841,
+  "highest_hill_deg": 13.1,
+  "spots": 1
+ }
+]

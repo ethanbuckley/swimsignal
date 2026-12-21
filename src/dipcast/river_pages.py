@@ -1212,8 +1212,9 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
             f'<span class="d"><span class="dn">{e(d["day"])}</span><span class="bar" style="background:{day_bar(d["level"])}"></span>'
             f'<span class="dw" style="color:{word_colour(d["level"])}">{e(day_word(d["level"]))}</span></span>'
             for d in p.get("days", []))
+        notice = f'<span class="o-tag">{e(p["official"])}</span>' if p.get("official") else ""   # before the levels, never in them
         pl_items.append(f'<li><a href="spot/{e(p["id"])}/">{e(p["name"])}</a> <span class="pkm">{km_said(p["km"])} down</span>'
-                        f'<div class="days">{cells}</div></li>')
+                        f'{notice}<div class="days">{cells}</div></li>')
     places_html = ('<p class="rl-note">Sewage spill risk by day at each listed place, checked by hand and forecast with the rain at the place itself. '
                    f'Low risk is the forecast for sewage pollution, not a safety check.</p><ul class="pls">{"".join(pl_items)}</ul>'
                    if pl_items else "<p>No listed place on this river yet.</p>")
@@ -1321,7 +1322,7 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .ovs li { padding:10px 0; border-top:1px solid var(--line); font-size:var(--fs-note); line-height:1.45; }
 .ovs li b { font-weight:600; } .ovs .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; box-sizing:border-box; }
 .dot-dis { background:var(--veryhigh); } .dot-rec { border:2.4px solid var(--veryhigh); }
-.pls li { padding:12px 0; border-top:1px solid var(--line); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
+.pls li { padding:12px 0; border-top:1px solid var(--line); } .pls .o-tag { display:block; margin:3px 0 4px; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-note); color:var(--ink); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
 .d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:13px; color:var(--muted); } .bar { height:6px; border-radius:3px; }
 .dw { font-size:13px; font-weight:600; }
@@ -1938,7 +1939,7 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
             continue
         short = re.sub(rf"^{re.escape(name)}(,| at| in)\s*|,\s*{re.escape(name)}$", "", v["name"])
         short = re.sub(rf"^{re.escape(name.removeprefix('River '))} at\s+", "", short)
-        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", [])))
+        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", []), official=v.get("official")))
     return out
 
 

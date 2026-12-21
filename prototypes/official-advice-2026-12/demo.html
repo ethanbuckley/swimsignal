@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Official advice states (prototype)</title>
+<style>
+  body { font:16px/1.45 system-ui,sans-serif; margin:0; padding:16px; color:#1d2b33; background:#fff; }
+  main { max-width:420px; margin:0 auto; }
+  h1 { font-size:20px; } h3 { font-size:13px; color:#56666f; margin:20px 0 6px; font-weight:600; }
+  .os { border:1px solid #d5dde1; border-left:5px solid #7d8d96; border-radius:8px; padding:12px 14px; }
+  .os h2 { font-size:17px; margin:0 0 6px; } .os p { margin:0 0 6px; } .os-src { font-size:14px; color:#56666f; }
+  .os-restriction { border-left-color:#a3231f; background:#fdf3f2; } .os-notice { border-left-color:#9a6200; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Official advice states</h1>
+  <p>Illustrative records, not live data.</p>
+  <div id="cards"></div>
+</main>
+<script src="../../src/dipcast/site/eatoday.js"></script>
+<script src="status.js"></script>
+<script>
+  const PROFILE = 'https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukj2310-11945';
+  const bw = { id: 'bw-ukj2310-11945', classification: { class: 'excellent', url: PROFILE } };
+  const item = (state, restricts) => ({ line: 'Environment Agency: advice against bathing (harmful algae) since 19 Jun 2026',
+    publisher: 'Environment Agency', link: PROFILE, since: '2026-06-19', checked: '2026-10-26', state, restricts });
+  const cases = [
+    ['Reviewed restriction, recently checked', { ...bw, official: [item('checked', true)] }],
+    ['Reviewed restriction, check is old', { ...bw, official: [item('stale', true)] }],
+    ['Designated water, nothing read', bw],
+    ['Scottish designated water', { sepa: { page: 'https://bathingwaters.sepa.org.uk/' } }],
+    ['Not a designated bathing water', { id: 'some-river' }],
+  ];
+  document.getElementById('cards').innerHTML = cases.map(([t, s]) => `<h3>${t}</h3>${officialStatusHtml(s)}`).join('');
+</script>
+</body>
+</html>
