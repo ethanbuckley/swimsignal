@@ -172,20 +172,21 @@ const Sites = (() => {
       return `<tr>${name}${ds.map(d => { const c = cellOf(s, by.get(d));
         return `<td class="bd-c${DAY === d ? ' on' : ''}" data-lv="${esc(c.lv || '')}" aria-label="${esc(`${s.name}, ${dated(d)}: ${c.said}${o ? ', under an official notice: read it first' : ''}`)}"><i class="bd-m ${restricts(s) ? 'na' : c.tone}" aria-hidden="true"></i><span class="bd-w ${restricts(s) ? 'na' : c.tone}">${esc(c.word)}</span>${o ? '<small>Official notice: read it first</small>' : ''}</td>`; }).join('')}</tr>`; }).join('');
     // The last row is the highest level among the venues that have one that day. Where any venue has none (no forecast, no
-    // pollution level, or an official notice that restricts swimming) the row says whose level it is: "Low risk at the 2
-    // venues with a forecast", in a neutral tone, never a green "Low risk" alone, and counts the rest in words.
+    // pollution level, or an official notice that restricts swimming) the row says whose level it is: "2 of 3 venues
+    // included", a neutral tone when low, never a green "Low risk" alone, and counts what is missing and what is held.
     const foot = ds.map(d => { const cs = found.filter(leveled).map(s => ({ s, c: cellOf(s, (s.days || []).find(x => x.date === d)) }));
       const ok = cs.filter(x => x.c.lv && R.ORDER[x.c.lv] !== undefined && !restricts(x.s)), top = ok.sort((a, b) => R.rank(b.c.lv) - R.rank(a.c.lv))[0];
       const dead = found.filter(s => !leveled(s) && R.daily(s) && R.level(s) === R.NO_FORECAST).length;   // a daily forecast with no level on any day: no forecast
       const none = cs.filter(x => !x.c.lv).length + dead, other = found.length - cs.length - dead, held = cs.filter(x => x.c.lv && restricts(x.s)).length;
-      const gaps = [none ? `${none} no forecast` : '', other ? `${other} without a level` : '', held ? `${held} under an official notice` : ''].filter(Boolean);
-      const lv = top && top.c.lv, partial = gaps.length > 0, tn = !lv ? 'na' : partial && R.rank(lv) < 1 ? 'na' : tone(lv);
-      const word = !lv ? 'No forecast' : partial ? `${cap(lv)} risk at the ${ok.length} venue${ok.length === 1 ? '' : 's'} with a forecast` : `${cap(lv)} risk`;
-      return `<td class="bd-c"><i class="bd-m ${tn}" aria-hidden="true"></i><span class="bd-w ${tn}">${esc(word)}</span>${gaps.length ? `<small>${esc(gaps.join(', '))}</small>` : ''}</td>`; }).join('');
+      const miss = [none ? `${none} no forecast` : '', other ? `${other} without a level` : ''].filter(Boolean);
+      const lv = top && top.c.lv, partial = miss.length > 0 || held > 0, tn = !lv ? 'na' : partial && R.rank(lv) < 1 ? 'na' : tone(lv);
+      const word = !lv ? 'No forecast' : `${cap(lv)} risk`;
+      const inc = `${ok.length} of ${found.length} venue${found.length === 1 ? '' : 's'} included`;
+      return `<td class="bd-c"><i class="bd-m ${tn}" aria-hidden="true"></i><span class="bd-w ${tn}">${esc(word)}</span><small>${esc(inc)}</small>${miss.length ? `<small>${esc(`Missing: ${miss.join(', ')}`)}</small>` : ''}${held ? `<small class="bd-held">${esc(`${held} under an official notice: read it first`)}</small>` : ''}</td>`; }).join('');
     return `<section class="board" aria-labelledby="board-h"><h2 id="board-h" class="bd-h">The venues by day</h2>
-      <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest level among the venues that have one, and says how many do not.</p>
+      <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest forecast or pollution level that day among the venues that have one. It says how many venues it includes, how many are missing, and how many are under an official notice, which is never counted as a level.</p>
       <p class="bd-hint screen-only">Scroll the table sideways to see every day.</p>
-      <div class="bd-scroll"><table class="bd"><thead>${head}</thead><tbody>${body}</tbody><tfoot><tr><th scope="row" class="bd-v">Highest at any venue</th>${foot}</tr></tfoot></table></div>
+      <div class="bd-scroll"><table class="bd"><thead>${head}</thead><tbody>${body}</tbody><tfoot><tr><th scope="row" class="bd-v">Highest forecast or pollution level</th>${foot}</tr></tfoot></table></div>
       ${print ? '<p class="actions screen-only"><button type="button" class="btn" id="board-csv">Download the board as CSV</button></p>' : ''}</section>`;
   }
   // The board as a CSV file, one row a venue and day, under comment lines that say what it is and carry the credits, as

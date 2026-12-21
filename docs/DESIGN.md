@@ -7786,9 +7786,11 @@ centre running sessions at several venues had to read each venue's row to compar
 **What it is.** On `sites.html`, with two or more venues, a table above the rows: a row for each venue, a column for each
 forecast day (`board`, `sites.js`). Each cell is the venue's own level for that day from `levels.js` (`risk`), as its word and a
 bar in its colour, so it cannot disagree with the venue's page, the list or an alert. The last row is the highest level among the
-venues that have one that day. Where any venue has none (no forecast, no pollution level, or a notice that restricts swimming) it
-says whose it is, "Low risk at the 2 venues with a forecast", in a neutral tone and never a green "Low risk" alone, and counts the
-rest in words ("1 no forecast, 1 without a level, 1 under an official notice"). A day asked for (`&day=`) is marked in its column.
+venues that have one that day, named "Highest forecast or pollution level". Each cell of it says how many venues it includes
+("2 of 3 venues included"), what is missing ("Missing: 1 no forecast, 1 without a level") and, on its own bold line, how many are
+under a notice that restricts swimming ("1 under an official notice: read it first"). A held venue is never counted as a level. A
+low level with anything missing or held is neutral, never a green "Low risk" alone (changed 21 December 2026 from "Low risk at the
+2 venues with a forecast", which did not say how many venues were left out). A day asked for (`&day=`) is marked in its column.
 - **A level is always "Low risk", "High risk", never "Low" alone** (`tests/site_sites.test.cjs` holds this: a bare "low" is
   never written). In a narrow cell the words wrap.
 - **Each forecast day is judged on its own.** A venue's headline is the near term's, so "no forecast" now, today and tomorrow does
