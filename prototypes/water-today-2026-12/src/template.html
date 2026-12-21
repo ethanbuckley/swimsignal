@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Water Today (prototype)</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="proto"><b>Prototype.</b> Not published. The data is one snapshot and does not update.</p>
+<header class="top wrap">
+  <a class="brand" href="https://swimsignal.co.uk/">SwimSignal</a>
+  <nav aria-label="On this page"><a href="#briefing">Briefing</a><a href="#changes">Changes</a><a href="#regions">Regions</a><a href="#rivers">Rivers</a><a href="#notices">Notices and samples</a><a href="#health">Data health</a></nav>
+</header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="h1">
+  <p class="name">Water Today</p>
+  <h1 id="h1"></h1>
+  <p class="lead">What England's storm overflows, rivers and rain gauges are reporting. A count of discharges says nothing of how much was discharged or what is in the water, and it is not swimming advice.</p>
+</section>
+
+<section class="stage" aria-labelledby="map-h">
+  <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C240 4 420 2 700 20s520 26 740-4v32H0Z"/></svg>
+  <div class="wrap stage-grid">
+    <div class="mapcol">
+      <div class="layers" role="group" aria-label="What the map shows">
+        <button type="button" data-layer="ov" aria-pressed="true">Discharges</button>
+        <button type="button" data-layer="lev" aria-pressed="false">Rivers</button>
+        <button type="button" data-layer="rain" aria-pressed="false">Rain</button>
+      </div>
+      <div class="mapbox"><canvas id="map" role="img" aria-label="Map of England. The area menu and the tables below give the same information."></canvas><div class="tip" id="tip" hidden></div></div>
+      <div class="key" id="key"></div>
+    </div>
+    <div class="side">
+      <h2 id="map-h" class="vh">Explore an area</h2>
+      <div class="pick">
+        <label>River basin district<select id="district"></select></label>
+        <label>Catchment<select id="catchment"></select></label>
+      </div>
+      <p class="where" id="where" aria-live="polite"></p>
+      <div class="figs" id="figs"></div>
+      <div id="sidewords"></div>
+      <div id="sideplaces"></div>
+    </div>
+    <div class="replay" id="replay">
+      <button type="button" id="play" aria-label="Play the last 7 days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <div class="rwrap">
+        <p class="rlabel"><b id="rtime"></b> <span id="rcount"></span> <button type="button" id="rnow" class="linkish" hidden>Back to the latest reading</button></p>
+        <div class="rchart"><svg id="rsvg" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rslide" type="range" min="0" max="168" step="1" value="168" aria-label="Hour in the last 7 days"></div>
+        <div class="rdays" id="rdays" aria-hidden="true"></div>
+        <p class="small">Overflows discharging, hour by hour, rebuilt from the start and end times the feeds gave. <span id="rgap"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="briefing" class="wrap sec" aria-labelledby="b-h">
+  <div class="sechead"><h2 id="b-h">The briefing</h2>
+    <div class="seg" role="group" aria-label="Which briefing"><button type="button" data-brief="daily" aria-pressed="true">Daily</button><button type="button" data-brief="weekly" aria-pressed="false">Weekly</button></div></div>
+  <div class="brief" id="brief"></div>
+  <p class="actions"><button type="button" id="copy" class="btn">Copy as text</button><button type="button" id="csv-figs" class="btn quiet">Download figures (CSV)</button><button type="button" id="print" class="btn quiet">Print</button><span id="copied" role="status"></span></p>
+  <p class="note">Written by fixed rules from the data, not by a language model.</p>
+</section>
+
+<section id="changes" class="wrap sec" aria-labelledby="c-h">
+  <div class="sechead"><h2 id="c-h">Overflows where a discharge began</h2>
+    <div class="seg" role="group" aria-label="Group by"><button type="button" data-by="day" aria-pressed="true">Days</button><button type="button" data-by="week" aria-pressed="false">Weeks</button><button type="button" data-by="month" aria-pressed="false">Months</button></div></div>
+  <p class="note" id="c-note"></p>
+  <div class="chart" id="c-chart"></div>
+  <details><summary>As a table</summary><div class="scroll" id="c-table"></div></details>
+  <h3>Year by year</h3>
+  <p class="note">Counted spills for each overflow that reported, from the Environment Agency's annual returns. These use the Agency's 12 and 24 hour counting rule, so they cannot be compared with the figures above.</p>
+  <div class="scroll" id="y-table"></div>
+</section>
+
+<section id="regions" class="wrap sec" aria-labelledby="r-h">
+  <h2 id="r-h">River basin districts side by side</h2>
+  <p class="note">In name order, not ranked. Districts differ in how many overflows they have, how much rain fell and how much of the network was reporting, so a bigger figure does not mean a worse record. The two weeks count the same overflows. Where fewer than 90% had a current reading, no share is given.</p>
+  <div class="scroll" id="r-table"></div>
+</section>
+
+<section id="rivers" class="wrap sec" aria-labelledby="v-h">
+  <div class="sechead"><h2 id="v-h">Rivers on the move</h2><span class="scope"></span></div>
+  <p class="note">Each gauge against its own typical range, which is one range for the whole year. The data has no normal for the time of year, so none is shown.</p>
+  <div class="two"><div><h3>Rising most</h3><div class="scroll" id="v-up"></div></div><div><h3>Falling most</h3><div class="scroll" id="v-down"></div></div></div>
+</section>
+
+<section id="events" class="wrap sec" aria-labelledby="e-h">
+  <div class="sechead"><h2 id="e-h">Latest reported discharges</h2><span class="scope"></span></div>
+  <p class="note">By the water the overflow is listed as discharging to. The receiving water is the company's own description.</p>
+  <div class="scroll" id="e-table"></div>
+  <p class="actions"><button type="button" id="e-more" class="btn quiet">Show 20 more</button><button type="button" id="csv-ev" class="btn quiet">Download 7 days (CSV)</button></p>
+</section>
+
+<section id="notices" class="wrap sec" aria-labelledby="n-h">
+  <h2 id="n-h">Official notices and lab samples</h2>
+  <div class="unread"><h3>Bathing notices are not counted here</h3><p>SwimSignal could not read a full list of official bathing notices for any nation. There may be restrictions in force. Check with the publisher.</p></div>
+  <div class="scroll" id="n-table"></div>
+  <p id="n-flood"></p>
+  <h3>Newest lab samples at bathing waters</h3>
+  <p class="note">Most official sampling runs from May to September. A sample describes the water on the day it was taken, not today.</p>
+  <div class="scroll" id="s-table"></div>
+</section>
+
+<section id="health" class="wrap sec" aria-labelledby="d-h">
+  <h2 id="d-h">Data health</h2>
+  <p class="note">Which feeds were current at the last reading. In name order. This is about the data, not about how much a company discharges.</p>
+  <div class="scroll" id="d-table"></div>
+  <ul class="facts" id="d-facts"></ul>
+  <h3>How each figure is counted</h3>
+  <div id="defs"></div>
+  <h3>What is not covered</h3>
+  <p>Storm overflows in Wales, Scotland, Northern Ireland and the Republic of Ireland, apart from any in the nine English companies' feeds. River gauges and rain gauges outside the Environment Agency's network. Overflows with no monitor. Pollution from farms, roads and other sources.</p>
+</section>
+</main>
+<footer class="wrap foot"><p>Storm overflow status from the nine English water companies, via the National Storm Overflow Hub, CC BY 4.0. This uses Environment Agency flood and river level data from the real-time data API (Beta), Open Government Licence v3.0. Contains Environment Agency information © Environment Agency and database right. Bathing water samples: Environment Agency, Natural Resources Wales and DAERA, Open Government Licence v3.0. Outline: Office for National Statistics, Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2025.</p></footer>
+<dialog id="how" aria-labelledby="how-h"><h2 id="how-h"></h2><div id="how-b"></div><form method="dialog"><button class="btn">Close</button></form></dialog>
+<script>/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

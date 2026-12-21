@@ -9,6 +9,18 @@ with "Last checked <date>". The build never reads the drafts and never asks a so
 check is not committed for 8 days, the page says "Not re-checked since <date>". It never hides the
 advisory for that.
 
+## A notice the run does not find
+
+The run finishes and says so. The check record keeps the notice with the date the source last confirmed it, flagged
+`gone` (the feed was read whole and no longer lists it) or `unverified`. The page keeps showing it. Neither flag means
+the advice was lifted: read the notice at its source.
+
+## What is due
+
+`uv run python scripts/advisory_due.py` lists the notices on the site that need reading at their source again. It
+asks no publisher for anything. It exits 1 when something is due. Run it before and after the weekly run, in winter
+too (at least monthly): a notice can stand out of season.
+
 ## What never happens
 
 - Nothing is published, posted, sent or emailed. The finder has no code that does any of these.
@@ -16,8 +28,8 @@ advisory for that.
   (you, or Codex under your delegation of 26 Oct 2026; each entry names who and on what authority).
 - It never changes a risk level or a spot's answer.
 - It does not run in GitHub Actions or in the site build. A test fails if a workflow names it.
-- A weekly run makes 6 requests, one at a time with a 1 second pause: the EA open-incident list, the
-  EPA alerts, and four whitelisted pages. `--ea-history` adds 38 more.
+- A weekly run makes 7 requests, one at a time with a 1 second pause: the EA open-incident list, the
+  EPA alerts, and five whitelisted pages. `--ea-history` adds 38 more.
 
 ## Before PR #379 merges
 
@@ -146,11 +158,11 @@ One row per draft. The columns:
 - `status`: `open`, `update`, `lifted` or `withdrawn` (below).
 - `first_seen`: `yes` if this draft id was not in the previous drafts file, `no` if it was. On a run
   without `--previous`, every row says `yes`. This is the column to scan for what is new this week.
-- `approval`: `unapproved`, `approved`, `changed` or `lapsed` (below).
+- `approval`: `unapproved`, `approved` or `changed` (below).
 - `spot`: the spot id. `?` and ids means more than one spot fits. `-` means no SwimSignal spot (most
   EA incidents are on the coast).
 - `notice`: the date the source gives. `-` means none.
-- `expiry`: a date the source states, or 14 days after you approved a page notice. Usually `-`.
+- `expiry`: a date the source states. Usually `-`.
 - `source`: which whitelisted source.
 - `flags`: what needs settling (below). `-` means none.
 - `line | evidence`: the exact line you would approve, then the source's own words (cut short), or
@@ -191,8 +203,10 @@ Approval states:
 - `approved`: your entry matches this draft's line exactly.
 - `changed`: you approved a different line for this draft id. The source changed. Read the new line,
   and approve again by PR if it is right.
-- `lapsed`: a page notice with no stated end, approved more than 14 days ago. Check the page. If it
-  still says so, re-approve by PR with today's `reviewed_at`. If not, remove the entry by PR.
+
+A page notice with no stated end, approved more than 14 days ago, stays shown. Its reason says to read the page
+again. If it still says so, re-approve by PR with today's `reviewed_at`. Remove the entry only if the publisher
+says it has ended. Age, or a page you cannot reach, is never a reason to remove one.
 
 ## Approving a draft
 

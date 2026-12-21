@@ -254,7 +254,8 @@ for the latest." The level does not change.
 | The source's line changed since review | The reviewed line, "Not re-checked since <date>: the Environment Agency's record has changed since it was reviewed." The new line needs its own review and is not shown. |
 | The source ended it (withdrawn or lifted, read from the source, for this draft or the same incident) | Nothing. The check record keeps an ended draft after it drops out of the drafts. |
 | Superseded by a notice that ended it | Nothing. Superseded by a newer open notice: still shown. |
-| Past a stated expiry, or a page notice 14 days after review with no stated end | Nothing. |
+| Past a stated expiry | Nothing. |
+| A page notice 14 days after review with no stated end | Still shown; listed by `scripts/advisory_due.py`. |
 | Two approved advisories for one spot | Both, newest start first. |
 | The approvals file has a mistake, or is missing | The build stops (BuildUnhealthy) and names the problem. Nothing is published. A valid empty file is fine. |
 
@@ -316,6 +317,12 @@ changed in the code:
    2026"). Never attribute a Codex review to Ethan's own factual review." This replaces "Ethan only"
    in decision 1 for this release. Code: `REVIEWERS`, and the `reviewer`, `authority` and
    `reviewed_at` fields. Ethan can narrow the list again by PR.
+
+**Changed 21 December 2026** (Ethan): "Never automatically remove a warning simply because it has aged or a source
+becomes unavailable." This replaces 4(c). A page notice with no stated end no longer expires 14 days after approval.
+It stays, and `scripts/advisory_due.py` lists it for re-checking. A stated expiry and an end read from the source
+still remove a notice. The finder also reads Waverley's news item of 19 June 2026 (`waverley-frensham-2026`, link
+and date only).
 
 ## Live dry run, 26 October 2026
 

@@ -451,7 +451,7 @@ def test_sources_roles_and_licences():
             assert "Open Government Licence" in s.licence or "CC BY" in s.licence
         else:
             assert "Copyright only" in s.licence and "evidence_quoted false" in s.licence
-    assert {s.key for s in adv.SOURCES if not s.open_licence} == {"waverley-frensham", "col-hampstead-swimming"}
+    assert {s.key for s in adv.SOURCES if not s.open_licence} == {"waverley-frensham", "waverley-frensham-2026", "col-hampstead-swimming"}
     assert all(s.scope for s in adv.SOURCES if s.role == "water company")
 
 
@@ -606,22 +606,21 @@ def test_approvals_file_shape_and_cli_refusal(tmp_path, gaz):
     assert not drafts.exists()
 
 
-def test_page_notice_lapses_14_days_after_approval(tmp_path, gaz):
+def test_page_notice_is_marked_for_rechecking_not_ended_after_14_days(tmp_path, gaz):
     markup = page("Blue-green algae at Frensham Great Pond: do not swim.", posted="Date posted: 20 October 2026")
     out = drafts_of(markup, gaz)
     d = out[0]
     assert d["expiry"] is None and d["current"] is True
     got = adv.load_approvals(approvals_file(tmp_path, entry_for(d, reviewed_at="2026-10-21T09:00:00Z")), {d["draft_id"]}, NOW)
     a = adv.apply_approvals(out, got, NOW)[0]
-    assert a["approval"] == "approved" and a["expiry"] == "2026-11-04" and a["current"] is True
-    assert a["expiry_basis"] == "14 days after approval on 21 Oct 2026; the page gives no end"
+    assert a["approval"] == "approved" and a["expiry"] is None and not a.get("recheck_due")
     later = datetime(2026, 11, 5, 9, 0, tzinfo=TZ)
     out_later = drafts_of(markup, gaz, now=later)
-    lapsed = adv.apply_approvals(out_later, got, later)[0]
-    assert lapsed["approval"] == "lapsed" and lapsed["approved"] is False and lapsed["current"] is False
+    old = adv.apply_approvals(out_later, got, later)[0]
+    assert old["approval"] == "approved" and old["approved"] is True and old["current"] is True
+    assert old["expiry"] is None and old["recheck_due"] is True and "it stays shown" in old["reason"]
     again = adv.load_approvals(approvals_file(tmp_path, entry_for(d, reviewed_at="2026-11-04T09:00:00Z")), None, later)
-    renewed = adv.apply_approvals(out_later, again, later)[0]
-    assert renewed["approval"] == "approved" and renewed["expiry"] == "2026-11-18"
+    assert not adv.apply_approvals(out_later, again, later)[0].get("recheck_due")
     # A stated end stands: the 14 days apply only where the page gives none.
     stated = drafts_of(page("Do not swim at Frensham Great Pond until 30 November 2026: blue-green algae."), gaz)
     s = adv.apply_approvals(stated, {stated[0]["draft_id"]: got[d["draft_id"]] | {"line": stated[0]["draft_line"]}}, NOW)[0]
@@ -682,3 +681,29 @@ def test_ea_history_option_reads_each_inland_water_at_most_once_a_day(tmp_path, 
     import advisory_finder
     with pytest.raises(SystemExit):
         advisory_finder.main(["--dry-run", "--fixtures", str(FIX), "--ea-history"])
+
+
+def test_approved_notice_missing_from_a_run_is_kept_not_refused(tmp_path):
+    """A notice can leave the feed, or the feed can fail, on a machine with no earlier drafts file. The
+    run still finishes, and the record keeps the notice with its old source time."""
+    did = "0123456789ab"
+    old = {"spot_id": "bw-ukj2310-11945", "status": "open", "line": "x", "flags": [], "current": True,
+           "fetched_at": "2026-10-26T22:45:58Z", "source": "ea-open"}
+    from dipcast.official_advice import check_record
+    record = {"drafts": {did: old}}
+    for whole, flag in ((True, "gone"), (False, "unverified")):
+        result = {"generated_at": "2026-12-21T12:00:00+00:00", "mode": "live", "drafts": [],
+                  "approved_ids": [did], "sources": [{"key": "ea-open", "state": "ok" if whole else "error",
+                                                      "complete": whole}]}
+        kept = check_record(result, record)["drafts"][did]
+        assert kept["flags"] == [flag] and kept["status"] == "open" and kept["current"] is False
+        assert kept["fetched_at"] == old["fetched_at"]
+    result["approved_ids"] = []
+    assert did not in check_record(result, record)["drafts"]
+
+
+def test_an_approval_in_the_check_record_does_not_stop_a_run_that_cannot_find_it(tmp_path):
+    _, d = frensham_feed(Gazetteer.load())
+    f = approvals_file(tmp_path, entry_for(d, draft_id="0123456789ab"))
+    result = adv.run(fixtures=FIX, now=NOW, approvals=f, recorded={"0123456789ab"})
+    assert result["approved_not_found"] == ["0123456789ab"]

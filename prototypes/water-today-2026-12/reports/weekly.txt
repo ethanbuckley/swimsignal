@@ -1,0 +1,22 @@
+Water Today, weekly briefing: 21:08 on 21 December 2026
+PROTOTYPE. Not published by SwimSignal and not for quotation.
+
+- Over 7 days a discharge began at 3,998 overflows, against 1,575 in the 7 days before, counting the same 13,688 overflows both times.
+- 527 of 13,907 storm overflows in the nine English companies' feeds with a current reading were reported as discharging at 21:08 on 21 December 2026.
+- 35 of 2,051 river gauges in England were above their typical range at 22:39 on 21 December 2026. Over 24 hours 253 rose and 183 fell, of 2,048 that could be compared.
+- 307 of 14,214 overflows had no current reading, so what they were doing is not known.
+- No severe flood warnings, no flood warnings and 23 flood alerts were in force in England at 22:39 on 21 December 2026. Official bathing notices could not be read in full for any nation, so none are counted here. That does not mean there are none.
+
+A count of discharges says nothing of how much was discharged or what is in the water. It is not a measure of contamination and not swimming advice.
+
+How each figure is counted
+- Began in the last 7 days: Overflows with at least one discharge that began in the 7 days to the last reading, among those with a current reading on every one of the last 15 days, so both weeks count the same overflows. 13,688 of 14,214 overflows are in the comparison.
+- Began in the 7 days before: The same count for the 7 days before that. 13,688 of 14,214 overflows are in the comparison.
+- Discharging when last read: Storm overflows whose monitor was reporting a discharge when the feeds were last read. 13,907 of 14,214 overflows had a current reading. The rest were offline or their record had stopped updating.
+- River gauges above their typical range: River gauges reading above the typical range the Environment Agency publishes for them. The range is one range for the whole year, so this does not say whether a river is high for the time of year. 2,051 of 2,216 river gauges with a typical range had a recent reading.
+
+Sources
+- The nine English water companies' live storm overflow feeds, National Storm Overflow Hub, CC BY 4.0
+- Environment Agency real-time flood-monitoring API (Beta), Open Government Licence v3.0
+
+Written by fixed rules from the data, not by a language model.
