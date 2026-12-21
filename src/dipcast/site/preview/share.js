@@ -10,7 +10,16 @@
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIZES = { post: { w: 1080, h: 1350, top: 0, foot: 60 }, story: { w: 1080, h: 1920, top: 0, foot: 250 } };   // a story app lays its own buttons over the top and bottom
 const stamp = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const creditOf = p => [`Photo: ${p.credit}`, p.licence_name, p.taken ? `taken ${new Date(`${p.taken}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''].filter(Boolean).join(', ');
+// What CC BY-SA 2.0 asks of a picture that travels on its own: who took the photo, its title, where it was published, the
+// licence's address, and that it was changed. A card crops the photo, and that crop stays under the same licence.
+const bare = url => String(url).replace(/^https?:\/\/(www\.)?/, '');
+function creditLines(p) {
+  const taken = p.taken ? `, taken ${new Date(`${p.taken}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
+  return [`Photo: ${p.title ? `“${p.title}” by ` : ''}${p.credit}${taken}. Cropped to fit this card.`,
+    `The cropped photo is shared under ${p.licence_name}: ${bare(p.licence)}`,
+    p.source ? `Original: ${bare(p.source)}` : ''].filter(Boolean);
+}
+
 // The address a card or a message carries: the place on the day it speaks of, marked as arriving by a share.
 const placeUrl = (s, day) => { const u = new URL(`${document.documentElement.dataset.home || ''}spot/${encodeURIComponent(s.id)}/`, document.baseURI);
   u.searchParams.set('day', day); u.searchParams.set('via', 'share'); return u.href; };
@@ -27,6 +36,8 @@ function words(g, p, x, y, W, v, draw) {
   const F = v('--font-text'), FD = v('--font-display'), M = 60;
   const put = (text, font, colour, lh, indent = 0) => { g.font = font; g.fillStyle = colour;
     for (const l of lines(g, text, W - 2 * M - indent)) { y += lh; if (draw) g.fillText(l, x + M + indent, y); } };
+  // First under the photo, so it reads as the photo's and not as the forecast's.
+  for (const line of p.credit) put(line, `500 22px ${F}`, v('--muted'), 30);
   put('SwimSignal', `700 34px ${FD}`, v('--brand'), 52);
   put(p.name, `700 62px ${FD}`, v('--ink'), 74);
   if (p.notice) { const from = y + 14; y += 10; put(p.notice, `600 30px ${F}`, v('--ink'), 40, 24);
@@ -64,19 +75,23 @@ async function draw(s, day, data, photo, format, nowMs = Date.now()) {
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`700 62px ${v('--font-display')}`), document.fonts.load(`500 30px ${v('--font-text')}`)]).catch(() => {});
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = size.w; c.height = size.h;
-  const need = words(g, p, 0, 0, size.w, v, false) + 40;
-  const img = photo && photo.file ? await picture(new URL(`guides/photos/${encodeURIComponent(photo.file)}`, document.baseURI).href) : null;
+  // A photo whose licence cannot be named is not put on a card.
+  const usable = !!(photo && photo.file && photo.licence && photo.licence_name);
+  p.credit = usable ? creditLines(photo) : [];
+  let need = words(g, p, 0, 0, size.w, v, false) + 40;
+  // The photographer's larger copy where the build holds one (hero_photos `lg`): a card is wider than the 640 px one.
+  const at = path => picture(new URL(`guides/photos/${path}`, document.baseURI).href);
+  let img = usable && photo.lg ? await at(`sizes/${encodeURIComponent(photo.file.replace(/\.jpe?g$/, ''))}-lg.webp`) : null;
+  if (usable && !img) img = await at(encodeURIComponent(photo.file));
   // The photo has whatever height the words leave; under 260 px it is a sliver, and is left out.
   let ph = img ? Math.min(size.h - need - size.foot, format === 'story' ? 900 : 560) : 0;
   if (ph < 260) ph = 0;
+  if (!ph) { p.credit = []; need = words(g, p, 0, 0, size.w, v, false) + 40; }
   if (format === 'post') c.height = Math.min(size.h, Math.max(900, Math.ceil(ph + need + size.foot)));
   g.fillStyle = v('--bg'); g.fillRect(0, 0, c.width, c.height);
   if (ph) {
     const k = Math.max(size.w / img.width, ph / img.height), dw = img.width * k, dh = img.height * k;
     g.save(); g.beginPath(); g.rect(0, 0, size.w, ph); g.clip(); g.drawImage(img, (size.w - dw) / 2, (ph - dh) / 2, dw, dh); g.restore();
-    // The credit goes where the licence asks, on the photo itself, and says when it was taken: it is not today.
-    g.font = `500 22px ${v('--font-text')}`; const credit = creditOf(photo), cw = g.measureText(credit).width;
-    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(size.w - cw - 28, ph - 36, cw + 28, 36); g.fillStyle = '#fff'; g.fillText(credit, size.w - cw - 14, ph - 11);
   }
   // A story with no photo keeps its words clear of the app's own buttons at the top.
   words(g, p, 0, ph || (format === 'story' ? Math.max(200, (size.h - need) / 2) : 0), size.w, v, true);
@@ -161,5 +176,5 @@ function mount(x) {
     }
   }
 }
-window.PVShare = { draw, card, mount, tripLink, tripText, nextWeekend, placeUrl };
+window.PVShare = { draw, card, creditLines, mount, tripLink, tripText, nextWeekend, placeUrl };
 })();
