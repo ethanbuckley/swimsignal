@@ -3,11 +3,13 @@
 //   - A plain warning when the device is offline, with the forecast's issue time.
 //   - A fresh load on coming back to a page left open for half an hour, as the earlier pages did.
 //   - The saved places' own files fetched, so the offline copy has them before they are needed.
-//   - Counts of sharing and installing, switched off until the counting Worker takes the names (COUNT).
+//   - Counts of sharing and installing, switched off until the counting Worker takes the names (COUNT). Nothing is stored
+//     for them: 'share' is a press of a share button, not a message sent; 'sharedopen' is each load of a shared link;
+//     'install' is the browser's own appinstalled, which an iPhone never sends, so iPhone installs are not counted.
 (function () {
 'use strict';
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DISMISSED = 'dipcast.install', OPENED = 'dipcast.standalone';
+const DISMISSED = 'dipcast.install';
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* asked again next time */ } };
 const where = () => (window.PVAlerts && window.PVAlerts.where) || {};
@@ -116,8 +118,6 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && due(Date.now())) location.reload(); });
   // The offline copy takes over a moment after a first visit: the saved places' files are asked for once it has.
   if ('serviceWorker' in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('controllerchange', () => { if (ctx) keepSaved(ctx); });
-  // iPhone tells no page it was installed: the first opening from the Home Screen is counted instead, once.
-  if (where().app && !get(OPENED)) { set(OPENED, '1'); count('install'); }
   // The page's own share buttons (app.js), counted as this file's are.
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-do="share"], [data-do="chat-text"], [data-do="share-picture"], [data-do="share-list"]')) count('share'); }, true);
   // A link that arrived by a share is counted once, and the mark taken off the address so it is not passed on.
