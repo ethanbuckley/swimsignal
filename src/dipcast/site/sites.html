@@ -40,6 +40,27 @@
   .week.rain .wk { justify-content:flex-end; height:40px; }
   .week.rain .wk i { height:var(--h, 3px); min-height:3px; background:var(--rain); opacity:.85; }
   .s-missing { font-size:var(--fs-note); margin:12px 0 0; }
+  /* The board (sites.js, board): venues by day. A level is its word and a bar in its colour, never a colour alone. */
+  .bd-h { margin:20px 0 4px; }
+  .bd-scroll { overflow-x:auto; margin:10px 0 0; border:1px solid var(--line); background:var(--card); }
+  table.bd { width:100%; min-width:520px; border-collapse:collapse; table-layout:fixed; font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
+  table.bd th, table.bd td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:center; vertical-align:top; }
+  table.bd tbody tr:last-child th, table.bd tbody tr:last-child td { border-bottom:1px solid var(--line); }
+  table.bd th.bd-v { width:34%; text-align:left; font-weight:600; padding-left:12px; }
+  table.bd th.bd-v a { color:var(--link); }
+  table.bd th.bd-v { position:sticky; left:0; background:var(--card); }   /* a phone scrolls the days under the venue's name */
+  table.bd thead th { font-size:var(--fs-meta); font-weight:600; color:var(--muted); }
+  table.bd thead th span { display:block; font-weight:400; }
+  table.bd thead th.on, table.bd td.on { background:var(--hover); }
+  table.bd tfoot th, table.bd tfoot td { border-top:2px solid var(--ink); border-bottom:0; background:var(--card); }
+  .bd-m { display:block; height:6px; margin:0 auto 4px; max-width:44px; background:var(--unknown); }
+  .bd-m.low { background:var(--low); } .bd-m.moderate { background:var(--moderate); } .bd-m.high { background:var(--high); } .bd-m.veryhigh { background:var(--veryhigh); } .bd-m.clear { background:var(--clear); }
+  .bd-w { display:block; font:600 var(--fs-meta)/1.2 var(--font-text); color:var(--k-na); }
+  .bd-w.low { color:var(--k-low); } .bd-w.moderate { color:var(--k-moderate); } .bd-w.high { color:var(--k-high); } .bd-w.veryhigh { color:var(--k-veryhigh); } .bd-w.clear { color:var(--k-clear); }
+  td.bd-all { text-align:left; padding:8px 12px; } td.bd-all b { font-weight:600; } td.bd-all span { display:block; color:var(--muted); font-size:var(--fs-meta); }
+  td.bd-all.low b { color:var(--k-low); } td.bd-all.clear b { color:var(--k-clear); } td.bd-all.moderate b { color:var(--k-moderate); } td.bd-all.high b { color:var(--k-high); } td.bd-all.veryhigh b { color:var(--k-veryhigh); }
+  table.bd td small { display:block; margin-top:2px; font-size:var(--fs-meta); color:var(--muted); font-weight:400; }
+  table.bd .o-tag { display:block; margin:4px 0 0; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-meta); font-weight:400; color:var(--ink); }
   /* The data credits (printed.js): one source a line, at the meta size. */
   main.doc .credits-h { font:600 var(--fs-note)/1.3 var(--font-display); margin:24px 0 4px; }   /* an h2 (printed.js), at the h3 size it had */
   main.doc .credits { font-size:var(--fs-meta); color:var(--muted); }
@@ -68,6 +89,7 @@
     .s-name { font-size:var(--fs-note); }
     main.doc .s-why { font-size:var(--fs-meta); }
     .wk i { height:16px; } .week.rain .wk { height:32px; }
+    .bd-scroll { overflow:visible; border:0; } table.bd { min-width:0; } table.bd th, table.bd td { padding:2px 4px; } .bd-m { height:4px; margin-bottom:2px; } .bd-h { margin:8px 0 2px; font-size:var(--fs-note); } .board .s-missing { display:none; } table.bd th.bd-v { position:static; }
     /* The credits run on as text in two columns, set close: a list's items leave the foot of each column short. */
     main.doc .credits { columns:2; column-gap:24px; margin:0 0 4px; line-height:1.3; }
     main.doc .credits ul, main.doc .credits li { display:inline; margin:0; padding:0; }

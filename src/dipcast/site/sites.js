@@ -138,6 +138,60 @@ const Sites = (() => {
       + `<div class="s-week">${week(s)}</div></li>`;
   }
 
+
+  // ------------------------------------------------------------------ the board
+  // The venues side by side (docs/DESIGN.md, "The organiser board", 21 December 2026): a table with a row for each venue
+  // and a column for each forecast day, so a programme of sessions across several venues can be read, compared and
+  // filed in one look. Every cell is the venue's own level for that day, from levels.js (risk), in words and a mark,
+  // so it cannot disagree with the venue's page. A venue with no pollution level (nothing monitored upstream, no daily
+  // forecast) has one cell across the days in its own words, never a column of marks. A day with no forecast says
+  // "No forecast" and counts as unknown, never as low. Official advice stays on the venue's row. The foot row is the
+  // highest level at any venue that day, with how many venues have none to count. Only for two venues or more.
+  const cellOf = (s, x) => { const lv = x ? R.risk(s, x).level : null;
+    return { lv, tone: lv ? tone(lv) : 'na', word: lv ? `${cap(lv)} risk` : 'No forecast', said: lv ? `${lv} risk` : 'no forecast' }; };
+  const leveled = s => R.daily(s) && R.ORDER[R.level(s)] !== undefined;
+  function boardDays(found) {
+    const s = found.find(leveled) || found.find(x => (x.days || []).length);
+    return s ? (s.days || []).slice(0, 5).map(x => x.date) : [];
+  }
+  function board(found, print = true) {
+    if (found.length < 2) return '';
+    const ds = boardDays(found); if (!ds.length) return '';
+    const head = `<tr><th scope="col" class="bd-v">Venue</th>${ds.map(d => `<th scope="col" class="bd-d${DAY === d ? ' on' : ''}"><span>${esc(shortDay(d))}</span> ${new Date(d + 'T12:00:00').getDate()}</th>`).join('')}</tr>`;
+    const body = found.map(s => {
+      const o = brief(s), name = `<th scope="row" class="bd-v"><a href="${esc(spotHref(s.id))}">${esc(s.name)}</a>${o ? `<span class="o-tag">Official: ${esc(o)}. ${esc(first(s))}.</span>` : ''}</th>`;
+      if (!leveled(s)) { const w = words(s); return `<tr>${name}<td colspan="${ds.length}" class="bd-all ${w.tone}"><b>${esc(w.head)}</b> <span>Not a level for these days: see the venue's page.</span></td></tr>`; }
+      const by = new Map((s.days || []).map(x => [x.date, x]));
+      return `<tr>${name}${ds.map(d => { const c = cellOf(s, by.get(d));
+        return `<td class="bd-c${DAY === d ? ' on' : ''}" data-lv="${esc(c.lv || '')}" aria-label="${esc(`${s.name}, ${dated(d)}: ${c.said}`)}"><i class="bd-m ${c.tone}" aria-hidden="true"></i><span class="bd-w ${c.tone}">${esc(c.word)}</span></td>`; }).join('')}</tr>`; }).join('');
+    const foot = ds.map(d => { const cs = found.filter(leveled).map(s => cellOf(s, (s.days || []).find(x => x.date === d)));
+      const top = cs.filter(c => c.lv && R.ORDER[c.lv] !== undefined).sort((a, b) => R.rank(b.lv) - R.rank(a.lv))[0], none = cs.filter(c => !c.lv).length;
+      const other = found.length - found.filter(leveled).length;
+      return `<td class="bd-c"><i class="bd-m ${top ? tone(top.lv) : 'na'}" aria-hidden="true"></i><span class="bd-w ${top ? tone(top.lv) : 'na'}">${esc(top ? `${cap(top.lv)} risk` : 'No forecast')}</span>${none || other ? `<small>${[none ? `${none} no forecast` : '', other ? `${other} without a level` : ''].filter(Boolean).join(', ')}</small>` : ''}</td>`; }).join('');
+    return `<section class="board" aria-labelledby="board-h"><h2 id="board-h" class="bd-h">The venues by day</h2>
+      <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest level at any venue.</p>
+      <div class="bd-scroll"><table class="bd"><thead>${head}</thead><tbody>${body}</tbody><tfoot><tr><th scope="row" class="bd-v">Highest at any venue</th>${foot}</tr></tfoot></table></div>
+      ${print ? '<p class="actions screen-only"><button type="button" class="btn" id="board-csv">Download the board as CSV</button></p>' : ''}</section>`;
+  }
+  // The board as a CSV file, one row a venue and day, under comment lines that say what it is and carry the credits, as
+  // organisers.js's overflows file does. level is the words ("low", "no forecast"); official_notice is the reviewed notice's
+  // words or empty; a venue with no level for the days has one row, level "none for these days".
+  function boardCsv(data, found, base = '') {
+    const cr = data.credits || {}, lic = Object.entries(cr.licences || {}).map(([k, v]) => `${k} ${v}`).join('; '), id = P.issueId(data);
+    const notes = [`SwimSignal: the venues by day, from the forecast issued ${data.generated_at} (issue id ${id}). ${base}`,
+      'level is the sewage pollution risk forecast for that venue and day: low, moderate, high or very high. "no forecast" is unknown, never low.',
+      'A forecast, not a water test: check the signs at the water. official_notice is the reviewed official advice, where there is one; read it first.',
+      'Lines that start with # are notes: skip them when reading (pandas: comment=\'#\'; R: comment.char=\'#\').',
+      ...(cr.attribution ? [`Credits: ${cr.attribution}`] : []), ...(cr.modified ? [cr.modified] : []),
+      `${lic ? `Licences: ${lic}. ` : ''}Full credits: ${cr.full || base + 'terms.html#data'}`];
+    const f = O.field, rows = [];
+    for (const s of found) { const o = brief(s) || '';
+      if (!leveled(s)) { rows.push([s.name, s.id, '', 'none for these days', o, data.generated_at, id]); continue; }
+      for (const x of (s.days || []).slice(0, 5)) rows.push([s.name, s.id, x.date, cellOf(s, x).lv || 'no forecast', o, data.generated_at, id]); }
+    return notes.map(n => `# ${n.replace(/[\r\n]+/g, ' ')}\n`).join('') + ['venue', 'spot_id', 'date', 'level', 'official_notice', 'forecast_issued_at', 'issue_id'].join(',') + '\n'
+      + rows.map(r => r.map(f).join(',') + '\n').join('');
+  }
+
   // ------------------------------------------------------------------ the page
   // The issue time and the issue id once, with the app's notice when the forecast is over 8 h old (index.html,
   // STALE_MIN), and where the latest is. Printed, this line stands in for a foot that would say the same, so
@@ -157,7 +211,7 @@ const Sites = (() => {
     if (!st.ids.length) return '<p>This link has no spots in it. Make one from a named list on the <a href="saved/">Saved page</a>, or pick several spots on the <a href="organisers.html#sites-maker">organisers\' page</a>.</p>';
     const { found, missing } = pick(data, st.ids);
     let h = issue(data, now, base);
-    if (found.length) h += `<ol class="sites">${found.map(row).join('')}</ol>`;
+    if (found.length) h += board(found, print) + `<ol class="sites">${found.map(row).join('')}</ol>`;
     if (st.day && !DAY && found.length) h += `<p class="s-missing">${esc(dated(st.day))} is not in this forecast's five days, so the levels above are the usual ones, from today.</p>`;
     if (missing.length) h += `<p class="s-missing">Not found in this forecast: ${missing.map(id => `<b>${esc(id)}</b>`).join(', ')}. ${missing.length === 1 ? 'The spot may have been renamed or removed' : 'They may have been renamed or removed'}; the link still works for the rest.</p>`;
     if (!found.length) return h;
@@ -178,6 +232,10 @@ const Sites = (() => {
       h1.textContent = name; document.title = `${name} · SwimSignal`;
       out.innerHTML = view(data, st, Date.now(), base);
       const pr = document.getElementById('print'); if (pr) pr.addEventListener('click', () => window.print());
+      const bc = document.getElementById('board-csv');
+      if (bc) bc.addEventListener('click', () => { const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([boardCsv(data, pick(data, st.ids).found, base)], { type: 'text/csv;charset=utf-8' }));
+        a.download = `swimsignal-board-${P.issueId(data)}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
     };
     window.addEventListener('hashchange', draw);
     draw();
@@ -228,7 +286,7 @@ const Sites = (() => {
     });
   }
 
-  return { fromHash, pick, week, words, dayWords, row, issue, view, start, maker, DEFAULT_NAME };
+  return { fromHash, pick, week, words, dayWords, row, issue, view, start, maker, board, boardCsv, DEFAULT_NAME };
 })();
 
 if (typeof module === 'object' && module.exports) module.exports = Sites;

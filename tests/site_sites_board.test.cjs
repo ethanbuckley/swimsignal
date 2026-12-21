@@ -1,0 +1,95 @@
+// The organiser board (src/dipcast/site/sites.js, board and boardCsv; docs/DESIGN.md, "The organiser board"): venues by day.
+// Each cell is the venue's own level for the day (levels.js), so it never disagrees with the venue's page; "no forecast"
+// is unknown and never low; a venue with no level has one cell across; official advice stays on the row; the CSV carries
+// its credits and the issue.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const S = require('../src/dipcast/site/sites.js');
+const L = require('../src/dipcast/site/levels.js');
+
+const GEN = '2026-10-04T00:16:57+01:00', NOW = Date.parse(GEN) + 2 * 3600e3;
+const DAYS = ['2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'];
+const day = (date, label, risk, e) => ({date, label, risk, expected_spilling_overflows: e, p_ecoli_gt900: 0.05, in_validated_season: false, rain_48h_mm: 6.2, data_status: 'ok'});
+const henley = {id: 'thames-henley', name: 'River Thames, Henley-on-Thames', kind: 'river', source: 'curated', location: {mode: 'river', watercourse: 'River Thames'},
+  now: {label: 'low', discharging_upstream: 0}, upstream_summary: {overflows: 51},
+  days: [day(DAYS[0], 'low', 0.002, 0.1), day(DAYS[1], 'low', 0.002, 0.1), day(DAYS[2], 'moderate', 0.2, 2.2), day(DAYS[3], 'low', 0.03, 0.4), day(DAYS[4], 'low', 0.02, 0.3)]};
+const lazonby = {...henley, id: 'eden-lazonby', name: 'River Eden, Lazonby', location: {mode: 'river', watercourse: 'River Eden'},
+  days: [day(DAYS[0], 'low', 0.05, 0.5), day(DAYS[1], 'high', 0.5, 6), day(DAYS[2], 'moderate', 0.3, 3), day(DAYS[3], 'moderate', 0.2, 2), day(DAYS[4], 'very high', 0.8, 9)]};
+const lake = {id: 'buttermere', name: 'Buttermere', kind: 'lake', source: 'curated', location: {mode: 'lake'}, now: {label: null}, upstream_summary: {overflows: 0},
+  days: DAYS.map((d, i) => ({date: d, risk: null, label: null, rain_48h_mm: i * 4}))};
+const DATA = {generated_at: GEN, spots: [henley, lazonby, lake], credits: {attribution: 'Test credits.', licences: {'CC BY 4.0': 'x'}}};
+const text = h => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+const draw = (ids, day) => S.view(DATA, {ids, ...(day ? {day} : {})}, NOW, '');
+
+test('two venues or more draw a board; one venue does not', () => {
+  assert.match(draw(['thames-henley', 'eden-lazonby']), /class="bd"/);
+  assert.doesNotMatch(draw(['thames-henley']), /class="bd"/);
+});
+
+test('a row has a cell for each of the five days, with the venue\'s own level in words', () => {
+  const h = draw(['thames-henley', 'eden-lazonby']);
+  const rows = h.match(/<tr><th scope="row" class="bd-v"><a href="spot\/eden-lazonby\/">[\s\S]*?<\/tr>/)[0];
+  assert.deepEqual([...rows.matchAll(/class="bd-w [a-z]*">([^<]*)</g)].map(m => m[1]), ['Low risk', 'High risk', 'Moderate risk', 'Moderate risk', 'Very high risk']);
+  assert.match(rows, /aria-label="River Eden, Lazonby, Mon 5 Oct: high risk"/);
+});
+
+test('the foot row is the highest level at any venue each day', () => {
+  const h = draw(['thames-henley', 'eden-lazonby']), foot = h.match(/<tfoot>[\s\S]*<\/tfoot>/)[0];
+  assert.deepEqual([...foot.matchAll(/class="bd-w [a-z]*">([^<]*)</g)].map(m => m[1]), ['Low risk', 'High risk', 'Moderate risk', 'Moderate risk', 'Very high risk']);
+});
+
+test('a venue with no pollution level has one cell across the days and is not counted as low', () => {
+  const h = draw(['thames-henley', lake.id]);
+  assert.match(h, /<td colspan="5" class="bd-all/);
+  assert.match(text(h), /Not a level for these days/);
+  const foot = h.match(/<tfoot>[\s\S]*<\/tfoot>/)[0];
+  assert.match(text(foot), /1 without a level/);
+});
+
+test('a day with no level is "No forecast", unknown, and has no low tone', () => {
+  const gap = {...lazonby, id: 'gap', name: 'Gap', days: lazonby.days.map((d, i) => i === 2 ? {...d, risk: null, label: null, data_status: 'missing'} : d)};
+  const h = S.view({...DATA, spots: [henley, gap]}, {ids: ['thames-henley', 'gap']}, NOW, '');
+  const row = h.match(/<tr><th scope="row" class="bd-v"><a href="spot\/gap\/">[\s\S]*?<\/tr>/)[0];
+  const cells = [...row.matchAll(/<td class="bd-c[^"]*" data-lv="([^"]*)"[^>]*><i class="bd-m ([a-z]*)"[^>]*><\/i><span class="bd-w [a-z]*">([^<]*)</g)].map(m => m.slice(1));
+  assert.deepEqual(cells[2], ['', 'na', 'No forecast']);
+  assert.match(row, /Tue 6 Oct: no forecast/);
+  // and the foot row counts it as a venue with none, not as a low
+  assert.match(text(h.match(/<tfoot>[\s\S]*<\/tfoot>/)[0]), /1 no forecast/);
+});
+
+test('official advice stays on the venue\'s row, and is the list row\'s own words', () => {
+  const item = {line: 'Environment Agency: advice against bathing (harmful algae) since 19 Jun 2026', publisher: 'Environment Agency', since: '2026-06-19', checked: '2026-10-02', state: 'checked'};
+  const adv = {...lazonby, official: [item]};
+  const h = S.view({...DATA, spots: [henley, adv]}, {ids: ['thames-henley', 'eden-lazonby']}, NOW, '');
+  const brief = 'EA advice against bathing (harmful algae) · since 19 Jun · checked 2 Oct';
+  const board = h.match(/<table class="bd">[\s\S]*<\/table>/)[0];
+  assert.ok(board.includes(`<span class="o-tag">Official: ${brief}.`));
+  // the venue without a notice has none
+  assert.equal((board.match(/o-tag/g) || []).length, 1);
+  assert.ok(h.includes(`<p class="o-tag">Official: ${brief}.`), 'the list row says it too');
+});
+
+test('the board says what a cell is, and that "no forecast" is not low', () => {
+  assert.match(text(draw(['thames-henley', 'eden-lazonby'])), /"No forecast" is unknown, not "low risk"/);
+});
+
+test('a day asked for is marked in the header and the cells', () => {
+  assert.match(draw(['thames-henley', 'eden-lazonby'], DAYS[2]), /bd-d on/);
+});
+
+test('the CSV: credits and issue in notes, one row a venue and day, a venue with no level has one row', () => {
+  const csv = S.boardCsv(DATA, [henley, lazonby, lake], 'https://example.org/');
+  assert.match(csv, /^# SwimSignal: the venues by day, from the forecast issued 2026-10-04T00:16:57\+01:00 \(issue id /);
+  assert.match(csv, /# Credits: Test credits\./);
+  const lines = csv.split('\n').filter(l => l && !l.startsWith('#'));
+  assert.equal(lines[0], 'venue,spot_id,date,level,official_notice,forecast_issued_at,issue_id');
+  assert.equal(lines.length - 1, 5 + 5 + 1);
+  assert.ok(lines.some(l => /^Buttermere,buttermere,,none for these days,/.test(l)));
+  assert.ok(lines.some(l => /^River Eden, Lazonby|^"River Eden, Lazonby",eden-lazonby,2026-10-08,very high,/.test(l)));
+});
+
+test('a field a spreadsheet could read as a formula is quoted off', () => {
+  const evil = {...lazonby, id: 'x', name: '=HYPERLINK("http://example.org")'};
+  const csv = S.boardCsv(DATA, [evil], '');
+  assert.match(csv, /"'=HYPERLINK\(""http:\/\/example\.org""\)",x,/);
+});

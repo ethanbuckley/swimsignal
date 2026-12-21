@@ -9864,3 +9864,39 @@ open point. Each item is marked **new** or **already decided** (with where).
   Utilities, South West Water) was read as none: 1,011 of 13,820 ends on 20 December. The confirmed lists did not show
   it, because the build reads each spill from the poll history (no river page changes with the fix), but the section
   reads the table. Each time is now read as ISO 8601.
+
+## The organiser board: venues by day (21 December 2026)
+
+Ethan's brief of 21 December: a professional multi-location organiser prototype. **Already built, kept:** the sites view
+(`sites.html`, `sites.js`: several spots on one page with their five days, to print), the decision record (`record.html`) and the
+organisers' page with its "Several spots on one page" maker. What was missing was the programme read as a grid: a club or
+centre running sessions at several venues had to read each venue's row to compare days. **New.**
+
+**What it is.** On `sites.html`, with two or more venues, a table above the rows: a row for each venue, a column for each
+forecast day (`board`, `sites.js`). Each cell is the venue's own level for that day from `levels.js` (`risk`), as its word and a
+bar in its colour, so it cannot disagree with the venue's page, the list or an alert. The last row is the highest level at any
+venue that day, with a count of venues that have none to count. A day asked for (`&day=`) is marked in its column.
+- **A level is always "Low risk", "High risk", never "Low" alone** (`tests/site_sites.test.cjs` holds this: a bare "low" is
+  never written). In a narrow cell the words wrap.
+- **No forecast is unknown, not low**: the cell says "No forecast", has no level tone, and is counted apart in the last row.
+- **A venue with no pollution level** (nothing monitored upstream, no daily forecast) has one cell across the days in its own
+  words ("No monitored overflow found upstream") and "Not a level for these days: see the venue's page". It is never a column of
+  marks, and the last row says how many venues were left out.
+- **Official advice stays on the venue's row**, in the list row's own words, with "Read the official notice first" where the
+  notice restricts swimming (**already decided**, 15 December).
+- **The board as a CSV file** ("Download the board as CSV"): one row for each venue and day, under comment lines that say what the
+  file is, carry the issue id and the credits and licences, and say that "no forecast" is unknown. A venue with no level has one
+  row, "none for these days". A name that a spreadsheet could read as a formula is quoted off, as in the overflows file.
+- **Printed**, the board is set close and the list rows follow; five venues and the credits are now two A4 pages where the list
+  alone held nine venues on one. The credits still run on in two columns. Nothing on the screen or the sheet says when it was
+  printed (**already decided**, the sites view's rule).
+- **On a phone** the days scroll under the venue's name (sticky first column); the list rows below are unchanged.
+
+**Not done.** Saving notes against a venue or a day, a go/no-go field, and sharing a board as a short link: each needs somewhere to
+keep them, and nothing here stores anything (the spots and name stay after the `#`). A board of the forecast's other days, or of
+past issues, is not built.
+
+**Checked:** `tests/site_sites_board.test.cjs` (10 cases) and the existing `site_sites` tests (two changed: the list row is now
+found after the board, and the headings include "The venues by day"); headless Chrome at 390 and 1,280 px on the live data of 21
+December (five venues, river and lake); a print to A4. **Not checked:** Safari, a screen reader beyond the table's headers and the
+cells' labels.
