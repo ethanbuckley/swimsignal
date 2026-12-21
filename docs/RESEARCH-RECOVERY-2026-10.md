@@ -503,3 +503,10 @@ These should remain discoverable but do not need “rescuing” as rejected mode
 4. Active reads happen on their agreed dates; candidates and primary issued predictions remain distinguishable.
 5. Every future research readout updates this register with PR, stage, owner, next milestone or a specific reason
    to archive. Public results include negative findings and useful observations, not just successful models.
+
+## Evidence behind each forecast, 21 December 2026
+
+[FORECAST-EVIDENCE-2026-12](FORECAST-EVIDENCE-2026-12.md): prototype component and a spot-by-spot reading of the
+published level scores (exploratory, seen data). Stage: prototype, not wired in. At lead 1, 2 of 90 spots have
+enough High days to compare with a simple reference. Next check: count again after the winter, same rule.
+Wiring it in belongs with the redesign.
