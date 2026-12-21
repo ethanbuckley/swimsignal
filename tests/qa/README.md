@@ -14,7 +14,7 @@ no water sample, a spill under way, silent monitors, and a very long name with n
     cd tests/qa && npm install && npx playwright install chromium webkit
     node run.mjs --quick                                Chromium, phone and laptop, about a minute and a half
     node run.mjs                                        Chromium and WebKit, seven sizes, about 10 minutes
-    node run.mjs --live https://swimsignal.co.uk/       the published site, about 20 minutes
+    node run.mjs --live https://swimsignal.co.uk/       the published site, about 15 minutes
 
 `--only journeys` or `--only sweep`, `--browser`, `--size` (names in `harness.mjs`) and `--out` narrow a run.
 Results go to `tests/qa/out/results.json`, with screenshots. The exit code is 1 when a journey fails or a page throws.
