@@ -9892,6 +9892,8 @@ venue that day, with a count of venues that have none to count. A day asked for 
   printed (**already decided**, the sites view's rule).
 - **On a phone** the days scroll under the venue's name (sticky first column); the list rows below are unchanged.
 
+**Layout shift.** The sites view drew its rows after the data arrived, so the foot jumped (cumulative layout shift 0.26 on a 390 px phone, measured on the live page, 21 December). `#sites` now holds 70% of the screen's height while it waits; the same measure is 0 on the branch.
+
 **Not done.** Saving notes against a venue or a day, a go/no-go field, and sharing a board as a short link: each needs somewhere to
 keep them, and nothing here stores anything (the spots and name stay after the `#`). A board of the forecast's other days, or of
 past issues, is not built.

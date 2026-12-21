@@ -40,6 +40,7 @@
   .week.rain .wk { justify-content:flex-end; height:40px; }
   .week.rain .wk i { height:var(--h, 3px); min-height:3px; background:var(--rain); opacity:.85; }
   .s-missing { font-size:var(--fs-note); margin:12px 0 0; }
+  #sites { min-height:70vh; }   /* the rows arrive after the data: the foot waits below the fold instead of jumping (layout shift 0.26 on a phone, 21 Dec 2026) */
   /* The board (sites.js, board): venues by day. A level is its word and a bar in its colour, never a colour alone. */
   .bd-h { margin:20px 0 4px; }
   .bd-scroll { overflow-x:auto; margin:10px 0 0; border:1px solid var(--line); background:var(--card); }
