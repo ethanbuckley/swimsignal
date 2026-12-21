@@ -22,9 +22,16 @@ changes = "Re-encoded as a JPEG at the same size, 640 x 360, with all metadata r
 
 [[fact]]
 topic = "parking"
-text = "The National Park's Linton Falls car park has no toilets. Its other car parks, including Grassington, do."
+text = "The National Park has a car park at Linton Falls, with accessible parking."
 status = "confirmed"
-source = "https://www.yorkshiredales.org.uk/plan-your-visit/essential-information/car-parks-and-toilets/"
+source = "https://www.yorkshiredales.org.uk/points-of-interest/linton-falls-car-park-and-public-toilets"
+source_name = "Yorkshire Dales National Park Authority"
+
+[[fact]]
+topic = "toilets"
+text = "Public toilets in the Linton Falls car park are open 24 hours a day. There are no RADAR-key accessible toilets."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/points-of-interest/linton-falls-car-park-and-public-toilets"
 source_name = "Yorkshire Dales National Park Authority"
 
 [[fact]]

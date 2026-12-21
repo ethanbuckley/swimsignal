@@ -35,7 +35,7 @@ This table and `coverage.csv` draw on OpenStreetMap, © OpenStreetMap contributo
 | path | 44 of 142 |
 | entry | 33 of 142 |
 | exit | 1 of 142 |
-| toilets | 53 of 142 |
+| toilets | 54 of 142 |
 | changing | 11 of 142 |
 | fees | 13 of 142 |
 | hours | 14 of 142 |
