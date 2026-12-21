@@ -351,7 +351,7 @@ function mount(el, docs) {
   return { show, setTime, stop, destroy() { stop(); if (ro) ro.disconnect(); el.innerHTML = ''; } };
 }
 
-const api = { mount, upLevel, upShade, upRain, upState, upCovered, upCounts, upLead, upOrder, upFirstRows, upSpilled, upWords, upClock, upSaid, upRuns, upScale, upRainHours, upSpillStrip, upLevelStrip, upTicks };
+const api = { mount, upLevel, upShade, upRain, upState, upCovered, upCounts, upLead, upEnds, upOrder, upFirstRows, upSpilled, upWords, upClock, upSaid, upRuns, upScale, upRainHours, upSpillStrip, upLevelStrip, upTicks };
 if (typeof window !== 'undefined') window.Upstream = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
