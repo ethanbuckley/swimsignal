@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Location search prototype · SwimSignal</title>
+<style>
+  :root { color-scheme: light dark; --ink:#14252b; --soft:#56696f; --line:#d5dee1; --paper:#fff; --bg:#f2f5f6; --pick:#e3eef1; --link:#0b6580; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8f0f2; --soft:#9fb2b8; --line:#2c3d43; --paper:#16232a; --bg:#0e181d; --pick:#203640; --link:#7cc8de; } }
+  body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:36rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+  h1 { font-size:1.3rem; margin:0 0 .25rem; } p { margin:.25rem 0; } .soft { color:var(--soft); font-size:.875rem; }
+  label { display:block; font-weight:600; margin:1rem 0 .25rem; }
+  input { box-sizing:border-box; width:100%; font:inherit; padding:.75rem; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); }
+  ul { list-style:none; margin:.25rem 0; padding:0; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  ul:empty { display:none; }
+  li.head { padding:.4rem .75rem 0; color:var(--soft); font-size:.8rem; font-weight:600; }
+  li[role=option] { display:flex; gap:.75rem; align-items:center; padding:.5rem .75rem; min-height:44px; cursor:pointer; }
+  li[aria-selected=true] { background:var(--pick); }
+  li img, li .noimg { width:56px; height:42px; object-fit:cover; border-radius:6px; flex:none; background:var(--line); }
+  li b { display:block; } li .notice { display:block; font-size:.875rem; font-weight:600; }
+  #picked { margin-top:1rem; } a { color:var(--link); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Location search prototype</h1>
+  <p class="soft">A test page, not the site. The list of places is a copy taken on <span id="taken"></span>. <span id="live">Loading current forecasts.</span></p>
+  <label for="q">River, lake, beach, town or postcode</label>
+  <input id="q" role="combobox" aria-controls="list" aria-expanded="false" aria-autocomplete="list" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+  <ul id="list" role="listbox" aria-label="Suggestions"></ul>
+  <p id="said" class="soft" role="status"></p>
+  <div id="picked"></div>
+  <p class="soft">Try: Windemere · River Thames near Oxford · Lakes near Manchester · Beaches near Brighton · Swimming near NW1 · Coniston boating</p>
+  <p class="soft">Arrow keys move, Enter picks, Escape closes. Photo credits show when you pick a place. Contains OS data © Crown copyright and database right 2026. Environment Agency and other public sector information, Open Government Licence v3.0. Some locations © OpenStreetMap contributors.</p>
+</main>
+<script>/*DATA*/</script>
+<script>/*RULES*/</script>
+<script>
+(function () {
+'use strict';
+const SITE_URL = 'https://swimsignal.co.uk/';
+const engine = PlaceSearch.createSearch(DATA), store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const recent = PlaceSearch.recent(store || { getItem: () => null, setItem() {} });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const $ = id => document.getElementById(id);
+let live = null, photos = {}, shown = [], at = -1;
+$('taken').textContent = new Date(DATA.taken).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Today's level and any official notice, in the site's own words (preview/model.js, placeRow). Display only: the
+// search never sees them.
+function current(r) {
+  if (r.type !== 'forecast' || !live) return '';
+  const p = live.spots.find(s => s.id === r.id); if (!p) return '';
+  const row = PV.placeRow(p, live.today);
+  return (row.notice ? `<span class="notice">${esc(row.notice)}</span>` : '') + `<span class="soft">Today: ${esc(row.words)}</span>`;
+}
+const HEADS = { forecast: 'Places SwimSignal forecasts', official: 'Bathing waters with official records only', map: 'Rivers and lakes', place: 'Towns' };
+function line(r) {
+  const miles = r.km === undefined || r.km === null ? '' : `${(r.km / 1.609344).toFixed(r.km < 16 ? 1 : 0)} miles from ${r.from || 'the place typed'}`;
+  return [r.group && !r.name.includes(r.group) ? r.group : r.area, miles, r.type === 'forecast' ? '' : r.capability, r.match === 'spelling' ? 'close spelling' : ''].filter(Boolean).join(' · ');
+}
+function draw(rows, said, head) {
+  shown = rows; at = -1;
+  let type = '';
+  $('list').innerHTML = rows.map((r, i) => {
+    const h = head ? (i ? '' : head) : r.type !== type ? HEADS[r.type] : ''; type = r.type;
+    const p = r.type === 'forecast' && photos[r.id];
+    return (h ? `<li class="head" role="presentation">${esc(h)}</li>` : '')
+      + `<li role="option" id="o${i}" data-i="${i}" aria-selected="false">${p ? `<img src="${SITE_URL}guides/photos/${encodeURIComponent(p.file)}" alt="">` : '<span class="noimg"></span>'}<span><b>${esc(r.name)}</b><span class="soft">${esc(line(r))}</span>${current(r)}</span></li>`;
+  }).join('');
+  $('q').setAttribute('aria-expanded', String(!!rows.length)); $('q').removeAttribute('aria-activedescendant');
+  $('said').textContent = said;
+}
+function update() {
+  const q = $('q').value.trim();
+  if (q.length < 2) return draw(recent.list().map(r => ({ ...r, group: '', area: '', capability: '' })), '', 'Recent');
+  const out = engine.search(q, { limit: 8 });
+  const said = out.intent === 'need-location' ? 'The site would ask for your position here. This prototype does not.'
+    : out.results.length ? `${out.results.length} suggestions` : `Nothing found for “${q}”.`;
+  // A search around a place is one list in distance order, so kinds are said on each row instead of as headings.
+  draw(out.results, said, /near/.test(out.intent) && out.place ? `Around ${out.place.name.split(',')[0]}` : '');
+}
+function pick(r) {
+  recent.add(r);
+  const url = r.type === 'forecast' ? `${SITE_URL}spot/${encodeURIComponent(r.id)}/` : r.type === 'official' ? `${SITE_URL}water/${encodeURIComponent(r.id)}/` : `${SITE_URL}?view=map`;
+  const p = r.type === 'forecast' && photos[r.id], near = engine.nearby(r.key);
+  $('picked').innerHTML = `<p><b>${esc(r.name)}</b></p><p class="soft">${esc(r.capability || '')}</p><p><a href="${esc(url)}">Open on SwimSignal</a></p>`
+    + (p ? `<p class="soft">Photo: ${esc(p.credit)}, ${esc(p.licence_name || '')}</p>` : '')
+    + (near.length ? `<p class="soft">Also nearby: ${near.map(n => esc(n.name)).join(' · ')}</p>` : '');
+  draw([], '', '');
+}
+$('q').addEventListener('input', update);
+$('q').addEventListener('focus', update);
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); if (shown.length) draw([], '', ''); else { $('q').value = ''; update(); } return; }
+  if (e.key === 'Enter') { e.preventDefault(); const r = shown[Math.max(at, 0)]; if (r) pick(r); return; }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault(); if (!shown.length) return update();
+  at = (at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + shown.length) % shown.length;
+  for (const li of document.querySelectorAll('[role=option]')) li.setAttribute('aria-selected', String(+li.dataset.i === at));
+  $('q').setAttribute('aria-activedescendant', 'o' + at); $('o' + at).scrollIntoView({ block: 'nearest' });
+});
+$('list').addEventListener('mousedown', e => e.preventDefault());
+$('list').addEventListener('click', e => { const li = e.target.closest('[role=option]'); if (li) pick(shown[+li.dataset.i]); });
+
+Promise.all(['data/spots-lite.json', 'preview/hero-photos.json'].map(f => fetch(SITE_URL + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  .then(([doc, hero]) => { const data = PV.prepare(doc, Date.now()); photos = hero;
+    live = { spots: data.spots, today: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }) };
+    $('live').textContent = `Levels and notices are from swimsignal.co.uk, issued ${new Date(doc.generated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.`; if ($('q').value) update(); })
+  .catch(() => { $('live').textContent = 'Current forecasts did not load, so no levels or notices are shown.'; });
+})();
+</script>
+</body>
+</html>
