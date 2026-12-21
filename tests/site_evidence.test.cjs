@@ -260,6 +260,10 @@ test('the evidence line: whose overflows, and the live warnings\' share across t
   const both = { ...W, by_company: [{ company: 'Dwr Cymru Welsh Water', hits: 1, misses: 9 }, { company: 'Severn Trent Water', hits: 2, misses: 8 }] };
   assert.match(ev.evidenceCoverage(two, both), /^Overflows upstream: Dŵr Cymru Welsh Water's and Severn Trent Water's\. Across Dŵr Cymru Welsh Water's network/);
   assert.equal(ev.evidenceCoverage(two, W), '');   // neither has a record yet: nothing is borrowed from other companies
+  // One has a record and one has none: both are named, and only the one record is given, however small its share.
+  const half = ev.evidenceCoverage(cromwheel({ contributors: [{ company: 'Scottish Water', weight: 0.9 }, { company: 'Yorkshire Water', weight: 0.1 }] }), W);
+  assert.match(half, /^Overflows upstream: Scottish Water's and Yorkshire Water's\. Across Yorkshire Water's network/);
+  assert.doesNotMatch(half, /Across Scottish Water/);
   // The lite file's reach_by_company stands in for the contributors, which the list and the planner do not load.
   assert.equal(ev.evidenceCoverage(cromwheel({ reach_by_company: [['Yorkshire Water', 1]] }), W), ev.evidenceCoverage(yorkshire(), W));
   assert.deepEqual([...ev.evidenceCompanies(yorkshire()).entries()], [['Yorkshire Water', 1]]);

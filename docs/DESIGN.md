@@ -1272,8 +1272,10 @@ gives all four navigation links a single full-width row.
   - whose overflows these are, by reach, and the share of spills the live warnings caught across that
     company's own network, labelled as the network's: "Overflows upstream: Yorkshire Water's. Across
     Yorkshire Water's network, not only upstream of here, the forecast has warned of 25% of spills since
-    29 Sept. The spill model learned from United Utilities' spills." Two companies with a quarter of the
-    reach each are both given, each with its own share; "mostly" when those named hold under nine tenths.
+    29 Sept. The spill model learned from United Utilities' spills." Every company with an overflow upstream
+    is named, the largest share of the reach first; "mostly" when they hold under nine tenths. A share is
+    given only for a company that has a record; where none has (Welsh Water and Scottish Water on 21
+    December), there is no line.
     The share links to the Accuracy page's warning table (verification.html#warnings) and comes from its
     file (verification.json, `live.warning_table`, `by_company`), fetched once when the plan opens; until it
     arrives, or if it fails, the rows have no such sentence. (21 December 2026, Ethan's decision: the line

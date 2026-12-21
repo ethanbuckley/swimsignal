@@ -232,17 +232,21 @@ function evidenceCompanyLine(s, W) {
   const by = evidenceCompanies(s), total = [...by.values()].reduce((a, b) => a + b, 0), own = W && W.trained_on;
   if (!own || !(total > 0) || !W.first_day) return '';
   const since = evidenceDate(W.first_day, Date.parse(W.last_day || W.first_day));
-  // Whose: the companies holding most of the reach, at most two, each with a quarter of it or more, and each
-  // with its own network's record. "Mostly" when those named hold under nine tenths of it.
-  const named = [...by].filter(([n, w]) => n !== 'unknown' && w >= total / 4).sort((a, b) => b[1] - a[1]).slice(0, 2)
-    .map(([n, w]) => ({ n, w, row: (W.by_company || []).find(r => r.company === n) || {} }))
+  // Whose: every company with an overflow upstream, the largest share of the reach first, whether or not it has
+  // a record. "Mostly" when those named hold under nine tenths of it (the rest has no company on file). A record
+  // is given only for a company that has one, and with none at all there is no line.
+  const upstream = [...by].filter(([n]) => n !== 'unknown').sort((a, b) => b[1] - a[1]);
+  const names = upstream.map(([n]) => n);
+  const named = names.map(n => ({ n, row: (W.by_company || []).find(r => r.company === n) || {} }))
     .map(c => ({ ...c, made: (c.row.hits || 0) + (c.row.misses || 0) })).filter(c => c.made);
   if (!named.length) return '';
-  const whose = `${named.reduce((a, c) => a + c.w, 0) < 0.9 * total ? 'mostly ' : ''}${evidenceOwners(named.map(c => c.n))}`;
+  const owners = names.map(n => evidenceOwners([n]));
+  const whose = `${upstream.reduce((a, [, w]) => a + w, 0) < 0.9 * total ? 'mostly ' : ''}`
+    + (owners.length > 1 ? `${owners.slice(0, -1).join(', ')} and ${owners[owners.length - 1]}` : owners[0]);
   // Said as the company's, never the spot's: the figure covers every overflow of that company with a live score.
   const records = named.map(c => `Across ${evidenceOwners([c.n])} network, not only upstream of here, the forecast has warned of `
     + `<a href="verification.html#warnings">${evidencePct(c.row.hits / c.made)} of spills</a> since ${since}.`);
-  const learned = named.length === 1 && named[0].n === own ? 'The spill model learned from these spills.' : `The spill model learned from ${evidenceOwners([own])} spills.`;
+  const learned = names.length === 1 && names[0] === own ? 'The spill model learned from these spills.' : `The spill model learned from ${evidenceOwners([own])} spills.`;
   return `Overflows upstream: ${whose}. ${records.join(' ')} ${learned}`;
 }
 const evidenceCoverage = (s, W, isToday = false) => [evidenceNowGap(s, isToday), evidenceCompanyLine(s, W)].filter(Boolean).join(' ');
