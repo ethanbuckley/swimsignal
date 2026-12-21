@@ -35,6 +35,7 @@ const Sites = (() => {
   // headline, never in it. Without eatoday.js (an older page), none.
   const brief = node ? require('./eatoday.js').eaTodayBrief : typeof eaTodayBrief === 'function' ? eaTodayBrief : () => '';
   const first = node ? require('./eatoday.js').eaTodayFirst : typeof eaTodayFirst === 'function' ? eaTodayFirst : () => 'Read the official notice first';   // follow only a restricting notice
+  const restricts = node ? require('./eatoday.js').eaTodayRestricts : typeof eaTodayRestricts === 'function' ? eaTodayRestricts : () => false;
   const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the app and build_site.py use the same rule
   const DEFAULT_NAME = 'Sites view';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -163,13 +164,20 @@ const Sites = (() => {
       if (!leveled(s)) { const w = words(s); return `<tr>${name}<td colspan="${ds.length}" class="bd-all ${w.tone}"><b>${esc(w.head)}</b> <span>Not a level for these days: see the venue's page.</span></td></tr>`; }
       const by = new Map((s.days || []).map(x => [x.date, x]));
       return `<tr>${name}${ds.map(d => { const c = cellOf(s, by.get(d));
-        return `<td class="bd-c${DAY === d ? ' on' : ''}" data-lv="${esc(c.lv || '')}" aria-label="${esc(`${s.name}, ${dated(d)}: ${c.said}`)}"><i class="bd-m ${c.tone}" aria-hidden="true"></i><span class="bd-w ${c.tone}">${esc(c.word)}</span></td>`; }).join('')}</tr>`; }).join('');
-    const foot = ds.map(d => { const cs = found.filter(leveled).map(s => cellOf(s, (s.days || []).find(x => x.date === d)));
-      const top = cs.filter(c => c.lv && R.ORDER[c.lv] !== undefined).sort((a, b) => R.rank(b.lv) - R.rank(a.lv))[0], none = cs.filter(c => !c.lv).length;
-      const other = found.length - found.filter(leveled).length;
-      return `<td class="bd-c"><i class="bd-m ${top ? tone(top.lv) : 'na'}" aria-hidden="true"></i><span class="bd-w ${top ? tone(top.lv) : 'na'}">${esc(top ? `${cap(top.lv)} risk` : 'No forecast')}</span>${none || other ? `<small>${[none ? `${none} no forecast` : '', other ? `${other} without a level` : ''].filter(Boolean).join(', ')}</small>` : ''}</td>`; }).join('');
+        return `<td class="bd-c${DAY === d ? ' on' : ''}" data-lv="${esc(c.lv || '')}" aria-label="${esc(`${s.name}, ${dated(d)}: ${c.said}${o ? ', under an official notice: read it first' : ''}`)}"><i class="bd-m ${restricts(s) ? 'na' : c.tone}" aria-hidden="true"></i><span class="bd-w ${restricts(s) ? 'na' : c.tone}">${esc(c.word)}</span>${o ? '<small>Official notice: read it first</small>' : ''}</td>`; }).join('')}</tr>`; }).join('');
+    // The last row is the highest level among the venues that have one that day. Where any venue has none (no forecast, no
+    // pollution level, or an official notice that restricts swimming) the row says whose level it is: "Low risk at the 2
+    // venues with a forecast", in a neutral tone, never a green "Low risk" alone, and counts the rest in words.
+    const foot = ds.map(d => { const cs = found.filter(leveled).map(s => ({ s, c: cellOf(s, (s.days || []).find(x => x.date === d)) }));
+      const ok = cs.filter(x => x.c.lv && R.ORDER[x.c.lv] !== undefined && !restricts(x.s)), top = ok.sort((a, b) => R.rank(b.c.lv) - R.rank(a.c.lv))[0];
+      const none = cs.filter(x => !x.c.lv).length, other = found.length - found.filter(leveled).length, held = cs.filter(x => x.c.lv && restricts(x.s)).length;
+      const gaps = [none ? `${none} no forecast` : '', other ? `${other} without a level` : '', held ? `${held} under an official notice` : ''].filter(Boolean);
+      const lv = top && top.c.lv, partial = gaps.length > 0, tn = !lv ? 'na' : partial && R.rank(lv) < 1 ? 'na' : tone(lv);
+      const word = !lv ? 'No forecast' : partial ? `${cap(lv)} risk at the ${ok.length} venue${ok.length === 1 ? '' : 's'} with a forecast` : `${cap(lv)} risk`;
+      return `<td class="bd-c"><i class="bd-m ${tn}" aria-hidden="true"></i><span class="bd-w ${tn}">${esc(word)}</span>${gaps.length ? `<small>${esc(gaps.join(', '))}</small>` : ''}</td>`; }).join('');
     return `<section class="board" aria-labelledby="board-h"><h2 id="board-h" class="bd-h">The venues by day</h2>
-      <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest level at any venue.</p>
+      <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest level among the venues that have one, and says how many do not.</p>
+      <p class="bd-hint screen-only">Scroll the table sideways to see every day.</p>
       <div class="bd-scroll"><table class="bd"><thead>${head}</thead><tbody>${body}</tbody><tfoot><tr><th scope="row" class="bd-v">Highest at any venue</th>${foot}</tr></tfoot></table></div>
       ${print ? '<p class="actions screen-only"><button type="button" class="btn" id="board-csv">Download the board as CSV</button></p>' : ''}</section>`;
   }

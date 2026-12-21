@@ -43,6 +43,8 @@
   #sites { min-height:70vh; }   /* the rows arrive after the data: the foot waits below the fold instead of jumping (layout shift 0.26 on a phone, 21 Dec 2026) */
   /* The board (sites.js, board): venues by day. A level is its word and a bar in its colour, never a colour alone. */
   .bd-h { margin:20px 0 4px; }
+  .bd-hint { display:none; margin:6px 0 0; font-size:var(--fs-meta); color:var(--muted); }
+  @media (max-width: 600px) { .bd-hint { display:block; } }
   .bd-scroll { overflow-x:auto; margin:10px 0 0; border:1px solid var(--line); background:var(--card); }
   table.bd { width:100%; min-width:520px; border-collapse:collapse; table-layout:fixed; font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   table.bd th, table.bd td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:center; vertical-align:top; }

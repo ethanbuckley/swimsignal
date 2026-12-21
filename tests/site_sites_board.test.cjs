@@ -93,3 +93,52 @@ test('a field a spreadsheet could read as a formula is quoted off', () => {
   const csv = S.boardCsv(DATA, [evil], '');
   assert.match(csv, /"'=HYPERLINK\(""http:\/\/example\.org""\)",x,/);
 });
+
+const foot = h => [...h.match(/<tfoot>[\s\S]*<\/tfoot>/)[0].matchAll(/<td class="bd-c"><i class="bd-m ([a-z]*)"[^>]*><\/i><span class="bd-w [a-z]*">([^<]*)<\/span>(?:<small>([^<]*)<\/small>)?/g)].map(m => ({tone: m[1], word: m[2], small: m[3] || ''}));
+
+test('the foot is never a green "Low risk" alone while a venue has no level that day', () => {
+  // one low venue, one with no forecast from the third day, and a lake with no pollution level
+  const gap = {...henley, id: 'gap', name: 'Gap', days: henley.days.map((d, i) => i >= 2 ? {...d, risk: null, label: null, data_status: 'missing'} : d)};
+  const calm = {...henley, id: 'calm', name: 'Calm', days: DAYS.map(d => day(d, 'low', 0.002, 0.1))};
+  const h = S.view({...DATA, spots: [calm, gap, lake]}, {ids: ['calm', 'gap', 'buttermere']}, NOW, '');
+  const f = foot(h);
+  assert.equal(f.length, 5);
+  for (const c of f) { assert.notEqual(c.tone, 'low', c.word); assert.match(c.word, /risk at the \d venues? with a forecast|^No forecast$/); assert.match(c.small, /without a level/); }
+  assert.equal(f[0].word, 'Low risk at the 2 venues with a forecast');
+  assert.equal(f[3].word, 'Low risk at the 1 venue with a forecast');
+  assert.match(f[3].small, /1 no forecast, 1 without a level/);
+});
+
+test('a higher level among the venues that have one keeps its colour and still says whose it is', () => {
+  const gap = {...henley, id: 'gap', name: 'Gap', days: henley.days.map((d, i) => i === 1 ? {...d, risk: null, label: null, data_status: 'missing'} : d)};
+  const f = foot(S.view({...DATA, spots: [lazonby, gap]}, {ids: ['eden-lazonby', 'gap']}, NOW, ''));
+  assert.deepEqual([f[1].tone, f[1].word, f[1].small], ['high', 'High risk at the 1 venue with a forecast', '1 no forecast']);
+  assert.equal(f[0].word, 'Low risk');   // both venues have a level on day one: said plainly, and it is the highest
+  assert.equal(f[0].tone, 'low');
+});
+
+test('a venue under a restricting notice is not a green Low: its cells are neutral and say read the notice first, and it is not counted in the foot', () => {
+  const item = {line: 'Environment Agency: advice against bathing (sewage) since 17 Dec 2026', publisher: 'Environment Agency', since: '2026-12-17', checked: '2026-10-02', state: 'checked', restricts: true};
+  const calm = {...henley, id: 'calm', name: 'Calm', days: DAYS.map(d => day(d, 'low', 0.002, 0.1)), official: [item]};
+  const h = S.view({...DATA, spots: [calm, lazonby]}, {ids: ['calm', 'eden-lazonby']}, NOW, '');
+  const row = h.match(/<a href="spot\/calm\/">[\s\S]*?<\/tr>/)[0];
+  assert.equal((row.match(/bd-m na/g) || []).length, 5, 'no green bar under a restricting notice');
+  assert.equal((row.match(/Official notice: read it first/g) || []).length, 5);
+  assert.match(row, /Calm, Sun 4 Oct: low risk, under an official notice: read it first/);
+  const f = foot(h);
+  assert.match(f[0].small, /1 under an official notice/);
+  assert.match(f[0].word, /Low risk at the 1 venue with a forecast/);
+});
+
+test('a notice that does not restrict still marks the row but keeps the level colour', () => {
+  const item = {line: 'Council: notice about blue-green algae since 1 Dec 2026', publisher: 'A council', since: '2026-12-01', checked: '2026-10-02', state: 'checked'};
+  const calm = {...henley, id: 'calm', name: 'Calm', days: DAYS.map(d => day(d, 'low', 0.002, 0.1)), official: [item]};
+  const h = S.view({...DATA, spots: [calm, lazonby]}, {ids: ['calm', 'eden-lazonby']}, NOW, '');
+  const row = h.match(/<a href="spot\/calm\/">[\s\S]*?<\/tr>/)[0];
+  assert.match(row, /bd-m low/);
+  assert.match(row, /Official notice: read it first/);
+});
+
+test('a phone is told the table scrolls', () => {
+  assert.match(draw(['thames-henley', 'eden-lazonby']), /Scroll the table sideways to see every day\./);
+});

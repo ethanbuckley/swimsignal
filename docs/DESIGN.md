@@ -9874,14 +9874,19 @@ centre running sessions at several venues had to read each venue's row to compar
 
 **What it is.** On `sites.html`, with two or more venues, a table above the rows: a row for each venue, a column for each
 forecast day (`board`, `sites.js`). Each cell is the venue's own level for that day from `levels.js` (`risk`), as its word and a
-bar in its colour, so it cannot disagree with the venue's page, the list or an alert. The last row is the highest level at any
-venue that day, with a count of venues that have none to count. A day asked for (`&day=`) is marked in its column.
+bar in its colour, so it cannot disagree with the venue's page, the list or an alert. The last row is the highest level among the
+venues that have one that day. Where any venue has none (no forecast, no pollution level, or a notice that restricts swimming) it
+says whose it is, "Low risk at the 2 venues with a forecast", in a neutral tone and never a green "Low risk" alone, and counts the
+rest in words ("1 no forecast, 1 without a level, 1 under an official notice"). A day asked for (`&day=`) is marked in its column.
 - **A level is always "Low risk", "High risk", never "Low" alone** (`tests/site_sites.test.cjs` holds this: a bare "low" is
   never written). In a narrow cell the words wrap.
 - **No forecast is unknown, not low**: the cell says "No forecast", has no level tone, and is counted apart in the last row.
 - **A venue with no pollution level** (nothing monitored upstream, no daily forecast) has one cell across the days in its own
   words ("No monitored overflow found upstream") and "Not a level for these days: see the venue's page". It is never a column of
   marks, and the last row says how many venues were left out.
+- **A venue under a notice that restricts swimming** (`restricts`, eatoday.js) has neutral bars, "Official notice: read it first" in every
+  cell, and is left out of the last row's level; `levels.js` does not fold advice into a level, so the board does not either. A notice
+  that does not restrict marks the cells but keeps the colour.
 - **Official advice stays on the venue's row**, in the list row's own words, with "Read the official notice first" where the
   notice restricts swimming (**already decided**, 15 December).
 - **The board as a CSV file** ("Download the board as CSV"): one row for each venue and day, under comment lines that say what the
@@ -9890,7 +9895,8 @@ venue that day, with a count of venues that have none to count. A day asked for 
 - **Printed**, the board is set close and the list rows follow; five venues and the credits are now two A4 pages where the list
   alone held nine venues on one. The credits still run on in two columns. Nothing on the screen or the sheet says when it was
   printed (**already decided**, the sites view's rule).
-- **On a phone** the days scroll under the venue's name (sticky first column); the list rows below are unchanged.
+- **On a phone** the days scroll under the venue's name (sticky first column), with a line saying so; only about half the days show at
+  390 px. The list rows below are unchanged.
 
 **Layout shift.** The sites view drew its rows after the data arrived, so the foot jumped (cumulative layout shift 0.26 on a 390 px phone, measured on the live page, 21 December). `#sites` now holds 70% of the screen's height while it waits; the same measure is 0 on the branch.
 
