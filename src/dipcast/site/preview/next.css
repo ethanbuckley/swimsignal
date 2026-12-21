@@ -151,6 +151,7 @@ html.nx .nx-pill .nx-w { display: none; }
 @media (min-width: 420px) { html.nx .nx-pill .nx-w { display: inline; } html.nx .nx-pill .nx-n { display: none; } }
 html.nx .nx-quick { flex-wrap: nowrap; }
 @media (max-width: 419px) { html.nx .nx-quick { gap: 6px; } html.nx .nx-pill { padding: 0 12px; gap: 6px; font-size: 14px; } html.nx .nx-pill .ic { width: 16px; height: 16px; } }
+@media (max-width: 359px) { html.nx .nx-quick { flex-wrap: wrap; } }
 html.nx .nx-herenote:empty { display: none; }
 html.nx .nx-herenote { margin-top: 8px; }
 html.nx .nx-mosaic { display: none; }
