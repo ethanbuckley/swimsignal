@@ -3302,6 +3302,10 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
     sw = (TEMPLATE.parent / "sw.js").read_text()
     if sw.count(SW_BUILD) != 1:
         raise ValueError(f"sw.js has lost its line {SW_BUILD!r}, which the build stamps")
+    if sw.count(SW_PAGE_FILES) != 1:
+        raise ValueError(f"sw.js has lost its line {SW_PAGE_FILES!r}, which the build fills")
+    if redesign_on():
+        sw = sw.replace(SW_PAGE_FILES, f"const PAGE_FILES = {json.dumps(page_files())};")
     (site / "sw.js").write_text(sw.replace(SW_BUILD, f"const BUILD = '{stamp}';"))   # the offline copy; see the file
     shutil.copy(TEMPLATE.parent / "experience.js", site / "experience.js")
     shutil.copy(TEMPLATE.parent / "reviews.js", site / "reviews.js")   # swimmers' reviews (src/dipcast/reviews.py)
@@ -3346,6 +3350,20 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 PREVIEW = TEMPLATE.parent / "preview"
 PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+# Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
+# every script, stylesheet and typeface preview/index.html names, by the same address, and the two other pages.
+SW_PAGE_FILES = "const PAGE_FILES = [];"
+
+
+def page_files() -> list[str]:
+    named = re.findall(r'<(?:script src|link rel="stylesheet" href|link rel="preload" href)="([^"]+)"',
+                       (PREVIEW / "index.html").read_text())
+    return [f for f in named if not f.startswith("data/")] + ["plan/", "saved/", "preview/map.json", "preview/hero-photos.json"]
+
+
+# Their sources name the offline copy's cache too, so a change to any of them installs a new worker.
+SHELL_SOURCES += [PREVIEW] + [p for f in page_files() if (p := TEMPLATE.parent / f).is_file() and p.parent != PREVIEW
+                              and p not in SHELL_SOURCES]
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
 # anything else, and every page is as before: the app at the site's addresses, the redesign at preview/.
