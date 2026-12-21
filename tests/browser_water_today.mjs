@@ -107,6 +107,55 @@ await Promise.all([[390, 844, true], [768, 1024, true], [1440, 1000, false]].map
   is('requests', requests.filter((u) => !u.startsWith('file://')), []);
   await send('Target.closeTarget', { targetId });
 }));
+// Feeds that send markup as names: every name on the page gets a tag that would run if it were read as HTML. And the
+// weekly page at three times: while it is current, once it is old, and with a clock before the week ended.
+const NASTY = `<img src=x onerror="window.pwned=1">'"</b>`;
+const poison = `(() => { const bad = ${JSON.stringify(NASTY)}; let D, S;
+  Object.defineProperty(window, 'WT', { configurable: true, get: () => D, set(v) { const m = v.map;
+    m.waters = m.waters.map((x) => x + bad); m.lev.forEach((g) => { g[3] += bad; g[4] += bad; }); m.places.forEach((p) => { p[0] += bad; p[1] += bad; });
+    v.health.feeds.forEach((f) => { f.company += bad; }); v.districts.forEach((d) => { d.name += bad; }); v.catchments.forEach((c) => { c.name += bad; });
+    v.advice.forEach((r) => { r.nation += bad; r.publisher += bad; r.why += bad; }); v.samples.forEach((r) => { if (r.why) r.why += bad; });
+    Object.values(v.metrics).forEach((q) => { q.label += bad; q.means += bad; q.coverage += bad; }); v.briefing.daily.forEach((q) => { q.text += bad; }); D = v; } });
+  Object.defineProperty(window, 'WT_SHAPES', { configurable: true, get: () => S, set(v) { v.catchments.forEach((c) => { c.name += bad; c.district += bad; }); S = v; } }); })()`;
+const extra = async (label, file, w, script, run) => {
+  const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
+  const { result: { sessionId: s } } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const errors = []; handlers.add((m) => { if (m.sessionId === s && m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception || {}).description); });
+  await send('Runtime.enable', {}, s); await send('Page.enable', {}, s);
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: 1000, deviceScaleFactor: 1, mobile: w < 700 }, s);
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: script }, s);
+  await send('Page.navigate', { url: pathToFileURL(path.join(ROOT, file)).href }, s);
+  const js = async (expression) => { const r = (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, s)).result; if (r.exceptionDetails) throw new Error(`${label}: ${(r.exceptionDetails.exception || {}).description}`); return r.result.value; };
+  for (let i = 0; i < 100 && (await js('document.readyState')) !== 'complete'; i++) await sleep(50);
+  const is = (what, got, want) => { checks++; if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}, ${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
+  const shot = async (name) => { if (!SHOTS) return; const { result: { data } } = await send('Page.captureScreenshot', { format: 'webp', quality: 82 }, s); fs.writeFileSync(path.join(SHOTS, `${name}-${w}.webp`), Buffer.from(data, 'base64')); };
+  await run(js, is, shot, (method, params) => send(method, params, s)); is('script errors', errors, []); await send('Target.closeTarget', { targetId });
+};
+const WEEK = 'weekly/2026-12-20', week = JSON.parse(fs.readFileSync(path.join(ROOT, WEEK, 'data.json'), 'utf8'));
+const clock = (iso) => `(() => { const t = Date.parse('${iso}'); Date.now = () => t; })()`;
+await Promise.all([
+  extra('hostile names', 'index.html', 1440, poison, async (js, is, shot, cdp) => {
+    is('the names are on the page', await js("document.getElementById('e-table').textContent.includes('<img src=x')&&document.getElementById('d-table').textContent.includes('<img src=x')"), true);
+    await js("WTPage.go(WT.districts[0].name,-1);WTPage.go(WT.districts[7].name,WT_SHAPES.catchments.findIndex(c=>c.district===WT.districts[7].name));document.querySelector('[data-how=now]').click();document.getElementById('how').close()");
+    for (const l of ['ov', 'lev', 'rain']) { await js(`document.querySelector('[data-layer=${l}]').click()`); await sleep(500);
+      const seen = await js("(()=>{const c=document.getElementById('map'),b=c.getBoundingClientRect(),got=new Set();for(let x=4;x<b.width;x+=9)for(let y=4;y<b.height;y+=9){c.dispatchEvent(new PointerEvent('pointermove',{clientX:b.left+x,clientY:b.top+y,pointerType:'mouse'}));const t=document.getElementById('tip');if(!t.hidden)got.add(t.textContent.includes('<img'))}return [...got]})()");
+      is(`${l} tips show the name as text`, seen.includes(true), true); }
+    await sleep(200);
+    is('nothing was read as markup', await js("[document.querySelectorAll('img').length, window.pwned===undefined]"), [0, true]); }),
+  ...[390, 1440].map((w) => extra(`week at ${w}px`, `${WEEK}/index.html`, w, clock('2026-12-22T09:00:00Z'), async (js, is, shot, cdp) => {
+    const vis = "[...document.querySelectorAll('#rivers-table tbody tr')].filter(r=>!r.hidden).length";
+    is('list shown, warning hidden', await js("[document.getElementById('list').hidden,document.getElementById('older').hidden]"), [false, true]);
+    is('first 50', await js(vis), 50); await shot('week'); await js("document.documentElement.style.scrollBehavior='auto';document.getElementById('list').scrollIntoView()"); await shot('week-list');
+    await js("document.getElementById('more').click()"); is('50 more', await js(vis), 100);
+    await js("(()=>{const q=document.getElementById('q');q.value='river exe';q.oninput()})()");
+    is('find a river', await js(vis), Math.min(50, week.rivers.filter((r) => `${r.water} ${r.catchment}`.toLowerCase().includes('river exe')).length));
+    await js("(()=>{const q=document.getElementById('q');q.value='zzz';q.oninput()})()"); is('no match says so', await js("document.getElementById('found').textContent.startsWith('No discharge was reported on a river with that name')"), true);
+    await js("(()=>{const q=document.getElementById('q'),d=document.getElementById('dd');q.value='';d.value='Thames';d.onchange()})()");
+    is('district', await js("document.getElementById('found').textContent.includes(' of " + week.rivers.filter((r) => r.district === 'Thames').length.toLocaleString('en-GB') + " entries')"), true);
+    is('sideways scroll', await js('document.documentElement.scrollWidth > innerWidth'), false); })),
+  ...[['old', '2026-12-30T00:00:01Z'], ['clock before the week ended', '2026-12-20T12:00:00Z']].map(([what, at]) => extra(`week, ${what}`, `${WEEK}/index.html`, 1440, clock(at), async (js, is, shot) => {
+    is('list hidden, warning shown', await js("[document.getElementById('list').offsetHeight,document.getElementById('older').offsetHeight>0]"), [0, true]); if (what === 'old') await shot('week-old'); })),
+]);
 ws.close(); const gone = new Promise((r) => chrome.once('exit', r)); chrome.kill(); await gone;
 try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_) { /* Chrome's helpers can still be writing: the temporary folder is the system's to clear */ }
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }

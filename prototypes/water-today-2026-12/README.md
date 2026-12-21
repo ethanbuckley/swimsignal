@@ -13,6 +13,7 @@ Open `index.html` in a browser. It is one file and asks for nothing from the net
 | `data/water-today.json` | Every figure on the page, with its definition, denominator, time and source |
 | `data/catchments.json` | 90 management catchments in 10 river basin districts, simplified |
 | `reports/` | The daily and weekly briefings as plain text |
+| `weekly/` | The fixed weekly page: one folder for each week, by its last day |
 | `screenshots/` | The page at 1440 and 390 pixels wide |
 
 Rebuild it with new data (14 requests, about 73 MB, about 4 seconds to build):
@@ -20,7 +21,12 @@ Rebuild it with new data (14 requests, about 73 MB, about 4 seconds to build):
     uv run python -m scripts.water_today.build --fetch /tmp/water-today
     uv run python -m scripts.water_today.build /tmp/water-today
 
+Build the page for the last full week (four files, about 6 MB). It writes nothing if a feed is late or incomplete:
+
+    uv run python -m scripts.water_today.weekly --fetch /tmp/water-today
+    uv run python -m scripts.water_today.weekly /tmp/water-today
+
 Check it:
 
-    uv run pytest -q tests/test_water_today.py
+    uv run pytest -q tests/test_water_today.py tests/test_water_today_weekly.py
     node tests/browser_water_today.mjs [folder for screenshots]

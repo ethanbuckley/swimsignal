@@ -115,3 +115,6 @@ dialog h2{font-size:24px}dialog p{margin:12px 0}dialog dt{font-weight:600;margin
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.stage,.top nav,.actions,.seg,#changes details,#events,#rivers,.skip{display:none!important}body{background:#fff;font-size:12pt}.sec{padding-top:20pt;break-inside:avoid}.hero{padding-block:8pt}.wrap{padding-inline:0}.scroll{overflow:visible}table,td small,th small{font-size:8.5pt!important}th,td{padding:4pt 5pt 4pt 0!important}table *{white-space:normal!important}tr{break-inside:avoid}#regions{break-before:page}#regions,#notices,#health{break-inside:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+h2.h3{font-size:19px;margin:0 0 4px;letter-spacing:0}
+.find{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.find label{font-size:14px;color:var(--soft);flex:1 1 240px;max-width:360px}
+.find input,.find select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid #7d979b;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:16px}

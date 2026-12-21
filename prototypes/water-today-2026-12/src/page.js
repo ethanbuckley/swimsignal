@@ -2,7 +2,8 @@
   'use strict';
   const D = window.WT, S = window.WT_SHAPES.catchments, M = D.map, H = M.hours;
   const $ = (id) => document.getElementById(id), num = (x) => x.toLocaleString('en-GB');
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Every name that comes from a feed goes through esc before it reaches innerHTML (tests/browser_water_today.mjs, "hostile").
+  const esc = (s) => String(s).replace(/[&<>"'`]/g, (c) => `&#${c.charCodeAt(0)};`);
   const uk = (d, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o }).format(d);
   const T0 = Date.parse(M.t0), at = (h) => new Date(T0 + h * 36e5);
   const dayTime = (d) => uk(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + uk(d, { hour: '2-digit', minute: '2-digit' });
@@ -69,8 +70,8 @@
   function markAt(x, y) { let b = null, m = 121; for (const k of marks) { const q = (k[0] - x) ** 2 + (k[1] - y) ** 2 - (k[2][0] === 'place' ? 30 : 0); if (q < m) { m = q; b = k; } } return b; }
   function words(t) {
     if (t[0] === 'place') return `<b>${esc(M.places[t[1]][1])}</b>A swimming place on SwimSignal`;
-    if (t[0] === 'rain') return `<b>${M.rain[t[1]][3]} mm</b>Rain gauge, ${uk(new Date(D.asof.rain_day), { day: 'numeric', month: 'short' })}`;
-    if (t[0] === 'lev') { const g = M.lev[t[1]]; return `<b>${esc(g[4])}, ${esc(g[3])}</b>${g[7]} m. Typical range ${g[9].toFixed(2)} to ${g[10].toFixed(2)} m.${g[8] === null ? '' : ' ' + change(g[8]) + ' in 24 hours.'}`; }
+    if (t[0] === 'rain') return `<b>${(+M.rain[t[1]][3]).toFixed(1)} mm</b>Rain gauge, ${uk(new Date(D.asof.rain_day), { day: 'numeric', month: 'short' })}`;
+    if (t[0] === 'lev') { const g = M.lev[t[1]]; return `<b>${esc(g[4])}, ${esc(g[3])}</b>${(+g[7]).toFixed(2)} m. Typical range ${g[9].toFixed(2)} to ${g[10].toFixed(2)} m.${g[8] === null ? '' : ' ' + change(g[8]) + ' in 24 hours.'}`; }
     const o = M.ov[t[1]], w = water(t[1]); let s;
     if (t[2]) { const e = M.ev.filter((q) => q[0] === t[1] && onAt(q, st.hour)).pop(); s = 'Reported as discharging' + (e[1] > 0 ? ' since ' + dayTime(at(e[1])) : ' for over 7 days'); } else s = st.hour < H ? 'No discharge reported at this hour' : o[3] === -1 ? 'No current reading' : 'Not discharging, on a current reading';
     return `<b>${esc(w)}</b>${s}`;
@@ -211,7 +212,7 @@
   $('district').onchange = (e) => go(e.target.value, -1);
   $('catchment').onchange = (e) => go(st.district, +e.target.value);
   const press = (attr, val) => document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset[attr] === val));
-  function cell(v) { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) || /^[=+@-]/.test(s) && isNaN(s) ? '"' + s.replace(/^([=+@-])/, isNaN(s) ? "'$1" : '$1').replace(/"/g, '""') + '"' : s; }
+  function cell(v) { const s = v === null || v === undefined ? '' : String(v); return /[",\r\n]/.test(s) || /^[=+@\t-]/.test(s) && isNaN(s) ? '"' + s.replace(/^([=+@\t-])/, isNaN(s) ? "'$1" : '$1').replace(/"/g, '""') + '"' : s; }
   function save(name, rows) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
   const stamp = D.asof.overflows.slice(0, 10);
   document.addEventListener('click', (e) => {

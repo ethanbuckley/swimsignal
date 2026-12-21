@@ -42,7 +42,8 @@ NEAR_M = 20_000             # a point outside every catchment (an outfall at sea
 
 # ---- inputs --------------------------------------------------------------------------------------------------------
 
-def fetch(d: Path) -> None:
+def fetch(d: Path, only: tuple[str, ...] = ()) -> None:
+    """Download the inputs into `d`: all of them, or the files named in `only`."""
     d.mkdir(parents=True, exist_ok=True)
     now = pd.Timestamp.now(tz="UTC")
     day = (now - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -50,6 +51,7 @@ def fetch(d: Path) -> None:
     want |= {f"{n}.parquet": f"{STATE}{n}.parquet" for n in STATE_FILES}
     want |= {"stations.json": f"{EA}id/stations?_view=full&_limit=10000", "latest.json": f"{EA}data/readings?latest&_limit=10000",
              "floods.json": f"{EA}id/floods", "archive.csv": f"{EA}archive/readings-{day}.csv"}
+    want = {k: v for k, v in want.items() if not only or k in only}
     with httpx.Client(timeout=300, follow_redirects=True, headers={"User-Agent": config.USER_AGENT}) as c:
         for name, url in want.items():
             r = c.get(url)
@@ -91,9 +93,18 @@ class Places:
 
 # ---- the document --------------------------------------------------------------------------------------------------
 
+PLANT = re.compile(r"\b(?:CSO|SSO|WWTW|WTW|STW|SPS|WRC|TPS|TPO|EO|overflow|pumping station|treatment works)\b", re.I)
+
+
 def water(raw) -> str:
-    """The receiving water as the feed names it, with names given in capitals put in ordinary case."""
-    s = re.sub(r"\s*\((?:S|E|W|F|T|C|Nt|Cwc|Est|Sws)\)\s*", " ", water_name(raw) or "", flags=re.I).strip()      # the company's own type codes
+    """The receiving water as the feed names it, with names given in capitals put in ordinary case. How the pipe gets
+    there ("via public sewer") is dropped, and a name that mentions the works or the overflow itself is not used, so
+    that a list by river does not point to one overflow (Ethan, 21 December 2026)."""
+    s = re.sub(r"\s*\((?:S|E|W|F|T|C|Nt|Cwc|Est|Sws)\)\s*", " ", water_name(raw) or "", flags=re.I)      # the company's own type codes
+    s = re.sub(r"\s*\(\s*via\b[^)]*\)?|[\s,]+via\b.*$", "", s, flags=re.I)
+    s = " ".join(s.split()).rstrip(" ,.;")
+    if PLANT.search(s):
+        return ""
     if not s.isupper():
         return s
     return re.sub(r"(?<=\s)(Of|The|And|To|From|At|In)\b", lambda m: m[0].lower(), s.title().replace("'S", "'s"))

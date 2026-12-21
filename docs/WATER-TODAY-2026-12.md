@@ -8,8 +8,9 @@ live site, nothing was sent to anyone and nothing was spent.
 - Builder: `scripts/water_today/`. The counting rules are in `rules.py`, the words in `briefing.py`.
 - Tests: `tests/test_water_today.py` and `tests/browser_water_today.mjs`.
 
-**In short.** The figures hold up and the page is ready to look at. It is not ready to publish. The four things in the
-way are under "Release assessment".
+**In short.** The figures hold up and the page is ready to look at. It is not ready to publish. The three things in the
+way of the live page are under "Release assessment". A fixed weekly page is closer: it is built, with checks that stop it
+showing old data, and is also unpublished.
 
 ## What the page shows
 
@@ -50,6 +51,35 @@ left out and the page says so.
 "Discharging" is what a monitor reported. The page, the reports and each copied briefing say that a count is not a measure of
 how much was discharged, what is in the water, or contamination, and is not swimming advice.
 
+## The fixed weekly page
+
+`scripts/water_today/weekly.py` makes one page for one Monday to Sunday, in UK days, kept at its own address. The first is
+`prototypes/water-today-2026-12/weekly/2026-12-20/`. In that week a discharge began at 3,844 of 13,696 overflows, against 1,545 of the
+same overflows in the week before. It needs only the overflow history the site already saves, so it has no rain, rivers or notices.
+
+**Decided (Ethan, 21 December 2026):** the page may list the latest discharges by river, without naming the overflow or the company, once
+automatic checks stop it showing old data. The list has 2,376 rows, one for each river in each catchment, newest first. Text about
+the pipe ("via public sewer") is removed from river names, and a name that mentions the works or the overflow is not used.
+
+**The page is not made at all if any of these is true.** It names the reason and writes nothing.
+
+| Check | Limit |
+|---|---|
+| The week is not over, or ended too long ago | 7 days |
+| A company's feed was not read again after the week ended, so late times could be missing | 12 hours |
+| A company's feed was last read too long before the page is made | 6 hours |
+| A gap between readings of a company's feed, in either week | 6 hours |
+| A company has too few overflows with a current reading, on any day of either week or at the last reading. This catches a feed that answers but has frozen | under 90% |
+| Fewer than nine companies, or a time in the future | |
+
+**The page also checks its own age.** The list is hidden in the file as written. The page shows it only from the end of the week until
+9 days later. With an old copy or no JavaScript, the list stays hidden and the week's totals stay, marked as an older week. The check
+relies on the reader's own clock. `rivers.csv` beside it does not expire, and the page does not link to it.
+
+**A written week is fixed.** Building it again with other figures fails unless the change is described. The description is then printed on the page.
+
+The limits are my choices, set before any reader has used the page. All nine feeds passed on 21 December. How often a real week would fail is not known.
+
 ## Problems found in the data
 
 | Problem | Size | What the builder does |
@@ -76,13 +106,16 @@ how much was discharged, what is in the water, or contamination, and is not swim
 - **Places.** 99.3% of 11,544 overflows with an official water-body code fall in the same catchment by position, and 99.9%
   in the same district. Two overflows fall in none.
 - **Annual returns.** The totals match the published ones: 301,091 for 2022, 464,056 for 2023, 450,398 for 2024.
-- **Browser.** 138 checks at 390, 768 and 1440 pixels in Chrome: no script error, no request, no sideways scroll, each district's
+- **The week.** Separate SQL gave the same three figures: 13,696, 3,844 and 1,545.
+- **Feed text.** Names from the feeds are escaped before they reach the page. A test puts markup into every kind of name and fails if any of it is
+  read as HTML. I removed one escape to confirm that it does fail. Names that start like a formula are made safe in the downloads.
+- **Browser.** 164 checks at 390, 768 and 1440 pixels in Chrome, 138 of them on the main page: no script error, no request, no sideways scroll, each district's
   map count equal to its table figure, menus, replay, keyboard, definitions, both downloads. I also looked at the printed page.
 - **Not checked:** Safari, Firefox, a screen reader, measured colour contrast, and whether readers understand it.
 
 ## Release assessment
 
-**Not ready for the public.** These four have to be settled first.
+**The live page is not ready for the public.** These three have to be settled first.
 
 1. **Official notices.** A national page with no bathing notices has a hole in the part that matters most to a swimmer.
    It says so plainly, but the better answer is access. The Environment Agency's and the Irish EPA's services refuse the site's
@@ -91,8 +124,9 @@ how much was discharged, what is in the water, or contamination, and is not swim
    headline must give the age or disappear. Neither exists yet.
 3. **The rain file is large.** One day of the Agency's readings is 63 MB. Once a day is affordable, but not in the 30-minute build. Rain and the
    24-hour river change would come from a separate daily job, or from readings collected through the day.
-4. **One decision on names.** The list of latest discharges gives waters, not overflows. That follows the decision of 19 November
-   2026 as I read it. A reader could still match a water and a time to one overflow. Ethan should confirm the list is fine.
+
+The list of latest discharges is agreed for the weekly page only. It stays in this prototype of the live page, but publishing it there is a separate
+decision. A reader could still match a river and a time to one overflow by using a company's own map.
 
 **Smaller limits, stated on the page**
 
@@ -121,8 +155,7 @@ Two samples are in `prototypes/water-today-2026-12/reports/`. What I would and w
 | Email or feed | Regular readers | An email account and sign-up duties | Later. A web feed is free and comes first |
 | A league table of companies or areas | | | **No.** Networks, rainfall and coverage differ |
 
-Before a weekly page is quoted by anyone it needs a corrections line and a rule for late data. I suggest building it on the Tuesday
-for the week to Sunday, so late event times are in.
+The weekly page has a corrections section and a rule for late data. I suggest building it on the Tuesday for the week to Sunday.
 
 ## Design notes (`docs/DESIGN.md`)
 
@@ -134,7 +167,7 @@ for the week to Sunday, so late event times are in.
 
 ## If it goes ahead
 
-1. Ethan looks at the prototype and says yes or no to the list of latest discharges.
-2. Fixed weekly pages, built from the state the site already saves. This needs none of the refused sources and no 63 MB file if rain is left out.
+1. Ethan looks at the weekly page.
+2. Run the weekly build by hand for three or four weeks without publishing, to see how often the checks refuse a week.
 3. The live page, once the stop rule for old data exists and the Waterline design is live.
 4. Scotland's overflows, if Scottish Water's licence is confirmed.
