@@ -60,3 +60,54 @@ water in place of the assumed buoy point; the shore station at Esthwaite; and th
 Four lakes in one district, with `b` and `c` from three at a time, is a small test. A pass would not show that the
 estimate holds at Rutland Water or Frensham, near a shore, or for gusts. Trees and buildings are not in Terrain 50. ERA5's
 direction is the wind over the hills; in a valley the wind on the water can blow along the valley instead.
+
+---
+
+## Results
+
+Added 21 December 2026, after the run. Everything above the line is as committed in 43bc2c8, before ERA5 was fetched.
+`validate.py`'s fetch was changed after that commit to read the same bucket another way; the scoring code was not. The
+full output is `LAKE-WIND-EXPOSURE-2026-12-score.json`.
+
+**Verdict: the test fails. The page may not combine hills and water into one shelter figure.** Conditions 1 and 2 fail.
+Conditions 3 and 4 hold.
+
+| | condition | figure | holds |
+|---|---|---|---|
+| 1 | Held-out variance explained, four lakes together | -0.107 [-0.163, -0.024] | no |
+| 2 | Placebo turns that do as well | 0.396 (limit 0.05) | no |
+| 3 | `b` above 0 and `c` below 0 | +0.358 and -0.039 | yes |
+| 4 | Lakes where it explains more than nothing | Windermere 0.63, Blelham 0.27, Esthwaite 0.09, Bassenthwaite -1.79 | yes, 3 |
+
+A negative figure means the estimate did worse than giving every direction the same wind.
+
+**What the buoys show.** Direction matters a great deal, and shapes alone do not say how. The table gives the buoy's wind as
+a share of the regional wind, for the direction the wind came from.
+
+| buoy | hours | lowest | highest |
+|---|---|---|---|
+| Windermere, south basin | 42,685 | 0.36 (south east) | 1.02 (north north east) |
+| Bassenthwaite Lake | 20,879 | 0.56 (west south west) | 1.47 (south east) |
+| Esthwaite Water | 28,378 | 0.21 (east) | 0.85 (north north west) |
+| Blelham Tarn | 35,570 | 0.21 (south south east) | 0.78 (east north east) |
+
+- **At Windermere the estimate worked.** Wind along the lake reached the buoy at nearly full strength, wind across it at about
+  a third. Using direction cut the hourly error from 1.45 to 1.16 m/s.
+- **At Bassenthwaite it was wrong the dangerous way.** With wind from the east, high land stands 11.6 degrees above the water
+  and the estimate says sheltered. The buoy read 1.41 times the regional wind. Using direction raised the hourly error from
+  1.77 to 2.46 m/s. Wind speeding up as it comes down off Skiddaw would do this, and so would ERA5 reading easterlies too
+  low there. This test cannot separate them.
+
+**Reported, deciding nothing.** Fetch alone explained 0.22, hills alone -0.17. Averaged over all open water in place of the
+assumed buoy point, both together explained 0.34, so the unknown buoy position matters. The Esthwaite shore station, read
+with the coefficients from the buoys, came out at -0.54: a mid-lake pattern did not carry to the shore. These came from the
+same run, so choosing one of them now would be choosing after seeing the answer.
+
+## What follows
+
+- The page shows **water upwind** and **land upwind** as two separate shapes, each named as geometry. It gives no wind speed
+  for a part of a lake, no wave height, and no combined exposure or shelter score.
+- The words "sheltered by hills" are not used anywhere. At one lake in four that would have been the wrong way round.
+- **Next useful step:** the buoys' positions and any wind-direction record, both from UKCEH (an outside contact, so Ethan's to
+  decide). With them, a new statement can test fetch with a term for wind blowing along a valley, scored on lakes not used here.
+- **What would reopen the combined figure:** a pass on at least two lakes outside this set.

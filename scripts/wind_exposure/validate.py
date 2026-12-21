@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from wind_exposure import geometry as G
 from wind_exposure import sources as S
 
-BUCKET = "https://openmeteo.s3.amazonaws.com/data/copernicus_era5"
+BUCKET = "openmeteo/data/copernicus_era5"   # public, read without an account
 WINDERMERE = ("GB31247007", "GB31247008")
 LAKES = {
     "Windermere (south basin)": {"water": WINDERMERE, "basin": "GB31247008", "years": range(2008, 2019), "ceh": (
@@ -53,20 +53,24 @@ def lake_latlon(spec) -> tuple[float, float]:
 
 
 def fetch(cache: Path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
     import fsspec
     from omfiles import OmFileReader
     cells = sorted({era5_point(*lake_latlon(s)) for s in LAKES.values()})
     cache.mkdir(parents=True, exist_ok=True)
-    fs = fsspec.filesystem("https")
-    for r, c in cells:
-        for part in ("u", "v"):
-            for year in range(2008, 2020):
-                out = cache / f"{part}_{r}_{c}_{year}.npy"
-                if out.exists():
-                    continue
-                f = OmFileReader.from_fsspec(fs, f"{BUCKET}/wind_{part}_component_10m/year_{year}.om")
-                np.save(out, np.asarray(f[r, c, :], dtype=np.float32))
-                print(out.name, flush=True)
+
+    def one(job):
+        part, year = job
+        todo = [c for c in cells if not (cache / f"{part}_{c[0]}_{c[1]}_{year}.npy").exists()]
+        if todo:
+            fs = fsspec.filesystem("s3", anon=True)
+            f = OmFileReader.from_fsspec(fs, f"{BUCKET}/wind_{part}_component_10m/year_{year}.om")
+            for r, c in todo:
+                np.save(cache / f"{part}_{r}_{c}_{year}.npy", np.asarray(f[r, c, :], dtype=np.float32))
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(one, [(p, y) for p in "uv" for y in range(2008, 2020)]))
 
 
 def regional(cache: Path, cell, years) -> pd.DataFrame:
