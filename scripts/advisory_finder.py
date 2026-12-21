@@ -64,7 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = run(fixtures=args.fixtures, now=now, previous=previous,
                      keys=tuple(args.source) if args.source else None, approvals=args.approvals,
-                     ea_history=args.ea_history)
+                     ea_history=args.ea_history,
+                     recorded=set((load_check(args.check_file) or {}).get("drafts", {})))
     except ApprovalError as err:
         print(f"Approvals refused, nothing written: {err}. Fix the file by pull request.", file=sys.stderr)
         return 2
@@ -73,6 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(table(result))
+    for did in result["approved_not_found"]:
+        print(f"Approved notice {did} was not found this run. That is not a withdrawal: it stays shown. "
+              "Read it at its source.")
     print(f"Drafts written to {out}")
     if result["mode"] == "live" and not args.source:
         # A run of some sources only is not a check of all of them, so it leaves the record alone.

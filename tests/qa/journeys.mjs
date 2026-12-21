@@ -6,9 +6,9 @@ import { settled } from './harness.mjs';
 const text = async (page, sel = 'main') => (await page.locator(sel).first().innerText()).replace(/\s+/g, ' ');
 const go = async (page, url) => { await page.goto(url, { waitUntil: 'domcontentloaded' }); await settled(page); };
 const h1 = page => page.locator('main h1').first().innerText();
-// The five days of a place: a row of cells in the next look, tabs in the earlier one.
-const DAYS = '.nx-cell[data-day], .daytabs [data-day]';
-const MARKED = '.nx-cell[aria-current], .daytabs [aria-current], .daytabs [aria-pressed="true"]';
+// The five days of a place: columns in the Waterline look, a row of cells in the look before it, tabs in the earliest.
+const DAYS = '.w-col[data-day], .nx-cell[data-day], .daytabs [data-day]';
+const MARKED = '.w-col[aria-current], .nx-cell[aria-current], .daytabs [aria-current], .daytabs [aria-pressed="true"]';
 
 // ctx: { base, home ("preview/" for the source pages, "" for the site), spots: the published list, today }
 export const JOURNEYS = [

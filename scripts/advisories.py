@@ -29,7 +29,7 @@ in the same thread; notices for one spot that disagree are all kept and flagged;
 a page notice older than STALE_DAYS with no expiry is flagged stale, never dropped.
 
 Approvals are read from APPROVALS_FILE (Ethan's, changed only by pull request) and never written
-here. An approved page notice with no stated end lapses PAGE_TERM_DAYS after its approval.
+here. An approved page notice with no stated end is marked for re-checking PAGE_TERM_DAYS after its approval.
 
 Source text is hostile data. Scripts, styles, comments and hidden elements are dropped; control and
 invisible characters are removed; evidence is plain text. No link found on a page is ever followed.
@@ -131,6 +131,11 @@ SOURCES: tuple[Source, ...] = (
            "Waverley Borough Council", "Waverley Borough Council", "page",
            "Not open-licensed: the footer reads \"© Copyright 2026 by Waverley Borough Council\"" + COPYRIGHT_ONLY,
            "council", False),
+    Source("waverley-frensham-2026",
+           "https://www.waverley.gov.uk/council-updates/read-our-latest-news/blue-green-algae-confirmed-at-frensham-great-pond",
+           "Waverley Borough Council", "Waverley Borough Council", "page",
+           "Not open-licensed: the footer reads \"© Copyright 2026 by Waverley Borough Council\"" + COPYRIGHT_ONLY.replace("26 Oct", "21 Dec"),
+           "council", False, ("bw-ukj2310-11945",)),
     Source("col-hampstead-swimming",
            "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/activities-at-hampstead-heath/swimming-at-hampstead-heath",
            "City of London Corporation", "City of London Corporation", "page",
@@ -877,8 +882,8 @@ def draft_line(d: dict) -> str:
 def apply_approvals(drafts: list[dict], approvals: dict, now: datetime) -> list[dict]:
     """Mark each draft approved or not from `load_approvals`. An approval holds only for the exact line
     approved: if the draft's line has changed since, it is "changed" and needs approving again. A page
-    notice with no stated end gets an expiry 14 days after its approval (decision 4c) and is "lapsed"
-    after that, unless re-approved (a newer approved_at, by PR). Publishes nothing."""
+    notice with no stated end is marked `recheck_due` 14 days after its approval, until re-approved (a newer
+    approved_at, by PR). Age ends nothing and gives it no expiry. Publishes nothing."""
     drafts = copy.deepcopy(drafts)
     today = now.astimezone(TZ).date()
     for d in drafts:
@@ -893,14 +898,10 @@ def apply_approvals(drafts: list[dict], approvals: dict, now: datetime) -> list[
             continue
         if _kind(d) == "page" and not d["expiry"] and d["status"] not in ENDED:
             day = a["when"].astimezone(TZ).date()
-            end = day + timedelta(days=PAGE_TERM_DAYS)
-            d["expiry"] = end.isoformat()
-            d["expiry_basis"] = f"{PAGE_TERM_DAYS} days after approval on {show_day(day)}; the page gives no end"
-            d["current"] = is_current(d, today)
-            if today > end:
-                d["approval"] = "lapsed"
-                d["reason"] += f"; approval lapsed after {show_day(end)}: re-approve by PR to keep it"
-                continue
+            if today > day + timedelta(days=PAGE_TERM_DAYS):
+                d["recheck_due"] = True
+                d["reason"] += (f"; approved on {show_day(day)} and the page gives no end: read the page again "
+                                "(it stays shown)")
         d["approval"], d["approved"] = "approved", True
     return drafts
 
@@ -1003,11 +1004,12 @@ def _read_ea_history(client, gazetteer, now, stamp: Path, errors: list) -> tuple
 def run(*, fixtures: Path | None = None, now: datetime | None = None, previous: list[dict] | None = None,
         gazetteer: Gazetteer | None = None, client: httpx.Client | None = None,
         keys: tuple[str, ...] | None = None, approvals: Path | None = None, ea_history: bool = False,
-        history_stamp: Path | None = None) -> dict:
+        history_stamp: Path | None = None, recorded: set[str] | None = None) -> dict:
     """A dry run: read every whitelisted source (from `fixtures`/manifest.json, or live, one request at
     a time), and return the drafts, marked approved or not from the `approvals` file. With
     `ea_history` (live only), also read the EA history of each inland bathing water, at most once a
-    day. Writes nothing but the history day stamp, publishes nothing and sends nothing. Raises
+    day. `recorded` is the draft ids in the committed check record: an approval of one of them is kept
+    even when this run does not find it (a notice can leave a feed, or a feed can fail). Writes nothing but the history day stamp, publishes nothing and sends nothing. Raises
     ApprovalError if the approvals file has any mistake."""
     if ea_history and fixtures is not None:
         raise ValueError("the EA history option is live only; fixtures list their own history answers")
@@ -1071,16 +1073,21 @@ def run(*, fixtures: Path | None = None, now: datetime | None = None, previous: 
         finally:
             if own:
                 client.close()
+    for row in report:
+        row["complete"] = row.get("key") in complete     # a feed read whole: what it leaves out has left it
     drafts = resolve(drafts, now, previous, complete, unverified_feeds=tried - complete)
     approved = {}
     if approvals is not None:
         known = {d["draft_id"] for d in drafts} | {p.get("draft_id") for p in previous or [] if isinstance(p, dict)}
+        known |= recorded or set()
         approved = load_approvals(approvals, known, now)
         drafts = apply_approvals(drafts, approved, now)
     return {"generated_at": now.isoformat(timespec="seconds"), "dry_run": True, "published": False,
             "mode": "fixtures" if fixtures is not None else "live", "stale_days": STALE_DAYS,
             "page_term_days": PAGE_TERM_DAYS, "approvals_file": str(approvals) if approvals is not None else None,
-            "sources": report, "errors": errors, "drafts": drafts}
+            "sources": report, "errors": errors, "drafts": drafts,
+            "approved_ids": sorted(approved),
+            "approved_not_found": sorted(set(approved) - {d["draft_id"] for d in drafts})}
 
 
 def table(result: dict, width: int = 64) -> str:

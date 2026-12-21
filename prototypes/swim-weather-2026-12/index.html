@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Swimming weather: research prototype</title>
+<!-- The site's own stylesheet for its colours and type, then the components' one. Served from the repository's root (README.md). -->
+<link rel="stylesheet" href="../../src/dipcast/site/preview/preview.css">
+<link rel="stylesheet" href="swim-weather.css">
+<style>
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(../../src/dipcast/pages/fonts/Figtree-latin.woff2) format("woff2"); }
+body { margin: 0; background: #e6efef; color: #0f1c23; font-family: "Figtree", system-ui, sans-serif; }
+.demo { max-width: 1160px; margin: 0 auto; padding: 22px 20px 72px; } .demo > header p { max-width: 70ch; font-size: 14px; line-height: 1.5; color: #46585f; margin: 0; }
+.demo h1 { margin: 26px 0 6px; font-size: clamp(34px, 6vw, 60px); line-height: 1.02; letter-spacing: -.035em; } .demo section { margin-top: 56px; } .demo section > h2 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.03em; line-height: 1.08; } .demo section > p { max-width: 68ch; margin: 0 0 20px; font-size: 16px; line-height: 1.5; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; } .pick button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #c3d2d4; background: #fff; color: #0f1c23; cursor: pointer; } .pick button[aria-pressed="true"] { background: #0d3f49; border-color: #0d3f49; color: #fff; } .pick button:focus-visible { outline: 3px solid #0b6e78; outline-offset: 2px; }
+.demo-foot { font-size: 13px; line-height: 1.6; color: #46585f; } .demo-foot a { color: #0b6e78; } .demo .off { padding: 18px 20px; border-radius: 18px; background: #fff; }
+</style>
+</head>
+<body>
+<main class="demo">
+  <header><p><b>Private research prototype, not a live page.</b> <span id="made"></span> Do not use it to decide on a swim. It says nothing about pollution, and nothing here says a place is safe.</p><h1 id="name">Swimming weather</h1></header>
+  <div class="pick" id="places" role="group" aria-label="Place"></div>
+  <div id="hours"></div>
+  <section aria-labelledby="h-lake"><h2 id="h-lake">What the wind crosses to reach you</h2><p>A forecast gives one wind for a whole lake. This shows how much open water, and how much high land, lies upwind of each part of it. It follows the hour picked above until you turn the wind yourself.</p>
+  <div class="pick" id="lakes" role="group" aria-label="Lake"></div><div id="lake"></div></section>
+  <section class="demo-foot"><h2>Sources</h2><p>Weather: Met Office 2 km and 10 km forecasts, British Crown copyright, CC BY-SA 4.0, read from the Open-Meteo Weather API Database on AWS Open Data, CC BY 4.0. Waves: Météo-France and Copernicus Marine wave model, from the same database. Lake outlines, levels: © Environment Agency copyright and/or database right, Open Government Licence v3.0. Heights: contains OS data © Crown copyright and database right 2026. Tide times and sea temperature: generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00054">doi.org/10.48670/moi-00054</a>. Reported spills: water companies, National Storm Overflow Hub, CC BY 4.0. Flood alerts and bathing advice: Environment Agency, Open Government Licence v3.0. Lake and river water temperatures and the daily spill forecast are SwimSignal’s own. SwimSignal changed and combined these.</p></section>
+</main>
+<script src="../../src/dipcast/site/levels.js"></script><script src="swim-hours.js"></script><script src="lake-wind.js"></script>
+<script>
+(async () => {
+  const get = async f => { const r = await fetch(`data/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }, $ = id => document.getElementById(id);
+  const [doc, lakes] = await Promise.all(['forecast.json', 'lakes.json'].map(get)), at = s => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(s));
+  $('made').textContent = `Saved forecast from the Met Office run of ${at(doc.runs.weather)}, collected ${at(doc.made_at)}.`;
+  const H = SwimHours.hours(doc), start = Math.max(0, H.findIndex(h => h.clock === '08:00' && new Date(h.t).getUTCDay() === 6)); let hours, lake, key, hour = start, turnNo = 0;
+  const wind = () => { const l = doc.lakes[key], h = H[hour]; return l.from[hour] === null ? null : { from: l.from[hour], kmh: l.wind[hour], gust: l.gust[hour], said: `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short' }).format(h.t)} ${h.clock}` }; };
+  async function showLake(k, spot) { key = k; const n = ++turnNo, d = await get(`${k}.json`); if (n !== turnNo) return; if (lake) lake.destroy(); lake = LakeWind.mount($('lake'), d, { image: `data/${k}.webp`, wind: wind(), spot }); press('lakes', k); }
+  const press = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  function showPlace(p) { if (hours) hours.destroy(); $('name').textContent = p.name; hours = SwimHours.mount($('hours'), doc, p, { hour, nameOf: name => overflowNames({ site_name: name }).plain, onHour: i => { hour = i; if (lake) lake.setWind(wind()); } }); press('places', p.id); }
+  const fill = (id, rows, go) => { $(id).innerHTML = rows.map(() => '<button type="button"></button>').join(''); $(id).querySelectorAll('button').forEach((b, i) => { b.textContent = rows[i][1]; b.dataset.v = rows[i][0]; b.addEventListener('click', () => go(rows[i][0])); }); };
+  fill('places', doc.places.map(p => [p.id, p.name]), id => { const p = doc.places.find(x => x.id === id); showPlace(p); if (p.lake && p.lake !== key) showLake(p.lake, p.id); else if (p.lake) lake.setSpot(p.id); });
+  fill('lakes', lakes.map(l => [l.id, l.name]), k => showLake(k));
+  const first = doc.places.find(p => p.id === new URLSearchParams(location.search).get('place')) || doc.places[0];
+  showPlace(first); await showLake(first.lake || lakes[0].id, first.id); document.body.dataset.ready = '1';
+})().catch(e => { document.getElementById('name').textContent = 'The saved records could not be read.'; console.error(e); });
+</script>
+</body>
+</html>

@@ -17,6 +17,23 @@
    "authority": "Codex, under Ethan Buckley's delegation of routine decisions, 26 Oct 2026",
    "reviewed_at": "2026-10-26T22:53:52Z",
    "restricts": true
+  },
+  {
+   "draft_id": "b9d5aeae4ac8",
+   "spot_id": "bw-ukj2310-11945",
+   "line": "Waverley Borough Council: notice (blue green algae) since 19 Jun 2026",
+   "publisher": "Waverley Borough Council",
+   "link": "https://www.waverley.gov.uk/council-updates/read-our-latest-news/blue-green-algae-confirmed-at-frensham-great-pond",
+   "kind": "page",
+   "source_url": "https://www.waverley.gov.uk/council-updates/read-our-latest-news/blue-green-algae-confirmed-at-frensham-great-pond",
+   "incident_id": null,
+   "start": "2026-06-19",
+   "expiry": null,
+   "fetched_at": "2026-12-21T23:15:28Z",
+   "reviewer": "Ethan Buckley",
+   "authority": "Ethan Buckley",
+   "reviewed_at": "2026-12-21T23:17:06Z",
+   "restricts": true
   }
  ]
 }

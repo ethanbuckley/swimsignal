@@ -1,0 +1,11 @@
+/* share.js and keep.js: what they add to a page, on the page's own variables (preview.css). Plain until the look of Home
+   and a place is settled. */
+.sx-trip, .sx-install { margin: 24px var(--gutter) 0; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.sx-trip h2, .sx-install h2 { margin: 0 0 6px; font-size: var(--fs-head); line-height: 1.2; }
+.sx-install ol { margin: 8px 0 0; padding-left: 22px; list-style: decimal; }
+.sx-install li { list-style: decimal; margin-top: 4px; }
+.sx-install p { margin-top: 8px; }
+.sx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.sx-row select { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); color: var(--ink); font: inherit; font-size: 16px; }
+.sx-card { max-width: min(92vw, 440px); max-height: 92vh; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); }
+.sx-card img { display: block; width: 100%; height: auto; margin: 10px 0; -webkit-touch-callout: default; }

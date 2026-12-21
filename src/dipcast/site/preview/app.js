@@ -745,6 +745,7 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
+      ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
@@ -1737,6 +1738,7 @@ function saveFile(blob, name) { const a = document.createElement('a'); a.href = 
 // Said in the line under the place's name, looked up when said: the page may have been drawn again meanwhile.
 const toolSaid = msg => { const t = document.getElementById('tool-said'); if (t) t.textContent = msg; };
 async function sharePicture(s, day) {
+  if (window.PVShare) return window.PVShare.card(s, day, 'post', HERO[s.id], DATA);
   const p = P.pictureOf(s, day, DATA, now()), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const v = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const g = c.getContext('2d'), F = v('--font-text'), FD = v('--font-display');
@@ -3123,8 +3125,15 @@ function draw(opts = {}) {
     if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
   if (NEXT) wlMount(key !== lastKey, s);
   if (NEXT && window.PVReturn) window.PVReturn.drawn(route, s);
+  extras(s);
   lastKey = key;
   watchTabs();
+}
+// share.js and keep.js add their own parts to the page just drawn: sharing, the Home Screen, offline.
+function extras(s) {
+  const x = { route, data: DATA, spot: s, day: s ? placeDay(s) : null, photo: s ? HERO[s.id] : null, list: shownList(LISTS).spots, saved: allSaved(LISTS) };
+  if (window.PVShare) window.PVShare.mount(x);
+  if (window.PVKeep) window.PVKeep.mount(x);
 }
 // On a phone the day tabs stay at the top of the screen for the whole page, so the date shown is always in view.
 // Once they have left their own place they drop the level word and keep the day and its mark.
@@ -3237,7 +3246,7 @@ function saveEarly(read) {
   say(ok ? `${s.name} saved.` : 'Saved for this visit only: this browser is not keeping site data.');
 }
 app.addEventListener('click', e => {
-  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest('[data-do="keep"], [data-do="nx-save"]'); if (b) { pressEarly(b); return; } }
+  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest('[data-do="keep"], [data-do="nx-save"], [data-ret="save"]'); if (b) { pressEarly(b); return; } }
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
@@ -3382,6 +3391,10 @@ window.PVBuilt = {
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
+
+// Coming back (returning.js): what it may read and do here.
+if (window.PVReturn) window.PVReturn.init({ P, data: () => DATA, now, spot: spotOf, saved: savedIds, add: id => setLists(addToList(LISTS, shownList(LISTS).id, id)), note: noteMorning,
+  link, route: () => route, draw, count: (e, id) => countAction(e, id), alertsChanged: () => { alertsOn = null; } });
 
 // As the site's own pages they are kept for the water's edge as the app's are, by the site's worker (sw.js), unless
 // the offline copy has been turned off in this browser (the app's "Your data"). A preview starts no worker: it is
