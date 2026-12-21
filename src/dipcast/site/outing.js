@@ -506,7 +506,7 @@ function outingCells(c, o) {
       outingTrend(rs) || (lake ? 'No trend is read for a lake' : 'No recent trend from this gauge'),
       later && !lake && levelAhead(rs, o.day, day) ? outTag('estimate', levelAhead(rs, o.day, day)) : ''], lv.vis || '');
   const wx = ((s.weather || {}).days || []).find(x => x && x.date === o.day), has = k => wx && typeof wx[k] === 'number';
-  // Thunder and a high UV under the high, and at a lake the sheltered shore under the wind (levels.js): forecasts too.
+  // Thunder and a high UV under the high, and at a lake the water upwind under the wind (levels.js): forecasts too.
   const thunder = R.thunderSaid(wx), uv = R.uvSaid(wx), shore = lake ? R.shoreSaid(wx, s.lake_shore, true) : '';
   const air = !has('tmax') ? outCell('Air', '–', [outTag('none', 'Not known')])
     : outCell('Air', `${wx.tmax}°`, [outTag('estimate', `Forecast high ${on}`), thunder ? 'Thunder possible' : '', uv ? `UV ${uv.v.toLowerCase()} (${wx.uv})` : '']);

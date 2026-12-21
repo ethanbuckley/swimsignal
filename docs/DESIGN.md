@@ -4997,6 +4997,26 @@ lake shores from the outlines and thunder, UV and direction set by hand on three
 No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
 checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
 
+## No shore is called sheltered (21 December 2026, reversing)
+
+**Reversing** part of "Thunder, UV and the sheltered shore", above. The site no longer says that a lake shore is sheltered
+or that a shore "takes" the wind. It says which way the wind is forecast to come from, and how much open water it
+crosses to the spot.
+
+| | Before | Now |
+|---|---|---|
+| Water upwind | "Forecast wind from the north, across 5.2 km of water to here. The north shore is sheltered." | "Forecast wind from the north, across 5.2 km of water to here." |
+| Land upwind | "Forecast wind from the south, off the land here. The north shore takes it." | "Forecast wind from the south, off the land here." |
+| Outing's wind tile, land upwind | "Sheltered shore here" | "Wind off the land here" |
+
+**Why.** An estimate of shelter from lake shape and hills failed its test on four lake buoys. At Bassenthwaite, wind
+from over high land reached the buoy stronger than the area's own wind. The old line used open water alone, which that
+test did not judge at a shore, so it was never shown to be right. A reader could also take "sheltered" as "safe", and
+wind off the land pushes floats and boards away from the shore.
+
+**Unchanged.** The wind, gust and direction figures, the 20 km/h floor and where the line sits. A guide fact that repeats an
+organiser's own words, with its source, stays as it is.
+
 ## River cloudiness in the conditions (7 December 2026)
 
 **New.** The observation BROWN-WATER names after its forecast reads failed (`docs/BROWN-WATER-2026-12.md`): how cloudy
