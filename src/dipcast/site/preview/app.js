@@ -2425,7 +2425,8 @@ const wildlifeOf = s => { const got = details.get(s.id), w = got && got.detail &
 const seasonOne = (s, key, cls, sec) => { const got = details.get(s.id), w = got && got.detail && got.detail[key];
   const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && w.html.startsWith(`<section class="${cls}"`)
     && now() - Date.parse(w.observed_at) < 24 * 3600e3;
-  return s.unlisted || !ok ? '' : foldSec(w.html, sec, w.face); };
+  // Left out where How today compares (howtoday.js) already says it.
+  return s.unlisted || !ok || (window.HowToday && window.HowToday.covers(got.detail, now(), key)) ? '' : foldSec(w.html, sec, w.face); };
 const seasonTile = s => seasonOne(s, 'water_season', 'theplace wseason', 'wseason') + seasonOne(s, 'lake_season', 'theplace wseason lseason', 'lseason');
 const wildlifeTile = s => { const w = wildlifeOf(s); return s.unlisted || !w ? '' : foldSec(w.html, 'wildlife', w.face); };
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
@@ -2761,6 +2762,7 @@ function pnPlaceHtml(s) {
         ${pt ? '' : pnMeasured(s)}</div>
       ${share}${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day) : ''}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
+      ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${above}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
@@ -3053,7 +3055,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.FiveDays) window.FiveDays.mount(app, now()); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }

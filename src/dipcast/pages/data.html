@@ -55,6 +55,7 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <tr data-file="upstream/"><td>upstream/</td><td>Every monitored storm overflow upstream of each spot, one file a spot, for the organisers' page</td><td class="num">–</td></tr>
 <tr data-file="research/"><td><a href="data/research/lakes.json">research/</a></td><td>Research observations: dated Sentinel-2 index readings at lakes, with laboratory chlorophyll values where the Environment Agency has them; water temperatures the Environment Agency measured in lakes, May to September 2000 to 2026, by month and reading; how long storm overflow spills lasted in 2024 and 2025, by company and for the overflows upstream of each spot; and every Environment Agency E. coli lab sample at the inland bathing waters, with a model estimate worked out afterwards beside each; and Ambleside Action for a Future's weekly bacteria samples at Waterhead, Windermere, 2025 and 2026; and the model scorecard, each forecast model's test record and stage; and how often 44 river gauges rose quickly, by calendar month, November 2024 to October 2026</td><td class="num">–</td></tr>
 <tr data-file="levels/"><td>levels/</td><td>The last seven days of each spot gauge's river or loch level, one file a gauge, in millimetres on the gauge's own time step, with missing readings left empty, for the chart on a place's page. From the Environment Agency and SEPA, Open Government Licence</td><td class="num">–</td></tr>
+<tr data-file="past/"><td>past/</td><td>River or lake level, rain and water temperature by month since 2006, one file a place, for the calendar under "How today compares" on a place's page. From the Environment Agency, Open Government Licence</td><td class="num">–</td></tr>
 <tr data-file="anypoint/"><td><a href="data/anypoint/tiles.json">anypoint/</a></td><td>The river network, upstream overflows and spill probabilities for forecasts at a clicked point</td><td class="num">–</td></tr>
 <tr data-file="sonde-readings.json"><td><a href="data/sonde-readings.json">sonde-readings.json</a></td><td>The latest Environment Agency sonde readings (ammonium, dissolved oxygen, turbidity) on a river spot's own river, upstream or at it, dated, with the EA's quality word, and the river's cloudiness against each sensor's usual</td><td class="num">–</td></tr>
 <tr data-file="coastal.json"><td><a href="data/coastal.json">coastal.json</a></td><td>Official English coastal and estuary directory, historical ratings and dated advice</td><td class="num">–</td></tr>
@@ -298,6 +299,19 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <dt><code>river_rise_history.json</code></dt><dd>The whole export: what it may and may not say (<code>claim</code>), the period, the definition of a quick rise (more than a fifth of the gauge's usual range within 3 hours) and of the hours counted (<code>definition</code>), when a month is shown on a spot's page (<code>display</code>: at least <code>min_hours</code> hours counted and readings in both years), its limits, the source table and gauge list with their SHA-256 and commits, and each gauge (<code>gauges</code>): its station reference, name, river, usual range, the spots it serves, and each month's hours counted, hours followed by a quick rise (<code>rise_hours</code>), separate rises (<code>rises</code>), share and years. <code>available</code> is false, with <code>why</code>, when no export was published</dd>
 </dl>
 </details>
+<h2 id="past">past/</h2>
+<p>One file a place, <code>&lt;place id&gt;.json</code>, for the calendar under "How today compares" on a place's page. A place's <code>how_today.calendar</code> in <code>spots.json</code> names its file. A month with too few days of readings is <code>null</code>, never a low figure.</p>
+<details class="fold"><summary>Fields</summary>
+<dl class="fields">
+<dt><code>day</code></dt><dd>The day the file was worked out for</dd>
+<dt><code>level</code>, <code>rain</code>, <code>temp</code></dt><dd>Each measure held here: <code>gauge</code>, and <code>months</code>, twelve values a year from January, each <code>[value, days counted]</code></dd>
+<dt><code>level.months</code></dt><dd>The middle day's level in metres above the gauge's own datum, from 20 or more days</dd>
+<dt><code>rain.months</code></dt><dd>The month's total in millimetres, with no more than 2 days missing. The month still running has none</dd>
+<dt><code>temp.months</code></dt><dd>The middle day's water temperature in °C, from 15 or more days. With <code>visits</code>, the middle of the readings taken on sampling visits to the lake from May to September, and how many there were</dd>
+</dl>
+</details>
+<p><b>Licence.</b> Environment Agency Hydrology and Water Quality Archive data, Open Government Licence v3.0.</p>
+
 <h2 id="levels">levels/</h2>
 <p>One file a spot gauge, <code>&lt;gauge&gt;.json</code>, for the river level chart on a place's page: the gauge's measured level over the last seven days. The name is the Environment Agency's measure id, or <code>sepa-</code> and SEPA's station number. A spot's <code>river_state.history</code> in <code>spots-lite.json</code> names its file. Readings are measured values only: a time the gauge sent no reading is <code>null</code>, never a value worked out from its neighbours.</p>
 <details class="fold"><summary>Fields</summary>
