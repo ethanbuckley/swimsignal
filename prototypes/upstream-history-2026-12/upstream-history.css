@@ -1,0 +1,154 @@
+/* The styles of upstream.js and history.js, and nothing else: every rule is under .uh. Colours are the site's own
+   variables (preview.css, next.css) with a fallback, so the parts also stand on a page without them. To restyle them
+   for a new look, set the --uh- names on .uh. No rule here touches the page outside .uh. */
+.uh {
+  --uh-ink: var(--ink, #0f1c23); --uh-muted: var(--muted, #56666f); --uh-line: var(--line, #dde4e7); --uh-card: var(--card, #fff); --uh-bg: var(--bg, #f4f6f5);
+  --uh-brand: var(--brand, #0b6e78); --uh-deep: var(--brand-deep, #08555d); --uh-soft: var(--brand-soft, #e1f0ef); --uh-river: var(--river, #b9d3dc);
+  --uh-spill: var(--veryhigh, #c2302f); --uh-rain: #4b7fb0; --uh-rain-hi: #c5d7e8; --uh-now: #16232b; --uh-quiet: var(--ov-quiet, #5b6470); --uh-none: var(--ov-none, #7b848c);
+  /* less to more: water, pale to deep. Not a risk scale. */
+  --uh-0: #d5e8ec; --uh-1: #a5cdd4; --uh-2: #67a7b2; --uh-3: #2b7a86; --uh-4: #0a4650;
+  --uh-hatch: repeating-linear-gradient(135deg, #b7c1c6 0 1.5px, transparent 1.5px 5px);
+  --uh-r: var(--r-card, 16px); --uh-rc: var(--r-ctl, 12px); --uh-small: 13px; --uh-note: 15px;
+  color: var(--uh-ink); container-type: inline-size; font-size: 16px; line-height: 1.45;
+}
+.uh *, .uh *::before, .uh *::after { box-sizing: border-box; }
+.uh h2, .uh h3, .uh h4, .uh p, .uh ul, .uh ol, .uh dl, .uh dd { margin: 0; padding: 0; }
+.uh ul, .uh ol { list-style: none; }
+.uh h2 { font-size: var(--nx-h2, 22px); font-weight: 700; line-height: 1.2; }
+.uh h3 { margin-top: 28px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.uh h3 span { font-weight: 400; font-size: var(--uh-small); color: var(--uh-muted); }
+.uh h4 { font-size: var(--uh-note); font-weight: 600; }
+.uh button { font: inherit; color: inherit; cursor: pointer; }
+.uh :focus-visible { outline: 2px solid var(--focus, #0b6e78); outline-offset: 2px; }
+.uh a { color: var(--link, #0b6e78); }
+.uh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.uh-lede { margin-top: 6px !important; max-width: 62ch; color: var(--uh-muted); font-size: var(--uh-note); }
+.uh-note, .uh-where { margin-top: 8px !important; max-width: 68ch; color: var(--uh-muted); font-size: var(--uh-small); }
+.uh-none { margin-top: 8px !important; font-size: var(--uh-note); color: var(--uh-muted); }
+.uh-chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.uh-chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--uh-line); border-radius: var(--uh-rc); background: var(--uh-card); font-size: var(--uh-note) !important; font-weight: 600 !important; }
+.uh-chip[aria-pressed="true"] { background: var(--uh-brand); border-color: var(--uh-brand); color: #fff; }
+.uh-textbtn { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link, #0b6e78) !important; font-size: var(--uh-note) !important; font-weight: 600 !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ------------------------------------------------------------ upstream: the three facts */
+.uh-sum { margin-top: 18px !important; display: grid; border-top: 1px solid var(--uh-line); }
+.uh-sum > div { padding: 12px 0; border-bottom: 1px solid var(--uh-line); }
+.uh-sum dt { font-size: var(--uh-small); font-weight: 600; color: var(--uh-muted); }
+.uh-sum b { display: block; font-size: 22px; font-weight: 700; line-height: 1.25; }
+.uh-sum span { font-size: var(--uh-small); color: var(--uh-muted); }
+
+/* the clock: it stays in view while the map and the rows below it move */
+.uh-ctl { position: sticky; top: var(--uh-top, 0px); z-index: 3; display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 8px 0; background: var(--uh-bg); }
+.uh-play { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--uh-brand); }
+.uh-play svg { width: 24px; height: 24px; fill: #fff; }
+.uh-i-stop, .uh-play.on .uh-i-play { display: none; } .uh-play.on .uh-i-stop { display: inline; }
+.uh-slide { flex: 1; min-width: 0; }
+.uh-clock { font-size: var(--uh-note); font-variant-numeric: tabular-nums; } .uh-clock b { font-weight: 700; }
+.uh-clock span { color: var(--uh-muted); }
+.uh-ctl input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer; }
+.uh-ctl input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--uh-brand) var(--at, 100%), var(--uh-river) var(--at, 100%)); }
+.uh-ctl input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--uh-brand) var(--at, 100%), var(--uh-river) var(--at, 100%)); }
+.uh-ctl input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 3px solid var(--uh-card); border-radius: 50%; background: var(--uh-now); }
+.uh-ctl input::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid var(--uh-card); border-radius: 50%; background: var(--uh-now); }
+
+/* the map */
+.uh-two { display: grid; gap: 20px; }
+.uh-two > * { min-width: 0; }
+.uh-map { border-radius: var(--uh-r); background: var(--uh-card); border: 1px solid var(--uh-line); overflow: hidden; }
+.uh-map svg { display: block; width: 100%; height: auto; cursor: pointer; }
+.uh-rivers path { fill: none; stroke: var(--uh-1); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke .25s; }
+.uh-rivers path.uh-un { stroke: #c9d0d3; }
+.uh-rivers .s0 { stroke: #a9d3dc; } .uh-rivers .s1 { stroke: #7fbac6; } .uh-rivers .s2 { stroke: #4a97a5; } .uh-rivers .s3 { stroke: #1b6975; } .uh-rivers .s4 { stroke: #07323a; }
+.uh-m-ov circle, .uh-m-g rect, .uh-m-rain circle, .uh-m-sel, .uh-m-ring, .uh-m-place { vector-effect: non-scaling-stroke; }
+.uh-m-ov .quiet { fill: var(--uh-card); stroke: var(--uh-quiet); stroke-width: 1.2; }
+.uh-m-ov .on { fill: var(--uh-spill); stroke: var(--uh-card); stroke-width: 1.5; }
+.uh-m-ov .maybe { fill: #f3c9c8; stroke: var(--uh-spill); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.uh-m-ov .off, .uh-m-ov .none { fill: var(--uh-card); stroke: var(--uh-none); stroke-width: 1.3; stroke-dasharray: 2 2; }
+.uh-m-g rect { fill: var(--uh-deep); stroke: var(--uh-card); stroke-width: 1.5; } .uh-m-g .none { fill: var(--uh-card); stroke: var(--uh-none); stroke-dasharray: 2 2; }
+.uh-m-rain circle { fill: var(--uh-rain); fill-opacity: .28; stroke: var(--uh-rain); stroke-width: 1; transition: r .25s; } .uh-m-rain .none { fill: none; stroke: var(--uh-none); stroke-dasharray: 2 2; }
+.uh-m-sel { fill: none; stroke: var(--uh-now); stroke-width: 2; }
+.uh-m-ring { fill: var(--uh-card); stroke: var(--uh-now); stroke-width: 2.5; } .uh-m-place { fill: var(--uh-now); }
+.uh-m-t { font-weight: 700; fill: var(--uh-now); stroke: var(--uh-card); paint-order: stroke; stroke-linejoin: round; }
+.uh-m-bar path { stroke: var(--uh-muted); stroke-width: 2; vector-effect: non-scaling-stroke; } .uh-m-bar text { fill: var(--uh-muted); }
+.uh-pick { min-height: 44px; margin-top: 10px !important; font-size: var(--uh-note); }
+.uh-key { margin-top: 8px !important; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--uh-small); color: var(--uh-muted); }
+.uh-key li { display: inline-flex; align-items: center; gap: 6px; }
+.uh-key i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--uh-quiet); background: var(--uh-card); }
+.uh-key .uh-k-lv, .uh-key .uh-k-un { width: 28px; height: 5px; border: 0; border-radius: 3px; background: linear-gradient(90deg, #a9d3dc, #4a97a5, #07323a); } .uh-key .uh-k-un { width: 18px; height: 3px; background: #c9d0d3; }
+.uh-key .uh-k-on { background: var(--uh-spill); border-color: var(--uh-spill); } .uh-key .uh-k-maybe { background: #f3c9c8; border: 1.5px dashed var(--uh-spill); } .uh-key .uh-k-none { border: 1.5px dashed var(--uh-none); } .uh-key .uh-k-rain { background: #c9d9e8; border-color: var(--uh-rain); }
+
+/* the rows: 48 hours across, one line over them all for the clock */
+.uh-rows { position: relative; touch-action: pan-y; }
+.uh-rows h3:first-child { margin-top: 0; }
+.uh-rows h3 { margin-top: 18px; }
+.uh-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
+.uh-more { display: none; } .all-g .uh-levels .uh-more, .all-o .uh-spills .uh-more { display: grid; }
+.uh-name { min-height: 34px; padding: 8px 0 2px !important; border: 0; background: none; text-align: left; font-size: var(--uh-small) !important; line-height: 1.3; overflow-wrap: anywhere; }
+button.uh-name { min-height: 44px; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 6px; }
+.uh-name b { font-weight: 600; } .uh-name span { color: var(--uh-muted); }
+button.uh-name:hover b, .uh-name[aria-pressed="true"] b { text-decoration: underline; text-underline-offset: 3px; }
+.uh-val { padding-bottom: 2px; font-size: var(--uh-small); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.is-on .uh-val { color: var(--k-veryhigh, #a12322); }
+.uh-strip { grid-column: 1 / -1; display: block; width: 100%; height: 40px; background: linear-gradient(#e9f1f3, #e9f1f3) bottom / 100% 1px no-repeat; cursor: ew-resize; }
+.uh-r-rain .uh-strip { height: 56px; border-bottom: 2px solid var(--uh-brand); }
+.uh-spills .uh-strip { height: 12px; background: none; }
+.uh-water { fill: var(--uh-soft); } .uh-line { fill: none; stroke: var(--uh-brand); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.uh-rain { fill: var(--uh-rain); } .uh-rain-hi { fill: var(--uh-rain-hi); }
+.uh-gap { fill: #dfe4e6; } .uh-rest { stroke: #cdd6da; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.uh-spill { fill: var(--uh-spill); stroke: var(--uh-spill); stroke-width: 2; vector-effect: non-scaling-stroke; } .uh-maybe { fill: #f1c5c4; }
+.uh-axis { position: relative; height: 22px; margin-top: 6px; border-top: 1px solid var(--uh-line); font-size: 12px; color: var(--uh-muted); }
+.uh-axis span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; } .uh-axis span:not(.noon) { font-weight: 600; color: var(--uh-ink); }
+.uh-gapkey { display: flex; align-items: center; gap: 6px; margin-top: 6px !important; font-size: var(--uh-small); color: var(--uh-muted); } .uh-gapkey i { width: 18px; height: 11px; background: #dfe4e6; }
+.uh-cur { position: absolute; top: 24px; bottom: 58px; width: 0; border-left: 1.5px solid var(--uh-now); pointer-events: none; }
+.uh-limit { margin-top: 24px !important; padding-top: 14px !important; border-top: 1px solid var(--uh-line); max-width: 72ch; font-size: var(--uh-note); }
+.uh-fold { margin-top: 12px; border-top: 1px solid var(--uh-line); font-size: var(--uh-note); }
+.uh-fold summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.uh-fold p, .uh-fold li { margin-bottom: 8px; max-width: 72ch; font-size: var(--uh-small); color: var(--uh-muted); }
+.uh-scroll { max-height: 360px; overflow: auto; } .uh-scroll table { width: 100%; border-collapse: collapse; font-size: var(--uh-small); }
+.uh-scroll th, .uh-scroll td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--uh-line); text-align: left; vertical-align: top; font-weight: 400; } .uh-scroll thead th { font-weight: 600; } .uh-scroll td:nth-child(2) { white-space: nowrap; }
+
+/* ------------------------------------------------------------ how today compares */
+.uh-today { margin-top: 8px !important; } .uh-today li { padding: 14px 0; border-bottom: 1px solid var(--uh-line); }
+.uh-today h3 { margin: 0; font-size: var(--uh-small); font-weight: 600; color: var(--uh-muted); }
+.uh-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .uh-fig b { font-size: 30px; font-weight: 700; line-height: 1.2; } .uh-fig span { font-weight: 600; }
+.uh-rule { position: relative; height: 44px; margin-top: 8px; }
+.uh-rule::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--uh-line); }
+.uh-rule i { position: absolute; display: block; }
+.uh-rule .uh-band { top: 6px; height: 16px; border-radius: 8px; background: var(--uh-0); }
+.uh-yr { top: 8px; width: 2px; height: 12px; margin-left: -1px; background: var(--uh-2); }
+.uh-rule .uh-now { top: 5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--uh-now); border: 3px solid var(--uh-card); }
+.uh-rule span { position: absolute; top: 25px; transform: translateX(-50%); font-size: 12px; color: var(--uh-muted); } .uh-rule .lo { transform: translateX(-20%); } .uh-rule .hi { transform: translateX(-80%); }
+.uh-duo { display: grid; gap: 24px; margin-top: 14px; } .uh-duo > * { min-width: 0; }
+.uh-said { margin-top: 4px !important; min-height: 44px; font-size: var(--uh-small); }
+.uh-season { display: grid; grid-template-columns: repeat(12, 1fr); height: 200px; margin-top: 8px; border-bottom: 1px solid var(--uh-line); }
+.uh-season > div { position: relative; margin-bottom: 24px; } .uh-season b { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 400; color: var(--uh-muted); }
+.uh-season .is-now b { font-weight: 700; color: var(--uh-ink); }
+.uh-season i { position: absolute; left: 50%; } .uh-season .uh-band { width: 10px; margin-left: -5px; border-radius: 5px; background: var(--uh-1); }
+.uh-season .uh-mid { width: 18px; height: 3px; margin: 0 0 -1.5px -9px; border-radius: 2px; background: var(--uh-deep); }
+.uh-season .uh-now { width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; background: var(--uh-now); border: 2px solid var(--uh-card); }
+.uh-season .uh-gapbox { left: 25%; right: 25%; top: 6%; bottom: 6%; background: var(--uh-hatch); }
+.uh-keyline { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px !important; font-size: 12px; color: var(--uh-muted); } .uh-keyline span { display: inline-flex; align-items: center; gap: 4px; } .uh-keyline i { width: 14px; height: 14px; border-radius: 3px; }
+.uh-keyline .uh-k-band { width: 8px; border-radius: 4px; background: var(--uh-1); } .uh-keyline .uh-k-mid { height: 3px; background: var(--uh-deep); } .uh-keyline .uh-k-now { width: 9px; height: 9px; border-radius: 50%; background: var(--uh-now); }
+.uh-readout { min-height: 44px; margin-top: 4px !important; font-size: var(--uh-small); }
+.uh-cal { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; touch-action: pan-y; font-size: 12px; color: var(--uh-muted); }
+.uh-cal th { padding: 0; font-weight: 400; } .uh-cal tr > :first-child { width: 38px; text-align: left; font-variant-numeric: tabular-nums; }
+.uh-cal td { position: relative; height: 30px; padding: 0; border-radius: 4px; cursor: pointer; }
+.uh .s0 { background: var(--uh-0); } .uh .s1 { background: var(--uh-1); } .uh .s2 { background: var(--uh-2); } .uh .s3 { background: var(--uh-3); } .uh .s4 { background: var(--uh-4); }
+.uh .gap { background: var(--uh-hatch); } .uh-cal .ahead { background: none; box-shadow: inset 0 0 0 1px var(--uh-line); }
+.uh-cal .at { outline: 2.5px solid var(--uh-now); outline-offset: -1px; }
+.uh .over { position: relative; } .uh .over::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #fff; border: 2px solid var(--uh-now); }
+.uh-bars { margin-top: 10px !important; } .uh-bars li { margin-bottom: 12px; font-size: var(--uh-small); } .uh-bars span { display: block; } .uh-bars i { display: inline-block; max-width: 62%; height: 18px; margin-right: 8px; border-radius: 3px; background: var(--uh-2); vertical-align: middle; } .uh-bars b { font-size: 17px; vertical-align: middle; } .uh-bars small { color: var(--uh-muted); font-size: 12px; }
+.uh-days { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 10px; text-align: center; font-size: 12px; } .uh-col { position: relative; display: block; height: 96px; margin-bottom: 6px; } .uh-col u { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--uh-none); }
+.uh-col i { position: absolute; left: 50%; } .uh-col .uh-band { width: 16px; margin-left: -8px; border-radius: 4px; background: var(--uh-1); } .uh-col .uh-mid { width: 24px; height: 3px; margin: 0 0 -1.5px -12px; background: var(--uh-deep); } .uh-days b { font-weight: 600; white-space: nowrap; } .uh-days small { display: block; font-size: 12px; color: var(--uh-muted); }
+.uh-ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 2px; margin-top: 10px !important; } .uh-ratings li { padding: 8px; background: var(--uh-card); border-top: 4px solid var(--uh-line); font-size: var(--uh-small); } .uh-ratings b { display: block; font-weight: 600; } .uh-ratings span { color: var(--uh-muted); }
+.r-excellent { border-color: var(--low, #2f9e5f) !important; } .r-good { border-color: #83bd86 !important; } .r-sufficient { border-color: var(--moderate, #d8980a) !important; } .r-poor { border-color: var(--veryhigh, #c2302f) !important; }
+.uh-rec, .uh-lack { margin-top: 10px !important; border-top: 1px solid var(--uh-line); } .uh-rec > div, .uh-lack > div { padding: 10px 0; border-bottom: 1px solid var(--uh-line); font-size: var(--uh-note); } .uh-rec dt, .uh-lack dt { font-weight: 600; } .uh-rec b { font-size: 22px; } .uh-rec span, .uh-lack dd { color: var(--uh-muted); font-size: var(--uh-small); }
+
+@container (min-width: 720px) {
+  .uh-sum { grid-template-columns: repeat(3, 1fr); } .uh-sum > div { padding-right: 20px; } .uh-sum > div + div { padding-left: 20px; border-left: 1px solid var(--uh-line); }
+  .uh-two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; } .uh-mapbox { position: sticky; top: calc(var(--uh-top, 0px) + 72px); align-self: start; }
+  .uh-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 32px; }
+  .uh-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } .uh-duo > :only-child { max-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) { .uh * { transition: none !important; } }
+@media (forced-colors: active) { .uh-cal td, .uh-season i, .uh-rule i, .uh-bars i, .uh-col i, .uh-key i, .uh-keyline i { forced-color-adjust: none; } }

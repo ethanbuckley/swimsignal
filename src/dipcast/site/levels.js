@@ -953,7 +953,7 @@ const spillStart = c => { if (!c || c.status !== 1 || !c.latest_event_start) ret
 const longSpill = (c, nowMs) => { const a = spillStart(c); return a !== null && (nowMs - a) / 36e5 > SPILL_LONG_H; };
 const LONG_SPILL = 'A spill this long is unusual and may be a monitor fault. It still counts in the risk.';
 
-// ------------------------------------------------------------------------- thunder, UV and the lake's sheltered shore
+// ------------------------------------------------------------------------- thunder, UV and the wind at a lake's shore
 // Three lines from the daily weather the build already asks for (build_site.attach_weather; 7 Dec 2026), each said as a
 // weather model's forecast for the whole day, as the wind is (docs/DESIGN.md, "Wind"). None is part of the pollution
 // level and none is a verdict on the swim.
@@ -968,11 +968,12 @@ function uvSaid(w) {
   const b = UV_BANDS.find(([from]) => w.uv >= from);
   return b ? { k: 'UV', v: b[1], note: `forecast peak ${w.uv}` } : null;
 }
-// The lake's sheltered shore: the wind's dominant direction for the day and how much water lies upwind of the spot that
+// The wind at a lake's shore: its dominant direction for the day and how much water lies upwind of the spot that
 // way (lake_shore.fetch_m, from the lake outline: build_site.lake_fetch). Geometry only: no wave height, since no lake
 // wave measurement exists to check one against. Said from SHORE_WIND_KMH: below Beaufort 4 (20 km/h, 12 mph) the day's
 // strongest wind is light and its averaged direction says little. Under SHORE_LEE_M of water upwind, the wind comes
-// off the land at the spot.
+// off the land at the spot. No shore is called sheltered (21 Dec 2026): a test on four lake buoys found that land upwind does
+// not reliably mean less wind (docs/DESIGN.md, "No shore is called sheltered").
 const SHORE_FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
 const SHORE_WIND_KMH = 20, SHORE_LEE_M = 100;
 // The figure and its unit never split across lines (a no-break space).
@@ -981,10 +982,10 @@ const waterSaid = m => m < 1000 ? `${Math.max(100, Math.round(m / 50) * 50)}\u00
 function shoreSaid(w, shore, short = false) {
   const f = shore && Array.isArray(shore.fetch_m) && shore.fetch_m.length === 8 ? shore.fetch_m : null;
   if (!f || !w || typeof w.wind_from !== 'number' || typeof w.wind_kmh !== 'number' || w.wind_kmh < SHORE_WIND_KMH) return '';
-  const i = Math.round((((w.wind_from % 360) + 360) % 360) / 45) % 8, from = SHORE_FROM[i], to = SHORE_FROM[(i + 4) % 8], m = f[i];
-  if (short) return m < SHORE_LEE_M ? 'Sheltered shore here' : `${waterSaid(m)} of water upwind`;
-  return m < SHORE_LEE_M ? `Forecast wind from the ${from}, off the land here. The ${to} shore takes it.`
-    : `Forecast wind from the ${from}, across ${waterSaid(m)} of water to here. The ${from} shore is sheltered.`;
+  const i = Math.round((((w.wind_from % 360) + 360) % 360) / 45) % 8, from = SHORE_FROM[i], m = f[i];
+  if (short) return m < SHORE_LEE_M ? 'Wind off the land here' : `${waterSaid(m)} of water upwind`;
+  return m < SHORE_LEE_M ? `Forecast wind from the ${from}, off the land here.`
+    : `Forecast wind from the ${from}, across ${waterSaid(m)} of water to here.`;
 }
 
 if (typeof module === 'object' && module.exports) {

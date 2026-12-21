@@ -339,6 +339,16 @@ def when(snap: Snapshot, iso: str) -> str:
     return "past" if d < t else "later" if d > t + timedelta(days=AHEAD) else "in"
 
 
+def official_words(snap: Snapshot, sid: str) -> str:
+    """The spot's reviewed official notice in the alerts' compact form (alerts.json `official`, from eatoday.js),
+    with what to do about it; '' without one. Follow it only where its reviewer said it restricts swimming."""
+    a = (snap.alerts_doc.get("spots") or {}).get(sid) or {}
+    if not a.get("official"):
+        return ""
+    ask = "Follow it first" if a.get("official_restricts") is True else "Read the official notice first"
+    return f"Official: {a['official']}. {ask}; the level is SwimSignal's sewage forecast only."
+
+
 def day_words(snap: Snapshot, sid: str, iso: str) -> tuple[str | None, str]:
     """The level and headline for one spot and day, as the page gives them (alerts.json: levels.js's
     dayLevel and dayHeadline). A spot with no daily forecast has its own level on every day."""
@@ -431,7 +441,7 @@ def build_missing(doc: dict) -> list[str]:
 class Change:
     role: str
     spot: str
-    kind: str     # up, down, reason, gone, discharging, missing_new, missing_gone, missing_changed, ea_sample, ea_algae, ea_rating, flood
+    kind: str     # up, down, reason, gone, discharging, missing_new, missing_gone, missing_changed, ea_sample, ea_algae, ea_rating, flood, official
     say: str
 
 
@@ -459,6 +469,10 @@ def compare(old: Snapshot, new: Snapshot, s: Session) -> list[Change]:
             kind = "up" if both and rank(nl) > rank(ol) else "down" if both and rank(nl) < rank(ol) else "reason"
             word = {"up": "Higher", "down": "Lower", "reason": "Changed"}[kind]
             ch(kind, f"{word}: {nh} (was: {oh}).")
+        was, said = official_words(old, sid), official_words(new, sid)
+        if was != said:   # a notice gone from the data is not an all clear
+            ch("official", f"Now: {said}" if said else
+               f"A notice shown in the last briefing is no longer shown ({was}) That alone does not mean it has been lifted: check with the publisher.")
         od, nd = (o.get("now") or {}).get("discharging_upstream"), (n.get("now") or {}).get("discharging_upstream")
         if od != nd and nd is not None:
             was = {c.get("site_id") for c in o.get("contributors") or [] if c.get("status") == 1}
@@ -501,7 +515,10 @@ def compare(old: Snapshot, new: Snapshot, s: Session) -> list[Change]:
 def spot_lines(snap: Snapshot, sid: str, iso: str, role: str) -> list[str]:
     s = snap.spot(sid) or {}
     lv, head = day_words(snap, sid, iso)
-    out = [f"{role.capitalize()} spot: {s.get('name', sid)}", f"{long_day(iso)}: {head}."]
+    out = [f"{role.capitalize()} spot: {s.get('name', sid)}"]
+    if (notice := official_words(snap, sid)):   # above the level, as on the page: the level alone reads as leave to go
+        out.append(notice)
+    out.append(f"{long_day(iso)}: {head}.")
     if lv in PLAIN:   # "No monitored overflow found upstream": never a level (levels.js, plainLevel)
         out.append(f"This is not a risk level. {OTHER_RISKS}")
     elif lv not in ORDER:   # no forecast for the day, or the spot not covered

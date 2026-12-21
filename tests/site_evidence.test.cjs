@@ -34,7 +34,7 @@ test('a bathing water: every item with its age and whose it is, in order, and no
   assert.equal(r[2].say, 'Poor.');
   assert.equal(r[2].src, `<a href="${URL_}">Environment Agency</a>, from its lab samples over up to four seasons`);
   assert.match(r[3].say, /^None seen, 24 Sept?\.$/);
-  assert.match(r[4].say, /^380 E\.&nbsp;coli per 100&nbsp;ml, taken 24 Sept?: <a href="#about-ecoli">under 900<\/a>\.$/);
+  assert.match(r[4].say, /^380 E\.&nbsp;coli per 100&nbsp;ml, taken 24 Sept?: <a href="about\.html#ecoli">under 900<\/a>\.$/);
   assert.equal(gaps.length, 0);
   const html = ev.evidenceTile(cromwheel(), NOW, BUILT);
   // Folded whole, as the day-by-day numbers are: its figures are on the tiles above it.
@@ -103,7 +103,7 @@ test('a lab count at a limit says so, and one from last season gives its year', 
   assert.match(row(cromwheel({ lab_sample: { taken_at: '2026-09-24T10:35+01:00', ecoli: 24196, qualifier: '>' } }), 'Latest lab sample').say, /^Over 24,196 E\./);
   const winter = Date.parse('2027-02-10T12:00:00Z');
   const r = row(cromwheel(), 'Latest lab sample', winter);
-  assert.match(r.say, /taken 24 Sept? 2026: <a href="#about-ecoli">under 900<\/a>\.$/);
+  assert.match(r.say, /taken 24 Sept? 2026: <a href="about\.html#ecoli">under 900<\/a>\.$/);
   assert.equal(r.age, '4 months ago');
   assert.equal(ev.evidenceAge('2026-08-05', NOW), '1 month ago');   // 60 days: months from there
 });
@@ -127,7 +127,7 @@ test('a lab count says whether it is over 900, the line the E. coli estimate is 
   // The words never call the water safe or rated by one sample; on the page the comparison links to
   // what 900 means (the About section: a 90th percentile over four seasons, not a test of one sample).
   for (const n of [10, 900, 3900]) assert.doesNotMatch(said(n), /safe|pass|fail|rating|rated|excellent|good|sufficient|poor/i);
-  assert.match(ev.evidenceSample({ taken_at: '2026-09-24T10:35+01:00', ecoli: 3900 }, NOW, true), /: <a href="#about-ecoli">over 900<\/a>\.$/);
+  assert.match(ev.evidenceSample({ taken_at: '2026-09-24T10:35+01:00', ecoli: 3900 }, NOW, true), /: <a href="about\.html#ecoli">over 900<\/a>\.$/);
   const html = fs.readFileSync(join(__dirname, '../src/dipcast/site/index.html'), 'utf8');
   assert.match(html, /<dt id="about-ecoli">[^]*?900 is the threshold used in the inland "sufficient" classification, which is a 90th-percentile calculation over four seasons, not a pass\/fail test of one sample/);
 });
@@ -238,7 +238,7 @@ test("no other script of the page defines one of evidence.js's names", () => {
 });
 
 // How much evidence sits behind the level (evidenceCoverage), Plan a swim's line under each row: the live
-// warnings' share at the company the spill model learned from, or at the others, from the Accuracy page's
+// warnings' share across the network of the company whose overflows these are, from the Accuracy page's
 // warning table (verification.json, live.warning_table), as it stood on 20 Oct 2026.
 const W = { trained_on: 'United Utilities', first_day: '2026-09-29', last_day: '2026-10-19', by_company: [
   { company: 'United Utilities', hits: 410, misses: 697 }, { company: 'Yorkshire Water', hits: 13, misses: 437 },
@@ -246,15 +246,24 @@ const W = { trained_on: 'United Utilities', first_day: '2026-09-29', last_day: '
 const LINK = '<a href="verification.html#warnings">';
 const yorkshire = (extra = {}) => cromwheel({ contributors: [{ site_id: 'A', company: 'Yorkshire Water', weight: 0.9 }, { site_id: 'B', company: 'Yorkshire Water', weight: 0.1 }], ...extra });
 
-test('the evidence line: whose overflows, and the live warnings\' share at that company or at the others', () => {
+const across = (name, share) => `Across ${name} network, not only upstream of here, the forecast has warned of ${LINK}${share} of spills</a> since 29 Sept.`;
+
+test('the evidence line: whose overflows, and the live warnings\' share across that company\'s own network', () => {
   assert.equal(ev.evidenceCoverage(yorkshire(), W),
-    `Yorkshire Water's overflows. The model learned from United Utilities'; since 29 Sept it has warned of ${LINK}2% of other companies' spills</a>.`);   // 23 of 1,403
+    `Overflows upstream: Yorkshire Water's. ${across("Yorkshire Water's", '3%')} The spill model learned from United Utilities' spills.`);   // 13 of 450, not the other companies pooled
   const uu = cromwheel({ contributors: [{ company: 'United Utilities', weight: 0.7 }, { company: 'Yorkshire Water', weight: 0.3 }] });
   assert.equal(ev.evidenceCoverage(uu, W),
-    `Mostly United Utilities' overflows, whose spills the model learned from. Since 29 Sept it has warned of ${LINK}37% of their spills</a>.`);   // 410 of 1,107
+    `Overflows upstream: United Utilities' and Yorkshire Water's. ${across("United Utilities'", '37%')} ${across("Yorkshire Water's", '3%')} The spill model learned from United Utilities' spills.`);
+  assert.match(ev.evidenceCoverage(cromwheel({ reach_by_company: [['United Utilities', 1]] }), W), /The spill model learned from these spills\.$/);
   // Two companies with a quarter each or more are both named; the circumflex as pages write it.
   const two = cromwheel({ contributors: [{ company: 'Dwr Cymru Welsh Water', weight: 0.5 }, { company: 'Severn Trent Water', weight: 0.5 }] });
-  assert.match(ev.evidenceCoverage(two, W), /^Dŵr Cymru Welsh Water's and Severn Trent Water's overflows\. /);
+  const both = { ...W, by_company: [{ company: 'Dwr Cymru Welsh Water', hits: 1, misses: 9 }, { company: 'Severn Trent Water', hits: 2, misses: 8 }] };
+  assert.match(ev.evidenceCoverage(two, both), /^Overflows upstream: Dŵr Cymru Welsh Water's and Severn Trent Water's\. Across Dŵr Cymru Welsh Water's network/);
+  assert.equal(ev.evidenceCoverage(two, W), '');   // neither has a record yet: nothing is borrowed from other companies
+  // One has a record and one has none: both are named, and only the one record is given, however small its share.
+  const half = ev.evidenceCoverage(cromwheel({ contributors: [{ company: 'Scottish Water', weight: 0.9 }, { company: 'Yorkshire Water', weight: 0.1 }] }), W);
+  assert.match(half, /^Overflows upstream: Scottish Water's and Yorkshire Water's\. Across Yorkshire Water's network/);
+  assert.doesNotMatch(half, /Across Scottish Water/);
   // The lite file's reach_by_company stands in for the contributors, which the list and the planner do not load.
   assert.equal(ev.evidenceCoverage(cromwheel({ reach_by_company: [['Yorkshire Water', 1]] }), W), ev.evidenceCoverage(yorkshire(), W));
   assert.deepEqual([...ev.evidenceCompanies(yorkshire()).entries()], [['Yorkshire Water', 1]]);
@@ -262,16 +271,16 @@ test('the evidence line: whose overflows, and the live warnings\' share at that 
 
 test('the evidence line: forecast only today where right now is not known, and nothing without a forecast', () => {
   const blind = yorkshire({ now: { ...cromwheel().now, monitored_upstream: 0 } });
-  assert.match(ev.evidenceCoverage(blind, W, true), /^Live sewage spill status unavailable: forecast only\. Yorkshire Water's overflows\. /);
+  assert.match(ev.evidenceCoverage(blind, W, true), /^Live sewage spill status unavailable: forecast only\. Overflows upstream: Yorkshire Water's\. /);
   assert.doesNotMatch(ev.evidenceCoverage(blind, W, false), /forecast only/i);              // another day: not a question of right now
   assert.equal(ev.evidenceCoverage(blind, null, true), 'Live sewage spill status unavailable: forecast only.');   // the table not loaded
   assert.equal(ev.evidenceCoverage(yorkshire(), null), '');
   assert.equal(ev.evidenceCoverage(cromwheel(), W), '');                                    // no overflows' companies to go on
   assert.equal(ev.evidenceCoverage(yorkshire({ error: 'forecast failed: x' }), W), '');
   assert.equal(ev.evidenceCoverage(yorkshire({ upstream_summary: { overflows: 0 } }), W), '');   // a plain level: no daily forecast
-  // Mostly another company's, with some of the model's own: the others are named, and their share given.
+  // Two companies: each network's record is its own.
   const most = cromwheel({ contributors: [{ company: 'United Utilities', weight: 0.3 }, { company: 'Yorkshire Water', weight: 0.7 }] });
-  assert.match(ev.evidenceCoverage(most, W), /^Mostly Yorkshire Water's overflows\. .*other companies' spills/);
+  assert.match(ev.evidenceCoverage(most, W), /^Overflows upstream: Yorkshire Water's and United Utilities'\. Across Yorkshire Water's network/);
   assert.doesNotMatch(ev.evidenceCoverage(yorkshire(), W), /\bsafe\b|\bclean\b/);
 });
 
@@ -286,7 +295,7 @@ test('the evidence line in its two parts', () => {
   assert.equal(ev.evidenceNowGap(blind, false), '');
   assert.equal(ev.evidenceCompanyLine(blind, W), ev.evidenceCompanyLine(yorkshire(), W));   // not the row's own
   assert.equal(ev.evidenceCoverage(blind, W, true), `${ev.evidenceNowGap(blind, true)} ${ev.evidenceCompanyLine(blind, W)}`);
-  assert.match(ev.evidenceCompanyLine(yorkshire(), W), /^Yorkshire Water's overflows\. /);
+  assert.match(ev.evidenceCompanyLine(yorkshire(), W), /^Overflows upstream: Yorkshire Water's\. /);
   for (const f of [ev.evidenceNowGap, ev.evidenceCompanyLine]) {
     assert.equal(f(yorkshire({ error: 'forecast failed: x' }), W, true), '');
     assert.equal(f(yorkshire({ upstream_summary: { overflows: 0 } }), W, true), '');

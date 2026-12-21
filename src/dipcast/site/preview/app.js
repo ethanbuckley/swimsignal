@@ -446,7 +446,8 @@ function nxPicks(day) {
 // notice, as nxPicks has it, and each area once. The rest of nxPicks follows.
 const COVER_EYE = ['crummock-water', 'rydal-water', 'osm-itchen-compton-lock', 'scot-lomond-milarrochy', 'scot-lomond-rowardennan', 'windrush-minster-lovell', 'osm-dane-three-shires-head', 'barle-landacre', 'tees-low-force', 'wastwater', 'bw-ukj2310-11945', 'scot-spey-carron', 'brothers-water', 'osm-blackaton-shilley-pool', 'stour-dedham', 'osm-lathkill-dale', 'elter-water', 'blea-tarn'];
 function wlCovers(day, n) {
-  const ok = id => { const s = spotOf(id); return s && photoOf(id) && !P.official(s) && dayLevel(s, day) === 'low' ? s : null; };
+  // Without the list of photos (it did not load) the places still show, over the drawn fells.
+  const none = !Object.keys(HERO).length, ok = id => { const s = spotOf(id); return s && (none || photoOf(id)) && !P.official(s) && dayLevel(s, day) === 'low' ? s : null; };
   const eye = COVER_EYE.map(ok).filter(Boolean), seen = new Set(), first = eye.filter(s => !seen.has(s.area) && seen.add(s.area));
   const all = [...first, ...eye.filter(s => !first.includes(s))];
   for (const s of nxPicks(day)) if (!all.includes(s)) all.push(s);
@@ -2746,7 +2747,7 @@ function pnPlaceHtml(s) {
   const mark = s.error ? 'No forecast' : 'Predicted';
   return `${nxBar()}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}${s.error ? ' no-cast' : ''}">
     <div class="w-stage${o ? ' has-off' : ''}">
-      <figure class="w-fig">${fig}<figcaption>${hero ? credit(hero) : pt ? 'A drawing, not this place.' : 'No photo of this place yet. A drawing, not this place.'}</figcaption></figure>
+      <figure class="w-fig">${fig}<figcaption>${hero ? credit(hero) : pt || !Object.keys(HERO).length ? 'A drawing, not this place.' : 'No photo of this place yet. A drawing, not this place.'}</figcaption></figure>
       <div class="w-bar">${tools}${actions}</div>
       <div class="w-head"><h1 id="title" tabindex="-1"${s.name.length > 22 ? ` class="long${s.name.length > 34 ? ' longer' : ''}"` : ''}>${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
       ${officialHtml(o)}
