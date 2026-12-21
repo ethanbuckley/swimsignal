@@ -184,7 +184,7 @@ the committed layer file keeps hindsight apart and never uses a forecast issued 
 
 ## Next steps
 
-- Re-read the spatial workstream's file once it fixes the Tadcaster snap; consider blending to area ratio near gauges.
+- Consider blending the spatial model to area ratio near gauges.
 - Add HY1 levels once the prospective log (`river_twin_log_v1`) has rows for this window, and the shadow engine's
   E. coli candidates next to the published risk.
 - A live mode that rebuilds the snapshot on a schedule. Not started: it needs Open-Meteo, which the cloud

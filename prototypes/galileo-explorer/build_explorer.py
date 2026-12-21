@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "river-twin"))
-from dipcast.network.rivers import RiverNetwork, bng_to_lonlat, lonlat_to_bng  # noqa: E402
+from dipcast.network.rivers import RiverNetwork, lonlat_to_bng  # noqa: E402
 from prepare_snapshot import OUTLET, line_lonlat  # noqa: E402
 
 # Flow stations inside the catchment that report in real time. Netherside Hall's live flow measure exists but was
@@ -138,7 +138,7 @@ def area_calibration(net: RiverNetwork, stations: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------- bacterial risk as known at each hour
-def risk_track(issued: pd.DataFrame, spot: str, hours: pd.DatetimeIndex, now: pd.Timestamp) -> list:
+def risk_track(issued: pd.DataFrame, spot: str, hours: pd.DatetimeIndex, now: pd.Timestamp) -> tuple[list[int | None], list[dict]]:
     d = issued[issued.spot == spot].sort_values("issued_at")
     out = []
     times = d.issued_at.values
@@ -205,26 +205,7 @@ def spatial_block(folder: Path, S: dict, now: pd.Timestamp, link_ids: list, rati
         r = series[(series.index >= t0) & (series.index < t0 + pd.Timedelta(hours=24))]
         return round(float(r.mean()), 3) if len(r) >= 20 else None
     station_daily = {"F2002": [day_mean(tad_q, d) for d in dates], "F1903": [day_mean(rated, d) for d in dates]}
-    # Check at Addingham: its rated daily mean against the estimator and against area ratio from Tadcaster.
-    all_est = pd.read_csv(folder / "wharfe_estimates.csv").set_index(["date", "id"])
-    k = f"link{ADD_LINK[0]}"
-    rows = []
-    for d in sorted({i[0] for i in all_est.index}):
-        t0 = pd.Timestamp(d, tz="UTC") + pd.Timedelta(hours=9)
-        t1 = t0 + pd.Timedelta(hours=24)
-        if t1 > now + pd.Timedelta(hours=1):
-            continue
-        r_add = rated[(rated.index >= t0) & (rated.index < t1)]
-        r_tad = tad_q[(tad_q.index >= t0) & (tad_q.index < t1)]
-        if len(r_add) < 20 or len(r_tad) < 20 or (d, k) not in all_est.index:
-            continue
-        e = all_est.loc[(d, k)]
-        rows.append({"date": d, "rated": round(float(r_add.mean()), 2),
-                     "spatial": round(float(e["flow_m3s"]), 2), "spatial_lo80": round(float(e["lo80_m3s"]), 2),
-                     "spatial_hi80": round(float(e["hi80_m3s"]), 2),
-                     "area_ratio": round(float(r_tad.mean()) * FLOW_GAUGES["F1903"]["area"] / FLOW_GAUGES["F2002"]["area"], 2)})
     return {"dates": dates, "links": links, "meta": meta, "station_daily": station_daily,
-            "check_addingham": rows,
             "source_sha256": sha(folder / "wharfe_estimates.csv")}
 
 
@@ -315,12 +296,15 @@ def main() -> None:
         r_now = rate(ratings[gid], m["obs"][now_i])
         anchor = (rec[now_i] / r_now) if (rec[now_i] and r_now) else 1.0
         anchors[gid] = round(anchor, 4)
+        def rated_fc(vals):
+            return [None if (q := rate(ratings[gid], v)) is None else round(anchor * q, 3) for v in vals]
+
         station[gid] = {
             "obs": [None if v is None else round(v, 3) for v in rec[: n_back]],
             "after": [None if v is None else round(v, 3) for v in rec[n_back:]],   # recorded after "now": hindsight
-            "p10": [round(anchor * rate(ratings[gid], v), 3) for v in m["p10"]],
-            "p50": [round(anchor * rate(ratings[gid], v), 3) for v in m["p50"]],
-            "p90": [round(anchor * rate(ratings[gid], v), 3) for v in m["p90"]],
+            "p10": rated_fc(m["p10"]),
+            "p50": rated_fc(m["p50"]),
+            "p90": rated_fc(m["p90"]),
             "anchor": round(anchor, 4),
         }
 
@@ -385,7 +369,6 @@ def main() -> None:
           + f"; Tadcaster live rating check {live_check:.1f}% on {len(j)} h")
     for gid in FLOW_GAUGES:
         print(gid, "area published", FLOW_GAUGES[gid]["area"], "from length", fg[gid]["area_from_length"])
-    _ = bng_to_lonlat
 
 
 if __name__ == "__main__":
