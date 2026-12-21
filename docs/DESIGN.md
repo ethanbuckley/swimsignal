@@ -9994,10 +9994,13 @@ new treatment of Home or the place page can move it.
 `preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at
 the end of `draw()`.
 
-- **The picture** of a place now carries the place's photo with its credit and date, the water and air where the page
+- **The picture** of a place now carries the place's photo, the water and air where the page
   has them, when it was made, and the place's address for that day. "For a story" is the same at 1080 x 1920, clear of a
   story app's own buttons at the foot. In Facebook's and Instagram's browsers, where a download often does nothing, the
   picture is shown to press and hold.
+- **The photo's licence** (CC BY-SA 2.0). A card travels without the page around it, so under the photo it gives the
+  title, the photographer, the date, the address of the original, the licence's address, that the photo was cropped, and
+  that the crop is shared under the same licence. A photo whose licence cannot be named is left off the card.
 - **A day with friends**: on Saved, the places in the list shown and one day, as a link (`lists.js` `shareHash` with
   `day=`). A link for a day the forecast no longer covers says so.
 - **The Home Screen**: offered only once a place is saved, on Saved and on a saved place's page, in the page's flow,

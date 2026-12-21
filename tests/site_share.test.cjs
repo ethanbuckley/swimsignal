@@ -63,3 +63,44 @@ test('opening from the Home Screen stores nothing: the privacy notice says count
   vm.runInContext(fs.readFileSync(path.join(SITE, 'preview/keep.js'), 'utf8'), ctx);
   assert.deepEqual(Object.keys(store), []);
 });
+
+// A canvas and a photo that only write down what was asked of them.
+function drawing({ photoFails = false, asked = [] } = {}) {
+  const win = { addEventListener() {}, PV: { waterTemp: () => null, pictureOf: () => ({ name: 'Plankey Mill', notice: '', when: 'Saturday', lead: '', head: 'Low', tone: 'low',
+    why: [], notes: [], days: [], caption: '', issued: 'Forecast issued today' }) } };
+  const said = [];
+  const g = { measureText: t => ({ width: t.length * 10 }), fillText: t => said.push(t), fillRect() {}, save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, drawImage() {} };
+  class Image { set src(u) { asked.push(u); setImmediate(() => { this.width = 640; this.height = 480; (photoFails ? this.onerror : this.onload)(); }); } }
+  const ctx = vm.createContext({ URL, Date, Image, window: win, getComputedStyle: () => ({ getPropertyValue: () => 'x' }),
+    document: { baseURI: 'https://x.example/', documentElement: { dataset: {} }, createElement: () => ({ getContext: () => g }) } });
+  vm.runInContext(fs.readFileSync(path.join(SITE, 'preview/share.js'), 'utf8'), ctx);
+  return { share: win.PVShare, said };
+}
+const PHOTO = { file: 'a.jpg', credit: 'Anthony Foster', title: 'River Allen at Plankey Mill', taken: '2025-05-31',
+  source: 'https://www.geograph.org.uk/photo/8063787', licence: 'https://creativecommons.org/licenses/by-sa/2.0/', licence_name: 'CC BY-SA 2.0' };
+
+test('a card with a photo carries what its licence asks for', async () => {
+  const { share, said } = drawing();
+  const made = await share.draw({ id: 'a' }, '2026-11-07', {}, PHOTO, 'post', 0);
+  assert.equal(made.photo, true);
+  const text = said.join(' ');
+  for (const part of ['River Allen at Plankey Mill', 'Anthony Foster', 'Cropped', 'CC BY-SA 2.0', 'creativecommons.org/licenses/by-sa/2.0/', 'geograph.org.uk/photo/8063787'])
+    assert.ok(text.includes(part), part);
+});
+
+test('a card with no photo, or one whose licence is unknown, names no photographer', async () => {
+  for (const [opts, photo] of [[{ photoFails: true }, PHOTO], [{}, { ...PHOTO, licence_name: '' }]]) {
+    const { share, said } = drawing(opts);
+    const made = await share.draw({ id: 'a' }, '2026-11-07', {}, photo, 'story', 0);
+    assert.equal(made.photo, false);
+    assert.ok(!said.join(' ').includes('Anthony Foster'));
+  }
+});
+
+test('a card asks for the larger copy of a photo where one is held', async () => {
+  for (const [photo, want] of [[PHOTO, 'guides/photos/a.jpg'], [{ ...PHOTO, lg: [1024, 768] }, 'guides/photos/sizes/a-lg.webp']]) {
+    const asked = [], { share } = drawing({ asked });
+    await share.draw({ id: 'a' }, '2026-11-07', {}, photo, 'post', 0);
+    assert.deepEqual(asked, [`https://x.example/${want}`]);
+  }
+});
