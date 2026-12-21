@@ -76,10 +76,10 @@ const say = t => { saidEl.textContent = ''; setTimeout(() => { saidEl.textConten
 // Action counts (actions/, the Worker, and its README): the earlier page's countAction (index.html). The redesign did
 // not carry it when it became the site on 24 November 2026, so from then until 8 December only page views were
 // counted. On only when the build put the Worker's address in <meta name="swimsignal-actions"> (DIPCAST_ACTIONS_URL).
-// Ten of the eleven actions the privacy notice names happen here: a listed place's page opened, a day picked on it, a
+// Ten of the actions the privacy notice names happen here, and three in returning.js: a listed place's page opened, a day picked on it, a
 // place saved, a plan made (once for each place it starts from), alerts turned on (in the browser or by email), an
 // alert for a date or for back to low risk taken by the alert service, "Log a swim" pressed, search opened on a phone,
-// a day picked on a phone's map. The eleventh, a row of the earlier home page's spill feed, has no place here. The
+// a day picked on a phone's map. Another, a row of the earlier home page's spill feed, has no place here. The
 // request holds the action's name and, for the first three, the place's id. Not sent where the browser has objected
 // ("Don't count my visits", Global Privacy Control, Do Not Track). It never throws and never waits.
 const ACTIONS_URL = ((document.querySelector && document.querySelector('meta[name="swimsignal-actions"]')) || {}).content || '';

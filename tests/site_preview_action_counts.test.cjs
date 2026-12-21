@@ -45,15 +45,16 @@ test('a page with no document.querySelector (the build drawing it in Node) reads
 const EVENTS = JSON.parse(worker.match(/export const EVENTS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
 const KEPT_ON = /const COUNT_KEPT_SWIMS = true;/.test(app);
 
-test('ten of the eleven actions, each a name the Worker takes; the spill feed has no place here', () => {
+test('ten of the actions, each a name the Worker takes; the spill feed has no place here', () => {
   const calls = [...app.matchAll(/countAction\('(\w+)'/g)].map(m => m[1]);
   const either = /countAction\(kind === 'low' \? 'lowalert' : 'dayalert'\)/.test(app) ? ['dayalert', 'lowalert'] : [];
   const used = [...new Set([...calls, ...either])].sort();
   // A swim kept (keptswim) waits behind its switch until the Worker takes the name; then it is one of them.
   const waiting = used.filter(c => !EVENTS.includes(c));
   assert.deepEqual(waiting, KEPT_ON ? [] : ['keptswim'], 'a name the Worker does not take is sent only behind a switch that is off');
+  // savedback, watch, prefs: returning.js (tests/site_returning.test.cjs).
   // embed: sent by the card on other sites (embed.js), never by the app.
-  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => e !== 'feed' && e !== 'embed').sort());
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs'].includes(e)).sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 
