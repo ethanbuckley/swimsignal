@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +66,8 @@ const PAGES = [
   // journal, comes out as a spreadsheet, and is deleted. Every request the page makes meanwhile is recorded: none may
   // be anything but a GET, and none may carry the swim.
   ['preview/?spot=thames-henley', '#swam', 'journal'],
+  // Save pressed on a built page while the forecast is still loading (21 Dec 2026): the press was lost without a word.
+  ['preview/?spot=thames-henley', '[data-do="keep"]', 'early-save'],
   // The redesign's Plan a swim, typed into a letter at a time (17 Dec 2026): the field keeps its width and the towns
   // that match are listed under it, never beside it (they had taken a column of the form's grid from 620 px, so the
   // field went from 630 to 133 px wide as a name was typed); a town picked draws the plan from it.
@@ -125,12 +128,20 @@ const send = (method, params = {}, sessionId) => new Promise(r => { const i = ++
   browser.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Henley's page as the build writes it (scripts/prerender_preview.js), for early-save.
+const built = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-built-'));
+fs.cpSync(DATA, path.join(built, 'data'), { recursive: true });
+const HENLEY_BUILT = fs.readFileSync(path.join(SITE, 'preview/index.html'), 'utf8')
+  .replace(/<div id="app">[\s\S]*?<\/main><\/div>/, () => `<div id="app" data-built>${createRequire(import.meta.url)('../scripts/prerender_preview.js').prerender(built).spots['thames-henley']}</div>`);
+fs.rmSync(built, { recursive: true, force: true });
+if (!HENLEY_BUILT.includes('data-built')) throw new Error('early-save: the built page was not made');
+
 const failures = [];
 for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
   for (const [page, drawn, saved] of PAGES) {
     const { result: { targetId } } = await send('Target.createTarget', { url: 'about:blank' });
     const { result: { sessionId: s } } = await send('Target.attachToTarget', { targetId, flatten: true });
-    const errors = [], requests = [];
+    const errors = [], requests = []; let held = '';
     const on = m => {
       if (m.sessionId !== s) return;
       if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails;
@@ -138,6 +149,9 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url);
         if (saved === 'plan-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
+        if (saved === 'early-save' && u.pathname === '/preview/') { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: 'text/html' }], body: Buffer.from(HENLEY_BUILT).toString('base64') }, s); return; }
+        if (saved === 'early-save' && u.pathname.endsWith('/data/spots-lite.json')) { held = m.params.requestId; return; }   // let go once Save is pressed
         requests.push({ url: m.params.request.url, method: m.params.request.method, body: m.params.request.postData || '' });
         if (saved === 'nx-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
@@ -196,6 +210,17 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         if (pick && (!pick.open || getComputedStyle(pick.querySelector('summary')).display !== 'none')) return 'the selects are folded on a desktop';
         return sc.scrollWidth <= sc.clientWidth || 'two spots scroll sideways on a desktop'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(typeof v === 'string' ? v : 'Saved comparison did not draw a table');
+    }
+    if (shown && saved === 'early-save') {
+      const ev = async expression => (await send('Runtime.evaluate', { returnByValue: true, expression }, s)).result?.result?.value;
+      for (let t = 0; t < 40 && !held; t++) await sleep(100);
+      const now = await ev(`(() => { const b = document.querySelector('[data-do="keep"]'); b.click(); return { words: b.textContent.trim(), kept: localStorage.getItem('dipcast.saved') }; })()`);
+      if (!held || !now || now.words !== 'Saving…' || now.kept) errors.push(`Save pressed before the forecast is read: ${JSON.stringify({ held: !!held, ...now })}`);
+      await send('Fetch.continueRequest', { requestId: held }, s);
+      let after = null;
+      for (let t = 0; t < 40 && !(after && after.kept); t++) { await sleep(100);
+        after = await ev(`({ kept: localStorage.getItem('dipcast.saved'), pressed: (document.querySelector('[data-do="keep"]') || document.body).getAttribute('aria-pressed') })`); }
+      if (!after || after.kept !== '["thames-henley"]' || after.pressed !== 'true') errors.push(`Save pressed early, once the forecast is read: ${JSON.stringify(after)}`);
     }
     if (shown && saved === 'blocked') {
       const tile = async () => (await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const h = document.getElementById('alerts-h'), t = h && h.closest('section');
