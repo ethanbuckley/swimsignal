@@ -144,6 +144,9 @@ Every photo names the `topic` it shows: one of the topics above, or `overview`. 
 (`?arrive=1`) puts a photo in its own step only, so an overview never stands in for a missing photo of
 the path, the way in or the way out.
 
+After adding or changing a place's opening photo, run `scripts/photo_sizes.py` (its first lines say how): the pages take
+a row's small picture and the wide ones from `guides/photos/sizes/`, and fall back to the file above without them.
+
 ### Historical photos (30 October 2026)
 
 A third kind, besides SwimSignal's and a swimmer's: a photo someone else published under an open licence.
