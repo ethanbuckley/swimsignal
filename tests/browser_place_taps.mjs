@@ -129,7 +129,7 @@ for (const [label, w, h, mobile] of [['phone', 375, 812, true], ['desktop', 1280
   }
 
   // A day: the second of the five days becomes the day shown.
-  const CELLS = `document.querySelector('.pn-place [aria-label^="Sewage pollution risk"]')`;
+  const CELLS = `(document.querySelector('.pn-place a.w-col[data-day]') || {}).parentElement`;
   const day2 = await ev(`((${CELLS} || document).querySelectorAll('a[data-day]')[1] || {}).dataset?.day || null`);
   check(!!day2, `${label}: the five days are links with a day each`);
   const dayAt = day2 && await locate(`${CELLS}.querySelector('a[data-day="${day2}"]')`);

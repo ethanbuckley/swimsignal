@@ -36,7 +36,7 @@ test("Home's section: a labelled region, says it stays free, links the support p
 });
 
 test('Home draws the section after the tally line, only on the first look (not under a search)', () => {
-  const body = APP.slice(APP.indexOf('function nxResults'), APP.indexOf('function nxYours'));
-  assert.match(body, /nx-issued[\s\S]*\$\{supportHtml\(\)\}`;/);
+  const body = APP.slice(APP.indexOf('function nxResults'), APP.indexOf('function wlDots'));
+  assert.match(body, /nx-issued[\s\S]*\$\{supportHtml\(\)\}<\/div>`;/);
   assert.ok(body.indexOf('supportHtml()') > body.indexOf("return `<div class=\"nx-found\">"));
 });

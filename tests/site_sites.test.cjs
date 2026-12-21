@@ -57,7 +57,7 @@ test('a row gives the headline and the five days by levels.js, and the reason in
   assert.equal(L.headParts(lazonby)[2], 'Very high risk on Thursday');
   assert.ok(h.includes('<p class="s-why">Sewage spills. Very high risk on Thursday.</p>'));
   // The five days: a bar a day in its level's colour, read out in words.
-  const strip = h.split('River Eden, Lazonby')[1].split('</li>')[0];
+  const strip = h.split('<ol class="sites">')[1].split('River Eden, Lazonby')[1].split('</li>')[0];   // the list's row: the board above it has its own cells (site_sites_board.test.cjs)
   assert.deepEqual([...strip.matchAll(/<i class="([a-z]*)"/g)].map(m => m[1]), ['low', 'high', 'moderate', 'moderate', 'veryhigh']);
   assert.ok(strip.includes('aria-label="Pollution risk, next five days: Sun low risk, Mon high risk, Tue moderate risk, Wed moderate risk, Thu very high risk"'));
   // A low spot whose headline already names the later day: the reason is today's spills, not the headline again.
@@ -165,8 +165,8 @@ test('the sites view\'s headings never skip a level, and each spot\'s name is an
   const data = {...DATA, credits};
   const cases = [
     ['#spots=thames-henley', ['River Thames, Henley-on-Thames']],
-    ['#spots=eden-lazonby,thames-henley,buttermere&name=Club%20launches', ['River Eden, Lazonby', 'River Thames, Henley-on-Thames', 'Buttermere']],
-    [`#spots=eden-lazonby,gone-spot,buttermere&day=${DAYS[2]}`, ['River Eden, Lazonby', 'Buttermere']],   // a briefing's sheet, with a missing id
+    ['#spots=eden-lazonby,thames-henley,buttermere&name=Club%20launches', ['The venues by day', 'River Eden, Lazonby', 'River Thames, Henley-on-Thames', 'Buttermere']],
+    [`#spots=eden-lazonby,gone-spot,buttermere&day=${DAYS[2]}`, ['The venues by day', 'River Eden, Lazonby', 'Buttermere']],   // a briefing's sheet, with a missing id
   ];
   for (const [hash, names] of cases) {
     const o = outline(S.view(data, S.fromHash(hash), NOW, 'https://swimsignal.co.uk/'));

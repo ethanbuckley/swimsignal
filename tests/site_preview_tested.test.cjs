@@ -75,5 +75,5 @@ test('the built page holds the section in the record\'s sheet, with each row\'s 
   assert.match(sec, /<dd>Tested on: United Utilities&#39; overflows in 2025/);
   assert.match(sec, /<dd class="tr-gap">Not known: How much higher or lower/);
   assert.match(sec, /href="methods\.html#tested">Every figure, on the method page<\/a>/);
-  assert.ok(page.indexOf('id="behind-h"') < page.indexOf('id="record"') && page.indexOf('id="record"') < page.indexOf('id="tested"') && page.indexOf('id="tested"') < page.indexOf('id="place"'));
+  assert.ok(page.indexOf('id="behind-h"') < page.indexOf('id="record"') && page.indexOf('id="record"') < page.indexOf('id="tested"') && page.indexOf('id="tested"') < page.indexOf('</main>'));
 });

@@ -3,7 +3,6 @@
     python3 scripts/preview_redesign.py            # then open http://localhost:8797/preview/
     python3 scripts/preview_redesign.py --data DIR  # keep the forecast files in DIR (default: .preview-data/)
     python3 scripts/preview_redesign.py --offline   # serve only what DIR already holds
-    python3 scripts/preview_redesign.py --treatments prototypes/treatments-2026-12   # ?look=1, 2 or 3, for review
     python3 scripts/preview_redesign.py --built site/preview   # the pages as a build wrote them, answers in the HTML
 
 It serves the source files as they are, so an edit shows on reload:
@@ -70,7 +69,6 @@ class Handler(SimpleHTTPRequestHandler):
     offline = False
     built: Path | None = None
     photos: Path | None = None
-    treatments: Path | None = None
 
     def log_message(self, fmt, *args):   # one quiet line per miss, nothing per hit
         if args and str(args[1]).startswith(("4", "5")):
@@ -86,8 +84,6 @@ class Handler(SimpleHTTPRequestHandler):
             return str(SITE / "__missing__")
         if rel.startswith("fonts/"):
             return str(FONTS / rel[len("fonts/"):])
-        if rel.startswith("treatments/") and self.treatments:
-            return str(self.treatments / rel[len("treatments/"):])
         if rel.startswith("guides/photos/"):
             larger = self.photos / rel[len("guides/photos/"):] if self.photos else None
             if larger and larger.is_file():
@@ -120,12 +116,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_page(page.read_bytes())
         if re.fullmatch(r"preview/spot/[A-Za-z0-9_-]+/(index\.html)?", rel):
             return self.send_place()
-        if rel == "preview/app.js" and self.treatments:
-            return self.send_page(self.app_js(), kind="text/javascript; charset=utf-8")
         target = Path(self.translate_path(self.path))
         if rel.startswith("data/") and not target.is_file() and not self.offline:
             self.fetch_live(rel, target)
-        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/", "satview/", "treatments/")) \
+        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/", "satview/")) \
                 and rel not in ("levels.js", "eatoday.js"):
             return self.redirect(f"{LIVE}/{rel}")
         return super().do_GET()
@@ -150,12 +144,6 @@ class Handler(SimpleHTTPRequestHandler):
         writes it (build_site.preview_place_page), but without the place's own <head> or its built answer."""
         page = (SITE / "preview" / "index.html").read_text().replace('<base href="../">', '<base href="../../../">', 1)
         self.send_page(page.encode())
-
-    def app_js(self) -> bytes:
-        """app.js with the visual treatments under review (--treatments DIR) set into it, just before the line that looks
-        for them, so that they can call the page's own functions. Only this local server does it; no build publishes them."""
-        page = (SITE / "preview" / "app.js").read_text()
-        return page.replace("const TREAT = ", (self.treatments / "treatments.js").read_text() + "\nconst TREAT = ", 1).encode()
 
     def larger(self, photos: dict) -> dict:
         """The photo index with the size of each larger copy --photos holds (its manifest.json has them)."""
@@ -192,13 +180,10 @@ def main() -> None:
                     help="a preview/ folder the build wrote (build_site.write_preview): its pages are served in place of the source's")
     ap.add_argument("--photos", type=Path, default=None,
                     help="larger copies of the guides' photos (scripts/fetch_post_photos.py), served in their place")
-    ap.add_argument("--treatments", type=Path, default=None,
-                    help="visual treatments under review (prototypes/treatments-2026-12), picked by ?look=1, 2 or 3")
     args = ap.parse_args()
     args.data.mkdir(parents=True, exist_ok=True)
     Handler.data, Handler.offline = args.data.resolve(), args.offline
     Handler.photos = args.photos.resolve() if args.photos else None
-    Handler.treatments = args.treatments.resolve() if args.treatments else None
     Handler.built = args.built.resolve() if args.built else None
     print(f"Redesign preview: http://localhost:{args.port}/preview/   (forecast files in {args.data})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

@@ -113,7 +113,6 @@ function readWatches(text, today, ok) {
 
 // ------------------------------------------------------------------------------------------------ in the page
 let A = null, OPENED = {}, prefsOpen = false, justSaved = '', keptOK = true, known = null, lastOpened = '', asking = '', watchSaid = '', counted = false;
-let early = null;   // Save pressed before the forecast was read: { id, button }
 const P = () => A.P, data = () => A.data(), nowMs = () => A.now();
 const today = () => localDay(nowMs());
 const mine = () => A.saved().map(A.spot).filter(Boolean);
@@ -248,7 +247,6 @@ function drawn(route, s) {
   const at = route.day && route.day !== today(), looking = at ? [] : s ? [s].filter(x => A.saved().includes(x.id)) : !route.view && !route.area && !route.q || route.view === 'saved' ? mine() : [];
   if (!counted && cameBack(OPENED, A.saved(), looking.map(x => x.id), today())) { counted = true; count('savedback'); }
   if (looking.length) A.note(looking);
-  if (early) { const e = early; early = null; clearTimeout(e.timer); const id = e.id || (s && s.id); if (id && !A.saved().includes(id)) { save(id); return; } }
   notify(s);
 }
 
@@ -313,15 +311,10 @@ async function press(b) {
   }
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
-  // Save pressed on a built page before the forecast has been read: app.js answers no press until then, so it was lost
-  // without a word. It is kept and done as soon as the page is ready, or given back after 20 seconds.
+  // Before the forecast is read, app.js keeps a press of Save (pressEarly) and only "Find a place" can be done.
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-do="keep"], [data-do="nx-save"], [data-ret]'); if (!b) return;
-    if (A && data()) { if (b.dataset.ret) press(b); return; }
-    if (b.dataset.ret && b.dataset.ret !== 'save') { if (b.dataset.ret === 'find') { const q = document.getElementById('q'); if (q) q.focus(); } return; }
-    if (early) return;
-    const label = b.querySelector('span') || b, was = label.textContent; label.textContent = 'Saving…';
-    early = { id: b.dataset.id || '', timer: setTimeout(() => { early = null; if (label.isConnected) label.textContent = was; }, 20000) };
+    const b = e.target.closest && e.target.closest('[data-ret]'); if (!b) return;
+    if (A && data()) press(b); else if (b.dataset.ret === 'find') { const q = document.getElementById('q'); if (q) q.focus(); }
   });
   document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ret-prefs') return; e.preventDefault();
     const f = new FormData(e.target), num = k => Number(f.get(k)) || 0;
