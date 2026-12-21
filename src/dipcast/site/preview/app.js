@@ -310,8 +310,14 @@ const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({}
 const nxTabbar = () => { const n = knownSaved().length;
   return `<nav class="tabbar nx-tabs" aria-label="Main">${NX_NAV.map(([v, name, ic]) => `<a href="${nxHref(v)}"${nxOn(v) ? ' aria-current="page"' : ''}${v === 'saved' && n ? ` aria-label="Saved: ${n} place${n === 1 ? '' : 's'}"` : ''}>`
     + `<span class="nx-ic">${NX_IC[ic] || IC[ic]}</span><span>${name}</span>${v === 'saved' && n ? `<span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}</nav>`; };
+// A photo's address at each size held of it (scripts/photo_sizes.py): a row's small picture takes the small one, a wide one
+// says how wide it is drawn and the browser picks. Where only the guide's own 640 px copy is held, that is all it asks for.
+const photoAt = (p, k) => `guides/photos/sizes/${encodeURIComponent(p.file.replace(/\.jpe?g$/, ''))}-${k}.webp`;
+const photoSrc = (p, sizes) => !sizes && p.sm ? `src="${photoAt(p, 'sm')}"` : `src="guides/photos/${encodeURIComponent(p.file)}"${sizes && p.lg ? ` srcset="guides/photos/${encodeURIComponent(p.file)} ${p.w}w, ${photoAt(p, 'lg')} ${p.lg[0]}w" sizes="${sizes}"` : ''}`;
+// How wide each is drawn: a photo fills its box, so a tall box asks for the width its height needs.
+const PHOTO_SIZES = { 'w-ph': '(max-width: 767px) 72vw, max(20vw, 60vh)', 'w-aph': '100vw', 'nx-photo': '(max-width: 767px) 100vw, 560px', 'w-fig': '(max-width: 899px) 100vw, max(38vw, 90vh)' };
 const nxPhoto = (id, cls = 'nx-photo', first = false) => { const p = id && photoOf(id);
-  return p ? `<img class="${cls}" src="guides/photos/${encodeURIComponent(p.file)}" width="${p.w}" height="${p.h}" alt=""${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`
+  return p ? `<img class="${cls}" ${photoSrc(p, PHOTO_SIZES[cls])} width="${p.w}" height="${p.h}" alt=""${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`
     : `<span class="${cls} nx-nophoto" aria-hidden="true">${IC.water}</span>`; };
 // A level as a chip: the short word with "risk", or the place's own words where it has no daily level. Never colour alone.
 const nxWords = l => { const w = P.shortLevel(l); return ['Low', 'Moderate', 'High', 'Very high'].includes(w) ? `${w} risk` : w; };
@@ -474,7 +480,7 @@ function wlDots(day) {
 // The places' photos are Geograph's and others', under licences that ask for the photographer's name: every photo on
 // the page is credited in one fold, as the earlier home page did.
 const nxCredits = ids => { const used = [...new Set(ids)].map(id => [id, photoOf(id)]).filter(([id, p]) => p && spotOf(id));
-  return used.length ? `<details class="credits nx-credits"><summary>Photo credits</summary><ul>${used.map(([id, p]) => `<li>${esc(spotOf(id).name)}: ${credit(p)}</li>`).join('')}</ul><p>Older photos, each of one day. The place may have changed.</p></details>` : ''; };
+  return used.length ? `<details class="credits nx-credits"><summary>Photo credits</summary><ul>${used.map(([id, p]) => `<li>${esc(spotOf(id).name)}: ${credit(p)}</li>`).join('')}</ul><p>Older photos, each of one day, resized and cropped to fit. The place may have changed.</p></details>` : ''; };
 // What changed at the first saved place since this browser last looked on an earlier day (the morning briefing's own
 // comparison, model.js briefSince), and the way to today's readings, a sheet away.
 function nxSince(mine) {
@@ -2736,7 +2742,7 @@ function pnPlaceHtml(s) {
   const chart = window.RiverChart && !pt ? window.RiverChart.slot(s, day === today(), now()) : '';
   // No photo of the place: the site's drawn fells, said to be a drawing, so the page keeps its shape and nothing
   // passes for a photo of somewhere it is not (premium pass, 21 December 2026).
-  const fig = hero ? `<img src="guides/photos/${encodeURIComponent(hero.file)}" width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">` : '<img class="w-drawn" src="icons/fells-wide.webp" width="3000" height="1200" alt="" decoding="async">';
+  const fig = hero ? `<img ${photoSrc(hero, PHOTO_SIZES['w-fig'])} width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">` : '<img class="w-drawn" src="icons/fells-wide.webp" width="3000" height="1200" alt="" decoding="async">';
   const mark = s.error ? 'No forecast' : 'Predicted';
   return `${nxBar()}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}${s.error ? ' no-cast' : ''}">
     <div class="w-stage${o ? ' has-off' : ''}">
@@ -2971,7 +2977,7 @@ function wlMount(fresh, s) {
 }
 // A photo that does not arrive leaves the drawn water in its place, not a broken picture.
 document.addEventListener('error', e => { const i = e.target; if (!i || i.tagName !== 'IMG' || !i.matches('#app img') || i.dataset.gone) return;
-  i.dataset.gone = '1'; if (i.matches('.w-ph, .w-aph, .w-fig img, .nx-photo')) { i.classList.add('w-drawn'); i.src = 'icons/fells.webp';
+  i.dataset.gone = '1'; if (i.matches('.w-ph, .w-aph, .w-fig img, .nx-photo')) { i.classList.add('w-drawn'); i.removeAttribute('srcset'); i.src = 'icons/fells.webp';
     const cap = i.closest('.w-fig') && i.closest('.w-fig').querySelector('figcaption'); if (cap) cap.textContent = 'The photo could not be loaded. A drawing, not this place.'; }
   else i.classList.add('w-gone'); }, true);
 // Slide along the five days: the buoy follows the finger or the pointer, and the page changes to the day it is left on.
@@ -2984,7 +2990,7 @@ app.addEventListener('pointermove', e => { if (!slide || e.pointerId !== slide.i
   if (!slide.on) { slide.on = true; slide.box.classList.add('sliding'); try { slide.box.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has gone */ } }
   const r = slide.box.getBoundingClientRect(), n = slide.cols.length, f = Math.max(0, Math.min(n - 1, (e.clientX - r.left) / r.width * n - .5));
   slide.to = Math.round(f); slide.box.closest('.w-days').style.setProperty('--at', calm() ? slide.to : f.toFixed(3));
-  slide.cols.forEach((c, i) => c.classList.toggle('near', i === slide.to)); });
+  slide.cols.forEach((c, i) => c.classList.toggle('w-near', i === slide.to)); });
 const slideEnd = e => { if (!slide || e.pointerId !== slide.id) return; const was = slide; slide = null; if (!was.on) return;
   was.box.classList.remove('sliding'); slid = Date.now(); const d = e.type === 'pointerup' && was.cols[was.to] && was.cols[was.to].dataset.day;
   if (d) { wlWas.at = Number(was.box.closest('.w-days').style.getPropertyValue('--at')); setDay(d); } else draw(); };

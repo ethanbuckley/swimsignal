@@ -3589,19 +3589,22 @@ def classic_page(page: str) -> str:
 # place's photo), so the browser asked for it only after the stylesheet, alongside 30 scripts. Measured 1 Dec 2026 on a
 # throttled phone (4x CPU, 150 ms, 1.6 Mbit/s): home LCP 2.84 s on the sky, a place with a photo 3.19 s on the photo,
 # whose text painted at 1.04 s. Each page's head now asks for its picture first, as the app's spot page does
-# (with_hero_first). The sky is asked for by width, as the stylesheet draws it: the narrow one under 960 px.
+# (with_hero_first). Since Waterline (21 December 2026) the opening's first picture is a place's photo, not the drawn
+# sky, so both ask for the first photo in what was built, at the sizes its <img> names.
 PREVIEW_CSS_LINK = re.compile(r'<link rel="stylesheet" href="preview/preview\.css[^"]*">')
-SKY_PRELOADS = ('<link rel="preload" href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high">\n'
-                '<link rel="preload" href="icons/fells-wide.webp" as="image" media="(min-width: 960px)" fetchpriority="high">')
+FIRST_PHOTO = re.compile(r'(?:<figure class="(?:w-fig|hero)"><img|<img class="w-ph") src="(guides/photos/[a-z0-9][a-z0-9-]{0,78}\.jpe?g)"'
+                         r'(?: srcset="([^"<>]+)" sizes="([^"<>]+)")?')
 
 
 def with_first_picture(page: str, home: bool = False) -> str:
-    """A redesign page whose head asks for its first large picture before anything else it loads: the sky on the
-    opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
-    hero = None if home else HERO_SRC.search(page)
-    if not home and not hero:
+    """A redesign page whose head asks for its first large picture before anything else it loads: the first place's
+    photo on the opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
+    first = FIRST_PHOTO.search(page)
+    if not first:
         return page
-    ask = SKY_PRELOADS if home else f'<link rel="preload" href="{hero.group(1)}" as="image" fetchpriority="high">'
+    src, srcset, sizes = first.groups()
+    ask = (f'<link rel="preload" href="{src}" as="image"' + (f' imagesrcset="{srcset}" imagesizes="{sizes}"' if srcset else "")
+           + ' fetchpriority="high">')
     if len(PREVIEW_CSS_LINK.findall(page)) != 1:
         raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
     return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
