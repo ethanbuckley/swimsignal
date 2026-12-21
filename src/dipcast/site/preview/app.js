@@ -166,6 +166,9 @@ const NEXT = (() => { const c = document.documentElement.classList; return c ? c
 // for Home and a place's page, kept for the visit. Only for choosing between them: the one picked becomes the page.
 const LOOK = (() => { let v = 'a'; try { const q = new URLSearchParams(location.search).get('look'); if (/^[abc]$/.test(q || '')) sessionStorage.setItem('dipcast.look', q); v = sessionStorage.getItem('dipcast.look') || 'a'; } catch (e) { v = 'a'; }
   try { document.documentElement.classList.add('lk-' + v); } catch (e) { /* the build's prerender */ } return v; })();
+// A visual treatment under review (prototypes/treatments-2026-12, 21 December 2026): only the local preview server loads
+// one (--treatments), so on the site this is always null and the pages are the ones below.
+const TREAT = typeof window !== 'undefined' && window.TREATMENT ? window.TREATMENT : null;
 const PN_DEFAULT = true;   // the default from the PR that set it (docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md)
 const PN = (() => { const c = document.documentElement.classList; return c ? NEXT && c.contains('pn') : NEXT && PN_DEFAULT; })();
 // The app these pages were made to replace, while they are a preview beside it at the root. Once these pages are the
@@ -367,6 +370,7 @@ const nxIssued = () => esc(P.issuedWords(DATA, now()).text);
 
 // ---------------------------------------------------------------- home: find somewhere to swim
 function nxHome() {
+  if (TREAT) return TREAT.home();
   const day = homeDay(), q = route.q || '', picks = q ? [] : nxPicks(day);
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}">
     <section class="nx-hero${LOOK === 'a' && picks.length >= 3 ? ' has-mosaic' : ''}${LOOK === 'b' && picks.length ? ' has-banner' : ''}"><div class="nx-hero-text nx-hello">
@@ -374,6 +378,7 @@ function nxHome() {
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(q)}"></div></form>
       <p class="nx-lede">Sewage pollution forecast for ${DATA.spots.length} rivers and lakes, five days ahead. Not a water test.</p>
+      <p class="nx-lede nx-outside" id="outside-n">${nxOutside()}</p>
       ${nxQuick(day)}</div>
       ${LOOK === 'a' && picks.length >= 3 ? nxMosaic(picks.slice(0, 3), day) : ''}${LOOK === 'b' && picks.length ? nxBanner(picks, day) : ''}</section>
     ${LOOK === 'c' && picks.length ? '<aside class="nx-homemap" aria-label="Map of the places shown"><div class="map-slot" id="home-pmap"></div></aside>' : ''}
@@ -381,6 +386,14 @@ function nxHome() {
     <div id="results" class="nx-body">${nxResults(day)}</div>
     ${foot()}
   </main>${nxTabbar()}`;
+}
+// How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
+// 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
+// nearest hundred; until that file is read, or if it cannot be, the line is empty and no number is claimed.
+function nxOutside() {
+  const n = WATERS && WATERS.waters ? WATERS.waters.length : 0;
+  if (!WATERS) wantWaters(() => { const el = document.getElementById('outside-n'); if (el) el.innerHTML = nxOutside(); });
+  return n < 100 ? '' : `Official records for about ${num(Math.round(n / 100) * 100)} more bathing waters, with no SwimSignal forecast: search by name or town.`;
 }
 // Under the search: three ways in that need nothing saved and no permission asked first. "Near me" asks for the
 // location only when pressed (the map never moves to where you are on its own: 17 November 2026).
@@ -420,6 +433,7 @@ function nxHomeMap() {
 const homeResults = () => NEXT && !route.area ? nxResults(homeDay()) : resultsHtml(homeDay());
 function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
+  if (TREAT) return TREAT.homeBody(day);
   const mine = knownSaved().map(spotOf).filter(Boolean), picks = nxPicks(day), shown = [];
   const t = P.tally(DATA.spots, day);
   return `${mine.length ? nxYours(mine, day, shown) : ''}${here ? nxNearby(day) : ''}${nxPickRow(picks, day, shown)}${nxAreas(day, shown)}
@@ -999,9 +1013,10 @@ function locate(after) {
 // A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
 const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots) });
 let watersAsked = false;
+const watersThen = new Set();   // Home and the map can both be waiting for the one read
 function wantWaters(then) {
-  if (WATERS || watersAsked) return; watersAsked = true;
-  loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); then(); }).catch(() => { watersAsked = false; });
+  if (WATERS) return; watersThen.add(then); if (watersAsked) return; watersAsked = true;
+  loadJson('water/index.json').then(d => { WATERS = outsideDoc(d); for (const f of watersThen) f(); watersThen.clear(); }).catch(() => { watersAsked = false; watersThen.clear(); });
 }
 // Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
 const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span></li>`).join('')}</ul>
@@ -2624,6 +2639,7 @@ function pnPlaceHtml(s) {
   // No photo of the place: the site's drawn fells, said to be a drawing, so the page keeps its shape and nothing
   // passes for a photo of somewhere it is not (premium pass, 21 December 2026).
   const illus = `<figure class="hero pn-illus"><img src="icons/fells-wide.webp" width="3000" height="1200" alt="" decoding="async">${tools}<figcaption>No photo of this place yet. A drawing, not this place.</figcaption></figure>`;
+  if (TREAT) return TREAT.place(s, day, { hero, o, tools, missed, actions, alerts, share, illus, log, group });
   return `${bar(true)}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}">
     ${flag}
     <div class="pn-left">
@@ -2870,7 +2886,7 @@ function draw(opts = {}) {
   const y = window.scrollY, key = route.screen === 'place' ? `place/${route.id}` : `find/${route.view || ''}/${route.area || ''}`;
   const active = document.activeElement, ds = active && active !== document.body && app.contains(active) ? active.dataset : null;
   const pick = ds && ['up', 'list', 'within', 'kind', 'miles', 'id'].find(k => ds[k] !== undefined);
-  const sel = !ds ? '' : ds.day ? `.daytabs [data-day="${ds.day}"]` : pick ? `[data-do="${ds.do}"][data-${pick}="${ds[pick]}"]` : ds.do ? `[data-do="${ds.do}"]` : active.id ? `#${active.id}` : '';
+  const sel = !ds ? '' : ds.day ? `.daytabs [data-day="${ds.day}"], .nx-cells [data-day="${ds.day}"], .tx-days [data-day="${ds.day}"]` : pick ? `[data-do="${ds.do}"][data-${pick}="${ds[pick]}"]` : ds.do ? `[data-do="${ds.do}"]` : active.id ? `#${active.id}` : '';
   const caret = active && (active.id === 'q' || active.id === 'from') ? active.selectionStart : null;
   app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
@@ -2909,6 +2925,7 @@ function draw(opts = {}) {
   // "Go to alerts", from a place's page: the Alerts section, not the top of Saved.
   if (key !== lastKey && route.view === 'saved' && location.hash === '#alerts') { const h = document.getElementById('alerts-h');
     if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
+  if (TREAT) TREAT.mount(key !== lastKey, s);
   lastKey = key;
   watchTabs();
 }
@@ -2951,7 +2968,9 @@ function jump(id) { const el = document.getElementById(id); if (!el) return; ope
 // steps aside while it is searched (preview.css, .home.searching): the heading and the sentence under it are kept for
 // a screen reader and take no room, and once something is typed "Places near me" goes too. The move is made again
 // once the keyboard has settled.
-const fieldToTop = el => { const top = (el.closest('.field') || el).getBoundingClientRect().top; if (top > 16) window.scrollTo(0, window.scrollY + top - 12); };
+// Clear of the new design's bar, which stays at the top of the window: at 12 px the field sat behind it (21 December 2026).
+const barPx = () => { const b = document.querySelector('.nx-bar'); return b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0; };
+const fieldToTop = el => { const top = (el.closest('.field') || el).getBoundingClientRect().top - barPx(); if (top > 16) window.scrollTo(0, window.scrollY + top - 12); };
 app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !== 'from') || window.innerWidth >= 620) return;
   const main = document.getElementById('main');
   if (e.target.id === 'q' && main) { if (!main.classList.contains('searching')) countAction('search'); main.classList.add('searching'); }   // opened, not each focus

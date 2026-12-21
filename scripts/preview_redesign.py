@@ -3,6 +3,7 @@
     python3 scripts/preview_redesign.py            # then open http://localhost:8797/preview/
     python3 scripts/preview_redesign.py --data DIR  # keep the forecast files in DIR (default: .preview-data/)
     python3 scripts/preview_redesign.py --offline   # serve only what DIR already holds
+    python3 scripts/preview_redesign.py --treatments prototypes/treatments-2026-12   # ?look=1, 2 or 3, for review
     python3 scripts/preview_redesign.py --built site/preview   # the pages as a build wrote them, answers in the HTML
 
 It serves the source files as they are, so an edit shows on reload:
@@ -68,6 +69,8 @@ class Handler(SimpleHTTPRequestHandler):
     data: Path
     offline = False
     built: Path | None = None
+    photos: Path | None = None
+    treatments: Path | None = None
 
     def log_message(self, fmt, *args):   # one quiet line per miss, nothing per hit
         if args and str(args[1]).startswith(("4", "5")):
@@ -83,7 +86,12 @@ class Handler(SimpleHTTPRequestHandler):
             return str(SITE / "__missing__")
         if rel.startswith("fonts/"):
             return str(FONTS / rel[len("fonts/"):])
+        if rel.startswith("treatments/") and self.treatments:
+            return str(self.treatments / rel[len("treatments/"):])
         if rel.startswith("guides/photos/"):
+            larger = self.photos / rel[len("guides/photos/"):] if self.photos else None
+            if larger and larger.is_file():
+                return str(larger)
             return str(GUIDES / "photos" / rel[len("guides/photos/"):])
         if rel.startswith("satview/"):
             return str(self.data / rel)
@@ -98,7 +106,12 @@ class Handler(SimpleHTTPRequestHandler):
         if rel == "":
             return self.redirect("/preview/")
         if rel == "preview/hero-photos.json":
-            return self.send_json(hero_photos())
+            return self.send_json(self.larger(hero_photos()))
+        if rel == "water/index.json":   # the bathing waters with no forecast, kept with the forecast files
+            kept = self.data / "water-index.json"
+            if not kept.is_file() and not self.offline:
+                self.fetch_live(rel, kept)
+            return self.send_page(kept.read_bytes(), "application/json") if kept.is_file() else self.send_error(404)
         if rel == "preview/map.json":
             return self.send_json(map_tiles())
         if self.built and re.fullmatch(r"preview/(spot/[A-Za-z0-9_-]+/)?(index\.html)?", rel):
@@ -107,10 +120,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_page(page.read_bytes())
         if re.fullmatch(r"preview/spot/[A-Za-z0-9_-]+/(index\.html)?", rel):
             return self.send_place()
+        if rel == "preview/app.js" and self.treatments:
+            return self.send_page(self.app_js(), kind="text/javascript; charset=utf-8")
         target = Path(self.translate_path(self.path))
         if rel.startswith("data/") and not target.is_file() and not self.offline:
             self.fetch_live(rel, target)
-        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/", "satview/")) \
+        if not target.is_file() and not rel.startswith(("preview/", "data/", "fonts/", "guides/", "icons/", "satview/", "treatments/")) \
                 and rel not in ("levels.js", "eatoday.js"):
             return self.redirect(f"{LIVE}/{rel}")
         return super().do_GET()
@@ -136,9 +151,25 @@ class Handler(SimpleHTTPRequestHandler):
         page = (SITE / "preview" / "index.html").read_text().replace('<base href="../">', '<base href="../../../">', 1)
         self.send_page(page.encode())
 
-    def send_page(self, body: bytes) -> None:
+    def app_js(self) -> bytes:
+        """app.js with the visual treatments under review (--treatments DIR) set into it, just before the line that looks
+        for them, so that they can call the page's own functions. Only this local server does it; no build publishes them."""
+        page = (SITE / "preview" / "app.js").read_text()
+        return page.replace("const TREAT = ", (self.treatments / "treatments.js").read_text() + "\nconst TREAT = ", 1).encode()
+
+    def larger(self, photos: dict) -> dict:
+        """The photo index with the size of each larger copy --photos holds (its manifest.json has them)."""
+        path = self.photos / "manifest.json" if self.photos else None
+        sizes = json.loads(path.read_text()) if path and path.is_file() else {}
+        for h in photos.values():
+            got = sizes.get(h["file"])
+            if got and (self.photos / h["file"]).is_file():
+                h.update(w=got["w"], h=got["h"])
+        return photos
+
+    def send_page(self, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -159,9 +190,15 @@ def main() -> None:
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--built", type=Path, default=None,
                     help="a preview/ folder the build wrote (build_site.write_preview): its pages are served in place of the source's")
+    ap.add_argument("--photos", type=Path, default=None,
+                    help="larger copies of the guides' photos (scripts/fetch_post_photos.py), served in their place")
+    ap.add_argument("--treatments", type=Path, default=None,
+                    help="visual treatments under review (prototypes/treatments-2026-12), picked by ?look=1, 2 or 3")
     args = ap.parse_args()
     args.data.mkdir(parents=True, exist_ok=True)
     Handler.data, Handler.offline = args.data.resolve(), args.offline
+    Handler.photos = args.photos.resolve() if args.photos else None
+    Handler.treatments = args.treatments.resolve() if args.treatments else None
     Handler.built = args.built.resolve() if args.built else None
     print(f"Redesign preview: http://localhost:{args.port}/preview/   (forecast files in {args.data})", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

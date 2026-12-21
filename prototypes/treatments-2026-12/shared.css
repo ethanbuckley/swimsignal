@@ -1,0 +1,104 @@
+/* What the three treatments share: the level's marks, the table of places, the graphics and the plain reset of the page's
+   own answer and groups. Each treatment's stylesheet sets the type, the colour, the composition and the surfaces. */
+html.tx.nx { --frame: 1200px; --pad: var(--gutter); overflow-x: clip; }
+@media (min-width: 1100px) { html.tx.nx { --gutter: 48px; } }
+html.tx.nx body { overflow-x: clip; }
+html.tx.nx .nx-main.nx-home { max-width: none; margin: 0; }
+html.tx.nx .nx-bar { padding-inline: max(var(--gutter), calc((100vw - var(--frame)) / 2)); }
+html.tx .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.tx.nx .nx-photo, html.tx img { max-width: 100%; }
+html.tx.nx.pn .tx-place { display: block; max-width: none; margin: 0; padding: 0 0 calc(var(--nx-tabs) + 24px); }
+@media (min-width: 960px) { html.tx.nx.pn .tx-place { padding-bottom: 40px; } }
+html.tx.nx .nx-main .foot, html.tx.nx .tx-place > .foot { margin: 56px auto 0; max-width: var(--frame); padding: 24px 0 24px; }
+@media (max-width: 1295px) { html.tx.nx .nx-main .foot, html.tx.nx .tx-place > .foot { margin-inline: var(--gutter); } }
+
+/* A level: its three colours, by class. */
+html.tx .tx-lv, html.tx .tx-m, html.tx .dot { --c: var(--unknown); --k: var(--k-na); --t: var(--t-none); }
+html.tx .lv-low { --c: var(--low); --k: var(--k-low); --t: var(--t-low); } html.tx .lv-moderate { --c: var(--moderate); --k: var(--k-moderate); --t: var(--t-moderate); }
+html.tx .lv-high { --c: var(--high); --k: var(--k-high); --t: var(--t-high); } html.tx .lv-veryhigh { --c: var(--veryhigh); --k: var(--k-veryhigh); --t: var(--t-veryhigh); }
+html.tx .lv-clear { --c: var(--clear); --k: var(--k-clear); --t: var(--t-clear); }
+/* Five marks for five days: a step taller for each level, with its word where there is room. */
+html.tx .tx-marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+html.tx .tx-m { display: grid; grid-template-rows: 20px auto; gap: 4px; justify-items: stretch; align-items: end; font-style: normal; }
+html.tx .tx-m i { display: block; height: 5px; border-radius: 2px; background: var(--c); } html.tx .tx-m.r2 i { height: 10px; } html.tx .tx-m.r3 i { height: 15px; } html.tx .tx-m.r4 i { height: 20px; }
+html.tx .tx-m.none i { height: 5px; background: none; border: 1px dashed currentColor; }
+html.tx .tx-m b { font-weight: 500; font-size: 12px; line-height: 1.2; } html.tx .tx-m em { display: none; }
+html.tx .tx-marks.tx-flat { display: block; font-size: 13px; }
+html.tx .tx-aw { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; } html.tx .tx-aw b { font-size: 16px; }
+
+/* Your places, a row a place and a column a day. On a phone the name takes a line of its own over its days. */
+html.tx .tx-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+html.tx .tx-table thead td { width: 38%; text-align: left; font-size: 13px; color: var(--muted); }
+html.tx .tx-table thead th { font-weight: 500; font-size: 14px; color: var(--muted); padding: 8px 0; text-align: left; } html.tx .tx-table thead th b { color: var(--ink); font-weight: 600; }
+html.tx .tx-table tbody th { text-align: left; font-weight: 400; padding: 10px 20px 10px 0; } html.tx .tx-table tbody tr { border-top: 1px solid var(--line); }
+html.tx .tx-name { display: flex; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; } html.tx .tx-name span { min-width: 0; display: grid; gap: 2px; } html.tx .tx-name small { font-size: 13px; color: var(--muted); }
+html.tx .tx-name:hover b { text-decoration: underline; text-underline-offset: 3px; }
+html.tx .tx-tph { flex: none; width: 84px; height: 60px; object-fit: cover; } html.tx .tx-c { padding: 0; }
+html.tx .tx-c .tx-lv { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 56px; margin-right: 6px; color: var(--k); font-weight: 600; font-size: 15px; text-decoration: none; }
+html.tx .tx-c .tx-lv i { display: block; width: 100%; height: 4px; background: var(--c); border-radius: 2px; } html.tx .tx-c .tx-lv.none i { background: none; border-top: 2px dashed var(--unknown); border-radius: 0; }
+html.tx .tx-c a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  html.tx .tx-table, html.tx .tx-table tbody { display: block; }
+  html.tx .tx-table tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 5px; padding: 12px 0; } html.tx .tx-table thead tr { padding: 0 0 6px; }
+  html.tx .tx-table thead td { grid-column: 1 / -1; width: auto; padding: 0; } html.tx .tx-table tbody th, html.tx .tx-one { grid-column: 1 / -1; padding: 0 0 6px; }
+  html.tx .tx-table thead th { padding: 6px 0 0; font-size: 12px; }
+  html.tx .tx-c .tx-lv { min-height: 44px; margin: 0; font-size: 13px; } html.tx .tx-tph { width: 64px; height: 48px; }
+}
+
+/* The graphics. */
+html.tx .g { display: block; } html.tx .g-track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--track); }
+html.tx .g-track i { position: absolute; display: block; } html.tx .g-range { top: 0; bottom: 0; border-radius: 3px; background: var(--g, var(--brand)); opacity: .42; }
+html.tx .g-at { top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--g, var(--brand)); box-shadow: 0 0 0 3px var(--surface, var(--bg)); }
+html.tx .g-line { top: -5px; bottom: -5px; width: 1.5px; background: var(--ink); opacity: .55; }
+html.tx .g-ends { position: relative; display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; line-height: 1.2; color: var(--muted); min-height: 15px; }
+html.tx .g-ends .g-mid { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+html.tx .g-day { width: 100%; max-width: 260px; height: auto; overflow: visible; } html.tx .g-base { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+html.tx .g-fill { fill: var(--g2, #e9b44c); opacity: .22; } html.tx .g-arc { fill: none; stroke: var(--g2, #c98a16); stroke-width: 2; } html.tx .g-now { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; } html.tx .g-sun { fill: var(--ink); } html.tx .g-sun.up { fill: var(--g2, #c98a16); }
+html.tx .g-wind { width: 56px; height: 56px; } html.tx .g-ring { fill: none; stroke: var(--line); stroke-width: 1.5; } html.tx .g-arrow { fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+html.tx .g-rain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } html.tx .g-rain span { display: grid; grid-template-rows: 42px auto; align-items: end; gap: 4px; }
+html.tx .g-rain i { display: block; border-radius: 2px 2px 0 0; background: var(--rainc, #6a98bd); opacity: .6; } html.tx .g-rain .on i { opacity: 1; } html.tx .g-rain b { font-size: 12px; font-weight: 400; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; } html.tx .g-rain .on b { color: var(--ink); font-weight: 600; }
+
+/* A condition: what, whether it was read or worked out, the figure, its own note, its graphic. */
+html.tx .tx-conds { margin: 0; display: grid; } html.tx .tx-cond { min-width: 0; } html.tx .tx-cond dt { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); }
+html.tx .tx-tag { font-size: 12px; } html.tx .is-read .tx-tag { color: var(--brand-deep); font-weight: 600; }
+html.tx .tx-cond dd { margin: 4px 0 0; } html.tx .tx-cond dd span { display: block; } html.tx .tx-cond .g-ends span, html.tx .tx-cond .g-rain span { display: block; } html.tx .tx-cond .g-ends { display: flex; } html.tx .tx-cond .g-rain, html.tx .tx-cond .g-rain > span { display: grid; }
+html.tx .tx-cond dd > span { font-size: 14px; line-height: 1.4; font-weight: 400; color: var(--muted); } html.tx .tx-cond .tx-g { margin-top: 16px; }
+
+/* The page's own answer, with no box of its own. */
+html.tx.nx.pn .tx-place .pn-answer { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; display: block; }
+html.tx.nx.pn .tx-place .answer .level::before { display: none; } html.tx.nx.pn .tx-place .lv-of { margin-left: 0; }
+html.tx.nx.pn .tx-place .answer .why { max-width: 38em; font-size: 17px; line-height: 1.5; } html.tx.nx.pn .tx-place .act { background: none; border: 0; border-radius: 0; padding: 0; margin-top: 12px; }
+html.tx.nx.pn .tx-place .act-plain { max-width: 38em; font-size: 17px; } html.tx.nx.pn .tx-place .answer .meta { max-width: 38em; }
+html.tx.nx.pn .tx-place .official { margin: 0 0 20px; } html.tx.nx.pn .tx-place .tools { position: relative; inset: auto; z-index: 3; padding: 0; display: flex; gap: 8px; justify-content: flex-start; }
+html.tx.nx.pn .tx-place .hero, html.tx.nx.pn .tx-place figure { margin: 0; }
+html.tx.nx.pn .tx-place .pn-actions { margin: 0; } html.tx.nx.pn .tx-place .clear-line, html.tx.nx.pn .tx-place .clear-msg { margin-inline: 0; }
+html.tx .tx-head .meta:empty { display: none; }
+html.tx .tx-fold { margin-top: 8px; } html.tx .tx-fold > summary, html.tx .fd-fresh > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--brand-deep); }
+html.tx .tx-fold > summary::before, html.tx .fd-fresh > summary::before { content: "+"; width: 18px; font-weight: 500; } html.tx [open] > summary::before { content: "\2212"; } html.tx .tx-fold > .meta { max-width: 60em; }
+html.tx .tx-dayread .fd-read { min-height: 0; max-width: 62em; }
+html.tx .fd-src { columns: 2; column-gap: 40px; } html.tx .fd-src li { break-inside: avoid; } @media (max-width: 767px) { html.tx .fd-src { columns: 1; } }
+html.tx .tx-condtail .satview { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 16px; } html.tx .tx-condtail .satview > * { grid-column: 2; } html.tx .tx-condtail .satview img { grid-column: 1; grid-row: 1 / span 4; width: 96px; border-radius: var(--ph, 8px); }
+html.tx .tx-condtail > .meta { margin-top: 14px; max-width: 44em; font-size: 14px; }
+/* The groups: titles and rows on hairlines, no box round each. */
+html.tx.nx.pn .tx-place .pn-group { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+html.tx.nx.pn .tx-place .pn-col > section, html.tx.nx.pn .tx-place .pn-col > .more > section { margin: 0; }
+html.tx.nx .nx-support { max-width: none; } html.tx.nx .nx-support > p { max-width: 44em; } html.tx.nx .nx-tip { max-width: 460px; }
+@media (max-width: 419px) { html.tx.nx .nx-pill { padding: 0 10px; } }
+
+/* The page's cards (next.css) give up their box here: a treatment draws its own surfaces. */
+html.tx.nx.pn .tx-place .pn-col > section, html.tx.nx.pn .tx-place .pn-col > .more > section, html.tx.nx.pn .tx-place .pn-group { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; display: block; }
+html.tx.nx.pn .tx-place .pn-group > section.sec, html.tx.nx.pn .tx-place .pn-group > section { margin: 0; }
+html.tx.nx.pn #main .pn-gh { font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -.025em; margin: 0; padding: 0 0 12px; }
+html.tx.nx.pn #main .pn-group section h2, html.tx.nx.pn #main .pn-group button.sec-h, html.tx.nx.pn #main .pn-group section h3 { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; margin-bottom: 0; }
+html.tx.nx.pn #main .pn-col > section > h2, html.tx.nx.pn #main .pn-col > .more > section > h2, html.tx.nx.pn #main .pn-col button.sec-h { font-size: 22px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; margin: 0 0 8px; }
+html.tx .rc-band { opacity: .2; } html.tx .yd-list { padding-left: 18px; }
+html.tx .tx-cond dd.tx-g b { letter-spacing: 0; }
+html.tx.nx.pn .tx-place .pn-actions { margin-top: 20px; }
+/* Share, Log a swim and Plan as one quiet row of labelled buttons. */
+html.tx.nx.pn .tx-place .pn-actions { display: flex; flex-wrap: wrap; gap: 8px; } html.tx.nx.pn .tx-place .pn-actions > * { flex: 0 0 auto; width: auto; display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; height: 44px; padding: 0 14px; font-size: 15px; border-radius: 12px; } html.tx.nx.pn .tx-place .w-bar .pn-actions { margin: 0; }
+html.tx.nx.pn .tx-place .pn-col > .more { margin: 0; padding: 0; max-width: none; } html.tx .tx-condtail { margin-top: 20px; }
+html.tx .g-rain s, html.tx .tx-m s { text-decoration: none; } html.tx .tx-marks { container-type: inline-size; } @container (max-width: 175px) { html.tx .tx-m s { display: none; } } html.tx .tx-conds { container-type: normal; } html.tx .tx-cond { container-type: inline-size; } @container (max-width: 200px) { html.tx .g-rain s { display: none; } html.tx .g-rain b { text-align: center; } html.tx .g-temp .g-ends > span:last-child { display: none; } }
+/* Under official advice or a notice, the advice is the largest thing on the page and SwimSignal's level steps back (the order the page's own words give: "Follow this advice first"). */
+html.tx.nx.pn #main .official h2 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.05; margin: 0 0 10px; } html.tx.nx.pn #main .official { padding: 20px 24px; font-size: 17px; }
+html.tx.nx.pn #main:has(.official) .pn-answer .level { font-size: 32px; line-height: 1.1; letter-spacing: -.025em; font-weight: 600; margin: 2px 0 8px; }
+html.tx main.has-q .j-plates, html.tx main.has-q .l-sts { display: none; } html.tx main.has-q .tx-body { padding-top: 28px; }

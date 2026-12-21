@@ -1166,7 +1166,13 @@ test('Places near me and a place page list the bathing waters outside the foreca
   // A place page: within the miles chosen, and only that section is drawn again when the file arrives.
   assert.match(APP, /P\.watersNear\(WATERS\.waters, from, miles, 5\)/); assert.match(APP, /sec\.outerHTML = nearbyHtml\(s, day\)/);
   // The file is asked for once.
-  assert.match(APP, /if \(WATERS \|\| watersAsked\) return; watersAsked = true;/);
+  assert.match(APP, /if \(WATERS\) return; watersThen\.add\(then\); if \(watersAsked\) return; watersAsked = true;/, 'every part waiting for it is told');
+});
+
+test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
+  assert.match(JS, /<p class="nx-lede nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
+  const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal forecast: search by name or town\.`;/);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1175,7 +1181,7 @@ test('a picked area opens on its own name and count, and a phone moves a focused
   assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home\$\{route\.q && !area \? ' searching has-q' : ''\}\$\{brief \? ' has-brief' : ''\}">/, 'the search is in the header there');
   assert.match(JS, /const pickedArea = day => \(!route\.q && route\.area && P\.areas\(DATA\.spots, day\)\.find\(a => a\.name === route\.area\)\) \|\| null;/, 'an area no place is in opens the home page');
   assert.match(JS, /window\.innerWidth >= 620\) return;/);
-  assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/);
+  assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top - barPx\(\); if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/, 'clear of the bar where it stays at the top');
   assert.match(JS, /\$\{S\.rows\.length \|\| many \? dayTabsHtml\(plainTabs\(\), day, 'Day shown', d => link\(\{ view: 'saved', day: d \}\)\) : ''\}/, 'no day to pick on Saved with nothing saved');
 });
 

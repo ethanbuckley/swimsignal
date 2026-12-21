@@ -62,6 +62,8 @@ html.nx .nx-home .nx-hello h1 { max-width: 9em; }
 html.nx .nx-hello .field, html.nx .nx-search .field { margin-top: 16px; border-radius: var(--r-ctl); border-color: #cdd6d6; background: var(--card); }
 html.nx .nx-search .field input { height: 52px; font-size: 17px; }   /* 17 px: Safari on an iPhone zooms a smaller field */
 html.nx .nx-lede { margin-top: 10px; font-size: var(--nx-small); color: var(--muted); }
+html.nx .nx-outside:empty { display: none; }
+html.nx .nx-lede + .nx-outside { margin-top: 4px; }
 html.nx .nx-body { padding: 0 var(--gutter); }
 html.nx .nx-sec { margin-top: 28px; }
 html.nx .nx-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
