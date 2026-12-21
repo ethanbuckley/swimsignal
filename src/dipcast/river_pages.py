@@ -1282,9 +1282,9 @@ def description(stem: Stem, joins: list, n_dis: int, n_rec: int, as_of: str, alo
     short_as_of = re.sub(r"\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day ", "", as_of)
     text = ""
     for first, spills in [(f"{lead}, next five days: {count}" if along else f"{lead}: {count}",
-                           f"{n_dis} discharging, {n_rec} more in the 48 hours to {as_of}"),
-                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more in the 48 hours to {as_of}"),
-                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more in 48 h to {short_as_of}"),
+                           f"{n_dis} discharging, {n_rec} more spilled in the 48 hours to {as_of}"),
+                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more spilled in the 48 hours to {as_of}"),
+                          (f"{lead}: {count}", f"{n_dis} discharging, {n_rec} more spilled in 48 h to {short_as_of}"),
                           (f"{lead}: {count}", "")]:
         text = f"{first}{'; ' + spills if spills else ''}. A forecast, not a water test."
         if len(text) <= DESCRIPTION_MAX:
