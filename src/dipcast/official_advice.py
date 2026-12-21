@@ -7,7 +7,8 @@ reach it. docs/ADVISORY-FINDER-2026-10.md has the rules.
 
 An advisory is shown at its spot while nothing positive has ended it: the source listing it as
 withdrawn or lifted (an end read from the source, for the same draft or the same incident), a stated
-expiry passing, or (for a page notice with no stated end) PAGE_TERM_DAYS after review. A check that
+expiry passing. Age alone never ends one (Ethan, 21 Dec 2026: a page notice with no stated end used to lapse
+PAGE_TERM_DAYS after review; now it stays and is listed for re-checking, `due`). A check that
 failed or is old never hides it, and nor does an incident that left the EA's open list with no end
 read (the finder flags that "gone"): it stays, marked "not re-checked since". The advice never changes
 a forecast level.
@@ -28,7 +29,7 @@ TZ = ZoneInfo("Europe/London")
 UTC = ZoneInfo("UTC")
 APPROVALS_FILE = config.ROOT / "data" / "advisories" / "approved.json"
 CHECK_FILE = config.ROOT / "data" / "advisories" / "last_check.json"
-PAGE_TERM_DAYS = 14        # a reviewed page notice with no stated end lapses this long after review
+PAGE_TERM_DAYS = 14        # a reviewed page notice with no stated end is to be read again this long after review
 RECHECK_DAYS = 8           # a check older than this is shown as "not re-checked since"
 ENDED = {"withdrawn", "lifted"}
 KINDS = ("feed", "page")
@@ -162,11 +163,21 @@ def check_record(result: dict, previous: dict | None = None) -> dict:
     words, so the site can tell a reviewed line from a changed one) and when its source last confirmed
     it. No evidence text. An ended draft (withdrawn, lifted)
     in the `previous` record that this run no longer lists is kept, so an ended advisory stays ended
-    after it drops out of the finder's drafts, rather than coming back as "not re-checked"."""
+    after it drops out of the finder's drafts, rather than coming back as "not re-checked". An approved
+    advisory this run did not find is kept too, with its old source time and flagged "gone" (its feed
+    was read whole and no longer lists it) or "unverified" (anything else). Neither ends it."""
     out = _check_record(result)
+    whole = {s.get("key") for s in result.get("sources", []) if s.get("complete")}
+    approved = set(result.get("approved_ids") or [])
     for did, d in ((previous or {}).get("drafts") or {}).items():
-        if did not in out["drafts"] and isinstance(d, dict) and d.get("status") in ENDED:
+        if did in out["drafts"] or not isinstance(d, dict):
+            continue
+        if d.get("status") in ENDED:
             out["drafts"][did] = d
+        elif did in approved:
+            flag = "gone" if d.get("source") in whole else "unverified"
+            flags = [f for f in d.get("flags") or [] if f not in ("gone", "unverified", "stale")]
+            out["drafts"][did] = {**d, "flags": sorted([*flags, flag]), "current": False}
     return out
 
 
@@ -216,8 +227,7 @@ def shown(approvals: dict, check: dict | None, now: datetime) -> dict[str, list[
     longer the reviewed one: the new line needs a review, and the reviewed one is not shown as
     current); for the last three, `checked` is when the source last confirmed the reviewed line. Not shown: an advisory its source ended (withdrawn or lifted, read
     from the source, for this draft or any draft of the same incident), one superseded by an ended
-    notice, one past its stated expiry, and a page notice PAGE_TERM_DAYS after review when it gives
-    no end."""
+    notice, and one past its stated expiry."""
     today = _local(now)
     drafts = (check or {}).get("drafts", {})
     run_at = _utc((check or {}).get("checked_at"))
@@ -227,8 +237,6 @@ def shown(approvals: dict, check: dict | None, now: datetime) -> dict[str, list[
     for did, a in approvals.items():
         exp = _day(a.get("expiry"))
         if exp and exp < today:
-            continue
-        if a["kind"] == "page" and not exp and today > _local(a["when"]) + timedelta(days=PAGE_TERM_DAYS):
             continue
         d = drafts.get(did)
         if a.get("incident_id") and a["incident_id"] in ended_incidents:
@@ -260,3 +268,20 @@ def shown(approvals: dict, check: dict | None, now: datetime) -> dict[str, list[
     for items in out.values():
         items.sort(key=lambda x: x.pop("_order"), reverse=True)
     return out
+
+
+def due(approvals: dict, check: dict | None, now: datetime) -> list[dict]:
+    """The notices still shown that a person should read at their source again, oldest reading first: every one
+    the last check did not confirm within RECHECK_DAYS, and a page notice with no stated end PAGE_TERM_DAYS after
+    review however recent the check (a page can keep old words up). Listing one changes nothing on any page."""
+    out = []
+    for spot, items in shown(approvals, check, now).items():
+        for x in items:
+            why = None if x["state"] == "checked" else f"not re-checked since {show_day(date.fromisoformat(x['checked']))} ({x['state']})"
+            a = next(a for a in approvals.values() if a["spot_id"] == spot and a["line"] == x["line"])
+            if (not why and a["kind"] == "page" and not a.get("expiry")
+                    and _local(now) > _local(a["when"]) + timedelta(days=PAGE_TERM_DAYS)):
+                why = f"reviewed more than {PAGE_TERM_DAYS} days ago and the page gives no end"
+            if why:
+                out.append({"spot_id": spot, "line": x["line"], "link": x["link"], "last_confirmed": x["checked"], "why": why})
+    return sorted(out, key=lambda d: d["last_confirmed"])
