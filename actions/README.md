@@ -2,9 +2,8 @@
 
 **Status, 12 November 2026: on.** Deployed 10 Nov 2026 at `https://swimsignal-actions.swimsignal-push.workers.dev`.
 Checked 12 Nov: the secret `READ_TOKEN` is set (`wrangler secret list`), the repository variable `DIPCAST_ACTIONS_URL`
-is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. The deployed version
-takes the first five events only; the six added for the redesign are refused with 400 until it is deployed again
-(step 4 below).
+is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. Deployed again on
+21 December 2026, with every name in `EVENTS`, `savedback`, `watch`, `prefs`, `share`, `sharedopen` and `install` included.
 
 A Cloudflare Worker that counts fourteen things done on swimsignal.co.uk, as daily totals. It answers one question that
 Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
