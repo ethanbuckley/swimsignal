@@ -105,3 +105,9 @@ DIPCAST_ML_V2_SHADOW = "1"
 # About 12 Open-Meteo calls a day in season, spare calls only. "1".
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_ALGAE_WEATHER_SHADOW = "1"
+
+# --- Pilot, off ------------------------------------------------------------------------------------------------------
+
+# A page for each lake with two or more listed places (lake/windermere/ and four more, and lake/), for search.
+# docs/SEARCH-2026-12.md. "1".
+DIPCAST_LAKE_PAGES = ""
