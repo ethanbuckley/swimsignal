@@ -53,3 +53,13 @@ test('a page is loaded afresh only after half an hour, and only online', () => {
   assert.equal(load().keep.due(t + 31 * 60e3, t), true);
   assert.equal(load({ online: false }).keep.due(t + 31 * 60e3, t), false);
 });
+
+test('opening from the Home Screen stores nothing: the privacy notice says counting stores nothing', () => {
+  const store = {};
+  const win = { addEventListener() {}, PVAlerts: { where: { app: true } } };
+  const ctx = vm.createContext({ URL, Date, window: win, navigator: { userAgent: 'iPhone', onLine: true },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, location: new URL('https://x.example/'),
+    history: { replaceState() {} }, document: { addEventListener() {}, querySelector: () => null } });
+  vm.runInContext(fs.readFileSync(path.join(SITE, 'preview/keep.js'), 'utf8'), ctx);
+  assert.deepEqual(Object.keys(store), []);
+});
