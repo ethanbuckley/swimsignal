@@ -80,11 +80,14 @@ test('a tile\'s full-tile tap area stays inside its tile, not over the whole pag
   assert.match(css, /html\.nx\.pn \.pn-place section\.sec \{ position: relative; \}/, 'so every tile on the place page must be positioned');
 });
 
-test('the footer sits under both columns whether or not the Preview line is there, and the share sheet under Share', () => {
+test('the footer sits under everything, and the share sheet under Share (premium pass, 21 December 2026)', () => {
   const css = fs.readFileSync(path.join(DIR, 'next.css'), 'utf8');
-  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-left \{ grid-column: 1; grid-row: 2; \}/);
-  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-right \{ grid-column: 2; grid-row: 2; \}/);
-  assert.match(css, /html\.nx\.pn \.pn-place > \.foot \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
+  // From 960 px the page is a block: the top (name, advice, photo beside the answer), then the cards, then the foot.
+  assert.match(css, /html\.nx\.pn \.pn-left \{ display: grid; grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\); grid-template-areas: "head head" "off off" "hero sum";/);
+  assert.match(css, /html\.nx\.pn \.pn-right \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
+  assert.match(css, /html\.nx\.pn \.pn-groups \{ grid-column: 1 \/ -1;/);
   const page = fn('pnPlaceHtml');
+  assert.ok(page.indexOf('${foot()}') > page.indexOf('<div class="pn-groups">'), 'the foot comes after every section');
   assert.ok(page.indexOf('${share}') > page.indexOf('${actions}') && page.indexOf('${share}') < page.indexOf('<div class="pn-right">'), 'the share sheet opens under Share');
+  assert.ok(page.indexOf('officialHtml(o)') < page.indexOf('pnAnswer(s, day)'), 'official advice comes before the forecast');
 });

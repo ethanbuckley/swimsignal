@@ -48,7 +48,13 @@ html.nx .nx-tabs .n { top: 4px; left: calc(50% + 10px); border-radius: 10px; }
 }
 
 /* ---------------------------------------------------------------- shared parts */
-html.nx .nx-main { max-width: 720px; margin: 0 auto; padding-bottom: calc(var(--nx-tabs) + 24px + env(safe-area-inset-bottom)); }
+/* The frame (premium pass, 21 December 2026): every next-look page is laid out on preview.css's one frame (1,120 px,
+   "The app look"), with a gutter that grows with the screen: 16 px on a phone, 24 px on a tablet, 32 px from 1,100 px.
+   The header's mark and links sit on the same edges, so nothing shifts from page to page. */
+@media (min-width: 768px) { html.nx { --gutter: 24px; } }
+@media (min-width: 1100px) { html.nx { --gutter: 32px; } }
+html.nx .nx-main { max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; padding-bottom: calc(var(--nx-tabs) + 24px + env(safe-area-inset-bottom)); }
+html.nx .nx-main.nx-plan, html.nx .nx-main.nx-saved { max-width: calc(760px + 2 * var(--gutter)); }
 @media (min-width: 960px) { html.nx .nx-main { padding-bottom: 48px; } }
 html.nx .nx-hello { padding: 20px var(--gutter) 8px; }
 html.nx .nx-hello h1 { font-size: var(--nx-title); line-height: 1.1; font-weight: 700; letter-spacing: 0; }
@@ -130,38 +136,129 @@ html.nx .nx-flat { display: block; margin-top: 6px; padding: 10px 12px; border-r
 html.nx .nx-flat.lv-clear { background: var(--t-clear); }
 @media (min-width: 480px) { html.nx .nx-cell { font-size: 13px; min-height: 44px; } }
 
-/* ---------------------------------------------------------------- home */
-html.nx .nx-feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
-html.nx .nx-fphoto { display: block; color: var(--ink); text-decoration: none; }
-html.nx .nx-fphoto .nx-photo { width: 100%; aspect-ratio: 16 / 9; height: auto; }
-html.nx .nx-fbody { padding: 14px 16px 16px; }
-html.nx .nx-fhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-html.nx .nx-fname { display: grid; gap: 2px; min-width: 0; color: var(--ink); text-decoration: none; }
-html.nx .nx-fname b { font-size: 22px; font-weight: 700; line-height: 1.2; }
-html.nx .nx-fname span { font-size: 14px; color: var(--muted); }
-html.nx .nx-fname:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-html.nx .nx-fhead .nx-chip { margin-top: 2px; }
-html.nx .nx-yours .nx-list { margin-top: 12px; }
-html.nx .nx-ghostrow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border: 1px dashed #b9c5c6; border-radius: var(--r-card); background: transparent; text-align: left; cursor: pointer; color: var(--ink); }
-html.nx .nx-ghostrow:hover { background: var(--card); border-style: solid; }
-html.nx .nx-ghostrow > .ic { width: 22px; height: 22px; color: var(--brand); }
-html.nx .nx-ghostrow > span { display: grid; gap: 2px; }
-html.nx .nx-ghostrow b { font-weight: 700; color: var(--brand-deep); }
-html.nx .nx-nearby .meta { margin-top: 8px; }
-html.nx .nx-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
-html.nx .nx-go a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink); text-decoration: none; }
-html.nx .nx-go a:hover { border-color: #b9c5c6; }
-html.nx .nx-go a > .ic { width: 24px; height: 24px; color: var(--brand); }
-html.nx .nx-go span { display: grid; gap: 1px; min-width: 0; }
-html.nx .nx-go b { font-weight: 700; font-size: 15px; }
+/* ---------------------------------------------------------------- home (premium pass, 21 December 2026)
+   The opening: the question, the search and three ways in, then on a wide screen three real photographs of places at
+   low risk that day, each with its name and level on it. A phone swipes through the same places under the search. */
+html.nx .nx-hero { padding-bottom: 4px; }
+html.nx .nx-hero .nx-hello { padding-bottom: 0; }
+html.nx .nx-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+html.nx .nx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); color: var(--ink); font: 600 15px/1 var(--font-text); text-decoration: none; cursor: pointer; white-space: nowrap; }
+html.nx .nx-pill:hover { border-color: #b9c5c6; background: #fbfcfc; }
+html.nx .nx-pill .ic { width: 18px; height: 18px; color: var(--brand); }
+html.nx .nx-pill .nx-w { display: none; }
+@media (min-width: 420px) { html.nx .nx-pill .nx-w { display: inline; } html.nx .nx-pill .nx-n { display: none; } }
+html.nx .nx-quick { flex-wrap: nowrap; }
+@media (max-width: 419px) { html.nx .nx-quick { gap: 6px; } html.nx .nx-pill { padding: 0 12px; gap: 6px; font-size: 14px; } html.nx .nx-pill .ic { width: 16px; height: 16px; } }
+html.nx .nx-herenote:empty { display: none; }
+html.nx .nx-herenote { margin-top: 8px; }
+html.nx .nx-mosaic { display: none; }
+/* A photo with words on it: the name and area on a dark fade at its foot, the level as a chip at its top. The mockup
+   of 19 December 2026 put them there; the fade keeps white text at 4.5:1 or more over any photo. */
+html.nx .nx-mtile, html.nx .nx-ptile { position: relative; display: block; overflow: hidden; border-radius: var(--r-card); background: #dfe6e7; color: #fff; text-decoration: none; isolation: isolate; }
+html.nx .nx-mtile .nx-photo, html.nx .nx-ptile .nx-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+html.nx .nx-mtile::after, html.nx .nx-ptile::after { content: ""; position: absolute; inset: 40% 0 0; z-index: 1; background: linear-gradient(to bottom, rgba(10, 20, 26, 0), rgba(10, 20, 26, .78)); pointer-events: none; }
+html.nx .nx-mcap, html.nx .nx-pcap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 2px; padding: 14px 16px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+html.nx .nx-mcap b, html.nx .nx-pcap b { font-weight: 700; font-size: 18px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.nx .nx-mcap span, html.nx .nx-pcap span { font-size: 13px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.nx .nx-mtile .nx-chip, html.nx .nx-ptile .nx-chip { position: absolute; top: 12px; left: 12px; z-index: 2; box-shadow: 0 1px 2px rgba(15, 28, 35, .18); }
+html.nx .nx-mtile:focus-visible, html.nx .nx-ptile:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { html.nx .nx-mtile:hover .nx-photo, html.nx .nx-ptile:hover .nx-photo { transform: scale(1.035); } }
+html.nx .nx-mtile .nx-nophoto, html.nx .nx-ptile .nx-nophoto { position: absolute; inset: 0; }
+
+/* The swipe row (phones), the areas (a swipe row on a phone, a grid from 768 px). */
 html.nx .nx-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
 html.nx .nx-scroll::-webkit-scrollbar { display: none; }
 html.nx .nx-scroll > li { scroll-snap-align: start; }
-html.nx .nx-area { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
-html.nx .nx-area .nx-photo { width: 100%; aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-card); margin-bottom: 6px; }
+html.nx .nx-pickrow { grid-auto-columns: 78%; }
+html.nx .nx-ptile { aspect-ratio: 4 / 3; }
+html.nx .nx-picknote { margin-top: 8px; }
+html.nx .nx-area { display: grid; gap: 2px; color: var(--ink); text-decoration: none; }
+html.nx .nx-area .nx-photo { width: 100%; aspect-ratio: 3 / 2; height: auto; border-radius: var(--r-card); margin-bottom: 8px; }
 html.nx .nx-area b { font-weight: 700; font-size: 16px; line-height: 1.25; }
 html.nx .nx-area:hover b { text-decoration: underline; }
-@media (min-width: 768px) { html.nx .nx-scroll { grid-auto-columns: 30%; } }
+
+/* Your places: on a phone the first large and the rest as rows (the mockup); from 768 px each a card with its days. */
+html.nx .nx-pcards { display: grid; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+html.nx .nx-pc { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; min-height: 84px; }
+html.nx .nx-pc + .nx-pc { border-top: 1px solid var(--line); }
+html.nx .nx-pc > .ic { color: #98a4aa; width: 18px; height: 18px; }
+html.nx .nx-pcph { display: block; }
+html.nx .nx-pcph .nx-photo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+html.nx .nx-pcb { min-width: 0; }
+html.nx .nx-fhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+html.nx .nx-fname { display: grid; gap: 2px; min-width: 0; color: var(--ink); text-decoration: none; }
+html.nx .nx-fname::after { content: ""; position: absolute; inset: 0; }   /* the whole row or card opens the place */
+html.nx .nx-fname b { font-size: 16px; font-weight: 700; line-height: 1.25; }
+html.nx .nx-fname span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.nx .nx-fname:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+html.nx .nx-pc .nx-cells a, html.nx .nx-pc .nx-notice a { position: relative; z-index: 1; }
+/* A row on a phone: the level under the name, as every other row has it, so a long name keeps its width. */
+html.nx .nx-pc:not(.nx-lead) .nx-fhead { flex-direction: column; align-items: flex-start; gap: 4px; }
+html.nx .nx-pc:not(.nx-lead) .nx-fname span { white-space: normal; }
+html.nx .nx-pcdays { display: none; }
+html.nx .nx-pc .nx-notice { margin-top: 6px; font-size: 13px; padding: 6px 10px; }
+/* The first, on a phone: the photo across the card, then the name, the level and the five days. */
+html.nx .nx-pc.nx-lead { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
+html.nx .nx-pc.nx-lead > .ic { display: none; }
+html.nx .nx-pc.nx-lead .nx-pcph .nx-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
+html.nx .nx-pc.nx-lead .nx-pcb { padding: 14px 16px 16px; }
+html.nx .nx-pc.nx-lead .nx-fname b { font-size: 21px; line-height: 1.2; }
+html.nx .nx-pc.nx-lead .nx-fname span { font-size: 14px; }
+html.nx .nx-pc.nx-lead .nx-pcdays { display: block; }
+html.nx .nx-nearby .nx-list + .meta { margin-top: 8px; }
+html.nx .nx-credits { margin-top: 16px; font-size: var(--fs-meta); color: var(--muted); }
+html.nx .nx-credits summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--brand-deep); font-weight: 600; }
+html.nx .nx-credits li { margin-top: 4px; }
+
+@media (min-width: 768px) {
+  /* The opening's photographs, three across under the search. */
+  html.nx .nx-hero.has-mosaic { display: grid; gap: 24px; }
+  html.nx .nx-hero.has-mosaic .nx-mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0 var(--gutter); }
+  html.nx .nx-mosaic .nx-mtile { aspect-ratio: 4 / 5; }
+  html.nx .nx-home .nx-picks { display: none; }
+  /* Your places as cards, two or three a row, each with its photo and its five days. */
+  html.nx .nx-pcards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; background: none; border: 0; border-radius: 0; overflow: visible; }
+  html.nx .nx-pc, html.nx .nx-pc.nx-lead { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+  html.nx .nx-pc + .nx-pc { border-top: 1px solid var(--line); }
+  html.nx .nx-pc:hover { border-color: #c4cfd0; box-shadow: 0 6px 20px rgba(15, 28, 35, .07); }
+  html.nx .nx-pc > .ic { display: none; }
+  html.nx .nx-pcph .nx-photo, html.nx .nx-pc.nx-lead .nx-pcph .nx-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
+  html.nx .nx-pcb, html.nx .nx-pc.nx-lead .nx-pcb { padding: 14px 16px 16px; }
+  html.nx .nx-fname b, html.nx .nx-pc.nx-lead .nx-fname b { font-size: 18px; }
+  html.nx .nx-pcdays { display: block; }
+  html.nx .nx-pc:not(.nx-lead) .nx-fhead { flex-direction: row; justify-content: space-between; }
+  html.nx .nx-pc:not(.nx-lead) .nx-fname span { white-space: nowrap; }
+  html.nx .nx-scroll.nx-areagrid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; overflow: visible; margin: 0; padding: 0; }
+  html.nx .nx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.nx .nx-cols > li:nth-child(2) { border-top: 0; }
+  html.nx .nx-cols > li:nth-child(even) { border-left: 1px solid var(--line); }
+}
+@media (min-width: 1100px) {
+  /* The opening as two halves: the words and the search on the left, the photographs on the right, the first large. */
+  html.nx .nx-hero.has-mosaic { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 48px; padding: 24px var(--gutter) 8px; }
+  html.nx .nx-hero.has-mosaic .nx-hello { padding: 0; }
+  html.nx .nx-hero.has-mosaic .nx-mosaic { padding: 0; grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; height: clamp(360px, calc(100vh - 260px), 480px); height: clamp(360px, calc(100svh - 260px), 480px); }
+  html.nx .nx-mosaic .nx-mtile { aspect-ratio: auto; }
+  html.nx .nx-mosaic .nx-mtile:first-child { grid-row: 1 / span 2; }
+  html.nx .nx-mosaic .nx-mtile:first-child .nx-mcap b { font-size: 22px; }
+  html.nx .nx-home .nx-hello h1 { font-size: 52px; line-height: 1.04; max-width: 8em; }
+  html.nx .nx-home .nx-hello .nx-lede { font-size: 16px; max-width: 30em; }
+  html.nx .nx-hero .nx-search .field input { height: 60px; font-size: 18px; }
+  html.nx .nx-scroll.nx-areagrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* The first area large, its words on its photo, so thirteen areas fill four rows of four. */
+  html.nx .nx-areagrid > li:first-child { grid-column: span 2; grid-row: span 2; }
+  html.nx .nx-areagrid > li:first-child .nx-area { position: relative; height: 100%; overflow: hidden; border-radius: var(--r-card); color: #fff; isolation: isolate; }
+  html.nx .nx-areagrid > li:first-child .nx-photo { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; }
+  html.nx .nx-areagrid > li:first-child .nx-area::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(to bottom, rgba(10, 20, 26, 0), rgba(10, 20, 26, .78)); }
+  html.nx .nx-areagrid > li:first-child b, html.nx .nx-areagrid > li:first-child .meta { position: relative; z-index: 1; margin: 0 20px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  html.nx .nx-areagrid > li:first-child b { margin-top: auto; font-size: 24px; }
+  html.nx .nx-areagrid > li:first-child .meta { margin-bottom: 18px; font-size: 14px; }
+  html.nx .nx-areagrid > li:first-child .nx-area { align-content: end; }
+  html.nx .nx-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.nx .nx-cols > li:nth-child(3) { border-top: 0; }
+  html.nx .nx-cols > li:nth-child(even) { border-left: 0; }
+  html.nx .nx-cols > li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
+}
 /* A search: the opening's words step aside, the results are rows. */
 html.nx .nx-home.searching .nx-lede, html.nx .nx-home.has-q .nx-lede { display: none; }
 html.nx .nx-found .block { margin-top: 24px; }
@@ -380,27 +477,11 @@ html.nx .nx-pick .nx-row { min-height: 76px; }
 /* ---------------------------------------------------------------- wide screens */
 @media (min-width: 768px) {
   html.nx .nx-hello { padding-top: 36px; }
-  html.nx .nx-feature { display: grid; grid-template-columns: 1fr 1fr; }
-  html.nx .nx-fphoto .nx-photo { aspect-ratio: auto; height: 100%; min-height: 240px; }
-  html.nx .nx-fbody { padding: 18px 20px; align-self: center; }
   html.nx .nx-best { display: grid; grid-template-columns: 44% 1fr; }
   html.nx .nx-bphoto .nx-photo { aspect-ratio: auto; height: 100%; min-height: 260px; }
   html.nx .nx-btext { padding: 18px 20px 20px; }
 }
-@media (min-width: 1100px) {
-  html.nx .nx-main:not(.nx-mapview) { max-width: 880px; }
-  /* A wide Home uses the width: your places on the left, nearby, the shortcuts and the areas beside them. */
-  html.nx .nx-main.nx-home { max-width: 1180px; }
-  html.nx .nx-home .nx-hello { max-width: 720px; }
-  html.nx .nx-home:not(.has-q) .nx-body:has(> .nx-yours) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 48px; align-items: start; }
-  html.nx .nx-home:not(.has-q) .nx-body:has(> .nx-yours) > * { grid-column: 2; }
-  html.nx .nx-home:not(.has-q) .nx-body > .nx-yours { grid-column: 1; grid-row: 1 / span 6; }
-  html.nx .nx-home:not(.has-q) .nx-body > .nx-issued { grid-column: 1 / -1; }
-  html.nx .nx-home:not(.has-q) .nx-body > .nx-yours .nx-feature { display: block; }
-  html.nx .nx-home .nx-yours .nx-feature .nx-photo { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
-  html.nx .nx-home .nx-areas .nx-scroll { grid-auto-columns: 46%; }
-  html.nx .nx-main.nx-home .foot { max-width: none; }
-}
+html.nx .nx-main .foot { max-width: none; margin-left: var(--gutter); margin-right: var(--gutter); padding-left: 0; padding-right: 0; }
 html.nx .foot { margin-top: 40px; }
 /* Home's support section (app.js supportHtml): one plain card row after the tally line, before the foot. */
 html.nx .nx-support { margin-top: 36px; max-width: 720px; }
@@ -461,21 +542,242 @@ html.nx.pn .pn-group > section.sec, html.nx.pn .pn-group > section { margin-top:
    `.place > section` gave that position; here the tiles sit inside .pn-group and .pn-right, so without this every
    ::before covered the whole screen and any tap on the page opened the last one, "From swimmers" (20 December 2026). */
 html.nx.pn .pn-place section.sec { position: relative; }
+/* ---------------------------------------------------------------- a place's page, premium pass (21 December 2026)
+   One card system for everything under the answer: the conditions, the five days, the river's chart, since yesterday
+   and the rain are white cards on the gutter, each titled the same way; the conditions' cells are tinted, not boxed.
+   On a phone the photo is a real landscape photo, not a strip. From 960 px: the name across the top, the photo
+   beside the answer, then two columns of cards, then the grouped sections in two columns. */
+html.nx.pn .pn-place .hero img { height: min(64vw, 300px); }
+html.nx.pn .pn-place .pn-illus img { height: 150px; object-position: 50% 70%; }
+@media (min-width: 620px) and (max-width: 959px) { html.nx.pn .pn-place .hero img { height: 300px; } }
+html.nx.pn .pn-sum > .notice { margin-inline: var(--gutter); }
+html.nx.pn .pn-sum > .clear-line, html.nx.pn .pn-sum > .clear-msg { margin-inline: var(--gutter); }
+html.nx.pn .pn-col > section, html.nx.pn .pn-col > .more > section { position: relative; margin: 16px var(--gutter) 0; padding: 18px 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx.pn .pn-col > .pn-conds { margin-top: 24px; }
+html.nx.pn .pn-col > section > h2, html.nx.pn .pn-col > .more > section > h2, html.nx.pn .pn-col > section > h2 > button.sec-h { font: 700 19px/1.25 var(--font-text); color: var(--ink); }
+html.nx.pn .pn-col > .more { display: contents; }
+html.nx.pn .pn-col .rc-more > section { margin-top: 16px; }
+@media (max-width: 419px) { html.nx.pn .fivedays .fd-lvl { font-size: 11px; letter-spacing: -.01em; } html.nx.pn table.fd thead td { width: 23%; } }
+html.nx.pn .pn-conds .pn-grid { gap: 6px; margin-top: 12px; }
+html.nx.pn .pn-conds .pn-tile { padding: 12px; background: #f1f5f5; border: 0; border-radius: 12px; }
+html.nx.pn .pn-conds .pn-tile.pn-read { border-left: 3px solid var(--brand); }
+html.nx.pn .pn-conds .satview { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 4px 14px; align-items: start; margin-top: 14px; }
+html.nx.pn .pn-conds .satview img { grid-row: 1 / span 3; width: 88px; max-height: 180px; object-fit: cover; }
+html.nx.pn .pn-conds .satview > * { grid-column: 2; margin-top: 0; }
+html.nx.pn .pn-conds .satview > img { grid-column: 1; }
+html.nx.pn .fivedays .fd-scroll { margin: 12px -18px 6px; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; }
+html.nx.pn .fivedays .fd-read { min-height: 0; }
+/* No cell sits beside an empty one. On a phone, two to a row and an odd last cell across the row; from 560 px, rows of
+   three, or two where there are two or four, and five as three then two (the earlier page's rule, 1 November 2026). */
+html.nx.pn .pn-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 560px) {
+  html.nx.pn .pn-place .pn-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  html.nx.pn .pn-grid > *, html.nx.pn .pn-grid > :last-child:nth-child(odd) { grid-column: span 4; }
+  html.nx.pn .pn-grid:has(> :last-child:nth-child(2)) > *, html.nx.pn .pn-grid:has(> :last-child:nth-child(4)) > *,
+  html.nx.pn .pn-grid:has(> :last-child:nth-child(5)) > :nth-child(n+4) { grid-column: span 6; }
+  html.nx.pn .pn-grid:has(> :nth-child(7)) > :nth-child(n+4) { grid-column: span 3; }
+  html.nx.pn .pn-grid > :only-child { grid-column: 1 / -1; }
+}
+/* A group is one card of rows: its title, then each part as a row under a hairline, all on the same edge. */
+html.nx.pn .pn-group { margin: 28px var(--gutter) 0; padding: 18px 18px 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+html.nx.pn .pn-group > .pn-gh { margin: 0 0 2px; padding: 0; font: 700 19px/1.25 var(--font-text); }
+html.nx.pn .pn-group > section:not(.open), html.nx.pn .pn-group > section.sec[data-sec]:not(.open), html.nx.pn .pn-group > section.sec[data-sec]:not(.open):first-child { margin: 0; padding: 16px 0 18px; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; max-width: none; }
+html.nx.pn .pn-group > section.sheet-only:not(.open) + section, html.nx.pn .pn-group > .pn-gh + section { border-top: 0; }
+html.nx.pn .pn-group button.sec-h { color: var(--ink); }
+@media (min-width: 768px) and (max-width: 959px) {
+  html.nx.pn .pn-place { max-width: 760px; margin-inline: auto; }
+  html.nx.pn .pn-place .hero { margin: 16px var(--gutter) 0; }
+  html.nx.pn .pn-place .hero img { border-radius: var(--r-card); }
+  html.nx.pn .pn-place .hero figcaption { padding-inline: 0; }
+}
+@media (min-width: 960px) {
+  html.nx.pn .pn-place { display: block; max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 8px; }
+  html.nx.pn .pn-place > .pn-flag { margin-inline: 0; }
+  /* The top: the name across the frame, official advice under it in full, then the photo beside the answer. */
+  html.nx.pn .pn-left { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "head head" "off off" "hero sum"; column-gap: 36px; align-items: start; padding-top: 28px; }
+  html.nx.pn .pn-place:not(.has-photo):not(.has-illus) .pn-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "tools tools" "head head" "off off" "sum ."; }
+  html.nx.pn .pn-left > .tools { grid-area: tools; padding: 0 0 16px; }
+  html.nx.pn .pn-left > .head { grid-area: head; margin: 0 0 18px; }
+  html.nx.pn .pn-left > .head h1 { font-size: 44px; line-height: 1.08; letter-spacing: -.02em; }
+  html.nx.pn .pn-left > .head .kind { margin-top: 6px; font-size: 17px; }
+  html.nx.pn .pn-left > .official { grid-area: off; margin: 0 0 18px; }
+  html.nx.pn .pn-left > .hero { grid-area: hero; position: sticky; top: calc(var(--nx-bar) + 20px); align-self: start; height: auto; margin: 0; }
+  html.nx.pn .pn-place .hero img { width: 100%; height: auto; aspect-ratio: 3 / 2; max-height: calc(100vh - var(--nx-bar) - 64px); object-fit: cover; border-radius: 20px; }
+  html.nx.pn .pn-place .hero figcaption { position: static; padding: 8px 0 0; text-align: left; }
+  html.nx.pn .pn-place .hero .tools { inset: 16px 16px auto 16px; }
+  html.nx.pn .pn-left > .pn-sum { grid-area: sum; min-width: 0; }
+  html.nx.pn .pn-sum > .pn-answer { margin-top: 0; padding: 20px; }
+  html.nx.pn .pn-sum > .notice, html.nx.pn .pn-sum > .pn-actions, html.nx.pn .pn-sum > .clear-line, html.nx.pn .pn-sum > .clear-msg { margin-inline: 0; }
+  /* Under the top: two columns of cards, each column in the phone's order. */
+  html.nx.pn .pn-right { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; margin-top: 36px; }
+  html.nx.pn .pn-col > section, html.nx.pn .pn-col > .more > section { margin: 0 0 24px; padding: 22px 24px 24px; }
+  html.nx.pn .pn-col > .pn-conds { margin-top: 0; }
+  html.nx.pn .fivedays .fd-scroll { margin-inline: -24px; }
+  html.nx.pn .pn-col .rc-more > section { margin-top: 0; }
+  /* The groups: two columns that fill in reading order; a part never splits, nor parts from their group's title. */
+  html.nx.pn .pn-groups { grid-column: 1 / -1; columns: 2; column-gap: 24px; margin-top: 16px; }
+  html.nx.pn .pn-groups > .pn-group { display: inline-block; width: 100%; margin: 0 0 24px; padding: 22px 24px 4px; break-inside: avoid; }
+  html.nx.pn .pn-place > .foot { margin-inline: 0; }
+}
+@media (min-width: 960px) and (max-height: 820px) { html.nx.pn .pn-left > .head h1 { font-size: 38px; } html.nx.pn .pn-left { padding-top: 20px; } }
+
+/* ---------------------------------------------------------------- Plan, side by side (premium pass, 21 December 2026)
+   From 1,100 px the answer is a column on the left, on the header's edge, and the map fills the rest of the window,
+   held in place while the list scrolls. The places are numbered in the list and on the map alike. */
+html.nx .nx-planmap { display: none; }
+html.nx .nx-tw { position: relative; flex: none; display: block; }
+html.nx .nx-num { position: absolute; top: -6px; left: -6px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px var(--card); }
+html.nx .nx-bphoto { position: relative; display: block; }
+html.nx .nx-bphoto .nx-num { top: 12px; left: 12px; min-width: 28px; height: 28px; border-radius: 14px; font-size: 14px; box-shadow: 0 1px 3px rgba(15, 28, 35, .3); }
+html.nx [data-pin] { transition: background-color .3s, box-shadow .3s; }
+html.nx .nx-flash { box-shadow: 0 0 0 3px var(--brand); }
+/* A pin: the number on the level's colour, white-edged; lifted while its card is hovered or focused. */
+html.nx .pv-pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; background: #98a2aa; color: #fff; font: 700 14px/1 var(--font-text); box-shadow: 0 1px 4px rgba(15, 28, 35, .35); transition: transform .15s; }
+html.nx .pv-pin.lv-low { background: #1d7341; } html.nx .pv-pin.lv-moderate { background: #855a00; } html.nx .pv-pin.lv-high { background: #ad4311; }
+html.nx .pv-pin.lv-veryhigh { background: #a12322; } html.nx .pv-pin.lv-clear { background: #17716d; } html.nx .pv-pin.lv-none { background: #4f5a62; }
+html.nx .pv-pin.hi { transform: scale(1.28); box-shadow: 0 0 0 3px var(--ink), 0 2px 8px rgba(15, 28, 35, .4); }
+html.nx .pv-pin:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+html.nx .nx-pmkey { position: absolute; left: 12px; bottom: 12px; z-index: 500; display: flex; gap: 14px; padding: 6px 12px; border-radius: 10px; background: rgba(255, 255, 255, .94); box-shadow: var(--float-shadow); color: var(--ink); }
+html.nx .nx-pmkey span { display: inline-flex; align-items: center; gap: 6px; }
+html.nx .nx-pmstart { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c9d3d3; }
+html.nx .nx-pmnum { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1d7341; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; }
 @media (min-width: 1100px) {
-  html.nx.pn .pn-place { max-width: 1180px; display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  html.nx.pn .pn-place > .pn-flag { grid-column: 1 / -1; grid-row: 1; margin-inline: 0; }
-  html.nx.pn .pn-place > .pn-left { grid-column: 1; grid-row: 2; }
-  html.nx.pn .pn-place > .pn-right { grid-column: 2; grid-row: 2; }
-  /* The footer goes under both columns, never into the first row the Preview line used to hold: auto-placed, it went
-     to the top of the page (20 December 2026). The share sheet is in the left column, under Share. */
-  html.nx.pn .pn-place > .foot { grid-column: 1 / -1; grid-row: 3; }
-  html.nx.pn .pn-place .hero { height: auto; }
-  html.nx.pn .pn-place .hero img { width: 100%; height: 300px; object-fit: cover; border-radius: var(--r-card); }
-  html.nx.pn .pn-place .hero figcaption { position: static; margin-top: 6px; }
-  html.nx.pn .pn-place > .pn-right { min-width: 0; }
-  html.nx.pn .pn-place > .pn-right > .pn-conds:first-child { margin-top: 0; }
-  html.nx.pn .pn-place .pn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html.nx.pn .pn-right .pn-gh { padding-inline: 20px; }   /* in line with the parts' own titles */
-  html.nx.pn .pn-left > .notice, html.nx.pn .pn-left > .pn-actions, html.nx.pn .pn-left > .clear-line, html.nx.pn .pn-left > .clear-msg { margin-inline: 0; }
-  html.nx.pn .pn-place > .foot { grid-column: 1 / -1; }
+  html.nx .nx-main.nx-plan { --edge: max(var(--gutter), calc((100vw - var(--frame)) / 2)); max-width: none; margin: 0; display: grid; grid-template-columns: calc(var(--edge) + min(560px, 42vw)) minmax(0, 1fr); align-items: start; padding-bottom: 0; }
+  html.nx .nx-plan .nx-planl { grid-column: 1; grid-row: 1; min-width: 0; padding: 0 32px 48px var(--edge); }
+  html.nx .nx-plan .nx-planl .nx-hello, html.nx .nx-plan .nx-planl .nx-body { padding-left: 0; padding-right: 0; }
+  html.nx .nx-plan .nx-planl .notice { margin-left: 0; margin-right: 0; }
+  html.nx .nx-planmap { display: block; grid-column: 2; grid-row: 1; position: sticky; top: var(--nx-bar); height: calc(100vh - var(--nx-bar)); height: calc(100dvh - var(--nx-bar)); border-left: 1px solid var(--line); background: #e6ecec; }
+  html.nx .nx-planmap .map-slot { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; }
+  html.nx .nx-planmap .pv-map { position: absolute; inset: 0; height: 100%; border-radius: 0; }
+  html.nx .nx-planmap .leaflet-control-zoom { border: 0; box-shadow: var(--float-shadow); border-radius: var(--r-ctl); overflow: hidden; }
+  html.nx .nx-planmap .leaflet-control-zoom a { width: 40px; height: 40px; line-height: 40px; }
+  html.nx .nx-plan > .foot { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 20px var(--edge) 32px; }
+  html.nx .nx-plan .nx-best { grid-template-columns: minmax(0, 1fr); }
+  html.nx .nx-plan .nx-bphoto .nx-photo { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+  html.nx .nx-plan .nx-best:hover, html.nx .nx-plan .nx-list > li[data-pin]:hover { background: #fbfcfc; }
+}
+@media (min-width: 1100px) and (max-height: 860px) { html.nx .nx-plan .nx-bphoto .nx-photo { aspect-ratio: 21 / 9; } }
+@media (max-width: 1099px) { html.nx .nx-num { display: none; } }
+
+/* ---------------------------------------------------------------- the map on a wide screen (premium pass, 21 December 2026)
+   The search, layers, filter and days float in one column on the left; the place picked opens under them as a panel
+   down the left edge, with room for its photo, its advice and its five days, and the map stays in view beside it. */
+@media (min-width: 960px) {
+  html.nx .nx-float { width: 416px; padding: 16px; }
+  html.nx .nx-msheet { left: 16px; right: auto; bottom: 16px; width: 384px; }
+  html.nx .nx-msheet:has(.nx-card:not(.nx-peek)) { top: 136px; justify-content: flex-start; max-height: none; }
+  html.nx .nx-msheet .nx-card:not(.nx-peek) { max-height: 100%; border-radius: var(--r-card); }
+  html.nx .nx-card .nx-grab { display: none; }
+  html.nx .nx-card .nx-cphoto .nx-photo { height: auto; aspect-ratio: 16 / 9; }
+  html.nx .nx-card > .nx-chead:nth-child(3) { padding-top: 14px; }
+  html.nx .nx-card .nx-why { display: block; }
+  html.nx .nx-mapwrap .leaflet-top.leaflet-left { top: 16px; bottom: auto; left: auto; right: 16px; }
+  html.nx .nx-mapwrap .leaflet-bottom.leaflet-right { bottom: 0; top: auto; }
+}
+
+/* ---------------------------------------------------------------- Saved on a wide screen (premium pass, 21 December 2026)
+   From 900 px each place is one row of a table: its photo and name, then its five days under one shared row of day
+   names, then the bookmark. From 1,100 px the list's tools move to a column on the right. */
+@media (min-width: 900px) {
+  html.nx .nx-main.nx-saved { max-width: calc(var(--frame) + 2 * var(--gutter)); }
+  html.nx .nx-saved .nx-boardhead, html.nx .nx-saved .nx-scard { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) 44px; column-gap: 16px; align-items: center; }
+  html.nx .nx-saved .nx-boardhead { padding: 10px 13px 8px; }
+  html.nx .nx-saved .nx-boardhead > .meta { grid-column: 1; padding: 0; }
+  html.nx .nx-saved .nx-boardhead .nx-dayhead { grid-column: 2; margin: 0; }
+  html.nx .nx-saved .nx-scard { padding: 12px; row-gap: 0; }
+  html.nx .nx-saved .nx-shead { display: contents; }
+  html.nx .nx-saved .nx-sname { grid-column: 1; grid-row: 1; }
+  html.nx .nx-saved .nx-keep { grid-column: 3; grid-row: 1; }
+  html.nx .nx-saved .nx-scard > .nx-cells { grid-column: 2; grid-row: 1; margin: 0; }
+  html.nx .nx-saved .nx-scard > :not(.nx-shead):not(.nx-cells) { grid-column: 1 / -1; }
+  html.nx .nx-saved .nx-sname .nx-thumb { width: 64px; height: 64px; }
+  html.nx .nx-saved .nx-cell { min-height: 48px; font-size: 14px; }
+  html.nx .nx-saved .nx-scard:hover { border-color: #c4cfd0; }
+}
+@media (min-width: 1100px) {
+  html.nx .nx-saved .nx-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 32px; align-items: start; }
+  html.nx .nx-saved .nx-body > * { grid-column: 1; }
+  html.nx .nx-saved .nx-body > .nx-rail { grid-column: 2; grid-row: 1 / span 8; position: sticky; top: calc(var(--nx-bar) + 16px); padding-top: 34px; }
+  html.nx .nx-saved .nx-rail > .nx-wide { margin-top: 0; }
+  html.nx .nx-saved .nx-rail > .nx-sec { margin-top: 20px; }
+  html.nx .nx-saved .nx-hello { max-width: none; }
+}
+
+/* ---------------------------------------------------------------- layout options for review (?look=b, ?look=c)
+   Premium pass, 21 December 2026. Three designs for Home and a place's page, side by side for Ethan to pick from.
+   Option A is the rules above. Whichever is picked stays; the other two go. */
+/* Home B: one photograph across the opening, the question and the search over it. */
+html.nx .nx-banner { display: none; }
+html.nx.lk-b .nx-hero.has-banner { position: relative; display: grid; margin: 12px var(--gutter) 0; min-height: 440px; border-radius: 20px; overflow: hidden; isolation: isolate; align-content: end; }
+html.nx.lk-b .nx-hero.has-banner .nx-banner { position: absolute; inset: 0; z-index: -1; display: block; color: #fff; text-decoration: none; }
+html.nx.lk-b .nx-banner .nx-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.nx.lk-b .nx-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10, 20, 26, .05) 20%, rgba(10, 20, 26, .72)); }
+html.nx.lk-b .nx-banner .nx-chip { position: absolute; top: 14px; right: 14px; z-index: 2; }
+html.nx.lk-b .nx-banner .nx-mcap { top: 10px; bottom: auto; right: auto; left: 2px; padding: 6px 14px; font-size: 13px; }
+html.nx.lk-b .nx-banner .nx-mcap b { font-size: 14px; }
+html.nx.lk-b .nx-hero.has-banner .nx-hello { position: relative; z-index: 1; padding: 120px 18px 20px; color: #fff; pointer-events: none; }
+html.nx.lk-b .nx-hero.has-banner .nx-hello > * { pointer-events: auto; }
+html.nx.lk-b .nx-hero.has-banner h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+html.nx.lk-b .nx-hero.has-banner .nx-lede, html.nx.lk-b .nx-hero.has-banner .nx-herenote { color: rgba(255, 255, 255, .92); text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+html.nx.lk-b .nx-hero.has-banner .nx-search .field { box-shadow: 0 8px 28px rgba(0, 0, 0, .25); border-color: transparent; }
+html.nx.lk-b .nx-hero.has-banner .nx-pill { border-color: transparent; background: rgba(255, 255, 255, .94); }
+@media (min-width: 768px) { html.nx.lk-b .nx-home .nx-picks { display: block; } html.nx.lk-b .nx-pickrow { display: grid; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; overflow: visible; margin-inline: 0; padding-inline: 0; } html.nx.lk-b .nx-pickrow > li { width: auto; } }
+@media (min-width: 1100px) {
+  html.nx.lk-b .nx-hero.has-banner { min-height: clamp(440px, calc(100vh - 160px), 600px); }
+  html.nx.lk-b .nx-hero.has-banner .nx-hello { max-width: 620px; padding: 48px; }
+  html.nx.lk-b .nx-home .nx-hello h1 { font-size: 60px; max-width: 9em; }
+}
+/* Home C: the places as a numbered list on the left and a map of them filling the right, as Plan does. */
+html.nx .nx-homemap { display: none; }
+@media (min-width: 768px) { html.nx.lk-c .nx-home .nx-picks.nx-cpicks { display: block; } }
+@media (max-width: 1099px) { html.nx.lk-c .nx-cpicks .nx-num { display: none; } }
+@media (min-width: 1100px) {
+  html.nx.lk-c .nx-main.nx-home:not(.has-q) { --edge: max(var(--gutter), calc((100vw - var(--frame)) / 2)); max-width: none; margin: 0; display: grid; grid-template-columns: calc(var(--edge) + min(560px, 42vw)) minmax(0, 1fr); align-items: start; }
+  html.nx.lk-c .nx-home:not(.has-q) > * { grid-column: 1; min-width: 0; padding-left: var(--edge); padding-right: 32px; }
+  html.nx.lk-c .nx-home:not(.has-q) > .nx-homemap { display: block; grid-column: 2; grid-row: 1 / span 4; position: sticky; top: var(--nx-bar); height: calc(100vh - var(--nx-bar)); padding: 0; border-left: 1px solid var(--line); background: #e6ecec; }
+  html.nx.lk-c .nx-homemap .map-slot, html.nx.lk-c .nx-homemap .pv-map { position: absolute; inset: 0; height: 100%; border: 0; border-radius: 0; }
+  html.nx.lk-c .nx-home:not(.has-q) > .foot { grid-column: 1 / -1; margin: 0; padding: 20px var(--edge) 32px; }
+  html.nx.lk-c .nx-home .nx-hello { padding-left: 0; padding-right: 0; }
+  html.nx.lk-c .nx-home .nx-body { padding-left: var(--edge); padding-right: 32px; display: block; }
+  html.nx.lk-c .nx-home .nx-hello h1 { font-size: 48px; }
+  html.nx.lk-c .nx-areagrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html.nx.lk-c .nx-areagrid > li:first-child { grid-row: auto !important; }
+  html.nx.lk-c .nx-pcards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Place B: the photograph as a wide banner with the name on it; the answer in a column on the right that stays in
+   view while the conditions, the five days and the rest scroll on the left. */
+@media (max-width: 959px) {
+  html.nx.pn.lk-b .pn-place.has-photo .hero img { height: min(82vw, 380px); }
+}
+@media (min-width: 960px) {
+  html.nx.pn.lk-b .pn-place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); column-gap: 32px; align-items: start; }
+  html.nx.pn.lk-b .pn-left { display: contents; }
+  html.nx.pn.lk-b .pn-left > .hero, html.nx.pn.lk-b .pn-left > .head { grid-column: 1 / -1; grid-row: 1; }
+  html.nx.pn.lk-b .pn-left > .hero { position: relative; top: auto; margin-top: 20px; }
+  html.nx.pn.lk-b .pn-place .hero img { aspect-ratio: auto; height: clamp(320px, calc(100vh - 340px), 460px); max-height: none; }
+  html.nx.pn.lk-b .pn-left > .hero::after { content: ""; position: absolute; left: 0; right: 0; top: 40%; bottom: 30px; border-radius: 0 0 20px 20px; background: linear-gradient(to bottom, rgba(10, 20, 26, 0), rgba(10, 20, 26, .7)); pointer-events: none; }
+  html.nx.pn.lk-b .pn-left > .head { position: relative; z-index: 2; align-self: end; margin: 0 0 54px; padding: 0 32px; color: #fff; pointer-events: none; }
+  html.nx.pn.lk-b .pn-left > .head h1, html.nx.pn.lk-b .pn-left > .head .kind { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+  html.nx.pn.lk-b .pn-left > .official { grid-column: 1 / -1; grid-row: 2; margin: 20px 0 0; }
+  html.nx.pn.lk-b .pn-left > .pn-sum { grid-column: 2; grid-row: 3 / span 3; position: sticky; top: calc(var(--nx-bar) + 20px); margin-top: 24px; }
+  html.nx.pn.lk-b .pn-right { grid-column: 1; grid-row: 3; display: block; margin-top: 24px; }
+  html.nx.pn.lk-b .pn-groups { columns: 1; margin-top: 0; }
+  html.nx.pn.lk-b .pn-place > .foot, html.nx.pn.lk-c .pn-place > .foot { grid-column: 1 / -1; grid-row: 20; }
+  html.nx.pn.lk-b .pn-place > .pn-flag { grid-column: 1 / -1; grid-row: 1; }
+  html.nx.pn.lk-b .pn-place:not(.has-photo) .pn-left > .head { color: var(--ink); }
+}
+/* Place C: a panel on the left with the photo, the name and the answer; the cards in one column on the right. */
+@media (min-width: 960px) {
+  html.nx.pn.lk-c .pn-place { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  html.nx.pn.lk-c .pn-left { display: block; grid-column: 1; grid-row: 1; padding-top: 24px; }
+  html.nx.pn.lk-c .pn-left > .hero { position: relative; top: auto; }
+  html.nx.pn.lk-c .pn-place .hero img { aspect-ratio: 4 / 3; }
+  html.nx.pn.lk-c .pn-left > .head { margin: 18px 0 12px; }
+  html.nx.pn.lk-c .pn-left > .head h1 { font-size: 34px; }
+  html.nx.pn.lk-c .pn-left > .official { margin: 0 0 12px; }
+  html.nx.pn.lk-c .pn-right { grid-column: 2; grid-row: 1; display: block; margin-top: 24px; }
+  html.nx.pn.lk-c .pn-groups { columns: 1; margin-top: 0; }
+  html.nx.pn.lk-c .pn-col .pn-grid > * { grid-column: span 4; }
+  html.nx.pn.lk-c .pn-place > .foot { grid-column: 1 / -1; }
 }
