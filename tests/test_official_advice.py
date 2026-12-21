@@ -336,7 +336,7 @@ def test_restricts_is_the_reviewers_explicit_true_or_false_and_is_carried_as_giv
     legacy = {k: v for k, v in entry(run).items() if k != "restricts"}
     with pytest.raises(oa.ApprovalError, match="missing restricts"):
         oa.load_approvals(write(tmp_path, legacy, name="legacy.json"), now=NOW)
-    # The repo's own file gives its one approval, advice against bathing, as restricting.
+    # The repo's own file gives both approvals (EA and Waverley, Frensham) as restricting.
     mine = oa.load_approvals(oa.APPROVALS_FILE, now=datetime.now(oa.TZ))
-    assert [a["restricts"] for a in mine.values()] == [True]
+    assert [a["restricts"] for a in mine.values()] == [True, True]
     assert [a["line"] for a in mine.values()] == [LINE]
