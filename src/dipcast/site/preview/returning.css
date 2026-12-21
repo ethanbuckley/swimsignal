@@ -1,0 +1,43 @@
+/* SwimSignal, coming back (returning.js; docs/RETURNING-2026-12.md): layout only. Every colour, corner and size is a
+   variable next.css or preview.css already sets, so a change of look there changes this too. */
+.ret-slot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 20px; }
+.ret-slot.is-one { grid-template-columns: minmax(0, 1fr); }
+.ret-days, .ret-first, .ret-placebox { grid-column: 1 / -1; min-width: 0; }
+.ret { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card, 16px); background: var(--card); }
+.ret h2 { margin: 0; font-size: var(--nx-h2, 20px); font-weight: 700; line-height: 1.2; }
+.ret h3 { margin: 0; font-size: var(--nx-body, 16px); font-weight: 700; }
+.ret p { margin: 8px 0 0; }
+.ret ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.ret-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ret .btn, .ret .textbtn { min-height: 44px; }
+.ret-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.ret-list > li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ret-list a { color: var(--ink); }
+.ret-list ul li { margin-top: 2px; line-height: 1.4; }
+.ret-when { display: block; font-size: var(--nx-small, 13px); color: var(--muted); }
+.ret-days table { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; }
+.ret-days th, .ret-days td { padding: 8px 4px; text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.ret-days thead th { font-size: var(--nx-small, 13px); color: var(--muted); }
+.ret-days tbody tr:not(.ret-official) { border-top: 1px solid var(--line); }
+.ret-days th:first-child { padding-left: 0; }
+.ret-place a { color: var(--ink); font-weight: 700; }
+.ret-days td .meta, .ret-fit { display: block; margin-top: 4px; font-size: var(--nx-small, 13px); line-height: 1.35; }
+.ret-fit.is-match { font-weight: 700; }
+.ret-lv { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; border-radius: 8px; background: var(--t-none); font-size: var(--nx-small, 13px); font-weight: 700; line-height: 1.2; text-decoration: none; }
+.ret-lv.lv-low { background: var(--t-low); } .ret-lv.lv-moderate { background: var(--t-moderate); }
+.ret-lv.lv-high { background: var(--t-high); } .ret-lv.lv-veryhigh { background: var(--t-veryhigh); } .ret-lv.lv-clear { background: var(--t-clear); }
+.ret-official td { padding: 0 0 8px; font-size: 14px; }
+.ret-sel { display: grid; min-width: 0; gap: 4px; font-size: var(--nx-small, 13px); font-weight: 600; }
+.ret-sel select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-ctl, 12px); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; width: 100%; min-width: 0; }
+.ret-prefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+.ret-prefs fieldset, .ret-prefs > p { grid-column: 1 / -1; margin: 0; }
+.ret-prefs fieldset { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 0; border: 0; }
+.ret-prefs legend { padding: 0; font-size: var(--nx-small, 13px); font-weight: 600; }
+.ret-prefs fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.ret-prefs input { width: 20px; height: 20px; accent-color: var(--brand); }
+.ret-watch, .ret-on { margin-top: 0; }
+.ret-ask + .ret-watch, .ret-saved + .ret-watch, .ret-on + .ret-add { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ret-on { margin-top: 12px; }
+.ret-add { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-top: 12px; }
+.ret-notify { margin-top: 10px; }
+@media (min-width: 900px) { .ret-first { display: grid; grid-template-columns: 1fr auto; gap: 0 24px; align-items: center; } .ret-first h2, .ret-first p:not(.ret-do) { grid-column: 1; } .ret-first .ret-do { grid-column: 2; grid-row: 1 / span 2; margin: 0; } }
