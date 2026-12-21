@@ -76,7 +76,9 @@ def test_the_notice_names_as_many_actions_as_the_worker_takes():
     events = re.findall(r"'(\w+)'", re.search(r"export const EVENTS = \[([^\]]*)\]", worker)[1])
     with_spot = re.findall(r"'(\w+)'", re.search(r"const WITH_SPOT = new Set\(\[([^\]]*)\]\)", worker)[1])
     words = {5: "five", 11: "eleven", 12: "twelve", 14: "fourteen", 15: "fifteen"}
-    site = [e for e in events if e != "embed"]
+    waiting = ["share", "sharedopen", "install"]   # the Worker takes them; no page sends them yet (actions/README.md, "Sharing")
+    assert all(e in events for e in waiting)
+    site = [e for e in events if e != "embed" and e not in waiting]
     assert len(site) in words, "say the new number in ACTIONS_PRIVACY and ACTIONS_SWAPS, then add it here"
     assert f"how often {words[len(site)]} things" in bs.ACTIONS_PRIVACY
     assert all(f"{words[len(site)].capitalize()} actions" in new for _, new in bs.ACTIONS_SWAPS)

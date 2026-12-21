@@ -53,8 +53,9 @@ test('ten of the actions, each a name the Worker takes; the spill feed has no pl
   const waiting = used.filter(c => !EVENTS.includes(c));
   assert.deepEqual(waiting, KEPT_ON ? [] : ['keptswim'], 'a name the Worker does not take is sent only behind a switch that is off');
   // savedback, watch, prefs: returning.js (tests/site_returning.test.cjs).
+  // share, sharedopen, install: taken by the Worker, sent by no page yet (actions/README.md, "Sharing").
   // embed: sent by the card on other sites (embed.js), never by the app.
-  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs'].includes(e)).sort());
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install'].includes(e)).sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 
