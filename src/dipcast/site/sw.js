@@ -50,6 +50,11 @@ const SHELL = ['./', `app.js?v=${BUILD}`, `levels.js?v=${BUILD}`, `experience.js
   `plume.js?v=${BUILD}`,   // the spill map on a spot's page; its route file is stored when first opened
   `evmap.js?v=${BUILD}`,   // the evidence map (prototype, ?evidence=1 only); offline it draws from the spot's stored trace, or says it could not load
   `eatoday.js?v=${BUILD}`];   // today's EA advice: the script only; the EA's panel is the EA's, never stored
+// The redesign's own pages, scripts, styles and typeface, where it is the site: scripts/build_site.py (page_files) reads
+// them from preview/index.html and writes them here. Empty otherwise. Without them a first visit stored the page but
+// not what draws it, so without signal it showed the built page's words, unstyled, with no notice of their age.
+const PAGE_FILES = [];
+SHELL.push(...PAGE_FILES);
 
 self.addEventListener('install', e => {
   // One missing file must not stop the rest being stored. no-cache: a new build's cache is filled
