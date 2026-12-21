@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en-GB" data-home="preview/" class="nx">
+<html lang="en-GB" data-home="preview/" class="nx pn wl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- A redesign kept beside the live site for review: not for search engines, and not linked from the live pages. -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f2f5f6">
+<meta name="theme-color" content="#edf4f3">
 <!-- Every address below is read against the site's root, as the live pages' are: this page is in preview/, one
      folder down. data-home (above) says where these pages are under that root. The build writes a place's own page
      with its own <base> and <title> (build_site.redesign_page). -->
@@ -18,12 +18,11 @@
      under html.nx, so the page above is drawn in it from the first paint. "?ui=current" opens the earlier look in
      this browser and keeps it; "?ui=next" goes back. preview/app.js reads the class this sets. -->
 <link rel="stylesheet" href="preview/next.css">
+<!-- Waterline (docs/DESIGN.md): the site's look since December 2026, over the two above and all under html.wl. -->
+<link rel="stylesheet" href="preview/waterline.css">
 <script>(function (d) { try { var q = new URLSearchParams(location.search).get('ui');
   if (q === 'current') localStorage.setItem('dipcast.ui', 'current'); else if (q === 'next') localStorage.removeItem('dipcast.ui');
-  if (localStorage.getItem('dipcast.ui') === 'current') d.classList.remove('nx');
-  var p = new URLSearchParams(location.search).get('place');
-  if (p === 'current') localStorage.setItem('dipcast.place', 'current'); else if (p === 'next') localStorage.removeItem('dipcast.place');
-  if (localStorage.getItem('dipcast.place') !== 'current') d.classList.add('pn'); } catch (e) {} })(document.documentElement);</script>
+  if (localStorage.getItem('dipcast.ui') === 'current') d.classList.remove('nx', 'pn', 'wl'); } catch (e) {} })(document.documentElement);</script>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 </head>
 <body>

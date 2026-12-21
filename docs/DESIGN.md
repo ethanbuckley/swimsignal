@@ -9483,7 +9483,7 @@ apart and claims no cause. A single combined view on the place page waits for th
 
 ### A place's page in the next look: preview only (20 December 2026)
 
-**New**, behind `?place=next` and off by default (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md, "Working
+**New**, behind `?place=next` and off by default until 21 December 2026 (docs/redesign-next-2026-12/PLACE-PAGES-PROPOSAL.md, "Working
 preview"). Same parts as the current place page, reordered: official advice before the name, then the dated forecast,
 then actions, then conditions with each marked as a reading or a forecast, then the chart, rain and folded rows. Not
 the default until Ethan has reviewed it. Decided by Ethan, 20 December 2026: alerts stay under the answer, not in the
@@ -9493,7 +9493,7 @@ when it clears are folded; the lead, "modelled", the whole action, "official adv
 view; "The place" and the lake satellite lines are back. While off, the page says "Preview" at its top.
 
 **Default on (PR #1069, 20 December 2026).** The place page above is the default for every listed place, including the
-build's prerendered copy; the Preview line goes. `?place=current` keeps the current layout in one browser. The five
+build's prerendered copy; the Preview line goes. `?place=current` kept the earlier layout in one browser until Waterline (21 December 2026), which took the switch out. The five
 day cells change the day in place, as the day tabs did (`pnCells`, `data-day`). Rollout, checks and rollback:
 docs/redesign-next-2026-12/PLACE-DEFAULT-ON.md.
 
@@ -10000,3 +10000,51 @@ the live prerender).
 - **Lake pages** (**new**, off): the places on one lake, the overflows upstream of any of them with each one's latest
   annual return, and measured water temperatures by month. No SwimSignal level. A place with overflows upstream and no
   file of them stops the pages being written, so a fault is never shown as none found.
+
+## Waterline (21 December 2026)
+
+The site's look. Ethan chose it from three treatments for Home and the place page and asked for it on every page. One
+line runs through it: weather above the water, pollution below. `preview/waterline.css` holds the look, over
+`next.css`, under the class `wl` on `<html>`. The page code is `preview/app.js` (functions starting `wl` and `pn`).
+`?ui=current` still shows the look before December.
+
+### Rules
+
+- **Two surfaces.** The bank is the light page. The deep is dark water. Both use the same token names (`--ink`,
+  `--muted`, `--line`), set in two blocks at the top of `waterline.css`, so a part drawn with tokens works on either.
+- **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
+  and spacing without it.
+- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water, and filled ink on
+  the light pages. No risk colour marks a selection.
+- **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
+  is a white label with its date. A level is always a word as well as a colour.
+- **Official advice comes first.** It stands above the forecast, larger than SwimSignal's level, which steps back.
+- **No forecast is a state of its own.** The five days show the weather, and the water says "No pollution forecast here".
+
+### Home
+
+On a phone: search, then Near me, Plan and Map, then places. Someone with saved places sees them there, the first with
+its photo and five days, the rest as rows. The heading stays for screen readers. On a wide screen five places stand side
+by side, each photo meeting the water at one line, and the search floats on it.
+
+### A place
+
+The level is the largest thing after the name. The five days are one figure: air, wind and rain above the line, the
+level below it, deeper where the risk is higher. Drag along it, tap a day, or use the arrow keys. A 13 inch MacBook
+leaves Safari about 720 px, and a phone on its side about 330 px; both have their own spacing so the levels stay on the
+first screen.
+
+### Photos
+
+`guides/photos/sizes/` holds other sizes of each opening photo, made by `scripts/photo_sizes.py`: 200 px for a row and,
+for 75 of 131, a larger one of up to 1,280 px. The larger copies are the photographers' own uploads to Geograph, or the
+same photo on Wikimedia Commons. On 21 December 2026 each was checked against Geograph's record: the photographer
+matches the guide, and the licence is CC BY-SA 2.0. The script leaves out any that do not match. Resized copies stay
+under that licence, and the page says they are resized and cropped. A page names the width it draws, so a browser
+fetches no more than it needs. A photo that is missing or fails to load is replaced by the site's drawn fells, with a
+caption that says so.
+
+### Motion
+
+The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day marker follows the finger. A place's photo is
+carried from Home to its page where the browser can (view transitions). With reduced motion on, nothing moves.

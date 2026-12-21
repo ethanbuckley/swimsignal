@@ -3348,7 +3348,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
 # every script, stylesheet and typeface preview/index.html names, by the same address, and the two other pages.
@@ -3589,19 +3589,22 @@ def classic_page(page: str) -> str:
 # place's photo), so the browser asked for it only after the stylesheet, alongside 30 scripts. Measured 1 Dec 2026 on a
 # throttled phone (4x CPU, 150 ms, 1.6 Mbit/s): home LCP 2.84 s on the sky, a place with a photo 3.19 s on the photo,
 # whose text painted at 1.04 s. Each page's head now asks for its picture first, as the app's spot page does
-# (with_hero_first). The sky is asked for by width, as the stylesheet draws it: the narrow one under 960 px.
+# (with_hero_first). Since Waterline (21 December 2026) the opening's first picture is a place's photo, not the drawn
+# sky, so both ask for the first photo in what was built, at the sizes its <img> names.
 PREVIEW_CSS_LINK = re.compile(r'<link rel="stylesheet" href="preview/preview\.css[^"]*">')
-SKY_PRELOADS = ('<link rel="preload" href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high">\n'
-                '<link rel="preload" href="icons/fells-wide.webp" as="image" media="(min-width: 960px)" fetchpriority="high">')
+FIRST_PHOTO = re.compile(r'(?:<figure class="(?:w-fig|hero)"><img|<img class="w-ph") src="(guides/photos/[a-z0-9][a-z0-9-]{0,78}\.jpe?g)"'
+                         r'(?: srcset="([^"<>]+)" sizes="([^"<>]+)")?')
 
 
 def with_first_picture(page: str, home: bool = False) -> str:
-    """A redesign page whose head asks for its first large picture before anything else it loads: the sky on the
-    opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
-    hero = None if home else HERO_SRC.search(page)
-    if not home and not hero:
+    """A redesign page whose head asks for its first large picture before anything else it loads: the first place's
+    photo on the opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
+    first = FIRST_PHOTO.search(page)
+    if not first:
         return page
-    ask = SKY_PRELOADS if home else f'<link rel="preload" href="{hero.group(1)}" as="image" fetchpriority="high">'
+    src, srcset, sizes = first.groups()
+    ask = (f'<link rel="preload" href="{src}" as="image"' + (f' imagesrcset="{srcset}" imagesizes="{sizes}"' if srcset else "")
+           + ' fetchpriority="high">')
     if len(PREVIEW_CSS_LINK.findall(page)) != 1:
         raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
     return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
@@ -4250,7 +4253,7 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#f2f5f6">\n'
+        '<meta name="theme-color" content="#edf4f3">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
         f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
@@ -5245,7 +5248,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#edf4f3">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1

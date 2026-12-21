@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accuracy · SwimSignal</title>
 <meta name="description" content="How good SwimSignal's forecasts are: every forecast is scored afterwards against what the storm overflows did and against Environment Agency water samples, beside the offline tests the model was built on.">
-<meta name="theme-color" content="#f2f5f6">
+<meta name="theme-color" content="#edf4f3">
 <!-- Relative, unlike the other pages' /static/ links: this page ships in a pull request of its own, before the
      build learns to rewrite those paths, and the static site serves icons/ and fonts/ beside it. -->
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -459,7 +459,7 @@ const likelier = (lift, what) => lift >= 2 ? `A warning made ${what} about ${Mat
 const afterWarning = (T, event, across, what) => T.warnings_true === null || !T.base_rate ? null
   : `When it warned, ${event} ${p0(T.warnings_true)} of the time, against ${pLow(T.base_rate)} ${across}. ${likelier(T.warning_lift, what)}`;
 function grid(T, label, yes, no, quiet, [warning, none] = [`Warning (${Math.round(100 * T.warn_at)}% or more)`, 'No warning']) {
-  return `<table class="grid" aria-label="${label}"><tr><th></th><th class="num">${yes}</th><th class="num">${no}</th></tr>`
+  return `<table class="grid" aria-label="${label}"><tr><td></td><th class="num">${yes}</th><th class="num">${no}</th></tr>`
     + `<tr><th scope="row">${warning}</th><td class="num">${n0(T.hits)}<span>hits</span></td><td class="num">${n0(T.false_alarms)}<span>false alarms</span></td></tr>`
     + `<tr><th scope="row">${none}</th><td class="num">${n0(T.misses)}<span>misses</span></td><td class="num">${n0(T.quiet_correct)}<span>${quiet}</span></td></tr></table>`;
 }
