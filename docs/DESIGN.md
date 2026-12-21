@@ -1269,20 +1269,21 @@ gives all four navigation links a single full-width row.
   - on a plan for today, a low row whose right now is not known (no overflow upstream reports live, or
     those that matter most do not, a stale feed included): "Forecast only: ...", the words a saved card
     uses. Until 20 October 2026 this was in the why line;
-  - whose overflows these are, by reach, and the share of spills the live warnings caught at that
-    company, or at the companies the model did not learn from: "United Utilities' overflows, whose
-    spills the model learned from. Since 29 Sept it has warned of 37% of their spills." / "Yorkshire
-    Water's overflows. The model learned from United Utilities'; since 29 Sept it has warned of 2% of
-    other companies' spills." The share links to the Accuracy page's warning table
-    (verification.html#warnings) and comes from its file (verification.json, `live.warning_table`,
-    `by_company`), fetched once when the plan opens; until it arrives, or if it fails, the rows have no
-    such sentence. "Mostly" when the companies named hold under nine tenths of the reach. The counts are
-    left to the Accuracy page: every row in a place says much the same, so the line is kept short.
+  - whose overflows these are, by reach, and the share of spills the live warnings caught across that
+    company's own network, labelled as the network's: "Overflows upstream: Yorkshire Water's. Across
+    Yorkshire Water's network, not only upstream of here, the forecast has warned of 25% of spills since
+    29 Sept. The spill model learned from United Utilities' spills." Two companies with a quarter of the
+    reach each are both given, each with its own share; "mostly" when those named hold under nine tenths.
+    The share links to the Accuracy page's warning table (verification.html#warnings) and comes from its
+    file (verification.json, `live.warning_table`, `by_company`), fetched once when the plan opens; until it
+    arrives, or if it fails, the rows have no such sentence. (21 December 2026, Ethan's decision: the line
+    must not read as the spot's own record. Until then companies the model did not learn from were pooled
+    as "other companies".)
   - Said once where rows share it (22 October 2026: an outside review found the same sentence under all
     eight Oxford rows, which made them harder to compare). The company sentence most rows share, if two
     or more do, is the line under the count instead (`#plan-basis`; `planShared` and `planSharedWho` in
-    `plan.js`): "All 8 spots: Thames Water's overflows. ...", "9 of the 12 spots with a forecast:
-    Yorkshire Water's overflows. ...". Counted among the spots with a forecast where some have none, so
+    `plan.js`): "All 8 spots: Overflows upstream: Thames Water's. ...", "9 of the 12 spots with a forecast:
+    Overflows upstream: Yorkshire Water's. ...". Counted among the spots with a forecast where some have none, so
     the reader is not left to work out which ones are meant. A row keeps its own company sentence only
     where it differs (Skipton's three United Utilities rows), and its "Forecast only" part always.
   - The list and the planner load spots-lite.json, which has no contributors; the build gives each spot
