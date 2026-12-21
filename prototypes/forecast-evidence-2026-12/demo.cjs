@@ -16,11 +16,11 @@ const spot = (d, extra = {}) => B.behindModel(d, { generatedAt: at, now, record,
 const spots = data.spots.filter(d => !d.error && (d.days || []).length);
 const lead1 = d => (record.spots[d.id] || {})['1'] || {};
 const first = (test, what) => { const d = spots.find(test); if (!d) console.warn(`no spot for: ${what}`); return d; };
-const river = first(d => d.kind === 'river' && lead1(d).comparable, 'river with a comparison')
+const river = first(d => d.kind === 'river' && lead1(d).high_days >= 10 && lead1(d).other_days >= 10, 'river with counts')
   || first(d => d.kind === 'river' && lead1(d).high_days, 'river');
 const cases = [
-  ['River with enough High days to compare', river],
-  ['River with too few High days', first(d => d.kind === 'river' && lead1(d).high_days > 0 && !lead1(d).comparable, 'too few')],
+  ['River with enough High days to count', river],
+  ['River with too few High days', first(d => d.kind === 'river' && lead1(d).high_days > 0 && lead1(d).high_days < 10, 'too few')],
   ['Lake', first(d => d.kind === 'lake' && d.source === 'designated', 'lake')],
   ['Scottish trial spot (SEPA)', first(d => d.source === 'sepa', 'sepa')],
   ['Spot with a kept official notice', first(d => (d.official || []).length, 'official notice')],
@@ -43,7 +43,7 @@ h1{font-size:20px}h2{font-size:15px;margin:28px 0 6px}h3{font-size:15px;margin:1
 table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;vertical-align:top;padding:8px 0;border-top:1px solid #e0dbd0;font-size:15px}th{width:38%;font-weight:600;padding-right:8px}.b-kind{font-weight:400}
 .b-gap td{border-left:3px solid #676b6e;padding-left:8px}ul{padding-left:18px;margin:4px 0}a{color:#0f5a61}
 .b-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`;
-fs.writeFileSync(out, `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Behind this forecast (prototype)</title><style>${css}</style>`
-  + `<body><h1>Behind this forecast (prototype)</h1><p>Built from the SwimSignal update of ${at.slice(0, 16).replace('T', ' ')} UTC. Cases marked "made-up" are altered by hand to show failures. <a href="https://swimsignal.co.uk/terms.html#data">Data credits and licences</a>.</p>`
+fs.writeFileSync(out, `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How reliable is this forecast? (prototype)</title><style>${css}</style>`
+  + `<body><h1>How reliable is this forecast? (prototype)</h1><p>Built from the SwimSignal update of ${at.slice(0, 16).replace('T', ' ')} UTC. Cases marked "made-up" are altered by hand to show failures. <a href="https://swimsignal.co.uk/terms.html#data">Data credits and licences</a>.</p>`
   + cases.map(([t, m], i) => `<h2>${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</h2>` + B.behindHTML(m).replace('<details class="behind">', `<details class="behind"${i === 0 ? ' open' : ''}>`)).join('') + '</body></html>');
 console.log(cases.map(c => c[0]).join('\n'));

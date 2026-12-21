@@ -34,6 +34,15 @@ Each row has a kind: **measured** (a gauge, a lab sample, an algae check), **rep
 notices), **forecast** (rain) or **estimate** (the bacteria figure). A missing item keeps its row. Official advice
 that has not been read says "has not checked", never that there is none.
 
+## The reliability section (second step, 21 December)
+
+The component is now titled "How reliable is this forecast?". It opens with this spot's past forecasts: how many
+were checked, and, only with at least 10 High risk days and 10 other days, how many were warned of, missed and
+false alarms. Otherwise it says there are not enough past days. At lead 1 that gives counts at 4 of 90 spots.
+The comparisons with simple averages below are development results and are not shown in it. Below them come the
+evidence table and "What we don't know". To publish: add `record.py` to the build and place the section on the
+spot page in place of the "How the forecast has done here" tile.
+
 ## Can the record at one spot be judged?
 
 **Question.** For one spot, did past forecasts of High risk match what then happened, and did they do better than
@@ -82,7 +91,7 @@ after the winter, on the same rule.
 
 1. **Use the component's table and "What we don't know" list** in the redesign's place page, in place of "What the
    level rests on". This needs no new data.
-2. **At one spot, show counts, not percentages**, until the spot passes the rule above.
+2. **At one spot, show counts, not percentages**, and missed days and false alarms only from 10 High days.
 3. **Reword or drop the company-wide line under Plan rows.** It is accurate as worded, but a reader can take it as
    the record of that spot. This would reverse a decision recorded in DESIGN.md, so it needs the owner's approval.
 4. **Keep build frequency up.** Without polls there is nothing to check a forecast against, at any spot.

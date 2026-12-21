@@ -1,5 +1,5 @@
-// "Behind this forecast": what a spot's level rests on, what is missing, and how past forecasts did at this
-// spot. A prototype (docs/FORECAST-EVIDENCE-2026-12.md); nothing on the live site loads it.
+// "How reliable is this forecast?": how past forecasts did at this spot, what today's level rests on and what is
+// missing. A prototype (docs/FORECAST-EVIDENCE-2026-12.md); nothing on the live site loads it.
 //
 // It adds to evidence.js rather than replacing it: the ages, the overflow and lab sample sentences are that
 // file's own. New here: each row says what kind of thing it is (measured, reported, forecast, estimate),
@@ -81,23 +81,30 @@
     return row('ecoli', 'Bacteria estimate', 'estimate', `A model estimate, not a sample. ${why}`);
   }
 
-  // The spot's own record at one lead (record.py). Returns { state, say: [sentences] }.
+  // Missed days and false alarms are given only with this many days that turned out High risk, and as many that
+  // did not: the site's existing line for giving a share (spot_scores.MIN_SPILLS). Below it, the sample sizes only.
+  const MIN_EACH = 10;
+
+  // The spot's own record at one lead (record.py). Returns { state, head, say: [sentences] }. record.py's
+  // comparisons with simple averages are development results and are not said here.
   function trackRecord(d, record, lead = 1) {
     const total = (d.upstream_summary || {}).overflows || 0;
-    if (!record || !record.spots) return { state: 'unavailable', say: ['The record of past forecasts could not be loaded.'] };
+    if (!record || !record.spots) return { state: 'unavailable', head: 'Past forecasts could not be loaded.', say: [] };
     const r = ((record.spots || {})[d.id] || {})[String(lead)];
-    if (!total || !r || !r.days_checked) return { state: 'none', say: ['No past forecast here can be checked yet.'] };
-    const span = `${day(r.first_day)} to ${day(r.last_day)}`;
-    const first = `Forecasts made ${lead === 1 ? 'the day before' : lead === 0 ? 'the same day' : `${lead} days before`}: ${r.days_checked} of ${r.days_forecast} days could be checked, ${span}.`;
-    const what = 'The check is against spills the overflow monitors reported, carried downstream by the same model. It is not a water test.';
-    if (!r.high_days) return { state: 'no_events', say: [first,
-      `None of those days reached High risk, so nothing shows yet whether a High warning here would be right.${r.false_alarms ? ` ${many(r.false_alarms, 'High forecast was a false alarm', 'High forecasts were false alarms')}.` : ''}`, what] };
-    const counts = `${many(r.high_days, 'day')} reached High risk, in ${many(r.spells, 'separate spell')}. The forecast said High on ${r.hits} of them. ${r.false_alarms ? `It also said High on ${many(r.false_alarms, 'day')} that stayed lower.` : 'It said High on no day that stayed lower.'}`;
-    if (!r.comparable) return { state: 'too_few', say: [first, counts, 'Too few High days here to say whether the forecast beats a simple average.', what] };
-    const vs = (c, name) => !c ? null : c.verdict === 'closer' ? `It was closer to what happened than ${name}.`
-      : c.verdict === 'further' ? `It was further from what happened than ${name}.` : `It was not clearly better or worse than ${name}.`;
-    return { state: 'compared', say: [first, counts, vs(r.against_long_run, 'the overflows’ long-run average'),
-      vs(r.against_previous, 'assuming no change from the last day'), what].filter(Boolean) };
+    if (!total || !r || !r.days_checked) return { state: 'none', head: 'No past forecast at this spot can be checked yet.', say: [] };
+    const when = lead === 1 ? 'the day before' : lead === 0 ? 'on the day' : `${lead} days before`;
+    const sample = `We could check ${r.days_checked} of ${many(r.days_forecast, 'forecast')} made ${when}, ${day(r.first_day)} to ${day(r.last_day)}.`;
+    const limits = [r.days_checked < r.days_forecast ? 'Days that could not be checked are left out, so this record may not be typical.' : '',
+      [r.first_day, r.last_day].every(x => Number(x.slice(5, 7)) < 5 || Number(x.slice(5, 7)) > 9) ? 'It has no days from May to September.' : '',
+      'It is checked against spills the overflow monitors reported, not against water samples.'].filter(Boolean);
+    const turned = r.high_days === 0 ? 'None of them turned out High risk.' : `${r.high_days} of them turned out High risk.`;
+    if (r.high_days < MIN_EACH || r.other_days < MIN_EACH) return { state: 'too_few', head: 'Not enough past days to judge the forecast at this spot.',
+      say: [sample, `${turned} That is too few to say how often it misses or raises a false alarm here.`, ...limits] };
+    const said = r.hits + r.false_alarms;
+    return { state: 'counts', head: `At this spot the forecast warned of ${r.hits} of ${r.high_days} High risk days.`,
+      say: [sample, turned, `Warned: ${r.hits}. Missed: ${r.misses}.`,
+        said ? `It forecast High risk ${many(said, 'time')}, and ${r.false_alarms === 0 ? 'none' : r.false_alarms} of those ${r.false_alarms === 1 ? 'was a false alarm' : 'were false alarms'}.` : 'It never forecast High risk, so there were no false alarms.',
+        ...limits] };
   }
 
   function unknowns(d, rows, now) {
@@ -115,11 +122,11 @@
   // A forecast spot (a spots.json entry). ctx: { generatedAt, now, record, changes (since.js lastParts) }.
   function behindModel(d, ctx) {
     const now = ctx.now, at = ctx.generatedAt;
-    if (d.error || !(d.days || []).length) return { title: 'Behind this forecast', warning: 'There is no forecast for this spot in this update.',
+    if (d.error || !(d.days || []).length) return { title: 'How reliable is this forecast?', warning: 'There is no forecast for this spot in this update.',
       rows: [officialRow(d), ...waterRows(d, now)], unknown: ['The sewage spill risk here today is not known.'], record: null, changes: null };
     const rows = [rainRow(d, now), ...monitorRows(d, now, at), riverRow(d, now), ...waterRows(d, now), officialRow(d), estimateRow(d)].filter(Boolean);
     const old = now - Date.parse(at) > OLD_FORECAST_H * 36e5;
-    return { title: 'Behind this forecast',
+    return { title: 'How reliable is this forecast?',
       warning: old ? `This forecast was made ${age(at, now)}. Monitor counts and rain are from then.` : '',
       rows, unknown: unknowns(d, rows, now), record: trackRecord(d, ctx.record), changes: ctx.changes || null };
   }
@@ -141,15 +148,17 @@
   // Closed, it says what is missing in one line; open, the table, the gaps, the changes and the record.
   function behindHTML(m) {
     const gaps = m.rows.filter(r => r.gap).map(r => r.label.toLowerCase());
-    const summary = m.warning || (gaps.length ? `Missing, old or incomplete: ${gaps.join(', ')}.` : 'What was measured, what is forecast and how old it is.');
+    const summary = m.warning || [m.record && m.record.head, gaps.length ? `Missing, old or incomplete: ${gaps.join(', ')}.` : ''].filter(Boolean).join(' ')
+      || 'What was measured, what is forecast and how old it is.';
     return `<details class="behind"><summary><span class="b-title">${esc(m.title)}</span><span class="b-sum">${esc(summary)}</span></summary>`
-      + `<table><caption class="b-sr">Evidence, its kind, status and age</caption><tbody>`
+      + (m.record ? `<h3>Past forecasts at this spot</h3><p><b>${esc(m.record.head)}</b></p>${m.record.say.map(p => `<p>${esc(p)}</p>`).join('')}`
+        + `<p><a href="https://swimsignal.co.uk/verification.html#spot-level">The record across all spots, not this one</a></p>` : '')
+      + `<h3>What this forecast rests on</h3><table><caption class="b-sr">Evidence, its kind, status and age</caption><tbody>`
       + m.rows.map(r => `<tr${r.gap ? ' class="b-gap"' : ''}><th scope="row">${esc(r.label)}<span class="b-kind">${esc(r.kind)}</span></th><td>${esc(r.status)}`
         + (r.link ? ` <a href="${esc(r.link)}" rel="noopener">Official page</a>` : '') + (r.when ? `<span class="b-when">${esc(r.when)}</span>` : '') + '</td></tr>').join('')
       + '</tbody></table>'
       + `<h3>What we don’t know</h3><ul>${m.unknown.map(u => `<li>${esc(u)}</li>`).join('')}</ul>`
       + (m.changes ? `<h3>What changed</h3><p>${esc(m.changes.head)}</p>${m.changes.days.map(x => `<p>${x.day ? `<b>${esc(x.day)}</b>: ` : ''}${esc(x.text)}</p>`).join('')}` : '')
-      + (m.record ? `<h3>Past forecasts at this spot</h3>${m.record.say.map(p => `<p>${esc(p)}</p>`).join('')}` : '')
       + '</details>';
   }
 
