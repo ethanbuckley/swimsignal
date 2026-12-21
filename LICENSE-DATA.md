@@ -97,3 +97,12 @@ terms page.
 
 The other data sources, their licences and the credits they ask for are listed on the site's terms
 page ("Data sources and credits") and in the README's Data section.
+
+## The location coverage files are under the Open Database Licence
+
+`scripts/location_coverage.py` writes `docs/location-coverage/` and `prototypes/location-intelligence-2026-12/`
+(`records.json`, `preview.html`). They hold OpenStreetMap items beside SwimSignal's own list, so treat them as a
+database derived from OpenStreetMap, © OpenStreetMap contributors, under the
+[Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each item also carries its own source and
+licence. `data/raw/facilities.json` (`scripts/make_facilities.py`) is from OpenStreetMap and under the same licence.
+None of them feeds `spots.csv`.
