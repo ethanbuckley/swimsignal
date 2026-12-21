@@ -45,7 +45,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
-    assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "index.html", "map.js", "map.json",
+    assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "hours.css", "hours.js", "index.html", "map.js", "map.json",
                                                      "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
@@ -57,7 +57,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
                 "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
-                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/fivedays.js", "preview/wildlife.js"):
+                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/fivedays.js", "preview/wildlife.js", "preview/hours.js"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
     for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
