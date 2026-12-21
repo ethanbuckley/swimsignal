@@ -123,7 +123,11 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   // Fitted in quarter steps of zoom, as the live map's tile is (index.html, snapMap): at whole steps a wide screen showed
   // Norway to France with Britain in its left third (a review, 1 Dec 2026). The zoom buttons still step whole levels.
   if (!HOME.fitted && points.length) { HOME.fitted = true; HOME.map.options.zoomSnap = 0.25;
-    HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
+    // On a wide screen in the next look the search, the days and the place's card float over the map's left 432 px, so
+    // the places are fitted into the rest of it (premium pass, 21 December 2026).
+    const wide = natural() && matchMedia('(min-width: 960px)').matches, low = natural() && !wide && matchMedia('(max-height: 500px) and (min-width: 600px)').matches, side = wide || low;
+    // On a phone the same controls lie across the top and the foot, so no place starts out beneath them.
+    HOME.map.fitBounds(L.latLngBounds(points.map(p => [p.lat, p.lon])), side ? { paddingTopLeft: [low ? 316 : 448, 24], paddingBottomRight: [72, 24], animate: false } : natural() ? { paddingTopLeft: [16, 128], paddingBottomRight: [16, 118], animate: false } : { padding: [18, 18], animate: false }); HOME.map.options.zoomSnap = 1; }
   homeOverflows().catch(() => {});
 }
 // The places' dots. With clustering on (the next look) and the map zoomed out past CLUSTER_ZOOM, places within
@@ -270,5 +274,32 @@ async function place(slot, s, points, lines) {
     const b = L.latLngBounds([[s.lat, s.lon], ...points.map(p => [p.lat, p.lon])]);
     if (points.length) PLACE.map.fitBounds(b, { padding: [28, 28], maxZoom: 14, animate: false }); else PLACE.map.setView([s.lat, s.lon], 12, { animate: false }); }
 }
-window.PVMap = { home, homeTo, place, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); } };
+// ------------------------------------------------------------------------------------------------ Plan's answer
+// Plan a swim on a wide screen (docs/DESIGN.md, "The premium pass", 21 December 2026): the start, the reach as a faint
+// ring, and the places offered, each a numbered pin in its level's colour, as numbered in the list beside it. A place
+// under official advice is a small dot ringed in amber with no number: drawn so it is not missing, never offered.
+let PLAN = null;
+async function plan(slot, start, pins, km, onPick) {
+  await load(); if (!slot.isConnected) return;
+  if (!PLAN) PLAN = make('Map of the places Plan suggests, numbered as in the list. The same places are in the list.', true);
+  seat(PLAN, slot); PLAN.layer.clearLayers(); PLAN.marks = new Map();
+  if (start && km > 0) L.circle([start.lat, start.lon], { radius: km * 1000, color: RING, weight: 1.5, opacity: .5, fill: false, dashArray: '4 6', interactive: false }).addTo(PLAN.layer);
+  if (start) L.circleMarker([start.lat, start.lon], { radius: 7, color: '#fff', weight: 3, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Your start').addTo(PLAN.layer);
+  for (const p of [...pins].reverse()) {
+    if (p.advised) { L.circleMarker([p.lat, p.lon], { radius: 6, color: ADVICE, weight: 3, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
+      .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -6] }).on('click', () => onPick(p.id)).addTo(PLAN.layer); continue; }
+    const say = `${p.n}. ${p.name}: ${p.words}`;
+    const m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: `pv-pin ${p.cls}`, html: `<span>${p.n}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), title: say, alt: say, keyboard: true, riseOnHover: true, zIndexOffset: 1000 - p.n })
+      .on('click', () => onPick(p.id)).on('add', e => { const el = e.target.getElement(); if (el) { el.setAttribute('aria-label', say);
+        el.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); onPick(p.id); } }); } })
+      .bindTooltip(tip(say), { direction: 'top', offset: [0, -14] }).addTo(PLAN.layer);
+    PLAN.marks.set(p.id, m); }
+  const key = `${start ? `${start.lat},${start.lon}` : '-'}|${km}|${pins.map(p => p.id).join()}`;
+  if (PLAN.key !== key) { PLAN.key = key;
+    const pts = [...(start ? [[start.lat, start.lon]] : []), ...pins.filter(p => !p.advised).map(p => [p.lat, p.lon])];
+    PLAN.map.options.zoomSnap = 0.25; PLAN.map.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 13, animate: false }); PLAN.map.options.zoomSnap = 1; }
+}
+function planHi(id) { if (!PLAN || !PLAN.marks) return;
+  for (const [k, m] of PLAN.marks) { const el = m.getElement(); if (el) el.classList.toggle('hi', k === id); if (k === id) m.setZIndexOffset(5000); else m.setZIndexOffset(1000); } }
+window.PVMap = { home, homeTo, place, plan, planHi, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
 })();

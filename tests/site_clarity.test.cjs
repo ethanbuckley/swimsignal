@@ -114,11 +114,12 @@ test('redesign: a River cloudiness row in today\'s Conditions after the river le
   const plain = preview(tame()), page = preview(tame({clarity: lea()}));
   // The place's page draws each condition as a tile marked as a reading or a forecast (PR #1069): a sensor's current
   // word is a reading; no current word is not.
-  const row = '<div class="pn-tile pn-read"><dt>River cloudiness<span class="pn-tag">Reading</span></dt><dd>Cloudier than usual<span>EA sensor 7.5 km upstream, 08:15. Not a bacteria test.</span></dd></div>';
-  assert.ok(page.includes(row), page.slice(page.indexOf('<dl class="pn-grid">'), page.indexOf('</dl>', page.indexOf('<dl class="pn-grid">'))));
+  const row = '<div class="wl-cond k-river-cloudiness pn-read"><dt>River cloudiness<span class="pn-tag">Reading</span></dt><dd>Cloudier than usual<span>EA sensor 7.5 km upstream, 08:15. Not a bacteria test.</span></dd></div>';
+  assert.ok(page.includes(row), page.slice(page.indexOf('<dl class="wl-conds'), page.indexOf('</dl>', page.indexOf('<dl class="wl-conds'))));
   assert.ok(page.indexOf(row) > page.indexOf('<dt>River level'), 'after the river level');
-  assert.equal(page.replace(row, ''), plain);
+  const uncounted = h => h.replace(/wl-conds n\d+/g, 'wl-conds');   // the row's own count of its figures
+  assert.equal(uncounted(page.replace(row, '')), uncounted(plain));
   const quiet = preview(tame({clarity: lea({word: null, ntu: null, observed_at: '2026-12-06T07:10:00Z'})}));
-  assert.ok(quiet.includes('<div class="pn-tile"><dt>River cloudiness</dt><dd>No current reading<span>EA sensor 7.5 km upstream, last read Sun 07:10</span></dd></div>'));
+  assert.ok(quiet.includes('<div class="wl-cond k-river-cloudiness"><dt>River cloudiness</dt><dd>No current reading<span>EA sensor 7.5 km upstream, last read Sun 07:10</span></dd></div>'));
   assert.equal(preview(tame({clarity: lea({word: null, ntu: null, observed_at: null, usual_ntu: null})})), plain);
 });

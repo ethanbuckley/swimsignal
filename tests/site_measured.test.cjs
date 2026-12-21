@@ -26,7 +26,7 @@ test('a result says when, how long ago, the counts, who sent it and the lab in t
   assert.match(t, /Sent by Example Swim Club, 19 Oct\. Lab: Example Water Lab, which Example Swim Club says is UKAS-accredited\. Method: membrane filtration\./);
   assert.match(t, /Each count is for the moment its sample was taken: after rain it can change within hours\./);
   // 900 is explained in the page's own words, and links to them (the About section's E. coli entry).
-  assert.match(html, /900 per 100&nbsp;ml is the line the <a href="#about-ecoli">E\.&nbsp;coli estimate<\/a> uses: the threshold in the inland "sufficient" rating, which is worked out over four seasons, not a pass or fail for one sample\./);
+  assert.match(html, /900 per 100&nbsp;ml is the line the <a href="about\.html#ecoli">E\.&nbsp;coli estimate<\/a> uses: the threshold in the inland "sufficient" rating, which is worked out over four seasons, not a pass or fail for one sample\./);
 });
 
 test('never verified, safe, clean, certified or a pass; no level colour', () => {

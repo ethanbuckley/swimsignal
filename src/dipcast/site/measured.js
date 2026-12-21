@@ -100,7 +100,7 @@ function measuredTile(d, nowMs) {
     + (fold ? `<div class="m-more" hidden>${rows.slice(MEASURED_SHOW).map(s => measuredRow(s, nowMs)).join('')}</div>` : '') + '</div>'
     + (fold ? `<button type="button" class="btn quiet" id="m-all" aria-expanded="false">Show all ${rows.length} results</button>` : '')
     + '<div class="ev-gap"><p>Each count is for the moment its sample was taken: after rain it can change within hours.</p>'
-    + (ecoli ? `<p>900 per 100&nbsp;ml is the line the <a href="#about-ecoli">E.&nbsp;coli estimate</a> uses: the threshold in the inland "sufficient" rating, `
+    + (ecoli ? `<p>900 per 100&nbsp;ml is the line the <a href="about.html#ecoli">E.&nbsp;coli estimate</a> uses: the threshold in the inland "sufficient" rating, `
       + 'which is worked out over four seasons, not a pass or fail for one sample.</p>' : '')
     + '</div></section>';
 }

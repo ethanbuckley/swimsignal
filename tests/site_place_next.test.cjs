@@ -1,17 +1,15 @@
-// The place page's next look (?place=next), a preview for review (20 December 2026): off unless asked for, official
-// advice before the name, readings marked apart from forecasts, and every part of the current page kept.
+// A place's page in Waterline (21 December 2026): official advice before the forecast, readings marked apart from
+// forecasts, what was measured never in the same box as what is predicted, and every part of the page kept.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '..'), DIR = path.join(ROOT, 'src/dipcast/site/preview');
 const APP = fs.readFileSync(path.join(DIR, 'app.js'), 'utf8'), INDEX = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 const fn = name => APP.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`))[0];
 
-test('the default since PR #1069: ?place=current turns it off in this browser, ?place=next back on, and the prerender draws it', () => {
-  assert.match(APP, /const PN_DEFAULT = true;/);
-  assert.match(APP, /const PN = \(\(\) => \{ const c = document\.documentElement\.classList; return c \? NEXT && c\.contains\('pn'\) : NEXT && PN_DEFAULT; \}\)\(\);/);
-  assert.match(INDEX, /if \(p === 'current'\) localStorage\.setItem\('dipcast\.place', 'current'\); else if \(p === 'next'\) localStorage\.removeItem\('dipcast\.place'\);/);
-  assert.match(INDEX, /if \(localStorage\.getItem\('dipcast\.place'\) !== 'current'\) d\.classList\.add\('pn'\);/);
-  assert.doesNotMatch(INDEX, /<html[^>]*class="[^"]*\bpn\b/);
-  assert.match(APP, /if \(PN && s && !s\.unlisted && !s\.error\) return pnPlaceHtml\(s\);/);
+test('every place with a page of its own has this one, the three with no forecast too; ?ui=current keeps the earlier look', () => {
+  assert.match(APP, /if \(NEXT && s && !\(s\.unlisted && s\.error\)\) return pnPlaceHtml\(s\);/);
+  assert.match(INDEX, /<html[^>]*class="nx pn wl"/);
+  assert.match(INDEX, /=== 'current'\) d\.classList\.remove\('nx', 'pn', 'wl'\)/, 'one switch takes all of it off');
+  assert.doesNotMatch(APP + INDEX, /dipcast\.place'|PN_DEFAULT|\blook=/);
 });
 
 test('a reading is marked as a reading, a model\'s figure as a forecast or estimate', () => {
@@ -30,9 +28,10 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
 });
 
 test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
-  const page = fn('pnPlaceHtml'), answer = fn('pnAnswer');
-  const order = ['officialHtml(o)', '<h1 id="title"', 'pnAnswer(s, day)', '${alerts}', '${actions}', 'pnConds(s, day)', 'RiverChart.slot', 'rainDaysTile(s)', 'upstreamHtml(s, day)'];
-  const at = order.map(x => page.indexOf(x));
+  const page = fn('pnPlaceHtml'), answer = fn('pnLevel') + fn('pnAnswer'), drawn = page.slice(page.indexOf('return `${nxBar()}'));
+  const order = ['<h1 id="title"', 'officialHtml(o)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', '${alerts}', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${above}', 'rainDaysTile(s)', '${foot()}'];
+  const at = order.map(x => drawn.indexOf(x));
+  assert.match(page, /RiverChart\.slot/); assert.match(page, /pnConds\(s, day, inWater\)/); assert.match(page, /pnConds\(s, day, c => !inWater\(c\)\)/, 'every condition is on one side of the line or the other');
   assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'in this order');
   for (const id of ['clear-line', 'suit-line', 'clear-msg', 'chat-said', 'tool-said'])
@@ -53,19 +52,19 @@ test('alerts sit under the answer, not in the action row, and the four groups ha
   const row = page.slice(page.indexOf('const actions'), page.indexOf('const alerts'));
   assert.doesNotMatch(row, /clear-line|data-do="alerts"/, 'the action row is the same at every level');
   assert.match(page, /<h2 class="pn-gh">/); assert.doesNotMatch(page, /pn-gh sr/);
-  for (const g of ['Why this level', 'History', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`group\\('${g}'`), g);
+  for (const g of ['Why this level', 'History', 'Around here', 'Swimmers']) assert.match(page, new RegExp(`'${g}'`), g);
 });
 
-test('while it is off by default, the page says it is a preview and links back to the current page', () => {
-  const page = fn('pnPlaceHtml');
-  assert.match(page, /PN_DEFAULT \? '' : `<p class="pn-flag" role="note"><b>Preview\.<\/b>/);
-  assert.match(page, /href="\$\{esc\(pnBackHref\(\)\)\}">Back to the current page<\/a>/);
-  assert.match(fn('pnBackHref'), /q\.set\('place', 'current'\); return `\$\{location\.pathname\}\?\$\{q\}\$\{location\.hash\}`/);
-  assert.ok(page.indexOf('${flag}') < page.indexOf('officialHtml(o)'), 'the label is above everything, official advice next');
+test('predicted and measured are two boxes, each named, and a measurement carries its date or says there is none', () => {
+  const page = fn('pnPlaceHtml'), m = fn('pnMeasured');
+  assert.match(page, /const mark = s\.error \? 'No forecast' : 'Predicted';/);
+  assert.ok(page.indexOf('class="w-pred"') < page.indexOf('pnMeasured(s)'));
+  assert.match(m, /Taken \$\{esc\(P\.longDate/); assert.match(m, /It is a past reading, not today's water/); assert.match(m, /No water test held here/);
+  assert.match(fn('pnDays'), /<b>No pollution forecast here<\/b>/);
 });
 
 test('nothing material is folded or dropped (review of 20 December 2026)', () => {
-  const page = fn('pnPlaceHtml'), answer = fn('pnAnswer'), conds = fn('pnConds');
+  const page = fn('pnPlaceHtml'), answer = fn('pnLevel') + fn('pnAnswer'), conds = fn('pnCondTail');
   assert.match(page, /placeSec\(s, placeFactsHtml\(s\)\)/, 'The place: rating, algae check, flood alerts, Thames stream, access');
   for (const k of ['a.lakeSat', 'a.satview', 'a.cold', 'a.shore']) assert.ok(conds.includes(k), k);
   const fold = answer.indexOf('<details class="pn-more">');
@@ -80,11 +79,10 @@ test('a tile\'s full-tile tap area stays inside its tile, not over the whole pag
   assert.match(css, /html\.nx\.pn \.pn-place section\.sec \{ position: relative; \}/, 'so every tile on the place page must be positioned');
 });
 
-test('the footer sits under both columns whether or not the Preview line is there, and the share sheet under Share', () => {
-  const css = fs.readFileSync(path.join(DIR, 'next.css'), 'utf8');
-  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-left \{ grid-column: 1; grid-row: 2; \}/);
-  assert.match(css, /html\.nx\.pn \.pn-place > \.pn-right \{ grid-column: 2; grid-row: 2; \}/);
-  assert.match(css, /html\.nx\.pn \.pn-place > \.foot \{ grid-column: 1 \/ -1; grid-row: 3; \}/);
-  const page = fn('pnPlaceHtml');
-  assert.ok(page.indexOf('${share}') > page.indexOf('${actions}') && page.indexOf('${share}') < page.indexOf('<div class="pn-right">'), 'the share sheet opens under Share');
+test('the foot comes after every section, and official advice before the forecast in the HTML and on a phone', () => {
+  const page = fn('pnPlaceHtml'), css = fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8');
+  assert.ok(page.indexOf('${foot()}') > page.indexOf("group('Swimmers'"));
+  assert.ok(page.lastIndexOf('officialHtml(o)') < page.indexOf('pnLevel(s, day)'));
+  const order = c => Number(new RegExp(`\\.w-stage > \\.${c} \\{ order: (\\d)`).exec(css)[1]);
+  assert.ok(order('w-head') < order('official') && order('official') < order('w-sum') && order('w-sum') < order('w-days'));
 });

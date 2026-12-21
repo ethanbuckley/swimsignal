@@ -39,7 +39,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
       'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
-  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
+  assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['map.js', MAP], ['alerts.js', ALERTS], ['river.js', RIVER]]) assert.doesNotMatch(text.replace('<base href="../">', ''), /["'`(]\.\.\//, `${name}: nothing is asked for from "../"`);
   assert.doesNotMatch(CSS, /text-transform:\s*uppercase|linear-gradient|border-radius:\s*(?:999|[1-9]\d)px|letter-spacing:\s*0?\.\d+em/);   // the looks Ethan named as machine-made
@@ -728,7 +728,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, load, tiles, layers, size: /);
+  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, plan, planHi, load, tiles, layers, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is
@@ -1166,7 +1166,13 @@ test('Places near me and a place page list the bathing waters outside the foreca
   // A place page: within the miles chosen, and only that section is drawn again when the file arrives.
   assert.match(APP, /P\.watersNear\(WATERS\.waters, from, miles, 5\)/); assert.match(APP, /sec\.outerHTML = nearbyHtml\(s, day\)/);
   // The file is asked for once.
-  assert.match(APP, /if \(WATERS \|\| watersAsked\) return; watersAsked = true;/);
+  assert.match(APP, /if \(WATERS\) return; watersThen\.add\(then\); if \(watersAsked\) return; watersAsked = true;/, 'every part waiting for it is told');
+});
+
+test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
+  assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
+  const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal forecast: search by name or town\.`;/);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1175,7 +1181,7 @@ test('a picked area opens on its own name and count, and a phone moves a focused
   assert.match(JS, /return `\$\{bar\(!!area\)\}<main id="main" class="home\$\{route\.q && !area \? ' searching has-q' : ''\}\$\{brief \? ' has-brief' : ''\}">/, 'the search is in the header there');
   assert.match(JS, /const pickedArea = day => \(!route\.q && route\.area && P\.areas\(DATA\.spots, day\)\.find\(a => a\.name === route\.area\)\) \|\| null;/, 'an area no place is in opens the home page');
   assert.match(JS, /window\.innerWidth >= 620\) return;/);
-  assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top; if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/);
+  assert.match(JS, /const fieldToTop = el => \{ const top = \(el\.closest\('\.field'\) \|\| el\)\.getBoundingClientRect\(\)\.top - barPx\(\); if \(top > 16\) window\.scrollTo\(0, window\.scrollY \+ top - 12\); \};/, 'clear of the bar where it stays at the top');
   assert.match(JS, /\$\{S\.rows\.length \|\| many \? dayTabsHtml\(plainTabs\(\), day, 'Day shown', d => link\(\{ view: 'saved', day: d \}\)\) : ''\}/, 'no day to pick on Saved with nothing saved');
 });
 

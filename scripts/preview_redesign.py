@@ -42,7 +42,7 @@ FONTS = ROOT / "src" / "dipcast" / "pages" / "fonts"
 GUIDES = ROOT / "guides"
 LIVE = "https://swimsignal.co.uk"
 sys.path.insert(0, str(ROOT / "src"))
-from dipcast.hero_photos import hero  # noqa: E402  (standard library only: the build's own rule for the photo)
+from dipcast.hero_photos import hero, sizes, with_sizes  # noqa: E402  (standard library only: the build's own rule for the photo)
 
 
 def map_tiles() -> dict:
@@ -56,11 +56,11 @@ def map_tiles() -> dict:
 
 def hero_photos() -> dict:
     """Each spot's opening photo, from guides/<id>.toml by the build's rule, for the files that exist."""
-    out = {}
+    out, held = {}, sizes()
     for path in sorted(GUIDES.glob("*.toml")):
         h = hero(tomllib.loads(path.read_text()).get("photo"))
         if h and (GUIDES / "photos" / h["file"]).is_file():
-            out[path.stem] = h
+            out[path.stem] = with_sizes(h, held)
     return out
 
 
@@ -99,6 +99,11 @@ class Handler(SimpleHTTPRequestHandler):
             return self.redirect("/preview/")
         if rel == "preview/hero-photos.json":
             return self.send_json(hero_photos())
+        if rel == "water/index.json":   # the bathing waters with no forecast, kept with the forecast files
+            kept = self.data / "water-index.json"
+            if not kept.is_file() and not self.offline:
+                self.fetch_live(rel, kept)
+            return self.send_page(kept.read_bytes(), "application/json") if kept.is_file() else self.send_error(404)
         if rel == "preview/map.json":
             return self.send_json(map_tiles())
         if self.built and re.fullmatch(r"preview/(spot/[A-Za-z0-9_-]+/)?(index\.html)?", rel):
@@ -136,9 +141,9 @@ class Handler(SimpleHTTPRequestHandler):
         page = (SITE / "preview" / "index.html").read_text().replace('<base href="../">', '<base href="../../../">', 1)
         self.send_page(page.encode())
 
-    def send_page(self, body: bytes) -> None:
+    def send_page(self, body: bytes, kind: str = "text/html; charset=utf-8") -> None:
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

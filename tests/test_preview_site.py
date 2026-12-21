@@ -46,7 +46,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
     assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "index.html", "map.js", "map.json",
-                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "wildlife.js", "yesterday.js"]
+                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
@@ -181,7 +181,7 @@ def test_a_place_page_as_the_sites_own_would_be_indexed_at_the_sites_address():
     assert '<link rel="canonical" href="https://example.org/spot/a/">' in page
     assert "noindex" not in page and "SwimSignal preview" not in page and "A redesign kept beside" not in page and "one\n     folder down" not in page
     assert '"@type":"Place"' in page and '"@id":"https://example.org/spot/a/#place"' in page
-    assert '<base href="../../">' in page and '<html lang="en-GB" data-home="" class="nx">' in page and page.count("<base ") == 1
+    assert '<base href="../../">' in page and '<html lang="en-GB" data-home="" class="nx pn wl">' in page and page.count("<base ") == 1
     assert '<link rel="manifest" href="manifest.webmanifest">' in page   # the Home Screen app opens these pages
     assert "noindex" in bs.preview_place_page(shell, _forecast_spot(), "https://example.org/")
 
@@ -281,7 +281,7 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_
     for name, page, base in (("home", home, "./"), ("place", place, "../../"), ("plan", (site / "plan" / "index.html").read_text(), "../"),
                              ("saved", (site / "saved" / "index.html").read_text(), "../")):
         head = page.split("</head>")[0]
-        assert '<html lang="en-GB" data-home="" class="nx">' in page and head.count("<base ") == 1 and f'<base href="{base}">' in head, name
+        assert '<html lang="en-GB" data-home="" class="nx pn wl">' in page and head.count("<base ") == 1 and f'<base href="{base}">' in head, name
         assert '<script src="preview/app.js"></script>' in page and '<link rel="manifest" href="manifest.webmanifest">' in head, name
         assert "SwimSignal preview" not in page and "This preview" not in page, name
         assert ("noindex" in head) is (name == "saved"), name   # Saved is this browser's own list, as the app's page is
@@ -321,14 +321,16 @@ def test_the_app_makes_its_own_addresses_from_one_root_and_asks_the_site_from_an
 
 
 def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
-    # The home page's sky by width, as the stylesheet draws it; a place's photo where its built page opens with one;
-    # nothing where there is neither (measured 1 Dec 2026: the picture was the largest paint, asked for late).
+    # The first place's photo on the opening (Waterline, 21 December 2026) and a place's own photo on its page, at the
+    # sizes the <img> names; nothing where there is neither (measured 1 Dec 2026: the picture was the largest paint).
     bs = _build_site()
     shell = (bs.PREVIEW / "index.html").read_text()
-    home = bs.with_first_picture(shell, home=True)
-    assert home.index('href="icons/fells.webp" as="image" media="(max-width: 959px)" fetchpriority="high"') < home.index('href="preview/preview.css')
-    assert 'href="icons/fells-wide.webp" as="image" media="(min-width: 960px)"' in home
-    place = shell.replace('<div id="app">', '<div id="app"><figure class="hero"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
+    lane = ('<div id="app"><img class="w-ph" src="guides/photos/geograph-1.jpg" srcset="guides/photos/geograph-1.jpg 640w, '
+            'guides/photos/sizes/geograph-1-lg.webp 1024w" sizes="20vw" width="640" height="480" alt="">')
+    home = bs.with_first_picture(shell.replace('<div id="app">', lane, 1), home=True)
+    assert ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
+            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css') in home
+    place = shell.replace('<div id="app">', '<div id="app"><figure class="w-fig"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
     out = bs.with_first_picture(place)
     assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out
     assert bs.with_first_picture(shell) == shell, "a place without a photo is unchanged"

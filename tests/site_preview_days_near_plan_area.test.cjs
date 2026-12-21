@@ -55,12 +55,12 @@ test('Plan: the kind of water chosen is what is counted, and "Any distance" coun
   assert.match(any, /of 5 at low risk/, 'every lake, Yorkshire included');
 });
 
-test('an area\'s page: "In <area>", its own places only, no distances, the day links keep the area', () => {
+test('an area\'s page: "Low risk in <area>, day by day", its own places only, no distances, the day links keep the area', () => {
   const run = page();
   const html = run(`PVBuilt.home({ area: 'Yorkshire', day: '${DAYS[0]}' })`), t = tile(html);
   assert.ok(t && html.indexOf(t) < html.indexOf('class="area-page"'), 'the tile, above the area\'s waters');
   const w = words(t);
-  assert.match(w, /^In Yorkshire Friday 1 of 2 places at low risk, also Saturday and Sunday/);
+  assert.match(w, /^Low risk in Yorkshire, day by day Friday 1 of 2 places at low risk, also Saturday and Sunday/);
   assert.match(w, /None of 2 at low risk/);
   assert.doesNotMatch(w, /miles/, 'no distance from the middle of an area');
   assert.match(t, /href="\?area=Yorkshire&amp;day=2026-12-12"|href="\?area=Yorkshire&day=2026-12-12"/);
@@ -69,7 +69,7 @@ test('an area\'s page: "In <area>", its own places only, no distances, the day l
 test('one daysNear: the tile on all three is daysNearHtml, and the model has one copy of the counting', () => {
   // Two calls: daysNearHtml, and the next look's Plan day boxes (?ui=next), which read the same counts.
   assert.equal((JS.match(/P\.daysNear\(/g) || []).length, 2);
-  assert.equal((JS.match(/daysNearHtml\(/g) || []).length, 5, 'its definition, two home calls, Plan, an area');
+  assert.equal((JS.match(/daysNearHtml\(/g) || []).length, 6, 'its definition, two home calls, Plan, an area in each look');
   assert.ok(!/betterDay\(/.test(JS));
   assert.doesNotMatch(JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control')), /—|\bbest\b/i);
 });
