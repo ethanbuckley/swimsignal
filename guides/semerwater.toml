@@ -1,6 +1,7 @@
 # Semerwater. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
 # who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# Facts added from the publishers' pages, 21 December 2026 (desk check, not on site).
+checked = 2026-12-21
 how = "desk"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 610 m from the spot's pin, its camera 632 m; checked against its title, its words, its grid reference and the picture.
@@ -18,3 +19,24 @@ source = "https://www.geograph.org.uk/photo/4317393"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Reduced to 960 x 640 and re-encoded as a JPEG, with all metadata removed."
+
+[[fact]]
+topic = "parking"
+text = "Yorkshire Wildlife Trust says parking at the end of Semer Water is managed by a private landowner and charges apply, with informal parking at Marsett or Stalling Busk."
+status = "confirmed"
+source = "https://www.ywt.org.uk/node/425"
+source_name = "Yorkshire Wildlife Trust"
+
+[[fact]]
+topic = "path"
+text = "The Trust asks visitors to the Semer Water reserve to keep to public footpaths, and warns that the track from Marsett is very uneven, with large loose boulders."
+status = "confirmed"
+source = "https://www.ywt.org.uk/node/425"
+source_name = "Yorkshire Wildlife Trust"
+
+[[fact]]
+topic = "rules"
+text = "The National Park Authority says many rivers and lakes in the Yorkshire Dales are privately owned: check access arrangements and get permission where required before entering the water. This is general advice, not permission for this spot."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/plan-your-visit/essential-information/take-care/water-safety-and-swimming/"
+source_name = "Yorkshire Dales National Park Authority"

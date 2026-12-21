@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB" class="nx">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Upstream and history: demonstration</title>
+<!-- The site's own two stylesheets, then the components' one. Served from the repository's root (README.md). -->
+<link rel="stylesheet" href="../../src/dipcast/site/preview/preview.css">
+<link rel="stylesheet" href="../../src/dipcast/site/preview/next.css">
+<link rel="stylesheet" href="upstream-history.css">
+<style>
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(../../src/dipcast/pages/fonts/Figtree-latin.woff2) format("woff2"); }
+.demo { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+.demo header p { margin-top: 6px; max-width: 68ch; font-size: 14px; color: var(--muted); }
+.demo header h1 { margin-top: 20px; font-size: 28px; line-height: 1.15; }
+.demo nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 15px; }
+.demo nav a { min-height: 44px; display: inline-flex; align-items: center; } .demo nav a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.demo .part { margin-top: 32px; } .demo .off { padding: 16px 0; border-top: 1px solid var(--line); max-width: 62ch; } .demo .off h2 { font-size: 22px; }
+</style>
+</head>
+<body>
+<main class="demo">
+  <header><p><b>Demonstration, not a live page.</b> Saved records, read on 21 December 2026. Do not use it to decide on a swim.</p>
+  <nav aria-label="Places"></nav><h1></h1></header>
+  <div class="part" id="up"></div><div class="part" id="past"></div>
+</main>
+<script src="upstream.js"></script>
+<script src="history.js"></script>
+<script>
+(async () => {
+  const get = async f => { const r = await fetch(`data/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
+  const { places } = await get('index.json'), id = new URLSearchParams(location.search).get('place'), p = places.find(x => x.id === id) || places[0];
+  document.querySelector('nav').innerHTML = places.map(x => `<a href="?place=${x.id}"${x === p ? ' aria-current="page"' : ''}></a>`).join('');
+  document.querySelectorAll('nav a').forEach((a, i) => { a.textContent = `${places[i].name} (${places[i].kind})`; });
+  document.querySelector('h1').textContent = p.name;
+  const has = k => p.files.includes(k), up = document.getElementById('up');
+  const [latest, replay, history] = await Promise.all(['latest', 'replay', 'history'].map(k => (has(k) ? get(`${p.id}.${k}.json`) : null)));
+  const t0 = performance.now();
+  if (latest) window.demoUp = Upstream.mount(up, { latest, replay });
+  else up.innerHTML = '<div class="off"><h2>What is happening upstream</h2><p>There is no upstream view for a beach. SwimSignal does not yet trace which rivers, streams and overflows reach a stretch of sea, and tides carry water both ways along the coast. The records below are the beach’s own.</p></div>';
+  const t1 = performance.now();
+  ThenAndNow.mount(document.getElementById('past'), history);
+  window.demoMs = { upstream: t1 - t0, history: performance.now() - t1 };
+  document.body.dataset.ready = '1';
+})().catch(e => { document.querySelector('h1').textContent = 'The saved records could not be read.'; console.error(e); });
+</script>
+</body>
+</html>
