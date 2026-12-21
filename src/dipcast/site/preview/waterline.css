@@ -329,3 +329,4 @@ html.wl.nx h1, html.wl.nx h2, html.wl.nx h3, html.wl .w-nm b, html.wl.nx .nx-rma
   html.wl.nx.pn .w-say .why { margin-top: 8px; } html.wl.nx.pn .w-say .act { margin-top: 6px; } html.wl .w-say .act-go { margin-top: 8px; } html.wl.nx.pn .w-say .pn-not { margin-top: 6px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 22px)); }
 }
 @media (min-width: 1200px) and (max-height: 790px) { html.wl .w-hero { --lane: clamp(236px, calc(100svh - 480px), 560px); } }
+html.wl .w-nocast span { color: #cfe4e4; } html.wl .w-atitle .backline a { width: fit-content; border-radius: 22px; margin-left: -10px; padding: 0 14px 0 8px; background: rgba(5, 28, 36, .5); }
