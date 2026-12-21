@@ -53,7 +53,7 @@ test('ten of the actions, each a name the Worker takes; the spill feed has no pl
   const waiting = used.filter(c => !EVENTS.includes(c));
   assert.deepEqual(waiting, KEPT_ON ? [] : ['keptswim'], 'a name the Worker does not take is sent only behind a switch that is off');
   // savedback, watch, prefs: returning.js (tests/site_returning.test.cjs).
-  // share, sharedopen, install: taken by the Worker, sent by no page yet (actions/README.md, "Sharing").
+  // share, sharedopen, install: keep.js and share.js (checked below).
   // embed: sent by the card on other sites (embed.js), never by the app.
   assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install'].includes(e)).sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
@@ -99,4 +99,12 @@ test('each is counted where it happens, and only once', () => {
   // "Log a swim" pressed; search opened on a phone (the focus handler returns from 620 px), once until it closes.
   assert.match(app, /el\.querySelector\('#swam'\)\.addEventListener\('click', \(\) => countAction\('logswim'\)\);/);
   assert.match(app, /if \(!main\.classList\.contains\('searching'\)\) countAction\('search'\); main\.classList\.add\('searching'\);/);
+});
+
+test('sharing: the three names keep.js sends are ones the Worker takes, by the same rules on objecting as countAction', () => {
+  const keep = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/preview/keep.js'), 'utf8');
+  assert.match(keep, /^const COUNT = true;$/m);
+  const names = [...new Set([...keep.matchAll(/(?<![.\w])count\('(\w+)'\)/g)].map(m => m[1]))].sort();
+  assert.deepEqual(names, ['install', 'share', 'sharedopen']); for (const n of names) assert.ok(EVENTS.includes(n), n);
+  assert.match(keep, /get\('dipcast\.count'\) === 'off' \|\| navigator\.globalPrivacyControl === true \|\| navigator\.doNotTrack === '1'\) return;/);
 });

@@ -15,7 +15,7 @@
 // day picked on the phone map's five-day strip (mapday). README, "What it counts".
 // Three for coming back (21 Dec 2026), none with a spot: a saved place shown again on a later day, at most once a day for
 // a browser (savedback), "Watch this swim" pressed (watch), and what suits you kept (prefs).
-// Three for sharing (21 Dec 2026), none with a spot, taken here before any page sends them: a share button pressed
+// Three for sharing (21 Dec 2026), none with a spot: a share button pressed
 // (share), a shared link opened (sharedopen), and SwimSignal added to a Home Screen (install).
 // Last (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
 // once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".

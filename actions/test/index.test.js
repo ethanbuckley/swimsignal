@@ -31,7 +31,7 @@ const get = (q = '', token = env.READ_TOKEN) => handle(new Request('https://w.ex
 const settle = () => Promise.all(waits);
 
 const BACK = ['savedback', 'watch', 'prefs'];   // coming back, 21 Dec 2026
-const SHARING = ['share', 'sharedopen', 'install'];   // taken before a page sends them
+const SHARING = ['share', 'sharedopen', 'install'];
 const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', ...BACK, ...SHARING];   // the redesign's, 11 Nov 2026, coming back and sharing
 
 test('parseEvent takes every action and a spot id only where one belongs', () => {

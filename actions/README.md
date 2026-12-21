@@ -5,7 +5,7 @@ Checked 12 Nov: the secret `READ_TOKEN` is set (`wrangler secret list`), the rep
 is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. Deployed again on
 21 December 2026, with every name in `EVENTS`, `savedback`, `watch`, `prefs`, `share`, `sharedopen` and `install` included.
 
-A Cloudflare Worker that counts fourteen things done on swimsignal.co.uk, as daily totals. It answers one question that
+A Cloudflare Worker that counts seventeen things done on swimsignal.co.uk, as daily totals. It answers one question that
 Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
 cannot say how many people come back: it keeps nothing that could tell two visitors apart, by design. `savedback` says
 on how many browser-days a saved place was looked at again (docs/RETURNING-2026-12.md, "Counting it").
@@ -28,7 +28,9 @@ on how many browser-days a saved place was looked at again (docs/RETURNING-2026-
 | `savedback` | on the redesign, a place saved in this browser and shown on an earlier day is shown again (`returning.js`, `cameBack`); at most once a day for a browser. Days a browser came back, not people | no |
 | `watch` | "Watch this swim" is pressed on a place's page | no |
 | `prefs` | "Keep these" is pressed on what suits you; not the choices | no |
-| `share`, `sharedopen`, `install` | not sent yet ("Sharing", below) | no |
+| `share` | a share button is pressed (`keep.js`, `share.js`); the press, not a message sent | no |
+| `sharedopen` | a page is loaded from a shared link (`via=share`, or a list after `#list=`); a list link loaded again counts again | no |
+| `install` | the browser says SwimSignal was added to a Home Screen; an iPhone never says so | no |
 | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
 
 The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
@@ -52,15 +54,8 @@ checks the number against `EVENTS`).
 `savedback`, `watch` and `prefs` are in `EVENTS`, the privacy notice and the page (`COUNT_RETURNING`) in one change. In order:
 
 1. (Ethan) From that branch, inside `actions/`: `npx wrangler deploy`.
-2. (Ethan) The GET under "Reading the totals", for today: its `"events"` list should have these three names and the three under "Sharing". Do not post a test event.
+2. (Ethan) The GET under "Reading the totals", for today: its `"events"` list should have these three names and `share`, `sharedopen`, `install`. Do not post a test event.
 3. Merge, moving the privacy notice's date to that day.
-
-## Sharing: taken by the Worker, not sent yet (21 December 2026)
-
-The Worker also takes `share` (a share button pressed), `sharedopen` (a shared link opened) and `install` (added to a Home
-Screen), so that one deploy covers both sets. No page sends them. The change that does must also add them to the privacy
-notice's list and its number (fourteen becomes seventeen), and take them out of `waiting` in `tests/test_action_counts.py`.
-The notice says nothing is stored on the device for counting, so no key may be kept only to count one of them.
 
 `patches/count-kept-swims.patch`, below, was written against the eleven actions before these and no longer applies as it is.
 
