@@ -491,7 +491,70 @@
     "A": null,
     "C": 0.7173
    }
+  },
+  {
+   "source": "pilot",
+   "site": "bw-ukf2208-09702",
+   "item_id": "S2B_T30UXD_20261219T112406_L2A",
+   "tile": "MGRS-30UXD",
+   "acquired": "2026-12-19T11:26:31.836000Z",
+   "read_at": "2026-12-21T15:36:20+00:00",
+   "model_version": "1.0.0",
+   "inputs": {
+    "reading": 0.090579,
+    "core_brightness": 0.01645,
+    "index_iqr": 0.15382,
+    "low_signal": true
+   },
+   "values": {
+    "fallback": 1.0177,
+    "B0": 1.1757,
+    "A": null,
+    "C": 0.8913
+   }
+  },
+  {
+   "source": "pilot",
+   "site": "bw-ukd1101-45800",
+   "item_id": "S2B_T30UVF_20261219T112406_L2A",
+   "tile": "MGRS-30UVF",
+   "acquired": "2026-12-19T11:26:11.799000Z",
+   "read_at": "2026-12-21T15:36:20+00:00",
+   "model_version": "1.0.0",
+   "inputs": {
+    "reading": 0.003175,
+    "core_brightness": 0.04725,
+    "index_iqr": 0.08851,
+    "low_signal": false
+   },
+   "values": {
+    "fallback": 1.0177,
+    "B0": 1.0368,
+    "A": 0.8894,
+    "C": 0.8886
+   }
+  },
+  {
+   "source": "pilot",
+   "site": "bw-ukd1101-45800",
+   "item_id": "S2A_T30UVF_20261219T113408_L2A",
+   "tile": "MGRS-30UVF",
+   "acquired": "2026-12-19T11:36:06.745000Z",
+   "read_at": "2026-12-21T15:36:20+00:00",
+   "model_version": "1.0.0",
+   "inputs": {
+    "reading": -0.018868,
+    "core_brightness": 0.02852,
+    "index_iqr": 0.09882,
+    "low_signal": false
+   },
+   "values": {
+    "fallback": 1.0177,
+    "B0": 1.0018,
+    "A": 0.812,
+    "C": 0.813
+   }
   }
  ],
- "updated": "2026-12-15T01:58:16+00:00"
+ "updated": "2026-12-21T15:36:20+00:00"
 }
