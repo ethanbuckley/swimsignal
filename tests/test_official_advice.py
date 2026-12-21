@@ -134,15 +134,28 @@ def test_superseded_by_an_ended_notice_is_not_shown_and_by_an_open_one_is(tmp_pa
     assert shown(tmp_path, [entry(run)], check)[FRENSHAM][0]["line"] == LINE
 
 
-def test_expiry_stated_and_the_page_term(tmp_path, run):
+def test_stated_expiry_ends_a_notice_and_age_does_not(tmp_path, run):
     check = oa.check_record(run)
     assert shown(tmp_path, [entry(run, expiry="2026-10-26")], check)[FRENSHAM]          # until the end of that day
     assert shown(tmp_path, [entry(run, expiry="2026-10-25")], check) == {}
     page = entry(run, kind="page", draft_id="0123456789ab", reviewed_at="2026-10-12T09:00:00Z")
-    assert shown(tmp_path, [page], check)[FRENSHAM]                                      # day 14 after review
-    assert shown(tmp_path, [page], check, NOW + timedelta(days=1)) == {}                 # day 15: lapsed
-    # A page that states its end keeps it, past the 14 days.
-    assert shown(tmp_path, [dict(page, expiry="2026-11-30")], check, NOW + timedelta(days=10))[FRENSHAM]
+    # Age alone ends nothing: a page notice with no stated end stays, however old the review and the check.
+    assert shown(tmp_path, [page], check, NOW + timedelta(days=1))[FRENSHAM]
+    assert shown(tmp_path, [page], None, NOW + timedelta(days=400))[FRENSHAM][0]["state"] == "stale"
+
+
+def test_due_lists_what_to_read_again_and_hides_nothing(tmp_path, run):
+    check = oa.check_record(run)
+    approvals = oa.load_approvals(write(tmp_path, entry(run)), now=NOW)
+    assert oa.due(approvals, check, NOW) == []
+    later = NOW + timedelta(days=oa.RECHECK_DAYS + 1)
+    [d] = oa.due(approvals, check, later)
+    assert d["spot_id"] == FRENSHAM and d["why"] == "not re-checked since 26 Oct 2026 (stale)"
+    assert oa.shown(approvals, check, later)[FRENSHAM]
+    page = entry(run, kind="page", draft_id="0123456789ab", reviewed_at="2026-10-12T09:00:00Z")
+    approvals = oa.load_approvals(write(tmp_path, page), now=NOW)
+    confirmed = {**check, "drafts": {"0123456789ab": {"status": "open", "flags": [], "fetched_at": check["checked_at"], "line": page["line"]}}}
+    assert "gives no end" in oa.due(approvals, confirmed, NOW + timedelta(days=1))[0]["why"]
 
 
 def test_conflicting_advisories_are_both_shown_newest_first(tmp_path, run):
@@ -323,7 +336,7 @@ def test_restricts_is_the_reviewers_explicit_true_or_false_and_is_carried_as_giv
     legacy = {k: v for k, v in entry(run).items() if k != "restricts"}
     with pytest.raises(oa.ApprovalError, match="missing restricts"):
         oa.load_approvals(write(tmp_path, legacy, name="legacy.json"), now=NOW)
-    # The repo's own file gives its one approval, advice against bathing, as restricting.
+    # The repo's own file gives both approvals (EA and Waverley, Frensham) as restricting.
     mine = oa.load_approvals(oa.APPROVALS_FILE, now=datetime.now(oa.TZ))
-    assert [a["restricts"] for a in mine.values()] == [True]
-    assert [a["line"] for a in mine.values()] == [LINE]
+    assert [a["restricts"] for a in mine.values()] == [True, True]
+    assert [a["line"] for a in mine.values()] == [LINE, "Waverley Borough Council: notice (blue green algae) since 19 Jun 2026"]

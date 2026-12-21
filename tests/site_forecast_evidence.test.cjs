@@ -1,4 +1,4 @@
-// The "Behind this forecast" prototype (prototypes/forecast-evidence-2026-12/behind.js).
+// The "How reliable is this forecast?" prototype (prototypes/forecast-evidence-2026-12/behind.js).
 const test = require('node:test'), assert = require('node:assert');
 const B = require('../prototypes/forecast-evidence-2026-12/behind.js');
 
@@ -11,7 +11,7 @@ const model = (d, ctx = {}) => B.behindModel(d, { generatedAt: AT, now: NOW, ...
 const get = (m, key) => m.rows.find(r => r.key === key);
 const words = m => B.behindHTML(m);
 const record = r => ({ spots: { a: { 1: { days_checked: 20, days_forecast: 40, first_day: '2026-10-12', last_day: '2026-12-20',
-  high_days: 0, spells: 0, hits: 0, false_alarms: 0, comparable: false, ...r } } } });
+  high_days: 0, other_days: 20, spells: 0, hits: 0, misses: 0, false_alarms: 0, comparable: false, ...r } } } });
 
 test('monitors that are not reporting are counted and named as unknown', () => {
   const m = model(spot({ now: { monitored_upstream: 8, discharging_upstream: 0 } }));
@@ -54,15 +54,21 @@ test('a failed forecast gives no rain or monitor rows and says the risk is not k
   assert.deepEqual(m.unknown, ['The sewage spill risk here today is not known.']);
 });
 
-test('the track record never claims a comparison it cannot support', () => {
-  assert.equal(B.trackRecord(spot(), record({})).state, 'no_events');
-  assert.equal(B.trackRecord(spot(), record({ high_days: 3, spells: 2 })).state, 'too_few');
+test('missed days and false alarms are given only with 10 High days and 10 others', () => {
+  assert.equal(B.trackRecord(spot(), record({ high_days: 9, other_days: 11, hits: 3, misses: 6 })).state, 'too_few');
+  assert.doesNotMatch(B.trackRecord(spot(), record({ high_days: 9, other_days: 11, hits: 3, misses: 6 })).say.join(' '), /Warned:|Missed:/);
+  const full = B.trackRecord(spot(), record({ high_days: 11, other_days: 19, hits: 2, misses: 9, false_alarms: 1 }));
+  assert.equal(full.state, 'counts');
+  assert.match(full.say.join(' '), /Warned: 2\. Missed: 9\. It forecast High risk 3 times, and 1 of those was a false alarm\./);
+  assert.match(full.say.join(' '), /not against water samples/);
+});
+
+test('the sample size is always said, and comparisons from development are never', () => {
+  const full = record({ high_days: 12, other_days: 12, hits: 6, misses: 6, comparable: true, against_long_run: { verdict: 'closer' } });
+  assert.match(B.trackRecord(spot(), record({})).say.join(' '), /We could check 20 of 40 forecasts/);
+  assert.doesNotMatch(words(model(spot(), { record: full })), /closer|average|clearly better/);
   assert.equal(B.trackRecord(spot({ id: 'b' }), record({})).state, 'none');
   assert.equal(B.trackRecord(spot(), null).state, 'unavailable');
-  const full = B.trackRecord(spot(), record({ high_days: 12, spells: 6, hits: 6, comparable: true, against_long_run: { verdict: 'unclear' } }));
-  assert.equal(full.state, 'compared');
-  assert.match(full.say.join(' '), /not clearly better or worse/);
-  assert.match(full.say.join(' '), /not a water test/);
 });
 
 test('no overall score or percentage of confidence', () => {
