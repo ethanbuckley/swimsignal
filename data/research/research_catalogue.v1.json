@@ -1788,6 +1788,13 @@
    "branch": "research/sat-rutland-olci-20261220",
    "branch_exists": true,
    "date": "2026-12-20"
+  },
+  "1108": {
+   "n": 1108,
+   "state": "open",
+   "branch": "claude/swim-weather",
+   "branch_exists": true,
+   "date": "2026-12-21"
   }
  },
  "entries": [
@@ -3397,6 +3404,33 @@
    ],
    "prs": [
     345
+   ]
+  },
+  {
+   "id": "lake-wind-exposure",
+   "title": "Wind across a lake, from its shape and the hills",
+   "section": "negative",
+   "topics": [
+    "lakes",
+    "weather"
+   ],
+   "verdict": "Failed: conditions 1 and 2 failed, 3 and 4 held. Held-out variance explained was -0.107 [-0.163, -0.024]. The estimate followed the wind on Windermere and had it the wrong way round on Bassenthwaite.",
+   "scope": "Four buoys in the middle of four Lake District lakes, at assumed positions, against ERA5 wind. It says nothing about wind at a shore, and does not rule out a model with wind blowing along a valley.",
+   "stage": "archived",
+   "stage_note": "The joined estimate is archived. A demonstration (#1108, draft) shows open water and land upwind as two separate shapes, not as wind.",
+   "reopen_when": "The buoys' positions and wind directions, or wind measured at the shores of at least two lakes outside this set.",
+   "records": [
+    {
+     "doc": "docs/LAKE-WIND-EXPOSURE-2026-12.md",
+     "quote": "**Verdict: the test fails. The page may not combine hills and water into one shelter figure.**"
+    },
+    {
+     "doc": "docs/SWIM-WEATHER-2026-12.md",
+     "quote": "**The main finding is a negative one.**"
+    }
+   ],
+   "prs": [
+    1108
    ]
   },
   {
