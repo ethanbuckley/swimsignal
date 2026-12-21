@@ -157,7 +157,7 @@ test("a bathing water's page links its latest lab sample to every sample, once, 
     lab_sample: { taken_at: '2026-09-13T12:27+01:00', ecoli: 630 }, sample_history: { first: '2024-05-02', last: '2026-09-13', samples: 61 }, days: [] };
   const tile = E.evidenceTile(d, NOW, '2026-10-30T11:00:00Z');
   assert.equal((tile.match(/samples\.html/g) || []).length, 1);
-  assert.match(tile, /630 E\.&nbsp;coli per 100&nbsp;ml, taken 13 Sept: <a href="#about-ecoli">under 900<\/a>\. <a href="samples\.html#spot=bw-ukd1101-45800">Every sample here since May 2024<\/a>\./);
+  assert.match(tile, /630 E\.&nbsp;coli per 100&nbsp;ml, taken 13 Sept: <a href="about\.html#ecoli">under 900<\/a>\. <a href="samples\.html#spot=bw-ukd1101-45800">Every sample here since May 2024<\/a>\./);
   // The row itself (the evidence map's copy) and the level are unchanged.
   const row = E.evidenceItems(d, NOW, '2026-10-30T11:00:00Z').rows.find(r => r.what === 'Latest lab sample');
   assert.doesNotMatch(row.say, /samples\.html/);

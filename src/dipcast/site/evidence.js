@@ -112,7 +112,7 @@ function evidenceSample(s, nowMs, html = false) {
   const cmp = q === '<' ? (n <= 900 ? 'under 900' : '') : q === '>' ? (n >= 900 ? 'over 900' : '')
     : n > 900 ? 'over 900' : n === 900 ? 'not over 900' : 'under 900';
   return `${count} E.${sp}coli per 100${sp}ml, taken ${evidenceDate(s.taken_at, nowMs)}`
-    + (cmp ? `: ${html ? `<a href="#about-ecoli">${cmp}</a>` : cmp}` : '') + '.';
+    + (cmp ? `: ${html ? `<a href="about.html#ecoli">${cmp}</a>` : cmp}` : '') + '.';
 }
 
 // The one link from the latest lab sample to every sample here (samples.html), where the build found this bathing

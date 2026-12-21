@@ -34,7 +34,7 @@ test('a bathing water: every item with its age and whose it is, in order, and no
   assert.equal(r[2].say, 'Poor.');
   assert.equal(r[2].src, `<a href="${URL_}">Environment Agency</a>, from its lab samples over up to four seasons`);
   assert.match(r[3].say, /^None seen, 24 Sept?\.$/);
-  assert.match(r[4].say, /^380 E\.&nbsp;coli per 100&nbsp;ml, taken 24 Sept?: <a href="#about-ecoli">under 900<\/a>\.$/);
+  assert.match(r[4].say, /^380 E\.&nbsp;coli per 100&nbsp;ml, taken 24 Sept?: <a href="about\.html#ecoli">under 900<\/a>\.$/);
   assert.equal(gaps.length, 0);
   const html = ev.evidenceTile(cromwheel(), NOW, BUILT);
   // Folded whole, as the day-by-day numbers are: its figures are on the tiles above it.
@@ -103,7 +103,7 @@ test('a lab count at a limit says so, and one from last season gives its year', 
   assert.match(row(cromwheel({ lab_sample: { taken_at: '2026-09-24T10:35+01:00', ecoli: 24196, qualifier: '>' } }), 'Latest lab sample').say, /^Over 24,196 E\./);
   const winter = Date.parse('2027-02-10T12:00:00Z');
   const r = row(cromwheel(), 'Latest lab sample', winter);
-  assert.match(r.say, /taken 24 Sept? 2026: <a href="#about-ecoli">under 900<\/a>\.$/);
+  assert.match(r.say, /taken 24 Sept? 2026: <a href="about\.html#ecoli">under 900<\/a>\.$/);
   assert.equal(r.age, '4 months ago');
   assert.equal(ev.evidenceAge('2026-08-05', NOW), '1 month ago');   // 60 days: months from there
 });
@@ -127,7 +127,7 @@ test('a lab count says whether it is over 900, the line the E. coli estimate is 
   // The words never call the water safe or rated by one sample; on the page the comparison links to
   // what 900 means (the About section: a 90th percentile over four seasons, not a test of one sample).
   for (const n of [10, 900, 3900]) assert.doesNotMatch(said(n), /safe|pass|fail|rating|rated|excellent|good|sufficient|poor/i);
-  assert.match(ev.evidenceSample({ taken_at: '2026-09-24T10:35+01:00', ecoli: 3900 }, NOW, true), /: <a href="#about-ecoli">over 900<\/a>\.$/);
+  assert.match(ev.evidenceSample({ taken_at: '2026-09-24T10:35+01:00', ecoli: 3900 }, NOW, true), /: <a href="about\.html#ecoli">over 900<\/a>\.$/);
   const html = fs.readFileSync(join(__dirname, '../src/dipcast/site/index.html'), 'utf8');
   assert.match(html, /<dt id="about-ecoli">[^]*?900 is the threshold used in the inland "sufficient" classification, which is a 90th-percentile calculation over four seasons, not a pass\/fail test of one sample/);
 });
