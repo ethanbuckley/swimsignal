@@ -9874,7 +9874,7 @@ thing, and nothing said how old each input was in one place.
 
 **What it is** (`preview/fivedays.js`, `fiveDaysHtml` in `app.js`; on the current place page and the next look's). A table
 under the day's conditions: a column for each forecast day, a row for each thing a swimmer plans round.
-- **Pollution**: the day strip's own words and mark (`dayTabs`), so it cannot disagree with the strip.
+- **Pollution**: the day strip's own words and mark (`dayTabs`), so it cannot disagree with the strip. That level is the combined one: the sewage-spill forecast joined with the water's standing record (the Environment Agency's rating, algae, recent samples). A water rated poor with a low spill forecast shows High, and the grid says so under the row and in its footer line (tested in `tests/site_five_days.test.cjs`). Spill probability is still not a water test.
 - **Rain**: the forecast rain in the 2 days to midday that day (`days[].rain_48h_mm`), the figure the Conditions tile uses. A day
   with part of the forecast missing says "part missing" and that it is not a forecast of no rain; a day with no figure says
   "no figure". Neither is 0.

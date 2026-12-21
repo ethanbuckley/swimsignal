@@ -12,6 +12,7 @@ global.OUT_AHEAD_BAND = {low: 'low', normal: 'usual', high: 'high', 'very high':
 global.aheadCurrent = (rs, nowMs) => (rs.ahead || []).filter(x => x.lead >= 1 && x.lead <= 3 && String(x.day) > new Date(nowMs).toLocaleDateString('en-CA', {timeZone: 'Europe/London'}));
 const F = require('../src/dipcast/site/preview/fivedays.js');
 const P = require('../src/dipcast/site/preview/model.js');
+const R_ = require(path.join(SITE, 'levels.js'));
 
 const NOW = Date.parse('2026-12-21T15:00:00Z');
 const DATES = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
@@ -138,4 +139,16 @@ test('late coverage: no forecast for the first days but very high on day five is
   const h = F.html(x, x.cols[0].date, () => '');
   assert.equal((h.match(/No forecast/g) || []).length >= 3, true, 'each empty day says No forecast');
   assert.match(h, /Very high/);
+});
+
+test('a poor rating with a low spill forecast shows High, and the grid says that level is the combined one', () => {
+  const s = spot({source: 'designated', classification: {class: 'Poor', year: 2025}, days: DATES.map(d => ({date: d, risk: 0.01, label: 'low', rain_48h_mm: 0, rain_missing_share: 0, data_status: 'ok'}))});
+  const spillOnly = R_.risk({...s, classification: undefined}, s.days[1]).level;
+  const x = m(s);
+  assert.equal(spillOnly, 'low', 'the spill forecast alone is low');
+  assert.equal(x.cols[1].short, 'High', 'the day strip shows the combined level');
+  const h = F.html(x, x.cols[0].date, () => '');
+  assert.doesNotMatch(h, /sewage spills only/);
+  assert.match(h.replace(/<[^>]+>/g, ' '), /sewage-spill forecast joined with the water.s standing record/);
+  assert.match(h.replace(/<[^>]+>/g, ' '), /a poor rating can show High/);
 });

@@ -126,7 +126,7 @@ function cell(c, key, m) {
   if (key === 'water') return `<span class="fd-v ${c.water.v === null ? 'none' : 'est'}">${esc(c.water.said)}</span>`;
   return `<span class="fd-v${c.air.wind === null ? ' none' : ''}">${esc(c.air.said)}${c.air.wind !== null ? `<small>${esc(c.air.wind)}</small>` : ''}</span>`;
 }
-const rowNote = { level: 'sewage spills only', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind km/h' };
+const rowNote = { level: 'the day strip\'s level', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind km/h' };
 
 function html(m, pick, linkFor) {
   if (!m) return '';
@@ -141,7 +141,7 @@ function html(m, pick, linkFor) {
     <p class="sec-lede">One row for each thing worth checking, one column for each day. Tap a day to read it in words.</p>${adv}
     <div class="fd-scroll"><table class="fd" aria-describedby="fd-foot"><caption class="sr">${esc(m.name)}: the next five days</caption><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div>
     <div class="fd-reads" role="status" aria-live="polite">${reads}</div>
-    <p class="meta" id="fd-foot">The pollution row is the forecast for sewage spills only. ${m.hasRiver ? "The river's level, the water's temperature and the rain are separate: a usual river can still carry sewage, and a warm day says nothing about bacteria." : "The water's temperature and the rain are separate: a warm day says nothing about bacteria."} A forecast, not a water test.</p>
+    <p class="meta" id="fd-foot">The pollution row is the day strip's own level. It is the sewage-spill forecast joined with the water's standing record where there is one (the Environment Agency's rating, algae, recent samples), so a poor rating can show High on a day with few spills. ${m.hasRiver ? "The river's level, the water's temperature and the rain are separate: a usual river can still carry sewage, and a warm day says nothing about bacteria." : "The water's temperature and the rain are separate: a warm day says nothing about bacteria."} A forecast, not a water test.</p>
     <details class="fd-fresh"><summary>How current is each input</summary><ul class="fd-src">${src}</ul>
     <p class="meta">A time is when the input was made or read, in UK time. Where one is missing, its row says so and is never read as fine.</p></details></section>`;
 }
