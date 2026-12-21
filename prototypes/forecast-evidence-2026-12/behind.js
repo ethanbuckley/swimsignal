@@ -1,5 +1,5 @@
 // "Behind this forecast": what a spot's level rests on, what is missing, and how past forecasts did at this
-// spot. A prototype (docs/FORECAST-EVIDENCE-2026-12.md); nothing on the live site loads it.
+// spot. A prototype; nothing on the live site loads it.
 //
 // It adds to evidence.js rather than replacing it: the ages, the overflow and lab sample sentences are that
 // file's own. New here: each row says what kind of thing it is (measured, reported, forecast, estimate),
