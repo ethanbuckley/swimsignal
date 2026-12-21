@@ -177,12 +177,15 @@ const Sites = (() => {
     const foot = ds.map(d => { const cs = found.filter(leveled).map(s => ({ s, c: cellOf(s, (s.days || []).find(x => x.date === d)) }));
       const ok = cs.filter(x => x.c.lv && R.ORDER[x.c.lv] !== undefined && !restricts(x.s)), top = ok.sort((a, b) => R.rank(b.c.lv) - R.rank(a.c.lv))[0];
       const dead = found.filter(s => !leveled(s) && R.daily(s) && R.level(s) === R.NO_FORECAST).length;   // a daily forecast with no level on any day: no forecast
-      const none = cs.filter(x => !x.c.lv).length + dead, other = found.length - cs.length - dead, held = cs.filter(x => x.c.lv && restricts(x.s)).length;
+      const none = cs.filter(x => !x.c.lv).length + dead, other = found.length - cs.length - dead;
+      // A notice that restricts swimming is counted for every venue under one, whether or not it has a forecast that day; a
+      // venue with both is in the missing count too, and the line says so.
+      const held = found.filter(restricts).length, heldMissing = found.filter(s => restricts(s) && !cs.some(x => x.s === s && x.c.lv)).length;
       const miss = [none ? `${none} no forecast` : '', other ? `${other} without a level` : ''].filter(Boolean);
       const lv = top && top.c.lv, partial = miss.length > 0 || held > 0, tn = !lv ? 'na' : partial && R.rank(lv) < 1 ? 'na' : tone(lv);
       const word = !lv ? 'No forecast' : `${cap(lv)} risk`;
       const inc = `${ok.length} of ${found.length} venue${found.length === 1 ? '' : 's'} included`;
-      return `<td class="bd-c"><i class="bd-m ${tn}" aria-hidden="true"></i><span class="bd-w ${tn}">${esc(word)}</span><small>${esc(inc)}</small>${miss.length ? `<small>${esc(`Missing: ${miss.join(', ')}`)}</small>` : ''}${held ? `<small class="bd-held">${esc(`${held} under an official notice: read it first`)}</small>` : ''}</td>`; }).join('');
+      return `<td class="bd-c"><i class="bd-m ${tn}" aria-hidden="true"></i><span class="bd-w ${tn}">${esc(word)}</span><small>${esc(inc)}</small>${miss.length ? `<small>${esc(`Missing: ${miss.join(', ')}`)}</small>` : ''}${held ? `<small class="bd-held">${esc(`${held} under an official notice: read it first${heldMissing ? ` (${heldMissing === held ? (held === 1 ? 'also' : 'all also') : `${heldMissing} also`} counted as missing)` : ''}`)}</small>` : ''}</td>`; }).join('');
     return `<section class="board" aria-labelledby="board-h"><h2 id="board-h" class="bd-h">The venues by day</h2>
       <p class="s-missing">Each cell is that venue's pollution level for that day, as its own page says it. "No forecast" is unknown, not "low risk". The last row is the highest forecast or pollution level that day among the venues that have one. It says how many venues it includes, how many are missing, and how many are under an official notice, which is never counted as a level.</p>
       <p class="bd-hint screen-only">Scroll the table sideways to see every day.</p>

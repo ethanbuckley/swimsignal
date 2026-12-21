@@ -7788,7 +7788,10 @@ forecast day (`board`, `sites.js`). Each cell is the venue's own level for that 
 bar in its colour, so it cannot disagree with the venue's page, the list or an alert. The last row is the highest level among the
 venues that have one that day, named "Highest forecast or pollution level". Each cell of it says how many venues it includes
 ("2 of 3 venues included"), what is missing ("Missing: 1 no forecast, 1 without a level") and, on its own bold line, how many are
-under a notice that restricts swimming ("1 under an official notice: read it first"). A held venue is never counted as a level. A
+under a notice that restricts swimming ("1 under an official notice: read it first"). A held venue is never counted as a level.
+Restrictions are counted for every venue under one, whether or not it has a forecast that day. A venue with both is in the missing
+count too, and the line says so ("2 under an official notice: read it first (1 also counted as missing)"); the venue's own row keeps
+its notice either way. (Fixed 21 December 2026: a venue with a notice and no forecast had dropped out of the restriction count.) A
 low level with anything missing or held is neutral, never a green "Low risk" alone (changed 21 December 2026 from "Low risk at the
 2 venues with a forecast", which did not say how many venues were left out). A day asked for (`&day=`) is marked in its column.
 - **A level is always "Low risk", "High risk", never "Low" alone** (`tests/site_sites.test.cjs` holds this: a bare "low" is

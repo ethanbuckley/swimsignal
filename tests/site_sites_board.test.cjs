@@ -208,3 +208,22 @@ test('the last row is named the highest forecast or pollution level, and the not
   assert.match(text(h), /how many venues it includes, how many are missing, and how many are under an official notice/);
   assert.doesNotMatch(text(h), /with a forecast"?\s*<|Highest at any venue/);
 });
+
+test('a venue under a restricting notice with no forecast that day is in both counts, and the line says so', () => {
+  L.setToday(DAYS[0]);
+  const item = {line: 'Environment Agency: advice against bathing (sewage) since 17 Dec 2026', publisher: 'Environment Agency', since: '2026-12-17', checked: '2026-10-02', state: 'checked', restricts: true};
+  const held = {...LATE, id: 'held', name: 'Held', official: [item]};            // no forecast days 1 to 3, levels on days 4 and 5
+  const none = mk('none', 'None', [null, null, null, null, null], {official: [{...item}]});   // no level on any day, also restricted
+  const h = S.view({...DATA, spots: [held, none, henley]}, {ids: ['held', 'none', 'thames-henley']}, NOW, '');
+  const f = foot(h);
+  // day one: henley has a level; held and none are restricted and missing
+  assert.match(f[0].small, /1 of 3 venues included/);
+  assert.match(f[0].small, /Missing: 2 no forecast/);
+  assert.match(f[0].small, /2 under an official notice: read it first \(all also counted as missing\)/);
+  // day four: held has a level but is restricted, so it is held, not counted as a level, and not missing
+  assert.match(f[3].small, /2 under an official notice: read it first \(1 also counted as missing\)/);
+  assert.doesNotMatch(f[3].small, /Missing: [^|]*2/);
+  // the venue's own notice is still on its own row
+  assert.equal((h.match(/<a href="spot\/held\/">[\s\S]*?<\/tr>/)[0].match(/Official notice: read it first/g) || []).length, 5);
+  assert.match(h.match(/<a href="spot\/none\/">[\s\S]*?<\/tr>/)[0], /bd-all/);
+});
