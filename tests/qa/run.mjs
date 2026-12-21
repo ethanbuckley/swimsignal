@@ -86,7 +86,7 @@ for (const browserName of browsers) {
         // Accessibility rules do not depend on the engine or much on the size: run on a phone and a laptop in Chromium.
         if (browserName === 'chromium' && ['phone', 'macbook-13'].includes(size)) r.axe = await axe(s.page);
         if (['phone', 'macbook-13'].includes(size) && ['home', 'place-river', 'plan', 'saved-three', 'map'].includes(id)) r.keyboard = await keyboard(s.page);
-        for (const h of await s.page.locator('a[href]').evaluateAll(as => as.map(a => a.href))) if (h.startsWith(base) && !hrefs.has(h.split('#')[0])) hrefs.set(h.split('#')[0], id);
+        for (const h of await s.page.locator('a[href]').evaluateAll(as => as.map(a => a.href.baseVal === undefined ? a.href : new URL(a.href.baseVal, document.baseURI).href))) if (h.startsWith(base) && !hrefs.has(h.split('#')[0])) hrefs.set(h.split('#')[0], id);
       } catch (e) { r.failed = e.message.split('\n')[0]; }
       r.errors = [...new Set(s.log.errors)];
       r.bad = [...new Set(s.log.bad)];
