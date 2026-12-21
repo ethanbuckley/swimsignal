@@ -400,7 +400,7 @@ const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.
 // none, places at low risk, in photographs standing in the water.
 function nxHome() {
   const day = homeDay(), q = (route.q || '').trim(), mine = mineOf(), own = mine.length > 0;
-  const list = q ? [] : own ? [...mine.slice(0, 5), ...wlCovers(day, 9).filter(s => !mine.includes(s))].slice(0, 5) : wlCovers(day, 5);
+  const list = own ? [...mine.slice(0, 5), ...wlCovers(day, 9).filter(s => !mine.includes(s))].slice(0, 5) : wlCovers(day, 5);
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">
     <section class="w-hero"><div class="w-words"><h1 id="title" tabindex="-1">Where do you swim?</h1>
       <p class="nx-lede">Sewage pollution forecast for ${DATA.spots.length} rivers and lakes<span class="w-more">, five days ahead</span>. Not a water test.</p></div>
@@ -408,13 +408,14 @@ function nxHome() {
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
-      ${q ? '' : `${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
-      <ul class="w-lanes" aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s))).join('')}</ul>${wlWave('w-top')}`}</section>
+      ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
+      <ul class="w-lanes" aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}</ul>${wlWave('w-top')}</section>
     <div id="results" class="w-body">${nxResults(day)}</div>
     ${foot()}
   </main>${nxTabbar()}`;
 }
-const wlLane = (s, i, day, kept) => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(kept ? subOf(s) : s.area || '')}</span></span>
+// The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
+const wlLane = (s, i, day, kept, soon = true) => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(kept ? subOf(s) : s.area || '')}</span></span>
   ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
 // How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
