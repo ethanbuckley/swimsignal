@@ -1446,3 +1446,39 @@ svg.wl-map circle.here { fill: var(--card); stroke: var(--ink); stroke-width: 2.
 /* Water temperature for the time of year (docs/DESIGN.md, 20 December 2026): the same spacing as the wildlife sheet. */
 .wseason > p { font-size: var(--fs-note); margin-top: 8px; }
 .wseason .small { font-size: var(--fs-meta); color: var(--muted); }
+
+/* Five days here (preview/fivedays.js; docs/DESIGN.md, "Five days here"): a grid of days by readings. Tokens only. */
+.fivedays { margin: 20px 0; }
+.fivedays .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fd-scroll { overflow-x: auto; margin: 10px 0 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-tile); -webkit-overflow-scrolling: touch; }
+table.fd { width: 100%; min-width: 340px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+table.fd thead td { width: 25%; }
+table.fd th, table.fd td { padding: 0; text-align: center; vertical-align: middle; }
+.fivedays th.fd-r { text-align: left; padding: 10px 8px 10px 12px; font: 600 var(--fs-note)/1.25 var(--font-text); color: var(--ink); }
+.fd-r small { display: block; margin-top: 2px; font: 400 var(--fs-tiny)/1.25 var(--font-text); color: var(--muted); }
+.fd-col { display: grid; gap: 1px; width: 100%; min-height: 48px; margin: 0; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); font: 600 var(--fs-tiny)/1.2 var(--font-text); cursor: pointer; }
+.fd-col span { font-size: var(--fs-note); color: var(--ink); }
+.fd-col:hover { background: var(--hover); }
+.fd-col[aria-pressed="true"] { background: var(--active); border-top: 3px solid var(--ink); padding-top: 5px; color: var(--ink); }
+.fd-col:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.fd-c { padding: 10px 2px; border-top: 1px solid var(--line); font-size: var(--fs-note); color: var(--ink); }
+.fd-c.sel { background: var(--hover); }
+.fd-v { display: inline-block; font-weight: 600; line-height: 1.2; }
+.fd-v small { display: block; margin-top: 2px; font: 400 var(--fs-tiny)/1.2 var(--font-text); color: var(--muted); }
+.fd-v.none { font-weight: 400; font-size: var(--fs-tiny); color: var(--muted); }
+.fd-v.forecast, .fd-v.est { font-weight: 400; color: var(--ink); }
+table.fd td.fd-c { padding: 10px 3px; }
+.fd-lvl { display: inline-grid; justify-items: center; gap: 4px; font: 600 var(--fs-tiny)/1.1 var(--font-text); color: var(--ink); }
+.fd-mark { display: block; width: 100%; min-width: 28px; height: 6px; border-radius: 3px; background: var(--unknown); }
+.fd-lvl.lv-low .fd-mark { background: var(--low); } .fd-lvl.lv-moderate .fd-mark { background: var(--moderate); } .fd-lvl.lv-high .fd-mark { background: var(--high); }
+.fd-lvl.lv-veryhigh .fd-mark { background: var(--veryhigh); } .fd-lvl.lv-clear .fd-mark { background: var(--clear); }
+.fd-lvl.lv-low { color: var(--k-low); } .fd-lvl.lv-moderate { color: var(--k-moderate); } .fd-lvl.lv-high { color: var(--k-high); }
+.fd-lvl.lv-veryhigh { color: var(--k-veryhigh); } .fd-lvl.lv-clear { color: var(--k-clear); } .fd-lvl.lv-none { color: var(--k-na); }
+.fd-read { min-height: 3.6em; margin: 4px 0 8px; font-size: var(--fs-note); line-height: 1.45; color: var(--ink); }
+.fd-adv { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--notice-line); border-radius: var(--radius); background: var(--notice-bg); font-size: var(--fs-note); }
+.fd-fresh { margin: 10px 0 0; }
+.fd-fresh summary { cursor: pointer; font-weight: 600; font-size: var(--fs-note); }
+.fd-src { margin: 8px 0; padding: 0; list-style: none; font-size: var(--fs-note); }
+.fd-src li { padding: 6px 0; border-top: 1px solid var(--line); }
+.fd-src li > span { display: block; font-weight: 600; }
+.fd-old { color: var(--k-high); }
