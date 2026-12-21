@@ -46,7 +46,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
     assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "index.html", "map.js", "map.json",
-                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "wildlife.js", "yesterday.js"]
+                                                     "model.js", "next.css", "preview.css", "rain.js", "river.js", "spot", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
@@ -181,7 +181,7 @@ def test_a_place_page_as_the_sites_own_would_be_indexed_at_the_sites_address():
     assert '<link rel="canonical" href="https://example.org/spot/a/">' in page
     assert "noindex" not in page and "SwimSignal preview" not in page and "A redesign kept beside" not in page and "one\n     folder down" not in page
     assert '"@type":"Place"' in page and '"@id":"https://example.org/spot/a/#place"' in page
-    assert '<base href="../../">' in page and '<html lang="en-GB" data-home="" class="nx">' in page and page.count("<base ") == 1
+    assert '<base href="../../">' in page and '<html lang="en-GB" data-home="" class="nx pn wl">' in page and page.count("<base ") == 1
     assert '<link rel="manifest" href="manifest.webmanifest">' in page   # the Home Screen app opens these pages
     assert "noindex" in bs.preview_place_page(shell, _forecast_spot(), "https://example.org/")
 
@@ -281,7 +281,7 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_
     for name, page, base in (("home", home, "./"), ("place", place, "../../"), ("plan", (site / "plan" / "index.html").read_text(), "../"),
                              ("saved", (site / "saved" / "index.html").read_text(), "../")):
         head = page.split("</head>")[0]
-        assert '<html lang="en-GB" data-home="" class="nx">' in page and head.count("<base ") == 1 and f'<base href="{base}">' in head, name
+        assert '<html lang="en-GB" data-home="" class="nx pn wl">' in page and head.count("<base ") == 1 and f'<base href="{base}">' in head, name
         assert '<script src="preview/app.js"></script>' in page and '<link rel="manifest" href="manifest.webmanifest">' in head, name
         assert "SwimSignal preview" not in page and "This preview" not in page, name
         assert ("noindex" in head) is (name == "saved"), name   # Saved is this browser's own list, as the app's page is

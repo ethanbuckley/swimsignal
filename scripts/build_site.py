@@ -3344,7 +3344,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
@@ -4232,7 +4232,7 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#f2f5f6">\n'
+        '<meta name="theme-color" content="#edf4f3">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
         f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
@@ -5225,7 +5225,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#edf4f3">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1

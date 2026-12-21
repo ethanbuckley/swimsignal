@@ -43,7 +43,7 @@ test('a place lists the exhibits that hold its record, each opened on it', () =>
   assert.match(sec, /Not a toxin measurement\./);
   assert.match(sec, /It changes nothing in this forecast\. <a href="lab\/">All eleven exhibits<\/a> · <a href="research\.html">Research and data<\/a><\/p>/);
   const rec = page.indexOf('id="record"');
-  assert.ok(rec > page.indexOf('id="answer-h"') && page.indexOf('id="lab-exhibits"') > rec && page.indexOf('id="lab-exhibits"') < page.indexOf('id="place"'),
+  assert.ok(rec > page.indexOf('id="answer-h"') && page.indexOf('id="lab-exhibits"') > rec && page.indexOf('id="lab-exhibits"') < page.indexOf('</main>'),
     'inside the record\'s sheet, never above the answer');
   // Its id is its own: "evidence" is the record's "What the level rests on" (evidence.js), and a link to one must not land on the other.
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../src/dipcast/site/evidence.js'), 'utf8'), /id="lab-exhibits"/);
@@ -56,7 +56,7 @@ test('a lake with algae checks gets a Research Lab tile that leads with them, th
   const out = built([place('bw-ukd1203-45625', {kind: 'lake', location: {mode: 'lake'}})],
     {'bw-ukd1203-45625': {id: 'bw-ukd1203-45625', contributors: [], lab}});
   const page = out.spots['bw-ukd1203-45625'];
-  const tile = page.slice(page.indexOf('data-sec="lab"'), page.indexOf('id="place"'));
+  const tile = page.slice(page.indexOf('data-sec="lab"'), page.indexOf('</main>'));
   assert.match(tile, /<h2 id="labx-h"><button type="button" class="sec-h"[^>]*>Research Lab<\/button><\/h2>/);
   assert.match(tile, /<span class="fig-k">Algae checks<\/span><span class="fig">23<small>of 125<\/small><\/span><span class="say">Visits when the Environment Agency's sampler saw algae, 2020 to 2026\.<\/span>/);
   assert.match(tile, /<span class="say sub">Last clear satellite pass: 30 Sept? \(how green the water looked, not a toxin test\)\.<\/span>/);
@@ -64,7 +64,7 @@ test('a lake with algae checks gets a Research Lab tile that leads with them, th
   assert.match(tile, /The Environment Agency&#39;s sampler saw algae on 23 of 125 visits, 2020 to 2026\./);
   assert.match(tile, /57 E\. coli samples here, 3 over 900/);
   assert.equal(page.split('id="lab-exhibits"').length, 2, 'once: in the tile, not also in the record');
-  assert.ok(page.indexOf('data-sec="record"') < page.indexOf('data-sec="lab"') && page.indexOf('data-sec="lab"') < page.indexOf('id="place"'));
+  assert.ok(page.indexOf('data-sec="record"') < page.indexOf('data-sec="lab"') && page.indexOf('data-sec="lab"') < page.indexOf('</main>'));
 });
 
 test('checks and no pass: no satellite line; a pass and no checks leads with its date; a river keeps the exhibits in the record', () => {
@@ -126,7 +126,7 @@ test('a river place with its own Lab result gets the tile: the test on its past 
     c: {id: 'c', lab: {lg: [1, 1]}},
     q: {id: 'q', lab: {ws: 'w'}},
     k: {id: 'k', lab: {sg: [80, 0, '2023', '2026'], lg: [4, 0.5]}}});
-  const tile = id => { const p = out.spots[id]; return p.slice(p.indexOf('data-sec="lab"'), p.indexOf('id="place"')); };
+  const tile = id => { const p = out.spots[id]; return p.slice(p.indexOf('data-sec="lab"'), p.indexOf('</main>')); };
   // Exhibit 3: how the estimate did on this place's own samples, in hindsight, and never called today's water.
   assert.match(tile('t'), /<span class="fig-k">Forecast checked here<\/span><span class="fig">9<small>of 17 flagged<\/small><\/span><span class="say">Of 17 past samples over 900 E\. coli here, the estimate rebuilt afterwards would have flagged 9 and missed 8\.<\/span><span class="say sub">11 false alarms in 40 samples under 900\. A test of the estimate on past days, not of today's water\.<\/span>/);
   assert.equal(out.spots.t.split('id="lab-exhibits"').length, 2, 'the exhibits move into the tile\'s sheet');

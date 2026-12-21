@@ -1,6 +1,0 @@
-/* The review's own strip: which treatment is on. Never part of a design. */
-#tx-switch { position: fixed; z-index: 2000; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: #10191d; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); font: 600 13px/1 system-ui, sans-serif; white-space: nowrap; }
-#tx-switch a { display: grid; place-items: center; min-height: 36px; padding: 0 12px; border-radius: 9px; color: #c9d4d8; text-decoration: none; }
-#tx-switch a:hover { color: #fff; } #tx-switch a[aria-current] { background: #fff; color: #10191d; }
-@media (max-width: 959px) { #tx-switch { bottom: calc(72px + env(safe-area-inset-bottom)); } #tx-switch a { padding: 0 9px; font-size: 12px; } }
-@media print { #tx-switch { display: none; } }
