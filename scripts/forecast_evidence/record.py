@@ -1,4 +1,4 @@
-"""How the forecast level has done at each spot, one spot at a time (docs/FORECAST-EVIDENCE-2026-12.md).
+"""How the forecast level has done at each spot, one spot at a time.
 
 Reads the published data/verification_spots_live.csv (one row per spot, target day and lead: the forecast
 index as issued, the index worked out from the spills that happened, and the long-run reference) and writes
