@@ -120,7 +120,7 @@ function readOf(c, m) {
 const ROWS = [
   ['Pollution', 'level'], ['Rain', 'rain'], ['River', 'river'], ['Water', 'water'], ['Air', 'air']];
 function cell(c, key, m) {
-  if (key === 'level') return `<span class="fd-lvl ${esc(c.cls || '')}">${c.short ? '<i class="fd-mark" aria-hidden="true"></i>' : ''}${esc(c.short || '–')}</span>`;
+  if (key === 'level') return `<span class="fd-lvl ${esc(c.cls || '')}">${c.short ? '<i class="fd-mark" aria-hidden="true"></i>' : ''}${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</span>`;
   if (key === 'rain') return `<span class="fd-v${c.rain.v === null ? ' none' : ''}">${esc(c.rain.v === null ? c.rain.said : mm(c.rain.v))}</span>`;
   if (key === 'river') return c.river ? `<span class="fd-v ${c.river.kind}">${esc(c.river.said)}</span>` : '';
   if (key === 'water') return `<span class="fd-v ${c.water.v === null ? 'none' : 'est'}">${esc(c.water.said)}</span>`;
@@ -132,7 +132,7 @@ function html(m, pick, linkFor) {
   if (!m) return '';
   const rows = ROWS.filter(([, k]) => k !== 'river' || m.hasRiver);
   const sel = m.cols.find(c => c.date === pick) || m.cols.find(c => c.isToday) || m.cols[0];
-  const head = m.cols.map(c => `<th scope="col" class="fd-h${c.isToday ? ' on' : ''}"><button type="button" class="fd-col" data-fd="${esc(c.date)}" aria-pressed="${c.date === sel.date}" aria-label="${esc(readOf(c, m))}">${esc(c.name)}<span>${esc(c.dom)}</span></button></th>`).join('');
+  const head = m.cols.map(c => `<th scope="col" class="fd-h${c.isToday ? ' on' : ''}"><button type="button" class="fd-col" data-fd="${esc(c.date)}" aria-pressed="${c.date === sel.date}" aria-label="${esc(`${c.name} ${c.dom}, ${c.short ? `${c.short.toLowerCase()} risk` : 'no forecast'}`)}">${esc(c.name)}<span>${esc(c.dom)}</span></button></th>`).join('');
   const body = rows.map(([label, key]) => `<tr><th scope="row" class="fd-r">${esc(label)}<small>${esc(rowNote[key])}</small></th>${m.cols.map(c => `<td class="fd-c${c.date === sel.date ? ' sel' : ''}" data-fd-cell="${esc(c.date)}">${cell(c, key, m)}</td>`).join('')}</tr>`).join('');
   const reads = m.cols.map(c => `<p class="fd-read" data-fd-read="${esc(c.date)}"${c.date === sel.date ? '' : ' hidden'}>${esc(readOf(c, m))}${linkFor ? ` <a href="${esc(linkFor(c))}">Show ${esc(c.isToday ? 'today' : c.name)} above</a>` : ''}</p>`).join('');
   const adv = m.official ? `<p class="fd-adv" role="note"><b>${m.official.restricts ? 'Official advice applies here.' : 'An official notice applies here.'}</b> It comes before every row below and is not changed by any of them.</p>` : '';

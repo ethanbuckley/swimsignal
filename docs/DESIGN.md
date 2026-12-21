@@ -9885,6 +9885,8 @@ under the day's conditions: a column for each forecast day, a row for each thing
 - **Water**: today's estimate and the four days of `water_temp_days`, always "estimate", never a reading.
 - **Air**: the day's highest temperature, with the wind in km/h under it; the sentence adds gusts and daylight.
 
+**Words.** The pollution row uses the day strip's own short words ("Low", "Moderate"), as the strip above it does; the rule that a level is always written "Low risk" is the sites view's and Plan's tables' (`site_sites.test.cjs`), and the grid's buttons and sentences say "low risk". A day with no level says "No forecast". The forecast's time is `generated_at`, as the page's "Issued" line uses it; a place's `query.issued_at` can be a few minutes earlier (14:03 against 14:08 on 21 December).
+
 **Interaction.** Each column is a button (`aria-pressed`); a tap or Left and Right arrows read that day in sentences under the
 grid (`role="status"`, so a screen reader hears it), with a link "Show Thursday above" that changes the day the page is drawn
 for. Nothing in the grid changes the page by itself. The grid scrolls sideways under 340 px.
