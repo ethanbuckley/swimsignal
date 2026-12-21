@@ -10071,3 +10071,20 @@ and what is counted are in `docs/RETURNING-2026-12.md`.
 
 Each part is one call in `app.js` (`PVReturn.homeSlot`, `placeSlot`, `savedSlot`, `drawn`), returning markup or nothing, so a
 new treatment of Home or the place page can move it.
+
+## Sharing and keeping (21 December 2026)
+
+`preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at
+the end of `draw()`.
+
+- **The picture** of a place now carries the place's photo with its credit and date, the water and air where the page
+  has them, when it was made, and the place's address for that day. "For a story" is the same at 1080 x 1920, clear of a
+  story app's own buttons at the foot. In Facebook's and Instagram's browsers, where a download often does nothing, the
+  picture is shown to press and hold.
+- **A day with friends**: on Saved, the places in the list shown and one day, as a link (`lists.js` `shareHash` with
+  `day=`). A link for a day the forecast no longer covers says so.
+- **The Home Screen**: offered only once a place is saved, on Saved and on a saved place's page, in the page's flow,
+  never fixed over the tab bar. "Not now" puts it away for good. An iPhone's Home Screen app keeps its own storage, so
+  the steps start with copying the link to the saved places.
+- **Offline**: a notice with the forecast's issue time whenever the device says it is offline. A page left for more than
+  30 minutes is loaded afresh on return, unless something typed would be lost.
