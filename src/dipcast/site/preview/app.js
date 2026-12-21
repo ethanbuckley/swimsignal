@@ -1797,6 +1797,9 @@ async function mountClear(s) {
       } catch (e) { b.disabled = false; msg.textContent = `Could not change ${kind === 'low' ? 'this alert' : 'alerts for this date'}: ${e.message}.`; }
     }));
   };
+  // "Watch this swim" (returning.js, PVReturn), where it is loaded, is the way to ask about one day: this offers no second
+  // one. An alert already on for the day still shows, with the way to stop it.
+  if (kind === 'date' && window.PVReturn && !isOn()) return;
   paint();
 }
 // At a saved place with a daily forecast, once the build turns it on (DATA.push.suits, DIPCAST_PUSH_SUITS): the days that
