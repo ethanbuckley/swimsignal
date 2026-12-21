@@ -1,6 +1,7 @@
 """What SwimSignal holds about each place: a coverage matrix and one record per place with each value's source.
 
-    uv run python scripts/location_coverage.py                 # from the committed files; no request
+    uv run python scripts/location_coverage.py                 # from the committed files; no request, many waters unnamed
+                                                               # (the committed coverage.csv was made with --site)
     uv run python scripts/location_coverage.py --site SITE     # also name and place every water, from SITE/water/index.json
 
 Writes docs/location-coverage/ (coverage.csv, SUMMARY.md) and, in prototypes/location-intelligence-2026-12/, records.json
