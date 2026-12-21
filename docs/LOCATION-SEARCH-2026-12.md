@@ -1,6 +1,6 @@
 # Location search: benchmark, a new search module and a prototype (21 December 2026)
 
-Nothing here changes the live site. `src/dipcast/site/placesearch.js` is not loaded by any page.
+The new module is `src/dipcast/site/placesearch.js`. How the site uses it is under "On the site" below.
 
 ## Result
 
@@ -87,16 +87,14 @@ or left out: the module works without any of these files.
 `node prototypes/location-search/build.cjs out.html` writes one self-contained page with keyboard control,
 photos, recent picks, nearby places and today's level and notices read from the live site.
 
-## Putting it on the site (for whoever owns `preview/app.js`)
+## On the site
 
-The redesign has three searches. Each can call one engine:
+The redesign's Home and Map searches call the new module **only when their own search finds nothing**
+(`preview/app.js`, `widerHtml`). Searches that already worked give the same results as before. The module and the
+extra files (rivers and lakes, Scottish places) are fetched at that moment, not on page load.
 
-1. **Home** (`resultsHtml`): replace `findSpots`, `findTowns`, `findWaters` and the order logic with
-   `engine.search(q, {here})`, and draw by `type`.
-2. **Map** (`nxMapOffers`): the same call. A `map` result moves the map to `lat`, `lon`.
-3. **Plan** (`offersHtml`): filter to `forecast`, rivers and `place`. `planRivers` stays for "from a river".
+Measured this way on the 258 queries, an accepted place is first for 97% and something is shown for every query
+that should have an answer. The module on its own scores 99%: the difference is where the old search returns a
+weaker answer, so the new one is not asked. Run `node tests/search/evaluate.cjs`.
 
-Build the engine once, then again when a lazily fetched file arrives (about 110 ms each time here). Add
-`placesearch.js` to the preview's script list, and it and `places_scotland.json` to the build's copied files. Keeping recent picks stores
-something new in the browser, so the privacy notice needs a line before that part ships. The list of suggestions
-is a new pattern against `docs/DESIGN.md`, which has results drawn under the field. The design owner decides.
+Not done: Plan a swim's search is unchanged. Recent picks are not kept, so the privacy notice needs no change.
