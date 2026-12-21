@@ -34,6 +34,8 @@ const PAGES = [
   ['index.html', '#spots li, #spots .area'],
   ...IDS.map(id => [`index.html?spot=${id}`, '#result h1']),
   [`organisers.html#spot=${IDS[0]}&date=${DAY}`, '#event h2, #event h3'],
+  // The organiser board (21 Dec 2026): a name declared twice in sites.js stopped organisers.html drawing, and no Node test loads the page.
+  [`sites.html#spots=${IDS.slice(0, 2).join(',')}&name=Smoke`, '.bd-c, .bd-all'],
   [`embed.html?spot=${IDS[0]}`, 'h1.name'],
   [`record.html#spot=${IDS[0]}&day=${DAY}`, '#record h2, #record table, #record p'],
   // Plan a swim from a town, given by its place, so no place list is needed.

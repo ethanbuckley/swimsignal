@@ -149,14 +149,14 @@ const Sites = (() => {
   // "No forecast" and counts as unknown, never as low. Official advice stays on the venue's row. The foot row is the
   // highest level at any venue that day, with how many venues have none to count. Only for two venues or more.
   // A day's level only where levels.js gives it one of the four; any other answer for a day (no forecast, a cover level) is none.
-  const dayLevel = (s, x) => { const lv = x ? R.risk(s, x).level : null; return lv && R.ORDER[lv] !== undefined ? lv : null; };
-  const cellOf = (s, x) => { const lv = dayLevel(s, x);
+  const levelOn = (s, x) => { const lv = x ? R.risk(s, x).level : null; return lv && R.ORDER[lv] !== undefined ? lv : null; };
+  const cellOf = (s, x) => { const lv = levelOn(s, x);
     return { lv, tone: lv ? tone(lv) : 'na', word: lv ? `${cap(lv)} risk` : 'No forecast', said: lv ? `${lv} risk` : 'no forecast' }; };
   // A venue is drawn day by day when it has a daily forecast and any of its days has a level. The headline (R.level) is the near
   // term's and can be "no forecast" while a later day has a level (no forecast for now, today and tomorrow, very high on day five),
   // so it never decides this alone: only a venue whose headline is a cover (nothing upstream) or with no level on any day is
   // one cell across (docs/DESIGN.md, "The organiser board", 21 Dec 2026 review).
-  const leveled = s => R.daily(s) && (R.ORDER[R.level(s)] !== undefined || (s.days || []).slice(0, 5).some(x => dayLevel(s, x) !== null));
+  const leveled = s => R.daily(s) && (R.ORDER[R.level(s)] !== undefined || (s.days || []).slice(0, 5).some(x => levelOn(s, x) !== null));
   function boardDays(found) {
     const s = found.find(leveled) || found.find(x => (x.days || []).length);
     return s ? (s.days || []).slice(0, 5).map(x => x.date) : [];
