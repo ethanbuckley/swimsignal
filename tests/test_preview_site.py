@@ -45,8 +45,9 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
-    assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "index.html", "map.js", "map.json",
-                                                     "model.js", "next.css", "preview.css", "rain.js", "returning.css", "returning.js", "river.js", "spot", "waterline.css", "wildlife.js", "yesterday.js"]
+    assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "index.html", "keep.js", "map.js", "map.json",
+                                                     "model.js", "next.css", "preview.css", "rain.js", "returning.css", "returning.js", "river.js", "share.css", "share.js",
+                                                     "spot", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
