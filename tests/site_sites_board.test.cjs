@@ -142,3 +142,60 @@ test('a notice that does not restrict still marks the row but keeps the level co
 test('a phone is told the table scrolls', () => {
   assert.match(draw(['thames-henley', 'eden-lazonby']), /Scroll the table sideways to see every day\./);
 });
+
+// Review of 21 December (second): a venue's headline is the near term's, so "no forecast" for now, today and tomorrow hid a
+// very high day five. Each forecast day is judged on its own.
+const mk = (id, name, levels, extra = {}) => ({...henley, id, name, now: {label: null}, ...extra,
+  days: DAYS.map((d, i) => levels[i] ? day(d, levels[i][0], levels[i][1], 1) : {...day(d, null, null, null), data_status: 'missing'})});
+const LATE = mk('late', 'Late', [null, null, null, ['moderate', 0.3], ['very high', 0.9]]);
+const EARLY = mk('early', 'Early', [['low', 0.01], ['moderate', 0.3], null, null, null], {now: {label: 'low'}});
+const cells = (h, id) => [...h.match(new RegExp(`<a href="spot\\/${id}\\/">[\\s\\S]*?<\\/tr>`))[0].matchAll(/data-lv="([^"]*)"[\s\S]*?class="bd-w ([a-z]*)">([^<]*)</g)].map(m => [m[1], m[3]]);
+
+test('late coverage: no forecast now, today and tomorrow but very high on day five is drawn day by day', () => {
+  L.setToday(DAYS[0]);
+  assert.equal(L.level(LATE), L.NO_FORECAST, 'the headline is the near term\'s and has no forecast');
+  assert.equal(L.risk(LATE, LATE.days[4]).level, 'very high', 'the engine has a level for day five');
+  const h = S.view({...DATA, spots: [LATE, henley]}, {ids: ['late', 'thames-henley']}, NOW, '');
+  assert.doesNotMatch(h, /class="bd-all/);
+  assert.deepEqual(cells(h, 'late'), [['', 'No forecast'], ['', 'No forecast'], ['', 'No forecast'], ['moderate', 'Moderate risk'], ['very high', 'Very high risk']]);
+});
+
+test('late coverage in the foot: day five is very high, and the early days are qualified, neutral and counted', () => {
+  const f = foot(S.view({...DATA, spots: [LATE, henley]}, {ids: ['late', 'thames-henley']}, NOW, ''));
+  assert.deepEqual([f[4].tone, f[4].word, f[4].small], ['veryhigh', 'Very high risk', '']);   // both venues have a level on day five: nothing to qualify
+  assert.deepEqual([f[0].tone, f[0].word], ['na', 'Low risk at the 1 venue with a forecast']);
+  assert.match(f[0].small, /1 no forecast/);
+});
+
+test('late coverage in the CSV: every day is a row with its own level, "no forecast" where there is none', () => {
+  const rows = S.boardCsv(DATA, [LATE], '').split('\n').filter(l => l && !l.startsWith('#')).slice(1).map(l => l.split(','));
+  assert.deepEqual(rows.map(r => [r[2], r[3]]), [[DAYS[0], 'no forecast'], [DAYS[1], 'no forecast'], [DAYS[2], 'no forecast'], [DAYS[3], 'moderate'], [DAYS[4], 'very high']]);
+});
+
+test('early coverage: levels now and tomorrow, then no forecast, is drawn day by day and the later days are unknown, not low', () => {
+  const h = S.view({...DATA, spots: [EARLY, lazonby]}, {ids: ['early', 'eden-lazonby']}, NOW, '');
+  assert.deepEqual(cells(h, 'early'), [['low', 'Low risk'], ['moderate', 'Moderate risk'], ['', 'No forecast'], ['', 'No forecast'], ['', 'No forecast']]);
+  const f = foot(h);
+  assert.equal(f[2].small, '1 no forecast'); assert.equal(f[2].word, 'Moderate risk at the 1 venue with a forecast');
+});
+
+test('a venue with a daily forecast but no level on any day is one "no forecast" cell and is counted as no forecast, not as without a level', () => {
+  const dead = mk('dead', 'Dead', [null, null, null, null, null]);
+  const h = S.view({...DATA, spots: [dead, henley]}, {ids: ['dead', 'thames-henley']}, NOW, '');
+  assert.match(h, /<td colspan="5" class="bd-all/);
+  assert.match(foot(h)[0].small, /1 no forecast/); assert.doesNotMatch(foot(h)[0].small, /without a level/);
+  const rows = S.boardCsv(DATA, [dead], '').split('\n').filter(l => l && !l.startsWith('#')).slice(1);
+  assert.equal(rows.length, 1); assert.match(rows[0], /none for these days/);
+});
+
+test('a restricting notice still holds a late-coverage venue out of the foot and its bars neutral', () => {
+  const item = {line: 'Environment Agency: advice against bathing (sewage) since 17 Dec 2026', publisher: 'Environment Agency', since: '2026-12-17', checked: '2026-10-02', state: 'checked', restricts: true};
+  const held = {...LATE, official: [item]};
+  const h = S.view({...DATA, spots: [held, lazonby]}, {ids: ['late', 'eden-lazonby']}, NOW, '');
+  const row = h.match(/<a href="spot\/late\/">[\s\S]*?<\/tr>/)[0];
+  assert.equal((row.match(/bd-m na/g) || []).length, 5);
+  assert.equal((row.match(/Official notice: read it first/g) || []).length, 5);
+  const f = foot(h);
+  assert.match(f[4].small, /1 under an official notice/);
+  assert.equal(f[4].word, 'Very high risk at the 1 venue with a forecast');   // lazonby's own day five, not the held venue's
+});

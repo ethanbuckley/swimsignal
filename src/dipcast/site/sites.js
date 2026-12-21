@@ -148,9 +148,15 @@ const Sites = (() => {
   // forecast) has one cell across the days in its own words, never a column of marks. A day with no forecast says
   // "No forecast" and counts as unknown, never as low. Official advice stays on the venue's row. The foot row is the
   // highest level at any venue that day, with how many venues have none to count. Only for two venues or more.
-  const cellOf = (s, x) => { const lv = x ? R.risk(s, x).level : null;
+  // A day's level only where levels.js gives it one of the four; any other answer for a day (no forecast, a cover level) is none.
+  const dayLevel = (s, x) => { const lv = x ? R.risk(s, x).level : null; return lv && R.ORDER[lv] !== undefined ? lv : null; };
+  const cellOf = (s, x) => { const lv = dayLevel(s, x);
     return { lv, tone: lv ? tone(lv) : 'na', word: lv ? `${cap(lv)} risk` : 'No forecast', said: lv ? `${lv} risk` : 'no forecast' }; };
-  const leveled = s => R.daily(s) && R.ORDER[R.level(s)] !== undefined;
+  // A venue is drawn day by day when it has a daily forecast and any of its days has a level. The headline (R.level) is the near
+  // term's and can be "no forecast" while a later day has a level (no forecast for now, today and tomorrow, very high on day five),
+  // so it never decides this alone: only a venue whose headline is a cover (nothing upstream) or with no level on any day is
+  // one cell across (docs/DESIGN.md, "The organiser board", 21 Dec 2026 review).
+  const leveled = s => R.daily(s) && (R.ORDER[R.level(s)] !== undefined || (s.days || []).slice(0, 5).some(x => dayLevel(s, x) !== null));
   function boardDays(found) {
     const s = found.find(leveled) || found.find(x => (x.days || []).length);
     return s ? (s.days || []).slice(0, 5).map(x => x.date) : [];
@@ -170,7 +176,8 @@ const Sites = (() => {
     // venues with a forecast", in a neutral tone, never a green "Low risk" alone, and counts the rest in words.
     const foot = ds.map(d => { const cs = found.filter(leveled).map(s => ({ s, c: cellOf(s, (s.days || []).find(x => x.date === d)) }));
       const ok = cs.filter(x => x.c.lv && R.ORDER[x.c.lv] !== undefined && !restricts(x.s)), top = ok.sort((a, b) => R.rank(b.c.lv) - R.rank(a.c.lv))[0];
-      const none = cs.filter(x => !x.c.lv).length, other = found.length - found.filter(leveled).length, held = cs.filter(x => x.c.lv && restricts(x.s)).length;
+      const dead = found.filter(s => !leveled(s) && R.daily(s) && R.level(s) === R.NO_FORECAST).length;   // a daily forecast with no level on any day: no forecast
+      const none = cs.filter(x => !x.c.lv).length + dead, other = found.length - cs.length - dead, held = cs.filter(x => x.c.lv && restricts(x.s)).length;
       const gaps = [none ? `${none} no forecast` : '', other ? `${other} without a level` : '', held ? `${held} under an official notice` : ''].filter(Boolean);
       const lv = top && top.c.lv, partial = gaps.length > 0, tn = !lv ? 'na' : partial && R.rank(lv) < 1 ? 'na' : tone(lv);
       const word = !lv ? 'No forecast' : partial ? `${cap(lv)} risk at the ${ok.length} venue${ok.length === 1 ? '' : 's'} with a forecast` : `${cap(lv)} risk`;
