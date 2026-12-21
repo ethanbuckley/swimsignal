@@ -160,20 +160,22 @@ const SwimHours = (() => {
     return `<details class="sw-table"><summary>Every hour as a table</summary><div class="sw-scroll" tabindex="0" role="region" aria-label="Hourly forecast table"><table><thead><tr>${cols.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead>${ds.map(d => `<tbody><tr><th scope="rowgroup" colspan="${cols.length}">${d.long}</th></tr>${d.hours.map(row).join('')}</tbody>`).join('')}</table></div></details>`;
   }
 
+  // opt.within: the element sits under a heading of the page, so its own heading is one level down.
   function mount(el, doc, place, opt = {}) {
+    const H1 = opt.within ? 'h3' : 'h2', H2 = opt.within ? 'h4' : 'h3';
     const all = hours(doc), ds = days(doc), nameOf = opt.nameOf || (x => x), n = all.length, st = { i: Math.min(Math.max(opt.hour ?? 0, 0), n - 1) }, c = chart(doc, place), dayOf = i => ds.find(d => d.hours[0].i <= i && d.hours.at(-1).i >= i), coarse = doc.coarse_from ?? n, note = ((place.warnings || {}).bathing || {}).state === 'notice' ? adviceSaid(place) : null;
     el.classList.add('sw', 'sw-hours');
     el.innerHTML = `${note ? `<p class="sw-notice"><b>Official notice.</b> ${note.note}.</p>` : ''}
-      <div class="sw-head"><h2>Pick a day and an hour</h2><div class="sw-days" role="group" aria-label="Day">${ds.map(d => `<button type="button" data-day="${d.day}">${esc(d.label)}</button>`).join('')}</div></div>
+      <div class="sw-head"><${H1}>Pick a day and an hour</${H1}><div class="sw-days" role="group" aria-label="Day">${ds.map(d => `<button type="button" data-day="${d.day}">${esc(d.label)}</button>`).join('')}</div></div>
       <div class="sw-pick"><button type="button" data-step="-1" aria-label="An hour earlier">‹</button><p class="sw-when" aria-live="polite"></p><button type="button" data-step="1" aria-label="An hour later">›</button></div>
       <div class="sw-cards" data-g="hour"></div>
-      <h3 class="sw-g" data-h="day"></h3><div class="sw-cards" data-g="day"></div>
+      <${H2} class="sw-g" data-h="day"></${H2}><div class="sw-cards" data-g="day"></div>
       <div class="sw-plot"><div class="sw-side"><div class="sw-dayhead"></div>${c.side}</div><div class="sw-strip" tabindex="0" role="group" aria-label="Six days of hourly forecast. It scrolls sideways."><div class="sw-long" style="width:${c.width}px">
         <div class="sw-bands">${ds.map(d => { const s = spillSaid(place, d.day); return `<div class="sw-dayhead" style="width:${d.hours.length * PX}px"><p><b>${d.hours.length > 5 ? d.long : ''}</b>${d.hours.length > 9 ? `<span>Sewage spills, whole day: ${s.v.toLowerCase()}</span>` : ''}</p></div>`; }).join('')}</div>${c.svg}
         ${coarse < n ? `<div class="sw-bands sw-source"><div style="width:${coarse * PX}px"><p>Met Office 2 km forecast</p></div><div style="width:${(n - coarse) * PX}px"><p>Met Office 10 km forecast: less certain by the hour</p></div></div>` : ''}</div></div></div>
       <input type="range" min="0" max="${n - 1}" step="1" aria-label="Hour">
       <p class="sw-key"><span class="k-wind"></span>Wind <span class="k-gust"></span>Gusts <span class="k-dark"></span>Dark. Arrows point the way the wind blows.</p>
-      <h3 class="sw-g">Latest reports <span>${place.spills ? `Read ${whenSaid(place.spills.read)}. ` : ''}Not a forecast for the hour picked</span></h3><div class="sw-cards" data-g="latest">${latest(place, nameOf)}</div>
+      <${H2} class="sw-g">Latest reports <span>${place.spills ? `Read ${whenSaid(place.spills.read)}. ` : ''}Not a forecast for the hour picked</span></${H2}><div class="sw-cards" data-g="latest">${latest(place, nameOf)}</div>
       ${table(doc, place, ds)}`;
     const q = s => el.querySelector(s), range = q('input'), strip = q('.sw-strip'), svg = q('.sw-long svg');
     // Move the strip only when the picked hour is out of sight or near its edge.

@@ -120,27 +120,26 @@ one district. No buoy is near a shore, where people swim. The one shore station 
 test, stated first and scored on lakes not used here. A cheap wind meter at two shores of one lake for a month would answer the
 swimmer's question more directly than any model. Neither has been started.
 
-## A line on the live site to look at again
+## The "sheltered" line on the live site
 
-At a lake place the site can say "The north shore is sheltered" or "Sheltered shore here" (`levels.js`, `shoreSaid`, 7 December).
-It rests on open water alone. The buoy test is about hills and mid-lake wind, so it does not show that line to be wrong. But it does show
-that "sheltered" can be the wrong word when wind comes over high land. "Sheltered" may also be read as "safer", though wind off
-the land carries a float or a board away from the shore. The suggested wording gives the fact only:
-
-- now: "Forecast wind from the north, across 5.2 km of water to here. The north shore is sheltered."
-- suggested: "Forecast wind from the north, across 5.2 km of water to here."
-- now: "Sheltered shore here". Suggested: "Wind off the land here".
-
-This would reverse a decided line, so it needs Ethan's yes. No live file is changed.
+Lake pages could say "The north shore is sheltered" or "Sheltered shore here" (`levels.js`, `shoreSaid`). That rested on open water
+alone. The buoy test does not show the line to be wrong, but it does show that the word can be wrong when wind comes over high
+land. It may also be read as "safer", though wind off the land carries a float or a board away from the shore. Ethan agreed on
+21 December 2026 to state the wind and the distance across the water only. Pull request 1109 makes that change.
 
 ## Fitting it to the redesign
 
 For the owner of the shared frontend files. Each step stands on its own.
 
 1. **The hourly part, all places.** Load `swim-hours.js` and `swim-weather.css`, give the script an empty element, and call
-   `SwimHours.mount(element, forecast, place, { nameOf })`. It replaces the wind, air, UV and sunset cells, so take those out or
+   `SwimHours.mount(element, forecast, place, { nameOf, within: true })`. It replaces the wind, air, UV and sunset cells, so take those out or
    the page says them twice. The page's own answer for the day stays the main one: this shows the spill forecast alone, and the
-   page's level also counts a poor rating, a sample or algae. If the two differ, pass the page's level in. It has its own card with a white ground, made to sit on the Waterline page.
+   page's level also counts a poor rating, a sample or algae. If the two differ, pass the page's level in.
+   Its place on the Waterline page is agreed with that design's owner: first in "Above the water" (`.w-above`), under the
+   heading. It stands in for `${above}` in `pnPlaceHtml`, which stays as the fallback when a place has no hourly data.
+   `rainDaysTile` and the "since yesterday" slot stay after it, and the five days at the top keep their one line of weather.
+   The hour and day picked are filled in ink. It lands as its own change on `claude/design-overhaul`, once Ethan has seen the redesign.
+   Settle then: water temperature and spill reports also stand elsewhere on that page, so one of the two should go.
 2. **The data step.** Run `forecast.py`'s reading in the site build once for each Met Office run (four a day), into one small file a place:
    about 7 kB each, or 2 kB compressed. Build it beside the current figures for two weeks and compare
    them before showing it. Keep the last good file, and say its age when it is over 12 hours old.
@@ -161,7 +160,7 @@ Colours come from the site's variables. The `--sw-` names on `.sw` restyle all t
 Design marks (docs/DESIGN.md's rule). **New:** the six-day strip and its three groups, UV by the hour, the lake map, the two upwind shapes, rain said as runs out of three.
 **Already decided:** no score or verdict on a swim, tide times with their error, no lake wave height, UK clock times,
 each figure's kind said. **Reversing:** UV below "high" is shown here because the hours need a figure (the site leaves it out);
-`shoreSaid`'s "sheltered", only if Ethan agrees. DESIGN.md itself is unchanged, because another branch is editing it.
+`shoreSaid`'s "sheltered", in pull request 1109. DESIGN.md is unchanged by this branch.
 
 ## Checked
 
