@@ -10048,3 +10048,26 @@ caption that says so.
 
 The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day marker follows the finger. A place's photo is
 carried from Home to its page where the browser can (view transitions). With reduced motion on, nothing moves.
+
+## Coming back to a saved place (21 December 2026)
+
+On the redesign's Home, Saved and place pages (`preview/returning.js`, `returning.css`). The journey as it was, what was built
+and what is counted are in `docs/RETURNING-2026-12.md`.
+
+- **What saving does, said before and after a save** (**new**).
+- **What has changed, on Home** (**already decided**, "Your places first: a morning briefing", 15 December: this browser's own
+  notes, the time of the look, no reason for a change). **New:** the last look is compared first, then an earlier day, and
+  later days whose level moved are listed. It takes the place of the redesign's one "Changed" line.
+- **Your weekend, against what suits you** (**new**). The levels are the day strip's. A missing figure is "Cannot say", never a
+  match. No score and no ranking. "Matches what you chose" is about the swimmer's choices, never "safe".
+- **Watch this swim** (**new**). The comparison is the outing's (`outingwatch.js`). It is the one way to ask about
+  a day: a raised place's own offer for its next low day gives way to it, and an alert already on there can still be stopped.
+- **Alerts turned on from a place's page** (**reversing** "Nothing is turned on from a spot", written with the alert for a date).
+  That rule kept the wording about what is sent in one place. Here the same facts are shown on the place's page, before the
+  browser asks, and only after a day is watched and "Notify me" is pressed.
+- **Why notifications cannot work here is said** (**reversing** "nothing is said, as on a saved card"), but only to someone who
+  is watching a day.
+- No account, no new alert service and no new message (**already decided**).
+
+Each part is one call in `app.js` (`PVReturn.homeSlot`, `placeSlot`, `savedSlot`, `drawn`), returning markup or nothing, so a
+new treatment of Home or the place page can move it.
