@@ -10,10 +10,24 @@ build's dependencies.
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 
 FILE = re.compile(r"[a-z0-9][a-z0-9-]{0,78}\.jpe?g")   # guide.js, guideFile
 LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0"}   # guide.js, GUIDE_LICENCES
+
+
+def sizes(root: Path | None = None) -> dict[str, dict]:
+    """The other sizes held of each photo (scripts/photo_sizes.py), by its file name: `sm` for a row's small picture and,
+    where the photographer published one, `lg`, each [width, height]. Empty where none are held."""
+    f = (root or Path(__file__).resolve().parents[2] / "guides") / "photos" / "sizes" / "index.json"
+    return json.loads(f.read_text()) if f.is_file() else {}
+
+
+def with_sizes(h: dict, held: dict[str, dict]) -> dict:
+    """An opening photo with the sizes held of it."""
+    return h | {k: v for k, v in (held.get(h["file"]) or {}).items() if k in ("sm", "lg")}
 
 
 def hero(photos: list[dict] | None) -> dict | None:
@@ -31,9 +45,9 @@ def hero(photos: list[dict] | None) -> dict | None:
 
 def index(results: list[dict]) -> dict[str, dict]:
     """{spot id: its opening photo} for the spots that have one."""
-    out = {}
+    out, held = {}, sizes()
     for r in results:
         h = hero((r.get("guide") or {}).get("photos"))
         if h and r.get("id"):
-            out[r["id"]] = h
+            out[r["id"]] = with_sizes(h, held)
     return out

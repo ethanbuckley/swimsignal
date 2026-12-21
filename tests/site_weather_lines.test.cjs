@@ -1,6 +1,6 @@
-// Thunder, UV and the lake's sheltered shore on a day's conditions (levels.js thunderSaid, uvSaid, shoreSaid; the place
+// Thunder, UV and the wind at a lake's shore on a day's conditions (levels.js thunderSaid, uvSaid, shoreSaid; the place
 // page's Conditions in preview/model.js and app.js; the outing's tiles in outing.js). docs/DESIGN.md, "Thunder, UV and
-// the sheltered shore" (7 December 2026). Each is a forecast for the whole day and none is a verdict on the swim.
+// the sheltered shore" (7 December 2026) and "No shore is called sheltered" (21 December 2026). Each is a forecast for the whole day and none is a verdict on the swim.
 //   node --test tests/site_weather_lines.test.cjs
 process.env.TZ = 'Europe/London';
 const NB = '\u00a0';   // the figure and its unit are joined by a no-break space
@@ -34,15 +34,22 @@ test('UV: WHO bands from high up; low and moderate are not shown', () => {
   assert.equal(L.uvSaid(wx({})), null);
 });
 
-test('shore: names both shores, and whether the spot takes the wind', () => {
-  assert.equal(L.shoreSaid(wx({wind_from: 5}), FELLFOOT), `Forecast wind from the north, across 5.3${NB}km of water to here. The north shore is sheltered.`);
-  assert.equal(L.shoreSaid(wx({wind_from: 180}), FELLFOOT), 'Forecast wind from the south, off the land here. The north shore takes it.');
-  assert.equal(L.shoreSaid(wx({wind_from: 225}), FELLFOOT), `Forecast wind from the south west, across 250${NB}m of water to here. The south west shore is sheltered.`);
+test('shore: how much water the wind crosses to the spot, or that it comes off the land', () => {
+  assert.equal(L.shoreSaid(wx({wind_from: 5}), FELLFOOT), `Forecast wind from the north, across 5.3${NB}km of water to here.`);
+  assert.equal(L.shoreSaid(wx({wind_from: 180}), FELLFOOT), 'Forecast wind from the south, off the land here.');
+  assert.equal(L.shoreSaid(wx({wind_from: 225}), FELLFOOT), `Forecast wind from the south west, across 250${NB}m of water to here.`);
   // Eight sectors of 45°: 22° is still north, 23° north east, 337° north west, 338° north.
   const from = d => L.shoreSaid(wx({wind_from: d}), FELLFOOT).match(/from the ([a-z ]+?),/)[1];
   assert.deepEqual([22, 23, 337, 338].map(from), ['north', 'north east', 'north west', 'north']);
   assert.equal(L.shoreSaid(wx({wind_from: 0}), FELLFOOT, true), `5.3${NB}km of water upwind`);
-  assert.equal(L.shoreSaid(wx({wind_from: 180}), FELLFOOT, true), 'Sheltered shore here');
+  assert.equal(L.shoreSaid(wx({wind_from: 180}), FELLFOOT, true), 'Wind off the land here');
+});
+
+test('shore: no wind and no lake makes a shore sheltered, calm or safe', () => {
+  for (const fetch_m of [FELLFOOT.fetch_m, Array(8).fill(0), Array(8).fill(9000)]) for (let d = 0; d < 360; d += 15) for (const short of [true, false]) {
+    const s = L.shoreSaid(wx({wind_from: d}), {fetch_m}, short);
+    assert.ok(s); assert.doesNotMatch(s, /shelter|calm|safe|exposed|takes it/i);
+  }
 });
 
 test('shore: not said in a light wind, without a direction, or without the lake\'s outline', () => {

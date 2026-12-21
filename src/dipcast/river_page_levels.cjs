@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const L = require(path.join(__dirname, 'site', 'levels.js'));
+const EA = require(path.join(__dirname, 'site', 'eatoday.js'));   // a reviewed official notice goes with the level
 const [file, today] = process.argv.slice(2);
 const lite = JSON.parse(fs.readFileSync(file, 'utf8'));
 L.setToday(today);
@@ -14,5 +15,7 @@ for (const s of lite.spots) {
                                  level: L.dayLevel(s, d) }));
   out[s.id] = { name: s.name, river: s.river || null, kind: s.kind, trial: s.trial || null, lat: s.lat, lon: s.lon,
                 level: days.length ? days[0].level : null, days };
+  const official = EA.eaTodayBrief(s);
+  if (official) out[s.id].official = `Official: ${official}. ${EA.eaTodayFirst(s)}.`;
 }
 process.stdout.write(JSON.stringify(out));

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places preview: what is known about each swim spot</title>
+<style>
+:root{--font-text:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--deep:#12232a;--bg:#f2f5f6;--brand:#0b6e78;--field:#fff;--radius:12px}
+body{font:16px/1.45 var(--font-text);color:var(--deep);background:var(--bg);margin:0;padding:16px}
+main{max-width:720px;margin:auto}
+h1{font-size:22px}h2{font-size:17px;margin:0}
+select,input,button{font:inherit;padding:8px 10px;border:1px solid #c5d0d4;border-radius:var(--radius);background:var(--field);color:inherit}
+button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+article{background:var(--field);border-radius:var(--radius);padding:14px;margin:10px 0}
+.small{font-size:13px;opacity:.8}ul{padding-left:18px;margin:8px 0}
+</style>
+<main>
+<h1>Find a place by what is known about it</h1>
+<p class="small">A preview, not the live site. A filter keeps places where a source says yes. A place it drops is unknown, not without. Nothing here says you may swim, or that the water is clean.</p>
+<p><select id="area" aria-label="Area"></select> <input id="q" type="search" placeholder="Name" aria-label="Name"></p>
+<div id="chips"></div>
+<p id="count" role="status"></p>
+<div id="list"></div>
+<p class="small">Map details © OpenStreetMap contributors, ODbL. Stops: NaPTAN, OGL v3. Boundaries: Natural England, OGL v3. Published facts link to their publisher.</p>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const places = JSON.parse(document.getElementById("data").textContent).places;
+const items = (p, a) => p.attributes[a].items;
+const within = (p, a, m) => items(p, a).some(x => x.metres <= m);
+const fact = (p, t) => p.guide_topics.includes(t);
+const COLLECTIONS = [
+  ["Station within 2 km", p => within(p, "rail", 2000)],
+  ["Bus stop within 400 m", p => within(p, "bus", 400)],
+  ["Toilets mapped within 400 m", p => within(p, "toilets", 400)],
+  ["Accessible toilet mapped within 400 m", p => within(p, "accessible_toilet", 400)],
+  ["Changing: a published fact", p => fact(p, "changing")],
+  ["Parking: a published fact", p => fact(p, "parking")],
+  ["In a national park or landscape", p => items(p, "national_park_or_landscape").length > 0],
+  ["Café mapped within 1 km", p => items(p, "cafe").length > 0],
+];
+const STATUS = {not_assessed: "Permission not checked", unconfirmed: "Permission not confirmed",
+  restricted_guidance: "Authority guidance restricts swimming", statutory_access: "Scottish access rights, subject to byelaws",
+  designated_bathing_water: "Designated bathing water"};
+const LABEL = {toilets: "Toilets", parking: "Car park", accessible_toilet: "Accessible toilet", cafe: "Café", pub: "Pub",
+  changing_room: "Changing room", shower: "Shower", drinking_water: "Drinking water", bus: "Bus stop", rail: "Station"};
+const on = new Set();
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+const link = (url, text) => { const a = el("a", text); if (/^https:\/\//.test(url || "")) a.href = url; return a; };
+const area = document.getElementById("area"), q = document.getElementById("q");
+for (const a of ["All areas", ...new Set(places.map(p => p.area))]) area.append(el("option", a));
+for (const [name, test] of COLLECTIONS) {
+  if (!places.some(test)) continue;   // never offer a filter that nothing can match
+  const b = el("button", `${name} (${places.filter(test).length})`);
+  b.type = "button"; b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => { on.has(test) ? on.delete(test) : on.add(test); b.setAttribute("aria-pressed", on.has(test)); draw(); });
+  document.getElementById("chips").append(b);
+}
+function card(p) {
+  const c = el("article");
+  c.append(el("h2", p.name), el("div", `${p.area}. ${STATUS[p.access.status] || p.access.status}.`, "small"));
+  const ul = el("ul");
+  for (const [a, label] of Object.entries(LABEL)) {
+    const x = items(p, a)[0];
+    if (!x) continue;
+    const li = el("li", `${label}: ${x.name || "unnamed"}, ${x.metres} m in a straight line. `);
+    li.append(link(x.source, x.evidence === "mapped" ? "Mapped" : "Source"));
+    ul.append(li);
+  }
+  c.append(ul);
+  const unknown = Object.keys(LABEL).filter(a => !items(p, a).length).map(a => LABEL[a].toLowerCase());
+  if (unknown.length) c.append(el("p", "Unknown: " + unknown.join(", ") + ".", "small"));
+  const d = el("details");
+  d.append(el("summary", `Access notes and published facts (${items(p, "published_access_fact").length})`), el("p", p.access.text));
+  for (const f of items(p, "published_access_fact")) {
+    const para = el("p", f.text + " "); para.append(link(f.source, "Publisher's page"), el("span", `, checked ${f.read}`, "small")); d.append(para);
+  }
+  c.append(d);
+  return c;
+}
+function draw() {
+  const t = q.value.trim().toLowerCase();
+  const got = places.filter(p => (area.selectedIndex === 0 || p.area === area.value) && p.name.toLowerCase().includes(t) && [...on].every(f => f(p)));
+  document.getElementById("count").textContent = `${got.length} of ${places.length} places`;
+  document.getElementById("list").replaceChildren(...got.slice(0, 40).map(card));
+  if (got.length > 40) document.getElementById("list").append(el("p", "Showing the first 40. Narrow the list to see more.", "small"));
+}
+area.addEventListener("change", draw); q.addEventListener("input", draw); draw();
+</script>
+</html>

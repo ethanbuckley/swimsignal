@@ -300,4 +300,9 @@ def copy_photos(site: Path, results: list[dict], root: Path = GUIDES) -> int:
         out.mkdir(parents=True)
     for name in names:
         shutil.copy(root / "photos" / name, out / name)
+    small = [f for name in names for f in (root / "photos" / "sizes").glob(f"{Path(name).stem}-??.webp")]
+    if small:
+        (out / "sizes").mkdir()
+    for f in small:   # the opening photo's other sizes (scripts/photo_sizes.py)
+        shutil.copy(f, out / "sizes" / f.name)
     return len(names)

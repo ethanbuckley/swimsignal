@@ -1,0 +1,7 @@
+{
+  "name": "swimsignal-qa",
+  "private": true,
+  "description": "Optional browser checks before a release. Not part of the site.",
+  "scripts": { "quick": "node run.mjs --quick", "release": "node run.mjs", "live": "node run.mjs --live https://swimsignal.co.uk/" },
+  "devDependencies": { "axe-core": "4.14.1", "playwright": "1.63.0" }
+}
