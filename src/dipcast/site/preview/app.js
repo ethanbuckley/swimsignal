@@ -3162,7 +3162,28 @@ app.addEventListener('keydown', e => {
   if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const all = [...app.querySelectorAll(tab.matches('.w-col') ? '.w-col' : '.daytab')], i = all.indexOf(tab), to = all[i + (e.key === 'ArrowRight' ? 1 : -1)];
     if (to) { e.preventDefault(); to.focus(); } }
 });
+// Save pressed on a built page before the forecast is read. No press was answered until then, so the place was not saved
+// and nothing said so (21 December 2026). The press is kept, the button says so, and start() saves the place once the
+// forecast is in, or gives the button back when it cannot be read.
+let early = null;   // { id: '' for the page's own place, back: puts the button's words back }
+function pressEarly(b) {
+  if (early) return;
+  const words = b.querySelector('span') || [...b.childNodes].filter(n => n.nodeType === 3).pop(), was = words ? words.textContent : '';
+  if (words) words.textContent = 'Saving…';
+  early = { id: b.dataset.id || '', back: () => { if (words) words.textContent = was; } };
+  say('Saving, once the forecast has loaded.');
+}
+function saveEarly(read) {
+  const e = early; early = null; if (!e) return;
+  if (!read) { e.back(); say('Not saved: the forecast could not be read.'); return; }
+  const id = e.id || (route && route.id), s = id && spotOf(id); if (!s) { say('Not saved.'); return; }
+  // A built page cannot know what this browser has saved, so its button says Save at a saved place too: never a removal.
+  if (savedIds().includes(id)) { say(`${s.name} is already saved.`); return; }
+  const ok = setLists(addToList(LISTS, shownList(LISTS).id, id)); countAction('save', listed(id) ? id : undefined); draw();
+  say(ok ? `${s.name} saved.` : 'Saved for this visit only: this browser is not keeping site data.');
+}
 app.addEventListener('click', e => {
+  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest('[data-do="keep"], [data-do="nx-save"]'); if (b) { pressEarly(b); return; } }
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
@@ -3320,12 +3341,13 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
     DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs;
     window.DATA = DATA; }   // journal.js names a swim's place from the forecast the page holds, by this name, as on the live page
   catch (e) {
+    saveEarly(false);
     // A page the build wrote keeps what it says, with a line on what it is: the forecast as at the build.
     if (app.hasAttribute && app.hasAttribute('data-built')) { const m = app.querySelector('main');
       if (m) m.insertAdjacentHTML('afterbegin', '<p class="notice" role="note"><b>The latest forecast could not be read.</b> This page shows the forecast as it was when the page was made. Check the connection and load it again.</p>');
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
-  draw({ first: true }); syncSoon();
+  draw({ first: true }); saveEarly(true); syncSoon();
   window.setInterval(refreshGauge, 60000);
   document.addEventListener('visibilitychange', refreshGauge);
 })();
