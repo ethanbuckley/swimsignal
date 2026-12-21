@@ -127,3 +127,15 @@ test('a day button\'s accessible name contains its visible text ("Tue 22")', () 
   assert.match(h, /aria-label="Tue 22, moderate risk">Tue<span>22<\/span>/);
   assert.match(h, /aria-label="Today 21, moderate risk"/);
 });
+
+test('late coverage: no forecast for the first days but very high on day five is read day by day', () => {
+  const none = d => ({date: d, risk: null, label: null, rain_48h_mm: null, rain_missing_share: 1, data_status: 'missing'});
+  const s = spot({now: {label: null}, days: DATES.map((d, i) => i < 3 ? none(d) : {date: d, risk: [0, 0, 0, 0.3, 0.9][i], label: ['', '', '', 'moderate', 'very high'][i], rain_48h_mm: 4, rain_missing_share: 0, data_status: 'ok'})});
+  const x = m(s);
+  const words = x.cols.map(c => c.short);
+  assert.deepEqual(words, ['No forecast', 'No forecast', 'No forecast', 'Moderate', 'Very high'], 'each day keeps its own level');
+  assert.equal(x.daily, true);
+  const h = F.html(x, x.cols[0].date, () => '');
+  assert.equal((h.match(/No forecast/g) || []).length >= 3, true, 'each empty day says No forecast');
+  assert.match(h, /Very high/);
+});
