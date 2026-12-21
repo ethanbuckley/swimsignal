@@ -1,4 +1,4 @@
-"""Thunder, UV and the lake's sheltered shore (7 Dec 2026; docs/DESIGN.md, "Thunder, UV and the sheltered shore").
+"""Thunder, UV and the wind at a lake's shore (7 Dec 2026; docs/DESIGN.md, "Thunder, UV and the sheltered shore").
 
 The three ride on the daily weather request the build already makes (build_site.attach_weather): eight daily variables
 over five days still weigh one Open-Meteo call a location. The shore is geometry on the lake outlines the map's clicks

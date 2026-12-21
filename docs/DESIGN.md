@@ -1269,20 +1269,23 @@ gives all four navigation links a single full-width row.
   - on a plan for today, a low row whose right now is not known (no overflow upstream reports live, or
     those that matter most do not, a stale feed included): "Forecast only: ...", the words a saved card
     uses. Until 20 October 2026 this was in the why line;
-  - whose overflows these are, by reach, and the share of spills the live warnings caught at that
-    company, or at the companies the model did not learn from: "United Utilities' overflows, whose
-    spills the model learned from. Since 29 Sept it has warned of 37% of their spills." / "Yorkshire
-    Water's overflows. The model learned from United Utilities'; since 29 Sept it has warned of 2% of
-    other companies' spills." The share links to the Accuracy page's warning table
-    (verification.html#warnings) and comes from its file (verification.json, `live.warning_table`,
-    `by_company`), fetched once when the plan opens; until it arrives, or if it fails, the rows have no
-    such sentence. "Mostly" when the companies named hold under nine tenths of the reach. The counts are
-    left to the Accuracy page: every row in a place says much the same, so the line is kept short.
+  - whose overflows these are, by reach, and the share of spills the live warnings caught across that
+    company's own network, labelled as the network's: "Overflows upstream: Yorkshire Water's. Across
+    Yorkshire Water's network, not only upstream of here, the forecast has warned of 25% of spills since
+    29 Sept. The spill model learned from United Utilities' spills." Every company with an overflow upstream
+    is named, the largest share of the reach first; "mostly" when they hold under nine tenths. A share is
+    given only for a company that has a record; where none has (Welsh Water and Scottish Water on 21
+    December), there is no line.
+    The share links to the Accuracy page's warning table (verification.html#warnings) and comes from its
+    file (verification.json, `live.warning_table`, `by_company`), fetched once when the plan opens; until it
+    arrives, or if it fails, the rows have no such sentence. (21 December 2026, Ethan's decision: the line
+    must not read as the spot's own record. Until then companies the model did not learn from were pooled
+    as "other companies".)
   - Said once where rows share it (22 October 2026: an outside review found the same sentence under all
     eight Oxford rows, which made them harder to compare). The company sentence most rows share, if two
     or more do, is the line under the count instead (`#plan-basis`; `planShared` and `planSharedWho` in
-    `plan.js`): "All 8 spots: Thames Water's overflows. ...", "9 of the 12 spots with a forecast:
-    Yorkshire Water's overflows. ...". Counted among the spots with a forecast where some have none, so
+    `plan.js`): "All 8 spots: Overflows upstream: Thames Water's. ...", "9 of the 12 spots with a forecast:
+    Overflows upstream: Yorkshire Water's. ...". Counted among the spots with a forecast where some have none, so
     the reader is not left to work out which ones are meant. A row keeps its own company sentence only
     where it differs (Skipton's three United Utilities rows), and its "Forecast only" part always.
   - The list and the planner load spots-lite.json, which has no contributors; the build gives each spot
@@ -4996,6 +4999,26 @@ preference changes nothing here.
 lake shores from the outlines and thunder, UV and direction set by hand on three places (the live file predates them).
 No sideways scroll at either width. `tests/site_weather_lines.test.cjs`, `tests/test_weather_day_lines.py`. Not
 checked: Safari, a real phone, a day where Open-Meteo itself returned a thunderstorm code.
+
+## No shore is called sheltered (21 December 2026, reversing)
+
+**Reversing** part of "Thunder, UV and the sheltered shore", above. The site no longer says that a lake shore is sheltered
+or that a shore "takes" the wind. It says which way the wind is forecast to come from, and how much open water it
+crosses to the spot.
+
+| | Before | Now |
+|---|---|---|
+| Water upwind | "Forecast wind from the north, across 5.2 km of water to here. The north shore is sheltered." | "Forecast wind from the north, across 5.2 km of water to here." |
+| Land upwind | "Forecast wind from the south, off the land here. The north shore takes it." | "Forecast wind from the south, off the land here." |
+| Outing's wind tile, land upwind | "Sheltered shore here" | "Wind off the land here" |
+
+**Why.** An estimate of shelter from lake shape and hills failed its test on four lake buoys. At Bassenthwaite, wind
+from over high land reached the buoy stronger than the area's own wind. The old line used open water alone, which that
+test did not judge at a shore, so it was never shown to be right. A reader could also take "sheltered" as "safe", and
+wind off the land pushes floats and boards away from the shore.
+
+**Unchanged.** The wind, gust and direction figures, the 20 km/h floor and where the line sits. A guide fact that repeats an
+organiser's own words, with its source, stays as it is.
 
 ## River cloudiness in the conditions (7 December 2026)
 
@@ -9965,3 +9988,15 @@ rain, water, weather, official advice, freshness and no feed time, the markup, n
 on the live data of 21 December (a river and a lake). **Not checked:** Safari, a screen reader other than the accessible names
 and the live region, a December build with the grid in the prerender (the screenshots were taken with the grid injected into
 the live prerender).
+
+## Search: river descriptions, a bathing-waters index, a lake pilot (21 December 2026)
+
+[SEARCH-2026-12](SEARCH-2026-12.md) has the audit these come from.
+
+- **River descriptions** (**changes** "Every river", 14 December, "Search"): at most 155 characters. Where the whole
+  would pass that, "next five days" goes first, then the weekday, then the 48-hour counts; the name, the overflow
+  count and "A forecast, not a water test." stay.
+- **`water/`** (**new**): every bathing water's page as a plain link, by nation. Names and counties only.
+- **Lake pages** (**new**, off): the places on one lake, the overflows upstream of any of them with each one's latest
+  annual return, and measured water temperatures by month. No SwimSignal level. A place with overflows upstream and no
+  file of them stops the pages being written, so a fault is never shown as none found.
