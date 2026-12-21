@@ -1,4 +1,4 @@
-"""The shapes the prototype's lake map draws (docs/LAKE-WIND-EXPOSURE-2026-12.md).
+"""The shapes the prototype's lake map draws (docs/SWIM-WEATHER-2026-12.md).
 
     build.py <terrain.zip> <out folder>
 

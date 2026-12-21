@@ -1,4 +1,4 @@
-"""The shapes behind the lake wind map (scripts/wind_exposure, docs/LAKE-WIND-EXPOSURE-2026-12.md) and the saved files of
+"""The shapes behind the lake wind map (scripts/wind_exposure, docs/SWIM-WEATHER-2026-12.md) and the saved files of
 the swimming-weather prototype. No request is made and no download is needed."""
 
 import base64
@@ -135,24 +135,10 @@ def test_every_hour_of_the_saved_forecast_is_a_figure_or_none():
     assert set(d["lakes"]) == {x["id"] for x in lakes()}
 
 
-def test_the_page_and_the_record_say_the_test_failed_as_the_score_file_does():
-    score = json.loads((ROOT / "docs/LAKE-WIND-EXPOSURE-2026-12-score.json").read_text())
-    doc = (ROOT / "docs/LAKE-WIND-EXPOSURE-2026-12.md").read_text()
-    assert score["conditions"] == {"1_explains": False, "2_placebo": False, "3_signs": True, "4_three_lakes": True}
-    lo, hi = score["interval"]
-    assert f"{score['variance_explained']} [{lo}, {hi}]" in doc and str(score["placebo"]["share_as_good"]) in doc
-    buoys = {x["name"]: x for x in json.loads((DATA / "buoys.json").read_text())["lakes"]}
-    for name, v in score["each_lake"].items():
-        assert buoys[name]["explained"] == pytest.approx(v, abs=0.01)
-        assert buoys[name]["seen"] == pytest.approx(score["sectors"][name]["observed_ratio"], abs=0.01)
-    assert "It failed." in (DATA.parent / "index.html").read_text()
-
-
 def test_no_part_of_the_prototype_gives_a_verdict_on_a_swim():
     """The only uses of these words are the lines that deny them."""
-    denied = ["nothing here says a place is safe", "Little water upwind does not mean shelter or safety",
-              "Why there is no shelter score", "one shelter estimate", "a shelter figure"]
-    for f in ("index.html", "swim-hours.js", "lake-wind.js", "buoys.js"):
+    denied = ["nothing here says a place is safe", "Little water upwind does not mean shelter or safety", "a shelter figure"]
+    for f in ("index.html", "swim-hours.js", "lake-wind.js"):
         text = (DATA.parent / f).read_text()
         for d in denied:
             text = text.replace(d, "")

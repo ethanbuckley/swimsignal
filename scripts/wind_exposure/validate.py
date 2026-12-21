@@ -1,4 +1,4 @@
-"""The buoy check of docs/LAKE-WIND-EXPOSURE-2026-12.md.
+"""A check of the shapes against lake buoys. Its results are not kept in this repository.
 
     validate.py fetch  <cache>                 ERA5 at the lakes' points (range requests to a public bucket)
     validate.py score  <cache> <ceh> <terrain.zip> <out.json>

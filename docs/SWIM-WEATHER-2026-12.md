@@ -12,11 +12,10 @@ Screenshots are in `prototypes/swim-weather-2026-12/screenshots/`.
 - **What the wind crosses to reach you** is a map of a lake. It shows how much open water, and how much high land, lies
   upwind of each part, for the hour picked or any direction the reader turns the wind to.
 
-**The main finding is a negative one.** We joined the lake's shape and the hills into one shelter estimate and tested it against
-four buoys. It failed ([the test](LAKE-WIND-EXPOSURE-2026-12.md)). So the map shows the two shapes on their own. It gives no
-wind speed for a part of a lake, no wave height on a lake and no shelter or safety score.
+The map shows the two shapes on their own. It gives no wind speed for a part of a lake, no wave height on a lake and no shelter
+or safety score. Nothing here has been shown to say where on a lake the wind is weaker.
 
-Code: `prototypes/swim-weather-2026-12/` (components and page), `scripts/wind_exposure/` (data and the test). Tests:
+Code: `prototypes/swim-weather-2026-12/` (components and page), `scripts/wind_exposure/` (data). Tests:
 `tests/site_swim_weather.test.cjs`, `tests/test_wind_exposure.py`.
 
 ## What was there already
@@ -93,38 +92,10 @@ the European Centre's model: heights and periods agreed and directions stood 173
 them round, and a test holds it. If the bucket's convention ever changes, this would silently be wrong, so the build should
 repeat that comparison.
 
-## The lake wind idea, tested
-
-The question was whether the shape of a lake and its hills can say where the wind is weaker. The measure of success was fixed and
-pushed before any buoy was compared.
-
-| | Result |
-|---|---|
-| Direction matters | Yes. The same regional wind reached a buoy at between a fifth and one and a half times its strength |
-| The joined estimate, on lakes it had not seen | Did worse than ignoring direction: -0.11 of the variance explained (95% interval -0.16 to -0.02) |
-| Windermere, south basin | Worked well (0.63) |
-| Blelham Tarn, Esthwaite Water | Worked a little (0.27, 0.09) |
-| Bassenthwaite Lake | The wrong way round (-1.79) |
-
-At Bassenthwaite an east wind comes over Skiddaw, and land stands 11.6 degrees above the water. The estimate said the wind
-would be weaker. The buoy read 1.41 times the regional wind. Wind can speed up as it comes down a hill. The regional
-wind may also be wrong there. This test cannot tell which.
-
-It would be easy to show Windermere alone, where it worked. That would be choosing the lake after seeing the answer.
-
-**Four limits of the test itself.** The buoys' positions and wind directions are not in the files, so we assumed each buoy sat at the
-point furthest from any shore. Averaging over all open water instead gave 0.34, so that assumption matters. All four lakes are in
-one district. No buoy is near a shore, where people swim. The one shore station we had came out at -0.54.
-
-**What would move it forward.** The buoys' positions and any record of wind direction, both held by UKCEH. Then a new
-test, stated first and scored on lakes not used here. A cheap wind meter at two shores of one lake for a month would answer the
-swimmer's question more directly than any model. Neither has been started.
-
 ## The "sheltered" line on the live site
 
 Lake pages could say "The north shore is sheltered" or "Sheltered shore here" (`levels.js`, `shoreSaid`). That rested on open water
-alone. The buoy test does not show the line to be wrong, but it does show that the word can be wrong when wind comes over high
-land. It may also be read as "safer", though wind off the land carries a float or a board away from the shore. Ethan agreed on
+alone, and wind can come over high land. It may also be read as "safer", though wind off the land carries a float or a board away from the shore. Ethan agreed on
 21 December 2026 to state the wind and the distance across the water only. Pull request 1109 makes that change.
 
 ## Fitting it to the redesign
@@ -164,7 +135,7 @@ each figure's kind said. **Reversing:** UV below "high" is shown here because th
 
 ## Checked
 
-- 23 Python tests and 16 Node tests on the shapes, the join of the two models, missing figures, the words and every saved file,
+- 22 Python tests and 15 Node tests on the shapes, the join of the two models, missing figures, the words and every saved file,
   at every hour of the six days.
 - Headless Chrome at 320, 390, 768, 1,280 and 1,440 px on six places and six lakes: no sideways scroll and no script error.
 - axe-core 4 found no failure at 320, 390 and 1,280 px, with the tables open.
@@ -192,5 +163,3 @@ uv run python scripts/wind_exposure/build.py <OS Terrain 50 zip> <folder>
 | Reported spills | Water companies, National Storm Overflow Hub | CC BY 4.0 |
 | Lake outlines, levels, flood alerts, bathing notices | Environment Agency | OGL v3.0 |
 | Height of the land | OS Terrain 50 | OGL v3.0 |
-| Lake buoys | UK Centre for Ecology & Hydrology | OGL v3.0 |
-| Regional wind in the test | ERA5, Copernicus Climate Change Service | CC BY 4.0 |

@@ -6,9 +6,9 @@ const fs = require('node:fs');
 const { join } = require('node:path');
 
 const DIR = join(__dirname, '../prototypes/swim-weather-2026-12');
-const H = require(join(DIR, 'swim-hours.js')), L = require(join(DIR, 'lake-wind.js')), B = require(join(DIR, 'buoys.js'));
+const H = require(join(DIR, 'swim-hours.js')), L = require(join(DIR, 'lake-wind.js'));
 const read = f => JSON.parse(fs.readFileSync(join(DIR, 'data', f), 'utf8'));
-const doc = read('forecast.json'), lakes = read('lakes.json').map(l => read(`${l.id}.json`)), buoys = read('buoys.json');
+const doc = read('forecast.json'), lakes = read('lakes.json').map(l => read(`${l.id}.json`));
 const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const kinds = html => [...html.matchAll(/data-t="([^"]+)"/g)].map(m => m[1]);
 
@@ -83,11 +83,6 @@ test('a tap off the lake picks nothing', () => {
 });
 test('the lake words give shapes only: no speed, no waves, no verdict', () => {
   for (const raw of lakes) { const l = L.read(raw); for (let p = 0; p < l.count + l.spots.length; p += 7) for (let d = 0; d < 360; d += 45) { const s = L.said(l, p, d); assert.equal(/mph|wave|safe|shelter|calm|NaN|undefined/i.test(s.water + s.land), false, s.water + s.land); } }
-});
-test('the buoy words match their figures, and a failure is said', () => {
-  const by = n => buoys.lakes.find(l => l.name.startsWith(n));
-  assert.match(B.verdict(by('Bassenthwaite')), /wrong way round/); assert.match(B.verdict(by('Windermere')), /well/);
-  assert.match(B.said(by('Bassenthwaite')), /147% from the south east/);
 });
 test('the page is marked as a demonstration and kept out of search', () => {
   const h = fs.readFileSync(join(DIR, 'index.html'), 'utf8');

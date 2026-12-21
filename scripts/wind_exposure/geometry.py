@@ -1,5 +1,5 @@
 """Lake wind exposure from shapes alone: how much open water lies upwind of a point, and how high the land upwind of it
-stands (docs/LAKE-WIND-EXPOSURE-2026-12.md). No weather, no measurement, no request.
+stands (docs/SWIM-WEATHER-2026-12.md). No weather, no measurement, no request.
 
 Two numbers for each point on the water and each direction the wind can come from:
 

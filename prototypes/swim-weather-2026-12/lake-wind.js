@@ -1,6 +1,5 @@
-// A lake, the land round it, and what lies upwind of each part for any wind direction (docs/LAKE-WIND-EXPOSURE-2026-12.md).
-// Two shapes, each shown on its own: water upwind and land upwind. They are not joined into a shelter figure, because that
-// estimate failed its check against four buoys. It gives no wind speed for a part of the lake and no wave height.
+// A lake, the land round it, and what lies upwind of each part for any wind direction (docs/SWIM-WEATHER-2026-12.md).
+// Two shapes, each shown on its own: water upwind and land upwind. They are not joined into a shelter figure. It gives no wind speed for a part of the lake and no wave height.
 //   LakeWind.mount(element, lake, { image, spot, wind: { from, kmh, gust, said }, onFree }) -> { setWind, setSpot, destroy }
 const LakeWind = (() => {
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
