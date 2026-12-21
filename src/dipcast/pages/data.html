@@ -52,6 +52,7 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <tr data-file="verification_live.csv"><td><a href="data/verification_live.csv">verification_live.csv</a></td><td>The individual forecast and observation pairs behind the live spill scores</td><td class="num">–</td></tr>
 <tr data-file="verification_spots_live.csv"><td><a href="data/verification_spots_live.csv">verification_spots_live.csv</a></td><td>Each spot's forecast level beside the level the spills that happened would have given</td><td class="num">–</td></tr>
 <tr data-file="spot_scores.json"><td><a href="data/spot_scores.json">spot_scores.json</a></td><td>Those live spill scores summed over each spot's upstream overflows, for its page</td><td class="num">–</td></tr>
+<tr data-file="hourly/"><td>hourly/</td><td>The weather by the hour at each spot for up to six days, one file a spot, which its page loads</td><td class="num">–</td></tr>
 <tr data-file="upstream/"><td>upstream/</td><td>Every monitored storm overflow upstream of each spot, one file a spot, for the organisers' page</td><td class="num">–</td></tr>
 <tr data-file="research/"><td><a href="data/research/lakes.json">research/</a></td><td>Research observations: dated Sentinel-2 index readings at lakes, with laboratory chlorophyll values where the Environment Agency has them; water temperatures the Environment Agency measured in lakes, May to September 2000 to 2026, by month and reading; how long storm overflow spills lasted in 2024 and 2025, by company and for the overflows upstream of each spot; and every Environment Agency E. coli lab sample at the inland bathing waters, with a model estimate worked out afterwards beside each; and Ambleside Action for a Future's weekly bacteria samples at Waterhead, Windermere, 2025 and 2026; and the model scorecard, each forecast model's test record and stage; and how often 44 river gauges rose quickly, by calendar month, November 2024 to October 2026</td><td class="num">–</td></tr>
 <tr data-file="levels/"><td>levels/</td><td>The last seven days of each spot gauge's river or loch level, one file a gauge, in millimetres on the gauge's own time step, with missing readings left empty, for the chart on a place's page. From the Environment Agency and SEPA, Open Government Licence</td><td class="num">–</td></tr>
@@ -81,6 +82,7 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 <li><a href="#verification-live-csv">verification_live.csv</a></li>
 <li><a href="#verification-spots-live-csv">verification_spots_live.csv</a></li>
 <li><a href="#spot-scores-json">spot_scores.json</a></li>
+<li><a href="#hourly">hourly/</a></li>
 <li><a href="#upstream">upstream/</a></li>
 <li><a href="#research">research/</a></li>
 <li><a href="#anypoint">anypoint/</a></li>
@@ -217,6 +219,9 @@ main.doc.wide p code { overflow-wrap: anywhere; }   /* a long path breaks on a 3
 </details>
 <p><b>Licence.</b> SwimSignal's scores, made against the water companies' discharge records (CC BY 4.0).</p>
 
+<h2 id="hourly">hourly/</h2>
+<p>One file a spot, <code>hourly/&lt;id&gt;.json</code>: the weather for 144 hours from <code>start</code> (UTC). It is weather beside the forecast. No level, score or spill chance is worked out from it. <code>hourly</code> has a list for each figure, one value an hour, null where there is none: <code>wind</code> and <code>gust</code> (km/h), <code>from</code> (the direction the wind blows from, in degrees), <code>air</code> (°C), <code>cloud</code> (%), <code>uv</code> (the UV index), <code>rain</code> (mm) and <code>chance</code> (the share of the Met Office's three other forecast runs with rain, %). Rain, its chance and the gust are for the hour that follows; the rest are at the hour. From hour number <code>coarse_from</code> the figures are from a 10&nbsp;km forecast, not a 2&nbsp;km one: its rain is an average over three hours, and it has no UV index. <code>runs</code> says when each forecast was started, <code>made_at</code> when SwimSignal read them, and <code>light</code> gives each day's sunrise and sunset.</p>
+<p><b>Licence.</b> Met Office data © Crown copyright, from the Open-Meteo Weather API Database. The figures stay under CC BY-SA 4.0.</p>
 <h2 id="upstream">upstream/</h2>
 <p>One file a spot, <code>upstream/&lt;id&gt;.json</code>, with every monitored storm overflow within 60 km upstream along the river network, largest weight first. <code>spots.json</code> keeps only the ten that matter most in the current forecast; <a href="organisers.html">the organisers' page</a> loads a spot's file when it has more. A spot with nothing upstream has no file. Each file has the spot's <code>id</code>, <code>generated_at</code>, <code>credits</code> and <code>overflows</code>, one entry an overflow:</p>
 <details class="fold"><summary>Fields</summary>
