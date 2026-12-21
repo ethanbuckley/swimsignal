@@ -5,16 +5,16 @@ Nothing here changes the live site. `src/dipcast/site/placesearch.js` is not loa
 ## Result
 
 On 258 queries written for this test, the live home page's search finds an accepted place first for 60%,
-and the new module for 98%.
+and the new module for 99%.
 
 | | Live search | New module |
 |---|---|---|
-| Accepted place first | 60% | 98% |
+| Accepted place first | 60% | 99% |
 | In the first three | 62% | 100% |
-| Nothing shown when something should be | 37% | 0% (one query) |
-| First, leaving out the 29 sentence-style queries | 68% | 98% |
+| Nothing shown when something should be | 37% | 0% |
+| First, leaving out the 29 sentence-style queries | 68% | 99% |
 | First, 997 names with one typing slip | 0% | 96% |
-| Median time per query (Node, cloud machine) | 13 ms | 1.2 ms |
+| Median time per query (Node, cloud machine) | 13 ms | 1.4 ms |
 
 By kind of query (accepted place first):
 
@@ -24,7 +24,7 @@ By kind of query (accepted place first):
 | Part of a name | 22 | 86% | 91% |
 | Misspelt | 47 | 6% | 98% |
 | Other name | 30 | 67% | 100% |
-| Town | 45 | 82% | 98% |
+| Town | 45 | 82% | 100% |
 | Postcode | 22 | 100% | 100% |
 | River | 21 | 62% | 100% |
 | Sentence ("lakes near Kendal") | 29 | 3% | 100% |
@@ -39,14 +39,14 @@ Run it with `node tests/search/evaluate.cjs` (add `--typos`, `--misses` or `--he
   in the set. SwimSignal does not record what people type, so there is no log to test against.
 - **The held-out third is weak evidence.** A third of the queries, chosen by a hash of the words, was not read
   for misses while the module was first tuned. It scored 95% on the first run and 97% after fixes drawn from the
-  other two thirds. One later fix came from a held-out miss ("Newquay" showed New Quay in Wales), so the 98%
-  is not a clean held-out figure. The author knew every query when writing the alias list.
+  other two thirds. Two later changes came from held-out misses ("Newquay" showed New Quay in Wales, and
+  "Aviemore" found nothing until Scottish towns were added), so the 99% is not a clean held-out figure. The author knew every query when writing the alias list.
 - **Town queries are lenient.** Any listed place within a set distance of the town counts.
 - **The typing-slip test guided one change.** It scored 88% at first. 115 of the 117 misses had the slip in the
   first letter, so the module now looks further when nothing else matches. It then scored 96%.
 - **One query was wrong and was changed.** "Hethersett" was listed as nonsense. It is a village near Norwich.
 - **Time is not phone time.** A phone is likely to be several times slower than the test machine. Building the
-  index took about 110 ms here.
+  index took about 120 ms here.
 
 ## What the module does
 
@@ -66,15 +66,16 @@ must still show any official notice. The prototype does.
 ## Cost to the page
 
 The module is 21 KB (8 KB compressed). It reads files the build already publishes. Compressed: places 232 KB,
-rivers and lakes 222 KB, postcodes 72 KB. The redesign already fetches places and postcodes when someone types.
+rivers and lakes 222 KB, Scottish places 40 KB, postcodes 72 KB. The redesign already fetches places and postcodes when someone types.
 It does not fetch the rivers and lakes file, so that would be new weight. It can be fetched after the first results,
-or left out: the module works without any of the three.
+or left out: the module works without any of these files.
 
 ## Limits
 
-- **Scottish, Northern Irish and Irish towns.** `places.json` holds England and Wales only. Fifteen cities are
-  added by hand, so "Aviemore" still finds nothing. The fix is to add Scotland to `scripts/make_places.py`
-  (OS Open Names covers Great Britain) and rebuild the file.
+- **Northern Irish and Irish towns.** Ordnance Survey covers Great Britain only. Eight cities are added by hand,
+  so other towns there find only places and waters named for them. Scottish towns come from a new file,
+  `data/raw/places_scotland.json` (4,503 places, `scripts/make_places.py --scotland`). `places.json`, which the
+  live site reads, is unchanged.
 - **Northern Ireland postcodes** (BT) are not in the data.
 - **Distances are straight lines**, not travel distance.
 - **Aliases are few** (ten). Local names need someone who knows them.
@@ -96,6 +97,6 @@ The redesign has three searches. Each can call one engine:
 3. **Plan** (`offersHtml`): filter to `forecast`, rivers and `place`. `planRivers` stays for "from a river".
 
 Build the engine once, then again when a lazily fetched file arrives (about 110 ms each time here). Add
-`placesearch.js` to the preview's script list and to the build's copied files. Keeping recent picks stores
+`placesearch.js` to the preview's script list, and it and `places_scotland.json` to the build's copied files. Keeping recent picks stores
 something new in the browser, so the privacy notice needs a line before that part ships. The list of suggestions
 is a new pattern against `docs/DESIGN.md`, which has results drawn under the field. The design owner decides.

@@ -21,6 +21,11 @@ test('the examples the search was asked for', () => {
   assert.ok(first('Loch Lomond').every(k => /^spot:(scot-lomond|sepa-125079)/.test(k)));
 });
 
+test('Scottish towns find the places near them', () => {
+  assert.equal(first('Aviemore', 1)[0], 'spot:sepa-366986');   // Loch Morlich
+  assert.ok(first('beaches near Oban').length);
+});
+
 test('the benchmark does not slip', () => {
   const s = B.score(B.run(search, B.queries()));
   assert.ok(s.top1 >= 0.96, `top1 ${s.top1}`);

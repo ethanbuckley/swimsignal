@@ -10,6 +10,7 @@ const snap = json(path.join(__dirname, 'snapshot.json'));
 const places = json(path.join(ROOT, 'data/raw/places.json'));
 const features = json(path.join(ROOT, 'data/raw/waters.json'));
 const postcodes = json(path.join(ROOT, 'data/raw/postcodes.json'));
+const scotland = json(path.join(ROOT, 'data/raw/places_scotland.json'));   // the new module's only
 
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const km = (a, b) => { const r = Math.PI / 180, dla = (b.lat - a.lat) * r, dlo = (b.lon - a.lon) * r;
@@ -83,7 +84,7 @@ function baseline() {
 // ---------------------------------------------------------------- the new module
 function engine() {
   const S = require(path.join(SITE, 'placesearch.js'));
-  const e = S.createSearch({ spots: snap.spots, waters: snap.waters, places: places.places, features: features.waters, postcodes });
+  const e = S.createSearch({ spots: snap.spots, waters: snap.waters, places: places.places.concat(scotland.places), features: features.waters, postcodes });
   return q => e.search(q, { limit: 20 }).results.map(r => r.key);
 }
 
@@ -134,6 +135,7 @@ function typing(search) {
 function payload() {
   const size = f => { const b = fs.readFileSync(f); return `${(b.length / 1024).toFixed(0).padStart(5)} KB, ${(zlib.gzipSync(b).length / 1024).toFixed(0).padStart(4)} KB gzipped`; };
   return [['placesearch.js (new)', path.join(SITE, 'placesearch.js')], ['places.json', path.join(ROOT, 'data/raw/places.json')], ['waters.json', path.join(ROOT, 'data/raw/waters.json')],
+    ['places_scotland.json', path.join(ROOT, 'data/raw/places_scotland.json')],
     ['postcodes.json', path.join(ROOT, 'data/raw/postcodes.json')]].map(([n, f]) => `  ${n.padEnd(22)}${size(f)}`).join('\n');
 }
 

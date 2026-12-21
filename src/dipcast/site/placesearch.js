@@ -32,10 +32,9 @@ const ALIASES = {
   'bath weir': { say: 'warleigh weir' },
   'fell foot': { say: 'fellfoot' },
 };
-// data/places.json holds England's and Wales's places (scripts/make_places.py). These cities are added so that a
-// search from Scotland or Ireland finds the bathing waters near them. City centres, to two decimal places.
-const CITIES = [['Edinburgh', 55.95, -3.19], ['Glasgow', 55.86, -4.25], ['Aberdeen', 57.15, -2.09], ['Dundee', 56.46, -2.97],
-  ['Inverness', 57.48, -4.22], ['Stirling', 56.12, -3.94], ['Perth', 56.40, -3.43], ['Belfast', 54.60, -5.93],
+// The places handed in are Great Britain's (scripts/make_places.py: places.json and places_scotland.json). OS does
+// not cover Ireland, so these cities are added for the bathing waters near them. City centres, two decimal places.
+const CITIES = [['Belfast', 54.60, -5.93],
   ['Derry', 55.00, -7.31], ['Dublin', 53.35, -6.26], ['Cork', 51.90, -8.47], ['Galway', 53.27, -9.06],
   ['Limerick', 52.66, -8.63], ['Waterford', 52.26, -7.11], ['Sligo', 54.27, -8.47]];
 

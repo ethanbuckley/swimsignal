@@ -4,7 +4,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '../..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), json = f => JSON.parse(read(f));
 const snap = json('tests/search/snapshot.json');
-const data = { taken: snap.taken, spots: snap.spots, waters: snap.waters, places: json('data/raw/places.json').places,
+const data = { taken: snap.taken, spots: snap.spots, waters: snap.waters, places: json('data/raw/places.json').places.concat(json('data/raw/places_scotland.json').places),
   features: json('data/raw/waters.json').waters, postcodes: json('data/raw/postcodes.json') };
 const script = s => s.replace(/<\/script/gi, '<\\/script');
 // The site's own rules, for the words shown (window.PV); placesearch.js sets window.PlaceSearch.
