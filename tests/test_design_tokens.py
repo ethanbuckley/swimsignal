@@ -96,6 +96,9 @@ def rules(css: str) -> str:
 
 def test_the_prose_pages_and_the_swimmer_pages_share_one_look():
     prose, swim = tokens(CSS.read_text()), tokens(PREVIEW.read_text())
+    # Waterline's own values (21 December 2026) are over preview.css's, in its first rule, "the bank".
+    bank = re.sub(r"/\*.*?\*/", "", (PREVIEW.parent / "waterline.css").read_text(), flags=re.DOTALL).split("{", 1)[1].split("}", 1)[0]
+    swim |= {("", n): norm(v) for n, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+)", bank)}
     for name in LOOK:
         assert prose[("", name)] == swim[("", name)], (name, prose[("", name)], swim[("", name)])
     assert '"Figtree"' in prose[("", "--font-text")] and "Source S" not in CSS.read_text()

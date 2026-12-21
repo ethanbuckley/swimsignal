@@ -12,7 +12,7 @@ Read in the code and pressed in headless Chrome on the smoke fixture (5 November
 |---|---|---|
 | First visit | Search, areas, map | Nothing said why to save a place |
 | Save | A Save button on the place, on the lists and on the map | A press before the forecast file had loaded was lost without a word (below). After a save, only the button changed |
-| Return | The redesign's Home listed the saved places under the search | The comparison with the last look was one "Changed" line. The older briefing did more, but the redesign's Home does not draw it |
+| Return | The redesign's Home listed the saved places | The comparison with the last look was one "Changed" line. The older briefing did more, but the redesign's Home does not draw it |
 | Weekend | A five-day strip for each place | No view of the swimmer's own days across their places |
 | Preferences | "Days that suit you", one place at a time, for notifications, switched off | Nothing to use without notifications |
 | A date | An outing on Plan could be watched; a raised place offered an alert for its next low day | Nothing on a place's page for a day of the swimmer's choice |
@@ -20,7 +20,7 @@ Read in the code and pressed in headless Chrome on the smoke fixture (5 November
 
 **The lost Save.** Built pages show the Save button at once, but `app.js` answered no press until `spots-lite.json` had been
 read (`if (!DATA ...) return`). With that file held back three seconds, a press saved nothing and counted nothing. The
-same line is on `main`. `returning.js` now keeps the press, shows "Saving…", and saves when the file arrives.
+same line was on `main`, and was fixed there first (#1102, `pressEarly` in `app.js`). The "Save this place" button here uses that fix.
 How often this happened to real visitors is not known.
 
 ## What was built
@@ -41,11 +41,12 @@ How often this happened to real visitors is not known.
    browser asks its own question.
 
 ![Home, first visit, on a phone](returning/1-new-visitor-phone.webp)
-![Home with three places saved, on a phone](returning/3-several-saved-phone.webp)
+![What Home says under three saved places, on a phone](returning/3-several-saved-phone.webp)
 ![A place just saved and a Saturday watched, on a phone](returning/4-saved-and-watching-phone.webp)
-![Home with three places saved, on a wide screen](returning/5-several-saved-desktop.webp)
+![The same on a wide screen](returning/5-several-saved-desktop.webp)
 
-The pictures use the test fixture, with one level changed by hand so that there is a change to show.
+The first picture uses the forecast of 21 December 2026. The others use the test fixture, with one level changed by hand so
+that there is a change to show.
 
 ## What it reuses
 
@@ -87,5 +88,3 @@ apart, by design. The page works it out from the notes it already keeps for "Wha
 - Not checked in Safari, with a screen reader, or on a real phone with a real notification.
 - Places saved in one browser do not follow a swimmer to another.
 - Many places have no water temperature for the days ahead, so a water preference often reads "Cannot say".
-- On a raised place, `mountClear`'s alert for the next low day and "Watch this swim" both offer an alert for a date. They
-  share one list, so they cannot disagree, but one should go.

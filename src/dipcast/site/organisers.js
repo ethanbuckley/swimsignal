@@ -441,7 +441,7 @@ const Organisers = (() => {
       + `${off ? `; ${off} ${off === 1 ? 'gives' : 'give'} no live reading, so could be spilling unseen` : ''}. A spill's water takes hours to days to arrive, so look again the evening before and on the morning.`;
   }
 
-  return { orgNow, when, view, forecast, overflows, overflowRows, csv, fromHash, toHash, spilling, howSure, start, STALE_MIN,
+  return { orgNow, when, view, forecast, overflows, overflowRows, csv, field, fromHash, toHash, spilling, howSure, start, STALE_MIN,
     realDate, monthBefore, eventDates, dateWords, ics, icsFold, dateAlert, keptDates, withDate, MAX_DATES };
 })();
 

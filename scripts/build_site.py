@@ -3302,6 +3302,10 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
     sw = (TEMPLATE.parent / "sw.js").read_text()
     if sw.count(SW_BUILD) != 1:
         raise ValueError(f"sw.js has lost its line {SW_BUILD!r}, which the build stamps")
+    if sw.count(SW_PAGE_FILES) != 1:
+        raise ValueError(f"sw.js has lost its line {SW_PAGE_FILES!r}, which the build fills")
+    if redesign_on():
+        sw = sw.replace(SW_PAGE_FILES, f"const PAGE_FILES = {json.dumps(page_files())};")
     (site / "sw.js").write_text(sw.replace(SW_BUILD, f"const BUILD = '{stamp}';"))   # the offline copy; see the file
     shutil.copy(TEMPLATE.parent / "experience.js", site / "experience.js")
     shutil.copy(TEMPLATE.parent / "reviews.js", site / "reviews.js")   # swimmers' reviews (src/dipcast/reviews.py)
@@ -3344,8 +3348,22 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "returning.css", "returning.js", "app.js")
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "rain.js", "fivedays.js", "wildlife.js", "returning.css", "returning.js", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
+# Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
+# every script, stylesheet and typeface preview/index.html names, by the same address, and the two other pages.
+SW_PAGE_FILES = "const PAGE_FILES = [];"
+
+
+def page_files() -> list[str]:
+    named = re.findall(r'<(?:script src|link rel="stylesheet" href|link rel="preload" href)="([^"]+)"',
+                       (PREVIEW / "index.html").read_text())
+    return [f for f in named if not f.startswith("data/")] + ["plan/", "saved/", "preview/map.json", "preview/hero-photos.json"]
+
+
+# Their sources name the offline copy's cache too, so a change to any of them installs a new worker.
+SHELL_SOURCES += [PREVIEW] + [p for f in page_files() if (p := TEMPLATE.parent / f).is_file() and p.parent != PREVIEW
+                              and p not in SHELL_SOURCES]
 # The redesign as the site (docs/DESIGN.md, "The switch"): with DIPCAST_REDESIGN=1 the build writes the redesign's
 # pages at the site's own addresses (/, spot/<id>/, plan/, saved/) and the app they replace at classic/. Unset, or
 # anything else, and every page is as before: the app at the site's addresses, the redesign at preview/.
@@ -4232,7 +4250,7 @@ def not_found_page(root: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>Page not found · {BRAND}</title><meta name="robots" content="noindex">\n'
-        '<meta name="theme-color" content="#f2f5f6">\n'
+        '<meta name="theme-color" content="#edf4f3">\n'
         f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
         f'<link rel="stylesheet" href="{r}page.css">\n'
         f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
@@ -5225,7 +5243,7 @@ def write_lab(site: Path, token: str | None = None, lab: Path = LAB, research: P
             # Its published address, as every other page gives (page_meta); the Lab's pages had none (5 Nov 2026).
             rel = f.relative_to(site).as_posix()
             canon = '' if 'rel="canonical"' in s else f'<link rel="canonical" href="{escape(site_url() + (rel[:-len("index.html")] if rel.endswith("index.html") else rel))}">\n'
-            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#f2f5f6">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
+            s = s.replace("</head>", f'{canon}<meta name="theme-color" content="#edf4f3">\n<link rel="icon" href="{up}icons/icon.svg" type="image/svg+xml">\n'
                                      f'<link rel="apple-touch-icon" href="{up}icons/apple-touch-icon.png">\n</head>', 1)
             s = with_counter(with_phone_nav(s, up), token)
             pages += 1
