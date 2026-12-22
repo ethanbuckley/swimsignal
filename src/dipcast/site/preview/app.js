@@ -3204,7 +3204,7 @@ function reviewsPart(s, day) {
 // After the advice, the level and the five days, never beside the name: the stars and how many reviews, a link to them. Empty until the list is read, its room kept.
 function rateLine(s) {
   const data = typeof REVIEWS === 'undefined' ? null : REVIEWS; if (!swimRead || !data || !data.on) return '';
-  const said = reviewHeadline(reviewRows((data.spots || {})[s.id], reviewsNow(), s.id).filter(r => !r.waiting), !!data.submit);
+  const said = reviewHeadline(reviewRows((data.spots || {})[s.id], reviewsNow(), s.id).filter(r => !r.waiting), !!data.submit && !(P.official(s) || {}).restricts);   // where swimming is advised against, nobody is asked to be the first
   return said ? `<a href="#swimmers" data-do="jump" data-to="swimmers">${said}</a>` : '';
 }
 function mountSwimmers(s) {

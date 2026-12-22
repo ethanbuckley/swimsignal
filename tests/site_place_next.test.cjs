@@ -95,6 +95,7 @@ test('reviews stand open after the conditions, reached from a line after the for
   for (const part of ['officialHtml(o)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
   assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-stage > \.w-rate \{ grid-area: 7 \/ 2 \/ 8 \/ 3; order: 8;/, 'and after them on screen too');
   assert.match(line, /data-do="jump" data-to="swimmers"/); assert.match(line, /if \(!swimRead \|\| !data \|\| !data\.on\) return '';/);
+  assert.match(line, /!!data\.submit && !\(P\.official\(s\) \|\| \{\}\)\.restricts\)/, 'no "Be the first" under advice against swimming');
   assert.match(part, /They are not a test of the water, and they do not change the forecast\./);
   assert.match(part, /raised = rank\(a\.level\) >= 1/); assert.match(part, /Good reviews do not change that\./);
   const css = fs.readFileSync(path.join(DIR, 'preview.css'), 'utf8');
