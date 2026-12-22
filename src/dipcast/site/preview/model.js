@@ -843,7 +843,8 @@ function riverStretch(spots, s, data, same) {
   if (!w || !w.ordered) return null;
   const rows = w.rows.map(r => { const p = byId.get(r.id);
     return { id: p.id, name: p.name, here: p.id === s.id, cells: ds.map(d => { const x = placeRow(p, d); return { date: d, level: x.level, cls: x.cls, group: x.group }; }) }; });
-  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n: rows.length }));
+  const n = forecastPlaces(rows.map(r => byId.get(r.id))).length;
+  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n }));
   const top = Math.max(...days.map(d => d.low)), most = top ? days.find(d => d.low === top).date : null;
   return { river: s.river, rows, days, most, also: most ? days.filter(d => d.low === top && d.date !== most).map(d => d.date) : [],
     left: on.filter(p => !seen.has(p.id) && (!s.catchment || p.catchment === s.catchment)).map(p => p.name) };
@@ -968,7 +969,9 @@ const nearest = (spots, from, iso, n = 5) => spots.map(p => placeRow(p, iso, fro
 // The saved places on a day, in the order they were saved. An id the forecast no longer lists is counted, not shown.
 function savedRows(spots, ids, iso) {
   const by = new Map(spots.map(p => [p.id, p])), rows = ids.filter(id => by.has(id)).map(id => placeRow(by.get(id), iso));
-  return { rows, gone: ids.length - rows.length, low: rows.filter(r => r.group === 'low').length };
+  // `n` is what "low of n" is said of: the saved places with a daily forecast, not every row
+  return { rows, n: forecastPlaces(ids.filter(id => by.has(id)).map(id => by.get(id))).length, gone: ids.length - rows.length,
+    low: rows.filter(r => r.group === 'low').length };
 }
 // A plan's places as rows, in the live site's four groups (plan.js, planSpots: low risk; no monitored overflow found
 // upstream; moderate or higher; no level). `found` is planSpots' answer; each row says how far it is from the start.

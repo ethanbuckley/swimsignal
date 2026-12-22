@@ -824,7 +824,7 @@ function nxSaved() {
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
-        <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
+        <p class="meta nx-issued">${S.n ? `${S.low} of ${S.n} forecast places at low risk ${esc(dayWord(day))}` : 'No daily level at these places'}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
         <p id="list-said" class="meta" role="status"></p>`
       : nxEmpty(day, many, cur)}
       ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
@@ -832,7 +832,7 @@ function nxSaved() {
       <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
         ${alertFig ? tool('alerts', NX_IC.bell, 'Alerts', alertFig) : ''}
         ${tool('nx-journal', NX_IC.book, 'Swim journal', swims ? `${swims} swim${swims === 1 ? '' : 's'}` : 'None yet')}
-        ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${mine.length}`) : ''}
+        ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${P.forecastPlaces(mine).length}`) : ''}
 </ul></section></div>
     </div>
     ${nxSheetOf(compareHtml(mine, day), 'compare')}
@@ -1505,7 +1505,7 @@ function savedHtml() {
       ${many ? `<p class="chips" role="group" aria-label="Which list">${LISTS.lists.map(l => `<button type="button" class="chip${l.id === cur.id ? ' on' : ''}" data-do="list" data-list="${esc(l.id)}" aria-pressed="${l.id === cur.id}">${esc(l.name)} <span class="chip-n">${l.spots.filter(spotOf).length}</span></button>`).join('')}</p>` : ''}
       ${sum && sum.state !== 'none' ? `<section class="since-sum ${sum.state}" aria-labelledby="since-h"><h2 id="since-h">Since you last looked</h2><p>${esc(sum.text)}</p></section>` : ''}
       <section class="block">
-        <h2>${many ? esc(cur.name) : 'Your places'}</h2>${S.rows.length ? `<p class="face"><span class="fig">${S.low} of ${S.rows.length}<small>at low risk ${esc(dayWord(day))}</small></span></p>` : ''}
+        <h2>${many ? esc(cur.name) : 'Your places'}</h2>${S.n ? `<p class="face"><span class="fig">${S.low} of ${S.n}<small>forecast places at low risk ${esc(dayWord(day))}</small></span></p>` : ''}
         ${S.rows.length ? `<ul class="rows">${S.rows.map(row).join('')}</ul>` : `<p class="face none"><span class="fig words">None saved ${many ? 'in this list ' : ''}yet</span><span class="say">Press Save on a place's page and its five days show here, with alerts for it if you want them.</span></p><p class="none-go"><a class="btn" href="${link({ day })}">Find a place</a></p>`}
         ${S.gone ? `<p class="meta">${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast, so ${S.gone === 1 ? 'it is' : 'they are'} not shown.</p>` : ''}
         ${tools}<p class="meta" id="list-said" role="status"></p>
@@ -2276,8 +2276,8 @@ const riverShort = r => String(r || '').replace(/^River /, '');
 function riverSaid(s) {
   const R = riverOf(s); if (!R) return '';
   const most = R.days.find(d => d.date === R.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d), on = `on the ${esc(riverShort(R.river))}`;
-  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${R.rows.length} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
-    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.rows.length} places ${on}, on any of the next ${R.days.length} days</small></span>`;
+  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${most.n} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
+    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.days[0].n} places ${on}, on any of the next ${R.days.length} days</small></span>`;
 }
 function riverHtml(s, day) {
   const R = riverOf(s); if (!R) return '';

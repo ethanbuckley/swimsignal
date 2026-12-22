@@ -41,3 +41,21 @@ test('Home and Map take their counts from those rules, never from the length of 
   assert.match(JS, /\$\{P\.forecastPlaces\(DATA\.spots\)\.length\} of them with a daily spill forecast/);
   assert.doesNotMatch(JS, /forecast for \$\{DATA\.spots\.length\}|\$\{DATA\.spots\.length\} places SwimSignal forecasts/);
 });
+
+const PLAN = require('../src/dipcast/site/plan.js');
+
+test('Saved, a river and Plan\'s areas say "low of n" of the forecast places only', () => {
+  const S = M.savedRows(SPOTS, ['forecast', 'unlinked', 'empty', 'gone'], DAYS[0]);
+  assert.deepEqual([S.rows.length, S.n, S.low, S.gone], [3, 1, 1, 1]);
+  assert.equal(M.savedRows(SPOTS, ['unlinked', 'empty'], DAYS[0]).n, 0);
+  const river = [place('top', 4, true, {river_below: [['mid', 2]]}), place('mid', 4, true, {river_below: [['end', 2]]}), place('end', 0, true)]
+    .map(p => ({...p, river: 'River Test'}));
+  const R = M.riverStretch(river, river[0], {spots: river}, (a, b) => a.river === b.river);
+  assert.deepEqual([R.rows.length, R.days[0].n, R.days[0].low], [3, 2, 2]);
+  const [a] = PLAN.planAreas(SPOTS, {kind: 'all', day: DAYS[0]}, () => 0);
+  assert.deepEqual([a.total, a.low], [1, 1]);
+});
+
+test('no "low of n" on Saved, the river or the windows is taken from the number of rows', () => {
+  assert.doesNotMatch(JS, /of \$\{S\.rows\.length\}|of \$\{R\.rows\.length\}|\$\{fwN\} of \$\{mine\.length\}/);
+});

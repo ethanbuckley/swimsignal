@@ -98,7 +98,7 @@ function fwSection(spots, dates, href, o = {}) {
   const rows = fwRows(spots, dates, href);
   if (o.face) { const n = spots.filter(s => !fwRestricts()(s) && fwFind(s, dates).ranges.length).length;
     return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
-      + `<p class="face"><span class="fig">${n} of ${spots.length}<small>with a low-risk day in the forecast</small></span></p>`
+      + `<p class="face"><span class="fig">${n} of ${spots.filter(s => fwRules().daily(s)).length}<small>with a low-risk day in the forecast</small></span></p>`
       + `<ul class="fw-list">${rows}</ul><details class="more"><summary>How these windows are found</summary><p>For each spot, the days in ${fwNextN(dates.length)} `
       + `when SwimSignal's pollution forecast is low risk, with days in a row as one range. ${FW_LIMITS}</p></details></section>`; }
   return '<section class="sec tile fw" aria-labelledby="fw-h"><h2 class="sec-h" id="fw-h">Find a window</h2>'
