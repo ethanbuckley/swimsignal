@@ -163,14 +163,25 @@ enum When {
     }
     static let ymd = fmt("yyyy-MM-dd"), hh = fmt("HH"), hm = fmt("HH:mm"), short = fmt("EEE"), long = fmt("EEEE"),
         full = fmt("EEEE d MMMM"), stampF = fmt("HH:mm, EEE d MMM")
+    private static let seconds = ISO8601DateFormatter()
+    private static let fraction = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let minutes = {
+        let f = fmt("yyyy-MM-dd'T'HH:mm'Z'")
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f
+    }()
+    /// The feed writes a time four ways. Its shape says which, so one formatter is tried and none is made twice.
     static func date(_ s: String) -> Date {
-        let a = ISO8601DateFormatter()
-        a.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let b = ISO8601DateFormatter()
-        let c = fmt("yyyy-MM-dd'T'HH:mm'Z'")
-        c.timeZone = TimeZone(identifier: "UTC")
-        let cut = s.replacingOccurrences(of: #"(\.\d{3})\d+"#, with: "$1", options: .regularExpression)  // the feed has microseconds
-        return a.date(from: cut) ?? b.date(from: s) ?? c.date(from: s) ?? ymd.date(from: s) ?? .distantPast
+        if s.count == 10 { return ymd.date(from: s) ?? .distantPast }
+        if s.contains(".") {  // the feed has microseconds
+            let cut = s.replacingOccurrences(of: #"(\.\d{3})\d+"#, with: "$1", options: .regularExpression)
+            return fraction.date(from: cut) ?? .distantPast
+        }
+        return seconds.date(from: s) ?? minutes.date(from: s) ?? .distantPast
     }
     static func noon(_ d: String) -> Date { (ymd.date(from: d) ?? .now).addingTimeInterval(43200) }
     static func mins(_ s: String) -> Double {
@@ -181,7 +192,7 @@ enum When {
 
 final class Feed {
     static let shared = Feed()
-    let index: FeedIndex, hours: MapHours, by: [String: Head]
+    let index: FeedIndex, hours: MapHours, by: [String: Head], now: Date
     private var full: [String: Place] = [:]
     static func url(_ n: String, _ e: String) -> URL? { Bundle.main.url(forResource: n, withExtension: e) }
     static func read<T: Decodable>(_ n: String) -> T? {
@@ -195,8 +206,8 @@ final class Feed {
         index = Feed.read("index")!
         hours = Feed.read("hours")!
         by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
+        now = When.date(index.read_at)
     }
-    var now: Date { When.date(index.read_at) }
     var today: String { index.dates[0] }
     func place(_ id: String) -> Place? {
         if let p = full[id] { return p }
@@ -223,9 +234,14 @@ final class Feed {
         }
         return out
     }
+    private static let images = NSCache<NSString, UIImage>()
     static func image(_ id: String) -> UIImage? {
+        if let i = images.object(forKey: id as NSString) { return i }
         for e in ["webp", "jpg"] {
-            if let u = url("photo-\(id)", e), let i = UIImage(contentsOfFile: u.path) { return i }
+            if let u = url("photo-\(id)", e), let i = UIImage(contentsOfFile: u.path) {
+                images.setObject(i, forKey: id as NSString)
+                return i
+            }
         }
         return nil
     }

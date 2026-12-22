@@ -2,7 +2,11 @@ import SwiftUI
 
 @main struct SwimSignalApp: App {
     @State private var store = Store()
-    init() { Font.register() }
+    init() {
+        // The map is read on another thread while the first screen is being set up.
+        DispatchQueue.global(qos: .userInitiated).async { _ = Land.shared }
+        Font.register()
+    }
     var body: some Scene { WindowGroup { Root().environment(store).tint(Color(0x0b6e78, 0x8fdadb)) } }
 }
 
