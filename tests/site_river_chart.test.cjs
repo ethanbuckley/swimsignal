@@ -55,9 +55,18 @@ test('only days 1 to 3 of the forecast are drawn', () => {
   assert.equal(RC.rcAhead({}).length, 0);
 });
 
+test('a change is over the hours the readings cover, not the hours picked', () => {
+  const only = { ...rs, ahead: [] }, day = { ...doc, t0: '2026-12-18T14:15:00Z', mm: Array.from({ length: 96 }, (_, i) => 400 + i) };
+  const full = RC.chartSvg(day, only, 24, NOW, 360);
+  assert.match(full.said, /^Last 24 hours: from/); assert.match(full.figs, /Over 24 hours/);
+  const part = RC.chartSvg(day, only, 48, NOW, 360);
+  assert.match(part.said, /^Since Fri 18 Dec, 14:15: from/); assert.match(part.figs, /<span>Since Fri 14:15<\/span>/);
+  assert.doesNotMatch(part.said + part.figs, /48 hours/);
+});
+
 test('the chart says what it shows, and where the range is from', () => {
   const c = RC.chartSvg(doc, rs, 168, NOW, 360);
-  assert.match(c.said, /^Last 7 days: from 0\.50 m to 0\.51 m/);
+  assert.match(c.said, /^Since Sat 19 Dec, 11:15: from 0\.50 m to 0\.51 m/);
   assert.match(c.said, /One gap where the gauge sent no reading/);
   // The usual range is taller than everything drawn: no shading, a sentence instead, with its source and the caveat.
   assert.doesNotMatch(c.svg, /rc-band/);
