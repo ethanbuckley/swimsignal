@@ -148,10 +148,10 @@ function dayRows(s) {
 // The five tabs for a place: every date the forecast covers, with this place's level on it. A place with no daily
 // forecast has one level for every day, and its tabs say so.
 function dayTabs(s, data) {
-  const rows = dayRows(s), by = new Map(rows.map(r => [r.date, r])), l = level(s);
+  const rows = dayRows(s), by = new Map(rows.map(r => [r.date, r])), l = level(s), o = official(s), apart = o && o.restricts;   // apart: the level says what it is of
   return dates(data).map(d => { const r = by.get(d), lv = daily(s) ? (r && r.level) || NO_FORECAST : l;
     return { date: d, name: tabName(d), dom: noon(d).getDate(), level: lv, cls: daily(s) ? cls(lv) : '', short: daily(s) ? shortLevel(lv) : '',
-      said: `${capFirst(longDate(d))}: ${daily(s) ? (r && r.level ? `${r.level} risk` : 'no forecast') : levelWords(l).toLowerCase() + ', the same every day'}` }; });
+      said: `${capFirst(longDate(d))}: ${daily(s) ? (r && r.level ? apart ? apartWords(s, d).replace(/^./, x => x.toLowerCase()) : `${r.level} risk` : 'no forecast') : levelWords(l).toLowerCase() + ', the same every day'}` }; });
 }
 // The first later day whose level is lower than the day shown: [date, level], low first, else moderate. Never at a
 // water rated poor (every day is at least high) or under official advice restricting swimming. Never a day before the
@@ -473,7 +473,7 @@ function ledger(s, iso, data, nowMs) {
     : r.by === 'water' ? 'Set by the E. coli estimate below, which is higher than the sewage spill risk.'
     : r.by === 'sample' ? 'Set by a recent Environment Agency sample over 900 E. coli per 100 ml.'
     : r.by === 'algae' ? "Set by algae at the Environment Agency's last check." : '';
-  rows.push({ key: 'level', label: `Level ${when}`, value: `${capFirst(r.level)} risk`, cls: cls(r.level),
+  rows.push({ key: 'level', label: `Level ${when}`, value: o && o.restricts ? apartWords(s, iso) : `${capFirst(r.level)} risk`, cls: o && o.restricts ? 'lv-ink' : cls(r.level),
     lines: [setBy, o ? `SwimSignal's forecast. The ${o.noun} is separate and comes first.` : ''].filter(Boolean) });
   // The modelled score: its own word, which the level above may be higher than.
   const x = row.x, say = spillingSaid(x, total, when, tooFar(s) > 0), join = tileLine(s, 'spill', iso);
