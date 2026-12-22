@@ -67,13 +67,13 @@ test('what suits you is asked of the hour\'s wind and air, and of the whole day\
 
 test('side by side: each kind of thing is named, the level is the whole day\'s, and no place wins', () => {
   const { P, J, spot, ctx } = page(), a = spot(HENLEY), b = spot(LAKE);
-  const html = hour => J.compareHtml({ P, day: SAT, hour, spots: [a, b], dayName: 'Saturday', level: s => ctx.dayLevel(s, SAT), away: () => '3 miles away', link: s => `spot/${s.id}/`, water: () => ['No reading', 'No gauge'], prefs: { days: [6] }, fit: () => 'Matches what you chose', main: a.id, backup: null, watched: () => false });
+  const html = hour => J.compareHtml({ P, day: SAT, hour, spots: [a, b], dayName: 'Saturday', level: s => vm.runInContext('dayLevel', ctx)(s, SAT), away: () => '3 miles away', link: s => `spot/${s.id}/`, water: () => ['No reading', 'No gauge'], prefs: { days: [6] }, fit: () => 'Matches what you chose', main: a.id, backup: null, watched: () => false });
   const t = words(html('09'));
   for (const w of ['2 places, Saturday at 09:00', 'Official notice', 'Predicted for the whole of Saturday, never for one hour', 'Weather at 09:00', 'Forecast for that hour', 'Today, not on the day of the swim', 'At the gauge now']) assert.ok(t.includes(w), w);
   assert.doesNotMatch(t, /\b(best|winner|score|safe|clean|undefined|null)\b/i);
   assert.equal((html('09').match(/data-jwx="cell"/g) || []).length, 2); assert.doesNotMatch(html(null), /data-jwx/); assert.match(words(html(null)), /Pick a time/);
   // A bathing water whose official advice SwimSignal cannot read is "not read", never "none".
-  const row = words(html('09').match(/id="pc-off"[\s\S]*?<\/tr><tr>([\s\S]*?)<\/tr>/)[1]); assert.match(row, ctx.eaUnchecked(b) ? /Not read by SwimSignal/ : /None held/);
+  const row = words(html('09').match(/id="pc-off"[\s\S]*?<\/tr><tr>([\s\S]*?)<\/tr>/)[1]); assert.match(row, vm.runInContext('eaUnchecked', ctx)(b) ? /Not read by SwimSignal/ : /None held/);
 });
 
 test('watching a swim: its hour goes with it, a new hour keeps what it began from, and ten is the most', () => {
