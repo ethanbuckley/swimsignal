@@ -3408,7 +3408,9 @@ if (window.PVReturn) window.PVReturn.init({ P, data: () => DATA, now, spot: spot
 // the offline copy has been turned off in this browser (the app's "Your data"). A preview starts no worker: it is
 // kept only where the worker is already running.
 if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = localStorage.getItem('dipcast.offline') === 'off'; } catch (e) { off = false; }
-  if (!off) startWorker(); }
+  // Once the page has loaded: the worker's first act is to fetch the pages' files to store, which on a slow
+  // connection took the line from the forecast and the photos the reader was waiting for.
+  if (!off) { if (document.readyState === 'complete') startWorker(); else window.addEventListener('load', startWorker, { once: true }); } }
 
 (async function start() {
   try { const [data, hero, figs] = await Promise.all([loadJson('data/spots-lite.json'), loadJson('preview/hero-photos.json').catch(() => ({})),
