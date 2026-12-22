@@ -790,9 +790,9 @@ function daysNear(spots, from, dates, miles = 20) {
   if (!near.length) return null;
   const far = at.filter(o => o.km <= FAR_MILES * KM_PER_MILE), byId = new Map(at.map(o => [o.p.id, o.p]));
   const days = dates.map(iso => {
-    const rows = near.map(o => placeRow(o.p, iso, from)), low = rows.filter(r => r.group === 'low');
+    const rows = near.map(o => placeRow(o.p, iso, from)), n = near.filter(o => daily(o.p)).length, low = rows.filter(r => r.group === 'low');
     const place = low[0] || (reach < FAR_MILES ? far.slice(near.length).map(o => placeRow(o.p, iso, from)).find(r => r.group === 'low') || null : null);
-    return { date: iso, n: rows.length, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
+    return { date: iso, n, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
       place, beyond: !low.length && !!place, weather: place ? dayWeather(byId.get(place.id), iso) : '' };
   });
   const most = days.reduce((b, d) => (d.low > (b ? b.low : 0) ? d : b), null);
@@ -800,7 +800,7 @@ function daysNear(spots, from, dates, miles = 20) {
   // nearest that is at low risk on one of them, out to FAR_MILES, with its first such day; null when there is none.
   const also = most ? days.filter(d => d !== most && d.low === most.low).map(d => d.date) : [];
   const farther = most ? null : days.filter(d => d.place).reduce((b, d) => (!b || d.place.km < b.place.km ? { place: d.place, date: d.date } : b), null);
-  return { miles: reach, n: near.length, plain: near.filter(o => placeRow(o.p, dates[0]).cls === 'lv-clear').length, days, most: most ? most.date : null,
+  return { miles: reach, n: near.length, plain: near.filter(o => !daily(o.p)).length, days, most: most ? most.date : null,
     also, farther, far: FAR_MILES };
 }
 
@@ -851,17 +851,25 @@ function riverStretch(spots, s, data, same) {
 // How many places are at low risk on a day, of all of them: the one line the opening keeps of the earlier home page's
 // count. Low is a row's own group (placeRow), so a place under official advice, one with no monitored overflow
 // found upstream and one with no forecast for the day are never counted as low.
-// The places with a forecast: an isolated lake is listed with no days (no monitored overflow linked to it), so it is
-// a place on the site but not a forecast, and no count of forecasts takes it in (22 December 2026).
-const forecastPlaces = spots => spots.filter(p => (p.days || []).length);
-function tally(spots, iso) { return { n: spots.length, low: spots.filter(p => placeRow(p, iso).group === 'low').length }; }
-// The official bathing waters outside the forecast, counted by the build (spots.json `waters_outside`), to the hundred
-// below. '' under a hundred or without the count: no number is claimed.
-const outsideSaid = n => n >= 100 ? `Official records for over ${(Math.floor(n / 100) * 100).toLocaleString('en-GB')} more bathing waters.` : '';
+// The places with a daily spill forecast (levels.js, daily: a monitored overflow counted upstream). A listed place
+// without one can have five days of rain and river data and still has no daily level, so no count of forecasts and no
+// "N of M at low risk" takes it in (22 December 2026).
+const forecastPlaces = spots => spots.filter(daily);
+function tally(spots, iso) { const f = forecastPlaces(spots); return { n: f.length, low: f.filter(p => placeRow(p, iso).group === 'low').length }; }
+// The home page's opening. Counts are said as "more than" the hundred below, so a place added or lost in a build does
+// not make them wrong. `outside` is the official bathing waters not listed (spots.json `waters_outside`); without it,
+// no total is claimed.
+const moreThan = n => n > 100 ? `more than ${(Math.floor((n - 1) / 100) * 100).toLocaleString('en-GB')}` : String(n);
+function coverageSaid(spots, outside) {
+  const f = moreThan(forecastPlaces(spots).length), total = spots.length + (outside || 0);
+  const tail = `five-day sewage spill forecasts at ${f} rivers and lakes.`;
+  return outside >= 0 && total > 100 ? `Explore ${moreThan(total).replace('more than', 'over')} swimming locations, with ${tail}`
+    : capFirst(tail);
+}
 function areas(spots, iso) {
   const names = [...new Set(spots.map(p => p.area).filter(Boolean))];
   return names.map(a => { const ps = spots.filter(p => p.area === a), rows = ps.map(p => placeRow(p, iso));
-    return { name: a, n: ps.length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { name: a, n: ps.length, forecast: forecastPlaces(ps).length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 }
 
 // ------------------------------------------------------------------------------------------------ finding a place
@@ -1255,7 +1263,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, outsideSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

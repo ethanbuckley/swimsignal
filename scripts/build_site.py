@@ -4091,8 +4091,10 @@ def with_verification_figures(html: str, verification: Path) -> str:
 def with_counts(html: str, results: list[dict]) -> str:
     """The About page's spot counts, from this build's spots, and how far upstream the tracing
     goes, from the config, so they cannot go stale."""
-    n_bw = sum(r.get("source") == "designated" for r in results)
-    html = re.sub(r'(<span id="n-spots">)\d+(</span>)', rf"\g<1>{len(results)}\g<2>", html, count=1)
+    # levels.js's `daily`, so the page counts what the list and map give a daily level
+    forecast = [r for r in results if not r.get("error") and (r.get("upstream_summary") or {}).get("overflows", 0) > 0]
+    n_bw = sum(r.get("source") == "designated" for r in forecast)
+    html = re.sub(r'(<span id="n-spots">)\d+(</span>)', rf"\g<1>{len(forecast)}\g<2>", html, count=1)
     html = re.sub(r'(<span id="max-km">)\d+(</span>)', rf"\g<1>{config.MAX_UPSTREAM_KM:g}\g<2>", html, count=1)
     return re.sub(r'(<span id="n-bw">)\d+(</span>)', rf"\g<1>{n_bw}\g<2>", html, count=1)
 
