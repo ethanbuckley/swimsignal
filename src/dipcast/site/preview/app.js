@@ -414,7 +414,7 @@ function nxHome() {
   const by = own && list.length === 1 ? wlBeside(mine[0], day) : [];
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">
     <section class="w-hero"><div class="w-words${hi ? ' ret-hello' : ''}"><h1 id="title" tabindex="-1">${hi ? esc(hi.title) : 'Where do you swim?'}</h1>
-      <p class="nx-lede">${hi ? hi.html : `Sewage pollution forecast for ${P.forecastPlaces(DATA.spots).length} rivers and lakes<span class="w-more">, five days ahead</span>.${P.outsideSaid(DATA.waters_outside) ? ` ${P.outsideSaid(DATA.waters_outside)}` : ''} Not a water test.`}</p></div>
+      <p class="nx-lede">${hi ? hi.html : `${P.coverageSaid(DATA.spots, DATA.waters_outside)} Not a water test.`}</p></div>
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
@@ -474,8 +474,8 @@ function nxResults(day) {
   for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
   const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Official advice'], ['other', 'No daily level']].filter(([k]) => n[k]);
   return `<div class="w-deep"><div class="w-in">${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}${here ? nxNearby(day) : ''}
-      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} waters at low risk ${esc(dayWord(day))}</h2>
-        <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.n ? Math.round(a.low / a.n * 100) : 0}%"></i></span><span>${a.low} of ${a.n} low</span></a></li>`).join('')}</ul></div>
+      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} forecast waters at low risk ${esc(dayWord(day))}</h2>
+        <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
         <div class="w-map"><div id="w-dots">${wlDots(day)}</div>
           <p class="w-key">${key.map(([k, w]) => `<span><i class="dot ${k === 'other' ? 'lv-clear' : k === 'advice' ? 'adv' : P.cls(k)}"></i>${w} <b>${n[k]}</b></span>`).join('')}<span><i class="coast"></i>Official bathing water, no SwimSignal forecast</span></p></div></section></div></div>
     ${wlWave('w-foot')}<div class="w-bank">${mine.length ? nxBrief() : ''}
@@ -543,9 +543,9 @@ function nxPlan() {
   // daysNear looks further out where nothing is within reach; the days' bars count only what is.
   const near = D && (!PLAN.within || D.miles <= PLAN.within) ? D : null;
   const dayBox = d => { const on = d === day, x = near && near.days.find(y => y.date === d), share = x && x.n ? x.low / x.n : 0;
-    const said = `${capFirst(P.longDate(d))}${x ? `: ${x.low} of ${x.n} places within reach at low risk` : ''}`;
+    const said = `${capFirst(P.longDate(d))}${x && x.n ? `: ${x.low} of ${x.n} forecast places within reach at low risk` : ''}`;
     return `<li><a class="daytab nx-day${on ? ' on' : ''}" href="${planLink(d)}" data-day="${d}"${on ? ' aria-current="true"' : ''} aria-label="${esc(said)}"><span>${esc(P.headDay(d) === 'today' ? 'Today' : P.tabName(d))}</span><b>${new Date(d + 'T12:00:00').getDate()}</b>`
-      + `${x ? `<i class="nx-share" aria-hidden="true"><i style="width:${Math.round(share * 100)}%"></i></i>` : ''}</a></li>`; };
+      + `${x && x.n ? `<i class="nx-share" aria-hidden="true"><i style="width:${Math.round(share * 100)}%"></i></i>` : ''}</a></li>`; };
   return `${nxBar()}<main id="main" class="home nx-main nx-plan view-plan">
     <div class="nx-planl">
     <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
@@ -735,7 +735,7 @@ function nxMap() {
 }
 function nxLayersBody(day) {
   const chk = (k, w, note) => `<label class="nx-layer"><input type="checkbox" id="nxl-${k}" data-nxl="${k}"${NX_LAYERS[k] ? ' checked' : ''}><span><b>${w}</b><span class="meta">${note}</span></span></label>`;
-  return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${P.forecastPlaces(DATA.spots).length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
+  return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">${DATA.spots.length} listed river and lake spots, ${P.forecastPlaces(DATA.spots).length} of them with a daily spill forecast. Coloured by level ${esc(dayWord(day))}. Always shown.</span></span></p>
     ${chk('recent', `Spills in the last ${P.RECENT_H} hours`, `Overflows discharging at the last reading, and a ring for each that stopped in the ${P.RECENT_H} hours before. A ring is not discharging. At any zoom.`)}
     ${chk('overflows', 'Sewage overflows', 'Each monitored overflow and whether it is discharging. Zoom in to see them.')}
     ${chk('waters', 'Bathing waters', `${WATERS && WATERS.waters.length ? `${WATERS.waters.length} official` : 'Official'} bathing waters SwimSignal does not forecast, as small rings.`)}
@@ -759,7 +759,7 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   if (w) return `<div class="nx-card"><div class="nx-chead"><div class="nx-ctext"><h2><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a></h2><p class="meta">Bathing water in ${esc(w[2])}</p></div><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></div>
     <p class="meta">Not forecast by SwimSignal, so no level. Its page shows what the official source publishes, with dates.</p><a class="nx-cta" href="water/${encodeURIComponent(w[1])}/">Open its page</a></div>`;
   const s = mapPick && spotOf(mapPick);
-  if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, or any river or lake.`)}</p>
+  if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> forecast places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, or any river or lake.`)}</p>
     <button type="button" class="nx-mini" data-do="jump" data-to="nx-layers">${NX_IC.key}Key</button></div>`;
   const sub = [s.river && !s.name.includes(s.river) ? s.river : s.area, here ? milesAway(P.kmBetween(here, s) / MILE_KM) : ''].filter(Boolean).join(' · ');
   const saved = shownList(LISTS).spots.includes(s.id), why = nxWhy(s, day);
@@ -824,7 +824,7 @@ function nxSaved() {
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
-        <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
+        <p class="meta nx-issued">${S.n ? `${S.low} of ${S.n} forecast places at low risk ${esc(dayWord(day))}` : 'No daily level at these places'}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
         <p id="list-said" class="meta" role="status"></p>`
       : nxEmpty(day, many, cur)}
       ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
@@ -832,7 +832,7 @@ function nxSaved() {
       <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
         ${alertFig ? tool('alerts', NX_IC.bell, 'Alerts', alertFig) : ''}
         ${tool('nx-journal', NX_IC.book, 'Swim journal', swims ? `${swims} swim${swims === 1 ? '' : 's'}` : 'None yet')}
-        ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${mine.length}`) : ''}
+        ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${P.forecastPlaces(mine).length}`) : ''}
 </ul></section></div>
     </div>
     ${nxSheetOf(compareHtml(mine, day), 'compare')}
@@ -883,7 +883,7 @@ const plainTabs = () => dates().map(d => ({ date: d, name: P.tabName(d), dom: ne
 function tallyHtml(day) {
   if (route.area && !route.q) return '';
   const t = P.tally(DATA.spots, day), on = esc(dayWord(day));
-  return `<p class="tally"${route.q ? ' hidden' : ''}>${t.low ? `${t.low} of the ${t.n} places ${t.low === 1 ? 'is' : 'are'} at low risk ${on}.` : `None of the ${t.n} places is at low risk ${on}.`}</p>`;
+  return `<p class="tally"${route.q ? ' hidden' : ''}>${t.low ? `${t.low} of the ${t.n} places with a daily forecast ${t.low === 1 ? 'is' : 'are'} at low risk ${on}.` : `None of the ${t.n} places with a daily forecast is at low risk ${on}.`}</p>`;
 }
 // An area's count, on its card and under its name on its own page: one sentence, so the two cannot differ.
 const areaCount = (a, day) => `${a.n} places · ${a.low} at low risk ${esc(dayWord(day))}${a.plain ? ` · ${a.plain} with no monitored overflow upstream` : ''}`;
@@ -960,7 +960,7 @@ function homeHtml() {
     ${area ? `<section class="opening slim area-open"><p class="backline"><a href="${link({ day })}">${IC.back}All areas</a></p>
       <h1 id="title" tabindex="-1">${esc(area.name)}</h1><p class="lede">${areaCount(area, day)}</p></section>` : `<section class="opening">
       ${brief ? '<h2 class="find-h">Find another place</h2>' : '<h1 id="title" tabindex="-1">Where do you swim?</h1>'}
-      <p class="lede">Sewage pollution risk for the next five days at ${n} rivers and lakes. A forecast, not a water test.</p>
+      <p class="lede">Sewage pollution risk for the next five days at ${n} river and lake spots. A forecast, not a water test.</p>
       <form class="ask" role="search" onsubmit="return false" id="find">
         <label class="sr" for="q">A river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}">
@@ -1006,21 +1006,21 @@ function daysNearHtml(from, name, day, o = {}) {
   // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
   // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
   const most = D.days.find(d => d.date === D.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d);
-  const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther;
+  const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther, none = !D.days.some(d => d.n);
   const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
-    : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
+    : none ? `No daily level<small>at any listed place in reach</small>` : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
   const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>${away(f.place)}, ${esc(dayWord(f.date))}.</p>`
     : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;
   const row = d => { const on = d.date === day, p = d.place, isToday = P.headDay(d.date) === 'today';
     return `<li class="dn-day${on ? ' on' : ''}${d.date === D.most ? ' most' : ''}"><a class="dn-when" href="${dayHref(d.date)}" data-day="${d.date}"${on ? ' aria-current="true"' : ''} aria-label="Show the list for ${esc(isToday ? 'today' : P.longDate(d.date))}">`
       + `<b>${esc(P.tabName(d.date))}</b>${isToday ? '' : ` ${new Date(d.date + 'T12:00:00').getDate()}`}</a>`
       + `<span class="dn-bar" aria-hidden="true">${runs(d.marks).map(([c, k]) => `<i class="${c}" style="flex-grow:${k}"></i>`).join('')}</span>`
-      + `<span class="dn-n">${d.low ? `<b>${d.low}</b> of ${d.n} at low risk` : `None of ${d.n} at low risk`}</span>`
+      + `<span class="dn-n">${d.low ? `<b>${d.low}</b> of ${d.n} at low risk` : d.n ? `None of ${d.n} at low risk` : 'No daily level'}</span>`
       + (p ? `<span class="dn-first">${d.beyond ? 'Nearest at low risk: ' : ''}<a href="${link({ id: p.id, day: d.date })}">${esc(p.name)}</a>${away(p)}${d.weather ? `<span class="dn-wx">${esc(d.weather)}</span>` : ''}</span>` : '')
       + '</li>'; };
   return `<section class="block daysnear" aria-labelledby="dn-h"><h2 id="dn-h" class="fig-k">${o.title ? esc(o.title) : `Within ${D.miles} miles of ${esc(name)}`}</h2>
     <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
-    <p class="meta">${o.distances === false ? '' : 'Miles in a straight line. '}Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
+    <p class="meta">${o.distances === false ? '' : 'Miles in a straight line. '}Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One place in reach has' : `${D.plain} places in reach have`} no daily forecast and ${D.plain === 1 ? 'is' : 'are'} not counted.` : ''}</p></section>`;
 }
 // The official waters by an area's places, under them: each said with the place it is nearest, and no level.
 function areaOfficialHtml(places) {
@@ -1505,7 +1505,7 @@ function savedHtml() {
       ${many ? `<p class="chips" role="group" aria-label="Which list">${LISTS.lists.map(l => `<button type="button" class="chip${l.id === cur.id ? ' on' : ''}" data-do="list" data-list="${esc(l.id)}" aria-pressed="${l.id === cur.id}">${esc(l.name)} <span class="chip-n">${l.spots.filter(spotOf).length}</span></button>`).join('')}</p>` : ''}
       ${sum && sum.state !== 'none' ? `<section class="since-sum ${sum.state}" aria-labelledby="since-h"><h2 id="since-h">Since you last looked</h2><p>${esc(sum.text)}</p></section>` : ''}
       <section class="block">
-        <h2>${many ? esc(cur.name) : 'Your places'}</h2>${S.rows.length ? `<p class="face"><span class="fig">${S.low} of ${S.rows.length}<small>at low risk ${esc(dayWord(day))}</small></span></p>` : ''}
+        <h2>${many ? esc(cur.name) : 'Your places'}</h2>${S.n ? `<p class="face"><span class="fig">${S.low} of ${S.n}<small>forecast places at low risk ${esc(dayWord(day))}</small></span></p>` : ''}
         ${S.rows.length ? `<ul class="rows">${S.rows.map(row).join('')}</ul>` : `<p class="face none"><span class="fig words">None saved ${many ? 'in this list ' : ''}yet</span><span class="say">Press Save on a place's page and its five days show here, with alerts for it if you want them.</span></p><p class="none-go"><a class="btn" href="${link({ day })}">Find a place</a></p>`}
         ${S.gone ? `<p class="meta">${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast, so ${S.gone === 1 ? 'it is' : 'they are'} not shown.</p>` : ''}
         ${tools}<p class="meta" id="list-said" role="status"></p>
@@ -2276,8 +2276,8 @@ const riverShort = r => String(r || '').replace(/^River /, '');
 function riverSaid(s) {
   const R = riverOf(s); if (!R) return '';
   const most = R.days.find(d => d.date === R.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d), on = `on the ${esc(riverShort(R.river))}`;
-  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${R.rows.length} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
-    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.rows.length} places ${on}, on any of the next ${R.days.length} days</small></span>`;
+  return most ? `<span class="fig-k">Most at low risk</span><span class="fig words">${esc(dayNm(most.date))}<small>${most.low} of ${most.n} places ${on} at low risk, ${R.also.length ? `also ${esc(P.list(R.also.map(dayNm)))}` : 'more than any other day'}</small></span>`
+    : `<span class="fig-k">Down the river</span><span class="fig words">None at low risk<small>of ${R.days[0].n} places ${on}, on any of the next ${R.days.length} days</small></span>`;
 }
 function riverHtml(s, day) {
   const R = riverOf(s); if (!R) return '';

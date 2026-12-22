@@ -477,11 +477,11 @@ test('the opening keeps one line of the earlier count: how many places are at lo
   // Low is a row's own group: official advice, no monitored overflow and no forecast for the day are never counted.
   const spots = [spot(ALL, {id: 'a'}), spot(['low', 'low', 'low', 'low', 'low'], {id: 'b'}), tarn(), spot(['low', 'low', 'low', 'low', 'low'], {id: 'c', official: NOTICE})];
   const d = data(spots);
-  assert.deepEqual(M.tally(d.spots, DAYS[0]), {n: 4, low: 1});
-  assert.deepEqual(M.tally(d.spots, DAYS[2]), {n: 4, low: 2}, 'a place low on Thursday is counted on Thursday');
+  assert.deepEqual(M.tally(d.spots, DAYS[0]), {n: 3, low: 1}, 'the tarn has no daily level, so it is not one of the N');
+  assert.deepEqual(M.tally(d.spots, DAYS[2]), {n: 3, low: 2}, 'a place low on Thursday is counted on Thursday');
   assert.equal(M.tally(d.spots, DAYS[0]).low, d.spots.filter(p => M.placeRow(p, DAYS[0]).group === 'low').length);
-  assert.match(JS, /\$\{t\.low\} of the \$\{t\.n\} places \$\{t\.low === 1 \? 'is' : 'are'\} at low risk \$\{on\}\./);
-  assert.match(JS, /`None of the \$\{t\.n\} places is at low risk \$\{on\}\.`/);
+  assert.match(JS, /\$\{t\.low\} of the \$\{t\.n\} places with a daily forecast \$\{t\.low === 1 \? 'is' : 'are'\} at low risk \$\{on\}\./);
+  assert.match(JS, /`None of the \$\{t\.n\} places with a daily forecast is at low risk \$\{on\}\.`/);
   assert.match(JS, /if \(route\.area && !route\.q\) return '';/, 'not over an area');
   // A search only redraws the results under it, so the line is written hidden over a search and typing hides or shows it.
   assert.match(JS, /<p class="tally"\$\{route\.q \? ' hidden' : ''\}>/, 'not over a search the page opened on');

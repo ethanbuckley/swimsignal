@@ -28,7 +28,7 @@ SITE_URL = "https://swimsignal.co.uk/"
 DIRECTORIES = {"coastal": "England", "wales": "Wales", "scotland": "Scotland", "ireland": "Republic of Ireland",
                "northern_ireland": "Northern Ireland"}
 WITHIN_KM = 15 * 1.609344
-COLUMNS = ("id", "name", "nation", "kind", "lat", "lon", "forecast_days", "official_record", "latest_sample",
+COLUMNS = ("id", "name", "nation", "kind", "lat", "lon", "forecast_days", "daily_forecast", "official_record", "latest_sample",
            "sample_age_days", "monitored_spills", "weather", "water_temp", "rain_now", "sea_temp", "toilets", "parking")
 
 
@@ -96,6 +96,8 @@ def rows(get, facility: dict) -> list[dict]:
         add(pid, s["name"], nation, s.get("kind", ""), s.get("lat"), s.get("lon"), {**other, **s},
             official=bool(twin) or s.get("source") == "designated",
             forecast_days=len(s.get("days") or []),
+            # levels.js's `daily`: the site gives a day's level only where an overflow is counted upstream
+            daily_forecast=int(not s.get("error") and (s.get("upstream_summary") or {}).get("overflows", 0) > 0),
             monitored_spills=int((s.get("upstream_summary") or {}).get("overflows", 0) > 0),
             weather=int(bool((s.get("weather") or {}).get("days"))),
             water_temp="measured" if s.get("water_temp") else "estimate" if s.get("water_temp_est") else "",
@@ -104,7 +106,7 @@ def rows(get, facility: dict) -> list[dict]:
         if pid in taken:
             continue
         lat, lon = positions.get(pid, (s.get("lat"), s.get("lon")))
-        add(pid, s["name"], nation, s.get("kind", ""), lat, lon, s, official=True, forecast_days=0,
+        add(pid, s["name"], nation, s.get("kind", ""), lat, lon, s, official=True, forecast_days=0, daily_forecast=0,
             monitored_spills=int((s.get("spills_nearby") or {}).get("overflows", 0) > 0), weather=0,
             water_temp="estimate" if s.get("water_temp_est") else "", rain_now=int(bool(s.get("rain_now"))),
             sea_temp=int(bool(s.get("sea_temp"))))
@@ -120,7 +122,7 @@ def gaps(table: list[dict], districts: dict) -> list[tuple[str, int, int, int]]:
     """(postcode area, districts, districts with no forecast place within 15 miles, with no listed place at all),
     most districts without a forecast first. A district is a rough stand-in for where people live."""
     placed = [r for r in table if r["lat"] is not None and r["lon"] is not None]
-    forecast = [(r["lat"], r["lon"]) for r in placed if r["forecast_days"]]
+    forecast = [(r["lat"], r["lon"]) for r in placed if r["daily_forecast"]]
     every = [(r["lat"], r["lon"]) for r in placed]
     total, no_forecast, none = Counter(), Counter(), Counter()
     for code, at in districts.items():
@@ -134,9 +136,11 @@ def gaps(table: list[dict], districts: dict) -> list[tuple[str, int, int, int]]:
 
 
 def report(table: list[dict], generated: str, districts: dict) -> str:
-    forecast = [r for r in table if r["forecast_days"]]
-    rest = [r for r in table if not r["forecast_days"]]
-    five = [r for r in table if r["forecast_days"] >= 5]
+    forecast = [r for r in table if r["daily_forecast"]]
+    rest = [r for r in table if not r["daily_forecast"]]
+    five = [r for r in forecast if r["forecast_days"] >= 5]
+    unlinked = sum(bool(r["forecast_days"]) for r in rest)
+    empty = len(rest) - unlinked
 
     def row(label, test):
         a, b = sum(map(test, forecast)), sum(map(test, rest))
@@ -149,9 +153,10 @@ def report(table: list[dict], generated: str, districts: dict) -> str:
         "# Coverage register", "",
         f"Made by `scripts/coverage_register.py` from the site's published files, build of {datetime.fromisoformat(generated):%-d %B %Y %H:%M %Z}.",
         "One row per place is in `register.csv`. Facility columns draw on OpenStreetMap and are under ODbL 1.0.", "",
-        f"**{len(table)} places.** {len(forecast)} have a forecast ({len(five)} of them for five days). "
-        f"{len(rest)} have no SwimSignal forecast.", "",
-        "| Places that hold | With a forecast | Without | All |", "|---|---:|---:|---:|",
+        f"**{len(table)} places.** {len(forecast)} have a daily spill forecast ({len(five)} of them for five days). "
+        f"{len(rest)} do not. {unlinked} of those have days of rain and river data but no monitored overflow counted "
+        f"upstream, so the site gives no daily level. The other {empty} have no days at all.", "",
+        "| Places that hold | With a daily forecast | Without | All |", "|---|---:|---:|---:|",
         row("any place", lambda r: 1),
         row("an official bathing-water record", lambda r: r["official_record"]),
         row("a laboratory sample from the last 30 days", age(30)),
@@ -167,16 +172,16 @@ def report(table: list[dict], generated: str, districts: dict) -> str:
         row("parking mapped", lambda r: r["parking"] == "yes"), "",
         "A blank or zero means the site holds nothing, not that nothing exists. Official sampling mostly stops outside",
         "the bathing season, so the 30-day row is small in winter.", "",
-        "## Places with no forecast for any day", "",
+        "## Places with no daily forecast", "",
         "| Nation | River or lake | Other | All |", "|---|---:|---:|---:|",
         *[f"| {n} | {sum(r['kind'] in ('river', 'lake', 'inland') for r in rest if r['nation'] == n)} "
           f"| {sum(r['kind'] not in ('river', 'lake', 'inland') for r in rest if r['nation'] == n)} "
           f"| {sum(r['nation'] == n for r in rest)} |" for n in sorted({r["nation"] for r in rest})], "",
         "## Where people are far from a place", "",
-        f"Of {n_all} postcode districts in England, Scotland and Wales, {without_f} have no forecast place within 15 miles",
+        f"Of {n_all} postcode districts in England, Scotland and Wales, {without_f} have no place with a daily forecast within 15 miles",
         f"in a straight line, and {without_any} have no listed place of either kind. A district is only a rough stand-in",
-        "for where people live. The 15 postcode areas with the most districts lacking a forecast place:", "",
-        "| Postcode area | Districts | No forecast within 15 miles | No place at all within 15 miles |", "|---|---:|---:|---:|",
+        "for where people live. The 15 postcode areas with the most districts lacking a daily-forecast place:", "",
+        "| Postcode area | Districts | No daily forecast within 15 miles | No place at all within 15 miles |", "|---|---:|---:|---:|",
         *[f"| {a} | {t} | {f} | {n} |" for a, t, f, n in g[:15]], ""])
 
 

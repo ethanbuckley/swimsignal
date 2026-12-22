@@ -6,10 +6,10 @@ effort, not measured demand: the site holds no record yet of which places people
 | Rank | Item | Reaches | Cost and permission | Depends on |
 |---:|---|---|---|---|
 | 1 | Save an official water, listed under Saved with no level | 903 waters | No new requests. Stored in the browser like other saves | The "My Waters" work, which owns Saved |
-| 2 | Sunrise and sunset on each official water's page | 906 pages | Worked out from position and date. No requests | None |
+| 2 | Sunrise and sunset on each official water's page | 903 pages | Worked out from position and date. No requests | None |
 | 3 | Count searches that find nothing, then rank missing places by it | All search | Sends what people type unless reduced to a count; a privacy change, so it needs Ethan's yes | The action counter |
 | 4 | Inland forecast places in batches of 10 to 20 (approved for early 2027) | Areas with none | Open-Meteo calls per place; each needs public access evidence (`SPOT-ADDITIONS-2026-12.md`) | The expansion plan |
-| 5 | A daily weather line on official water pages | 906 pages | A 7-day air mean is already in the data. A forecast, and any wind figure, needs a check of Open-Meteo calls first; its free tier is non-commercial | A cost measurement |
+| 5 | A daily weather line on official water pages | 903 pages | A 7-day air mean is already in the data. A forecast, and any wind figure, needs a check of Open-Meteo calls first; its free tier is non-commercial | A cost measurement |
 | 6 | Tide times beyond the 440 waters that have a gauge's high and low water now | Up to 413 more waters with a tide-stream fit | Needs a source that covers them; licences not checked | A source |
 
 ## Gaps by area

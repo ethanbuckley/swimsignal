@@ -610,7 +610,7 @@ def compose(c: Candidate, issue: Issue, places: dict[str, Place], posts: list[di
     names = lambda sids: and_list([places[s].short for s in sids])  # noqa: E731
     reg = REGION_WORDS.get(c.region, c.region)
     region_ids = [s for s in issue.records if places.get(s) and places[s].area == c.region]
-    n_all = len(issue.records)   # every place the site forecasts, the Scottish trial's too
+    n_all = len([s for s in issue.records if daily(issue.records[s])])   # with a daily forecast, the Scottish trial's too
     big, extra, explain = "", "", []
     caveat_extra: list[str] = []
     question_extra: list[str] = []
