@@ -28,7 +28,7 @@ def test_each_page_s_photo_is_copied_with_its_credit_without_a_published_guide(t
     # One spot with no guide: copy_photos would copy nothing, so the photos come from copy_page_photos alone.
     bs.write_pages(tmp_path, [{"id": "tarn", "name": "Tarn", "kind": "lake", "days": [], "location": {}}],
                    root="https://example.org/", day="2026-12-05")
-    for name, photo, credit in (("clubs.html", "geograph-8242017.jpg", "Anthony Parkes"),
+    for name, photo, credit in (("clubs.html", "geograph-8375716.jpg", "DS Pugh"),
                                 ("partners.html", "geograph-4697219.jpg", "Malc McDonald")):
         page = (tmp_path / name).read_text()
         assert f'<img src="guides/photos/{photo}"' in page, name
