@@ -258,10 +258,14 @@ function drawReviewsOwn(sec, d, data, say) {
   const rows = reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).map(r => (r.waiting ? { ...r, state: reviewAsked.get(r.id) } : r));
   const published = rows.filter(r => !r.waiting), score = reviewScore(published), st = reviewStars(published), late = data.complete === false;
   sec.setAttribute('aria-labelledby', 'swimmers-h');
-  const said = say ? `<p class="rv-said" id="rv-said" tabindex="-1">${say}</p>` : '', open = '<button type="button" class="btn primary" id="rv-open">Write a review</button>';
+  const said = say ? `<p class="rv-said" id="rv-said" tabindex="-1">${say}</p>` : '', advised = typeof eaTodayRestricts === 'function' && eaTodayRestricts(d);
+  // Where swimming is advised against or not permitted, a review can still be sent, but nobody is asked for the first.
+  const open = `<button type="button" class="btn${advised ? '' : ' primary'}" id="rv-open">Write a review</button>`;
   const checked = '<p class="t-key">A person reads every review before it appears. <a href="terms.html#reviews">The review rules</a></p>';
   let h = '';
-  if (!rows.length) {
+  if (!rows.length && advised && data.submit) {
+    h = `<p class="t-say">${late ? 'The reviews could not be read just now.' : 'No reviews yet.'}</p><div class="rv-write" id="rv-write">${said}${open}${checked}</div>`;
+  } else if (!rows.length) {
     h = data.submit ? `<div class="rv-write rv-first" id="rv-write">${said}<h3>${late ? 'The reviews could not be read just now.' : 'Swum here? Yours would be the first review.'}</h3>`
       + '<ul><li>How do you get in and out?</li><li>When is it quiet?</li><li>What do you wish you had known?</li></ul>'
       + (data.review_stars ? `<div class="rv-start" role="group" aria-label="Start a review with your stars for the place">${[1, 2, 3, 4, 5].map(i =>
@@ -507,5 +511,5 @@ function reviewCanvas(src, w, h) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
+  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
 }

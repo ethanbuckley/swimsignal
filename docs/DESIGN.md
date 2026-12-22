@@ -10081,6 +10081,8 @@ them by the launch.
 - **What reviews are not, said first** (**already decided**, 3 October, now in view and not in a fold). On a day at moderate
   risk or higher, or under official advice, it leads with that: "High risk is forecast for today. Good reviews do not
   change that."
+- **No invitation where swimming is advised against or not permitted** (**new**): no "Be the first", no prompts and no stars
+  to press. It says "No reviews yet." with a plain button, so somebody who has been there can still write.
 - **Three reviews before a score** (**already decided**), for the stars as for the share.
 - **"Would you swim here again?" stays** (**already decided**), under the stars, so older reviews still count.
 - **A word that the water was clean, or made someone ill, is answered, not refused** (**new**): the form says what nobody can
