@@ -18,9 +18,9 @@
 'use strict';
 const WATCH_KEY = 'dipcast.watch', PREFS_KEY = 'dipcast.prefs', NOTES_KEY = 'dipcast.morning';
 const MAX_WATCH = 10, PLACES_SHOWN = 6, CHANGED_SHOWN = 3, DAYS_SHOWN = 3;
-// Counting a watch, a set of preferences and a return to a saved place: off until the action counter's Worker takes the
-// three names and the privacy notice lists them (docs/RETURNING-2026-12.md, "Counting it"). A save is counted already.
-const COUNT_RETURNING = false;
+// Counting a watch, a set of preferences and a return to a saved place (docs/RETURNING-2026-12.md, "Counting it"). The
+// action counter's Worker must be deployed first: it refuses a name it does not know. A save is counted already.
+const COUNT_RETURNING = true;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
