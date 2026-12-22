@@ -186,7 +186,7 @@ const plumeIcon = () => (typeof ICON === 'object' && ICON.map ? ICON.map : '');
 function plumeTile(d, doc, replay, gen, t) {
   const rows = replay.overflows || [];
   const brief = typeof eaTodayBrief === 'function' ? eaTodayBrief(d) : '';
-  const official = brief ? `<p class="pl-official"><b>Official: ${plumeEsc(brief)}.</b> ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; this map is SwimSignal's model estimate only.</p>` : '';
+  const official = brief ? `<p class="pl-official"><b>${typeof eaTodayLead === 'function' ? eaTodayLead(d) : 'Official'}: ${plumeEsc(brief)}.</b> ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; this map is SwimSignal's model estimate only.</p>` : '';
   const v = doc.river_velocity_ms ? ` at the model's ${doc.river_velocity_ms}&nbsp;m/s` : '';
   const { min, max, step, steps } = plumeRange(gen), pos = Math.round((Math.min(Math.max(t, min), max) - min) / step);
   const listed = rows.filter(r => (r.spills || []).length);

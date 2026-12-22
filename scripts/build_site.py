@@ -30,6 +30,7 @@ import pandas as pd
 
 from dipcast import SWITCHES_FROM_FILE, __version__, config
 from dipcast.access import attach_access
+from dipcast.local_advice import attach_local_advice
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
 from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
@@ -4332,6 +4333,8 @@ def atom_feed(url: str, alternate: str, title: str, subtitle: str, entries: list
     """One Atom document (RFC 4287). entries: alerts.json's spots, each with its `id`."""
     from urllib.parse import urlsplit
     from xml.etree import ElementTree as ET
+
+    from dipcast.cards import led
     ET.register_namespace("", ATOM)
     q = lambda tag: f"{{{ATOM}}}{tag}"
     when = generated.tz_convert("UTC").floor("s")
@@ -4363,14 +4366,14 @@ def atom_feed(url: str, alternate: str, title: str, subtitle: str, entries: list
         e = add(feed, "entry")
         add(e, "id", f"tag:{host},{when.date().isoformat()}:spot/{s['id']}/{when.strftime('%Y%m%dT%H%M%SZ')}")
         # Official advice (spots.json `official`, cards.official_brief) before the level, never in it.
-        add(e, "title", f"{s['name']} · " + (f"Official: {s['official']} · " if s.get("official") else "") + s["headline"])
+        add(e, "title", f"{s['name']} · " + (f"{led(s['official'])} · " if s.get("official") else "") + s["headline"])
         add(e, "updated", stamp)
         add(e, "link", rel="alternate", type="text/html", href=s["url"])
         add(e, "category", term=s["level"])
         said = f"{s['headline']}. {s['action']}" if s.get("action") else s["headline"]
         if s.get("official") and s["official"] not in said:   # alerts.json's action gives it already (scripts/alerts.js)
             ask = "Follow it first" if s.get("official_restricts") is True else "Read the official notice first"   # as eatoday.js eaTodayFirst
-            said = f"Official: {s['official']}. {ask}; the level is {BRAND}'s sewage forecast only. {said}"
+            said = f"{led(s['official'])}. {ask}; the level is {BRAND}'s sewage forecast only. {said}"
         add(e, "summary", said)
     ET.indent(feed)
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(feed, encoding="unicode") + "\n"
@@ -4388,8 +4391,8 @@ def write_feeds(site: Path, results: list[dict], root: str) -> dict | None:
     except (OSError, ValueError):
         return None
     generated, credits = pd.Timestamp(alerts["generated_at"]), alerts.get("credits")
-    from dipcast.cards import official_brief, official_restricts
-    advice = {r["id"]: official_brief(r) for r in results}
+    from dipcast.cards import official_card, official_restricts
+    advice = {r["id"]: official_card(r) for r in results}
     restricts = {r["id"]: official_restricts(r) for r in results}
     spots = [{"id": sid, **a, **({"official": advice[sid], "official_restricts": restricts[sid]} if advice.get(sid) else {})}
              for sid, a in alerts["spots"].items()]
@@ -7285,6 +7288,7 @@ def build(refresh: bool = True) -> dict:
                                 "note": ("Not validated in Scotland: fitted on English samples only. " + note).strip()}
     attach_companies(results, upstream)
     attach_access(results)
+    attach_local_advice(results)   # who says not to swim here: before the level on every page, never part of it
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
     openings = attach_openings(results)   # the place in two or three sentences, from guides/openings/openings.toml and the trace
     from dipcast import getting_there

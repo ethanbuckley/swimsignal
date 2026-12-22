@@ -35,6 +35,7 @@ const Sites = (() => {
   // headline, never in it. Without eatoday.js (an older page), none.
   const brief = node ? require('./eatoday.js').eaTodayBrief : typeof eaTodayBrief === 'function' ? eaTodayBrief : () => '';
   const first = node ? require('./eatoday.js').eaTodayFirst : typeof eaTodayFirst === 'function' ? eaTodayFirst : () => 'Read the official notice first';   // follow only a restricting notice
+  const lead = node ? require('./eatoday.js').eaTodayLead : typeof eaTodayLead === 'function' ? eaTodayLead : () => 'Official';   // or "Local advice", for a council's or an owner's own
   const restricts = node ? require('./eatoday.js').eaTodayRestricts : typeof eaTodayRestricts === 'function' ? eaTodayRestricts : () => false;
   const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the app and build_site.py use the same rule
   const DEFAULT_NAME = 'Sites view';
@@ -133,7 +134,7 @@ const Sites = (() => {
     // The name is the row's h2, under the page's h1, so a screen reader can step from spot to spot; it looks as
     // it did (sites.html, .s-h).
     return `<li class="site"${DAY ? ` data-spot="${esc(s.id)}" data-day="${DAY}" data-level="${esc(w.lv)}"` : ''}><div class="s-place"><h2 class="s-h"><a class="s-name" href="${esc(spotHref(s.id))}">${esc(s.name)}</a></h2><span class="s-meta">${meta}</span></div>`
-      + `<div class="s-say">${brief(s) ? `<p class="o-tag">Official: ${esc(brief(s))}. ${first(s)}; the level is SwimSignal's sewage forecast only.</p>` : ''}<p class="s-head ${w.tone}">${esc(w.head)}</p>`
+      + `<div class="s-say">${brief(s) ? `<p class="o-tag">${lead(s)}: ${esc(brief(s))}. ${first(s)}; the level is SwimSignal's sewage forecast only.</p>` : ''}<p class="s-head ${w.tone}">${esc(w.head)}</p>`
       + `${w.why ? `<p class="s-why">${esc(w.why)}</p>` : ''}`
       + `<p class="s-rec screen-only">Decision record: ${rec}</p></div>`
       + `<div class="s-week">${week(s)}</div></li>`;
@@ -166,7 +167,7 @@ const Sites = (() => {
     const ds = boardDays(found); if (!ds.length) return '';
     const head = `<tr><th scope="col" class="bd-v">Venue</th>${ds.map(d => `<th scope="col" class="bd-d${DAY === d ? ' on' : ''}"><span>${esc(shortDay(d))}</span> ${new Date(d + 'T12:00:00').getDate()}</th>`).join('')}</tr>`;
     const body = found.map(s => {
-      const o = brief(s), name = `<th scope="row" class="bd-v"><a href="${esc(spotHref(s.id))}">${esc(s.name)}</a>${o ? `<span class="o-tag">Official: ${esc(o)}. ${esc(first(s))}.</span>` : ''}</th>`;
+      const o = brief(s), name = `<th scope="row" class="bd-v"><a href="${esc(spotHref(s.id))}">${esc(s.name)}</a>${o ? `<span class="o-tag">${lead(s)}: ${esc(o)}. ${esc(first(s))}.</span>` : ''}</th>`;
       if (!leveled(s)) { const w = words(s); return `<tr>${name}<td colspan="${ds.length}" class="bd-all ${w.tone}"><b>${esc(w.head)}</b> <span>Not a level for these days: see the venue's page.</span></td></tr>`; }
       const by = new Map((s.days || []).map(x => [x.date, x]));
       return `<tr>${name}${ds.map(d => { const c = cellOf(s, by.get(d));

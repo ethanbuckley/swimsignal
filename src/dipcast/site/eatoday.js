@@ -69,9 +69,20 @@ const EA_TODAY_STATES = new Set(['checked', 'stale', 'unverified', 'gone', 'chan
 const eaTodayDay = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   return m && +m[2] >= 1 && +m[2] <= 12 ? `${+m[3]} ${EA_TODAY_MONTHS[m[2] - 1]} ${m[1]}` : null; };
 // The items a page can show: a line, a publisher and a known state with a real day. Anything else is dropped.
-const eaTodayAdvice = d => (d && Array.isArray(d.official) ? d.official : [])
+const eaTodayNotices = d => (d && Array.isArray(d.official) ? d.official : [])
   .filter(o => o && typeof o.line === 'string' && o.line && typeof o.publisher === 'string' && o.publisher
     && EA_TODAY_STATES.has(o.state) && eaTodayDay(o.checked));
+// Standing advice or a rule against swimming at a place, from its council, park authority or owner (spots.json
+// `local_advice`, src/dipcast/local_advice.py), as one more item, after any official notice. It always counts as
+// restricting swimming. What it is called keeps advice, a rule and an owner's request apart.
+const EA_TODAY_LOCAL = { advice: ['local advice', 'Swimming is advised against here', 'Advised against'], restricted: ['local rule', 'Swimming is not permitted here without a sign that allows it', 'Not permitted'],
+  request: ["owner's request", 'The owner has asked people not to swim here', 'Asked not to swim'] };
+function eaTodayLocal(d) {
+  const a = d && d.local_advice;
+  return a && EA_TODAY_LOCAL[a.kind] && [a.line, a.brief, a.by].every(x => typeof x === 'string' && x) && eaTodayDay(a.checked)
+    ? { line: a.line, brief: a.brief, publisher: a.by, link: a.link, checked: a.checked, state: 'checked', restricts: true, local: a.kind } : null;
+}
+const eaTodayAdvice = d => { const a = eaTodayLocal(d); return a ? [...eaTodayNotices(d), a] : eaTodayNotices(d); };
 function eaTodayChecked(o) {
   const day = eaTodayDay(o.checked);
   return o.state === 'checked' ? `Last checked ${day}.`
@@ -84,17 +95,17 @@ function eaTodayOfficial(d) {
   const items = eaTodayAdvice(d);
   if (!items.length) return '';
   const r = eaTodayRestricts(d);   // "advice" and "follow" only for a notice its reviewer marked as restricting swimming
-  return `<section class="notice official" id="official" aria-labelledby="official-h"><h2 id="official-h">${r ? 'Official advice' : 'Official notice'}</h2><ul>`
+  return `<section class="notice official" id="official" aria-labelledby="official-h"><h2 id="official-h">${eaTodayEsc(eaTodayTitle(d))}</h2><ul>`
     + items.map(o => `<li><p class="o-line">${eaTodayEsc(o.line)}</p><p class="o-src">`
       + (/^https:\/\/[^\s"<>]+$/.test(o.link || '') ? `<a href="${eaTodayEsc(o.link)}">Open the ${eaTodayEsc(o.publisher)} page</a>. ` : '')
       + `${eaTodayEsc(eaTodayChecked(o))}</p></li>`).join('')
-    + `</ul><p class="o-sep">${r ? 'Follow this advice first' : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.</p></section>`;
+    + `</ul><p class="o-sep">${r ? `Follow this ${eaTodayWhat(d)} first` : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.</p></section>`;
 }
 // In the answer's coverage line, in place of "SwimSignal cannot see today's official advice here"
 // when a reviewed notice shows above: what was checked and when, then where the latest is. '' without one.
 const eaTodayShort = iso => (eaTodayDay(iso) || '').replace(/ \d{4}$/, '');
 function eaTodayCover(d) {
-  const items = eaTodayAdvice(d);
+  const items = eaTodayNotices(d);   // not local advice: it says nothing of today's official advice
   if (!items.length) return '';
   const o = items[0], what = items.length > 1 ? 'The notices above' : `The ${eaTodayEsc(o.publisher)}'s notice above`;
   const when = o.state === 'checked' ? `${items.length > 1 ? 'were' : 'was'} last checked ${eaTodayShort(o.checked)}`
@@ -105,7 +116,7 @@ function eaTodayCover(d) {
 // Where the latest is, for a spot with a reviewed notice: the fold in its rating tile (eaTodayFold) at a
 // bathing water, else the publisher's page. The Not known here tile says only this, as the answer has the rest.
 function eaTodayLatest(d) {
-  const o = eaTodayAdvice(d)[0]; if (!o) return '';
+  const o = eaTodayNotices(d)[0]; if (!o) return '';
   return eaTodayId(d) ? `Open <a href="#ea-today">today's EA advice</a> for the latest`
     : /^https:\/\/[^\s"<>]+$/.test(o.link || '') ? `Open <a href="${eaTodayEsc(o.link)}">the ${eaTodayEsc(o.publisher)} page</a> for the latest` : '';
 }
@@ -114,7 +125,7 @@ function eaTodayLatest(d) {
 // (eaTodayRestricts); any other is to be read, in its own words above, not obeyed as a restriction it may not be.
 // '' without one, and the level's own line stands.
 const eaTodayAct = d => !eaTodayAdvice(d).length ? ''
-  : eaTodayRestricts(d) ? 'Follow the official advice above first.' : 'Read the official notice above first.';
+  : eaTodayRestricts(d) ? `Follow the ${eaTodayNoun(d)} above first.` : 'Read the official notice above first.';
 // Whether a spot's notices include one its reviewer marked as restricting swimming (`restricts: true`,
 // src/dipcast/official_advice.py). What the pages leave out of counts, shared plans and suggestions, and put first,
 // goes by this; what they show (the notice, its tag, the map's ring) goes by eaTodayAdvice, every notice. Only an
@@ -124,7 +135,16 @@ const eaTodayRestricts = d => eaTodayAdvice(d).some(o => o.restricts === true);
 // restricts swimming, else read it (the sites view, the organisers' page, the record, the comparison).
 const eaTodayFirst = d => eaTodayRestricts(d) ? 'Follow it first' : 'Read the official notice first';
 // The label a page puts before a notice's compact form: "Official advice" only where it restricts swimming.
-const eaTodayLabel = d => eaTodayRestricts(d) ? 'Official advice' : 'Official notice';
+// Local advice alone has its own name, since an estate is no authority and a rule is not advice.
+const eaTodayNoun = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d);
+  return a ? EA_TODAY_LOCAL[a.local][0] : eaTodayRestricts(d) ? 'official advice' : 'official notice'; };
+const eaTodayLabel = d => { const n = eaTodayNoun(d); return n[0].toUpperCase() + n.slice(1); };
+const eaTodayTitle = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d); return a ? EA_TODAY_LOCAL[a.local][1] : eaTodayLabel(d); };
+// Two or three words for a narrow list, in place of a level.
+const eaTodayMark = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d); return a ? EA_TODAY_LOCAL[a.local][2] : eaTodayLabel(d); };
+const eaTodayWhat = d => eaTodayNoun(d).split(' ').pop();   // "advice", "rule", "request" or "notice"
+// The word before the compact form in a line of text: "Official: …" or, for local advice alone, its own name.
+const eaTodayLead = d => eaTodayNotices(d).length || !eaTodayLocal(d) ? 'Official' : eaTodayLabel(d);
 // The compact form for the places a spot is one row among many: the list, Saved, Plan a swim's rows and
 // the decision record. "EA advice against bathing (harmful algae) · since 19 Jun · checked 26 Oct", in a line of its own
 // beside the level, never in it. One shared helper, so every surface says the same. '' without advice.
@@ -132,7 +152,9 @@ const eaTodayWho = p => p === 'Environment Agency' ? 'EA' : p;
 function eaTodayBrief(d) {
   const items = eaTodayAdvice(d);
   if (!items.length) return '';
-  const o = items[0], said = o.line.replace(/^[^:]*:\s*/, '').replace(/\s+since\s.*$/, '');   // the cause, "(harmful algae)", stays
+  const o = items[0];
+  if (o.local) return `${o.brief} · checked ${eaTodayShort(o.checked)}`;
+  const said = o.line.replace(/^[^:]*:\s*/, '').replace(/\s+since\s.*$/, '');   // the cause, "(harmful algae)", stays
   const since = eaTodayShort(o.since);
   return [`${eaTodayWho(o.publisher)} ${said}`, since ? `since ${since}` : '',
     o.state === 'checked' ? `checked ${eaTodayShort(o.checked)}` : `not re-checked since ${eaTodayShort(o.checked)}`,
@@ -140,7 +162,7 @@ function eaTodayBrief(d) {
 }
 const eaTodayTag = (d, el = 'span') => { const t = eaTodayBrief(d); return t ? `<${el} class="o-tag">${eaTodayEsc(t)}</${el}>` : ''; };
 // The line under the level when there is official advice, so the two are not read as one.
-const eaTodayApart = d => eaTodayAdvice(d).length ? `<p class="gaps o-apart">This level is SwimSignal's forecast. The official ${eaTodayRestricts(d) ? 'advice' : 'notice'} above is separate.</p>` : '';
+const eaTodayApart = d => eaTodayAdvice(d).length ? `<p class="gaps o-apart">This level is SwimSignal's forecast. The ${eaTodayNoun(d)} above is separate.</p>` : '';
 
 // Fills an opened fold with the EA's panel and the line under it; false if its site id is not one.
 function eaTodayOpen(fold, nowMs) {
@@ -177,5 +199,5 @@ if (typeof document === 'object' && document && typeof document.addEventListener
 
 if (typeof module === 'object' && module.exports) {
   module.exports = { EA_TODAY_WIDGET, EA_TODAY_SITE, eaTodayId, eaTodayUrl, eaTodayWhen, eaTodayPage, eaTodayFold, eaTodayOpen, eaTodayListen,
-    eaTodayAdvice, eaTodayRestricts, eaTodayFirst, eaTodayLabel, eaTodayChecked, eaTodayOfficial, eaTodayApart, eaTodayCover, eaTodayLatest, eaTodayAct, eaTodayBrief, eaTodayTag };
+    eaTodayAdvice, eaTodayNotices, eaTodayLocal, eaTodayNoun, eaTodayTitle, eaTodayWhat, eaTodayMark, eaTodayLead, eaTodayRestricts, eaTodayFirst, eaTodayLabel, eaTodayChecked, eaTodayOfficial, eaTodayApart, eaTodayCover, eaTodayLatest, eaTodayAct, eaTodayBrief, eaTodayTag };
 }

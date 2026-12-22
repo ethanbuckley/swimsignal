@@ -3494,7 +3494,7 @@ function wrapText(g, text, x, y, maxW, lh) {
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 // The share picture's notice line: '' without one.
 const shareNotice = d => { const o = typeof eaTodayBrief === 'function' ? eaTodayBrief(d) : '';
-  return o ? `Official: ${o}. ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.` : ''; };
+  return o ? `${typeof eaTodayLead === 'function' ? eaTodayLead(d) : 'Official'}: ${o}. ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.` : ''; };
 async function shareImage(d) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), F = '"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', FD = '"Source Serif 4", Georgia, serif';
