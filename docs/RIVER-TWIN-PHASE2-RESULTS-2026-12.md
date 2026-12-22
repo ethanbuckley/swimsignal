@@ -19,7 +19,8 @@ Frozen HY1: `data/research/river_twin_models.v3.json`
 - HY1 under-forecasts storm peaks: the median peak error is -0.27 to -0.43 m (persistence: -0.69 to -0.85 m).
 - The prototype's frozen 15 Dec models (PH0, HY0) do badly on the test period: worse than persistence at every lead,
   and their intervals hold only 27 to 36% of levels. The prototype's 10-day check had flattered them.
-- The Galileo arm is pending: no frozen Galileo level model exists yet (section 8).
+- The frozen Galileo arm (scored 22 Dec 2026, section 8) beats HY1 at 3 and 6 hours, ties at 12 hours, and is worse
+  than HY1 from 24 to 72 hours. It under-forecasts storm peaks more than HY1 does (median -0.37 to -0.61 m).
 
 ## 1. What ran
 
@@ -141,11 +142,65 @@ Correction factors (beta) after smoothing, 3 h to 120 h: from about 0.85 to 0.94
 
 ## 8. Galileo
 
-Pending. The river-network work offered to fit a graph model on calibration data only and return a frozen model with
-its hash. It has not been delivered because the calibration inputs exist only in the browser page on the Mac, and
-moving them to the shared project folder needs a file saved from that browser, which needs Ethan's permission. When a
-frozen model and its hash arrive, `run(data, grid, frozen, {galileo})` scores it on the same targets with the same
-bootstrap; the GAL - HY1 comparison is built in.
+Scored 22 Dec 2026. The river-network work fitted one gradient-boosted model per lead, pooled over the ten gauges,
+predicting the change in level from levels at or before the issue hour, day0 catchment rain at or before it, and
+issue-time forecast rain (previous_dayN, as section 2). It was trained only on calibration data (FIT_FROM to CAL_TO,
+file `cal_inputs.json.gz`, SHA-256 6be47cf2...) and frozen before any test data was fetched: model SHA-256
+258b157d83a80cb1d14306f294768db85de7b2dc719ca677f290e90a640d5e10 (code: ProjectGalileo PR 24), recorded 16 Dec 2026.
+
+The test-period inputs were fetched again on 22 Dec 2026 with this backtest's code (SHA-256 of the gzip 52732986...).
+Their calibration part is identical, cell for cell, to the file the model was trained on. The model's predictions are
+in `data/research/river_twin_galileo_predictions.v1.json` (89,831 forecasts). `run(data, grid, frozen, {galileo})`
+scored them on the same targets and with the same week-block bootstrap as section 2. Every target that the other
+candidates were scored on had a Galileo forecast, and the HY1 - PERS results were unchanged to four decimals.
+Galileo gives single values only, so it has no row in section 5.
+
+RMSE in metres, all regimes, and GAL - HY1 with its 95% interval (negative: Galileo better):
+
+| Lead (h) | n | PERS | HY1 | GAL | GAL - HY1 |
+|---|---|---|---|---|---|
+| 3 | 12,833 | 0.083 | 0.080 | 0.066 | -0.014 (-0.017 to -0.010) |
+| 6 | 12,833 | 0.134 | 0.113 | 0.105 | -0.008 (-0.015 to -0.001) |
+| 12 | 12,781 | 0.194 | 0.142 | 0.135 | -0.007 (-0.017 to +0.003) |
+| 24 | 12,729 | 0.258 | 0.170 | 0.185 | +0.015 (0.000 to +0.030) |
+| 48 | 12,726 | 0.307 | 0.198 | 0.229 | +0.032 (+0.013 to +0.053) |
+| 72 | 12,726 | 0.322 | 0.205 | 0.240 | +0.035 (+0.017 to +0.056) |
+| 120 | 12,726 | 0.331 | 0.252 | 0.275 | +0.023 (-0.006 to +0.047) |
+
+By regime, GAL - HY1:
+
+| Lead (h) | Rising | Peak | Falling | Steady |
+|---|---|---|---|---|
+| 3 | -0.024 (-0.036 to -0.011) | -0.017 (-0.041 to +0.004) | -0.019 (-0.027 to -0.012) | -0.018 (-0.021 to -0.015) |
+| 6 | -0.004 (-0.027 to +0.020) | +0.034 (-0.025 to +0.091) | -0.006 (-0.013 to +0.000) | -0.022 (-0.028 to -0.016) |
+| 12 | +0.026 (-0.010 to +0.062) | +0.041 (-0.024 to +0.107) | -0.010 (-0.021 to +0.002) | -0.022 (-0.029 to -0.014) |
+| 24 | +0.030 (-0.002 to +0.066) | +0.117 (+0.019 to +0.198) | +0.016 (-0.002 to +0.036) | +0.004 (-0.012 to +0.023) |
+| 48 | +0.040 (+0.006 to +0.081) | +0.155 (+0.040 to +0.280) | +0.043 (+0.022 to +0.066) | +0.018 (-0.006 to +0.045) |
+| 72 | +0.071 (+0.024 to +0.130) | +0.186 (+0.076 to +0.304) | +0.058 (+0.032 to +0.086) | +0.009 (-0.005 to +0.026) |
+| 120 | +0.059 (+0.026 to +0.092) | +0.088 (+0.012 to +0.176) | +0.027 (+0.005 to +0.053) | +0.011 (-0.030 to +0.048) |
+
+Storm peaks (as section 4: median error, mean absolute error, metres):
+
+| Lead (h) | Peaks | HY1 | GAL |
+|---|---|---|---|
+| 6 | 337 | -0.27, 0.39 | -0.37, 0.47 |
+| 12 | 335 | -0.30, 0.39 | -0.42, 0.51 |
+| 24 | 340 | -0.30, 0.41 | -0.49, 0.61 |
+| 48 | 345 | -0.43, 0.52 | -0.61, 0.74 |
+
+What this says:
+
+- Galileo is the best of the candidates at 3 and 6 hours, mostly because it handles steady and falling water better
+  than HY1. HY1's weakness in steady water (section 3) is where Galileo gains.
+- From 24 hours on, Galileo is worse than HY1, and the gap is largest at peaks. It under-forecasts storm peaks by
+  more than HY1, which already under-forecasts them (section 12).
+- Galileo's mean absolute error is below HY1's out to 24 hours (0.089 against 0.097 m at 24 h) while its RMSE is above
+  it. So it is closer on ordinary hours and further off on the few large ones, which RMSE weighs heavily.
+- Galileo beats persistence at every lead, but this table gives no interval for that comparison: the frozen rules
+  pair Galileo only with HY1.
+- One test period, ten gauges on one river, no large flood (section 4). A combination (Galileo at short leads, HY1
+  beyond) is suggested by the table, but choosing it from these results would be fitting to the test period; it
+  would need its own frozen rule and a prospective test.
 
 ## 9. Changes from the rules, and their effect
 
@@ -173,7 +228,8 @@ bootstrap; the GAL - HY1 comparison is built in.
 - The prospective log (rules section 8) reads v3 since #1026 (16 Dec 2026). Until then it had written no rows: the
   build's call pacing never left its rain request spare. #1027 checks the hard daily ration instead, with at most two
   requests a slot.
-- Galileo arm, once the data transfer is agreed (section 8).
+- Galileo arm: scored (section 8). Any short-lead Galileo / long-lead HY1 combination needs its own frozen rule and
+  a prospective test, not a choice made from this test period.
 - The twin page: model comparison and forecast-against-observation playback from these runs.
 
 ## 12. Why HY1 under-forecasts storm peaks (exploratory, 16 Dec 2026)
