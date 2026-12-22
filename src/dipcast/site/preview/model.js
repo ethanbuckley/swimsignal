@@ -851,7 +851,13 @@ function riverStretch(spots, s, data, same) {
 // How many places are at low risk on a day, of all of them: the one line the opening keeps of the earlier home page's
 // count. Low is a row's own group (placeRow), so a place under official advice, one with no monitored overflow
 // found upstream and one with no forecast for the day are never counted as low.
+// The places with a forecast: an isolated lake is listed with no days (no monitored overflow linked to it), so it is
+// a place on the site but not a forecast, and no count of forecasts takes it in (22 December 2026).
+const forecastPlaces = spots => spots.filter(p => (p.days || []).length);
 function tally(spots, iso) { return { n: spots.length, low: spots.filter(p => placeRow(p, iso).group === 'low').length }; }
+// The official bathing waters outside the forecast, counted by the build (spots.json `waters_outside`), to the hundred
+// below. '' under a hundred or without the count: no number is claimed.
+const outsideSaid = n => n >= 100 ? `Official records for over ${(Math.floor(n / 100) * 100).toLocaleString('en-GB')} more bathing waters.` : '';
 function areas(spots, iso) {
   const names = [...new Set(spots.map(p => p.area).filter(Boolean))];
   return names.map(a => { const ps = spots.filter(p => p.area === a), rows = ps.map(p => placeRow(p, iso));
@@ -923,6 +929,29 @@ function seaNear(waters, at, maxMiles = 20, n = 8) {
   const all = waters.filter(w => w[5] === 'sea' && Number.isFinite(w[3]) && Number.isFinite(w[4]))
     .map(w => ({ name: w[0], id: w[1], where: w[2], lifeguards: w[6] === 1, km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  return { rows: all.slice(0, n), count: all.length };
+}
+// Plan a swim's official lakes and rivers with no forecast (22 December 2026): the waters that are not the sea
+// (water/index.json's sixth field: lake, river, inland) within `maxMiles` of the start (0 or less: any distance),
+// nearest first. kind: the plan's choice of water; a lake or a river plan takes that kind alone, and a plan for the
+// sea or for designated bathing waters takes none. `count` is how many there are before the cut.
+function inlandNear(waters, at, maxMiles = 20, n = 6, kind = 'all') {
+  const takes = { all: ['lake', 'river', 'inland'], lake: ['lake'], river: ['river'] }[kind];
+  if (!takes || !Array.isArray(waters) || !at) return { rows: [], count: 0 };
+  const all = waters.filter(w => takes.includes(w[5]) && Number.isFinite(w[3]) && Number.isFinite(w[4]))
+    .map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+    .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  return { rows: all.slice(0, n), count: all.length };
+}
+// The official waters within `maxMiles` of any of an area's places, each once, nearest its place first: what the
+// area's page lists under its forecast places.
+function watersByPlaces(waters, places, maxMiles = 10, n = 8) {
+  if (!Array.isArray(waters) || !places) return { rows: [], count: 0 };
+  const all = [];
+  for (const w of waters) { if (!Number.isFinite(w[3]) || !Number.isFinite(w[4])) continue;
+    let best = null; for (const p of places) { const km = kmBetween(p, { lat: w[3], lon: w[4] }); if (!best || km < best.km) best = { km, p }; }
+    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: w[2], km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
+  all.sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
 const nearest = (spots, from, iso, n = 5) => spots.map(p => placeRow(p, iso, from)).sort((a, b) => a.km - b.km).slice(0, n);
@@ -1226,7 +1255,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, outsideSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
