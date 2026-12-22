@@ -155,7 +155,9 @@ if (require.main === module) {
     return;
   }
   const list = queries(), only = process.argv.includes('--baseline');
-  for (const [label, make] of [['current', baseline], ...(only ? [] : [['new', engine]])]) {
+  // As the site runs it (preview/app.js): the current search, and the new one only where that finds nothing.
+  const site = () => { const a = baseline(), b = engine(); return q => { const got = a(q); return got.length ? got : b(q); }; };
+  for (const [label, make] of [['current', baseline], ...(only ? [] : [['new', engine], ['as wired into the site', site]])]) {
     const search = make(), rows = run(search, list);
     console.log(`\n== ${label} search`);
     console.log(line('all', score(rows)));
