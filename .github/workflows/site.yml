@@ -282,6 +282,7 @@ jobs:
           key: dipcast-state-${{ github.run_id }}
 
       - name: Publish state to the rolling release (durable copy, when over 12 hours old)
+        id: state-release
         if: steps.build.outputs.pages_only != 'true'
         continue-on-error: true
         env:
@@ -292,7 +293,8 @@ jobs:
           # was missed for a week at a time. Publish when the release copy of any of these files is
           # over max_h hours old or missing (a failed --clobber upload deletes it), and on every
           # manual run. A run next-build asked for is not manual: with SELF_PACE on, 48 a day.
-          # All files go up together, so the copy is one run's snapshot.
+          # All files go up together, so the copy is one run's snapshot. The next step then brings the four
+          # spill poll files (about 6 MB of 970 MB) up to date after every other full build.
           max_h=12
           files=(state/live_history.parquet state/live_latest.parquet state/dipcast.duckdb state/verification_live.json)
           for f in state/live_coverage.parquet state/poll_log.parquet state/ecoli_samples.parquet state/ecoli_samples_status.json state/water_temp_estimates.parquet state/verification_archive.duckdb state/verification_sealed.duckdb; do
@@ -309,7 +311,7 @@ jobs:
           done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the
           # notes carry the credits, and are rewritten on every publish.
-          notes="Live polls, forecast log and live scores, replaced twice a day by the site workflow. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
+          notes="Live polls, forecast log and live scores, replaced by the site workflow: the polls after every full build, the rest twice a day. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
           if ! assets=$(gh release view state --json assets); then
             gh release create state --title "Rolling state" --notes "$notes" --latest=false
             assets='{"assets":[]}'
@@ -337,9 +339,19 @@ jobs:
             fi
             gh release upload state "${files[@]}" --clobber
             gh release edit state --notes "$notes"
+            echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "All ${#files[@]} release copies are under $max_h h old; not publishing."
           fi
+
+      - name: Copy the spill polls to the rolling release (every other full build)
+        # Never fails the build, and never leaves the release without a file (scripts/state_polls_upload.sh).
+        if: steps.build.outputs.pages_only != 'true' && steps.state-release.outputs.published != 'true'
+        continue-on-error: true
+        timeout-minutes: 2   # the site is published after this step
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/state_polls_upload.sh
 
       - name: Heartbeat commit once the last is 25 days old (GitHub disables schedules after 60 idle days)
         # Also in next-build's runs: with SELF_PACE on, the group is always busy, so a scheduled run waits and
