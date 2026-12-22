@@ -87,12 +87,13 @@ test('the foot comes after every section, and official advice before the forecas
   assert.ok(order('w-head') < order('official') && order('official') < order('w-sum') && order('w-sum') < order('w-days'));
 });
 
-test('reviews stand open after the conditions, reached from under the name, and say first what they are not (22 December 2026)', () => {
+test('reviews stand open after the conditions, reached from a line after the forecast, and say first what they are not (22 December 2026)', () => {
   const page = fn('pnPlaceHtml'), part = fn('reviewsPart'), line = fn('rateLine');
   assert.ok(page.indexOf('${above}`}') > 0 || page.indexOf('${above}') < page.indexOf('${reviews}'));
   assert.ok(page.indexOf('${reviews}') < page.indexOf("'Around here'"), 'before the practical tiles, not at the foot');
   assert.doesNotMatch(page, /foldSec\(swimmersHtml/, 'not folded on this page');
-  assert.ok(page.indexOf('id="rate-line"') > page.indexOf('<h1 id="title"') && page.indexOf('id="rate-line"') < page.indexOf('pnLevel(s, day)'));
+  for (const part of ['officialHtml(o)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
+  assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-stage > \.w-rate \{ grid-area: 7 \/ 2 \/ 8 \/ 3; order: 8;/, 'and after them on screen too');
   assert.match(line, /data-do="jump" data-to="swimmers"/); assert.match(line, /if \(!swimRead \|\| !data \|\| !data\.on\) return '';/);
   assert.match(part, /They are not a test of the water, and they do not change the forecast\./);
   assert.match(part, /raised = rank\(a\.level\) >= 1/); assert.match(part, /Good reviews do not change that\./);

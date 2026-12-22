@@ -1053,7 +1053,7 @@ test('any river or lake tapped on the map has a forecast: the live site\'s own a
 test('what the level rests on, lab results and the evidence timeline are the live site\'s own, for a listed place', () => {
   const EV = require(path.join(SITE, 'evidence.js')), TL = fs.readFileSync(path.join(SITE, 'timeline.js'), 'utf8');
   assert.match(JS, /evidenceTile\(full, at, DATA\.generated_at\)/); assert.match(JS, /measuredTile\(full, at\)/); assert.match(JS, /timelineTile\(full\)/);
-  assert.match(JS, /const recordHtml = \(s, more = ''\) => s\.unlisted \|\| \(typeof evidenceTile !== 'function' && !more\) \? ''/, 'a point tapped on the map has no record');
+  assert.match(JS, /const recordHtml = \(s, more = ''\) => s\.unlisted \|\| \(typeof evidenceTile !== 'function' && !more && !details\.get\(s\.id\)\) \? ''/, 'a point tapped on the map has no record');
   // The timeline reads its files when its fold is opened, by its own listener, and names the forecast's time from the page's.
   assert.match(TL, /document\.addEventListener\('toggle', timelineOpen, true\);/); assert.match(TL, /typeof DATA === 'object' && DATA \? DATA\.generated_at : null/);
   // What the live script gives for a place: its items as rows, each with its age and whose it is.
@@ -1388,10 +1388,9 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
   for (const k of ['behind', 'upstream', 'record', 'swimmers', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
-  // The Lab's exhibits and what each figure was tested on close the record's sheet (8 December 2026), except where an
-  // exhibit holds a lake reading the page does not show: then the exhibits are a tile of their own (11 December 2026).
-  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\) \+ \(labTile\(s\) \? '' : labHtml\(s\)\)\), 'record',/);
-  assert.match(JS, /\$\{labTile\(s\) \? foldSec\(labHtml\(s, true\), 'lab', labSaid\(s\)\) : ''\}/);
+  // What each figure was tested on closes the record's sheet; what the research found is a row of its own (22 December 2026).
+  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\)\), 'record',/);
+  assert.match(JS, /labHas\(s\) \? foldSec\(labHtml\(s\), 'lab', labSaid\(s\)\) : ''/);
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
@@ -1460,9 +1459,7 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
     '.place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers) { grid-column: 2;',
     '.place > .record + .theplace, .place > .yourswims + .swimmers { grid-column: 4;',
     '.place > .record + .theplace .photos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }',
-    '.labx .routes { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; }',
     '.has-photo .conds > * { grid-column: span 6; }']) assert.ok(inside(rule, wide), `from 960 px only: ${rule}`);
-  assert.doesNotMatch(CSS, /\.labx \{ max-width: 760px; \}/, 'the exhibits on the page\'s two columns, not a 760 px one');
   assert.doesNotMatch(CSS, /\.more \{ display: grid; grid-template-columns: repeat\(3/, 'not three columns, which an empty slot could hold');
   // The conditions from 620 px: four in a row; three, five or six in rows of three and two. A phone keeps its two.
   for (const rule of ['.conds { grid-template-columns: repeat(12, minmax(0, 1fr)); }', '.conds > * { grid-column: span 3; }',

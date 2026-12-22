@@ -399,7 +399,7 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
             'it never saw, a model with rain put past samples in order better than the same model without. That supports '
             'reading past samples by rain. It is not a chance for today, and not a water test.</p>')
     href = escape(f'{LAB_EXHIBIT}#bw={site["id"]}', quote=True)
-    route = (f'<p><a href="{href}">Rain at the beach, Research Lab exhibit 10</a>: this beach\'s samples by rain beside '
+    route = (f'<p><a href="{href}">Rain at the beach, in the Research Lab</a>: this beach\'s samples by rain beside '
              'every other beach\'s, and the test. Exploratory, on data already read.</p>')
     return tile("lab", "Research Lab", face, [what, route,
                                               f'<p class="small">The full line, with today\'s rain beside it, is in the '

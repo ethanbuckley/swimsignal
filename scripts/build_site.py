@@ -5379,7 +5379,15 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
     # is too small to count made this tile say 60 at Armathwaite beside Upstream's 59 (22 December 2026). The build's own
     # count, below, wins where the network has changed since the ledger was made.
     per = {i: [x for x in w if round(x, 3) >= COUNT_WEIGHT] or w for i, w in per.items()}
-    lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2)]
+    # `lg`'s third: the fewest overflows that make up half of the summed weight ("Seven of the 59", Upstream's line).
+    def half(w: list) -> int:
+        run = 0.0
+        for k, x in enumerate(sorted(w, reverse=True), 1):
+            run += x
+            if run >= sum(w) / 2:
+                return k
+        return len(w)
+    lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2), half(per[i])]
           for i, s in enumerate(led.get("spots", [])) if per.get(i) and sum(per[i]) > 0}
     n = 0
     for r in results:
@@ -5391,7 +5399,7 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
         if paths and ((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and sid not in paths:
             links["op"] = False   # overflows upstream, but not in exhibit 2's export (the Scotland trial's places): no link to it
         if links.get("lg") and (r.get("upstream_summary") or {}).get("overflows"):
-            links["lg"] = [r["upstream_summary"]["overflows"], links["lg"][1]]
+            links["lg"] = [r["upstream_summary"]["overflows"], *links["lg"][1:]]
         if links:
             last = (obs.get(links.get("lake")) or {}).get("latest") or {}
             if last.get("date") and last.get("ndci") is not None:

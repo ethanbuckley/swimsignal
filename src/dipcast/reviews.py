@@ -371,7 +371,7 @@ REVIEWS_TERMS = (
     "<p>We do not publish reviews that we have good reason to think are fake or were paid for, and we remove one that "
     "we find out about later. We never turn a review down because it is critical or gives few stars. The star score is "
     "the average of every published review that gave stars, and shows once a spot has three.</p>\n"
-    "<p>Stars are for the place: the setting, getting in and out, parking, how busy it is. They say nothing about how "
+    "<p>Stars are for the visit: access, facilities and the overall experience. They say nothing about how "
     "clean the water is.</p>\n"
     "<p>Reviews are swimmers' own views, not ours. A review is one person's day at the water: it is not a water test, "
     "it does not change the forecast, and a good review does not mean the water is clean or safe when you go. If you "
@@ -397,7 +397,7 @@ STARS_SAID = (
     "the stars you gave the place, ",
     "give the place one to five stars, ",
     " or gives few stars. The star score is the average of every published review that gave stars, and shows once a spot has three",
-    "<p>Stars are for the place: the setting, getting in and out, parking, how busy it is. They say nothing about how "
+    "<p>Stars are for the visit: access, facilities and the overall experience. They say nothing about how "
     "clean the water is.</p>\n",
 )
 

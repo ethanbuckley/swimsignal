@@ -62,14 +62,14 @@ function starsHtml(v, size = 18) {
   const row = k => `<svg class="${k}" width="${size * 5}" height="${size}" viewBox="0 0 120 24" aria-hidden="true" focusable="false">${[0, 1, 2, 3, 4].map(i => `<path transform="translate(${24 * i})" d="${REVIEW_STAR}"/>`).join('')}</svg>`;
   return `<span class="rv-stars" style="width:${size * 5}px">${row('off')}<span class="rv-stars-on" style="width:${Math.max(0, Math.min(100, v * 20))}%">${row('on')}</span></span>`;
 }
-// The line under a place's name: the stars from three, else what there is, else the way to be the first. Always "of
-// the place", so that stars beside a level are not read as the water's. '' where there is nothing to say.
+// The line after a place's forecast: the stars from three, else what there is, else the way to be the first. It says
+// what visitors score, so that stars on a page with a level are not read as the water's. '' where there is nothing to say.
 function reviewHeadline(published, canWrite) {
-  const st = reviewStars(published), sc = reviewScore(published), n = sc.n, many = `${n} review${n === 1 ? '' : 's'} of the place`;
-  if (st.avg !== null) return `<b>${st.avg.toFixed(1)}</b>${starsHtml(st.avg)}<span class="sr"> out of 5 stars, </span><u>${many}</u>`;
-  if (sc.pct !== null) return `<b>${sc.pct}%</b> would swim here again <u>${many}</u>`;
-  if (n) return `<u>${many}</u>`;
-  return canWrite ? '<u>No reviews yet. Be the first</u>' : '';
+  const st = reviewStars(published), sc = reviewScore(published), n = sc.n, many = `${n} visitor review${n === 1 ? '' : 's'}`, of = '<small>Access, facilities and overall experience</small>';
+  if (st.avg !== null) return `<b>${st.avg.toFixed(1)}</b>${starsHtml(st.avg)}<span class="sr"> out of 5 stars, </span><u>${many}</u>${of}`;
+  if (sc.pct !== null) return `<b>${sc.pct}%</b> would swim here again <u>${many}</u>${of}`;
+  if (n) return `<u>${many}</u>${of}`;
+  return canWrite ? '<u>No visitor reviews yet. Be the first</u>' : '';
 }
 // The order the reader picks. Among equal stars the newest swim is first; a review without stars goes last.
 function reviewSorted(rows, by) {
@@ -363,7 +363,7 @@ function reviewFormHtml(asksStars) {
   // data-keep-page: the page does not reload itself to fetch a newer forecast while this is open (index.html).
   return `<form class="rv-form" id="rv-form" novalidate data-keep-page>`
     + (asksStars ? '<fieldset class="rv-pick"><legend class="rv-q">How many stars for the place?</legend>'
-      + '<p class="rv-hint" id="rv-pick-h">For the setting, getting in, parking and how busy it is. Not for how clean the water was.</p><div class="rv-pick-row">'
+      + '<p class="rv-hint" id="rv-pick-h">For access, facilities and your overall experience. Not for how clean the water was.</p><div class="rv-pick-row">'
       + [1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="stars" value="${i}" aria-describedby="rv-pick-h"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="${REVIEW_STAR}"/></svg><span class="sr">${i} star${i === 1 ? '' : 's'}</span></label>`).join('')
       + '<output id="rv-pick-n" aria-hidden="true"></output></div></fieldset>' : '')
     + '<fieldset><legend class="rv-q">Would you swim here again?</legend><div class="rv-choice">'
