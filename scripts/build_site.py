@@ -3353,7 +3353,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "returning.css", "returning.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "journey.css", "journey.js", "returning.css", "returning.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -4091,8 +4091,10 @@ def with_verification_figures(html: str, verification: Path) -> str:
 def with_counts(html: str, results: list[dict]) -> str:
     """The About page's spot counts, from this build's spots, and how far upstream the tracing
     goes, from the config, so they cannot go stale."""
-    n_bw = sum(r.get("source") == "designated" for r in results)
-    html = re.sub(r'(<span id="n-spots">)\d+(</span>)', rf"\g<1>{len(results)}\g<2>", html, count=1)
+    # levels.js's `daily`, so the page counts what the list and map give a daily level
+    forecast = [r for r in results if not r.get("error") and (r.get("upstream_summary") or {}).get("overflows", 0) > 0]
+    n_bw = sum(r.get("source") == "designated" for r in forecast)
+    html = re.sub(r'(<span id="n-spots">)\d+(</span>)', rf"\g<1>{len(forecast)}\g<2>", html, count=1)
     html = re.sub(r'(<span id="max-km">)\d+(</span>)', rf"\g<1>{config.MAX_UPSTREAM_KM:g}\g<2>", html, count=1)
     return re.sub(r'(<span id="n-bw">)\d+(</span>)', rf"\g<1>{n_bw}\g<2>", html, count=1)
 
@@ -6747,6 +6749,15 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         return []
 
 
+def waters_outside(directories: dict, results: list[dict]) -> int:
+    """How many official bathing waters have no place of their own among the spots: the number the home page gives. A
+    water that is a place under its own id, or 'bw-' and it (water_pages.forecast_place's rule), is counted once, as
+    that place."""
+    ids = {str(w["id"]) for d in directories.values() for w in (d or {}).get("sites") or [] if w.get("id")}
+    spots = {r.get("id") for r in results}
+    return sum(i not in spots and f"bw-{i}" not in spots for i in ids)
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -7582,6 +7593,7 @@ def build(refresh: bool = True) -> dict:
            # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
            # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
            **({"support": "support.html"} if support_url() else {}),
+           "waters_outside": waters_outside({"england": coastal, **nations}, results),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
     write_app_data(SITE, doc)   # spots-lite.json and data/spot/<id>.json, what the app loads

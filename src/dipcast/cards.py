@@ -641,10 +641,14 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
 
 # ------------------------------------------------------------------------------ a spot's share card
 # The picture a link to a spot's page shows in a messaging app or a feed (its og:image), at the size those
-# expect. It carries the level, which a cached preview keeps for days, so when the forecast was issued
-# sits right under it, in ink, not in the grey foot. Remade with each build.
+# expect. It carries no forecast level (22 December 2026): an app keeps a preview for days or weeks, and a
+# level on it then reads as today's. It names the place and says where to find the level. A plain level
+# ("No monitored overflow found upstream") is a standing fact, not a day's forecast, so it stays, with when
+# it was checked. Remade with each build.
 SHARE_SIZE = (1200, 630)
 PLAIN = ("no overflows", "no river connection")   # the two plain levels, one colour as on the site
+SHARE_FORECAST = "Five-day sewage spill forecast"
+SHARE_OPEN = "Open the page for today's level."
 
 
 def spot_where(spot: dict) -> str:
@@ -663,8 +667,8 @@ def level_colours(level: str | None) -> tuple[str, str]:
 
 def draw_spot(name: str, where: str, level: str | None, headline: str, generated_at: str, official: str = ""):
     """A spot's share card as a Pillow image: its name, where it is, any official advice (official_brief) on
-    its own line first, then the headline from levels.js (alerts.json) beside the level's mark,
-    when it was issued, and the caveat. The name steps down a
+    its own line first, then SHARE_FORECAST and SHARE_OPEN, never a day's level, and the caveat. A plain level
+    keeps its headline from levels.js (alerts.json), its mark and the issue time. The name steps down a
     size before it takes a third line; raises Overflow if it still does not fit."""
     from PIL import Image, ImageDraw
 
@@ -675,8 +679,11 @@ def draw_spot(name: str, where: str, level: str | None, headline: str, generated
     top = header(img, draw, w, 104) + 32
     foot_top = footer(draw, w, h, [f"{CAVEAT} The latest is on the spot's page."])
     head_f, when_f, where_f = font("sans", 44, 700), font("sans", 32, 500), font("sans", 30, 400)
-    mark, text = level_colours(level)
-    head = wrap(draw, headline, head_f, width - 44)
+    plain = level in PLAIN
+    mark, text = level_colours(level) if plain else (None, INK)
+    headline, when = (headline, issued(generated_at)) if plain else (SHARE_FORECAST, SHARE_OPEN)
+    indent = 44 if plain else 0   # room for the mark
+    head = wrap(draw, headline, head_f, width - indent)
     said_f = font("sans", 30, 600)
     # The advice in full, then, where a long name and headline leave no room, the line up to its start
     # ("Official: EA advice against bathing (harmful algae) · since 19 Jun."), and only then without where the
@@ -697,9 +704,10 @@ def draw_spot(name: str, where: str, level: str | None, headline: str, generated
     y = (text_block(draw, M, y + 8, where, where_f, MUTED, width) if show_where else y) + 24
     if said:   # first, in ink, never the level's colour: it is not part of the level
         y = text_block(draw, M + 44, y, said, said_f, INK, width - 44) + 10
-    dot(img, M + 12, y + lh(head_f) * 0.56, 24, mark)   # on the words' middle, a little under the line's
-    y = text_block(draw, M + 44, y, headline, head_f, text, width - 44) + 8
-    draw.text((M + 44, y), issued(generated_at), font=when_f, fill=INK)
+    if mark:
+        dot(img, M + 12, y + lh(head_f) * 0.56, 24, mark)   # on the words' middle, a little under the line's
+    y = text_block(draw, M + indent, y, headline, head_f, text, width - indent) + 8
+    draw.text((M + indent, y), when, font=when_f, fill=INK)
     return img
 
 
@@ -722,7 +730,10 @@ def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generate
             o = official_brief(s)
             draw_spot(s["name"], spot_where(s), a.get("level"), a.get("headline") or "", generated_at, o).save(
                 out / f"{s['id']}.png", "PNG", optimize=True)
-            made[s["id"]] = f"{s['name']}: {official_words(o, official_restricts(s)) + ' ' if o else ''}{a.get('headline')}. {issued(generated_at)}."
+            first = "Follow it first" if official_restricts(s) else "Read the official notice first"
+            says = (f"{a.get('headline')}. {issued(generated_at)}." if a.get("level") in PLAIN
+                    else f"{SHARE_FORECAST}. {SHARE_OPEN}")
+            made[s["id"]] = f"{s['name']}: {f'Official: {o}. {first}. ' if o else ''}{says}"
         except Exception as e:  # noqa: BLE001 - one card must not stop the others, or the site
             log.warning("share card for %s not made: %s", s["id"], e)
     return made

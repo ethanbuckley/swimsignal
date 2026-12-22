@@ -397,7 +397,8 @@ function pictureOf(s, iso, data, nowMs) {
 // with the forecast caveat once, then the day's weather and the water temperature only where the page shows them,
 // and the place's page for that day. Every figure is answer()'s, so the text and the page cannot disagree.
 const CHAT_NOT = 'SwimSignal forecast, not a water test';
-function chatTextOf(s, iso, data, nowMs, url) {
+// hour ("09"): the time of the swim, said apart from the level, which is for the whole day.
+function chatTextOf(s, iso, data, nowMs, url, hour = null) {
   const a = answer(s, iso, data, nowMs), o = official(s), on = daily(s), l = level(s);
   const day = noon(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
@@ -412,6 +413,7 @@ function chatTextOf(s, iso, data, nowMs, url) {
   if (w && !isNil(w.tmax) && !isNil(w.wind_kmh) && w.sunrise && w.sunset) parts.push(`High ${w.tmax}°, wind ${w.wind_kmh} km/h, light ${w.sunrise} to ${w.sunset}.`);
   const wt = waterTemp(s, iso, nowMs);
   if (wt) parts.push(`Water ${lower(wt.value)}.`);
+  if (hour) parts.push(`Swim at ${hour}:00.`);
   if (url) parts.push(url);
   return parts.join(' ');
 }
@@ -788,9 +790,9 @@ function daysNear(spots, from, dates, miles = 20) {
   if (!near.length) return null;
   const far = at.filter(o => o.km <= FAR_MILES * KM_PER_MILE), byId = new Map(at.map(o => [o.p.id, o.p]));
   const days = dates.map(iso => {
-    const rows = near.map(o => placeRow(o.p, iso, from)), low = rows.filter(r => r.group === 'low');
+    const rows = near.map(o => placeRow(o.p, iso, from)), n = near.filter(o => daily(o.p)).length, low = rows.filter(r => r.group === 'low');
     const place = low[0] || (reach < FAR_MILES ? far.slice(near.length).map(o => placeRow(o.p, iso, from)).find(r => r.group === 'low') || null : null);
-    return { date: iso, n: rows.length, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
+    return { date: iso, n, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
       place, beyond: !low.length && !!place, weather: place ? dayWeather(byId.get(place.id), iso) : '' };
   });
   const most = days.reduce((b, d) => (d.low > (b ? b.low : 0) ? d : b), null);
@@ -798,7 +800,7 @@ function daysNear(spots, from, dates, miles = 20) {
   // nearest that is at low risk on one of them, out to FAR_MILES, with its first such day; null when there is none.
   const also = most ? days.filter(d => d !== most && d.low === most.low).map(d => d.date) : [];
   const farther = most ? null : days.filter(d => d.place).reduce((b, d) => (!b || d.place.km < b.place.km ? { place: d.place, date: d.date } : b), null);
-  return { miles: reach, n: near.length, plain: near.filter(o => placeRow(o.p, dates[0]).cls === 'lv-clear').length, days, most: most ? most.date : null,
+  return { miles: reach, n: near.length, plain: near.filter(o => !daily(o.p)).length, days, most: most ? most.date : null,
     also, farther, far: FAR_MILES };
 }
 
@@ -841,7 +843,8 @@ function riverStretch(spots, s, data, same) {
   if (!w || !w.ordered) return null;
   const rows = w.rows.map(r => { const p = byId.get(r.id);
     return { id: p.id, name: p.name, here: p.id === s.id, cells: ds.map(d => { const x = placeRow(p, d); return { date: d, level: x.level, cls: x.cls, group: x.group }; }) }; });
-  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n: rows.length }));
+  const n = forecastPlaces(rows.map(r => byId.get(r.id))).length;
+  const days = ds.map((d, i) => ({ date: d, low: rows.filter(r => r.cells[i].group === 'low').length, n }));
   const top = Math.max(...days.map(d => d.low)), most = top ? days.find(d => d.low === top).date : null;
   return { river: s.river, rows, days, most, also: most ? days.filter(d => d.low === top && d.date !== most).map(d => d.date) : [],
     left: on.filter(p => !seen.has(p.id) && (!s.catchment || p.catchment === s.catchment)).map(p => p.name) };
@@ -849,11 +852,25 @@ function riverStretch(spots, s, data, same) {
 // How many places are at low risk on a day, of all of them: the one line the opening keeps of the earlier home page's
 // count. Low is a row's own group (placeRow), so a place under official advice, one with no monitored overflow
 // found upstream and one with no forecast for the day are never counted as low.
-function tally(spots, iso) { return { n: spots.length, low: spots.filter(p => placeRow(p, iso).group === 'low').length }; }
+// The places with a daily spill forecast (levels.js, daily: a monitored overflow counted upstream). A listed place
+// without one can have five days of rain and river data and still has no daily level, so no count of forecasts and no
+// "N of M at low risk" takes it in (22 December 2026).
+const forecastPlaces = spots => spots.filter(daily);
+function tally(spots, iso) { const f = forecastPlaces(spots); return { n: f.length, low: f.filter(p => placeRow(p, iso).group === 'low').length }; }
+// The home page's opening. Counts are said as "more than" the hundred below, so a place added or lost in a build does
+// not make them wrong. `outside` is the official bathing waters not listed (spots.json `waters_outside`); without it,
+// no total is claimed.
+const moreThan = n => n > 100 ? `more than ${(Math.floor((n - 1) / 100) * 100).toLocaleString('en-GB')}` : String(n);
+function coverageSaid(spots, outside) {
+  const f = moreThan(forecastPlaces(spots).length), total = spots.length + (outside || 0);
+  const tail = `five-day sewage spill forecasts at ${f} river and lake spots.`;
+  return outside >= 0 && total > 100 ? `Explore ${moreThan(total).replace('more than', 'over')} swimming locations, with ${tail}`
+    : capFirst(tail);
+}
 function areas(spots, iso) {
   const names = [...new Set(spots.map(p => p.area).filter(Boolean))];
   return names.map(a => { const ps = spots.filter(p => p.area === a), rows = ps.map(p => placeRow(p, iso));
-    return { name: a, n: ps.length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { name: a, n: ps.length, forecast: forecastPlaces(ps).length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 }
 
 // ------------------------------------------------------------------------------------------------ finding a place
@@ -923,13 +940,38 @@ function seaNear(waters, at, maxMiles = 20, n = 8) {
     .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
+// Plan a swim's official lakes and rivers with no forecast (22 December 2026): the waters that are not the sea
+// (water/index.json's sixth field: lake, river, inland) within `maxMiles` of the start (0 or less: any distance),
+// nearest first. kind: the plan's choice of water; a lake or a river plan takes that kind alone, and a plan for the
+// sea or for designated bathing waters takes none. `count` is how many there are before the cut.
+function inlandNear(waters, at, maxMiles = 20, n = 6, kind = 'all') {
+  const takes = { all: ['lake', 'river', 'inland'], lake: ['lake'], river: ['river'] }[kind];
+  if (!takes || !Array.isArray(waters) || !at) return { rows: [], count: 0 };
+  const all = waters.filter(w => takes.includes(w[5]) && Number.isFinite(w[3]) && Number.isFinite(w[4]))
+    .map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+    .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  return { rows: all.slice(0, n), count: all.length };
+}
+// The official waters within `maxMiles` of any of an area's places, each once, nearest its place first: what the
+// area's page lists under its forecast places.
+function watersByPlaces(waters, places, maxMiles = 10, n = 8) {
+  if (!Array.isArray(waters) || !places) return { rows: [], count: 0 };
+  const all = [];
+  for (const w of waters) { if (!Number.isFinite(w[3]) || !Number.isFinite(w[4])) continue;
+    let best = null; for (const p of places) { const km = kmBetween(p, { lat: w[3], lon: w[4] }); if (!best || km < best.km) best = { km, p }; }
+    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: w[2], km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
+  all.sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  return { rows: all.slice(0, n), count: all.length };
+}
 const nearest = (spots, from, iso, n = 5) => spots.map(p => placeRow(p, iso, from)).sort((a, b) => a.km - b.km).slice(0, n);
 
 // ------------------------------------------------------------------------------------------------ saved, plan and map
 // The saved places on a day, in the order they were saved. An id the forecast no longer lists is counted, not shown.
 function savedRows(spots, ids, iso) {
   const by = new Map(spots.map(p => [p.id, p])), rows = ids.filter(id => by.has(id)).map(id => placeRow(by.get(id), iso));
-  return { rows, gone: ids.length - rows.length, low: rows.filter(r => r.group === 'low').length };
+  // `n` is what "low of n" is said of: the saved places with a daily forecast, not every row
+  return { rows, n: forecastPlaces(ids.filter(id => by.has(id)).map(id => by.get(id))).length, gone: ids.length - rows.length,
+    low: rows.filter(r => r.group === 'low').length };
 }
 // A plan's places as rows, in the live site's four groups (plan.js, planSpots: low risk; no monitored overflow found
 // upstream; moderate or higher; no level). `found` is planSpots' answer; each row says how far it is from the start.
@@ -997,8 +1039,12 @@ function pointOf(text) {
 function parseQuery(search) {
   const q = new URLSearchParams(String(search || '').replace(/^\?/, '')), d = /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '') ? q.get('day') : null;
   const id = /^[A-Za-z0-9_-]+$/.test(q.get('spot') || '') ? q.get('spot') : null, view = VIEWS.includes(q.get('view')) ? q.get('view') : '';
-  return id ? { screen: 'place', id, day: d } : { screen: 'find', view, day: d, q: view ? '' : q.get('q') || '', area: view ? '' : q.get('area') || '' };
+  const r = id ? { screen: 'place', id, day: d } : { screen: 'find', view, day: d, q: view ? '' : q.get('q') || '', area: view ? '' : q.get('area') || '' };
+  return id || view === 'map' ? withHour(r, q) : r;
 }
+// "hour=09": the hour of the swim, on a place and on the map (Plan has its own, "when": plan.js). It picks the weather
+// shown and nothing else: the pollution level is for the whole day. In the route only where the address has a real one.
+function withHour(r, q) { const h = q.get('hour'); return /^(?:[01]\d|2[0-3])$/.test(h || '') ? { ...r, hour: h } : r; }
 // The address in the bar, read against where the pages are published (base, a path ending in "/").
 // "plan/" and "saved/" are the live site's addresses for its Plan a swim and its Saved page: where these pages are the
 // site's own, a link to either opens that view here. So does "?map=1", the live site's link to its map.
@@ -1007,16 +1053,17 @@ function parseAddress(pathname, search, base, hash = '') {
   const m = rel.match(/^spot\/([A-Za-z0-9_-]+)\/(?:index\.html)?$/), r = parseQuery(search);
   // The live page's links to a place on a day end "#day=2026-11-28" (a shared place, an outing's calendar file): read too.
   const hd = (String(hash || '').match(/^#day=(\d{4}-\d{2}-\d{2})$/) || [])[1] || null;
-  if (m) return { screen: 'place', id: m[1], day: r.day || hd };
+  const at = x => withHour(x, new URLSearchParams(String(search || '').replace(/^\?/, '')));
+  if (m) return at({ screen: 'place', id: m[1], day: r.day || hd });
   const pt = rel === '' || rel === 'index.html' ? pointOf((String(hash || '').match(/^#point=([^&]+)$/) || [])[1]) : null;
-  if (pt) return { screen: 'place', id: pt.id, point: [pt.lat, pt.lon], day: r.day };
+  if (pt) return { screen: 'place', id: pt.id, point: [pt.lat, pt.lon], day: r.day };   // a point has no weather by the hour
   const v = rel.match(/^(plan|saved)\/(?:index\.html)?$/);
   if (r.screen === 'find' && !r.view) { if (v) return { ...r, view: v[1], q: '', area: '' };
     if (new URLSearchParams(String(search || '').replace(/^\?/, '')).get('map') === '1') return { ...r, view: 'map', q: '', area: '' }; }
   // "?view=map#at=50.8305,-4.5537": the map opened on a named water, from that water's own page (water_pages.py).
   // A place the link names, never where the reader is.
-  const at = r.screen === 'find' && r.view === 'map' ? pointOf((String(hash || '').match(/^#at=([^&]+)$/) || [])[1]) : null;
-  if (at) return { ...r, at: [at.lat, at.lon] };
+  const spot = r.screen === 'find' && r.view === 'map' ? pointOf((String(hash || '').match(/^#at=([^&]+)$/) || [])[1]) : null;
+  if (spot) return { ...r, at: [spot.lat, spot.lon] };
   return r;
 }
 // An address for a link, relative to where the pages are published: every page carries a <base> there.
@@ -1024,6 +1071,7 @@ function queryFor(r) {
   const q = new URLSearchParams(), pt = r.id ? String(r.id).match(POINT_ID) : null;
   if (!r.id) { if (VIEWS.includes(r.view)) q.set('view', r.view); else { if (r.q) q.set('q', r.q); if (r.area) q.set('area', r.area); } }
   if (r.day && r.day !== today()) q.set('day', r.day);
+  if (r.hour && !pt && (r.id || r.view === 'map')) q.set('hour', r.hour);
   const s = q.toString();
   if (pt) return `${s ? '?' + s : './'}#point=${pt[1]},${pt[2]}`;
   return r.id ? `spot/${r.id}/${s ? '?' + s : ''}` : s ? '?' + s : './';
@@ -1218,7 +1266,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

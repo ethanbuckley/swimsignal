@@ -380,11 +380,13 @@ def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
 
 def test_about_page_counts_this_builds_spots_and_links_work_on_the_static_site(tmp_path):
     bs = _build_site()
-    spots = [{**SPOTS[0], "source": "designated"}, {**SPOTS[1], "source": "curated"}]
+    # The third, with no monitored overflow upstream, has no daily level, so About does not count it.
+    spots = [{**SPOTS[0], "source": "designated"}, {**SPOTS[0], "id": "b2", "name": "B", "source": "curated"},
+             {**SPOTS[1], "source": "designated", "upstream_summary": {"overflows": 0}}]
     bs.write_pages(tmp_path, spots, root="https://example.org/")
     about = (tmp_path / "about.html").read_text()
     # The counts as About's opening figures (5 Dec 2026): the spots, then how many are designated bathing waters.
-    assert ('<dt><span id="n-spots">2</span></dt><dd>river and lake spots</dd></div>\n'
+    assert ('<dt><span id="n-spots">2</span></dt><dd>river and lake spots with a daily spill forecast</dd></div>\n'
             '<div><dt><span id="n-bw">1</span></dt><dd>of them designated bathing waters</dd>') in about
     # The pages' absolute links (written for the FastAPI server, removed 20 Oct 2026) become the static
     # site's relative files, on every page.

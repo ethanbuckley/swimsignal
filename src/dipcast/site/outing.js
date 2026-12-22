@@ -693,7 +693,7 @@ function drawOuting(box, shown) {
   // line on how the two are joined, which the spot's or the backup's `linked` settles.
   for (const s of [pair.main, pair.backup, fin].filter(Boolean)) if (typeof spotDetail === 'function' && s.detail_file && !s.detail_loaded)
     spotDetail(s).then(() => { const el = tile.querySelector(`[data-outing-access="${CSS.escape(s.id)}"]`);
-      if (el) el.innerHTML = '<p class="outing-role">Access</p>' + outingAccess(s, today(), PLAN.act);
+      if (el && PLAN) el.innerHTML = '<p class="outing-role">Access</p>' + outingAccess(s, today(), PLAN.act);
       const j = tile.querySelector('#outing-join'); if (j) j.textContent = outingJoin(pair.main, pair.backup); });
   if (fin) outingStretchDraw(pair.main, fin);
   if (typeof OutingPack === 'object' && !preview) OutingPack.draw({ ...pair, finish: fin });   // outingpack.js: keep this outing for offline use, once it is kept

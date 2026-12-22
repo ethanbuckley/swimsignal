@@ -4,7 +4,8 @@
 // day's level, water, thunder and high UV are the page's own answer for that day (model.js), never worked out here. A
 // figure nobody has is said as not known. No score and no verdict. Until the file is read, or where it cannot be or is
 // over KEEP_H old, the page keeps its daily figures.
-//   SwimHours.mount(root, spot, { day, now, dates, answer, onWind })   day: the page's; answer(date): model.js's answer;
+//   SwimHours.mount(root, spot, { day, hour, now, dates, answer, onWind, onPick })   day, hour: the page's, from its address
+//   (hour "09", or none); answer(date): model.js's answer; onPick({ day, hour }): an hour picked here, on one of `dates`;
 //   onWind({ from, kmh, gust, said } or null): the wind at the hour picked, for the lake map (lakewind.js)
 const SwimHours = (() => {
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
@@ -98,7 +99,8 @@ const SwimHours = (() => {
     return { ...d, start: new Date(Date.parse(d.start) + k * HOUR).toISOString(), hours: n, coarse_from: Math.max(0, d.coarse_from - k), hourly: Object.fromEntries(Object.entries(d.hourly).map(([q, a]) => [q, a.slice(k)])) };
   }
 
-  // Draws in `el` and keeps the hour picked. opt: { hour, onHour, dates, answer }.
+  // Draws in `el` and keeps the hour picked. opt: { hour, onHour, onSettle, dates, answer }. onSettle: once a pick is made,
+  // which for the slider is when it is let go, so that dragging it does not redraw the page.
   function draw(el, doc, opt) {
     const all = hours(doc), ds = days(doc), n = all.length, st = { i: Math.min(Math.max(opt.hour || 0, 0), n - 1) }, c = chart(doc, doc), coarse = Math.min(doc.coarse_from, n);
     const dayOf = i => ds.find(d => d.hours[0].i <= i && d.hours[d.hours.length - 1].i >= i), risk = d => { const a = opt.dates.includes(d) ? opt.answer(d) : null; return a && !a.everyDay ? plain(a.head) : ''; };
@@ -125,20 +127,22 @@ const SwimHours = (() => {
       const tab = q(`[data-hd="${d.day}"]`), row = q('.sw-days'); row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
       q('[data-step="-1"]').disabled = st.i === 0; q('[data-step="1"]').disabled = st.i === n - 1; follow(jump);
     }
-    const set = (i, jump) => { i = Math.min(Math.max(i, 0), n - 1); if (i === st.i) return; st.i = i; show(jump); opt.onHour(all[i]); };
+    const settle = () => { if (opt.onSettle) opt.onSettle(all[st.i]); };
+    const set = (i, jump, drag) => { i = Math.min(Math.max(i, 0), n - 1); if (i === st.i) return; st.i = i; show(jump); opt.onHour(all[i]); if (!drag) settle(); };
     el.querySelectorAll('[data-hd]').forEach(b => b.addEventListener('click', () => set(sameClock(ds, b.dataset.hd, all[st.i].clock), true)));
     el.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => set(st.i + +b.dataset.step)));
-    range.addEventListener('input', () => set(+range.value));
+    range.addEventListener('input', () => set(+range.value, false, true)); range.addEventListener('change', settle);
     svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); set(Math.floor((e.clientX - r.left) / PX)); });
     show(true);
   }
   // The hour of another day at the same clock time, so "08:00" stays 08:00; the nearest one that day has.
   function sameClock(ds, day, clock) { const d = ds.find(x => x.day === day); if (!d) return 0; const h = d.hours.find(x => x.clock === clock) || (clock < d.hours[0].clock ? d.hours[0] : d.hours[d.hours.length - 1]); return h.i; }
-  // Where to open: the hour picked before while the page's day is the same; on a later day, that day at the clock time
-  // picked before, or 08:00; today, now.
-  function opening(doc, kept, day) {
+  // Where to open: the hour picked before while the page's day is the same; else the address's hour on the page's day
+  // (today, an hour gone by opens on now); on a later day, that day at the clock time picked before, or 08:00; today, now.
+  function opening(doc, kept, day, hour = null) {
     const all = hours(doc), ds = days(doc);
     if (kept && kept.pageDay === day) { const at = all.findIndex(h => h.t === kept.t); return Math.max(at, 0); }
+    if (hour && ds.some(d => d.day === day)) return sameClock(ds, day, `${hour}:00`);
     return !ds.some(d => d.day === day) || day === ds[0].day ? 0 : sameClock(ds, day, kept ? kept.clock : '08:00');
   }
 
@@ -148,18 +152,21 @@ const SwimHours = (() => {
   const files = new Map(); let kept = null;   // kept: the hour picked at the place on screen, so drawing the page again keeps it
   const load = id => { if (!files.has(id)) files.set(id, fetch(`data/hourly/${encodeURIComponent(id)}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (d.id !== id) throw new Error('shape'); files.set(id, d); return d; }).catch(() => { files.delete(id); return null; })); return files.get(id); };
   // The page's place: #hours-slot takes the hours, and #hours-daily, the daily figures they stand in for, goes.
-  function mount(root, s, { day, now, dates, answer, onWind = () => {} }) {
+  // `kept` holds a pick the address cannot: a sixth day's hour, which the page's five days do not reach. A new hour in the
+  // address (kept.url is the one it was made under) or another day replaces it.
+  function mount(root, s, { day, hour: want = null, now, dates, answer, onWind = () => {}, onPick = () => {} }) {
     const el = root.querySelector('#hours-slot'), daily = root.querySelector('#hours-daily'); if (!el || !daily || !s || s.unlisted) return;
-    if (!kept || kept.id !== s.id) kept = null;
+    if (!kept || kept.id !== s.id || kept.url !== want) kept = null;
     const put = d => {
       const doc = fromNow(d, now); if (!doc || !root.contains(el)) return;
-      const hour = opening(doc, kept, day), pick = h => { kept = { id: s.id, t: h.t, clock: h.clock, pageDay: day }; onWind(windAt(doc, h)); };
+      const hour = opening(doc, kept, day, want), pick = h => { kept = { id: s.id, t: h.t, clock: h.clock, pageDay: day, url: want }; onWind(windAt(doc, h)); };
+      const settle = h => { if (!dates.includes(h.day)) return; want = h.clock.slice(0, 2); if (kept) kept.url = want; onPick({ day: h.day, hour: want }); };
       el.hidden = false;
-      try { draw(el, doc, { hour, onHour: pick, dates, answer }); daily.hidden = true; if (kept) pick(hours(doc)[hour]); else onWind(windAt(doc, hours(doc)[hour])); } catch (e) { el.hidden = true; el.innerHTML = ''; daily.hidden = false; }
+      try { draw(el, doc, { hour, onHour: pick, onSettle: settle, dates, answer }); daily.hidden = true; if (kept) pick(hours(doc)[hour]); else onWind(windAt(doc, hours(doc)[hour])); } catch (e) { el.hidden = true; el.innerHTML = ''; daily.hidden = false; }
     };
     const got = load(s.id); if (got instanceof Promise) got.then(put); else put(got);
   }
-  return { mount, draw, windAt, fromNow, opening, hours, days, light, runsSaid, fromSaid, atHour, allDay, chart, table };
+  return { mount, draw, load, windAt, fromNow, opening, hours, days, light, runsSaid, fromSaid, atHour, allDay, chart, table };
 })();
 if (typeof window !== 'undefined') window.SwimHours = SwimHours;
 if (typeof module === 'object' && module.exports) module.exports = SwimHours;

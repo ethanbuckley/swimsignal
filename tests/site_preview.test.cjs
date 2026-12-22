@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -462,7 +462,7 @@ test('a river place links to its river page when the build wrote one, and in the
 
 test('as the site\'s own pages: the app is "the earlier version" at classic/, and nothing sent to these pages is passed on to it', () => {
   assert.match(JS, /const classic = \(path = ''\) => \(\(PREVIEW \? '' : 'classic\/'\) \+ path\) \|\| '\.\/';/);
-  assert.match(JS, /const link = r => \{ const a = P\.queryFor\(r\); return a === '\.\/' \? HOME \|\| '\.\/' : HOME \+ a; \};/);
+  assert.match(JS, /const link = r => \{ .*a = P\.queryFor\(h \? \{ \.\.\.r, hour: h \} : r\); return a === '\.\/' \? HOME \|\| '\.\/' : HOME \+ a; \};/);
   // A shared list and a sent outing (plan/#...&spot=) are both shown here: until 25 November 2026 a sent outing was
   // passed on to the earlier version, which alone could show it.
   assert.doesNotMatch(JS, /passOn|location\.replace\(classic/);
@@ -477,11 +477,11 @@ test('the opening keeps one line of the earlier count: how many places are at lo
   // Low is a row's own group: official advice, no monitored overflow and no forecast for the day are never counted.
   const spots = [spot(ALL, {id: 'a'}), spot(['low', 'low', 'low', 'low', 'low'], {id: 'b'}), tarn(), spot(['low', 'low', 'low', 'low', 'low'], {id: 'c', official: NOTICE})];
   const d = data(spots);
-  assert.deepEqual(M.tally(d.spots, DAYS[0]), {n: 4, low: 1});
-  assert.deepEqual(M.tally(d.spots, DAYS[2]), {n: 4, low: 2}, 'a place low on Thursday is counted on Thursday');
+  assert.deepEqual(M.tally(d.spots, DAYS[0]), {n: 3, low: 1}, 'the tarn has no daily level, so it is not one of the N');
+  assert.deepEqual(M.tally(d.spots, DAYS[2]), {n: 3, low: 2}, 'a place low on Thursday is counted on Thursday');
   assert.equal(M.tally(d.spots, DAYS[0]).low, d.spots.filter(p => M.placeRow(p, DAYS[0]).group === 'low').length);
-  assert.match(JS, /\$\{t\.low\} of the \$\{t\.n\} places \$\{t\.low === 1 \? 'is' : 'are'\} at low risk \$\{on\}\./);
-  assert.match(JS, /`None of the \$\{t\.n\} places is at low risk \$\{on\}\.`/);
+  assert.match(JS, /\$\{t\.low\} of the \$\{t\.n\} places with a daily forecast \$\{t\.low === 1 \? 'is' : 'are'\} at low risk \$\{on\}\./);
+  assert.match(JS, /`None of the \$\{t\.n\} places with a daily forecast is at low risk \$\{on\}\.`/);
   assert.match(JS, /if \(route\.area && !route\.q\) return '';/, 'not over an area');
   // A search only redraws the results under it, so the line is written hidden over a search and typing hides or shows it.
   assert.match(JS, /<p class="tally"\$\{route\.q \? ' hidden' : ''\}>/, 'not over a search the page opened on');
@@ -529,9 +529,9 @@ test('an outing on Plan is the live site\'s own script, kept as the plan is, and
   assert.equal(typeof WATCH.outingWatchDraw, 'function');
   // Kept as the plan is: in the address, in the live site's own form, and in this browser, but not while it is one
   // from a link. A sent outing is the address's alone until "Keep this outing".
-  assert.match(JS, /history\.replaceState\(null, '', HOME \+ '\?view=plan' \+ h\); planSeen = location\.hash;\n  if \(!planPreview\) try \{ localStorage\.setItem\(PLAN_KEY, h\); \}/);
-  assert.match(JS, /planPreview = planInvited\(PLAN, kept, had, planPreview\) && !\(planNew && !planHasOuting\(kept, dates\(\)\)\);/);
-  assert.match(JS, /const hash = location\.hash; if \(planSeen === hash\) return;/, 'settled once for an address that arrives, not for this page\'s own changes');
+  assert.match(JS, /history\.replaceState\(null, '', HOME \+ '\?view=plan' \+ h\); planSeen = location\.hash;\n  if \(!planPreview\) try \{ localStorage\.setItem\(PLAN_KEY, planHash\(\{ \.\.\.PLAN, compare: undefined \}\)\); \}/);
+  assert.match(JS, /planPreview = !planOwn && planInvited\(PLAN, kept, had, planPreview\) && !\(planNew && !planHasOuting\(kept, dates\(\)\)\);/);
+  assert.match(JS, /const hash = location\.hash; if \(planSeen === hash\) \{ planOwn = false; return; \}/, 'settled once for an address that arrives, not for this page\'s own changes');
   const mine = PLAN.readPlan('#day=' + SAT + '&from=X&at=54,-2&within=20&spot=a', DAYS), sent = PLAN.readPlan('#day=' + SAT + '&from=X&at=54,-2&within=20&spot=b&backup=a&sent=20261124T1321Z&lv=low&blv=high', DAYS);
   assert.equal(PLAN.planInvited(sent, mine, true), true, 'another outing, from an address: shown, not kept');
   assert.equal(PLAN.planInvited(mine, mine, true), false, 'my own outing opened again is mine');
@@ -540,7 +540,7 @@ test('an outing on Plan is the live site\'s own script, kept as the plan is, and
   assert.match(JS, /planPath: \(\) => \{ const u = new URL\(PREVIEW \? HOME \+ '\?view=plan' : 'plan\/', document\.baseURI\); return u\.pathname \+ u\.search; \},/);
   // "Plan a swim here" on a place and "Plan here" in a comparison start one, by plan.js's own rule; never for a tapped point.
   assert.match(JS, /function planBase\(\) \{ const b = keptPlan\(\), a = actDefault\(readActs\(stored\(ACTS_KEY\)\)\); return a \? \{ \.\.\.b, act: a \} : b; \}/);
-  assert.match(JS, /function planHereLink\(s, day\) \{ const base = planBase\(\); return HOME \+ '\?view=plan' \+ planFromSpot\(s, base, dates\(\)\.includes\(day\) \? day : null\); \}/);
+  assert.match(JS, /function planHereLink\(s, day\) \{\n  const base = planBase\(\), d = dates\(\)\.includes\(day\) \? day : null,[\s\S]{0,500}planFromSpot\(s, base, d\)/);
   assert.match(JS, /function canPlanHere\(s\) \{ return typeof planFromSpot === 'function' && !!s && Number\.isFinite\(s\.lat\) && Number\.isFinite\(s\.lon\) && !s\.unlisted; \}/);
   assert.match(JS, /data-plan-new aria-label="Plan an outing at \$\{esc\(s\.name\)\}">Plan here<\/a>/);
   assert.match(JS, /if \(a\.dataset\.planNew !== undefined\) planNew = true;/);
