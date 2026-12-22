@@ -1283,7 +1283,8 @@ def water_air(hourly: pd.DataFrame, now: pd.Timestamp) -> dict | None:
         today = now.tz_convert("Europe/London").normalize().tz_localize(None)
         out = {"date": today.date().isoformat(), "cells": water_temp.cell_air_7d(model, hourly, today),
                "curves": {k: list(model.curves[k]) for k in ("river", "lake")}, "months": sorted(model.months),
-               "typical_c": water_temp.AIR_CURVE_TYPICAL_C}
+               "typical_c": water_temp.AIR_CURVE_TYPICAL_C,
+               "hills": [f"{a:.1f},{b:.1f}" for a, b in water_temp.HILL_SQUARES]}   # no estimate from these (anypoint.js, waterAt)
         w = getattr(model, "winter", None)
         if w:   # October to April: the tested winter curves (docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md)
             out["winter"] = {"curves": {k: list(v) for k, v in w["curves"].items()}, "months": sorted(w["months"]),

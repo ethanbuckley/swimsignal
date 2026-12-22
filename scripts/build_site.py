@@ -2635,6 +2635,10 @@ def attach_clarity(doc: dict, rivers: list[dict], got, relate, fetch_usual=None)
 WATER_TEMP_AIR_CELL = {"bw-ukd1230-45750": (54.3, -3.1), "bw-ukd1230-45775": (54.3, -3.1)}
 
 
+class HillSquare(Exception):
+    """The place's weather square is one of water_temp.HILL_SQUARES, so it gets no estimate."""
+
+
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
     """Beside the sensor (attach_water_temperature): a provisional estimate of the water near the surface at every river
     and lake spot today, all year (issue #492; Ethan, 30 October 2026), from the air temperature in the spot cell's
@@ -2679,6 +2683,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
         try:
             own = cells_for_sites(pd.Series([r["lat"]], dtype=float), pd.Series([r["lon"]], dtype=float))
             cell = [WATER_TEMP_AIR_CELL[r["id"]]] if r.get("id") in WATER_TEMP_AIR_CELL else own
+            if any((round(float(a), 1), round(float(b), 1)) in water_temp.HILL_SQUARES for a, b in cell):
+                raise HillSquare
             hourly = forecast(cell)
             elev = hourly["elevation_m"].dropna() if "elevation_m" in hourly else pd.Series(dtype=float)
             area = (r.get("location") or {}).get("lake_area_km2")
@@ -2704,6 +2710,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
                     ahead["spots"] += 1
                 else:
                     ahead["none"][none] = ahead["none"].get(none, 0) + 1
+        except HillSquare:
+            est, why = None, "height"   # its air is for a hilltop far above this water
         except Exception as e:  # noqa: BLE001 - an estimate beside the forecast must not sink the build
             log.warning("water temperature estimate for %s: %s", r.get("name"), e)
             est, why = None, "error"
