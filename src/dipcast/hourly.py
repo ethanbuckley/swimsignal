@@ -98,11 +98,11 @@ class Bucket:
         return OmFileReader.from_fsspec(self, path)
 
 
-def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS) -> dict[str, np.ndarray]:
-    """{name: (cells, HOURS)} for jobs {name: (model, variable, cells, first unix hour, hours in a file)}; NaN where the
+def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS, hours: int = HOURS) -> dict[str, np.ndarray]:
+    """{name: (cells, hours)} for jobs {name: (model, variable, cells, first unix hour, hours in a file)}; NaN where the
     files have nothing."""
-    out = {k: np.full((len(j[2]), HOURS), np.nan) for k, j in jobs.items()}
-    files = [(k, j, n) for k, j in jobs.items() for n in range(j[3] // j[4], (j[3] + HOURS - 1) // j[4] + 1)]
+    out = {k: np.full((len(j[2]), hours), np.nan) for k, j in jobs.items()}
+    files = [(k, j, n) for k, j in jobs.items() for n in range(j[3] // j[4], (j[3] + hours - 1) // j[4] + 1)]
 
     def opened(job):
         k, (model, var, _, _, _), n = job
@@ -113,7 +113,7 @@ def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS) -> dict[str, np
 
     def cell(task):
         f, k, (_, _, cells, first, size), n, at = task
-        a, b = max(first, n * size), min(first + HOURS, (n + 1) * size)
+        a, b = max(first, n * size), min(first + hours, (n + 1) * size)
         r, c = cells[at]
         out[k][at, a - first:b - first] = f[r, c, a - n * size:b - n * size]
 

@@ -10367,3 +10367,18 @@ The data, accuracy and method pages were read from end to end, leaving out figur
 - **A long list of days not scored is a count, with the dates in a fold** (**reversing** the full list, from seven days up).
   28 dates stood before the scores. The reasons stay with the dates.
 - **A page does not name who decided something** (**new**). The method page gave a name and an issue number.
+
+## Waves and wind by the hour at beaches (22 December 2026)
+
+Built and off (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.
+
+- **One section above the tiles** (**new**). It has the day, the hour, one large wave height, and one line for the gap, the
+  swell and the wind. A reader moves the hour with a slider under the tide's curve. The tiles are as they were.
+- **"Predicted" in a dashed outline, and dashed curves** (already decided for forecasts).
+- **Wave height in metres, wind in mph** (already decided for beach pages).
+- **Tomorrow's waves** (**reversing** "days 1 to 5 wait for Part 2", 15 December). A separate check of past forecasts passed for
+  tomorrow. Part 2 stays unread.
+- **The opening says "no pollution forecast"** (**reversing** "no forecast", only where the section shows). It says whose
+  forecast the waves and wind are. "Not forecast by SwimSignal" and the share card stay, since the forecasts are the Met Office's.
+- **What was tested is under the figures, in a fold** (**new**), with its limits, how to read an offshore wind, and 999.
+- **No colour, score or word on whether to swim** (already decided).

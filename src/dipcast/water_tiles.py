@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -773,8 +773,9 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     n = water_pages.NATIONS[nation]
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
+    hours = "" if place else coast_hours.section(site["id"], at, now, nation)   # above the tiles, not one of them
     head = [f'<h1>{escape(site["name"])}</h1>',
-            *water_pages.opening(nation, site, place),
+            *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
             *view]
@@ -785,7 +786,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
-    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), grid)
+    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), hours + "\n" + grid if hours else grid)
 
 
 def credits_seen(grid: str) -> list[str]:
