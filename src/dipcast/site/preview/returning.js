@@ -76,25 +76,40 @@ const suitsSaid = r => r.state === 'match' ? 'Matches what you chose' : r.state 
 // null when there is no older forecast to compare with.
 // skip: days said elsewhere (a watched swim's), left out here and counted in `apart`, so the place is not called unchanged.
 // The order is what a swimmer would act on first: the official notice, a level that has risen (the sooner day first), a
-// level that has fallen or gone, then the readings. `top` is the place of the first line in that order, for sorting places.
+// level that has fallen or gone, the overflows, the weather, then the other readings. `top` is the place of the first line in that order, for sorting places.
 function movedSaid(d, was, now, day) {
   const name = d === day ? 'Today' : dayName(d), a = RANK[was], b = RANK[now], said = l => (l ? `${l} risk` : 'no forecast');
   return a === undefined || b === undefined ? `${name}: ${said(now)} now, ${said(was)} when you looked.` : `${name}: forecast ${b > a ? 'up' : 'down'} from ${was} to ${now} risk.`;
 }
-function changesOf(P, was, cur, nowMs, skip = []) {
+// The weather is compared on the days in wxDays only (today and the days someone swims), and said only where the forecast
+// has moved by this much. The three amounts are a judgement about what would change a swimmer's plan, not a finding.
+const WX = [['wind', 'wind', 'km/h', 15], ['air', 'air', '°C', 4], ['rain', '2-day rain', 'mm', 10]];
+function weatherSaid(d, was, now, day) {
+  const say = WX.filter(([k, , , least]) => Number.isFinite(was[k]) && Number.isFinite(now[k]) && Math.abs(now[k] - was[k]) >= least)
+    .map(([k, word, unit]) => `${word} ${now[k] > was[k] ? 'up' : 'down'} from ${Math.round(was[k])} to ${Math.round(now[k])}\u00a0${unit}`);
+  return say.length ? `${d === day ? 'Today' : dayName(d)}'s weather: ${names(say)}.` : '';
+}
+// A gauge's reading where the last look had only an estimate, or nothing. Said once: the next look has it to compare with.
+function measuredSaid(was, cur) {
+  if (was.measured !== null || !cur.measured) return '';
+  const m = cur.measured; return `Water temperature now measured: ${m.c.toFixed(1)} °C${m.where ? ` ${m.where}` : ''}, ${localDay(m.at) === cur.day ? '' : 'yesterday '}at ${clock(m.at)}.`;
+}
+const saidRank = t => (/official notice/i.test(t) ? 0 : /^Level: /.test(t) ? 1 : /^Overflows /.test(t) ? 3 : 5);
+function changesOf(P, was, cur, nowMs, skip = [], wxDays = []) {
   if (!was || !cur || !(Date.parse(was.forecast) < Date.parse(cur.forecast))) return null;
-  const base = P.briefSince(was, cur, nowMs), said = (base.state === 'changed' ? base.items : []).filter(t => !/^Today's level: /.test(t));
+  const gauge = measuredSaid(was, cur), base = P.briefSince(was, cur, nowMs), said = (base.state === 'changed' ? base.items : []).filter(t => !/^Today's level: /.test(t) && !(gauge && /^Water temperature: /.test(t)));
+  const sky = (cur.wx || []).filter(d => wxDays.includes(d.date)).map(d => { const w = (was.wx || []).find(x => x.date === d.date); return w ? weatherSaid(d.date, w, d, cur.day) : ''; }).filter(Boolean);
   const moved = cur.days.map(d => ({ d, w: was.days.find(x => x.date === d.date) })).filter(x => x.w && x.w.level !== x.d.level);
   const shown = moved.filter(x => !skip.includes(x.d.date)), up = x => RANK[x.d.level] > RANK[x.w.level];
-  const rows = [...said.map(t => ({ t, k: /official notice/i.test(t) ? 0 : /^Level: /.test(t) ? 1 : 3 })), ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
+  const rows = [...[...said, gauge].filter(Boolean).map(t => ({ t, k: saidRank(t) })), ...sky.map(t => ({ t, k: 4 })), ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
     .map((x, i) => ({ ...x, i })).sort((a, b) => a.k - b.k || a.i - b.i);
   return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length };
 }
 // The last look first; where nothing has moved since then, the last look on an earlier day. Each says its own time.
-function sinceFor(P, kept, cur, nowMs, skip = []) {
+function sinceFor(P, kept, cur, nowMs, skip = [], wxDays = []) {
   if (!kept) return null;
-  const a = changesOf(P, kept.cur, cur, nowMs, skip); if (a && (a.items.length || a.apart)) return a;
-  const anchor = P.briefAnchor(kept, localDay(nowMs)), b = anchor && anchor !== kept.cur ? changesOf(P, anchor, cur, nowMs, skip) : null;
+  const a = changesOf(P, kept.cur, cur, nowMs, skip, wxDays); if (a && (a.items.length || a.apart)) return a;
+  const anchor = P.briefAnchor(kept, localDay(nowMs)), b = anchor && anchor !== kept.cur ? changesOf(P, anchor, cur, nowMs, skip, wxDays) : null;
   return b && (b.items.length || b.apart) ? b : a || b;
 }
 
@@ -158,7 +173,9 @@ function tallySaid(spots, d) {
   return names([n.advice ? `${n.advice} under official advice` : '', ...lv, n.none ? `${n.none} with no forecast` : '', n.plain ? `${n.plain} with no daily level` : ''].filter(Boolean));
 }
 const greeting = ms => { const h = new Date(ms).getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
-const since = spots => { const seen = watches(), at = today(); return spots.map(s => ({ s, r: sinceFor(P(), OPENED[s.id], P().briefNote(s, data(), nowMs()), nowMs(), seen.filter(w => w.id === s.id && w.day !== at).map(w => w.day)) })); };
+// The weather is compared for today, the swimmer's days and a watched day, unless the watch keeps its own weather (wx).
+const since = spots => { const seen = watches(), at = today(), swims = swimDays(P().dates(data()).filter(d => d >= at), prefs()); return spots.map(s => { const on = seen.filter(w => w.id === s.id);
+  return { s, r: sinceFor(P(), OPENED[s.id], P().briefNote(s, data(), nowMs()), nowMs(), on.filter(w => w.day !== at).map(w => w.day), [at, ...swims, ...on.map(w => w.day)].filter(d => !on.some(w => w.day === d && w.wx))) }; }); };
 // The head of Home for someone with places saved: { title, html }, or null for app.js's own. No name is asked for or
 // kept, so none is said. Only today is briefed: another day picked is named, and its levels are under the photos.
 function hello(day) {
@@ -170,7 +187,7 @@ function hello(day) {
   const one = all[0], lv = levelOn(one, day), say = [];
   if (all.length === 1) say.push(adv.length ? 'Official advice against swimming is in place here. Follow it first.' : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
   else say.push(`Today: ${tallySaid(all, day)}.`);
-  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed since you looked${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed since you looked${at}.`) : `Nothing has changed since you looked${at}.`);
+  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed since you looked${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed since you looked${at}.`) : `Nothing notable has changed since you looked${at}.`);
   return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
 }
 const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
@@ -192,7 +209,7 @@ function changedHtml(spots) {
     return `<li><b>${placeLink(s)}</b>${once ? '' : `<span class="ret-when">Since ${esc(r.when)}</span>`}<ul>${r.items.slice(0, LINES_SHOWN).map(li).join('')}</ul>${rest.length ? `<details class="ret-more"><summary>${rest.length} more ${rest.length === 1 ? 'change' : 'changes'}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}</li>`; };
   // First looks only, or the same forecast as last time: said once, in a line.
   const older = fresh.some(x => OPENED[x.s.id]), none = moved.length || still.length ? '' : older ? 'No newer forecast since you last looked.' : `Next time you open SwimSignal, this says what has changed at ${spots.length === 1 ? esc(spots[0].name) : 'your places'} since now.`;
-  const quiet = !still.length ? '' : !moved.length ? `No change in the forecast, the notices or the readings${spots.length === 1 ? '' : ` at ${still.length === spots.length ? 'any of your places' : places(still.length)}`}.` : `No change at ${still.length === 1 ? esc(still[0].s.name) : `your other ${places(still.length)}`}.`;
+  const quiet = !still.length ? '' : !moved.length ? `No change in risk or notices, and no large change in weather or readings${spots.length === 1 ? '' : ` at ${still.length === spots.length ? 'any of your places' : places(still.length)}`}.` : `Nothing notable at ${still.length === 1 ? esc(still[0].s.name) : `your other ${places(still.length)}`}.`;
   const more = moved.slice(CHANGED_SHOWN);
   return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? `Since you looked ${esc(once)}` : 'What has changed'}</h2>
     ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map(row).join('')}</ul>` : ''}${more.length ? `<details class="ret-more"><summary>Changes at ${more.length} more ${more.length === 1 ? 'place' : 'places'}</summary><ul class="ret-list">${more.map(row).join('')}</ul></details>` : ''}${quiet || none ? `<p class="meta">${quiet || none}</p>` : ''}</section>`;
