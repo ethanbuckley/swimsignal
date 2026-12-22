@@ -9,6 +9,7 @@ import {
   HIGH, Invalid, MAX_ATTEMPTS, MAX_RETRY_WAIT, check, cleanSpots, forecastExpiry, isObject, listKeys, nextAttempt, noticeKey, officialMark, readJson,
   reply, retryAfter,
 } from './shared.js';
+import { overSignupLimit } from './limit.js';
 import { drainEmails, emailOn, handleEmail, queueEmails } from './email.js';
 import { runWeekly } from './weekly.js';
 import { cleanDates, dateFor, dateNews, datesOf, dayLevels, londonToday, noticeTag, noticesOf, pairKey } from './dates.js';
@@ -66,7 +67,8 @@ export async function handleRequest(request, env, { now = Date.now } = {}) {
     } });
   }
   try {
-    await route(await readJson(request), env, { now });
+    const refused = await route(await readJson(request), env, { now, request });
+    if (refused === 'over-limit') return reply(429, 'Too many changes today. Try again tomorrow.', cors);
     return new Response(null, { status: 204, headers: cors });
   } catch (err) {
     if (err instanceof Invalid) return reply(400, err.message, cors);
@@ -126,7 +128,7 @@ export async function subKey(endpoint) {
 // saved spots. A request with spots and no weekly turns the note off, as it always has. A spot's page
 // sends the spots to hear about when they are back to low risk alone ("Back to low risk", clears.js),
 // kept the same way, and a saved place's page the choices for days that suit you alone ("Days that suit you", suits.js).
-async function subscribe(data, env, { now }) {
+async function subscribe(data, env, { now, request }) {
   check(isObject(data), 'body must be a JSON object');
   const subscription = await cleanSubscription(data.subscription);
   check(data.spots !== undefined || data.dates !== undefined || data.clears !== undefined || data.suits !== undefined, 'spots must be an array');
@@ -138,6 +140,8 @@ async function subscribe(data, env, { now }) {
   const asked = data.clears === undefined ? undefined : cleanClears(data.clears);
   const suits = data.suits === undefined ? undefined : cleanSuits(data.suits);
   const key = await subKey(subscription.endpoint);
+  // Counted only once the request is known to be well formed, and before anything is written to KV.
+  if (await overSignupLimit(request, env, now())) return 'over-limit';
   const old = await env.PUSH.get(key, 'json');   // what the request leaves out is kept, and a spot already asked about keeps the day it lapses
   const record = {
     subscription,
@@ -171,7 +175,10 @@ const partsOf = (record) => ({ subscription: record.subscription, spots: Array.i
 
 async function unsubscribe(data, env) {
   check(isObject(data), 'body must be a JSON object');
-  await env.PUSH.delete(await subKey(checkEndpoint(data.endpoint)));
+  // Never limited, so alerts can always be turned off. Deletes only a record that exists: a read costs far less
+  // of the free plan's allowance than a delete, so made-up addresses cannot use up the day's deletes.
+  const key = await subKey(checkEndpoint(data.endpoint));
+  if (await env.PUSH.get(key) !== null) await env.PUSH.delete(key);
 }
 
 // ---- Cron ----
