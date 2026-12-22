@@ -10165,7 +10165,7 @@ or weeks, and launch posts stay up that long, so "Very high risk right now" read
 being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
 The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
 
-## What is near a place, drawn (proposal, 22 December 2026)
+## What is near a place, drawn (22 December 2026)
 
 **Reversing** part of the grouped lower half of a place page: Around here, History and Swimmers were two columns of
 like rows. Why: a list of distances does not show where anything is.
@@ -10204,3 +10204,16 @@ card with the essentials. `wlQuick` in `preview/app.js` draws it.
   it). The page moves focus to a new screen's heading so that a screen reader starts there, and a teal box was drawn round
   it for everyone. A heading now draws none. Safari also rings a button the page moves focus to after a click, so
   a mouse or a finger turns the ring off (`.by-pointer`) until a key is pressed. Text boxes keep their ring.
+
+## The river level in figures (22 December 2026)
+
+Beside the river level chart stood three blocks of sentences. Ethan found them unengaging. The facts are the same, laid out.
+
+- **The chosen span** is three figures: the change, the highest and the lowest, each with its time.
+- **Since the highest reading** is three figures and one line to scale: the usual range as its thick part, the week's highest
+  as a ring and the latest reading as a dot. The four cases of `rcSinceWords` are kept, with missing readings said under them.
+- **The next days** are one dashed box each, with the day and its word (**already decided**: a prediction has a dashed
+  outline). The issue time stays above them, and stays in ink when the readings have moved away from the forecast.
+- **"Not a measure of water quality"** stands apart with a rule beside it, its first sentence in ink. The words are unchanged.
+- A screen reader gets the earlier sentences, and the figures are hidden from it, so nothing is said twice.
+- Low, usual and high here are river levels, so they take none of the pollution level's colours (**already decided**).
