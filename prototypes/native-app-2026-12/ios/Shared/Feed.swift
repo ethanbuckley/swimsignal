@@ -198,6 +198,7 @@ final class Feed {
     private(set) var situation = Situation.live
     /// With no signal, the waters the phone had saved. Nil when it has a signal.
     private var kept: Set<String>?
+    private(set) var past = false
     private var full: [String: Place] = [:]
     static func url(_ n: String, _ e: String) -> URL? { Bundle.main.url(forResource: n, withExtension: e) }
     static func read<T: Decodable>(_ n: String) -> T? {
@@ -213,12 +214,29 @@ final class Feed {
         by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
         now = When.date(index.read_at)
         raw = (index, hours, now)
+        set(.live, saved: [])
     }
+    /// The files here are one reading, and nothing renews them. `-frozen YES` holds the clock at the time they were
+    /// read, for the screenshots and the tests. A situation is staged from that time too.
+    private static let frozen = UserDefaults.standard.bool(forKey: "frozen")
+    private var issued: Date { When.date(raw.index.issued_at) }
+    /// The phone's own time. `-hoursOn 60` moves it, to see what the app says then.
+    private var clock: Date { .now.addingTimeInterval(UserDefaults.standard.double(forKey: "hoursOn") * 3600) }
+    private var age: Double { Feed.frozen ? 0 : clock.timeIntervalSince(issued) / 3600 }
+    /// Over a day old by the phone's own clock: said plainly, whatever else is shown.
+    var savedCopy: Bool { age > 24 }
+    /// The app shows the day the files were read because the phone's own day is not in them, or a situation is on.
+    private(set) var held = false
+    /// Changes when the hour does, or when the forecast becomes too old for the way it is shown.
+    var moment: String { "\(When.ymd.string(from: clock)) \(When.hh.string(from: clock)) \(age > 6) \(savedCopy)" }
     /// Every view that shows the feed is made again after this.
     func set(_ s: Situation, saved: [String]) {
         situation = s
-        now = raw.read.addingTimeInterval(s.hoursLater * 3600)
-        index = s.index(raw.index, today: When.ymd.string(from: now))
+        let real = max(raw.read, clock)
+        held = Feed.frozen || s != .live || When.ymd.string(from: real) > raw.index.dates.last!
+        now = held ? raw.read.addingTimeInterval(s == .stale ? 31 * 3600 : 0) : real
+        past = now.timeIntervalSince(issued) > 6 * 3600
+        index = s.index(raw.index, today: When.ymd.string(from: now), past: past)
         hours = s.hours(raw.hours)
         by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
         full = [:]
@@ -227,17 +245,28 @@ final class Feed {
     func canOpen(_ id: String) -> Bool { kept?.contains(id) ?? true }
     /// Said on every screen while it is true.
     var notice: String? {
-        let issued = When.date(index.issued_at)
-        let age = now.timeIntervalSince(issued) / 3600
-        return age > 6
-            ? "This forecast is \(age.whole) hours old. Nothing newer has reached the phone."
-            : kept != nil ? "No signal. Showing the forecast issued \(When.stampF.string(from: issued))." : nil
+        let old = now.timeIntervalSince(issued) / 3600
+        let copy =
+            savedCopy
+            ? "This is a saved copy from \(issuedAt). It is not for deciding on a swim."
+                + (held ? " In it, today means \(When.full.string(from: now))." : "") : nil
+        let state =
+            past && (situation == .stale || !savedCopy)
+            ? "This forecast is \(old.whole) hours old. Nothing newer has reached the phone."
+            : kept != nil ? "No signal. Showing the forecast issued \(issuedAt)." : nil
+        let all = [copy, state].compactMap { $0 }
+        return all.isEmpty ? nil : all.joined(separator: " ")
     }
+    /// The same for a widget, which has less room.
+    var copyLine: String? { savedCopy ? "Saved copy, \(issuedAt). Not for deciding on a swim." : nil }
+    var issuedAt: String { When.stampF.string(from: issued) }
     var today: String { index.dates[0] }
     func place(_ id: String) -> Place? {
         if let p = full[id] { return p }
         guard canOpen(id), let r: Place = Feed.read(id) else { return nil }
-        let p = situation.place(r, head: by[id] ?? r.head, today: today, readAt: index.read_at)
+        let p = situation.place(
+            r, head: by[id] ?? r.head, today: today,
+            issued: When.ymd.string(from: issued), past: past, readAt: index.read_at)
         full[id] = p
         return p
     }

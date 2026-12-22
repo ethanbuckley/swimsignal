@@ -9,7 +9,7 @@ final class JourneyTests: XCTestCase {
     }
 
     private func start(_ arguments: String...) {
-        app.launchArguments = arguments
+        app.launchArguments = ["-frozen", "YES", "-kept", "test", "-fresh", "YES"] + arguments
         app.launch()
     }
 

@@ -40,7 +40,7 @@ func miles(_ a: (Double, Double), _ p: Head) -> Double {
 
 struct Plan: View {
     let open: (Target) -> Void
-    @State private var day = 1
+    @State private var day = min(1, Feed.shared.index.dates.count - 1)
     @State private var hour = 10.0
     @State private var within = 25.0
     @State private var gust = 40.0
@@ -74,6 +74,7 @@ struct Plan: View {
                         Text("From Ambleside").foregroundStyle(Color.dim)
                     }.padding(.top, 12)
                     Slider(value: $hour, in: 0...23, step: 1).tint(.ink).accessibilityLabel("Hour")
+                        .accessibilityValue("\(String(format: "%02d", Int(hour.rounded()))):00")
                     HStack {
                         Menu("Within \(within.whole) miles") {
                             ForEach([10.0, 25, 50, 100], id: \.self) { m in Button("\(m.whole) miles") { within = m } }
@@ -84,13 +85,17 @@ struct Plan: View {
                         }
                     }.font(.fig(15.5, .semibold)).frame(minHeight: 44)
                 }
-                ForEach([Level.low, .moderate, .high, .veryHigh, nil], id: \.self) { l in
-                    let ps = near.filter { $0.0.days[day].level == l }
+                ForEach(0..<6) { k in
+                    let l = k == 0 ? nil : [Level.low, .moderate, .high, .veryHigh, nil][k - 1]
+                    let ps = near.filter {
+                        k == 0 ? $0.0.official != nil : $0.0.official == nil && $0.0.days[day].level == l
+                    }
                     if !ps.isEmpty {
                         Panel {
-                            Text(l.map { "\($0.word) risk" } ?? "No daily level").font(.fig(19, .bold)).foregroundStyle(
-                                l?.ink(scheme == .dark) ?? .dim
-                            ).padding(.bottom, 6)
+                            Text(k == 0 ? "Official advice in place" : l.map { "\($0.word) risk" } ?? "No daily level")
+                                .font(.fig(19, .bold)).foregroundStyle(
+                                    k == 0 ? Level.veryHigh.ink(scheme == .dark) : l?.ink(scheme == .dark) ?? .dim
+                                ).padding(.bottom, 6)
                             ForEach(ps, id: \.0.id) { p, m in
                                 let w = at(p)
                                 Button {
@@ -105,8 +110,9 @@ struct Plan: View {
                                                 "\(m < 1 ? "Under a mile" : "\(m.whole) miles")\(p.sub.map { ", \($0)" } ?? "")"
                                             ).font(.fig(13)).foregroundStyle(Color.dim)
                                             if p.official != nil {
-                                                Text("Official advice in place").font(.fig(13, .semibold))
-                                                    .foregroundStyle(Level.veryHigh.ink(scheme == .dark))
+                                                Text(
+                                                    "Read it first. The forecast covers sewage spills only: \(p.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
+                                                ).font(.fig(14.5))
                                             }
                                             if let w {
                                                 Text(
@@ -209,8 +215,9 @@ struct Waters: View {
                         Color.ink.frame(height: 2)
                     }
                 }
-                Text("Risk from sewage spills. A bar hangs deeper as the risk rises.").font(.fig(13)).foregroundStyle(
-                    Color.dim)
+                Text("Forecast issued \(f.issuedAt). Risk from sewage spills. A bar hangs deeper as the risk rises.")
+                    .font(.fig(13)).foregroundStyle(
+                        Color.dim)
                 Panel {
                     Text("Swims you are watching").font(.fig(19, .bold)).padding(.bottom, 6)
                     if store.watched.isEmpty {
@@ -231,7 +238,7 @@ struct Waters: View {
                 Panel {
                     Text("Changed since yesterday's forecast").font(.fig(19, .bold)).padding(.bottom, 6)
                     let c = store.heads.filter { $0.was != nil }
-                    if f.situation == .stale {
+                    if f.past {
                         Text("Not known. No newer forecast has arrived to compare with.").foregroundStyle(Color.dim)
                     } else if c.isEmpty {
                         Text("None of your waters changed.").foregroundStyle(Color.dim)
@@ -391,7 +398,10 @@ struct LogSwim: View {
                 }
             }
         }
-        .onAppear { if place.isEmpty { place = store.saved.first ?? "" } }.onChange(of: item) { _, i in
+        .onAppear {
+            store.busy = true
+            if place.isEmpty { place = store.saved.first ?? "" }
+        }.onDisappear { store.busy = false }.onChange(of: item) { _, i in
             Task {
                 guard let d = try? await i?.loadTransferable(type: Data.self), let u = UIImage(data: d) else { return }
                 let k = min(1, 1100 / max(u.size.width, u.size.height))

@@ -35,7 +35,10 @@ struct Today: View {
         .overlay(alignment: .topLeading) {
             if !lifted.contains(page ?? "") {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text(When.full.string(from: Feed.shared.now)).font(.fig(17, .semibold))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(When.full.string(from: Feed.shared.now)).font(.fig(17, .semibold))
+                        Text("Forecast issued \(Feed.shared.issuedAt)").font(.fig(13, .medium))
+                    }
                     HStack(spacing: 6) {
                         ForEach(["brief"] + store.saved, id: \.self) {
                             Capsule().frame(width: page == $0 ? 16 : 6, height: 6).opacity(page == $0 ? 1 : 0.4)
@@ -137,7 +140,7 @@ struct BriefPage: View {
                         }
                     }.padding(.horizontal, 14).background(Color.foam.opacity(0.09), in: .rect(cornerRadius: 16))
                     Text(
-                        "Forecast issued \(When.stampF.string(from: When.date(Feed.shared.index.issued_at))). Each level is for a whole day and covers sewage spills only."
+                        "Each level is for a whole day and covers sewage spills only."
                     ).font(.fig(13)).foregroundStyle(Color.foamDim)
                 }.foregroundStyle(Color.foam).padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 120).frame(
                     maxWidth: .infinity, alignment: .leading

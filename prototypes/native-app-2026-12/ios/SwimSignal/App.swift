@@ -32,12 +32,28 @@ import SwiftUI
     var saved: [String] { didSet { keep() } }
     var swims: [Swim] { didSet { keep() } }
     var watched: [Watch] { didSet { keep() } }
+    /// A sheet is open that must not be thrown away.
+    var busy = false
+    private(set) var moment = Feed.shared.moment
+    /// The app comes back after hours in the background: the day and the age of the forecast are worked out again.
+    func wake() {
+        let m = Feed.shared.moment
+        guard m != moment, !busy else { return }
+        moment = m
+        Feed.shared.set(situation, saved: saved)
+    }
     private struct Kept: Codable {
         var saved: [String]
         var swims: [Swim]
         var watched: [Watch]
     }
-    private static let file = URL.documentsDirectory.appending(path: "kept.json")
+    /// `-kept name` keeps to another file and `-fresh YES` begins it again, so that a test leaves the person's own alone.
+    private static let file: URL = {
+        let name = UserDefaults.standard.string(forKey: "kept").map { "kept-\($0.filter(\.isLetter))" }
+        let f = URL.documentsDirectory.appending(path: "\(name ?? "kept").json")
+        if name != nil && UserDefaults.standard.bool(forKey: "fresh") { try? FileManager.default.removeItem(at: f) }
+        return f
+    }()
     init() {
         let k = Self.read()
         saved = k.saved
@@ -90,6 +106,7 @@ struct Root: View {
         }
     }()
     @Environment(Store.self) private var store
+    @Environment(\.scenePhase) private var active
     @State private var refused = false
     @State private var choosing = false
     @State private var chosen: Situation?
@@ -114,7 +131,12 @@ struct Root: View {
                     Label("My Waters", systemImage: "bookmark")
                 }.tag(Tab.waters)
                 Journal().tabItem { Label("Journal", systemImage: "book.closed") }.tag(Tab.journal)
-            }.id(store.situation)
+            }.id("\(store.situation) \(store.moment)")
+                .onChange(of: active) { _, now in
+                    guard now == .active, Feed.shared.moment != store.moment, !store.busy else { return }
+                    opened = nil
+                    store.wake()
+                }
                 // White words in the status bar over the photographs and the map, which are dark in both appearances.
                 .preferredColorScheme(tab == .today || tab == .explore ? .dark : phone)
                 .fullScreenCover(item: allowed) { PlaceScreen(target: $0, phone: phone) }
@@ -158,7 +180,9 @@ struct Notice: View {
     var dark = false
     var body: some View {
         if let t = Feed.shared.notice {
-            Label(t, systemImage: "wifi.slash").font(.fig(14.5, .medium)).multilineTextAlignment(.leading).fixedSize(
+            Label(
+                t, systemImage: Feed.shared.savedCopy || Feed.shared.past ? "clock.badge.exclamationmark" : "wifi.slash"
+            ).font(.fig(14.5, .medium)).multilineTextAlignment(.leading).fixedSize(
                 horizontal: false, vertical: true
             ).foregroundStyle(dark ? Color.foam : .ink).padding(.horizontal, 13).padding(.vertical, 10).frame(
                 maxWidth: .infinity, alignment: .leading

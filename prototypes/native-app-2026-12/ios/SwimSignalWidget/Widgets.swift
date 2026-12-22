@@ -8,6 +8,7 @@ struct Source: TimelineProvider {
     func placeholder(in: Context) -> Entry { Entry(date: .now) }
     func getSnapshot(in: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: .now)) }
     func getTimeline(in: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        Feed.shared.set(.live, saved: [])
         completion(Timeline(entries: [Entry(date: .now)], policy: .after(.now.addingTimeInterval(1800))))
     }
 }

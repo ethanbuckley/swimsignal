@@ -130,6 +130,7 @@ struct Explore: View {
     @State private var playing = false
     @State private var query = ""
     @State private var searching = false
+    @State private var listing = false
     @FocusState private var typing: Bool
     private let f = Feed.shared, clock = Timer.publish(every: 0.17, on: .main, in: .common).autoconnect()
     private var i0: Int { max(0, Int(f.now.timeIntervalSince(When.date(f.hours.start)) / 3600)) }
@@ -210,11 +211,23 @@ struct Explore: View {
                     withAnimation(.snappy) { sel = near.flatMap { $0.1 < 28 ? $0.0 : nil } }
                 }
             )
-            .accessibilityLabel("Map of \(f.index.places.count) swimming places. Search lists the same places.")
+            .accessibilityLabel(
+                "Map of \(f.index.places.count) swimming places. The list button gives the same places as text.")
         }.ignoresSafeArea()
             .safeAreaInset(edge: .top) {
                 VStack(spacing: 10) {
-                    search
+                    HStack(spacing: 8) {
+                        search
+                        if !searching {
+                            Button {
+                                listing = true
+                            } label: {
+                                Image(systemName: "list.bullet").font(.system(size: 18, weight: .medium)).frame(
+                                    width: 48, height: 48
+                                ).foregroundStyle(Color.foam).background(.ultraThinMaterial, in: Circle())
+                            }.accessibilityLabel("List of places")
+                        }
+                    }.padding(.horizontal, 14)
                     if !searching {
                         ScrollView(.horizontal) {
                             HStack(spacing: 8) {
@@ -246,6 +259,13 @@ struct Explore: View {
             .environment(\.colorScheme, .dark).sensoryFeedback(.selection, trigger: hi).sensoryFeedback(
                 .selection, trigger: sel
             )
+            .sheet(isPresented: $listing) {
+                PlaceList(day: layer == .risk ? day : 0) { p in
+                    listing = false
+                    sel = p
+                    withAnimation(.easeInOut(duration: 0.8)) { cam = Camera(lat: p.lat, lon: p.lon, z: 9.6) }
+                }
+            }
             .onReceive(clock) { _ in if playing { hour = Double((hi + 1) % n) } }
     }
     private func mark(_ g: inout GraphicsContext, _ p: Head, _ q: CGPoint) {
@@ -339,8 +359,7 @@ struct Explore: View {
                     }
                 }
             }
-        }.foregroundStyle(Color.foam).background(.ultraThinMaterial, in: .rect(cornerRadius: 24)).padding(
-            .horizontal, 14)
+        }.foregroundStyle(Color.foam).background(.ultraThinMaterial, in: .rect(cornerRadius: 24))
     }
     private var tray: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -388,7 +407,8 @@ struct Explore: View {
                         VStack(spacing: 0) {
                             Country(layer: layer, i0: i0, n: n).frame(height: 40).padding(.horizontal, 10)
                             Slider(value: $hour, in: 0...Double(n - 1)) { e in if e { playing = false } }.tint(.foam)
-                                .accessibilityLabel("Hour")
+                                .accessibilityLabel("Hour").accessibilityValue(
+                                    "\(f.name(When.ymd.string(from: t), long: true)) \(When.hm.string(from: t))")
                         }
                     }
                 }
@@ -472,5 +492,45 @@ struct Country: View {
             g.fill(a, with: .color(.rain.opacity(0.3)))
             g.stroke(p(m), with: .color(.foam), lineWidth: 1.6)
         }.accessibilityHidden(true)
+    }
+}
+
+/// The map's places as text, by area. For anyone who does not use the map, VoiceOver among them.
+struct PlaceList: View {
+    let day: Int, choose: (Head) -> Void
+    @State private var query = ""
+    @Environment(\.dismiss) private var dismiss
+    private var groups: [(String, [Head])] {
+        let all = Feed.shared.index.places.filter {
+            query.isEmpty || ($0.full + " " + ($0.area ?? "")).localizedCaseInsensitiveContains(query)
+        }
+        return Dictionary(grouping: all) { $0.area ?? $0.sub ?? "Elsewhere" }.map {
+            ($0.key, $0.value.sorted { $0.title < $1.title })
+        }.sorted { $0.0 < $1.0 }
+    }
+    var body: some View {
+        let d = Feed.shared.index.dates[day]
+        NavigationStack {
+            List {
+                ForEach(groups, id: \.0) { area, places in
+                    Section(area) {
+                        ForEach(places) { p in
+                            Button {
+                                choose(p)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(p.title).font(.fig(17, .semibold)).foregroundStyle(Color.foam)
+                                    Text(p.phrase(day)).font(.fig(15, .medium)).foregroundStyle(p.ink(day, true))
+                                }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+                            }.accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+                        }
+                    }
+                }
+            }.searchable(text: $query, prompt: "River, lake or place").navigationTitle(
+                "\(Feed.shared.name(d, long: true)), sewage spill risk"
+            ).navigationBarTitleDisplayMode(.inline).toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }.environment(\.colorScheme, .dark).preferredColorScheme(.dark)
     }
 }

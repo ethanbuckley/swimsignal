@@ -10,6 +10,8 @@ struct PlaceScreen: View {
     @State private var hours: [Hour] = []
     /// The day chosen when there are no hours to choose it with.
     @State private var tapped: Int?
+    /// Low enough for the day's level to stand on the first screen of the smallest phone.
+    private let tall: CGFloat = 220
     private var h: Hour? { hours.indices.contains(at) ? hours[at] : nil }
     private func day(_ p: Place) -> Int {
         h.flatMap { x in p.days.firstIndex { $0.date == x.day } } ?? min(tapped ?? target.day, p.days.count - 1)
@@ -40,15 +42,16 @@ struct PlaceScreen: View {
             VStack(spacing: 0) {
                 GeometryReader { g in
                     let y = g.frame(in: .scrollView).minY
-                    Hero(id: p.id, hour: h, light: p.hourly?.light ?? []).frame(height: 330 + max(0, y)).offset(
+                    Hero(id: p.id, hour: h, light: p.hourly?.light ?? []).frame(height: tall + max(0, y)).offset(
                         y: y > 0 ? -y : -y * 0.35)
-                }.frame(height: 330)
+                }.frame(height: tall)
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(n.title).font(.fig(30, .bold)).tracking(-0.6)
                         Text([n.sub, n.area == n.sub ? nil : n.area].compactMap { $0 }.joined(separator: ", "))
                             .foregroundStyle(Color.dim)
-                    }.padding(.horizontal, 20).padding(.top, 16)
+                        Text("Forecast issued \(Feed.shared.issuedAt)").font(.fig(13)).foregroundStyle(Color.dim)
+                    }.padding(.horizontal, 20).padding(.top, 12)
                     if let o = p.official {
                         VStack(alignment: .leading, spacing: 9) {
                             Text(o.title).font(.fig(18, .bold))
@@ -118,10 +121,7 @@ struct PlaceScreen: View {
                             ).frame(maxWidth: .infinity, minHeight: 50)
                         }.foregroundStyle(Color.deeper).background(Color.foam, in: .rect(cornerRadius: 12))
                             .sensoryFeedback(.success, trigger: on)
-                        ShareLink(
-                            item:
-                                "\(n.full), \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)): \(today.level.map { "\($0.rawValue) risk from sewage spills" } ?? "no forecast was made").\(p.official != nil ? " Official advice is in place, read it first." : "")"
-                        ) {
+                        ShareLink(item: words(p, d)) {
                             Label("Share", systemImage: "square.and.arrow.up").font(.fig(16, .semibold)).frame(
                                 maxWidth: 120, minHeight: 50)
                         }.foregroundStyle(Color.foam).background(Color.foam.opacity(0.13), in: .rect(cornerRadius: 12))
@@ -183,7 +183,7 @@ struct PlaceScreen: View {
                     LinearGradient(colors: [Color(hex: 0x0a3c45), .deeper], startPoint: .top, endPoint: .bottom))
             }.font(.fig(16.5))
         }.scrollIndicators(.hidden).ignoresSafeArea(edges: .top).onScrollGeometryChange(for: Bool.self) {
-            $0.contentOffset.y > 270
+            $0.contentOffset.y > 160
         } action: { _, v in
             withAnimation { scrolled = v }
         }
@@ -202,6 +202,16 @@ struct PlaceScreen: View {
             }
         }
         .background(GeometryReader { g in Color.clear })
+    }
+    /// Words and a link to the same day and hour on the website. "Now" needs neither.
+    private func words(_ p: Place, _ d: Int) -> String {
+        let f = Feed.shared
+        let day = p.days[d]
+        let later = at > 0 || d > 0
+        return SwimLink.words(
+            place: p.head.full, day: "\(d == 0 ? "today, " : "")\(When.full.string(from: When.noon(day.date)))",
+            level: day.level?.rawValue, advice: p.official != nil, issued: f.issuedAt, savedCopy: f.savedCopy,
+            link: SwimLink.place(p.id, day: later ? day.date : nil, hour: at > 0 ? h?.hh : nil))
     }
     private var now: some View {
         let x = h

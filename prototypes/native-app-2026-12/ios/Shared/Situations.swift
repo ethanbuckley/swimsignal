@@ -27,15 +27,15 @@ enum Situation: String, CaseIterable, Identifiable {
     static let warned = "bw-ukj2310-11945", gone = "wharfe-burnsall"
     /// The water a situation is about. It goes first in My Waters, and Today opens on it.
     var first: String? { self == .warning ? Self.warned : self == .missing ? Self.gone : nil }
-    var hoursLater: Double { self == .stale ? 31 : 0 }
 
-    func index(_ raw: FeedIndex, today: String) -> FeedIndex {
+    /// `past` is true when the forecast is hours old: here by the situation, or by the phone's own clock.
+    func index(_ raw: FeedIndex, today: String, past: Bool) -> FeedIndex {
         var x = raw
-        switch self {
-        case .stale:
+        if past {
             x.dates = raw.dates.filter { $0 >= today }
             x.places = raw.places.map { old($0, today) }
-        case .missing:
+        }
+        if self == .missing {
             x.places = raw.places.map {
                 guard $0.id == Self.gone else { return $0 }
                 var p = $0
@@ -44,7 +44,6 @@ enum Situation: String, CaseIterable, Identifiable {
                 p.was = nil
                 return p
             }
-        default: break
         }
         return x
     }
@@ -65,7 +64,7 @@ enum Situation: String, CaseIterable, Identifiable {
         return h
     }
 
-    func place(_ raw: Place, head: Head, today: String, readAt: String) -> Place {
+    func place(_ raw: Place, head: Head, today: String, issued: String, past: Bool, readAt: String) -> Place {
         var p = raw
         p.head = head
         if self == .missing && p.id == Self.gone {
@@ -93,11 +92,13 @@ enum Situation: String, CaseIterable, Identifiable {
                             what: "Made up for this example")),
                 ]
         }
-        if self == .stale {
-            // The feed wrote "tomorrow" on the day it was issued. That day is now today.
+        if past {
+            // The feed wrote "tomorrow" on the day it was issued. When that day comes it is today.
             p.days = p.days.filter { $0.date >= today }.map {
                 var d = $0
-                if d.date == today { d.why = d.why.map { $0.replacingOccurrences(of: "tomorrow", with: "today") } }
+                if today > issued && d.date == today {
+                    d.why = d.why.map { $0.replacingOccurrences(of: "tomorrow", with: "today") }
+                }
                 return d
             }
             p.gauge?.stale = true
@@ -109,7 +110,7 @@ enum Situation: String, CaseIterable, Identifiable {
                     Sentence(
                         id: "old",
                         text:
-                            "The gauge and overflow readings on this phone are more than a day old, so they are not described as now.",
+                            "The gauge and overflow readings on this phone are \(today > issued ? "more than a day" : "hours") old, so they are not described as now.",
                         relation: "unknown",
                         evidence: Evidence(source: "This phone", at: readAt, what: "Last update received"))
                 ] + p.briefing.filter { $0.id == "rain" }
