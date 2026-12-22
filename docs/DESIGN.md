@@ -10177,3 +10177,20 @@ like rows. Why: a list of distances does not show where anything is.
   does "No toilets mapped within 1 km". A kind with no row keeps its tile if it has one.
 - With fewer than two such things there is no drawing, and the page is as it was.
 - **History**: the twelve months are taller, so the difference between them can be read. The figures are unchanged.
+
+## A quick view on Home's dot map (22 December 2026)
+
+Pointing at a place on the dot map showed the browser's own grey tooltip, with a name and a level. Ethan asked for a small
+card with the essentials. `wlQuick` in `preview/app.js` draws it.
+
+- **What it holds** (**new**): the name, any official advice first, the level on the day shown, the five days, and the day's
+  water, air, wind and rain. Each figure is one the place's page gives, and one the forecast does not have is left out.
+- **A mouse** shows it by pointing. A click opens the place, as before. It stands beside the dot, so moving up or down the
+  map does not run into it. It stays while the pointer is on it, and Escape closes it.
+- **A finger** has no hover, so a tap shows it, with Close and "Full forecast" (**reversing** a tap that opened the page at once).
+- **The nearest dot is meant**, within 14 px for a mouse and 24 px for a finger. Many dots overlap, and the last one drawn
+  used to win.
+- No photo: photos belong above the waterline, and each needs its credit beside it.
+- The map is still hidden from a screen reader and the Tab key (**already decided**). The list of areas beside it reaches the
+  same places.
+- The heading beside it says "river and lake spots", the agreed words, in place of "forecast waters".

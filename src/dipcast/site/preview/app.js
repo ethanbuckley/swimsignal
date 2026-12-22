@@ -477,9 +477,9 @@ function nxResults(day) {
   for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
   const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Official advice'], ['other', 'No daily level']].filter(([k]) => n[k]);
   return `<div class="w-deep"><div class="w-in">${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}${here ? nxNearby(day) : ''}
-      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} forecast waters at low risk ${esc(dayWord(day))}</h2>
+      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} river and lake spots at low risk ${esc(dayWord(day))}</h2>
         <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
-        <div class="w-map"><div id="w-dots">${wlDots(day)}</div>
+        <div class="w-map"><div id="w-dots">${wlDots(day)}</div><div class="w-quickview" id="w-quickview" hidden></div>
           <p class="w-key">${key.map(([k, w]) => `<span><i class="dot ${k === 'other' ? 'lv-clear' : k === 'advice' ? 'adv' : P.cls(k)}"></i>${w} <b>${n[k]}</b></span>`).join('')}<span><i class="coast"></i>Official bathing water, no SwimSignal forecast</span></p></div></section></div></div>
     ${wlWave('w-foot')}<div class="w-bank">${mine.length ? nxBrief() : ''}
       <p class="meta nx-issued">${nxIssued()}. <a href="${link({ view: 'map', day })}">See every place on the map</a>.</p>
@@ -491,8 +491,22 @@ function wlDots(day) {
   const X = lon => (lon + 8.4) * Math.cos(54.5 * Math.PI / 180) * 62, Y = lat => (59.2 - lat) * 62, W = Math.ceil(X(2.2)), H = Math.ceil(Y(49.9));
   const coast = ((WATERS && WATERS.waters) || []).filter(w => /England|Wales|Scotland/.test(w[2]) && isNum(w[3]) && isNum(w[4])).map(w => `M${X(w[4]).toFixed(1)} ${Y(w[3]).toFixed(1)}h0`).join('');
   const dots = DATA.spots.filter(s => isNum(s.lat) && s.lon > -8.4).map(s => { const l = dayLevel(s, day), o = P.official(s), adv = o && o.restricts, at = `cx="${X(s.lon).toFixed(1)}" cy="${Y(s.lat).toFixed(1)}"`;
-    return `<a href="${link({ id: s.id, day })}" tabindex="-1" data-area="${esc(s.area || '')}"><circle class="hit" ${at} r="9"/><circle class="dot ${adv ? 'adv' : P.cls(l)}" ${at} r="4.2"/><title>${esc(s.name)}: ${esc(adv ? 'Official advice' : nxWords(l))}</title></a>`; }).join('');
-  return `<svg class="w-dots" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path class="coast" d="${coast}"/>${dots}</svg>`;
+    return `<a href="${link({ id: s.id, day })}" tabindex="-1" data-id="${esc(s.id)}" data-area="${esc(s.area || '')}"><circle class="hit" ${at} r="9"/><circle class="dot ${adv ? 'adv' : P.cls(l)}" ${at} r="4.2"/></a>`; }).join('');
+  return `<svg class="w-dots" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path class="coast" d="${coast}"/>${dots}<circle class="pick" r="6"/></svg>`;
+}
+// A place on the dot map at a glance: any official advice, its level on the day shown, its five days, and the day's water,
+// air, wind and rain. Every figure is one the place's own page gives; one it does not have is left out.
+function wlQuick(s, day) {
+  const w = skyOf(s, day), d = (s.days || []).find(x => x.date === day), figs = [], when = capFirst(dayWord(day));
+  const m = day === today() ? P.waterTemp(s, day, now()) : null, e = estOf(s);
+  if (m && /^Measured/.test(m.note)) figs.push(['Water, measured', m.value.replace(/ °C$/, '°')]); else if (e && day === today()) figs.push(['Water, estimate', `${Math.round(e.temp_c)}°`]);
+  if (w && isNum(w.tmax)) figs.push(['Air', `${Math.round(w.tmax)}°`]);
+  if (w && isNum(w.wind_kmh)) figs.push(['Wind', `${Math.round(w.wind_kmh)} km/h`]);
+  if (d && isNum(d.rain_48h_mm) && !(d.rain_missing_share > 0)) figs.push(['Rain in 2 days', `${d.rain_48h_mm > 0 && d.rain_48h_mm < 1 ? 'Under 1' : Math.round(d.rain_48h_mm)} mm`]);
+  return `<div class="w-qhead"><div><b class="w-qname">${esc(s.name)}</b>${subOf(s) ? `<span class="meta">${esc(subOf(s))}</span>` : ''}</div><button type="button" class="x" data-quick="close" aria-label="Close ${esc(s.name)}">${IC.x}</button></div>
+    ${nxNotice(s, true)}<p class="w-qlevel"><span class="meta">${daily(s) ? `Sewage pollution, ${esc(dayWord(day))}` : 'Sewage pollution'}</span>${wlWord(s, day)}</p>${wlMarks(s)}
+    ${figs.length ? `<dl class="w-qfigs" aria-label="${esc(when)}">${figs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    <a class="w-qgo" href="${link({ id: s.id, day })}">Full forecast</a>`;
 }
 // The places' photos are Geograph's and others', under licences that ask for the photographer's name: every photo on
 // the page is credited in one fold, as the earlier home page did.
@@ -3211,6 +3225,54 @@ app.addEventListener('click', e => { if (Date.now() - slid < 350 && e.target.clo
 const showArea = e => { const t = e.target, m = document.querySelector('.w-dots'); if (!m || !t.closest || t.closest('.w-dots')) return;
   const a = t.closest('.w-atext [data-area]'); m.classList.toggle('some', !!a); if (a || m.querySelector('.in')) m.querySelectorAll('a').forEach(x => x.classList.toggle('in', !!a && x.dataset.area === a.dataset.area)); };
 document.addEventListener('pointerover', showArea); document.addEventListener('focusin', showArea);
+// The dot map's quick view (wlQuick). A mouse shows it by pointing and opens the place with a click, as before. A finger has
+// no hover: a tap shows it, and its "Full forecast" opens the place. The dots stand closer together than a finger or a
+// steady hand can part, so the place meant is the nearest dot within reach, not the last one drawn on top.
+const QUICK_NEAR = { mouse: 14, touch: 24 };
+let quick = null, quickOff = 0, quickBy = 'mouse';   // the dot shown; the wait before it goes; what last pressed or moved
+function quickNear(e) {
+  const m = e.target.closest && e.target.closest('svg.w-dots'); if (!m) return null;
+  let best = null, far = QUICK_NEAR[quickBy === 'mouse' ? 'mouse' : 'touch'];
+  for (const c of m.querySelectorAll('a .dot')) { const b = c.getBoundingClientRect(), away = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY);
+    if (away < far) { far = away; best = c.parentNode; } }
+  return best;
+}
+function quickShut() {
+  clearTimeout(quickOff); quickOff = 0; quick = null; const ring = document.querySelector('.w-dots .pick'); if (ring) ring.setAttribute('class', 'pick');
+  const box = document.getElementById('w-quickview'); if (box) { box.hidden = true; box.innerHTML = ''; }
+}
+function quickShow(a) {
+  clearTimeout(quickOff); quickOff = 0;
+  if (a === quick && a.isConnected) return;
+  const s = spotOf(a.dataset.id), box = document.getElementById('w-quickview'); if (!s || !box) return;
+  quick = a; const dot = a.querySelector('.dot'), ring = document.querySelector('.w-dots .pick');   // drawn last, so never under its neighbours
+  if (ring) { ring.setAttribute('cx', dot.getAttribute('cx')); ring.setAttribute('cy', dot.getAttribute('cy')); ring.setAttribute('class', `${dot.getAttribute('class')} pick on`); }
+  box.innerHTML = wlQuick(s, homeDay()); box.classList.toggle('by-touch', quickBy !== 'mouse'); box.hidden = false;
+  // With a mouse it stands beside the dot, on the side with room: Britain is taller than it is wide, so moving up or down
+  // to the next dot does not run into it. With no room beside, or for a finger, it goes over the dot, or under it where the
+  // top of the window is too near.
+  const map = box.parentNode.getBoundingClientRect(), b = a.querySelector('.dot').getBoundingClientRect(), x = b.left + b.width / 2, w = box.offsetWidth, h = box.offsetHeight, wide = document.documentElement.clientWidth, top = barPx() + 8;
+  const right = b.right + 14, left = b.left - 14 - w, side = quickBy !== 'mouse' ? null : right + w <= wide - 12 ? right : left >= 12 ? left : null;
+  const tabs = document.querySelector('.nx-tabs'), foot = tabs && getComputedStyle(tabs).position === 'fixed' && tabs.offsetHeight ? tabs.getBoundingClientRect().top : window.innerHeight;
+  const over = b.top - h - 12, under = b.bottom + 12;
+  box.style.left = `${(side !== null ? side : Math.max(map.left, Math.min(map.right - w, x - w / 2))) - map.left}px`;
+  box.style.top = `${(side !== null ? Math.max(top, Math.min(foot - h - 12, b.top + b.height / 2 - h / 2)) : over >= top ? over : under + h + 8 <= foot ? under : Math.max(top, foot - h - 8)) - map.top}px`;
+}
+document.addEventListener('pointerdown', e => { quickBy = e.pointerType || 'mouse';
+  if (quick && !(e.target.closest && e.target.closest('svg.w-dots, .w-quickview'))) quickShut(); }, true);
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; quickBy = 'mouse';
+  if (quick && e.target.closest && e.target.closest('.w-quickview')) { clearTimeout(quickOff); quickOff = 0; return; }
+  const a = quickNear(e); if (a) quickShow(a); else if (quick && !quickOff) quickOff = setTimeout(quickShut, 250); });
+document.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') quickShut(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && quick) quickShut(); });
+app.addEventListener('click', e => {
+  if (e.target.closest('[data-quick="close"]')) { quickShut(); return; }
+  if (!e.target.closest('svg.w-dots') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  const a = quickNear(e);
+  if (quickBy !== 'mouse') { e.preventDefault(); e.stopImmediatePropagation(); if (a) quickShow(a); else quickShut(); return; }
+  // With a mouse the place opened is the one the quick view names, though another dot's edge may lie over it.
+  if (a && a !== e.target.closest('a')) { e.preventDefault(); e.stopImmediatePropagation(); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); }
+}, true);
 // The photos round the search go when something is typed: keep the field in view as they do.
 document.addEventListener('input', e => { if (e.target.id !== 'q' || !NEXT) return; requestAnimationFrame(() => { const y = e.target.getBoundingClientRect().top - barPx(); if (y < 4) window.scrollTo(0, Math.max(0, window.scrollY + y - 16)); }); });
 // Opening a place from its photo carries the photo across, where the browser can (View Transitions).
