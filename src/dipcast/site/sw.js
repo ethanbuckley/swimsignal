@@ -54,7 +54,12 @@ const SHELL = ['./', `app.js?v=${BUILD}`, `levels.js?v=${BUILD}`, `experience.js
 // them from preview/index.html and writes them here. Empty otherwise. Without them a first visit stored the page but
 // not what draws it, so without signal it showed the built page's words, unstyled, with no notice of their age.
 const PAGE_FILES = [];
-SHELL.push(...PAGE_FILES);
+// Where the redesign is the site, its pages ask for PAGE_FILES, by those addresses, and never for the earlier app's
+// scripts and typefaces above. Storing those too had a first visit fetch about 1 MB it could not use, while the
+// page was still being read (measured 22 December 2026). Kept from the list above: what both versions use.
+const REDESIGN_ALSO = ['./', 'feedback.html', 'page.css', 'data/spots-lite.json', 'manifest.webmanifest',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/fells.webp', 'icons/fells-wide.webp', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js'];
+if (PAGE_FILES.length) SHELL.splice(0, SHELL.length, ...REDESIGN_ALSO, ...PAGE_FILES);
 
 self.addEventListener('install', e => {
   // One missing file must not stop the rest being stored. no-cache: a new build's cache is filled

@@ -4687,6 +4687,19 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     return len(ids)
 
 
+def lean_assets(site: Path) -> None:
+    """The published scripts and stylesheets without their comments, as lean_page does the app page's own: the
+    source keeps them. They were 29% of what the redesign's pages' files cost to download (22 December 2026), and
+    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written."""
+    for f in [*site.glob("*.js"), *site.glob("*.css"), *(site / "preview").glob("*.js"), *(site / "preview").glob("*.css")]:
+        if f.name == "sw.js":
+            continue
+        text = f.read_text()
+        lean = re.sub(r"\n\s*\n+", "\n", CSS_COMMENT.sub("", text)) if f.suffix == ".css" else js_without_comment_lines(text)
+        if lean != text:
+            f.write_text(lean)
+
+
 def write_any_point(site: Path, credits: dict, warnings: list[str] | None = None) -> dict | None:
     """site/data/anypoint/: what the page needs to forecast a click away from the listed spots
     (scripts/build_any_point.py). Run after the spot forecasts, from the same overflow table, model
@@ -7066,13 +7079,15 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
     """write_pages with this run's settings. build() and rebuild_pages() both write the pages through here, so a
     page-only build cannot be given different arguments from a full one."""
     push, email, ask = push_config(), email_config(), ask_config()
-    return write_pages(site, results, os.environ.get(COUNTER_TOKEN_ENV, "").strip(), day=generated.date().isoformat(),
+    n = write_pages(site, results, os.environ.get(COUNTER_TOKEN_ENV, "").strip(), day=generated.date().isoformat(),
                        push=push is not None, coastal=coastal, wales=wales, scotland=scotland, email=email is not None,
                        ireland=ireland, northern_ireland=northern_ireland, support=support_url(), tiles=tile_config(),
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
                        push_suits=bool(push and push.get("suits")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True)
+    lean_assets(site)   # after every script and stylesheet is copied
+    return n
 
 
 # A page-only build (docs/PAGE-ONLY-BUILDS-2026-11.md). A push to main that changes only what the pages are made from
