@@ -61,6 +61,7 @@ struct Plan: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Plan").font(.fig(34, .bold)).tracking(-0.7)
+                Notice()
                 Panel {
                     Picker("Day", selection: $day) {
                         ForEach(0..<f.index.dates.count, id: \.self) { Text(f.name(f.index.dates[$0])).tag($0) }
@@ -116,6 +117,8 @@ struct Plan: View {
                                                         .fig(13, .semibold)
                                                     ).foregroundStyle(Color.dim)
                                                 }
+                                            } else {
+                                                Text("No hourly forecast").font(.fig(14.5))
                                             }
                                         }
                                         Spacer(minLength: 0)
@@ -136,7 +139,7 @@ struct Plan: View {
 }
 
 struct Waters: View {
-    let open: (Target) -> Void
+    let open: (Target) -> Void, settings: () -> Void
     @Environment(Store.self) private var store
     @Environment(\.colorScheme) private var scheme
     private let f = Feed.shared
@@ -144,7 +147,16 @@ struct Waters: View {
         let dark = scheme == .dark
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("My Waters").font(.fig(34, .bold)).tracking(-0.7)
+                HStack {
+                    Text("My Waters").font(.fig(34, .bold)).tracking(-0.7)
+                    Spacer()
+                    Button(action: settings) {
+                        Image(systemName: "gearshape").font(.system(size: 18, weight: .medium)).frame(
+                            width: 44, height: 44
+                        ).foregroundStyle(Color.dim).contentShape(.rect)
+                    }.buttonStyle(.plain).accessibilityLabel("Developer settings")
+                }
+                Notice()
                 Panel {
                     Grid(alignment: .topLeading, horizontalSpacing: 4, verticalSpacing: 0) {
                         GridRow {
@@ -158,6 +170,13 @@ struct Waters: View {
                         }.padding(.vertical, 8)
                         ForEach(store.heads) { p in
                             Color.rule.frame(height: 1)
+                            if p.official != nil {
+                                Button {
+                                    open(Target(id: p.id))
+                                } label: {
+                                    AdviceLine(head: p, named: true)
+                                }.buttonStyle(.plain).padding(.vertical, 8)
+                            }
                             GridRow {
                                 Button {
                                     open(Target(id: p.id))
@@ -203,7 +222,7 @@ struct Waters: View {
                             VStack(alignment: .leading) {
                                 Text(p.title).font(.fig(16.5, .semibold))
                                 Text(
-                                    "\(f.name(w.day, long: true)) at \(w.hh):00. \(p.phrase(i))\(p.days[i].level?.rawValue != w.was ? ", was \(w.was)" : "")"
+                                    "\(f.name(w.day, long: true)) at \(w.hh):00. \(p.phrase(i))\((p.days[i].level?.rawValue ?? "none") != w.was ? ", was \(w.was)" : "")"
                                 )
                             }.padding(.vertical, 8)
                         }
@@ -212,7 +231,11 @@ struct Waters: View {
                 Panel {
                     Text("Changed since yesterday's forecast").font(.fig(19, .bold)).padding(.bottom, 6)
                     let c = store.heads.filter { $0.was != nil }
-                    if c.isEmpty { Text("None of your waters changed.").foregroundStyle(Color.dim) }
+                    if f.situation == .stale {
+                        Text("Not known. No newer forecast has arrived to compare with.").foregroundStyle(Color.dim)
+                    } else if c.isEmpty {
+                        Text("None of your waters changed.").foregroundStyle(Color.dim)
+                    }
                     ForEach(c) { p in
                         Text(
                             "\(p.title): \(p.phrase(0).lowercased()) today. Yesterday's forecast for today was \(p.was ?? "")."
@@ -270,6 +293,7 @@ struct Journal: View {
                             .foregroundStyle(Color.bank).background(Color.ink, in: Circle())
                     }.accessibilityLabel("Log a swim")
                 }
+                Notice()
                 if r.first?.example == true {
                     Text("These are example swims, to show how a season looks. They go when you log your own.").font(
                         .fig(14.5)

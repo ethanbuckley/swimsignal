@@ -3,7 +3,8 @@ import SwiftUI
 struct Today: View {
     let open: (Target) -> Void
     @Environment(Store.self) private var store
-    @State private var page: String? = UserDefaults.standard.string(forKey: "water") ?? "brief"
+    @State private var page: String? =
+        Feed.shared.situation.first ?? UserDefaults.standard.string(forKey: "water") ?? "brief"
     /// Pages scrolled up far enough for their words to reach the date.
     @State private var lifted: Set<String> = []
     private func lift(_ id: String) -> (Bool) -> Void {
@@ -101,9 +102,10 @@ struct BriefPage: View {
                         Button {
                             open(Target(id: a.id))
                         } label: {
-                            AdviceLine(head: a)
+                            AdviceLine(head: a, named: true)
                         }.buttonStyle(.plain)
                     }
+                    Notice(dark: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Good \(h < 12 ? "morning" : h < 18 ? "afternoon" : "evening")").font(.fig(16, .medium))
                             .foregroundStyle(Color.foamDim)
@@ -127,7 +129,7 @@ struct BriefPage: View {
                                         Text(p.sub ?? p.area ?? "").font(.fig(13)).foregroundStyle(Color.foamDim)
                                     }.lineLimit(1)
                                     Spacer()
-                                    Text(p.official != nil ? "Official advice" : p.days[0].level?.word ?? "No level")
+                                    Text(p.official != nil ? "Official advice" : p.days[0].level?.word ?? p.phrase(0))
                                         .font(.fig(15, .semibold)).foregroundStyle(p.ink(0, true))
                                     Marks(days: p.days, height: 18).frame(width: 74)
                                 }.frame(minHeight: 62).contentShape(.rect)
@@ -153,6 +155,11 @@ struct WaterPage: View {
     @State private var at = 0
     @State private var place: Place?
     @State private var hours: [Hour] = []
+    /// The place at the day shown here, and at the buoy's hour while the buoy is on that day.
+    private var chosen: Target {
+        let h = at > 0 && hours.indices.contains(at) && hours[at].day == head.days[day].date ? hours[at] : nil
+        return Target(id: head.id, day: day, hour: h.flatMap { Int($0.hh) })
+    }
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -163,23 +170,26 @@ struct WaterPage: View {
                             Text(head.sub ?? head.area ?? "").font(.fig(17))
                         }.foregroundStyle(.white).shadow(color: .deeper.opacity(0.7), radius: 7).padding(20).padding(
                             .bottom, 44)
-                    }.onTapGesture { open(Target(id: head.id)) }
+                    }.onTapGesture { open(chosen) }
                 VStack(alignment: .leading, spacing: 14) {
                     if head.official != nil {
                         Button {
-                            open(Target(id: head.id))
+                            open(chosen)
                         } label: {
                             AdviceLine(head: head)
                         }.buttonStyle(.plain)
                     }
+                    Notice(dark: true)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(head.phrase(day)).font(.fig(42, .bold)).tracking(-1.2).foregroundStyle(head.ink(day, true))
                             .contentTransition(.opacity)
                         Text(
                             head.every_day
                                 ?? (head.official != nil
-                                    ? "The forecast covers sewage spills only: \(head.days[day].level?.rawValue ?? "no") risk"
-                                    : "from sewage spills, all \(day == 0 ? "today" : Feed.shared.name(head.days[day].date, long: true))")
+                                    ? "The forecast covers sewage spills only: \(head.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
+                                    : head.days[day].level == nil
+                                        ? "No level was made for this day."
+                                        : "from sewage spills, all \(day == 0 ? "today" : Feed.shared.name(head.days[day].date, long: true))")
                         ).font(.fig(16)).foregroundStyle(Color.foamDim)
                     }.accessibilityElement(children: .combine)
                     if head.every_day == nil { FiveDays(days: head.days, on: $day) }
@@ -188,8 +198,12 @@ struct WaterPage: View {
                         Readings(place: p, hours: hours).padding(.horizontal, -20)
                         VStack(spacing: 0) { ForEach(p.briefing) { SentenceRow(s: $0) } }.font(.fig(16))
                     }
+                    if place == nil && !Feed.shared.canOpen(head.id) {
+                        Text("The readings for this water are not on the phone. They need a signal once.")
+                            .foregroundStyle(Color.foamDim)
+                    }
                     Button {
-                        open(Target(id: head.id, day: day))
+                        open(chosen)
                     } label: {
                         Text("Hour by hour at \(head.title)").font(.fig(17, .semibold)).frame(
                             maxWidth: .infinity, minHeight: 50)
@@ -326,11 +340,13 @@ struct Readings: View {
             out.append(
                 Card(
                     id: g.water == "lake" ? "Lake level" : "River level", value: String(format: "%.2f", g.m), unit: "m",
-                    note: c.map {
-                        abs($0) < 20
-                            ? "Steady since yesterday"
-                            : "\(abs($0 / 10).whole) cm \($0 > 0 ? "higher" : "lower") than yesterday"
-                    } ?? "At \(When.hm.string(from: When.date(g.at)))", kind: "measured",
+                    note: g.stale
+                        ? "Last reading \(When.stampF.string(from: When.date(g.at)))"
+                        : c.map {
+                            abs($0) < 20
+                                ? "Steady since yesterday"
+                                : "\(abs($0 / 10).whole) cm \($0 > 0 ? "higher" : "lower") than yesterday"
+                        } ?? "At \(When.hm.string(from: When.date(g.at)))", kind: "measured",
                     art: AnyView(spark(v, lo: k.min() ?? 0, hi: max((k.min() ?? 0) + 60, k.max() ?? 1)))))
         }
         if let now = hours.first {

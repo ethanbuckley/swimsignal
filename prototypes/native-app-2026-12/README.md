@@ -23,6 +23,8 @@ python3 ios/prepare.py                              # once, then open ios/SwimSi
 
 The simulator app takes launch arguments, so a screen can be opened directly: `-tab explore -layer Wind -hourAhead 12`, `-place wharfe-burnsall -day 1 -hour 18`, `-water grasmere`, `-widgets YES`.
 
+It also has four of the situations, worded as in the web version: `-scene warning`, `missing`, `stale` or `offline`, or the settings button on My Waters. They edit a copy of the feed in memory, and nothing saved while one is on is kept. The slow signal and returning after a day are in the web version only.
+
 ## Check it
 
 ```
@@ -31,6 +33,8 @@ NODE_PATH=<playwright> CHROME=<chrome> node test/journey.cjs
 ```
 
 The first checks the feed's rules against every place. The second walks the web app with touches.
+
+The iPhone app has UI tests in `ios/UITests`, one for each situation among them. In Xcode, choose Product, then Test.
 
 ## The idea to keep
 

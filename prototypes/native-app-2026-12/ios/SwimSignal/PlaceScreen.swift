@@ -9,9 +9,11 @@ struct PlaceScreen: View {
     @State private var scrolled = false
     @State private var place: Place?
     @State private var hours: [Hour] = []
+    /// The day chosen when there are no hours to choose it with.
+    @State private var tapped: Int?
     private var h: Hour? { hours.indices.contains(at) ? hours[at] : nil }
     private func day(_ p: Place) -> Int {
-        h.flatMap { x in p.days.firstIndex { $0.date == x.day } } ?? min(target.day, p.days.count - 1)
+        h.flatMap { x in p.days.firstIndex { $0.date == x.day } } ?? min(tapped ?? target.day, p.days.count - 1)
     }
     var body: some View {
         ZStack(alignment: .top) {
@@ -66,8 +68,10 @@ struct PlaceScreen: View {
                             Color(hex: 0xc2302f).frame(width: 5)
                         }.clipShape(.rect(cornerRadius: 12)).padding(.horizontal, 20).padding(.top, 14)
                     }
+                    Notice().padding(.horizontal, 20).padding(.top, 14)
                     if hours.isEmpty {
-                        Text("The hourly weather has not arrived. The daily levels are complete without it.")
+                        DayTabs(days: p.days.map(\.date), on: d) { i in withAnimation(.snappy) { tapped = i } }
+                        Text("The hourly weather has not arrived. The daily levels below are complete without it.")
                             .foregroundStyle(Color.dim).padding(20)
                     } else {
                         DayTabs(days: p.days.map(\.date), on: d) { i in
@@ -87,8 +91,10 @@ struct PlaceScreen: View {
                                     ? "No daily level" : today.level.map { "\($0.word) risk" } ?? "No forecast"
                             ).font(.fig(29, .bold)).tracking(-0.5).foregroundStyle(today.level?.ink(true) ?? .foamDim)
                             Text(
-                                n.every_day
-                                    ?? "all \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)), from sewage spills\(p.official != nil ? " only. The official advice above comes first." : "")"
+                                n.every_day != nil || today.level != nil
+                                    ? n.every_day
+                                        ?? "all \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)), from sewage spills\(p.official != nil ? " only. The official advice above comes first." : "")"
+                                    : "No level was made for this day."
                             ).font(.fig(14)).foregroundStyle(Color.foamDim)
                         }
                         ForEach(today.why, id: \.self) { Text($0) }
@@ -113,7 +119,7 @@ struct PlaceScreen: View {
                             .sensoryFeedback(.success, trigger: on)
                         ShareLink(
                             item:
-                                "\(n.full), \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)): \(today.level?.rawValue ?? "no") risk from sewage spills.\(p.official != nil ? " Official advice is in place, read it first." : "")"
+                                "\(n.full), \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)): \(today.level.map { "\($0.rawValue) risk from sewage spills" } ?? "no forecast was made").\(p.official != nil ? " Official advice is in place, read it first." : "")"
                         ) {
                             Label("Share", systemImage: "square.and.arrow.up").font(.fig(16, .semibold)).frame(
                                 maxWidth: 120, minHeight: 50)
@@ -126,7 +132,7 @@ struct PlaceScreen: View {
                             Level7(g: g).frame(height: 160)
                             foot(
                                 "measured",
-                                "hourly to \(When.hm.string(from: When.date(g.at))), \(String(format: "%.1f", g.km)) km from here.\(g.ahead?.isEmpty == false ? " Open circles are a forecast." : "")"
+                                "hourly to \((g.stale ? When.stampF : When.hm).string(from: When.date(g.at))), \(String(format: "%.1f", g.km)) km from here.\(g.ahead?.isEmpty == false ? " Open circles are a forecast." : "")"
                             )
                         }
                     }
@@ -377,6 +383,7 @@ struct Level7: View {
                 t.addTimeInterval(86400)
                 k += 1
             }
-        }.accessibilityElement().accessibilityLabel("Seven days of level, \(String(format: "%.2f", g.m)) metres now")
+        }.accessibilityElement().accessibilityLabel(
+            "Seven days of level, \(String(format: "%.2f", g.m)) metres \(g.stale ? "at the last reading" : "now")")
     }
 }

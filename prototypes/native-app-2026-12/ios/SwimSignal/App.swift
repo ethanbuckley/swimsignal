@@ -26,6 +26,9 @@ import SwiftUI
         let id, day, hh: String
         let was: String
     }
+    /// Nothing done while a situation is on is written down, and going back to live reads the file again.
+    private(set) var situation = Situation.live
+    private var writes = true
     var saved: [String] { didSet { keep() } }
     var swims: [Swim] { didSet { keep() } }
     var watched: [Watch] { didSet { keep() } }
@@ -36,13 +39,31 @@ import SwiftUI
     }
     private static let file = URL.documentsDirectory.appending(path: "kept.json")
     init() {
-        let k = (try? Data(contentsOf: Self.file)).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
-        saved =
-            k?.saved ?? ["wharfe-burnsall", "bw-ukd1203-45650", "grasmere", "avon-warleigh-weir", "thames-port-meadow"]
-        swims = k?.swims ?? []
-        watched = k?.watched ?? []
+        let k = Self.read()
+        saved = k.saved
+        swims = k.swims
+        watched = k.watched
+        if let s = UserDefaults.standard.string(forKey: "scene").flatMap(Situation.init), s != .live { set(s) }
+    }
+    func set(_ s: Situation) {
+        writes = false
+        if situation != .live {
+            let was = Self.read()
+            (saved, swims, watched) = (was.saved, was.swims, was.watched)
+        }
+        situation = s
+        if let f = s.first { saved = [f] + saved.filter { $0 != f } }
+        Feed.shared.set(s, saved: saved)
+        writes = s == .live
+    }
+    private static func read() -> Kept {
+        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
+            ?? Kept(
+                saved: ["wharfe-burnsall", "bw-ukd1203-45650", "grasmere", "avon-warleigh-weir", "thames-port-meadow"],
+                swims: [], watched: [])
     }
     private func keep() {
+        guard writes else { return }
         try? JSONEncoder().encode(Kept(saved: saved, swims: swims, watched: watched)).write(
             to: Self.file, options: [.atomic, .completeFileProtection])
     }
@@ -68,24 +89,118 @@ struct Root: View {
                 hour: d.object(forKey: "hour") == nil ? nil : d.integer(forKey: "hour"))
         }
     }()
+    @Environment(Store.self) private var store
+    @State private var refused = false
+    @State private var choosing = false
+    @State private var chosen: Situation?
+    /// The phone's own appearance, which the screens over the dark tabs go back to.
+    private var phone: ColorScheme { UIScreen.main.traitCollection.userInterfaceStyle == .dark ? .dark : .light }
+    private func open(_ t: Target) { if Feed.shared.canOpen(t.id) { opened = t } else { refused = true } }
+    private var allowed: Binding<Target?> {
+        Binding(get: { opened.flatMap { Feed.shared.canOpen($0.id) ? $0 : nil } }, set: { opened = $0 })
+    }
     var body: some View {
         if UserDefaults.standard.bool(forKey: "widgets") {
-            Gallery()
+            Gallery().preferredColorScheme(.dark)
         } else {
             TabView(selection: $tab) {
-                Today(open: { opened = $0 }).tabItem { Label("Today", systemImage: "water.waves") }.tag(Tab.today)
+                Today(open: open).tabItem { Label("Today", systemImage: "water.waves") }.tag(Tab.today)
                     .toolbarColorScheme(
                         .dark, for: .tabBar)
-                Explore(open: { opened = $0 }).tabItem { Label("Explore", systemImage: "map") }.tag(Tab.explore)
+                Explore(open: open).tabItem { Label("Explore", systemImage: "map") }.tag(Tab.explore)
                     .toolbarColorScheme(.dark, for: .tabBar)
-                Plan(open: { opened = $0 }).tabItem { Label("Plan", systemImage: "calendar") }.tag(Tab.plan)
-                Waters(open: { opened = $0 }).tabItem { Label("My Waters", systemImage: "bookmark") }.tag(Tab.waters)
+                Plan(open: open).tabItem { Label("Plan", systemImage: "calendar") }.tag(Tab.plan)
+                Waters(open: open, settings: { choosing = true }).tabItem {
+                    Label("My Waters", systemImage: "bookmark")
+                }.tag(Tab.waters)
                 Journal().tabItem { Label("Journal", systemImage: "book.closed") }.tag(Tab.journal)
-            }.fullScreenCover(item: $opened) { PlaceScreen(target: $0) }
+            }.id(store.situation)
+                // White words in the status bar over the photographs and the map, which are dark in both appearances.
+                .preferredColorScheme(tab == .today || tab == .explore ? .dark : phone)
+                .fullScreenCover(item: allowed) { PlaceScreen(target: $0).preferredColorScheme(phone) }
+                .sheet(
+                    isPresented: $choosing,
+                    onDismiss: {
+                        if let s = chosen {
+                            chosen = nil
+                            store.set(s)
+                            tab = .today
+                        }
+                    }
+                ) {
+                    Situations(on: store.situation) {
+                        chosen = $0
+                        choosing = false
+                    }.preferredColorScheme(phone)
+                }
+                .alert("No signal", isPresented: $refused) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(
+                        "This place was not saved for use offline. The five-day levels in My Waters and on the map still work."
+                    )
+                }
+                .task {
+                    // Asked for by a launch argument, and not on the phone.
+                    if let t = opened, !Feed.shared.canOpen(t.id) {
+                        opened = nil
+                        try? await Task.sleep(for: .seconds(0.8))
+                        refused = true
+                    }
+                }
         }
     }
 }
 extension Target: Identifiable {}
+
+/// Old or offline, said in words at the top of every screen until it stops being true.
+struct Notice: View {
+    var dark = false
+    var body: some View {
+        if let t = Feed.shared.notice {
+            Label(t, systemImage: "wifi.slash").font(.fig(14.5, .medium)).multilineTextAlignment(.leading).fixedSize(
+                horizontal: false, vertical: true
+            ).foregroundStyle(dark ? Color.foam : .ink).padding(.horizontal, 13).padding(.vertical, 10).frame(
+                maxWidth: .infinity, alignment: .leading
+            ).background(dark ? Color.foam.opacity(0.13) : .wash, in: .rect(cornerRadius: 12))
+        }
+    }
+}
+/// For development. A release has no such menu.
+struct Situations: View {
+    let on: Situation, choose: (Situation) -> Void
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Situation.allCases) { s in
+                        Button {
+                            choose(s)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(s.title).font(.fig(16.5, .semibold)).foregroundStyle(Color.ink)
+                                    Text(s.says).font(.fig(14)).foregroundStyle(Color.dim)
+                                }
+                                Spacer()
+                                if s == on { Image(systemName: "checkmark") }
+                            }
+                        }.accessibilityAddTraits(s == on ? .isSelected : [])
+                    }
+                } header: {
+                    Text("Situation")
+                } footer: {
+                    Text(
+                        "For development. Each one edits a copy of the forecast in memory. What you save, log or watch while one is on is not kept."
+                    )
+                }
+            }.navigationTitle("Developer").navigationBarTitleDisplayMode(.inline).toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }.presentationDetents([.medium, .large])
+    }
+}
 
 struct Photo: View {
     let id: String
@@ -198,9 +313,13 @@ struct SentenceRow: View {
 
 struct AdviceLine: View {
     let head: Head
+    /// Where the line stands among several waters it says which one.
+    var named = false
     var body: some View {
         Text(
-            "\(head.official?.brief?.components(separatedBy: " · ").first ?? "Official advice is in place"). Read it first."
+            named
+                ? "\(head.title): official advice is in place. Read it first."
+                : "\(head.official?.brief?.components(separatedBy: " · ").first ?? "Official advice is in place"). Read it first."
         ).font(.fig(16, .semibold)).foregroundStyle(Color(hex: 0x3a2a05)).frame(
             maxWidth: .infinity, alignment: .leading
         ).padding(13).padding(.leading, 5).background(Color(hex: 0xfff4dc)).overlay(alignment: .leading) {

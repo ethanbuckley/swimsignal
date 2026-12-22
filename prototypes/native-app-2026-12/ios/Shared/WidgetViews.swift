@@ -17,7 +17,11 @@ struct SmallFace: View {
                 Text(head.official != nil ? "Official advice" : head.days[0].level?.word ?? "No level").font(
                     .fig(22, .bold)
                 ).minimumScaleFactor(0.7).lineLimit(1).foregroundStyle(head.ink(0, true))
-                Text(head.official != nil ? "Read it before you go" : "risk, all today").font(.fig(12)).foregroundStyle(
+                Text(
+                    head.official != nil
+                        ? "Read it before you go"
+                        : head.days[0].level == nil ? "for sewage spills today" : "risk, all today"
+                ).font(.fig(12)).foregroundStyle(
                     Color.foamDim)
             }.foregroundStyle(Color.foam).padding(.horizontal, 14).padding(.top, 6).padding(.bottom, 12).frame(
                 maxWidth: .infinity, alignment: .leading

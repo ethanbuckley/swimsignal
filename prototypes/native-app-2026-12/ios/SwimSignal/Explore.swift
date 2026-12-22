@@ -130,6 +130,7 @@ struct Explore: View {
     @State private var playing = false
     @State private var query = ""
     @State private var searching = false
+    @FocusState private var typing: Bool
     private let f = Feed.shared, clock = Timer.publish(every: 0.17, on: .main, in: .common).autoconnect()
     private var i0: Int { max(0, Int(f.now.timeIntervalSince(When.date(f.hours.start)) / 3600)) }
     private var n: Int { (f.hours.places.values.first?.wind.count ?? 1) - i0 }
@@ -307,13 +308,14 @@ struct Explore: View {
                 TextField(
                     "River, lake or place", text: $query,
                     prompt: Text("River, lake or place").foregroundStyle(Color.foamDim)
-                ).font(.fig(17)).autocorrectionDisabled().onTapGesture { searching = true }
+                ).font(.fig(17)).autocorrectionDisabled().focused($typing).onChange(of: typing) { _, on in
+                    if on { searching = true }
+                }
                 if searching {
                     Button("Cancel") {
                         searching = false
                         query = ""
-                        UIApplication.shared.sendAction(
-                            #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        typing = false
                     }.font(.fig(16, .medium))
                 }
             }.padding(.horizontal, 16).frame(height: 48)
@@ -324,6 +326,7 @@ struct Explore: View {
                 ) { p in
                     Button {
                         sel = p
+                        typing = false
                         searching = false
                         query = ""
                         withAnimation(.easeInOut(duration: 0.8)) { cam = Camera(lat: p.lat, lon: p.lon, z: 9.6) }
@@ -341,6 +344,7 @@ struct Explore: View {
     }
     private var tray: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Notice(dark: true)
             Text(
                 layer == .risk
                     ? "\(f.name(f.index.dates[day], long: true)), sewage spill risk"
@@ -432,9 +436,10 @@ struct Explore: View {
 /// The middle value of every place through the hours, over the highest.
 struct Country: View {
     let layer: Explore.Layer, i0: Int, n: Int
-    private static var made: [Explore.Layer: ([Double], [Double])] = [:]
+    private static var made: [String: ([Double], [Double])] = [:]
     private var lines: ([Double], [Double]) {
-        if let m = Self.made[layer] { return m }
+        let key = "\(layer) \(Feed.shared.situation)"
+        if let m = Self.made[key] { return m }
         let all = Array(Feed.shared.hours.places.values)
         var a: [Double] = []
         var b: [Double] = []
@@ -443,7 +448,7 @@ struct Country: View {
             a.append(v.isEmpty ? 0 : v[v.count / 2])
             b.append(v.isEmpty ? 0 : layer == .rain ? v[v.count * 9 / 10] : v.last!)
         }
-        Self.made[layer] = (a, b)
+        Self.made[key] = (a, b)
         return (a, b)
     }
     var body: some View {

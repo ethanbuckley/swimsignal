@@ -6,6 +6,10 @@ final class JourneyTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+    }
+
+    private func start(_ arguments: String...) {
+        app.launchArguments = arguments
         app.launch()
     }
 
@@ -24,6 +28,7 @@ final class JourneyTests: XCTestCase {
     private func hourValue(_ dial: XCUIElement) -> String { dial.value as? String ?? "" }
 
     func testTodayPagesAndBuoy() {
+        start()
         XCTAssertTrue(has("Good ").waitForExistence(timeout: 10))
         app.swipeLeft()
         let buoy = app.descendants(matching: .any)["Hour"].firstMatch
@@ -61,9 +66,7 @@ final class JourneyTests: XCTestCase {
     }
 
     func testPlaceDial() {
-        app.terminate()
-        app.launchArguments = ["-place", "wharfe-burnsall"]
-        app.launch()
+        start("-place", "wharfe-burnsall")
         let dial = app.descendants(matching: .any)["Hour"].firstMatch
         XCTAssertTrue(dial.waitForExistence(timeout: 10))
         let scope = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'from sewage spills'")).firstMatch
@@ -96,6 +99,7 @@ final class JourneyTests: XCTestCase {
     }
 
     func testExploreWindAndPlan() {
+        start()
         app.tabBars.buttons["Explore"].tap()
         XCTAssertTrue(has("sewage spill risk").waitForExistence(timeout: 5))
         let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.55))
@@ -126,6 +130,7 @@ final class JourneyTests: XCTestCase {
         func at(_ x: Double, _ y: Double) -> XCUICoordinate {
             app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
         }
+        start()
         XCTAssertTrue(has("Good ").waitForExistence(timeout: 10))
         app.swipeLeft()
         let buoy = app.descendants(matching: .any)["Hour"].firstMatch
@@ -147,5 +152,143 @@ final class JourneyTests: XCTestCase {
         app.tabBars.buttons["Plan"].tap()
         app.sliders["Hour"].adjust(toNormalizedSliderPosition: 0.7)
         XCTAssertFalse(app.staticTexts["Wednesday, 10:00"].exists)
+    }
+
+    /// A place opens at the day and hour the buoy was left on, from the photograph and from the button.
+    func testPlaceOpensAtTheChosenHour() {
+        start("-water", "wharfe-burnsall")
+        let buoy = app.descendants(matching: .any)["Hour"].firstMatch
+        XCTAssertTrue(buoy.waitForExistence(timeout: 10))
+        buoy.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(
+            forDuration: 0.1, thenDragTo: buoy.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.5)))
+        let hour = hourValue(buoy)
+        XCTAssertTrue(app.staticTexts["from sewage spills, all Wednesday"].exists || has("all Wednesday").exists)
+
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        let dial = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == 'Hour' AND value BEGINSWITH %@", "Wednesday \(hour)")
+        ).firstMatch
+        XCTAssertTrue(dial.waitForExistence(timeout: 3), "the photograph lost \(hour)")
+        keep("place-from-buoy")
+        app.buttons["Back"].tap()
+        let button = app.buttons["Hour by hour at Burnsall"]
+        for _ in 0..<4 where !button.isHittable { app.swipeUp() }
+        button.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(dial.waitForExistence(timeout: 3), "the button lost \(hour)")
+    }
+
+    // MARK: Situations
+
+    /// Official advice stands above the level on Today, in My Waters and on the place.
+    func testWarning() {
+        start("-scene", "warning")
+        let line = has("Waverley Borough Council notice (blue green algae). Read it first.")
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        let level = has("The forecast covers sewage spills only: low risk")
+        XCTAssertTrue(level.exists)
+        XCTAssertTrue(level.label.hasPrefix("Official advice"), level.label)
+        XCTAssertLessThan(line.frame.minY, level.frame.minY)
+        app.swipeRight()
+        XCTAssertTrue(
+            has("Frensham Great Pond: official advice is in place. Read it first.").waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["My Waters"].tap()
+        let row = has("Frensham Great Pond: official advice is in place. Read it first.")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let low = app.descendants(matching: .any)["Today, low"].firstMatch
+        XCTAssertTrue(low.exists)
+        XCTAssertLessThan(row.frame.minY, low.frame.minY)
+        row.tap()
+        let advice = has("Follow this advice first.")
+        XCTAssertTrue(advice.waitForExistence(timeout: 5))
+        let risk = app.staticTexts["Low risk"].firstMatch
+        XCTAssertTrue(risk.exists)
+        XCTAssertLessThan(advice.frame.minY, risk.frame.minY)
+        keep("warning-place")
+    }
+
+    /// A day without a level says so. It is never filled in, and never low.
+    func testMissing() {
+        start("-scene", "missing")
+        XCTAssertTrue(has("The hourly weather forecast has not arrived.").waitForExistence(timeout: 10))
+        XCTAssertTrue(has("The river gauge has sent no reading since 03:15 today.").exists)
+        app.tabBars.buttons["My Waters"].tap()
+        for day in ["Thursday", "Friday", "Saturday"] {
+            XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "\(day), no forecast").count, 1, day)
+        }
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Burnsall'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        for day in ["Thu", "Fri", "Sat"] {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", day + " ")).firstMatch.tap()
+            XCTAssertTrue(app.staticTexts["No forecast"].waitForExistence(timeout: 3), day)
+            XCTAssertTrue(app.staticTexts["No level was made for this day."].exists, day)
+            XCTAssertTrue(has("did not arrive, so no level was made.").exists, day)
+            XCTAssertFalse(app.staticTexts["Low risk"].exists, day)
+        }
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wed '")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Low risk"].waitForExistence(timeout: 3))
+    }
+
+    /// Chosen from the menu. Every screen says how old the forecast is, and yesterday is gone.
+    func testStaleFromTheMenu() {
+        start("-tab", "waters")
+        XCTAssertTrue(app.buttons["Developer settings"].waitForExistence(timeout: 10))
+        XCTAssertFalse(has("hours old").exists)
+        app.buttons["Developer settings"].tap()
+        let choice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Old information'")).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        keep("developer-menu")
+        choice.tap()
+        let old = has("This forecast is 31 hours old. Nothing newer has reached the phone.")
+        XCTAssertTrue(old.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Wednesday 23 December"].exists)
+        XCTAssertFalse(has("same time yesterday").exists)
+        XCTAssertFalse(has("reported discharging").exists)
+        for tab in ["Explore", "Plan", "Journal", "My Waters"] {
+            app.tabBars.buttons[tab].tap()
+            XCTAssertTrue(old.waitForExistence(timeout: 5), tab)
+        }
+        XCTAssertFalse(app.staticTexts["22"].exists)
+        XCTAssertTrue(app.staticTexts["26"].exists)
+        XCTAssertTrue(app.staticTexts["Not known. No newer forecast has arrived to compare with."].exists)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Burnsall'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(old.exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tue'")).firstMatch.exists)
+        XCTAssertTrue(has("are more than a day old, so they are not described as now.").exists)
+        app.buttons["Back"].tap()
+
+        // Back to the reading as it is.
+        app.buttons["Developer settings"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today as it is'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Tuesday 22 December"].waitForExistence(timeout: 5))
+        XCTAssertFalse(old.exists)
+    }
+
+    /// Saved waters open. Another place says why it cannot.
+    func testOffline() {
+        start("-scene", "offline", "-tab", "explore")
+        let none = has("No signal. Showing the forecast issued 14:07, Tue 22 Dec.")
+        XCTAssertTrue(none.waitForExistence(timeout: 10))
+        let field = app.textFields.firstMatch
+        field.tap()
+        field.typeText("Dovedale")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dovedale'")).firstMatch.tap()
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Dovedale'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        let alert = app.alerts["No signal"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(has("This place was not saved for use offline.").exists)
+        keep("offline-refused")
+        alert.buttons["OK"].tap()
+        XCTAssertFalse(app.buttons["Back"].exists)
+        app.tabBars.buttons["My Waters"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Burnsall'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
+        XCTAssertTrue(has("all today, from sewage spills").exists)
+        XCTAssertTrue(none.exists)
     }
 }

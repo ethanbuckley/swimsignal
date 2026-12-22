@@ -3,8 +3,8 @@ import SwiftUI
 
 struct FeedIndex: Decodable {
     let schema, version, issued_at, read_at: String
-    let dates: [String]
-    let places: [Head]
+    var dates: [String]
+    var places: [Head]
 }
 struct DayLevel: Decodable, Hashable {
     let date: String
@@ -47,13 +47,14 @@ struct Official: Decodable, Hashable {
 }
 struct Head: Decodable, Identifiable, Hashable {
     let id, title, full, water_kind: String
-    let sub, area, every_day, was, photo: String?
+    let sub, area, every_day, photo: String?
     let lat, lon: Double
-    let days: [DayLevel]
     let official: Official?
-    let water: WaterTemp?
-    let river: River?
-    let discharging: Int?
+    var was: String?
+    var days: [DayLevel]
+    var water: WaterTemp?
+    var river: River?
+    var discharging: Int?
     /// Official advice comes before SwimSignal's level wherever one phrase stands for a place.
     func phrase(_ i: Int) -> String {
         official != nil
@@ -77,7 +78,7 @@ struct Sentence: Decodable, Identifiable {
 struct PlaceDay: Decodable {
     let date, head, act: String
     let level: Level?
-    let why: [String]
+    var why: [String]
     let clears: String?
     let water: WaterTemp?
 }
@@ -92,7 +93,7 @@ struct Gauge: Decodable {
     }
     let station, at, water: String
     let m, km: Double
-    let stale: Bool
+    var stale: Bool
     let ahead: [Ahead]?
     let series: Series?
     let change_24h_mm: Double?
@@ -122,13 +123,13 @@ struct Advice: Decodable {
 struct PhotoCredit: Decodable { let credit, title, licence, source: String }
 struct Place: Decodable, Identifiable {
     let id, issued_at, cold: String
-    let head: Head
-    let days: [PlaceDay]
-    let gauge: Gauge?
+    var head: Head
+    var days: [PlaceDay]
+    var gauge: Gauge?
     let rain: Rain?
-    let hourly: Hourly?
-    let upstream: [Overflow]?
-    let briefing: [Sentence]
+    var hourly: Hourly?
+    var upstream: [Overflow]?
+    var briefing: [Sentence]
     let about: String?
     let photo: PhotoCredit?
     let official: Advice?
@@ -136,7 +137,7 @@ struct Place: Decodable, Identifiable {
 struct MapHours: Decodable {
     struct H: Decodable { let wind, gust, from, rain, air: [Double?] }
     let start: String
-    let places: [String: H]
+    var places: [String: H]
 }
 
 /// One hour of weather. The level is not in it: a level belongs to a day.
@@ -192,7 +193,11 @@ enum When {
 
 final class Feed {
     static let shared = Feed()
-    let index: FeedIndex, hours: MapHours, by: [String: Head], now: Date
+    private let raw: (index: FeedIndex, hours: MapHours, read: Date)
+    private(set) var index: FeedIndex, hours: MapHours, by: [String: Head], now: Date
+    private(set) var situation = Situation.live
+    /// With no signal, the waters the phone had saved. Nil when it has a signal.
+    private var kept: Set<String>?
     private var full: [String: Place] = [:]
     static func url(_ n: String, _ e: String) -> URL? { Bundle.main.url(forResource: n, withExtension: e) }
     static func read<T: Decodable>(_ n: String) -> T? {
@@ -207,11 +212,32 @@ final class Feed {
         hours = Feed.read("hours")!
         by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
         now = When.date(index.read_at)
+        raw = (index, hours, now)
+    }
+    /// Every view that shows the feed is made again after this.
+    func set(_ s: Situation, saved: [String]) {
+        situation = s
+        now = raw.read.addingTimeInterval(s.hoursLater * 3600)
+        index = s.index(raw.index, today: When.ymd.string(from: now))
+        hours = s.hours(raw.hours)
+        by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
+        full = [:]
+        kept = s == .offline ? Set(saved) : nil
+    }
+    func canOpen(_ id: String) -> Bool { kept?.contains(id) ?? true }
+    /// Said on every screen while it is true.
+    var notice: String? {
+        let issued = When.date(index.issued_at)
+        let age = now.timeIntervalSince(issued) / 3600
+        return age > 6
+            ? "This forecast is \(age.whole) hours old. Nothing newer has reached the phone."
+            : kept != nil ? "No signal. Showing the forecast issued \(When.stampF.string(from: issued))." : nil
     }
     var today: String { index.dates[0] }
     func place(_ id: String) -> Place? {
         if let p = full[id] { return p }
-        let p: Place? = Feed.read(id)
+        guard canOpen(id), let r: Place = Feed.read(id) else { return nil }
+        let p = situation.place(r, head: by[id] ?? r.head, today: today, readAt: index.read_at)
         full[id] = p
         return p
     }
