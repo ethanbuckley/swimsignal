@@ -60,6 +60,45 @@ export const JOURNEYS = [
     assert.ok(!(await page.evaluate(id => (localStorage.getItem('dipcast.saved') || '').includes(id), c.pick.id)), 'the place is removed');
   } },
 
+  // docs/SWIM-JOURNEY-2026-12.md: one day and one hour, from choosing to leaving. The hourly weather is made up here.
+  { id: 'whole-swim', fixtures: true, title: 'Plan, compare, watch, open, change the hour, share, and come back, on one day and hour', async run(page, c) {
+    const s = c.pick; await go(page, c.base + c.home); let wind = 14;
+    const day = await page.evaluate(() => window.PV.dates(window.DATA)[3]);
+    await page.route('**/data/hourly/*.json', async r => { const at = await page.evaluate(() => Date.now()), start = Math.floor(at / 36e5) * 36e5, fill = v => Array(144).fill(v);
+      await r.fulfill({ json: { schema: 'swimsignal.hourly-weather', id: new URL(r.request().url()).pathname.split('/').pop().replace('.json', ''), made_at: new Date(at).toISOString(), start: new Date(start).toISOString(), hours: 144, coarse_from: 48,
+        runs: { near: new Date(start).toISOString(), later: new Date(start).toISOString() }, light: [], hourly: { wind: fill(wind), from: fill(270), gust: fill(25), rain: fill(0), chance: fill(0), air: fill(9), cloud: fill(50), uv: fill(0) } } }); });
+    const plan = `${c.base}${c.home}?view=plan#day=${day}&from=Here&at=${s.lat},${s.lon}&within=0`;
+    await go(page, plan); await page.selectOption('#plan-when', '09'); await page.waitForTimeout(300);
+    assert.match(page.url(), /when=09/); assert.match(await text(page, '#answer'), /at 09:00/);
+    assert.match(await text(page, '.nx-best .jw-wx'), /^09:00 Wind 14 km\/h/);
+    // Another day keeps the hour.
+    await page.locator('.nx-days [data-day]').nth(2).click(); await page.waitForTimeout(200); assert.match(page.url(), /when=09/); await page.locator('.nx-days [data-day]').nth(3).click(); await page.waitForTimeout(200);
+    await page.locator('[data-do="plan-compare"]').click(); await page.waitForTimeout(300);
+    assert.match(page.url(), /compare=/); const table = await text(page, '#plan-cmp table'); assert.match(table, /never for one hour/); assert.match(table, /Weather at 09:00/);
+    await page.goBack(); await page.waitForTimeout(300); assert.equal(await page.locator('#plan-cmp').count(), 0, 'Back shuts the comparison'); assert.match(page.url(), /when=09/);
+    await page.locator('.nx-best [data-do="plan-watch"]').click(); await page.waitForTimeout(300);
+    assert.match(await text(page, '.jw-swim'), /Watching .* at 09:00/);
+    const w = await page.evaluate(() => JSON.parse(localStorage.getItem('dipcast.watch'))[0]); assert.equal(w.day, day); assert.equal(w.hour, '09'); assert.equal(w.wx.wind, 14);
+    await page.locator('.nx-best .nx-cta').click(); await settled(page);
+    assert.match(page.url(), new RegExp(`day=${day}&hour=09`)); assert.match(await text(page, '.sw-when'), /09:00/);
+    await page.locator('#hours-slot [data-step="1"]').click(); await page.waitForTimeout(300);
+    assert.match(page.url(), /hour=10/); assert.equal(await page.locator('#ret-hour').inputValue(), '10'); assert.equal(await page.evaluate(() => document.activeElement.dataset.step), '1', 'focus stays on the button');
+    await page.selectOption('#ret-hour', '09'); await page.waitForTimeout(200);
+    await page.locator('.tools .tool').first().click(); await settled(page);
+    assert.match(page.url(), /at=/); assert.match(page.url(), /when=09/); assert.match(await text(page, '.nx-best'), /Your choice/);
+    // Later: the wind is up. The place and Home both say so.
+    wind = 40; await go(page, `${c.base}${c.home}spot/${w.id}/?day=${day}&hour=09`);
+    assert.match(await text(page, '.ret-on'), /wind 40 km\/h, was 14/);
+    await go(page, c.base + c.home); assert.match(await text(page, '.ret-watched'), /at 09:00/);
+  } },
+
+  { id: 'nothing-near', fixtures: true, title: 'A plan with no forecast place in reach says so and how to reach one', async run(page, c) {
+    await go(page, c.base + c.home); const day = await page.evaluate(() => window.PV.dates(window.DATA)[1]);
+    await go(page, `${c.base}${c.home}?view=plan#day=${day}&from=Far&at=58.6,-3.5&within=5&when=09`);
+    assert.match(await text(page, '#answer'), /No forecast place within 5 miles of Far/); assert.equal(await page.locator('.nx-days .nx-share').count(), 0, 'no share of places is drawn where there are none');
+    await page.locator('#answer [data-do="plan-within"]').click(); await page.waitForTimeout(300); assert.equal(await page.locator('.nx-best').count(), 1);
+  } },
+
   { id: 'days', title: 'Each day tab shows that day, and a shared address reopens it', async run(page, c) {
     await go(page, `${c.base}${c.home}spot/${c.pick.id}/`);
     const tabs = page.locator(DAYS);

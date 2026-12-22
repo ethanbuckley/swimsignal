@@ -1,4 +1,4 @@
-# Coming back to a saved place (21 December 2026)
+# Coming back to a saved place (21 December 2026, Home reworked 22 December)
 
 What a swimmer gets for saving a place, on the redesign (`html.nx`). The code is `src/dipcast/site/preview/returning.js`
 and `returning.css`. The rules are tested in `tests/site_returning.test.cjs`. Nothing here is live, and nothing here
@@ -47,6 +47,41 @@ How often this happened to real visitors is not known.
 
 The first picture uses the forecast of 21 December 2026. The others use the test fixture, with one level changed by hand so
 that there is a change to show.
+
+## Home for someone with places saved (22 December 2026)
+
+Written on top of the smaller Waterline scale (`claude/waterline-polish`). It replaces items 2 and 3 above on Home, and 3 on Saved.
+
+| Part | What it says | Where it comes from |
+|---|---|---|
+| Greeting and briefing | "Good morning", today's levels counted, whether anything has changed and since when, the forecast's issue time | `dayTabs`, `official`, `sinceFor`, `issuedWords` |
+| Since you looked | Up to three places, two lines each, the rest folded | the notes this browser keeps |
+| Your next swim | Each watched swim: how far off, its level, that day's weather, what has moved since the watch began, "Notify me" | `outingwatch.js`, `spotdate.js` |
+| Your weekend | A sentence on each swimming day, then a table: the places on one day, with risk, water, air, wind and rain in columns. Five days to pick from; it opens on the first swimming day | `dayTabs`, `waterTemp`, the day's weather |
+| Home Screen | One folded line | `keep.js` |
+
+By the number of places saved:
+
+- **None.** "Where do you swim?" as before, then three things a save gives. Nothing else changes for a first visitor.
+- **One.** The table has the five days as its rows. On a wide screen the three nearest other places stand beside it, each with
+  its distance, because most photos are 640 px wide and one across the page is blurred.
+- **Two to five.** Only their own places in the photos. Until now a wide screen filled up with others, unmarked.
+- **More.** Five photos, six rows in the table, then "Show all".
+
+Rules added:
+
+- **No name.** The greeting has none, because the site asks for none. The hour is the device's.
+- **Order of changes.** The notice, a level that rose, a level that fell or was lost, then the readings. Places are ordered by
+  their first line. This orders the news. It does not rank places: the table keeps the order they were saved in.
+- **Official advice against swimming** is counted first in the briefing, as advice, and never at a level.
+- **A dash** is a figure nobody has, and a screen reader hears "Not known". Water is an estimate unless it says measured.
+- **The next swimming day** not yet forecast is given its day of arrival ("Sunday enters the forecast tomorrow").
+- **Notifications** on Home use the same words and the same two presses as on a place's page. Where they cannot work, Home is silent.
+- **The Home Screen line** appears only once this browser has shown a saved place on an earlier day. "Not now" ends it for good.
+
+Nothing new is stored, sent or counted. Checked in headless Chrome at 320, 390 and 1,440 px on the live forecast of
+22 December 2026 with 0, 1, 2, 3, 7 and 10 places. The changes in the pictures were made by moving this browser's own notes
+back a day and editing a few levels, so they show the layout and are not real events.
 
 ## What it reuses
 

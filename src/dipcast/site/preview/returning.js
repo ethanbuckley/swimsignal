@@ -1,9 +1,11 @@
 // SwimSignal, coming back: what a swimmer who saves a place gets for it (docs/RETURNING-2026-12.md). window.PVReturn.
 //
-// Four parts, each drawn into one slot that app.js leaves for it (home, place, saved):
+// Five parts, each drawn into one slot that app.js leaves for it (home, place, saved):
 //   - a first save: why to save a place, said where a place can be saved, and what happens next once it is;
-//   - what changed at the saved places since this browser last showed them, on Home;
-//   - the swimming days ahead at the saved places, side by side, against what the swimmer said suits them;
+//   - the briefing at the head of Home (helloHtml): a greeting, today's levels counted, and whether anything has changed;
+//   - what changed at the saved places since this browser last showed them, on Home, what matters most first;
+//   - the swimming days ahead: the saved places on one day, the same figures in the same columns, against what the
+//     swimmer said suits them. With one place saved, its days instead;
 //   - "Watch this swim": one place on one day, and what has changed in its forecast since the watch began.
 //
 // Nothing here makes a forecast or a level. The levels, the notes of a past look and their comparison are model.js's
@@ -17,7 +19,7 @@
 (function () {
 'use strict';
 const WATCH_KEY = 'dipcast.watch', PREFS_KEY = 'dipcast.prefs', NOTES_KEY = 'dipcast.morning';
-const MAX_WATCH = 10, PLACES_SHOWN = 6, CHANGED_SHOWN = 3, DAYS_SHOWN = 3;
+const MAX_WATCH = 10, PLACES_SHOWN = 6, CHANGED_SHOWN = 3, LINES_SHOWN = 2, DAYS_SHOWN = 3;
 // Counting a watch, a set of preferences and a return to a saved place (docs/RETURNING-2026-12.md, "Counting it"). The
 // action counter's Worker must be deployed first: it refuses a name it does not know. A save is counted already.
 const COUNT_RETURNING = true;
@@ -73,14 +75,20 @@ const suitsSaid = r => r.state === 'match' ? 'Matches what you chose' : r.state 
 // the river, the water, the rating, the notice) and the later days whose level moved, which briefSince leaves out.
 // null when there is no older forecast to compare with.
 // skip: days said elsewhere (a watched swim's), left out here and counted in `apart`, so the place is not called unchanged.
+// The order is what a swimmer would act on first: the official notice, a level that has risen (the sooner day first), a
+// level that has fallen or gone, then the readings. `top` is the place of the first line in that order, for sorting places.
+function movedSaid(d, was, now, day) {
+  const name = d === day ? 'Today' : dayName(d), a = RANK[was], b = RANK[now], said = l => (l ? `${l} risk` : 'no forecast');
+  return a === undefined || b === undefined ? `${name}: ${said(now)} now, ${said(was)} when you looked.` : `${name}: forecast ${b > a ? 'up' : 'down'} from ${was} to ${now} risk.`;
+}
 function changesOf(P, was, cur, nowMs, skip = []) {
   if (!was || !cur || !(Date.parse(was.forecast) < Date.parse(cur.forecast))) return null;
-  const base = P.briefSince(was, cur, nowMs), said = base.state === 'changed' ? base.items : [];
-  const notice = said.filter(t => /official notice/i.test(t)), rest = said.filter(t => !/official notice/i.test(t));
-  const word = l => (l ? `${l} risk` : 'no forecast');
-  const moved = cur.days.slice(1).map(d => ({ d, w: was.days.find(x => x.date === d.date) })).filter(x => x.w && x.w.level !== x.d.level);
-  const later = moved.filter(x => !skip.includes(x.d.date)).map(({ d, w }) => `${dayName(d.date)}: ${word(d.level)} now, ${word(w.level)} then.`);
-  return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: [...notice, ...rest.slice(0, 1), ...later, ...rest.slice(1)], apart: moved.length - later.length };
+  const base = P.briefSince(was, cur, nowMs), said = (base.state === 'changed' ? base.items : []).filter(t => !/^Today's level: /.test(t));
+  const moved = cur.days.map(d => ({ d, w: was.days.find(x => x.date === d.date) })).filter(x => x.w && x.w.level !== x.d.level);
+  const shown = moved.filter(x => !skip.includes(x.d.date)), up = x => RANK[x.d.level] > RANK[x.w.level];
+  const rows = [...said.map(t => ({ t, k: /official notice/i.test(t) ? 0 : /^Level: /.test(t) ? 1 : 3 })), ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
+    .map((x, i) => ({ ...x, i })).sort((a, b) => a.k - b.k || a.i - b.i);
+  return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length };
 }
 // The last look first; where nothing has moved since then, the last look on an earlier day. Each says its own time.
 function sinceFor(P, kept, cur, nowMs, skip = []) {
@@ -113,7 +121,7 @@ function readWatches(text, today, ok) {
 }
 
 // ------------------------------------------------------------------------------------------------ in the page
-let A = null, OPENED = {}, prefsOpen = false, justSaved = '', keptOK = true, known = null, lastOpened = '', asking = '', watchSaid = '', counted = false;
+let A = null, OPENED = {}, prefsOpen = false, dayPicked = '', allPlaces = false, justSaved = '', keptOK = true, known = null, lastOpened = '', asking = '', watchSaid = '', counted = false;
 const P = () => A.P, data = () => A.data(), nowMs = () => A.now();
 const today = () => localDay(nowMs());
 const mine = () => A.saved().map(A.spot).filter(Boolean);
@@ -141,46 +149,99 @@ function save(id) {
 }
 
 // -------------------------------------------------- Home
+const places = n => `${n} ${n === 1 ? 'place' : 'places'}`;
+const levelOn = (s, d) => { const t = P().dayTabs(s, data()).find(x => x.date === d); return t ? t.level : null; };
+const advised = s => { const o = P().official(s); return !!(o && o.restricts); };
+// "2 low, 1 moderate" for a day. A place under official advice against swimming is counted as that and never at a level.
+function tallySaid(spots, d) {
+  const n = {}; for (const s of spots) { const l = levelOn(s, d), k = advised(s) ? 'advice' : RANK[l] !== undefined ? l : daily(s) ? 'none' : 'plain'; n[k] = (n[k] || 0) + 1; }
+  const lv = Object.keys(RANK).filter(k => n[k]).map((k, i) => `${n[k]} at ${k}${i ? '' : ' risk'}`);
+  return names([n.advice ? `${n.advice} under official advice` : '', ...lv, n.none ? `${n.none} with no forecast` : '', n.plain ? `${n.plain} with no daily level` : ''].filter(Boolean));
+}
+const greeting = ms => { const h = new Date(ms).getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
+const since = spots => { const seen = watches(), at = today(); return spots.map(s => ({ s, r: sinceFor(P(), OPENED[s.id], P().briefNote(s, data(), nowMs()), nowMs(), seen.filter(w => w.id === s.id && w.day !== at).map(w => w.day)) })); };
+// The head of Home for someone with places saved: { title, html }, or null for app.js's own. No name is asked for or
+// kept, so none is said. Only today is briefed: another day picked is named, and its levels are under the photos.
+function hello(day) {
+  if (!A || !data()) return null; noticeSaves();
+  const all = mine(); if (!all.length) return null;
+  const issued = P().issuedWords(data(), nowMs()).text.replace(/^Issued /, 'Updated ');
+  if (day !== today()) return { title: 'Your places', html: `${esc(P().longDate(day))}. ${esc(issued)}. Not a water test.` };
+  const adv = all.filter(advised), got = since(all).filter(x => x.r), moved = got.filter(x => x.r.items.length || x.r.apart), whens = [...new Set(got.map(x => x.r.when))], at = whens.length === 1 ? ` ${whens[0]}` : '';
+  const one = all[0], lv = levelOn(one, day), say = [];
+  if (all.length === 1) say.push(adv.length ? 'Official advice against swimming is in place here. Follow it first.' : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
+  else say.push(`Today: ${tallySaid(all, day)}.`);
+  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed since you looked${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed since you looked${at}.`) : `Nothing has changed since you looked${at}.`);
+  return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
+}
+const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
+
 function firstHtml() {
   const s = lastOpened && A.spot(lastOpened);
-  return `<section class="ret ret-first" aria-labelledby="ret-first-h"><h2 id="ret-first-h">Swim somewhere often? Save it</h2>
-    <p>Home then says what has changed there since you last looked, and what your weekend looks like. No account: your places stay in this browser.</p>
-    <p class="ret-do">${s ? act('save', `Save ${esc(s.name)}`, 'btn', ` data-id="${esc(s.id)}"`) : act('find', 'Find a place to save')}</p></section>`;
+  return `<section class="ret ret-first" aria-labelledby="ret-first-h"><div><h2 id="ret-first-h">Swim somewhere often? Save it</h2>
+    <p>This page then opens on your places. No account: they stay in this browser.</p></div>
+    <ul class="ret-why"><li><b>What has changed</b> since you last looked, such as Saturday's risk going up.</li><li><b>Your weekend</b>, with risk, water, air, wind and rain side by side.</li><li><b>One swim to watch</b>, on the day you plan to go.</li></ul>
+    <p class="ret-do">${s ? act('save', `Save ${esc(s.name)}`, 'btn', ` data-id="${esc(s.id)}"`) : ''}${act('find', 'Find your place', s ? 'textbtn' : 'btn')}</p></section>`;
 }
-function changedHtml(places) {
-  const seen = watches(), got = places.map(s => ({ s, r: sinceFor(P(), OPENED[s.id], P().briefNote(s, data(), nowMs()), nowMs(), seen.filter(w => w.id === s.id).map(w => w.day)) }));
-  const moved = got.filter(x => x.r && x.r.items.length), still = got.filter(x => x.r && !x.r.items.length && !x.r.apart), fresh = got.filter(x => !x.r);
+function changedHtml(spots) {
+  const got = since(spots), moved = got.filter(x => x.r && x.r.items.length).sort((a, b) => a.r.top - b.r.top), still = got.filter(x => x.r && !x.r.items.length && !x.r.apart), fresh = got.filter(x => !x.r);
   if (!moved.length && !still.length && got.some(x => x.r)) return '';   // all of it is under the watched swims
+  // The time of the look is said once, in the heading, where it is the same for every place.
+  const whens = [...new Set([...moved, ...still].map(x => x.r.when))], once = whens.length === 1 ? whens[0] : '';
+  const li = t => `<li>${esc(t)}</li>`;
+  const row = ({ s, r }) => { const rest = r.items.slice(LINES_SHOWN);
+    return `<li><b>${placeLink(s)}</b>${once ? '' : `<span class="ret-when">Since ${esc(r.when)}</span>`}<ul>${r.items.slice(0, LINES_SHOWN).map(li).join('')}</ul>${rest.length ? `<details class="ret-more"><summary>${rest.length} more ${rest.length === 1 ? 'change' : 'changes'}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}</li>`; };
   // First looks only, or the same forecast as last time: said once, in a line.
-  const older = fresh.filter(x => OPENED[x.s.id]);
-  const line = moved.length || still.length ? '' : older.length ? 'No newer forecast since you last looked.' : `Next time you open SwimSignal, this says what has changed at ${places.length === 1 ? esc(places[0].name) : 'your places'} since now.`;
-  const row = ({ s, r }) => `<li><b>${placeLink(s)}</b><span class="ret-when">Since you looked ${esc(r.when)}</span><ul>${r.items.slice(0, 2).map(t => `<li>${esc(t)}</li>`).join('')}${r.items.length > 2 ? `<li>And ${r.items.length - 2} more ${r.items.length === 3 ? 'change' : 'changes'}.</li>` : ''}</ul></li>`;
-  const whens = [...new Set(still.map(x => x.r.when))];
-  const quiet = still.length ? `<p class="meta">No change at ${esc(names(still.map(x => x.s.name)))} since you looked${whens.length === 1 ? ` ${esc(whens[0])}` : ''}.</p>` : '';
-  const more = moved.length - CHANGED_SHOWN;
-  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">What has changed</h2>
-    ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map(row).join('')}</ul>` : ''}${more > 0 ? `<p class="meta">And at ${esc(names(moved.slice(CHANGED_SHOWN).map(x => x.s.name)))}.</p>` : ''}${quiet}${line ? `<p class="meta">${line}</p>` : ''}</section>`;
+  const older = fresh.some(x => OPENED[x.s.id]), none = moved.length || still.length ? '' : older ? 'No newer forecast since you last looked.' : `Next time you open SwimSignal, this says what has changed at ${spots.length === 1 ? esc(spots[0].name) : 'your places'} since now.`;
+  const quiet = !still.length ? '' : !moved.length ? `No change in the forecast, the notices or the readings${spots.length === 1 ? '' : ` at ${still.length === spots.length ? 'any of your places' : places(still.length)}`}.` : `No change at ${still.length === 1 ? esc(still[0].s.name) : `your other ${places(still.length)}`}.`;
+  const more = moved.slice(CHANGED_SHOWN);
+  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? `Since you looked ${esc(once)}` : 'What has changed'}</h2>
+    ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map(row).join('')}</ul>` : ''}${more.length ? `<details class="ret-more"><summary>Changes at ${more.length} more ${more.length === 1 ? 'place' : 'places'}</summary><ul class="ret-list">${more.map(row).join('')}</ul></details>` : ''}${quiet || none ? `<p class="meta">${quiet || none}</p>` : ''}</section>`;
 }
-function daysHtml(places) {
-  const p = prefs(), all = P().dates(data()).filter(d => d >= today()), days = swimDays(all, p), title = isWeekend(p) ? 'Your weekend' : 'Your swimming days';
-  const last = all[all.length - 1], next = isWeekend(p) && last && dow(last) === 6 ? '<p class="meta">Sunday enters the forecast tomorrow.</p>' : '';
-  const head = `<div class="ret-head"><h2 id="ret-days-h">${title}</h2>${prefsOpen ? '' : act('prefs', p ? 'Change what suits you' : 'Set what suits you', 'textbtn')}</div>`;
-  if (!days.length) return `<section class="ret ret-days" aria-labelledby="ret-days-h">${head}${prefsOpen ? prefsHtml() : ''}<p class="meta">None of your days is in the five-day forecast yet.</p></section>`;
-  const sky = (s, d) => { const x = (((s.weather || {}).days) || []).find(w => w.date === d) || {};
-    return [Number.isFinite(x.tmax) ? `Air ${x.tmax} °C` : '', Number.isFinite(x.wind_kmh) ? `wind ${x.wind_kmh} km/h` : ''].filter(Boolean).join(', '); };
-  // A place whose level is the same every day has one cell across the days, in its own words, as on Saved (nxCells).
-  const flat = s => { const t = P().dayTabs(s, data())[0], lv = t ? t.level : null; return lv && RANK[lv] === undefined && !daily(s) ? lv : ''; };
-  const flatCell = (s, lv) => `<td colspan="${days.length}"><a class="ret-lv ${P().cls(lv)}" href="${A.link({ id: s.id })}">${esc(P().levelWords(lv))}</a>${days.map(d => sky(s, d) ? `<span class="meta">${esc(dayName(d))}: ${esc(sky(s, d).toLowerCase().replace('°c', '°C'))}</span>` : '').join('')}${p ? '<span class="ret-fit">Cannot say: no daily pollution forecast</span>' : ''}</td>`;
-  const cell = (s, d) => { const t = P().dayTabs(s, data()).find(x => x.date === d), lv = t ? t.level : null, words = RANK[lv] !== undefined ? `${P().shortLevel(lv)} risk` : 'No forecast';
-    const r = p ? suits(P(), s, d, p, data(), nowMs()) : null, fit = r ? suitsSaid(r) : '';
-    return `<td><a class="ret-lv ${t ? P().cls(lv) : 'lv-none'}" href="${A.link({ id: s.id, day: d })}">${esc(words)}</a>${sky(s, d) ? `<span class="meta">${esc(sky(s, d))}</span>` : ''}${fit ? `<span class="ret-fit${r.state === 'match' ? ' is-match' : ''}">${esc(fit)}</span>` : ''}</td>`; };
-  const shown = places.slice(0, PLACES_SHOWN);
-  return `<section class="ret ret-days" aria-labelledby="ret-days-h">${head}${prefsOpen ? prefsHtml() : ''}
-    <table><thead><tr><th scope="col"><span class="sr">Place</span></th>${days.map(d => `<th scope="col">${d === today() ? 'Today' : esc(dayName(d))}</th>`).join('')}</tr></thead>
-    <tbody>${shown.map(s => { const o = P().official(s);
-      return `<tr><th scope="row" class="ret-place">${placeLink(s)}</th>${flat(s) ? flatCell(s, flat(s)) : days.map(d => cell(s, d)).join('')}</tr>${o ? `<tr class="ret-official"><td colspan="${days.length + 1}"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</td></tr>` : ''}`; }).join('')}</tbody></table>
-    ${places.length > shown.length ? `<p class="meta">Your first ${shown.length} places. The rest are on <a href="${A.link({ view: 'saved' })}">Saved</a>.</p>` : ''}${next}
-    <p class="meta">Forecast sewage pollution risk, not a water test. Check the signs at the water.</p></section>`;
+
+// The days ahead. One table: a place on the day picked, or, with one place saved, that place on each day. Every figure is
+// the page's own (dayTabs, waterTemp, the day's weather); one nobody has is "Not known", never a blank or a guess.
+const COLS = [['Risk', ''], ['Water', '°C'], ['Air', '°C'], ['Wind', 'km/h'], ['Rain', 'mm, 2 days']];
+function figures(s, d) {
+  const x = (((s.weather || {}).days) || []).find(w => w.date === d) || {}, f = (s.days || []).find(y => y.date === d) || {}, w = P().waterTemp(s, d, nowMs());
+  const r = f.rain_48h_mm, known = Number.isFinite(r) && !(f.rain_missing_share > 0);
+  return [w && !w.dated ? `${esc(String(w.value).replace(/^About | °C$/g, ''))}${/^About/.test(w.value) ? '' : ' <small>measured</small>'}` : '', Number.isFinite(x.tmax) ? `${Math.round(x.tmax)}` : '', Number.isFinite(x.wind_kmh) ? `${Math.round(x.wind_kmh)}` : '', known ? (r > 0 && r < 1 ? 'Under 1' : `${Math.round(r)}`) : ''];
+}
+// notice: false where the place's official notice is already over the table.
+function dayRow(s, d, head, p, notice = true) {
+  const lv = levelOn(s, d), o = P().official(s), r = p ? suits(P(), s, d, p, data(), nowMs()) : null, fit = r ? suitsSaid(r) : '', plain = RANK[lv] === undefined && !daily(s);
+  const notes = [o && notice ? `<b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}` : '', plain ? `${esc(P().levelWords(lv))}, so no daily level.` : '', fit ? `<span class="ret-fit${r.state === 'match' ? ' is-match' : ''}">${esc(fit)}</span>` : ''].filter(Boolean);
+  const cell = (v, i) => `<td role="cell">${v ? v : '<span class="ret-na"><span aria-hidden="true">–</span><span class="sr">Not known</span></span>'}<span class="sr"> ${COLS[i + 1].join(' ')}</span></td>`;
+  return `<tr role="row"${o && o.restricts ? ' class="is-advised"' : ''}><th scope="row" role="rowheader" class="ret-place">${head}</th><td role="cell"><span class="ret-lv ${RANK[lv] !== undefined || plain ? P().cls(lv) : 'lv-none'}">${esc(plain ? 'No level' : P().shortLevel(lv))}</span></td>${figures(s, d).map(cell).join('')}</tr>
+    ${notes.length ? `<tr role="row" class="ret-official"><td role="cell" colspan="6">${notes.map(n => `<div>${n}</div>`).join('')}</td></tr>` : ''}`;
+}
+// The swimming days in a sentence each, and when the next one not yet forecast arrives.
+function outlook(spots, days, all, p) {
+  const say = days.map(d => `<b>${d === today() ? 'Today' : esc(dayName(d))}:</b> ${esc(spots.length > 1 ? tallySaid(spots, d) : advised(spots[0]) ? 'under official advice against swimming' : RANK[levelOn(spots[0], d)] !== undefined ? `${levelOn(spots[0], d)} risk` : lowerFirst(P().levelWords(levelOn(spots[0], d))))}.`);
+  return [...say, comingSaid(all, p)].filter(Boolean).join(' ');
+}
+// "Sunday enters the forecast tomorrow.": the next of the swimmer's days after the last one forecast, within the week.
+function comingSaid(all, p) {
+  const last = all[all.length - 1]; if (!last) return '';
+  for (let k = 1; k <= 7 - all.length; k++) { const d = new Date(noon(last).getTime() + k * 864e5), iso = localDay(d.getTime()); if (!(p || PREFS).days.includes(dow(iso))) continue;
+    return `${dayName(iso)} enters the forecast ${k === 1 ? 'tomorrow' : `in ${k} days`}.`; }
+  return '';
+}
+function daysHtml(spots) {
+  const p = prefs(), all = P().dates(data()).filter(d => d >= today()), days = swimDays(all, p), title = isWeekend(p) ? 'Your weekend' : 'Your swimming days', solo = spots.length === 1;
+  const at = all.includes(dayPicked) ? dayPicked : days[0] || all[0], shown = allPlaces ? spots : spots.slice(0, PLACES_SHOWN);
+  const tab = d => `<button type="button" data-ret="day" data-day="${d}" aria-pressed="${d === at}"><span class="sr">${esc(P().longDate(d))}</span><span aria-hidden="true">${tabName(d)}</span></button>`;
+  const cols = COLS.map(([k, u]) => `<th scope="col" role="columnheader">${k}${u ? ` <small>${u}</small>` : ''}</th>`).join('');
+  const rows = solo ? all.map(d => dayRow(spots[0], d, `<a href="${A.link({ id: spots[0].id, day: d })}">${tabName(d)}</a>`, p && days.includes(d) ? p : null, false)) : shown.map(s => dayRow(s, at, placeLink(s, at), p));
+  // One place: its notice is the same on every day, so it is said once, over the days.
+  const o = solo ? P().official(spots[0]) : null;
+  return `<section class="ret ret-days" aria-labelledby="ret-days-h"><div class="ret-head"><h2 id="ret-days-h">${title}</h2>${prefsOpen ? '' : act('prefs', p ? 'Change what suits you' : 'Set what suits you', 'textbtn')}</div>${prefsOpen ? prefsHtml() : ''}
+    <p class="ret-outlook">${outlook(spots, days, all, p)}</p>
+    ${o ? `<p class="ret-solo"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+    ${solo || all.length < 2 ? '' : `<div class="ret-tabs" role="group" aria-label="Day to compare">${all.map(tab).join('')}</div>`}
+    <table role="table"${solo ? ' class="is-solo"' : ''}><caption class="sr">${solo ? `${esc(spots[0].name)}, day by day` : `Your places on ${esc(P().longDate(at))}`}</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr">${solo ? 'Day' : 'Place'}</span></th>${cols}</tr></thead><tbody role="rowgroup">${rows.join('')}</tbody></table>
+    ${spots.length > PLACES_SHOWN ? `<p class="ret-do">${act('all', allPlaces ? 'Show fewer' : `Show all ${spots.length} places`, 'textbtn')}</p>` : ''}
+    <p class="meta">Risk is SwimSignal's forecast of sewage pollution, not a water test. Water is an estimate unless it says measured. A dash means no figure for that day.</p></section>`;
 }
 const radio = (k, label, p) => `<label class="ret-sel">${label}<select name="${k}">${CHOICES[k].map(([v, w]) => `<option value="${v}"${v === p[k] ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select></label>`;
 // inSheet: on Plan, under Filters, where the sheet's own Close button is the way out.
@@ -203,11 +264,19 @@ function watchState(w) {
   return { s, began, ...r, live: f ? `Overflows upstream: ${f.v}. ${f.note}` : '' };
 }
 const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed since you began watching ${r.began}.` : `No change in the forecast level or the official notice since you began watching ${r.began}.`;
+const tabName = d => (d === today() ? 'Today' : `${dayName(d).slice(0, 3)} ${noon(d).getDate()}`);
+const awaySaid = d => { const k = Math.round((noon(d) - noon(today())) / 864e5); return k <= 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
+const hourSaid = w => (/^\d{2}$/.test(w.hour || '') ? ` at ${w.hour}:00` : '');
+// A watched swim on Home: when, where, the level now, the day's weather, and what has moved since the watch began.
 function watchedHtml() {
   const rows = watches().map(w => ({ w, r: watchState(w) })).filter(x => x.r); if (!rows.length) return '';
-  return `<section class="ret ret-watched" aria-labelledby="ret-watched-h"><h2 id="ret-watched-h">Swims you are watching</h2><ul class="ret-list">${rows.map(({ w, r }) => {
-    const show = r.changed ? r.lines.filter(t => /Changed: /.test(t)) : r.lines.filter(t => /^(Official|Level)/.test(t) && !/^Official notice: none shown/.test(t));
-    return `<li><b>${placeLink(r.s, w.day)}</b><span class="ret-when">${esc(P().longDate(w.day))}</span><p>${esc(watchLead(r))}</p><ul>${[...show, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></li>`; }).join('')}</ul></section>`;
+  return `<section class="ret ret-watched" aria-labelledby="ret-watched-h"><h2 id="ret-watched-h">${rows.length === 1 ? 'Your next swim' : 'Your next swims'}</h2><ul class="ret-list">${rows.map(({ w, r }) => {
+    const lv = levelOn(r.s, w.day), moved = r.changed ? r.lines.filter(t => /Changed: /.test(t)) : [], o = P().official(r.s), [water, air, wind, rain] = figures(r.s, w.day);
+    const sky = [water ? `water ${/measured/.test(water) ? 'measured at' : 'about'} ${parseFloat(water)} °C` : '', air ? `air ${air} °C` : '', wind ? `wind ${wind} km/h` : '', rain ? `${lowerFirst(rain)} mm of rain in 2 days` : ''].filter(Boolean).join(', ');
+    return `<li><span class="ret-when">${esc(awaySaid(w.day))}, ${esc(P().longDate(w.day))}${esc(hourSaid(w))}</span><b><a href="${A.link({ id: w.id, day: w.day, ...(w.hour ? { hour: w.hour } : {}) })}">${esc(r.s.name)}</a></b>
+      ${o ? `<p class="ret-solo"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+      <p class="ret-now"><span class="ret-lv ${RANK[lv] !== undefined ? P().cls(lv) : 'lv-none'}">${esc(P().levelWords(lv))}</span>${sky ? `<span>${esc(P().capFirst(sky))}</span>` : ''}</p>
+      ${[...moved, r.live].filter(Boolean).length ? `<ul>${[...moved, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${w.hour ? `<p class="jw-wx" data-jwatch data-id="${esc(w.id)}" data-day="${w.day}"></p>` : ''}<p class="meta">${esc(watchLead(r))}</p><div class="ret-notify" data-quiet data-id="${esc(w.id)}" data-day="${w.day}"></div></li>`; }).join('')}</ul><p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></section>`;
 }
 // One watched swim: what has changed, then what to do with it. The same on the place's page and on Plan. now: the hour the
 // page shows, where it can differ from the one watched.
@@ -249,10 +318,12 @@ function watch(id, day, hour = null) {
 
 // -------------------------------------------------- the slots
 const wrap = (html, one) => (html ? `<div class="ret-slot${one ? ' is-one' : ''}">${html}</div>` : '');
+// Whether this browser showed one of these places on an earlier day: the Home Screen is offered on Home only then.
+const returned = spots => spots.some(s => { const k = OPENED[s.id]; return k && [k.prev, k.cur].some(n => n && n.day < today()); });
 function homeSlot() {
   if (!A || !data()) return ''; noticeSaves();
-  const places = mine(), w = watchedHtml(), c = places.length ? changedHtml(places) : '';
-  return wrap(places.length ? c + w + daysHtml(places) : w + firstHtml(), !c || !w);   // one card, or two side by side
+  const spots = mine(), w = watchedHtml(), c = spots.length ? changedHtml(spots) : '';
+  return wrap(spots.length ? c + w + daysHtml(spots) + (returned(spots) ? '<div class="ret-keep"></div>' : '') : w + firstHtml(), !c || !w);   // one part, or two side by side
 }
 function savedNote(s) {
   if (!keptOK) return '<p><b>Saved for this visit only.</b> This browser is not keeping site data, so it will be gone when you close the page.</p>';
@@ -275,7 +346,7 @@ function drawn(route, s) {
   const at = route.day && route.day !== today(), looking = at ? [] : s ? [s].filter(x => A.saved().includes(x.id)) : !route.view && !route.area && !route.q || route.view === 'saved' ? mine() : [];
   if (!counted && cameBack(OPENED, A.saved(), looking.map(x => x.id), today())) { counted = true; count('savedback'); }
   if (looking.length) A.note(looking);
-  notify(s);
+  notify();
 }
 
 // ------------------------------------------------------------------------------------------------ notifications
@@ -284,21 +355,22 @@ function drawn(route, s) {
 const sends = advice => 'This sends SwimSignal\'s alert service your browser\'s push address, your saved places, and this place and day. Nothing else about you. '
   + 'You get a notification when this day\'s forecast level or the official notice here changes. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
   + 'Turn it all off under Saved, Alerts. An alert can be late or not come at all, so no alert does not mean the water is clean. ';
-function notifyHtml(st, on, day, where) {
-  const d = esc(dayName(day));
-  if (st === 'on') return on ? `<p class="meta">A notification is on for ${d}. ${act('notify-stop', 'Stop it', 'textbtn', ` data-day="${day}"`)}</p>` : act('notify', `Notify me if ${d}'s forecast changes`, 'btn', ` data-day="${day}"`);
-  if (st === 'off') return asking === day ? `<div class="ret-consent"><p>${sends(where.advice === true)}<a href="privacy.html">Privacy notice</a>.</p><p class="ret-do">${act('notify-on', 'Allow notifications', 'btn', ` data-day="${day}"`)}${act('notify-no', 'Not now', 'textbtn')}</p></div>`
-    : act('notify-ask', `Notify me if ${d}'s forecast changes`, 'btn', ` data-day="${day}"`);
+function notifyHtml(st, on, day, where, id = '') {
+  const d = esc(dayName(day)), of = ` data-id="${esc(id)}" data-day="${day}"`;
+  if (st === 'on') return on ? `<p class="meta">A notification is on for ${d}. ${act('notify-stop', 'Stop it', 'textbtn', of)}</p>` : act('notify', `Notify me if ${d}'s forecast changes`, 'btn', of);
+  if (st === 'off') return asking === `${id} ${day}` ? `<div class="ret-consent"><p>${sends(where.advice === true)}<a href="privacy.html">Privacy notice</a>.</p><p class="ret-do">${act('notify-on', 'Allow notifications', 'btn', of)}${act('notify-no', 'Not now', 'textbtn', of)}</p></div>`
+    : act('notify-ask', `Notify me if ${d}'s forecast changes`, 'btn', of);
   if (st === 'none') return '';
   const why = st === 'ios' ? 'On iPhone and iPad, notifications work only from the Home Screen app.' : st === 'inapp' ? `Notifications do not work in the ${esc(where.inApp)} app's browser.`
     : st === 'blocked' ? 'Notifications are blocked for this site in your browser settings.' : 'This browser cannot show notifications from websites.';
   return `<p class="meta">${why} Open SwimSignal to see what has changed.</p>`;
 }
 const keptFor = sub => { const D = SpotDate; return D.keptDates(read(D.DATES_KEY), sub.endpoint, today()); };
-async function notify(s) {
-  const slots = [...document.querySelectorAll('.ret-notify')]; if (!s || !slots.length || typeof outingPushState !== 'function' || typeof SpotDate !== 'object') return;
+async function notify() {
+  const slots = [...document.querySelectorAll('.ret-notify')]; if (!slots.length || typeof outingPushState !== 'function' || typeof SpotDate !== 'object') return;
   const st = await outingPushState(), list = st.sub ? keptFor(st.sub) : [];
-  for (const el of slots) if (el.isConnected) el.innerHTML = notifyHtml(st.state, SpotDate.hasDate(list, s.id, el.dataset.day), el.dataset.day, { ...((window.PVAlerts || {}).where || {}), advice: !!(data().push && data().push.advice) });
+  // On Home nothing is said where notifications cannot be had: the place's own page says why.
+  for (const el of slots) if (el.isConnected) el.innerHTML = 'quiet' in el.dataset && !['on', 'off'].includes(st.state) ? '' : notifyHtml(st.state, SpotDate.hasDate(list, el.dataset.id, el.dataset.day), el.dataset.day, { ...((window.PVAlerts || {}).where || {}), advice: !!(data().push && data().push.advice) }, el.dataset.id);
 }
 async function setNotify(id, day, want) {
   const st = await outingPushState(); if (!st.sub) throw new Error('alerts are off in this browser');
@@ -311,15 +383,16 @@ async function setNotify(id, day, want) {
 const said = t => { watchSaid = t; const el = document.getElementById('ret-said'); if (el) el.textContent = t; };
 const focusOn = q => { const el = document.querySelector(q); if (el) { if (!el.matches('a, button, select, input')) el.tabIndex = -1; el.focus({ preventScroll: true }); } };
 async function press(b) {
-  const what = b.dataset.ret, id = b.dataset.id, day = b.dataset.day, route = A.route();
+  const what = b.dataset.ret, id = b.dataset.id, day = b.dataset.day, at = () => (A.spot(id) || {}).name;
+  if (what === 'day' || what === 'all') { if (what === 'day') dayPicked = day; else allPlaces = !allPlaces; const y = window.scrollY; A.draw(); window.scrollTo(0, y); focusOn(what === 'day' ? `[data-ret="day"][data-day="${day}"]` : '[data-ret="all"]'); return; }
   if (what === 'save') { save(id); focusOn('.ret-saved') ; return; }
   if (what === 'find') { const q = document.getElementById('q'); if (q) q.focus(); return; }
   if (what === 'prefs') { prefsOpen = true; A.draw(); focusOn('#ret-prefs input'); return; }
   if (what === 'prefs-close' || what === 'prefs-clear') { if (what === 'prefs-clear') write(PREFS_KEY, null); prefsOpen = false; A.draw(); focusOn('[data-ret="prefs"]'); return; }
   if (what === 'watch') { const r = watch(id, day, b.dataset.hour || null); A.draw(); if (r.ok) focusOn('.ret-on h3'); return; }
   if (what === 'share-swim') { A.share(id, day, b.dataset.hour || null, said); return; }
-  if (what === 'notify-ask') { asking = day; await notify(A.spot(route.id)); focusOn('[data-ret="notify-on"]'); return; }
-  if (what === 'notify-no') { asking = ''; await notify(A.spot(route.id)); focusOn('[data-ret="notify-ask"]'); return; }
+  if (what === 'notify-ask') { asking = `${id} ${day}`; await notify(); focusOn('[data-ret="notify-on"]'); return; }
+  if (what === 'notify-no') { asking = ''; await notify(); focusOn(`[data-ret="notify-ask"][data-id="${CSS.escape(id)}"][data-day="${day}"]`); return; }
   b.disabled = true; said('');
   try {
     if (what === 'unwatch') {
@@ -329,11 +402,11 @@ async function press(b) {
       setWatches(watches().filter(w => !(w.id === id && w.day === day))); watchSaid = `No longer watching ${P().longDate(day)}.`; A.draw(); focusOn('[data-ret="watch"]'); return;
     }
     if (what === 'notify-on') { await window.PVAlerts.turnOn(data().push, A.saved()); A.alertsChanged(); A.count('alerts'); }
-    if (what === 'notify-on' || what === 'notify') { await setNotify(route.id, day, true); A.count('dayalert'); asking = ''; said(`You will be told if ${dayName(day)}'s forecast here changes.`); }
-    if (what === 'notify-stop') { await setNotify(route.id, day, false); said(`The notification for ${dayName(day)} is off.`); }
-    await notify(A.spot(route.id));
+    if (what === 'notify-on' || what === 'notify') { await setNotify(id, day, true); A.count('dayalert'); asking = ''; said(`You will be told if ${dayName(day)}'s forecast at ${at()} changes.`); }
+    if (what === 'notify-stop') { await setNotify(id, day, false); said(`The notification for ${dayName(day)} is off.`); }
+    await notify();
   } catch (e) {
-    b.disabled = false; await notify(A.spot(route.id));
+    b.disabled = false; await notify();
     said(e.answer ? 'Notifications were not allowed, so nothing is sent. The watch still works here.' : `Could not change it: ${e.message}. The watch still works here.`);
   }
 }
@@ -355,6 +428,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 function init(api) { A = api; OPENED = A.P.readBriefNotes(read(NOTES_KEY)); }
 
 // watch, watchOf, swimHtml, prefsHtml: Plan's own use of the same watch and the same choices (app.js, nxPlan).
-window.PVReturn = { init, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid, watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
-  rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, readPrefs, suits, suitsSaid, changesOf, sinceFor, swimDays, cameBack, readWatches, notifyHtml } };
+window.PVReturn = { init, hello, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid,
+  watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
+  rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, greeting, comingSaid, readPrefs, suits, suitsSaid, changesOf, sinceFor, swimDays, cameBack, readWatches, notifyHtml } };
 })();
