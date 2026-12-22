@@ -36,6 +36,7 @@ from statistics import median
 log = logging.getLogger(__name__)
 
 STORE_NAME = "gauge_levels.json"
+FAULT_M = 15.0                # further than this from the gauge's own median is a fault, not a level (see merge)
 KEEP_DAYS = 8                 # kept in the store; the page shows seven
 SHOW_DAYS = 7
 EA_LIMIT = 2000               # 15-minute readings: about 20 days, more than a week of backfill
@@ -90,7 +91,10 @@ def write_store(path: Path, store: dict) -> None:
 
 def merge(rows: list, readings: list[tuple[str, float]], now: datetime, keep_days: float = KEEP_DAYS) -> list:
     """Kept rows with new (time, metres) readings added: one row a time (a new value replaces a kept one at the same
-    time), oldest first, none older than `keep_days` before `now` and none after it."""
+    time), oldest first, none older than `keep_days` before `now` and none after it. A reading more than FAULT_M from
+    the median of those kept is the sensor's fault and is left out, so the chart shows a gap: on 21 December 2026 the
+    gauge at Bellever sent 856.7 m among readings near 0.7 m, and the page gave it as the week's highest. The limit is
+    far past any flood, so a real peak is never dropped."""
     by = {int(t): float(v) for t, v in rows}
     for s, v in readings:
         t = _when(s)
@@ -101,7 +105,9 @@ def merge(rows: list, readings: list[tuple[str, float]], now: datetime, keep_day
         except (TypeError, ValueError):
             continue
     lo, hi = (now - timedelta(days=keep_days)).timestamp(), now.timestamp() + 60
-    return [[t, by[t]] for t in sorted(by) if lo <= t <= hi]
+    kept = [[t, by[t]] for t in sorted(by) if lo <= t <= hi]
+    mid = median(v for _, v in kept) if kept else 0.0
+    return [r for r in kept if abs(r[1] - mid) <= FAULT_M]
 
 
 def since(rows: list, now: datetime, keep_days: float = KEEP_DAYS) -> datetime:

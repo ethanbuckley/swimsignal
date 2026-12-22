@@ -42,6 +42,17 @@ def test_merge_keeps_one_row_a_time_and_the_window():
     assert rows == [[int((NOW - timedelta(hours=1)).timestamp()), 0.6]]   # a new value replaces; the future is dropped
 
 
+def test_a_sensor_fault_is_a_gap_and_a_flood_is_not():
+    start = NOW - timedelta(hours=10)
+    rows = lh.merge([], quarter_hours(start, 40, 0.7), NOW)
+    bad = [int((start + timedelta(hours=5)).timestamp()), 856.7]   # as Bellever sent it, 21 December 2026
+    cleaned = lh.merge([bad if r[0] == bad[0] else r for r in rows], [], NOW)   # already kept: the next build drops it
+    assert len(cleaned) == 39 and max(v for _, v in cleaned) < 1
+    assert lh.page_series(cleaned, NOW)["mm"][20] is None
+    flood = lh.merge(rows, [(iso(NOW), 9.5)], NOW)
+    assert flood[-1][1] == 9.5
+
+
 def test_asks_only_since_the_newest_kept():
     assert lh.since([], NOW) == NOW - timedelta(days=lh.KEEP_DAYS)
     t = int((NOW - timedelta(minutes=30)).timestamp())
