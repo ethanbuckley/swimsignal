@@ -263,7 +263,7 @@ function watchState(w) {
   const f = w.day === today() ? P().briefing(s, data(), nowMs()).facts.find(x => x.k === 'Overflows upstream') : null;
   return { s, began, ...r, live: f ? `Overflows upstream: ${f.v}. ${f.note}` : '' };
 }
-const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed since you began watching ${r.began}.` : `No change in the forecast level or the official notice since you began watching ${r.began}.`;
+const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed in the level, the notice or the readings since you began watching ${r.began}.` : `No change in the forecast level or the official notice since you began watching ${r.began}.`;
 const tabName = d => (d === today() ? 'Today' : `${dayName(d).slice(0, 3)} ${noon(d).getDate()}`);
 const awaySaid = d => { const k = Math.round((noon(d) - noon(today())) / 864e5); return k <= 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
 const hourSaid = w => (/^\d{2}$/.test(w.hour || '') ? ` at ${w.hour}:00` : '');
@@ -353,7 +353,7 @@ function drawn(route, s) {
 // For a watched day, through the alert service's alerts for a date. Nothing is asked of the browser and nothing is sent
 // until a button here is pressed; where alerts are off, what would be sent is said first.
 const sends = advice => 'This sends SwimSignal\'s alert service your browser\'s push address, your saved places, and this place and day. Nothing else about you. '
-  + 'You get a notification when this day\'s forecast level or the official notice here changes. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
+  + 'You get a notification when this day\'s forecast level or the official notice here changes. A change in the weather is shown on the page, not sent. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
   + 'Turn it all off under Saved, Alerts. An alert can be late or not come at all, so no alert does not mean the water is clean. ';
 function notifyHtml(st, on, day, where, id = '') {
   const d = esc(dayName(day)), of = ` data-id="${esc(id)}" data-day="${day}"`;

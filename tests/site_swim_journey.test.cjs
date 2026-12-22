@@ -10,7 +10,7 @@ const file = (over = {}, hourly = {}) => { const fill = v => Array.from({ length
   return { schema: 'swimsignal.hourly-weather', id: HENLEY, made_at: lite.generated_at, start: START, hours: N, coarse_from: 48, runs: {}, light: [{ date: SAT, sunrise: '07:05', sunset: '16:20' }],
     hourly: { wind: fill(14), from: fill(270), gust: fill(25), rain: fill(0), chance: fill(0), air: fill(9), cloud: fill(50), uv: fill(0), ...hourly }, ...over }; };
 function page(at = NOW, kept = {}) {
-  const store = { ...kept }, ctx = vm.createContext({ console, URL, URLSearchParams, Intl, setTimeout, clearTimeout, localStorage: { getItem: k => store[k] ?? null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } } });
+  const store = { ...kept }, ctx = vm.createContext({ console, fetch: () => Promise.reject(new Error('no network here')), URL, URLSearchParams, Intl, setTimeout, clearTimeout, localStorage: { getItem: k => store[k] ?? null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } } });
   ctx.window = ctx; vm.runInContext(`{ const D = Date; Date = class extends D { constructor(...a) { super(...(a.length ? a : [${at}])); } static now() { return ${at}; } }; }`, ctx);
   for (const f of ['levels.js', 'eatoday.js', 'experience.js', 'since.js', 'outingwatch.js', 'plan.js', 'preview/model.js', 'preview/hours.js', 'preview/journey.js', 'preview/returning.js']) vm.runInContext(src(f), ctx, { filename: f });
   ctx.LITE = structuredClone(lite); const data = vm.runInContext('PV.prepare(LITE, Date.now())', ctx), spot = id => data.spots.find(s => s.id === id), api = { drawn: 0 };

@@ -20,7 +20,7 @@ no water sample, a spill under way, silent monitors, and a very long name with n
 Results go to `tests/qa/out/results.json`, with screenshots. The exit code is 1 when a journey fails or a page throws.
 Layout, accessibility and keyboard findings are listed in `results.json` and do not fail the run: read them.
 
-- **Journeys** (`journeys.mjs`): search, save and remove, day tabs and shared addresses, Back and Forward, the map,
+- **Journeys** (`journeys.mjs`): one whole swim (plan, compare, watch, place, back), search, save and remove, day tabs and shared addresses, Back and Forward, the map,
   official restrictions on every page that carries them, failed and old forecasts, offline and back (live, Chromium).
 - **Sweep**: each page at each size for sideways scroll, cut-off text, covered or tiny controls, controls with no name,
   links to a missing part of the page, script errors, broken internal links, keyboard focus, and axe-core's
