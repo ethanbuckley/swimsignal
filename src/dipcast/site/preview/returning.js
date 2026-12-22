@@ -103,8 +103,9 @@ function cameBack(opened, saved, shown, day) {
 }
 
 // ------------------------------------------------------------------------------------------------ watched swims
-// [{ id, day, was }], was being what the place showed when the watch began (outingwatch.js, outingWatchRecord). A day
-// gone by is dropped when read. ok checks a record as outingwatch.js does.
+// [{ id, day, was, hour, wx }], was being what the place showed when the watch began (outingwatch.js, outingWatchRecord).
+// hour ("09") and wx, the weather then forecast at that hour (journey.js, wxNote), are there only where a time was picked.
+// A day gone by is dropped when read. ok checks a record as outingwatch.js does.
 function readWatches(text, today, ok) {
   const v = parsed(text), seen = new Set();
   return (Array.isArray(v) ? v : []).filter(w => w && typeof w.id === 'string' && ISO.test(w.day || '') && w.day >= today && w.was && w.was.id === w.id && ok(w.was, w.day)
@@ -182,12 +183,13 @@ function daysHtml(places) {
     <p class="meta">Forecast sewage pollution risk, not a water test. Check the signs at the water.</p></section>`;
 }
 const radio = (k, label, p) => `<label class="ret-sel">${label}<select name="${k}">${CHOICES[k].map(([v, w]) => `<option value="${v}"${v === p[k] ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select></label>`;
-function prefsHtml() {
+// inSheet: on Plan, under Filters, where the sheet's own Close button is the way out.
+function prefsHtml(inSheet = false) {
   const kept = prefs(), p = kept || PREFS, week = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
   return `<form class="ret-prefs" id="ret-prefs" aria-label="What suits you"><fieldset><legend>Days you swim</legend>${week.map(([d, w]) => `<label><input type="checkbox" name="day" value="${d}"${p.days.includes(d) ? ' checked' : ''}>${w}</label>`).join('')}</fieldset>
     ${radio('max', 'Pollution risk', p)}${radio('water', 'Water', p)}${radio('air', 'Air, warmest that day', p)}${radio('wind', 'Wind', p)}
     <p class="meta">Kept in this browser and sent nowhere. Many places have no water temperature for the days ahead; those days say so and never match.</p>
-    <p class="ret-do"><button type="submit" class="btn">Keep these</button>${kept ? act('prefs-clear', 'Clear', 'textbtn') : ''}${act('prefs-close', 'Cancel', 'textbtn')}</p></form>`;
+    <p class="ret-do"><button type="submit" class="btn">Keep these</button>${kept ? act('prefs-clear', 'Clear', 'textbtn') : ''}${inSheet ? '' : act('prefs-close', 'Cancel', 'textbtn')}</p></form>`;
 }
 
 // -------------------------------------------------- a watched swim
@@ -200,23 +202,49 @@ function watchState(w) {
   const f = w.day === today() ? P().briefing(s, data(), nowMs()).facts.find(x => x.k === 'Overflows upstream') : null;
   return { s, began, ...r, live: f ? `Overflows upstream: ${f.v}. ${f.note}` : '' };
 }
-const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed since you began watching ${r.began}.` : `No change since you began watching ${r.began}.`;
+const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed since you began watching ${r.began}.` : `No change in the forecast level or the official notice since you began watching ${r.began}.`;
 function watchedHtml() {
   const rows = watches().map(w => ({ w, r: watchState(w) })).filter(x => x.r); if (!rows.length) return '';
   return `<section class="ret ret-watched" aria-labelledby="ret-watched-h"><h2 id="ret-watched-h">Swims you are watching</h2><ul class="ret-list">${rows.map(({ w, r }) => {
     const show = r.changed ? r.lines.filter(t => /Changed: /.test(t)) : r.lines.filter(t => /^(Official|Level)/.test(t) && !/^Official notice: none shown/.test(t));
     return `<li><b>${placeLink(r.s, w.day)}</b><span class="ret-when">${esc(P().longDate(w.day))}</span><p>${esc(watchLead(r))}</p><ul>${[...show, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul></li>`; }).join('')}</ul></section>`;
 }
-function watchHtml(s, day) {
+// One watched swim: what has changed, then what to do with it. The same on the place's page and on Plan. now: the hour the
+// page shows, where it can differ from the one watched.
+const J = () => window.PVJourney || null;
+const atTime = hour => (hour && J() ? ` at ${J().clock(hour)}` : '');
+function swimHtml(s, w, now = w.hour, ask = true) {
+  const r = watchState(w), ids = ` data-id="${esc(s.id)}" data-day="${w.day}"`; if (!r) return '';
+  return `<div class="ret-on"><h3>Watching ${esc(P().longDate(w.day))}${atTime(w.hour)}</h3><p>${esc(watchLead(r))}</p><ul>${[...r.lines, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}${w.hour ? `<li data-jwatch${ids}></li>` : ''}</ul>
+    <p class="meta">The pollution level is for the whole day${w.hour ? ', the weather for the hour' : ''}.</p>
+    <div class="ret-notify"${ids}></div>
+    <p class="ret-do">${now && now !== w.hour ? act('watch', `Change to ${J().clock(now)}`, 'btn', `${ids} data-hour="${now}"`) : ''}${act('share-swim', 'Share this swim', 'btn', `${ids} data-hour="${w.hour || ''}"`)}${!ask || A.saved().includes(s.id) ? '' : act('save', 'Save this place', 'textbtn', ` data-id="${esc(s.id)}"`)}${act('unwatch', 'Stop watching', 'textbtn', ids)}</p></div>`;
+}
+// "Planning a swim here?": the day and the hour of it, which are the page's own (a change to either changes the page and
+// its address), the weather at that hour, and Watch this swim.
+function watchHtml(s, day, hour = null) {
   if (typeof outingWatchRecord !== 'function') return '';
-  const dates = P().dates(data()).filter(d => d >= today()), on = watches().filter(w => w.id === s.id), left = dates.filter(d => !on.some(w => w.day === d));
-  const pre = left.includes(day) && day !== today() ? day : swimDays(left.filter(d => d !== today()), prefs())[0] || left.find(d => d !== today()) || left[0];
-  const rows = on.map(w => { const r = watchState(w); return `<div class="ret-on"><h3>Watching ${esc(P().longDate(w.day))}</h3><p>${esc(watchLead(r))}</p><ul>${[...r.lines, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <div class="ret-notify" data-day="${w.day}"></div><p class="ret-do">${act('unwatch', 'Stop watching', 'textbtn', ` data-id="${esc(s.id)}" data-day="${w.day}"`)}</p></div>`; }).join('');
-  const add = !left.length ? '' : watches().length >= MAX_WATCH ? `<p class="meta">You are watching ${MAX_WATCH} swims, the most there can be.</p>`
-    : `<div class="ret-add"><label class="ret-sel">${on.length ? 'Watch another day' : 'Going on'}<select id="ret-day">${left.map(d => `<option value="${d}"${d === pre ? ' selected' : ''}>${d === today() ? 'Today' : esc(P().longDate(d))}</option>`).join('')}</select></label>${act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}"`)}</div>
-      ${on.length ? '' : `<p class="meta">Home and this page then say what has changed in that day's forecast, up to the day.</p>`}`;
-  return `<div class="ret-watch"><h2>Planning a swim here?</h2>${rows}${add}<p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></div>`;
+  const dates = P().dates(data()).filter(d => d >= today()), on = watches().filter(w => w.id === s.id), cur = on.find(w => w.day === day), rest = on.filter(w => w !== cur);
+  const when = `<div class="ret-add"><label class="ret-sel">Going on<select id="ret-day">${dates.map(d => `<option value="${d}"${d === day ? ' selected' : ''}>${d === today() ? 'Today' : esc(P().longDate(d))}</option>`).join('')}</select></label>
+    ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
+    ${hour && J() ? `<p class="jw-wx" data-jwx="line" data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour}"><b>${J().clock(hour)}</b> Reading the weather…</p>` : ''}`;
+  const more = cur ? '' : watches().length >= MAX_WATCH ? `<p class="meta">You are watching ${MAX_WATCH} swims, the most there can be.</p>`
+    : '<p class="meta">Watching it keeps the day and time in this browser. Home, this page and Plan then say what has changed, up to the day.</p>';
+  const others = rest.length ? `<p class="meta">Also watching here: ${rest.map(w => `<a href="${A.link({ id: s.id, day: w.day, hour: w.hour || null })}">${esc(P().longDate(w.day))}${atTime(w.hour)}</a>`).join(', ')}.</p>` : '';
+  return `<div class="ret-watch"><h2>Planning a swim here?</h2>${when}${more}${cur ? swimHtml(s, cur, hour, false) : ''}${others}<p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></div>`;
+}
+// Begins a watch, or moves one already on to another hour: what the place showed when it began stays, and the weather is
+// noted afresh for the new hour, once its file is read. { ok: it is watched, kept: this browser kept it }.
+function watch(id, day, hour = null) {
+  const s = A && A.spot(id), old = s && watchOf(id, day); if (!s || !ISO.test(day || '')) return { ok: false, kept: false };
+  if (!old && watches().length >= MAX_WATCH) { watchSaid = `You are watching ${MAX_WATCH} swims, the most there can be. Stop one first.`; return { ok: false, kept: false }; }
+  const keep = w => setWatches([...watches().filter(x => !(x.id === id && x.day === day)), w].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)));
+  if (!old || (hour && old.hour !== hour)) {
+    keep({ id, day, was: old ? old.was : nowRecord(s, day), ...(hour ? { hour } : {}) }); if (!old) count('watch');
+    if (hour && J()) J().noteFor(id, day, hour).then(wx => { const w = watchOf(id, day); if (wx && w && w.hour === hour && !w.wx) { keep({ ...w, wx }); J().mount(document); } });
+  }
+  watchSaid = memWatch ? 'Watching for this visit only: this browser is not keeping site data.' : '';   // the panel drawn next says the rest, and takes the focus
+  return { ok: true, kept: !memWatch };
 }
 
 // -------------------------------------------------- the slots
@@ -232,12 +260,12 @@ function savedNote(s) {
   return `<p><b>Saved.</b> Next time you open SwimSignal, Home says what has changed at ${esc(s.name)} since today. <a href="${A.link({})}">See it on Home</a></p>
     ${app ? `<p class="meta">This is the ${esc(app)} app's own browser, which keeps its places apart. Open this page in ${esc(window.PVAlerts.where.own)} to save it there too.</p>` : ''}`;
 }
-function placeSlot(s, day) {
+function placeSlot(s, day, hour = null) {
   if (!A || !data() || !s || s.unlisted) return ''; noticeSaves(); lastOpened = s.id;
   const kept = A.saved().includes(s.id);
   const first = kept ? (justSaved === s.id ? `<div class="ret-saved">${savedNote(s)}</div>` : '')
     : `<div class="ret-ask"><p><b>Swim here often?</b> Save it, and Home says what has changed here since you last looked. No account.</p><p class="ret-do">${act('save', 'Save this place', 'btn', ` data-id="${esc(s.id)}"`)}</p></div>`;
-  return wrap(`<section class="ret ret-placebox" aria-label="Save or watch this place">${first}${watchHtml(s, day)}</section>`);
+  return wrap(`<section class="ret ret-placebox" aria-label="Plan, watch or save this place">${watchHtml(s, day, hour)}${first}</section>`);
 }
 function savedSlot() { if (!A || !data()) return ''; noticeSaves(); const places = mine(); return wrap(watchedHtml() + (places.length ? daysHtml(places) : ''), true); }
 
@@ -288,9 +316,8 @@ async function press(b) {
   if (what === 'find') { const q = document.getElementById('q'); if (q) q.focus(); return; }
   if (what === 'prefs') { prefsOpen = true; A.draw(); focusOn('#ret-prefs input'); return; }
   if (what === 'prefs-close' || what === 'prefs-clear') { if (what === 'prefs-clear') write(PREFS_KEY, null); prefsOpen = false; A.draw(); focusOn('[data-ret="prefs"]'); return; }
-  if (what === 'watch') { const s = A.spot(id), d = (document.getElementById('ret-day') || {}).value; if (!s || !ISO.test(d || '') || watchOf(id, d)) return;
-    setWatches([...watches(), { id, day: d, was: nowRecord(s, d) }]); count('watch');
-    watchSaid = memWatch ? 'Watching for this visit only: this browser is not keeping site data.' : `Watching ${P().longDate(d)}.`; A.draw(); focusOn('.ret-on h3'); return; }
+  if (what === 'watch') { const r = watch(id, day, b.dataset.hour || null); A.draw(); if (r.ok) focusOn('.ret-on h3'); return; }
+  if (what === 'share-swim') { A.share(id, day, b.dataset.hour || null, said); return; }
   if (what === 'notify-ask') { asking = day; await notify(A.spot(route.id)); focusOn('[data-ret="notify-on"]'); return; }
   if (what === 'notify-no') { asking = ''; await notify(A.spot(route.id)); focusOn('[data-ret="notify-ask"]'); return; }
   b.disabled = true; said('');
@@ -316,14 +343,18 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     const b = e.target.closest && e.target.closest('[data-ret]'); if (!b) return;
     if (A && data()) press(b); else if (b.dataset.ret === 'find') { const q = document.getElementById('q'); if (q) q.focus(); }
   });
+  document.addEventListener('change', e => { const t = e.target; if (!A || !data() || !t || (t.id !== 'ret-day' && t.id !== 'ret-hour')) return;
+    watchSaid = ''; const v = q => (document.getElementById(q) || {}).value || null; A.when({ day: v('ret-day'), hour: v('ret-hour') }); });
   document.addEventListener('submit', e => { if (!e.target || e.target.id !== 'ret-prefs') return; e.preventDefault();
     const f = new FormData(e.target), num = k => Number(f.get(k)) || 0;
     const next = readPrefs(JSON.stringify({ days: f.getAll('day').map(Number), max: f.get('max'), water: num('water'), air: num('air'), wind: num('wind') }));
-    write(PREFS_KEY, next); prefsOpen = false; count('prefs'); A.draw(); focusOn('[data-ret="prefs"]'); });
+    write(PREFS_KEY, next); prefsOpen = false; count('prefs'); A.draw(); focusOn('[data-ret="prefs"], #ret-prefs [type="submit"]'); });
 }
-// api: { P, data(), now(), spot(id), saved(), add(id), note(spots), link(route), route(), draw(), count(event, id), alertsChanged() }
+// api: { P, data(), now(), spot(id), saved(), add(id), note(spots), link(route), route(), draw(), count(event, id), alertsChanged(),
+//        when({ day, hour }): the page moves to them, share(id, day, hour, said): the share sheet, or the link copied }
 function init(api) { A = api; OPENED = A.P.readBriefNotes(read(NOTES_KEY)); }
 
-window.PVReturn = { init, homeSlot, placeSlot, savedSlot, drawn, save, watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
+// watch, watchOf, swimHtml, prefsHtml: Plan's own use of the same watch and the same choices (app.js, nxPlan).
+window.PVReturn = { init, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid, watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
   rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, readPrefs, suits, suitsSaid, changesOf, sinceFor, swimDays, cameBack, readWatches, notifyHtml } };
 })();

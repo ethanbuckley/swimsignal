@@ -1,0 +1,34 @@
+/* SwimSignal, one swim from start to finish (journey.js; docs/SWIM-JOURNEY-2026-12.md): layout only. Every colour, size and
+   corner is a variable waterline.css or next.css already sets, so a change of look there changes this too. */
+/* The time beside the distance on Plan. Three controls fit one row at 360 px. */
+html.nx .nx-controls .nx-select, html.nx .nx-controls .nx-ctl { min-width: 0; }
+html.nx .nx-controls .nx-select select { padding-left: 12px; padding-right: 34px; text-overflow: ellipsis; }
+/* The weather at the hour, and whether a place suits. One line's height is kept while the figures are read. */
+.jw-wx { display: block; min-height: 1.4em; margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+.jw-wx b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.jw-fit { display: block; margin-top: 2px; color: var(--ink); }
+.jw-kinds { margin: 2px 0 10px; }
+.nx-btext .jw-wx, .nx-btext .jw-wx b, .nx-btext .jw-fit { color: inherit; }
+/* Which places are compared. */
+html.nx .jw-pick[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+html.nx .jw-compare-go, html.nx .jw-further { display: flex; width: 100%; margin: 14px 0 0; }
+.jw-said:empty { display: none; }
+/* Side by side, in its sheet: the table is preview.css's (table.cmp). */
+.jw-compare table.cmp { min-width: calc(var(--cols, 2) * 118px); }
+.jw-compare .cmp thead th .meta { display: block; font-weight: 400; }
+.jw-compare .jw-acts td { vertical-align: top; }
+.jw-compare .jw-acts .btn { width: 100%; padding-inline: 8px; white-space: normal; }
+.jw-compare .jw-acts .textbtn { min-height: 44px; }
+/* The swim being watched, under Plan's first suggestion; and the day and time on a place's page. */
+.jw-swim { margin: 14px 0 0; }
+.ret-watch .ret-add { align-items: end; }
+.ret-on li.is-changed { font-weight: 600; }
+.jw-suits { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.jw-suits h3 { margin: 0; font-size: 17px; }
+.jw-outside .nx-row { padding-left: 0; }
+.jw-none { display: block; font-size: 14px; font-weight: 600; }
+@media (max-width: 599px) {
+  html.nx .nx-controls { gap: 8px; } html.nx .nx-controls .nx-ctl { flex: 0 1 auto; padding: 0 12px; }
+  html.nx .nx-controls .nx-select > .ic { right: 8px; } html.nx .nx-controls .nx-select select { padding-right: 28px; }
+  html.nx .nx-acts [data-do="plan-watch"] { flex: 2; }
+}
