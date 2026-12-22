@@ -105,12 +105,13 @@ function changesOf(P, was, cur, nowMs, skip = [], wxDays = []) {
     .map((x, i) => ({ ...x, i })).sort((a, b) => a.k - b.k || a.i - b.i);
   return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length };
 }
-// The last look first; where nothing has moved since then, the last look on an earlier day. Each says its own time.
+// The last look first; where nothing has moved since then, the last look on an earlier day. Each says its own time. The
+// second is marked `earlier`, since this browser has looked again since: "since yesterday at 22:17", never "since you looked".
 function sinceFor(P, kept, cur, nowMs, skip = [], wxDays = []) {
   if (!kept) return null;
   const a = changesOf(P, kept.cur, cur, nowMs, skip, wxDays); if (a && (a.items.length || a.apart)) return a;
   const anchor = P.briefAnchor(kept, localDay(nowMs)), b = anchor && anchor !== kept.cur ? changesOf(P, anchor, cur, nowMs, skip, wxDays) : null;
-  return b && (b.items.length || b.apart) ? b : a || b;
+  return b && (b.items.length || b.apart || !a) ? { ...b, earlier: true } : a;
 }
 
 // ------------------------------------------------------------------------------------------------ the days ahead
@@ -177,6 +178,12 @@ const greeting = ms => { const h = new Date(ms).getHours(); return h >= 5 && h <
 // The weather is compared for today, the swimmer's days and a watched day, unless the watch keeps its own weather (wx).
 const since = spots => { const seen = watches(), at = today(), swims = swimDays(P().dates(data()).filter(d => d >= at), prefs()); return spots.map(s => { const on = seen.filter(w => w.id === s.id);
   return { s, r: sinceFor(P(), OPENED[s.id], P().briefNote(s, data(), nowMs()), nowMs(), on.filter(w => w.day !== at).map(w => w.day), [at, ...swims, ...on.map(w => w.day)].filter(d => !on.some(w => w.day === d && w.wx))) }; }); };
+// The look the changes are counted from, as words after a sentence. Several looks: no time, and no claim about the last one
+// where any place is compared with an earlier day.
+function sinceWords(rs) {
+  const whens = [...new Set(rs.map(r => r.when))], early = rs.some(r => r.earlier);
+  return whens.length === 1 ? ` since ${early ? '' : 'you looked '}${whens[0]}` : early ? '' : ' since you looked';
+}
 // The head of Home for someone with places saved: { title, html }, or null for app.js's own. No name is asked for or
 // kept, so none is said. Only today is briefed: another day picked is named, and its levels are under the photos.
 function hello(day) {
@@ -184,11 +191,11 @@ function hello(day) {
   const all = mine(); if (!all.length) return nextSwim(day);
   const issued = P().issuedWords(data(), nowMs()).text.replace(/^Issued /, 'Updated ');
   if (day !== today()) return { title: 'Your places', html: `${esc(P().longDate(day))}. ${esc(issued)}. Not a water test.` };
-  const adv = all.filter(advised), got = since(all).filter(x => x.r), moved = got.filter(x => x.r.items.length || x.r.apart), whens = [...new Set(got.map(x => x.r.when))], at = whens.length === 1 ? ` ${whens[0]}` : '';
+  const adv = all.filter(advised), got = since(all).filter(x => x.r), moved = got.filter(x => x.r.items.length || x.r.apart), at = sinceWords(got.map(x => x.r));
   const one = all[0], lv = levelOn(one, day), say = [];
   if (all.length === 1) say.push(adv.length ? 'Official advice against swimming is in place here. Follow it first.' : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
   else say.push(`Today: ${tallySaid(all, day)}.`);
-  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed since you looked${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed since you looked${at}.`) : `Nothing notable has changed since you looked${at}.`);
+  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed${at}.`) : `Nothing notable has changed${at}.`);
   return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
 }
 // Nothing saved but a swim watched: the greeting says that swim, since "Your next swims" is a screen down on a phone.
@@ -210,7 +217,7 @@ function changedHtml(spots) {
   const got = since(spots), moved = got.filter(x => x.r && x.r.items.length).sort((a, b) => a.r.top - b.r.top), still = got.filter(x => x.r && !x.r.items.length && !x.r.apart), fresh = got.filter(x => !x.r);
   if (!moved.length && !still.length && got.some(x => x.r)) return '';   // all of it is under the watched swims
   // The time of the look is said once, in the heading, where it is the same for every place.
-  const whens = [...new Set([...moved, ...still].map(x => x.r.when))], once = whens.length === 1 ? whens[0] : '';
+  const all = [...moved, ...still].map(x => x.r), once = new Set(all.map(r => r.when)).size === 1;
   const li = t => `<li>${esc(t)}</li>`;
   const row = ({ s, r }) => { const rest = r.items.slice(LINES_SHOWN);
     return `<li><b>${placeLink(s)}</b>${once ? '' : `<span class="ret-when">Since ${esc(r.when)}</span>`}<ul>${r.items.slice(0, LINES_SHOWN).map(li).join('')}</ul>${rest.length ? `<details class="ret-more"><summary>${rest.length} more ${rest.length === 1 ? 'change' : 'changes'}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}</li>`; };
@@ -218,7 +225,7 @@ function changedHtml(spots) {
   const older = fresh.some(x => OPENED[x.s.id]), none = moved.length || still.length ? '' : older ? 'No newer forecast since you last looked.' : `Next time you open SwimSignal, this says what has changed at ${spots.length === 1 ? esc(spots[0].name) : 'your places'} since now.`;
   const quiet = !still.length ? '' : !moved.length ? `No change in risk or notices, and no large change in weather or readings${spots.length === 1 ? '' : ` at ${still.length === spots.length ? 'any of your places' : places(still.length)}`}.` : `Nothing notable at ${still.length === 1 ? esc(still[0].s.name) : `your other ${places(still.length)}`}.`;
   const more = moved.slice(CHANGED_SHOWN);
-  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? `Since you looked ${esc(once)}` : 'What has changed'}</h2>
+  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? esc(P().capFirst(sinceWords(all).trim())) : 'What has changed'}</h2>
     ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map(row).join('')}</ul>` : ''}${more.length ? `<details class="ret-more"><summary>Changes at ${more.length} more ${more.length === 1 ? 'place' : 'places'}</summary><ul class="ret-list">${more.map(row).join('')}</ul></details>` : ''}${quiet || none ? `<p class="meta">${quiet || none}</p>` : ''}</section>`;
 }
 
@@ -453,5 +460,5 @@ function init(api) { A = api; OPENED = A.P.readBriefNotes(read(NOTES_KEY)); }
 // watch, watchOf, swimHtml, prefsHtml: Plan's own use of the same watch and the same choices (app.js, nxPlan).
 window.PVReturn = { init, hello, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid,
   watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
-  rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, greeting, comingSaid, readPrefs, suits, suitsSaid, changesOf, sinceFor, swimDays, cameBack, readWatches, notifyHtml } };
+  rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, greeting, comingSaid, readPrefs, suits, suitsSaid, changesOf, sinceFor, sinceWords, swimDays, cameBack, readWatches, notifyHtml } };
 })();
