@@ -521,6 +521,10 @@ Promise.all([DATA + 'lake_observations.v1.json', DATA + 'lake_imagery.v1.json', 
     // a lake this record lacks is said, not swapped for another quietly
     if (h.lake && !LAKES[h.lake]) $('#lake-note').textContent = `That lake is not in this record. Showing ${LAKES[OBS.pilot.sites[0]].water_body} instead; choose another below.`;
     selectLake(LAKES[h.lake] ? h.lake : OBS.pilot.sites[0], h.date);
+    const at = LAKES[h.lake];
+    if (at) LAB.atPlace({ id: at.site_ids?.bathing_water ? at.lake_id : null, name: at.name, title: 'What can satellite images tell us about this lake?', sections: ['s-lake', 's-record'],
+      say: at.latest ? `How green its open water looked on clear days. The last clear reading was on ${fmt(at.latest.date)}.` : 'Nothing yet: we have no clear reading of it.',
+      limit: 'It cannot tell harmful algae from harmless, or show the water today. Cloudy days are left blank.' });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); renderNotes(); drawAtlasMap(); }, 150); });
     window.addEventListener('hashchange', () => { const k = readHash(); if (k.lake && (k.lake !== S.lake || k.date !== S.date)) selectLake(k.lake, k.date); });
   })

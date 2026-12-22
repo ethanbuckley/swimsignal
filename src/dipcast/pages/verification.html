@@ -302,12 +302,12 @@ async function main() {
   // Without a live E. coli section it goes to the offline E. coli test, or the end of the offline tests.
   // With it, the three exhibits that test the estimate, or the rain line, on samples no model had seen: rivers, lakes and
   // beaches (11 Dec 2026, docs/DESIGN.md "The Research Lab from the pages that ask its questions"). Words, no figures.
-  const route = (dir, n, name, line) => `<li><a href="/lab/${dir}/"><img src="lab/assets/covers/${dir}.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Research Lab · Exhibit ${n}</small><b>${name}</b>${line}</span></a></li>`;
+  const route = (dir, name, line) => `<li><a href="/lab/${dir}/"><img src="lab/assets/covers/${dir}.jpg" alt="" width="160" height="160" loading="lazy"><span><small>Research Lab</small><b>${name}</b>${line}</span></a></li>`;
   const exhibit = `<ul class="routes">${[
-    route('forecasts', 3, 'How good are the forecasts?', 'Every past E. coli sample, one by one, against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.'),
-    route('rivers', 7, "A river's bad days", 'River samples no model had seen, in summer and in winter: the estimate put the bad days in order, rain alone nearly matched it, and its chance of a result over 900 was too low.'),
-    route('lakes', 8, 'A lake the model has never seen', "Lakes it knew nothing about: it put the days in order, but a typical lake's level was wrong. Given each lake's own samples, its range held on years it never saw."),
-    route('beach-rain', 10, 'Rain at the beach', "Each beach's past samples, split by the rain in the 2 days before, and the test on seasons the model never saw. Past samples, not a chance for today."),
+    route('forecasts', 'How often did our experimental E. coli model identify high readings?', 'Every past E. coli sample, one by one, against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.'),
+    route('rivers', 'Does the E. coli model know more than the rain does?', 'River samples no model had seen, in summer and in winter: the estimate put the bad days in order, rain alone nearly matched it, and its chance of a result over 900 was too low.'),
+    route('lakes', 'Does our model work at a lake it has never seen?', "Lakes it knew nothing about: it put the days in order, but a typical lake's level was wrong. Given each lake's own samples, its range held on years it never saw."),
+    route('beach-rain', 'Are beach samples worse after rain?', "Each beach's past samples, split by the rain in the 2 days before, and the test on seasons the model never saw. Past samples, not a chance for today."),
   ].join('')}</ul>`;
   if (E && E.n_scored) {
     const eo = E.overall;

@@ -1,6 +1,7 @@
 """The Research Lab as the build writes it to lab/: every file a page or script reads is there, and nothing points
 back into the repository (prototypes/research-lab/ reads data/research/ as committed; the site cannot)."""
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -83,7 +84,7 @@ def test_the_sites_shell(site):
 def test_exhibits_end_with_the_next_and_the_way_back(site):
     for d in ("lake-from-space", "pollution", "forecasts", "workspace", "sampling", "overflow-ledger", "rivers", "lakes", "algae-weather", "beach-rain", "storm"):
         s = (site / "lab" / d / "index.html").read_text()
-        assert '<nav class="pager" aria-label="Exhibits">' in s and ">Back to the forecasts</a>" in s, d
+        assert '<nav class="pager" aria-label="More research">' in s and ">Back to the forecasts</a>" in s, d
 
 
 def test_the_pager_names_each_exhibit_by_its_own_title(site):
@@ -91,7 +92,7 @@ def test_the_pager_names_each_exhibit_by_its_own_title(site):
     weather", names no page used, and exhibit 1 led back to "All seven exhibits" of nine."""
     lab = site / "lab"
     front = (lab / "index.html").read_text()
-    exhibits = re.findall(r'<a [^>]*href="([a-z-]+/)"', front)
+    exhibits = re.findall(r'<a class="ex" href="([a-z-]+/)"', front)
     titles = {d: re.search(r"<h1[^>]*>(.*?)</h1>", (lab / d / "index.html").read_text(), re.S)[1].strip() for d in exhibits}
     assert len(titles) == 11
     for d in titles:
@@ -100,15 +101,55 @@ def test_the_pager_names_each_exhibit_by_its_own_title(site):
             if href:
                 assert name == titles[href], (d, href, name)
             else:
-                assert "All eleven exhibits" in small and name == "Research Lab", (d, small)
+                assert "All our research" in small and name == "Research Lab", (d, small)
 
 
-def test_covers_are_not_controls(site):
-    s = (site / "lab" / "index.html").read_text()
-    assert s.count("LAB.drawMap(") == 7 and s.count("inert: true") == 7
-    assert s.count('<div class="cover" aria-hidden="true">') == 11 and ".ex .cover * { pointer-events: none; }" in s
-    covers = site / "lab" / "assets" / "covers"
-    assert sorted(f.name for f in covers.iterdir()) == ["algae-weather.jpg", "beach-rain.jpg", "forecasts.jpg", "lake-from-space.jpg", "lakes.jpg", "overflow-ledger.jpg", "pollution.jpg", "rivers.jpg", "sampling.jpg", "storm.jpg", "workspace.jpg"]
+def test_the_front_page_asks_and_answers(site):
+    """22 December 2026: eleven questions in four groups, each a link to the page whose title is the same question, with
+    its answer and the kind of evidence it rests on, each kind explained at the foot. No exhibit numbers."""
+    lab = site / "lab"
+    s = (lab / "index.html").read_text()
+    rows = re.findall(r'<li><a class="ex" href="([a-z-]+)/"><h3>(.*?)</h3><p>(.*?)</p>.*?<p class="kind">(.*?)</p></a></li>', s)
+    assert len(rows) == 11 and s.count('<section class="grp">') == 4
+    said = dict(re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", s))
+    for d, q, answer, kind in rows:
+        assert re.search(r"<h1[^>]*>(.*?)</h1>", (lab / d / "index.html").read_text(), re.S)[1] == q
+        assert answer and kind in said
+    assert "Exhibit" not in re.sub(r"<!--.*?-->|<script.*?</script>|<style.*?</style>", "", s, flags=re.S)
+    covers = lab / "assets" / "covers"   # still on the Research and Accuracy pages
+    assert sorted(f.stem for f in covers.iterdir()) == sorted(d for d, *_ in rows)
+
+
+def test_the_front_pages_figures_are_the_files_own(site):
+    """The answers are written out, so each figure in them is held to the file it came from."""
+    lab, data = site / "lab", build_site.ROOT / "data" / "research"
+    s = (lab / "index.html").read_text()
+    r = json.loads((lab / "forecasts" / "exploration.json").read_text())["ecoli"]["river"]
+    m = r["at_line"]["model"]
+    assert f"identified {m['hits']} of {r['over_900']} high readings at rivers, and raised {m['false_alarms']} false alarms" in s
+    e = json.loads((data / "coastal_rain_history.v1.json").read_text())["nations"]["england"]
+    assert f"{100 * e['after_rain']['share_over_500']:.1f}% of samples were high after rain, against {100 * e['dry']['share_over_500']:.1f}% after two dry days" in s
+    g = json.loads((lab / "sampling" / "gaps.json").read_text())["spots"]
+    assert f"no lab samples for {sum(not x['ea'] and not x['local'] for x in g)} of the {len(g)} spots" in s
+    w = json.loads((lab / "algae-weather" / "reads.json").read_text())["weights"]["tmax"]
+    assert f"a week {w['sd']:.1f} °C warmer than usual raises the odds of algae being seen by about {round(100 * (math.exp(w['per_sd']) - 1))}%" in s
+    led = json.loads((data / "overflow_ledger.v1.json").read_text())
+    per: dict = {}
+    for links in led["overflows"]["links"]:
+        for ln in links or []:
+            per.setdefault(ln[0], []).append(ln[1])
+    assert f"At {sum(max(v) >= sum(v) / 2 for v in per.values())} of the {len(per)} spots with an overflow upstream" in s
+
+
+def test_a_page_opened_from_a_place_leads_with_it(site):
+    """22 December 2026: from a place's page, the place's name came 1,500 to 3,500 px down a phone's page."""
+    lab = site / "lab"
+    js = (lab / "lab.js").read_text()
+    assert "function atPlace(" in js and 'class="to-spot"' in js
+    for f in ("pollution/pollution.js", "sampling/sampling.js", "overflow-ledger/ledger.js", "forecasts/forecasts.js",
+              "lake-from-space/exhibit.js", "algae-weather/algae.js", "workspace/workspace.js"):
+        assert "LAB.atPlace({" in (lab / f).read_text(), f
+    assert "Nearest, by model time" not in (lab / "pollution" / "pollution.js").read_text()   # no headline arrival time
 
 
 def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
@@ -123,8 +164,8 @@ def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
     # Exhibits 5 and 6: the samples held, and the overflows counted with the largest one's share of the summed weight.
     ea, local, y0, y1 = by["thames-henley"]["sg"]
     assert ea >= 0 and local >= 0 and y0 <= y1
-    n, top = by["thames-henley"]["lg"]
-    assert n > 1 and 0 < top <= 1
+    n, top, half = by["thames-henley"]["lg"]
+    assert n > 1 and 0 < top <= 1 and 1 <= half <= n
     assert by["bw-uke4100-08901"]["sg"][0] > 0   # Ilkley's EA samples
     assert "lab" in build_site.DETAIL_FIELDS   # a spot's own file, not the list's
     # What each exhibit shows there (11 December 2026), for the place's Research Lab tile: readings, not test scores.
@@ -338,7 +379,7 @@ def test_an_exhibits_opening_holds_back_what_would_move_until_its_answer_is_writ
     for p in pages:
         s = p.read_text()
         assert 'id="front-answer"' in s, p
-        assert "lab.css?v=16" in s and "lab.js?v=9" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
+        assert "lab.css?v=17" in s and "lab.js?v=10" in s, p   # a cached old lab.js beside the new lab.css would hide for 4 s
 
 
 def test_exhibit_3_says_why_its_sample_count_is_not_the_models(site):
@@ -372,17 +413,6 @@ def test_exhibit_10_reads_the_beach_pages_own_file_and_is_dated(site):
     part = json.loads((lab / "refresh.json").read_text())["parts"]["beach-rain"]
     assert part["as_of"] == "2026-12-04" or part["as_of"] >= "2026-12-04"
     assert 'data-asof="beach-rain"' in (lab / "beach-rain" / "index.html").read_text()
-
-
-def test_the_front_says_where_on_the_site_each_result_is_used(site):
-    """11 December 2026: each exhibit's tile on the Lab's front page ends with a line on where its result is used on
-    the site, or that it is not on a place's page."""
-    front = (site / "lab" / "index.html").read_text()
-    tiles = re.findall(r'<a class="ex" href="([a-z-]+)/">(.*?)</a>\n', front, re.S)
-    assert len(tiles) == 11
-    for folder, body in tiles:
-        used = re.findall(r'<p class="used">(On the site: [^<]+)</p>', body)
-        assert len(used) == 1 and used[0].endswith("."), folder
 
 
 # The pages where a reader has the question an exhibit answers, and the exhibits each links (docs/DESIGN.md, "The

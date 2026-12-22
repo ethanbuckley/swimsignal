@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Research Lab exhibit 2, "Where does the pollution go?". Built into the site at lab/ by scripts/build_site.py write_lab, which points the data reads at
      lab/data/ and the fonts at the site's own; served from the repository root, it reads data/research/ as committed. -->
-<title>Where does the pollution go? · SwimSignal Research Lab</title>
+<title>How does our model estimate spill travel? · SwimSignal Research Lab</title>
 <meta name="description" content="Every monitored storm overflow upstream of a listed swim spot in England, the mapped rivers joining them, and the forecast model's settings for travel time and weight.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="../lab.css?v=16">
+<link rel="stylesheet" href="../lab.css?v=17">
 <link rel="stylesheet" href="pollution.css?v=4">
 </head>
 <body class="lab">
@@ -18,8 +18,8 @@
 
 <div class="front"><div class="wrap">
   <div>
-    <h1>Where does the pollution go?</h1>
-    <p class="q">When an overflow spills upstream of a swim spot, how strongly does the forecast count it, and when might its water arrive?</p>
+    <h1>How does our model estimate spill travel?</h1>
+    <p class="q">When an overflow spills upstream of a swim spot, how strongly does the forecast count it, and how does it work out the journey?</p>
     <div class="answer" id="front-answer">Loading the network…</div>
     <p class="status" id="front-status"></p>
     <p class="status" data-asof="paths,catalogue" data-base="../"></p>
@@ -43,7 +43,7 @@
     <dl class="facts" id="sp-facts"></dl>
     <div class="netrow">
       <figure class="netmap"><div class="drawn-map" id="net"></div><div class="map-key" id="net-key"></div></figure>
-      <div class="clock" id="clock"></div>
+      <details class="clock-fold"><summary>The model's clock, an illustration</summary><div class="clock" id="clock"></div></details>
     </div>
   </div></section>
 
@@ -75,9 +75,9 @@
     <ol class="qs" id="qs"></ol>
   </div></section>
   <section class="sec"><div class="wrap">
-    <nav class="pager" aria-label="Exhibits">
-      <a class="prev" href="../lake-from-space/"><small>&larr; Exhibit 1</small><b>The lake from space</b></a>
-      <a class="next" href="../forecasts/"><small>Exhibit 3 &rarr;</small><b>How good are the forecasts?</b></a>
+    <nav class="pager" aria-label="More research">
+      <a class="prev" href="../storm/"><small>&larr; Before</small><b>How does a storm move down a river?</b></a>
+      <a class="next" href="../overflow-ledger/"><small>Next &rarr;</small><b>How much of a forecast rests on one overflow?</b></a>
     </nav>
     <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a></p>
   </div></section>
@@ -92,7 +92,7 @@
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
-<script src="../lab.js?v=9"></script>
-<script src="pollution.js?v=6"></script>
+<script src="../lab.js?v=10"></script>
+<script src="pollution.js?v=7"></script>
 </body>
 </html>

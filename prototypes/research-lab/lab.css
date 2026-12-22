@@ -339,3 +339,21 @@ footer.foot p { max-width: 90ch; }
 .o-short { display: none; }
 @media (max-width: 520px) { .o-row { grid-template-columns: 4em 1fr; gap: 6px; } .o-labels { font-size: 11px; } .o-long { display: none; } .o-short { display: inline; } }
 .o-wide { overflow-x: auto; }
+
+/* ------------------------------------------------------------------ opened from a place's page (lab.js, atPlace) */
+.at-place .crumb .wrap { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.at-place .crumb a:not(.to-spot) svg { display: none; }
+.at-place .crumb a:not(.to-spot) { color: var(--muted); font-weight: 400; }
+.at-place .sec-head .no { display: none; }   /* its sections are no longer in the numbered order */
+.at-place .front .wrap { display: block; }
+.at-name { margin: 0 0 4px; font-size: var(--fs-note); font-weight: 600; color: var(--muted); }
+.at-place .front h1 { max-width: 24ch; }
+.at-say { margin: 12px 0 0; max-width: 46ch; font-size: 20px; line-height: 1.4; color: var(--ink); }
+.at-limit { margin: 10px 0 0; max-width: 62ch; color: var(--muted); }
+.every h2 { max-width: 32ch; }
+.every-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.every-in > * { margin: 0; }
+@media (min-width: 900px) { .every-in > figure, .every-in > .hero-tile { max-width: 560px; } }
+.every-in .overview, .every-in .ledger, .every-in .hero-tile { background: var(--card); border-radius: var(--tile); padding: 16px; }
+@media (min-width: 900px) { .netrow:has(.clock-fold:not([open])) { grid-template-columns: minmax(0, 1fr); } .netrow:has(.clock-fold:not([open])) .netmap { max-width: 760px; } }
+.clock-fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--link); font-weight: 600; font-size: var(--fs-note); }

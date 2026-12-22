@@ -838,22 +838,28 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 .rv-close { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--float); color: var(--ink); cursor: pointer; }
 .rv-close .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
 
-/* ---------------------------------------------------------------- explore the evidence */
-/* The Research Lab's exhibits that hold this place's record (app.js, labHtml), as the routes the earlier page and the
-   Research page draw (page.css, .routes; docs/DESIGN.md, "The manner on the forecast pages"): the cover in an ink
-   hairline, "Exhibit n" in the figure label's face, the name in the serif, one line, between hairlines. No card. */
-.labx { margin: 36px var(--gutter) 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.labx > h3 { font: 600 var(--fs-head)/1.2 var(--font-display); }
-.labx > .meta { margin-top: 12px; max-width: 68ch; }
-.labx .routes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
-.labx .routes a { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: var(--fs-note); line-height: 1.4; }
-.labx .routes img { display: block; width: 56px; height: 56px; border-radius: var(--radius); background: var(--card); }   /* the Lab's light drawn covers, no ink frame (11 December 2026) */
-.labx .routes small { display: block; font: 600 var(--fs-meta)/1.3 var(--font-text); color: var(--muted); }   /* the text face, as the Lab itself has had since 8 December 2026 */
-.labx .routes b { display: block; margin: 2px 0 4px; font: 600 var(--fs-body)/1.3 var(--font-display); color: var(--link); }
-.labx .routes a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
-@media (min-width: 620px) { .labx .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* From 960 px its two columns are the page's own two, so the exhibits line up with the sections above them. */
-@media (min-width: 960px) { .labx .routes { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; } }
+/* ---------------------------------------------------------------- what our research found here */
+/* Questions answered for this place (app.js, labHtml), one under another in the sheet; and the one finding on Upstream's
+   tile (labUpstream), whose link sits over the tile's own button. */
+.labx .q { padding: 18px 0; border-top: 1px solid var(--line); }
+.sec-body .q[data-q] > h3 { padding-bottom: 8px; font: 600 var(--fs-body)/1.3 var(--font-text); color: var(--ink); }
+.labx .q p { margin: 0; line-height: 1.45; }
+.labx .q .q-limit { margin-top: 6px; font-size: var(--fs-note); color: var(--muted); }
+.labx .q > a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 600; color: var(--link); }
+.labx > .meta, .labx .sec-body > .meta { padding-top: 14px; border-top: 1px solid var(--line); }
+.q-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.q-dots i { width: 16px; height: 16px; border: 2px solid #a32d2d; border-radius: 50%; box-sizing: border-box; }
+.q-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 10px; font-size: var(--fs-meta); color: var(--muted); }
+.q-key i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border: 2px solid #a32d2d; border-radius: 50%; box-sizing: border-box; vertical-align: -1px; }
+.q-dots i.hit, .q-key i.hit { background: #a32d2d; }
+.q-key i.here { border-color: var(--ink); background: #fff; } .q-key i.rest { border: 1px solid #8a979d; background: #fff; }
+.q-map svg { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: var(--radius); }
+.labx .q-map .q-key { margin-bottom: 12px; }
+.m-land { fill: #e4eceb; } .m-river { fill: none; stroke: #5e9aa6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.m-rest { fill: #fff; stroke: #8a979d; stroke-width: 1.2; } .m-top { fill: #a32d2d; stroke: #fff; stroke-width: 1.5; } .m-here { fill: none; stroke: #0c2a30; stroke-width: 3; }
+.sec-said .found { display: block; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); max-width: 62ch; font-size: var(--fs-note); line-height: 1.45; }
+.found b { display: block; font-weight: 600; } .found > span { display: block; }
+.found a { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 600; color: var(--link); }
 /* The foot's links wrap as a line of text; each is a word's height, as on every other page's foot. */
 .foot-links { line-height: 1.9; }
 
@@ -1208,7 +1214,7 @@ button.rd-col:focus-visible { outline: 2px solid var(--focus); outline-offset: 1
   .sec-body details > summary::after, .sec-body details > summary::before { display: none; }
 }
 /* In the record's sheet, what each figure was tested on and the Lab's exhibits follow the record under a rule. */
-.record .tested, .record .labx { margin: 28px 0 0; }
+.record .tested { margin: 28px 0 0; }
 /* Elsewhere has no tile (8 December 2026): the answer's buttons open it as a sheet, so shut it takes no room, and
    open only its sheet shows. Printed it is whole, as every section is. */
 @media screen {
