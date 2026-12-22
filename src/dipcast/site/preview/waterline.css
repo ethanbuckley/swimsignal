@@ -72,6 +72,8 @@ html.wl .r1 { --d: 7px !important; } html.wl .r2 { --d: 13px !important; } html.
 html.wl .wl-lv { color: var(--k); font-weight: 600; }
 /* Where swimming is advised against or not permitted, the level is words in no level's colour (app.js, wlWord, nxPlaceChip). */
 html.wl .nx-chip.nx-apart, html.wl .wl-lv.wl-apart { --c: var(--unknown); --k: inherit; font-weight: 500; white-space: normal; }
+/* Its five days too: the length and the word say how much, and no level's colour says go. */
+html.wl .is-apart :is(.wl-m, .wl-lv, .nx-cell) { --c: var(--unknown); --k: var(--ink); --t: var(--t-none); }
 html.wl button .nx-chip.nx-apart { white-space: nowrap; } html.wl .nx-apartline { margin: 10px 0 0; }
 /* A level in a line of text: its word, and its mark hanging beside it. */
 html.wl.nx .nx-chip { min-height: 22px; padding: 0; background: none; color: var(--k); font-size: 14px; font-weight: 600; gap: 8px; align-items: center; }
