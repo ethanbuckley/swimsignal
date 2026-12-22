@@ -35,6 +35,11 @@ test('the level is said as what it is a risk of, never "Low risk" alone', () => 
   for (const t of [text, pic.notice, pin.words]) assert.match(t, /Oxford City Council advises against swimming here/);
   for (const t of [text, pic.head, pin.words, row.words]) assert.doesNotMatch(t, /low risk/i);
   assert.equal(pin.advised, true);
+  // The day strip's own words, the five days' sentence built from them, and the table behind the level.
+  assert.deepEqual([NO, OK].map(s => M.dayTabs(s, DATA)[0].said), ['Tuesday 22 December: sewage spill risk: low', 'Tuesday 22 December: low risk']);
+  const FD = require(path.join(SITE, 'preview', 'fivedays.js')), five = FD.html(FD.model(NO, DATA, NOW, M));
+  assert.match(five, /Tuesday 22 December\. Sewage spill risk: low\./); assert.doesNotMatch(five.replace(/aria-label="[^"]*"/g, ''), /low risk/i);
+  const lev = M.ledger(NO, DAYS[0], DATA, NOW).find(r => r.key === 'level'); assert.deepEqual([lev.value, lev.cls], ['Sewage spill risk: low', 'lv-ink']);
 });
 
 test('never counted as low, nearest at low risk, a lower day or a plan', () => {
