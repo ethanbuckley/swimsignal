@@ -10016,8 +10016,8 @@ line runs through it: what a swimmer reads first above the water, what is behind
 
 - **Two surfaces.** The bank is the light page. The deep is dark water. Both use the same token names (`--ink`,
   `--muted`, `--line`), set in two blocks at the top of `waterline.css`, so a part drawn with tokens works on either.
-- **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
-  and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
+- **Where the wave goes.** Home, a place, an area and About. Plan, Map, Saved, search and the other prose pages use the
+  colours, type and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
   the table was harder to read).
 - **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water, a white
   column in a place's five days, and filled ink on the other light pages. No risk colour marks a selection.
@@ -10382,3 +10382,25 @@ On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.m
   forecast the waves and wind are. "Not forecast by SwimSignal" and the share card stay, since the forecasts are the Met Office's.
 - **What was tested is under the figures, in a fold** (**new**), with its limits, how to read an offshore wind, and 999.
 - **No colour, score or word on whether to swim** (already decided).
+
+## About, redrawn (22 December 2026)
+
+Ethan said the About page looked dated and lacking. It was 4,815 px tall on a laptop and 7,841 px on a phone, in one
+narrow column, and nothing on it looked like Home or a place's page. Its styles are in the page itself, as the coverage
+page's are, so no other page changes.
+
+- **The wave and the dark water** (**reversing** "no wave on the prose pages", 21 December, for About alone). The wave means the
+  same as elsewhere: above it, what a reader sees first; below it, how the forecast is made.
+- **The four steps sit on a drawn river** (**new**), from its tributaries to the place. On a phone the river runs down the
+  side. The words carry the meaning, so the drawing is hidden from screen readers.
+- **"Low does not mean clean, or safe to swim" is a white panel beside the levels** (**reversing** its place as the larger last
+  line of "What it cannot see"). The list keeps its line, at the size of the rest.
+- **"What it cannot see" keeps every word** (already decided: the forecast record prints it). The first words of each line are bold.
+- **A bar under each of the two scores** (**new**). The build sets its length from the same figure (`--share`).
+- **No contents rail and no dotted row of links** (**reversing** "About on the wide frame", 5 December, for About). Each heading
+  stands beside its text, and the pages the menu does not carry are a list with a line on each. Every address other
+  pages link to (`#ecoli`, `#embed` and the rest) still lands.
+- **"5 days" and "Free" are no longer figures** (**reversing**, 5 December). The first sentence says both. The distance traced
+  upstream takes their place.
+- **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
+  hourly beach conditions off or on.

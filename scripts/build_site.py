@@ -4252,8 +4252,8 @@ def with_warning_words(html: str, verification: Path) -> str:
                  f"the spill model learned from. At the other companies, so far, it warned of "
                  f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
     if figures:
-        html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
-                                        f'<div><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
+        html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div style="--share:{percent(hit)}"><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
+                                        f'<div style="--share:{percent(true)}"><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
     return WARN_FIGURES.sub(lambda m: m.group(1) + said + m.group(2), html, count=1)
 
 
