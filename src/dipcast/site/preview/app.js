@@ -483,7 +483,7 @@ function nxResults(day) {
   const mine = mineOf(), shown = (mine.length ? [...mine.slice(0, 5), ...(mine.length === 1 ? wlBeside(mine[0], day) : [])] : wlCovers(day, 9)).map(s => s.id), t = P.tally(DATA.spots, day), n = {};
   for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
   const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Advised against or not permitted'], ['other', 'No daily level']].filter(([k]) => n[k]);
-  return `<div class="w-deep"><div class="w-in">${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}${here ? nxNearby(day) : ''}
+  return `<div class="w-deep"><div class="w-in">${here ? nxNearby(day) : ''}${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}
       <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} river and lake spots at low risk ${esc(dayWord(day))}</h2>
         <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
         <div class="w-map"><div id="w-dots">${wlDots(day)}</div><div class="w-quickview" id="w-quickview" hidden></div>
@@ -534,7 +534,7 @@ function nxBrief() {
 }
 function nxNearby(day) {
   const near = P.nearest(DATA.spots, here, day, 6);
-  return `<section class="nx-sec nx-nearby" aria-labelledby="near-h"><div class="nx-h"><h2 id="near-h">Nearby</h2><button type="button" class="textbtn" data-do="unlocate">Stop using my location</button></div>
+  return `<section class="nx-sec nx-nearby" aria-labelledby="near-h"><div class="nx-h"><h2 id="near-h" tabindex="-1">Near you</h2><button type="button" class="textbtn" data-do="unlocate">Stop using my location</button></div>
     <ul class="nx-list nx-cols">${near.map(r => nxRow(r, day)).join('')}</ul><p class="meta">Miles in a straight line. Your location stays in this browser.</p></section>`;
 }
 // ---------------------------------------------------------------- an area: its days, then every place in it
@@ -580,7 +580,7 @@ function nxPlan() {
     ${stale()}
     <div class="nx-body">
       <nav class="daytabs nx-days" aria-label="Day of the swim"><ol>${dates().map(dayBox).join('')}</ol></nav>
-      <div class="nx-controls">${J ? `<label class="nx-select jw-when" for="plan-when"><span class="sr">What time</span><select id="plan-when">${J.options(PLAN.when)}</select>${IC.down}</label>` : ''}<label class="nx-select" for="plan-within"><span class="sr">How far</span><select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select>${IC.down}</label>
+      <div class="nx-controls">${J ? `<label class="nx-select jw-when" for="plan-when"><span class="sr">What time</span><select id="plan-when">${J.options(PLAN.when, PLAN.day)}</select>${IC.down}</label>` : ''}<label class="nx-select" for="plan-within"><span class="sr">How far</span><select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select>${IC.down}</label>
         <button type="button" class="nx-ctl" data-do="jump" data-to="nx-filters" aria-label="Filters${act ? ': 1 on' : ''}">${NX_IC.filter}Filters${act ? '<span class="nx-badge" aria-hidden="true">1</span>' : ''}</button></div>
       ${PLAN.kind !== 'all' ? `<p class="kind-on"><span>Only ${esc(({ river: 'rivers', lake: 'lakes', sea: 'beaches and sea', designated: 'designated bathing waters' })[PLAN.kind] || PLAN.kind)}</span><button type="button" class="textbtn" data-do="plan-all">Show all waters</button></p>` : ''}
       <div id="answer">${nxPlanAnswer()}</div>
@@ -2661,7 +2661,11 @@ function aroundHtml(s) {
     for (let i = 0; i < signs.length; i++) for (let j = -1; j < i; j++) { const q = j < 0 ? { x: 0, y: 0 } : signs[j], p = signs[i], gap = j < 0 ? 32 : 36, dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
       if (d < gap) { moved = true; const ux = d ? dx / d : Math.cos(i), uy = d ? dy / d : Math.sin(i), step = (gap - d) / 2 + .5; p.x += ux * step; p.y += uy * step; if (j >= 0) { q.x -= ux * step; q.y -= uy * step; } } }
     if (!moved) break; }
-  const draw = `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(m => `<text class="ar-m" y="${m / reach * R + 13}">${num(m)} m</text>`).join('')}<text class="ar-m" y="${-R - 8}">N</text>
+  // A ring's distance is written on the part of it with no sign over it: straight down if that is clear, else round to a side.
+  const ringName = m => { const r = m / reach * R, spots = [90, 60, 120, 30, 150, -30, -150, -60, -120].map(d => { const a = d * Math.PI / 180, x = Math.cos(a) * (r + 22), y = Math.sin(a) * (r + 9) + 4;
+      return { x, y, clear: Math.min(...signs.map(p => Math.hypot((p.x - x) * .75, p.y - y))) }; });
+    const p = spots.find(q => q.clear >= 26) || spots.reduce((q, z) => z.clear > q.clear ? z : q); return `<text class="ar-m" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}">${num(m)} m</text>`; };
+  const draw = `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(ringName).join('')}<text class="ar-m" y="${-R - 8}">N</text>
     ${near.map((x, i) => `<path class="ar-tie" d="M${at[i].x.toFixed(1)} ${at[i].y.toFixed(1)}L${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)}"/><circle class="ar-dot" cx="${at[i].x.toFixed(1)}" cy="${at[i].y.toFixed(1)}" r="3"/>`).join('')}
     <circle class="ar-here" r="9"/>${near.map((x, i) => `<g transform="translate(${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)})"><circle class="ar-sign" r="15"/><g transform="translate(-10 -10)">${x.ic.replace('<svg', '<svg width="20" height="20"')}</g></g>`).join('')}</svg>`;
   return `<div class="ar"><figure class="ar-fig">${draw}</figure><div class="ar-side"><ul class="ar-list">${near.map(x => `<li><button type="button" class="ar-row" data-do="jump" data-to="${x.to}"><span class="ar-ic">${x.ic}</span><span class="ar-name"><b>${esc(x.name || x.kind)}</b>${x.name ? `<span class="meta">${esc(x.kind)}</span>` : ''}</span><span class="ar-far">${awaySaid(x.m)}</span>${NX_IC.chev}</button></li>`).join('')}</ul>
@@ -2896,7 +2900,7 @@ function pnCondTail(s, day) {
 function pnLevel(s, day) {
   const a = P.answer(s, day, DATA, now());
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
-    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error ? ' · The level here is the same every day.' : ''}</p>
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2></section>`;
 }
@@ -2942,9 +2946,9 @@ function pnDays(s, day) {
     <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, estimate</span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
-  // The section's own parts (fivedays.js): the day in full sentences, what each row is, and how current each input is.
+  // The section's own parts (fivedays.js): the day's figures as sentences, one to a row, what each row is, and how current each input is.
   const whole = F.html(m, day), cutOut = re => (re.exec(whole) || [''])[0];
-  const read = cutOut(new RegExp(`<p class="fd-read" data-fd-read="${day}"[^>]*>[\\s\\S]*?<\\/p>`)).replace(' hidden', ''), adv = cutOut(/<p class="fd-adv"[\s\S]*?<\/p>/), footN = cutOut(/<p class="meta" id="fd-foot">[\s\S]*?<\/p>/), fresh = cutOut(/<details class="fd-fresh">[\s\S]*?<\/details>/);
+  const read = `<dl class="w-facts">${F.factsOf(m.cols[at]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`, adv = cutOut(/<p class="fd-adv"[\s\S]*?<\/p>/), footN = cutOut(/<p class="meta" id="fd-foot">[\s\S]*?<\/p>/), fresh = cutOut(/<details class="fd-fresh">[\s\S]*?<\/details>/);
   return { html, read: `${adv}${read}<details class="wl-fold"><summary>What each row is, and how current</summary>${footN}${fresh}</details>` };
 }
 // What was measured here: the last count from a laboratory, with its date, on a label of its own. Never beside the
@@ -3009,7 +3013,7 @@ function pnPlaceHtml(s) {
     <div class="w-deep"><div class="w-in">
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
-          ${s.error ? '' : '<p class="w-how">Worked out from the rain and the storm overflows upstream, not from a test of the water. Not a safety check.</p>'}${alerts}</section>
+          ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
         ${pt ? '' : pnMeasured(s)}</div>
       ${share}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
@@ -3541,7 +3545,8 @@ app.addEventListener('click', e => {
     if (act === 'nx-mfind') { const s = spotOf(b.dataset.id); if (!s) return; nxMapQ = ''; const box = document.getElementById('mq'); if (box) { box.value = ''; box.blur(); }
       const o = document.getElementById('mq-offers'); if (o) o.innerHTML = ''; window.PVMap.homeTo(s, 12); if (nxShow) nxShow.pick(s.id); return; }
     if (act === 'nx-act') { const k = b.dataset.act; if (k) planSet({ act: k }); else { delete PLAN.act; planSet({}); } return; }
-    if (act === 'locate') { locate(() => draw()); return; }
+    // Near me on Home goes to the list it brings, which starts below the photos: the press had looked as if nothing happened.
+    if (act === 'locate') { locate(() => { draw(); const near = document.querySelector('.nx-nearby'); if (near) { near.id = 'near-you'; jump('near-you'); } }); return; }
     if (act === 'unlocate') { here = null; hereNote = ''; draw(); return; }
     if (act === 'miles') { miles = Number(b.dataset.miles) || 20; draw(); return; }
     if (act === 'sec') { const sec = b.closest('section.sec[data-sec]'); if (!sec) return;

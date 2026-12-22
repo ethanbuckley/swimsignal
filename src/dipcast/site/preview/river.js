@@ -20,6 +20,8 @@ const rcTime = ms => rcUk(ms, { hour: '2-digit', minute: '2-digit' });
 const rcDay = ms => rcUk(ms, { weekday: 'short' });
 const rcWhen = ms => `${rcUk(ms, { weekday: 'short', day: 'numeric', month: 'short' })}, ${rcTime(ms)}`;
 const rcM = mm => (mm / 1000).toFixed(2);
+// The gap between two levels, from the figures as shown: 1.12 m and 0.37 m are 0.75 m apart, whatever the millimetres say.
+const rcGap = (a, b) => (Math.abs(Number(rcM(a)) - Number(rcM(b)))).toFixed(2);
 
 // The file's series as [{t, mm}], one a slot, mm null where the gauge sent nothing. [] for a file that cannot be read.
 function rcPoints(doc) {
@@ -144,7 +146,7 @@ function rcSinceWords(f, lake) {
   const top = Number(f.range.high_m).toFixed(close ? 3 : 2);
   const early = f.peak_at_start ? ' (it may have been higher before these readings start)' : '';
   const peak = `The highest reading in the last 7 days was ${rcM(f.peak_mm)} m, at ${at(f.peak_at)}${early}.`;
-  const nowSaid = f.below_peak_mm > 0 ? `The latest is ${rcM(f.now_mm)} m, ${rcM(f.below_peak_mm)} m below that.` : 'The latest reading is that highest one.';
+  const nowSaid = f.below_peak_mm > 0 ? rcGap(f.peak_mm, f.now_mm) === '0.00' ? `The latest is ${rcM(f.now_mm)} m, less than 0.01 m below that.` : `The latest is ${rcM(f.now_mm)} m, ${rcGap(f.peak_mm, f.now_mm)} m below that.` : 'The latest reading is that highest one.';
   const miss = f.missing ? ` ${f.missing} of ${f.slots} readings are missing.` : '';
   if (!f.ever_above) return { k: 'inside', said: `${peak} No reading was above the usual range (top ${top} m). ${nowSaid}${miss}` };
   const from = f.above_from_start ? 'since before these readings start' : `from ${at(f.above_from)}`;
@@ -176,7 +178,7 @@ function rcScale(f) {
   const band = !f.ever_above ? ['Usual range', 'Not above it', `Top is ${top} m`]
     : f.above_now ? ['Usual range', `${m(f.over_top_mm)} above`, `Top is ${top} m. Above ${f.above_from_start ? 'since before these readings' : `from ${at(f.above_from)}`}`]
     : ['Usual range', 'Back inside', `${f.back_gap ? `Between ${at(f.last_above_at)} and ${at(f.back_at)}` : `Since ${at(f.back_at)}`}. Top is ${top} m`];
-  const figs = rcFigs([['Latest', m(f.now_mm), f.below_peak_mm > 0 ? `${m(f.below_peak_mm)} below the highest` : 'The highest of the 7 days'], ['Highest in 7 days', m(f.peak_mm), at(f.peak_at)], band]);
+  const figs = rcFigs([['Latest', m(f.now_mm), f.below_peak_mm > 0 ? rcGap(f.peak_mm, f.now_mm) === '0.00' ? 'Under 0.01 m below the highest' : `${rcGap(f.peak_mm, f.now_mm)} m below the highest` : 'The highest of the 7 days'], ['Highest in 7 days', m(f.peak_mm), at(f.peak_at)], band]);
   const notes = [f.peak_at_start ? 'It may have been higher before these readings start.' : '', f.missing ? `${f.missing} of ${f.slots} readings are missing.` : '', f.above_now ? 'When it will be back inside is not forecast here.' : ''].filter(Boolean);
   const said = notes.length ? `<p class="meta" aria-hidden="true">${rcEsc(notes.join(' '))}</p>` : '';
   if (!Number.isFinite(lo) || !(hi > lo)) return figs + said;
@@ -394,7 +396,7 @@ function mount(root, s, nowFn) {
   if ('ResizeObserver' in window) { let last = box.clientWidth; rcObs = new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(); } }); rcObs.observe(box); }
 }
 
-const api = { slot, mount, chartSvg, rcSince, rcSinceWords, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
+const api = { slot, mount, chartSvg, rcGap, rcSince, rcSinceWords, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
 if (typeof window !== 'undefined') window.RiverChart = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

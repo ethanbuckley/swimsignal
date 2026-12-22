@@ -23,9 +23,12 @@ const HOURS = Array.from({ length: 17 }, (_, i) => String(i + 5).padStart(2, '0'
 const hourOf = when => (/^(?:[01]\d|2[0-3])$/.test(when || '') ? when : PART_HOUR[when] || null);
 const clock = hour => `${hour}:00`;
 // The choices for a select: any time, each hour, and the time already chosen where it is not one of them.
-function options(when) {
-  const own = when && !HOURS.includes(when) ? `<option value="${esc(when)}" selected>${esc(PART_HOUR[when] ? when.replace(/^./, c => c.toUpperCase()) : clock(when))}</option>` : '';
-  return `<option value="">Any time</option>${own}${HOURS.map(h => `<option value="${h}"${h === when ? ' selected' : ''}>${clock(h)}</option>`).join('')}`;
+// iso: the day it is for. Today's hours that have passed are left out; one already chosen stays, as it is in the address.
+function options(when, iso = null, nowMs = Date.now()) {
+  const uk = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(nowMs)).reduce((o, p) => ({ ...o, [p.type]: p.value }), {});
+  const hours = iso === `${uk.year}-${uk.month}-${uk.day}` ? HOURS.filter(h => h >= uk.hour) : HOURS;
+  const own = when && !hours.includes(when) ? `<option value="${esc(when)}" selected>${esc(PART_HOUR[when] ? when.replace(/^./, c => c.toUpperCase()) : clock(when))}</option>` : '';
+  return `<option value="">Any time</option>${own}${hours.map(h => `<option value="${h}"${h === when ? ' selected' : ''}>${clock(h)}</option>`).join('')}`;
 }
 
 // ------------------------------------------------------------------------------------------------ the weather at an hour

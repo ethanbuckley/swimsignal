@@ -1096,7 +1096,7 @@ test('where some overflows upstream weigh too little to count, both the answer a
   assert.equal(M.spillingSaid({expected_spilling_overflows: 2, label: 'low'}, 2, 'today', true), 'both overflows the forecast counts here are expected to spill today');
   assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 1, 'today', true), 'the one overflow the forecast counts here is expected to spill today');
   assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 3, 'today', true), 'about 1 of the 3 overflows the forecast counts here is expected to spill today');
-  assert.equal(M.spillingSaid({expected_spilling_overflows: 0.2, label: 'low'}, 3, 'today', true), 'a spill from one of the 3 overflows the forecast counts here is possible today, not expected');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 0.2, label: 'low'}, 3, 'today', true), 'a spill today is possible but not expected from any of the 3 overflows the forecast counts here');
   const s = spot(ALL, {upstream_summary: {overflows: 2, too_far: 4}});
   assert.equal(M.countedSaid(s, 6), 'The forecast counts 2 of them. The other 4 are far enough upstream that their model weight here is too small to count.');
   assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 1, too_far: 1}}), 2), 'The forecast counts one of them. The other is far enough upstream that its model weight here is too small to count.');

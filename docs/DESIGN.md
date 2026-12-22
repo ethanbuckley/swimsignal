@@ -10296,3 +10296,25 @@ was read again: 14 listed places have such words. None had an official pollution
   or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
 
 Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
+
+## Every page read and used (22 December 2026)
+
+About 80 pages were opened at 375 and 1,366 px, 1,752 links inside the site were followed, and the main journeys were
+walked. No script error, broken picture or dead link was found. What was found is below.
+
+- **Near me goes to its list** (**reversing** its place under the save section). The list sat well below the opening, so a
+  tap on Near me left a phone's screen as it was. The list is now first below the opening, under the heading "Near you",
+  and the page moves to it.
+- **The level's line names what set it** (**new**, `setFrom`). Every place said the level was "worked out from the rain
+  and the storm overflows upstream", even where a poor rating held it at high. It now names the rating, the E. coli
+  estimate, the sample, the algae or the live readings, and keeps the old words where they are true.
+- **A day's figures in named rows** (**reversing** one paragraph): Rain, River, Water, Air. The date and the level are in
+  the heading above, so they are not said again.
+- **Hours that have passed are not offered for today** (**new**, UK time). An hour already chosen stays.
+- **The gap below the highest reading comes from the two figures shown** (**new**). Cromwheel showed 1.12 m, 0.37 m and
+  "0.76 m below the highest".
+- **"A spill today is possible but not expected"** (**reversing** "is possible today, not expected", which read as two answers).
+- **A comma never starts a line** in a list of places, and **a distance on Around here is never under a sign** (**new**).
+- **Research Lab pages are named by the titles they have** (already decided; six pages still used old ones).
+
+Not checked: Safari, a real phone, a screen reader and links to other sites.

@@ -222,7 +222,9 @@ html.wl .w-kind { display: inline-flex; align-items: center; min-height: 24px; p
 html.wl.nx.pn .w-pred { padding: 16px 20px; border: 1px dashed rgba(169, 202, 204, .5); border-radius: var(--r-card); background: none; } html.wl .w-pred p { max-width: 58em; } html.wl .w-pred .w-how { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
 html.wl.nx.pn .w-label { position: relative; padding: 16px 20px 8px; border-radius: 4px; background: #fff; color: #0c2a30; } html.wl .w-label p { margin: 8px 0 0; font-size: 15px; line-height: 1.45; } html.wl .w-label .w-stamp { margin: 0; padding: 8px 0; border-block: 1px solid #0c2a30; font-weight: 600; font-variant-numeric: tabular-nums; } html.wl .w-label .w-count { font-size: 15px; } html.wl .w-label .w-count b { font-size: var(--t-fig); font-weight: 650; letter-spacing: -.02em; line-height: 1; } html.wl .w-label .w-count.none b { font-size: 18px; letter-spacing: -.02em; line-height: 1.2; } html.wl .w-label .w-group > span { display: block; } html.wl .w-label .w-group .fig { margin: 2px 0; font-size: var(--t-fig); font-weight: 650; letter-spacing: -.02em; } html.wl .w-label .w-group .fig small { margin-left: 6px; font-size: 15px; letter-spacing: 0; font-weight: 500; }
 html.wl .w-label a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #08626b; }
-html.wl .fd-read { min-height: 0; } html.wl .w-pred .fd-adv { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: #fff4dc; }
+html.wl .fd-read { min-height: 0; }
+html.wl .w-facts { margin: 4px 0 0; } html.wl .w-facts > div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 12px; padding: 5px 0; } html.wl .w-facts dt { color: var(--muted); } html.wl .w-facts dd { margin: 0; }
+ html.wl .w-pred .fd-adv { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: #fff4dc; }
 html.wl .wl-fold { margin-top: 6px; } html.wl .wl-fold > summary, html.wl .fd-fresh > summary, html.wl.nx.pn .pn-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--brand-deep); list-style: none; } html.wl summary::-webkit-details-marker { display: none; } html.wl .wl-fold > summary::before, html.wl .fd-fresh > summary::before, html.wl .pn-more > summary::before { content: "+"; width: 18px; font-weight: 500; } html.wl .wl-fold[open] > summary::before, html.wl .fd-fresh[open] > summary::before, html.wl .pn-more[open] > summary::before { content: "\2212"; }
 html.wl.nx.pn .w-pred > .clear-line, html.wl.nx.pn .w-pred > .clear-msg { margin: 12px 0 0; padding: 0; border: 0; } html.wl .w-pred > .clear-line:empty, html.wl .w-pred > .clear-msg:empty { display: none; }
 
@@ -331,7 +333,7 @@ html.wl .w-deep .chip.on { background: #f2f9f8; border-color: #f2f9f8; color: #0
 ::view-transition-group(place-photo) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
 
 /* Found by the contrast check (21 December 2026): a second button in the phone's deep, the way back over an area's photo, the plan's marker. */
-html.wl.nx .nx-pmnum { font-size: 12px; } html.wl .dn-day a:not(.dn-when) { display: inline-block; padding: 4px 0; } html.wl.nx .w-atitle .backline a { padding-right: 10px; text-shadow: 0 1px 3px rgba(5, 28, 36, .7); }
+html.wl.nx .nx-pmnum { font-size: 12px; } html.wl .dn-day a:not(.dn-when) { padding: 4px 0; } html.wl.nx .w-atitle .backline a { padding-right: 10px; text-shadow: 0 1px 3px rgba(5, 28, 36, .7); }
 /* A long name never widens the page. */
 html.wl.nx h1, html.wl.nx h2, html.wl.nx h3, html.wl .w-nm b, html.wl.nx .nx-rmain b, html.wl.nx .kind { overflow-wrap: anywhere; }
 /* The map in a short window: search, days and the card keep to the left, clear of the zoom buttons and the places. */
