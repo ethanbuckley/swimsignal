@@ -10014,7 +10014,7 @@ line runs through it: what a swimmer reads first above the water, what is behind
   `--muted`, `--line`), set in two blocks at the top of `waterline.css`, so a part drawn with tokens works on either.
 - **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
   and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
-  Ethan found the table harder to read).
+  the table was harder to read).
 - **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water and in a place's five
   days, and filled ink on the other light pages. No risk colour marks a selection.
 - **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
