@@ -55,11 +55,11 @@ test('what changed: a later day that moved is said, with both levels; the same o
   was.days.find(d => d.date === SUN).level = 'high'; was.official = 'EA advice against bathing';
   const r = R.changesOf(P, was, cur, NOW);
   assert.match(r.items[0], /not an all-clear/, 'the notice first');
-  assert.equal(r.items[1], 'Sunday: low risk now, high risk then.');
+  assert.equal(r.items[1], 'Sunday: forecast down from high to low risk.');
   assert.match(r.when, /^yesterday at /);
   // A day the last look did not have is new, not a change; one said under a watched swim is left out but not called unchanged.
   was.official = null; was.days = was.days.filter(d => d.date !== SAT);
-  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW).items), ['Sunday: low risk now, high risk then.']);
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW).items), ['Sunday: forecast down from high to low risk.']);
   const k = R.changesOf(P, was, cur, NOW, [SUN]); assert.equal(k.items.length, 0); assert.equal(k.apart, 1);
 });
 
@@ -71,7 +71,7 @@ test('a second look on one day: the last look, then the earlier day where nothin
   assert.match(R.sinceFor(P, { cur: morning, prev: before }, cur, NOW).when, /^yesterday/);
   morning.days.find(d => d.date === SAT).level = 'high';
   const r = R.sinceFor(P, { cur: morning, prev: before }, cur, NOW);
-  assert.match(r.when, /^today at /); assert.equal(r.items[0], 'Saturday: low risk now, high risk then.');
+  assert.match(r.when, /^today at /); assert.equal(r.items[0], 'Saturday: forecast down from high to low risk.');
   assert.equal(R.sinceFor(P, null, cur, NOW), null);
 });
 
@@ -119,4 +119,109 @@ test('a return is counted once a day for a browser, and never on the day a place
   assert.equal(back({ a: k('2026-12-20') }, ['a'], ['a'], '2026-12-21'), true);
   assert.equal(back({ a: k('2026-12-20') }, ['a'], [], '2026-12-21'), false);                                      // no saved place on the page
   assert.equal(back({ a: k('2026-12-21'), b: k('2026-12-19') }, ['a', 'b'], ['a', 'b'], '2026-12-21'), false);     // a's page this morning, Home now
+});
+
+test('what changed, in the order a swimmer would act on: the notice, a rise, a fall, then the readings', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const was = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' };
+  cur.days = [['2026-11-05', 'low'], ['2026-11-06', 'high'], [SAT, 'low'], [SUN, null]].map(([date, level]) => ({ date, level }));
+  was.days = [['2026-11-05', 'moderate'], ['2026-11-06', 'low'], [SAT, 'low'], [SUN, 'low']].map(([date, level]) => ({ date, level }));
+  cur.official = 'EA advice against bathing'; cur.water = 9; was.water = 12;
+  const r = R.changesOf(P, was, cur, NOW);
+  assert.deepEqual(plain(r.items).slice(1, 4), ['Friday: forecast up from low to high risk.', 'Today: forecast down from moderate to low risk.', 'Sunday: no forecast now, low risk when you looked.']);
+  assert.match(r.items[0], /^Official notice now shown/); assert.match(r.items[4], /^Water temperature/); assert.equal(r.top, 0);
+});
+
+test('weather that moved is said past a set amount, for the days asked about only, after levels and overflows', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  assert.deepEqual(cur.wx.map(d => d.date), cur.days.map(d => d.date)); assert.ok(cur.wx.some(d => Number.isFinite(d.wind)));
+  const was = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' }, on = (n, d) => n.wx.find(x => x.date === d);
+  Object.assign(on(was, SAT), { wind: 18, air: 9, rain: 2 }); Object.assign(on(cur, SAT), { wind: 34, air: 12, rain: 14 });
+  Object.assign(on(was, SUN), { wind: 10, air: null, rain: null }); Object.assign(on(cur, SUN), { wind: 40, air: 9, rain: 30 });
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW).items), [], 'no days asked about, nothing said');
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items), ["Saturday's weather: wind up from 18 to 34\u00a0km/h and 2-day rain up from 2 to 14\u00a0mm."]);
+  // A figure either look did not have is not compared.
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SUN]).items), ["Sunday's weather: wind up from 10 to 40\u00a0km/h."]);
+  was.discharging = 0; cur.discharging = 2; was.water = 12; cur.water = 9; cur.days.find(d => d.date === SUN).level = 'high';
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items).map(t => t.split(/[: ]/)[0]), ['Sunday', 'Overflows', "Saturday's", 'Water']);
+});
+
+test('a note kept before weather was kept still reads, and is not compared on it; a broken one is dropped', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW)), old = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' };
+  delete old.wx; delete old.measured; assert.ok(P.briefNoteOK(old)); assert.ok(P.briefNoteOK(cur));
+  cur.measured = { c: 7.6, at: NOW, where: 'at Bures Mill' };
+  assert.deepEqual(plain(R.changesOf(P, old, cur, NOW, [], [SAT, SUN]).items), []);
+  for (const bad of [{ wx: 'x' }, { wx: [{ date: 'x' }] }, { wx: [null] }, { measured: {} }]) assert.equal(P.briefNoteOK({ ...cur, ...bad }), false);
+});
+
+test('a new measured water temperature is said once, with where and when, and not beside the estimate it replaced', () => {
+  const { P, R, data, spot } = page(), at = NOW - 3600e3, s = { ...spot(HENLEY), water_temp: { temp_c: 7.6, observed_at: new Date(at).toISOString(), where: 'at Bures Mill' } };
+  const cur = plain(P.briefNote(s, data, NOW)), was = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z', measured: null, water: 10 };
+  assert.deepEqual(cur.measured, { c: 7.6, at, where: 'at Bures Mill' });
+  const said = plain(R.changesOf(P, was, cur, NOW).items); assert.equal(said.length, 1); assert.match(said[0], /^Water temperature now measured: 7\.6 °C at Bures Mill, at \d\d:\d\d\.$/);
+  assert.deepEqual(plain(R.changesOf(P, { ...was, measured: { ...cur.measured, c: 7.4 }, water: 7.4 }, cur, NOW).items), []);
+});
+
+test('the greeting is the clock on the device, and the next swimming day is said only when it is near', () => {
+  const { R } = page(), g = h => R.greeting(new Date(2026, 11, 22, h, 30).getTime()), five = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
+  assert.deepEqual([4, 5, 11, 12, 16, 17, 23].map(g), ['Good evening', 'Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening']);
+  assert.equal(R.comingSaid(five, null), 'Sunday enters the forecast tomorrow.');
+  assert.equal(R.comingSaid(['2026-12-21', ...five.slice(0, 4)], null), 'Saturday enters the forecast tomorrow.');
+  assert.equal(R.comingSaid(five, { days: [1] }), 'Monday enters the forecast in 2 days.');
+  assert.equal(R.comingSaid(five, { days: [2] }), '');   // Tuesday is on the page already; next week's is not promised
+  assert.equal(R.comingSaid([], null), '');
+});
+
+// Home as it is drawn, with places saved and nothing kept from before.
+function home(saved, change = s => s, day = '2026-11-05') {
+  const p = page(), spots = p.data.spots.map(s => (saved.includes(s.id) ? change(s) : s)), data = { ...p.data, spots }, V = p.ctx.PVReturn;
+  V.init({ P: p.P, data: () => data, now: () => NOW, spot: id => spots.find(s => s.id === id), saved: () => saved, add: () => true, note() {}, link: r => `?${new URLSearchParams(r)}`, route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+  return { hello: V.hello(day), html: V.homeSlot(), ids: spots.map(s => s.id) };
+}
+const ADVICE = [{ line: 'Advice against bathing: pollution risk', publisher: 'Environment Agency', state: 'checked', checked: '2026-11-05', since: '2026-11-05', restricts: true, link: '' }];
+
+test('nothing saved: app.js keeps its own heading, and Home says what a first save gives', () => {
+  const h = home([]); assert.equal(h.hello, null); assert.match(h.html, /What has changed/); assert.match(h.html, /data-ret="find"/); assert.doesNotMatch(h.html, /<table/);
+});
+
+test('nothing saved but a swim watched: the greeting names the swim, its day and its level', () => {
+  const p = page(), s = p.spot(HENLEY), V = p.ctx.PVReturn, kept = [{ id: HENLEY, day: SAT, hour: '09', was: p.ctx.outingWatchRecord(s, SAT, p.data.generated_at, NOW) }];
+  p.ctx.localStorage.getItem = k => (k === 'dipcast.watch' ? JSON.stringify(kept) : null);
+  const at = change => { V.init({ P: p.P, data: () => p.data, now: () => NOW, spot: id => (id === HENLEY ? { ...s, ...change } : undefined), saved: () => [], add: () => true, note() {}, link: r => `?${new URLSearchParams(r)}`, route: () => ({}), draw() {}, count() {}, alertsChanged() {} }); return V.hello('2026-11-05'); };
+  assert.match(at({}).html, /^<b>Your next swim, Saturday 7 November at 09:00: <a href="[^"]*hour=09">[^<]+<\/a>, low risk\.<\/b>/);
+  assert.match(at({ official: ADVICE }).html, /official advice against swimming is in place\. Follow it first\./);
+  assert.equal(V.hello(SAT), null, 'another day picked: the page keeps its own heading');
+});
+
+test('one place: its days in rows. More: the places in rows on one day, every figure under its own heading', () => {
+  const one = home([HENLEY]), two = home([HENLEY, LAKE]), rows = h => (h.match(/<th scope="row"/g) || []).length;
+  assert.equal(rows(one.html), 5); assert.doesNotMatch(one.html, /ret-tabs/);
+  assert.equal(rows(two.html), 2); assert.equal((two.html.match(/data-ret="day"/g) || []).length, 5);
+  assert.match(two.html, new RegExp(`data-day="${SAT}" aria-pressed="true"`), 'the first swimming day is picked');
+  for (const h of [one, two]) for (const r of h.html.match(/<tr role="row"(?: class="is-advised")?><th scope="row"[\s\S]*?<\/tr>/g)) assert.equal((r.match(/<td /g) || []).length, 5);
+  assert.match(two.hello.html, /Today: .*1 with no daily level/);
+});
+
+test('a figure nobody has is a dash that says "Not known"', () => {
+  const h = home([HENLEY, LAKE], s => ({ ...s, weather: null, water_temp: null, water_temp_est: null, water_temp_days: null }));
+  assert.ok((h.html.match(/>Not known</g) || []).length >= 6); assert.doesNotMatch(h.html, /NaN|undefined|null/);
+});
+
+test('official advice against swimming leads the briefing and is not counted at a level', () => {
+  const two = home([HENLEY, LAKE], s => (s.id === HENLEY ? { ...s, official: ADVICE } : s)), one = home([HENLEY], s => ({ ...s, official: ADVICE }));
+  assert.match(two.hello.html, /Today: 1 under official advice/); assert.doesNotMatch(two.hello.html, /at (low|moderate|high)/);
+  assert.match(one.hello.html, /^<b>Official advice against swimming is in place here\. Follow it first\./);
+  assert.match(two.html, /Official advice:<\/b>/);
+});
+
+test('ten places: six rows and a way to the rest; another day picked is named and not briefed', () => {
+  const ids = Array.from({ length: 10 }, (_, i) => `p${i}`), p = page(), s0 = p.data.spots.find(s => s.id === HENLEY), V = p.ctx.PVReturn, spots = ids.map(id => ({ ...s0, id, name: `Place ${id}` })), data = { ...p.data, spots };
+  V.init({ P: p.P, data: () => data, now: () => NOW, spot: id => spots.find(s => s.id === id), saved: () => ids, add: () => true, note() {}, link: () => '#', route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+  const h = V.homeSlot(); assert.equal((h.match(/<th scope="row"/g) || []).length, 6); assert.match(h, /Show all 10 places/);
+  assert.equal(V.hello(SAT).title, 'Your places'); assert.match(V.hello(SAT).html, /^Saturday 7 November\./);
+});
+
+test('a notification button says which place and day it is for', () => {
+  const { R } = page(); assert.match(R.notifyHtml('off', false, SAT, {}, HENLEY), new RegExp(`data-id="${HENLEY}" data-day="${SAT}"`));
+  assert.match(R.notifyHtml('on', true, SAT, {}, HENLEY), new RegExp(`notify-stop" data-id="${HENLEY}" data-day="${SAT}"`));
 });
