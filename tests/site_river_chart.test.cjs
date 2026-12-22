@@ -107,7 +107,8 @@ test('the section: today only, a current reading, a file the build wrote', () =>
   assert.match(html, /<b>Usual level, rising<\/b>/);   // the Conditions row's word, not one of its own
   assert.match(html, /0\.51 m, measured Sat 19 Dec, 14:00/);
   assert.match(html, /aria-pressed="true">48 hours/);
-  assert.match(html, /<li><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/li>/);   // model.js's day name
+  assert.match(html, /<li><span class="sr"><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/span>/);   // model.js's day name
+  assert.match(html, /<span class="rc-day" aria-hidden="true"><small>Sun 20<\/small><b>Usual<\/b><\/span>/);
   assert.match(html, /An estimate from a recent reading and the rain forecast, not a reading\. Not part of the level\./);
   assert.match(html, /Forecast issued 07:20 today, before the latest readings\./);
   assert.doesNotMatch(html, /23 Dec/);
