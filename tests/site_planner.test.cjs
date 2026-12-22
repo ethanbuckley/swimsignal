@@ -161,6 +161,13 @@ test('feedback encodes user content without changing the recipient or adding mai
   assert.match(url.searchParams.get('body'), /Line 1\n&bcc=/);
   assert.match(r.text,/Spot request/);
 });
+test('a correction goes to the same address and says what needs correcting', () => {
+  const r = context.prepareEmail('fix','Rydal Water','', 'The gate is locked in winter.', 'The way in, or who can swim');
+  const url = new URL(r.href);
+  assert.equal(url.pathname,'hello@swimsignal.co.uk');
+  assert.equal(url.searchParams.get('subject'),'SwimSignal · Correction to a spot');
+  assert.equal(url.searchParams.get('body'),'Spot / area: Rydal Water\n\nWhat needs correcting: The way in, or who can swim\n\nThe gate is locked in winter.');
+});
 
 // ------------------------------------------------------------------------------ headlines in one form
 // A level says "risk" wherever it heads a line, and a later day is named in full (docs/DESIGN.md, Words).
