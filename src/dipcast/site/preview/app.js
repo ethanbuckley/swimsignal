@@ -3312,8 +3312,8 @@ function shareSwim(s, day, hour, said) {
   const url = window.PVShare ? window.PVShare.placeUrl(s, day, hour) : new URL(link({ id: s.id, day, hour }), document.baseURI).href;
   const at = `${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? ` at ${hour}:00` : ''}`, title = `${s.name}, ${at}: ${P.levelWords(dayLevel(s, day)).toLowerCase()} for the day (SwimSignal forecast)`;
   if (navigator.share) navigator.share({ title, url }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => said(`Link copied. It opens this place on ${at}.`.replace('on today', 'today')), () => said(url));
-  else said(url);
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => said(`Link copied. It opens this place on ${at}.`.replace('on today', 'today')), () => said(`Could not copy. The link is: ${url}`));
+  else said(`Could not copy. The link is: ${url}`);
 }
 function jump(id) { const el = document.getElementById(id); if (!el) return; openSec(el);
   const x = el.matches('section.sec[data-sec].open') && el.querySelector('.sheet-x'); if (x) { x.focus({ preventScroll: true }); return; }   // opened as a sheet
@@ -3486,7 +3486,8 @@ app.addEventListener('click', e => {
     if (act === 'plan-map') { e.preventDefault(); mapPick = b.dataset.id; history.pushState(null, '', b.getAttribute('href')); draw({ focus: true }); return; }
     if (act === 'plan-within') { planSet({ within: Number(b.dataset.within) || 0 }); return; }
 
-    if (act === 'share') { const s = spotOf(route.id), t = document.getElementById('tool-said'); shareSwim(s, placeDay(s), route.hour || null, m => { if (t) t.textContent = m; }); return; }
+    if (act === 'share') { const s = spotOf(route.id), t = document.getElementById('chat-said') || document.getElementById('tool-said');   // chat-said is in the share sheet; tool-said would be behind it
+      shareSwim(s, placeDay(s), route.hour || null, m => { if (t) t.textContent = m; }); return; }
     if (act === 'place-ics') { const s = spotOf(route.id); if (!s || s.unlisted) return; placeIcs(s, placeDay(s)); return; }
     if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
     if (act === 'share-picture') { const s = spotOf(route.id); if (!s || s.unlisted) return;
