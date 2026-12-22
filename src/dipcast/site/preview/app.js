@@ -218,7 +218,10 @@ const stale = () => { const i = P.issuedWords(DATA, now()); return i.stale ? `<p
 // already read. From 19:53 to the evening of 24 November 2026 the redesign was the home page without it.
 let dataOpen = false, offlineSaid = '', countSaid = '';
 const stayOff = key => { try { return localStorage.getItem(key) === 'off'; } catch (e) { return false; } };
-const startWorker = () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {});
+// Registered once the page has loaded: the worker's first act is to fetch the pages' files to store, which on a slow
+// connection would take the line from the forecast and the photos the reader is waiting for.
+const startWorker = () => { const go = () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {});
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true }); };
 const noTrack = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
 function yourDataHtml() {
   if (PREVIEW) return '';   // beside a preview the home page is the app's, which has it
