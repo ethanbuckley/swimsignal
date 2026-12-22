@@ -656,6 +656,10 @@ table.cmp td a { text-decoration: underline; text-underline-offset: 2px; }
 .spill .pl-more summary { color: var(--link); }
 .record .tile { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .record .t-say { max-width: 44em; }
+/* How reliable is this forecast? (reliability.js): a section of its own, at the record's spacing and reading width. */
+.reliability { margin: 36px var(--gutter) 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.reliability > h2 { font: 600 var(--fs-head)/1.2 var(--font-display); }
+.reliability p { margin-top: 10px; max-width: 44em; }
 details.fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; }
 details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-left: 10px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg) translateY(-3px); }

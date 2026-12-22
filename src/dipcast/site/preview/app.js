@@ -2573,6 +2573,7 @@ function placeHtml() {
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${rainDaysTile(s)}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s))}
+    ${reliabilityFold(s)}
     ${labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : ''}
     ${s.unlisted ? '' : foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))}
     ${s.unlisted ? `<section class="theplace" aria-labelledby="place-h"><h2 id="place-h">This point</h2><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s))}
@@ -2772,7 +2773,7 @@ function pnPlaceHtml(s) {
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
       <div class="w-gr">${group(pt ? 'This point' : 'Around here', [pt ? `<section class="theplace"><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day),
         ...(pt ? [] : [foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])])}
-      <div>${pt ? group('How it was tested', [testedHtml(s, day)]) : `${group('History', [seasonTile(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
+      <div>${pt ? group('How it was tested', [testedHtml(s, day)]) : `${group('History', [seasonTile(s), reliabilityFold(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
         ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}`}</div></div></div>
     ${foot()}
   </main>${nxTabbar()}`;
@@ -2795,25 +2796,23 @@ function testedHtml(s, day) {
       ${(f.links || []).length ? `<dd class="tr-links">${f.links.map(x => `<a href="${esc(x.href)}">${esc(x.label)}</a>`).join(' · ')}</dd>` : ''}</div>`).join('')}</dl>
     <p class="meta"><a href="methods.html#tested">Every figure, on the method page</a> · <a href="research.html">Research and data</a></p></details></section>`;
 }
-// The record here: what the level rests on (evidence.js: each item's age and source, and the gaps), how the forecast
-// has done at the overflows upstream since live scoring began (spotscores.js), on how many days of each month a spill
+// The record here: what the level rests on (evidence.js: each item's age and source, and the gaps), on how many days of each month a spill
 // was reported upstream (seasonal.js), lab results an organisation sent (measured.js), and everything dated the site
 // holds about the water here (timeline.js, read when its fold is opened). Sources and history, not a forecast, and
 // none of it changes with the day picked. Each is the live site's own script giving its part as markup, from the
-// place's own file and data/spot_scores.json. What is drawn is kept and put back when the page is drawn again, so a
+// place's own file. What is drawn is kept and put back when the page is drawn again, so a
 // fold opened stays open. For a listed place; a point tapped on the map has no record.
-let rec = null, SCORES = null, scoresAsked = false, scoresRead = false;   // rec: { key, el }
+let rec = null;   // { key, el }
 // What each figure was tested on and the Research Lab's exhibits for this place (`more`) close its sheet (8 December
 // 2026): they were two more tiles of research on a swimmer's page.
 const recordHtml = (s, more = '') => s.unlisted || (typeof evidenceTile !== 'function' && !more) ? ''
   : `<section class="record" id="record" aria-labelledby="record-h"><h2 id="record-h">The record here</h2>
     <p class="sec-lede">What the level rests on, and what has happened here before. Sources and history, not a forecast: it does not change with the day picked.</p>${typeof evidenceTile === 'function' ? '<div id="record-slot"></div>' : ''}${more}</section>`;
+// How the forecast made the day before has done at this spot (reliability.js, data/spot_record.json).
+const reliabilityFold = s => typeof reliabilityHtml !== 'function' ? '' : foldSec(reliabilityHtml(s), 'reliability', reliabilitySaid(s));
 function mountRecord(s) {
   const slot = document.getElementById('record-slot') || document.getElementById('record-body'); if (!slot) return;
-  const wanted = typeof scoresWanted === 'function' && scoresWanted(s);
-  if (wanted && !scoresAsked) { scoresAsked = true;
-    scoresLoad().then(d => { SCORES = d || null; scoresRead = true; const now = route && route.id && spotOf(route.id); if (now) mountRecord(now); }); }
-  const got = details.get(s.id), key = `${s.id}|${got ? 1 : 0}|${!wanted || scoresRead ? 1 : 0}`;
+  const got = details.get(s.id), key = `${s.id}|${got ? 1 : 0}`;
   if (rec && rec.key === key) { if (slot !== rec.el) slot.replaceWith(rec.el); return; }
   const open = rec && rec.el.isConnected ? [...rec.el.querySelectorAll('details[open]')].map(d => d.id || d.className) : [];
   const el = document.createElement('div'); el.id = 'record-body';
@@ -2821,7 +2820,6 @@ function mountRecord(s) {
   const full = got ? { ...s, ...(got.detail || {}) } : null, at = now();
   const parts = !full ? ['<p class="meta">Reading the record…</p>'] : [evidenceTile(full, at, DATA.generated_at),
     typeof measuredTile === 'function' ? measuredTile(full, at) : '',
-    !wanted ? '' : !scoresRead ? '<p class="meta">Reading how the forecast has done here…</p>' : scoresTile(s, SCORES),
     typeof seasonalTile === 'function' ? seasonalTile(full) : '', typeof timelineTile === 'function' ? timelineTile(full) : ''];
   el.innerHTML = parts.join('') || '<p class="meta">Nothing is recorded for this place yet.</p>';
   el.querySelectorAll('details').forEach(d => { if (open.includes(d.id || d.className)) d.open = true; });
@@ -3059,7 +3057,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.SwimHours) window.SwimHours.mount(app, s, { day: placeDay(s), now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.SwimHours) window.SwimHours.mount(app, s, { day: placeDay(s), now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); if (typeof reliabilityMount === 'function') reliabilityMount(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }

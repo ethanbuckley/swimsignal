@@ -10091,3 +10091,14 @@ the end of `draw()`.
   the steps start with copying the link to the saved places.
 - **Offline**: a notice with the forecast's issue time whenever the device says it is offline. A page left for more than
   30 minutes is loaded afresh on return, unless something typed would be lost.
+
+## How reliable is this forecast? (22 December 2026)
+
+A spot's page says how the forecast made the day before has done at that spot (`site/reliability.js`, data
+`data/spot_record.json` from `spot_record.py`). It is one fold in History, and replaces the "How the forecast has done
+here" tile on the redesign. The tile counted forecasts at each upstream overflow. This counts days at the spot.
+
+- Misses and false alarms are given only with 10 checked days that turned out High risk and 10 that did not. Below that
+  the page gives the sample sizes and says they are too few.
+- No score or percentage of confidence. No figure pooled across spots stands in for the spot's own.
+- May to September 2027 is left out until the 2027 primary evaluation is read.
