@@ -252,3 +252,13 @@ test('since the peak: a reading just over the top is told apart from it, and a s
   assert.match(w.said, /\(top 0\.207 m\)/);
   assert.match(w.said, /less than an hour after the highest reading/);
 });
+test('since the peak: the figures say what the sentence says, once for a screen reader', () => {
+  const back = RC.rcSince({ recovery: facts({ above_from: '2026-12-14T22:00:00Z', above_now: false, back_at: '2026-12-16T18:30:00Z', back_gap: false, hours_after_peak: 39.3 }) });
+  assert.match(back, /<b>1\.95 m<\/b><small>Tue 15 Dec, 03:15<\/small>/);
+  assert.match(back, /<b>Back inside<\/b><small>Since Wed 16 Dec, 18:30\. Top is 1\.80 m<\/small>/);
+  assert.match(back, /class="rc-figs" aria-hidden="true"/);
+  assert.match(RC.rcSince({ recovery: facts({ ever_above: false, missing: 7 }) }), /<b>Never above<\/b>[\s\S]*7 of 672 readings are missing/);
+  const above = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30, now_mm: 1830, below_peak_mm: 120 }) });
+  assert.match(above, /<b>0\.03 m above<\/b>/);
+  assert.match(above, /<p class="meta" aria-hidden="true">When it will be back inside is not forecast here\./);
+});

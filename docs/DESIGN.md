@@ -10164,3 +10164,16 @@ A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, 
 or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
 being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
 The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
+
+## The river level in figures (22 December 2026)
+
+Beside the river level chart stood three blocks of sentences. Ethan found them unengaging. The facts are the same, laid out.
+
+- **The chosen span** is three figures: the change, the highest and the lowest, each with its time.
+- **Since the highest reading** is three figures and one line to scale: the usual range as its thick part, the week's highest
+  as a ring and the latest reading as a dot. The four cases of `rcSinceWords` are kept, with missing readings said under them.
+- **The next days** are one dashed box each, with the day and its word (**already decided**: a prediction has a dashed
+  outline). The issue time stays above them, and stays in ink when the readings have moved away from the forecast.
+- **"Not a measure of water quality"** stands apart with a rule beside it, its first sentence in ink. The words are unchanged.
+- A screen reader gets the earlier sentences, and the figures are hidden from it, so nothing is said twice.
+- Low, usual and high here are river levels, so they take none of the pollution level's colours (**already decided**).
