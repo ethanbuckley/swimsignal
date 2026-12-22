@@ -259,16 +259,25 @@ def test_spot_where_and_colours():
     assert cards.level_colours("no forecast") == (cards.NA_MARK, cards.NA_TEXT)
 
 
+def test_spot_share_card_carries_no_level():
+    """A preview is kept for days, so the picture is the same whatever the day's level and time. A plain level is a
+    standing fact and keeps its words."""
+    def card(level, headline, at=GEN):
+        return cards.draw_spot("A river", "River", level, headline, at).tobytes()
+    assert card("low", HEADLINES[0]) == card("very high", "Very high risk right now: sewage spills", "2026-10-13T08:00:00+01:00")
+    assert card("no overflows", "No monitored overflow found upstream") != card("low", HEADLINES[0])
+
+
 def test_write_spot_cards(tmp_path):
-    """A card for each spot with a page and a level in this run's alerts.json, its alt text with the
-    issue time beside the level; none from another run's file, and old cards go."""
+    """A card for each spot with a page and a level in this run's alerts.json; none from another run's file,
+    and old cards go."""
     spots = [{"id": "a", "name": "A river", "kind": "river"}, {"id": "Bad Id", "name": "Odd", "kind": "river"},
              {"id": "b", "name": "B lake", "kind": "lake"}]
     alerts = {"generated_at": GEN, "spots": {"a": {"level": "high", "headline": "High risk today: sewage spills"},
                                              "Bad Id": {"level": "low", "headline": "Low risk"}}}
     out = tmp_path / "spot"
     made = cards.write_spot_cards(out, spots, alerts, GEN)
-    assert made == {"a": "A river: High risk today: sewage spills. Forecast issued Sun 11 Oct, 14:09."}
+    assert made == {"a": "A river: Five-day sewage spill forecast. Open the page for today's level."}
     assert sorted(p.name for p in out.iterdir()) == ["a.png"]
     assert cards.write_spot_cards(out, spots, {**alerts, "generated_at": "2026-10-13T08:00:00+01:00"}, GEN) == {}
     assert not out.exists()
@@ -311,9 +320,9 @@ def test_spot_share_card_carries_official_advice(tmp_path):
              {"id": "o", "name": "Other Pond", "kind": "lake"}]
     alerts = {"generated_at": GEN, "spots": {s["id"]: {"level": "low", "headline": "Low risk for the next five days"} for s in spots}}
     made = cards.write_spot_cards(tmp_path / "spot", spots, alerts, GEN)
-    assert made["f"] == (f"Frensham Great Pond: Official: {BRIEF}. Follow it first; the level is SwimSignal's sewage "
-                         "forecast only. Low risk for the next five days. Forecast issued Sun 11 Oct, 14:09.")
-    assert made["o"] == "Other Pond: Low risk for the next five days. Forecast issued Sun 11 Oct, 14:09."
+    assert made["f"] == (f"Frensham Great Pond: Official: {BRIEF}. Follow it first. "
+                         "Five-day sewage spill forecast. Open the page for today's level.")
+    assert made["o"] == "Other Pond: Five-day sewage spill forecast. Open the page for today's level."
     for name in ["River Wharfe, Bolton Abbey (Cavendish Pavilion)", "River Lathkill, Lathkill Dale, Over Haddon, Derbyshire Dales"]:
         for headline in HEADLINES:
             assert cards.draw_spot(name, "Lake", "low", headline, GEN, BRIEF).size == cards.SHARE_SIZE
@@ -359,7 +368,7 @@ def test_a_notice_not_marked_restricting_is_read_not_followed_on_cards_and_capti
     spots = [{"id": "f", "name": "Frensham Great Pond", "kind": "lake", "official": [neutral]}]
     alerts = {"generated_at": GEN, "spots": {"f": {"level": "low", "headline": "Low risk for the next five days"}}}
     made = cards.write_spot_cards(tmp_path / "spot", spots, alerts, GEN)
-    assert made["f"].startswith(f"Frensham Great Pond: Official: {BRIEF}. Read the official notice first;")
+    assert made["f"].startswith(f"Frensham Great Pond: Official: {BRIEF}. Read the official notice first.")
     card = cards.weekend_card(AREA, cards.spot_levels(alerts_fixture()), [SAT, SUN], {"a": (BRIEF, False)})
     caption = cards.weekend_caption(card, GEN, "https://swimsignal.co.uk/")
     assert f"Official: {BRIEF}. Read the official notice first" in caption and "Follow it first" not in caption
