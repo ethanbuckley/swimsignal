@@ -159,9 +159,13 @@ function plumeRowSaid(row) {
 }
 
 // What the map cannot show, in words: overflows with no reading, routes not drawn, spills left out.
+// The counted overflows with no current reading: those with nothing to draw, and those drawn for an earlier spill whose
+// feed has since gone quiet. One count for the slider's line and the foot. Until 22 December 2026 the foot left the
+// second kind out, so Ilkley said both "1 overflow upstream had no current reading" and that every one had.
+const plumeDark = replay => ['stale', 'offline', 'no_feed'].reduce((m, k) => m + (((replay.quiet || {})[k] || {}).n || 0), 0)
+  + (replay.overflows || []).filter(r => r.state && r.state !== 'live').length;
 function plumeGapsSaid(replay, doc) {
-  const q = replay.quiet || {}, n = k => (q[k] || {}).n || 0, out = [];
-  const dark = ['stale', 'offline', 'no_feed'].reduce((m, k) => m + n(k), 0);
+  const q = replay.quiet || {}, n = k => (q[k] || {}).n || 0, out = [], dark = plumeDark(replay);
   if (dark) out.push(`${dark} counted overflow${dark === 1 ? ' has' : 's have'} no current reading or no live feed (grey rings): whether ${dark === 1 ? 'it was' : 'they were'} spilling is not known.`);
   if (n('no_history') || n('late_history')) out.push(`${n('no_history') + n('late_history')} counted overflow${n('no_history') + n('late_history') === 1 ? ' has' : 's have'} no poll history for all of these hours, so earlier spills there are not known.`);
   if (replay.history && replay.history.unavailable) out.push('This update had no poll history, so only spills still reported at the update are known.');
@@ -232,8 +236,7 @@ function plumeBind(host, d, doc, replay, trace, gen, start) {
   }
   L.circleMarker(doc.pin, { radius: 8, color: teal, weight: 3, fill: true, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('The spot').addTo(map);
   map.fitBounds(bounds.pad(0.08), { animate: false, maxZoom: 13 });
-  const water = L.layerGroup().addTo(map), gapN = ['stale', 'offline', 'no_feed'].reduce((m, k) => m + ((replay.quiet || {})[k] || {}).n || 0, 0)
-    + rows.filter(r => r.state && r.state !== 'live').length;
+  const water = L.layerGroup().addTo(map), gapN = plumeDark(replay);
   const { min, step } = plumeRange(gen), t90 = doc.t90_hours || 72, recent = doc.recent_spill_hours || 48;
   const draw = (t, speak) => {
     water.clearLayers();
@@ -311,5 +314,5 @@ function plumeStyle(doc) {
 
 if (typeof module === 'object' && module.exports) {
   module.exports = { plumeRange, plumeTime, plumeFromUpdate, plumeDecode, plumeMeasure, plumeSlice, plumeReleases, plumeWater, plumeStand, plumeFade,
-    plumeSaid, plumeRowSaid, plumeGapsSaid, plumeTile, plumeBind, plumeStyle, PLUME_CSS, PLUME_ESTIMATE, PLUME_BACK_H, PLUME_AHEAD_H, PLUME_STEP_H };
+    plumeSaid, plumeRowSaid, plumeGapsSaid, plumeDark, plumeTile, plumeBind, plumeStyle, PLUME_CSS, PLUME_ESTIMATE, PLUME_BACK_H, PLUME_AHEAD_H, PLUME_STEP_H };
 }
