@@ -62,7 +62,8 @@ Written on top of the smaller Waterline scale (`claude/waterline-polish`). It re
 
 By the number of places saved:
 
-- **None.** "Where do you swim?" as before, then three things a save gives. Nothing else changes for a first visitor.
+- **None.** "Where do you swim?" as before, then three things a save gives. Nothing else changes for a first visitor. Someone who
+  watches a swim but has saved nothing is greeted with that swim: its place, day and level.
 - **One.** The table has the five days as its rows. On a wide screen the three nearest other places stand beside it, each with
   its distance, because most photos are 640 px wide and one across the page is blurred.
 - **Two to five.** Only their own places in the photos. Until now a wide screen filled up with others, unmarked.
@@ -71,7 +72,8 @@ By the number of places saved:
 Rules added:
 
 - **No name.** The greeting has none, because the site asks for none. The hour is the device's.
-- **Order of changes.** The notice, a level that rose, a level that fell or was lost, then the readings. Places are ordered by
+- **Order of changes.** The notice, a level that rose, a level that fell or was lost, the overflows reported
+  spilling, the weather, then the other readings. Places are ordered by
   their first line. This orders the news. It does not rank places: the table keeps the order they were saved in.
 - **Official advice against swimming** is counted first in the briefing, as advice, and never at a level.
 - **A dash** is a figure nobody has, and a screen reader hears "Not known". Water is an estimate unless it says measured.
@@ -79,7 +81,15 @@ Rules added:
 - **Notifications** on Home use the same words and the same two presses as on a place's page. Where they cannot work, Home is silent.
 - **The Home Screen line** appears only once this browser has shown a saved place on an earlier day. "Not now" ends it for good.
 
-Nothing new is stored, sent or counted. Checked in headless Chrome at 320, 390 and 1,440 px on the live forecast of
+- **Weather changes** are compared for today, the swimmer's own days and a watched day, and said only when the forecast has moved
+  by 15 km/h of wind, 4 °C of air or 10 mm of rain over two days. These amounts are a judgement about what would change someone's
+  plan. No test set them. A watched swim that keeps its own weather is left to say its own changes.
+- **A gauge's water temperature** is said once, when the last look had only an estimate or nothing, with where and when it was
+  measured. After that the existing rule applies: a change of 1 °C or more.
+- **"Nothing notable has changed"**, not "nothing has changed", because smaller movements are left out.
+
+The notes this browser keeps now also hold each forecast day's air, wind and rain, and the measured water temperature. The privacy
+notice says so. A note kept before this change has neither, and is not compared on them. Nothing new is sent or counted. Checked in headless Chrome at 320, 390 and 1,440 px on the live forecast of
 22 December 2026 with 0, 1, 2, 3, 7 and 10 places. The changes in the pictures were made by moving this browser's own notes
 back a day and editing a few levels, so they show the layout and are not real events.
 

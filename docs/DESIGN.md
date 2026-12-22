@@ -10102,7 +10102,8 @@ Details and rules: `docs/RETURNING-2026-12.md`, "Home for someone with places sa
 - **The photos are the swimmer's own places only** (**reversing** Waterline's wide Home, which filled five with low-risk places).
   With one place saved the three nearest others stand beside it, each with its distance.
 - **One table, one figure to a column** (**new**), in place of levels with the weather in a line under each. Rain and water join it.
-- **Changes are ordered by what matters** and the time of the look is said once, in the heading (**new**).
+- **Changes are ordered by what matters** and the time of the look is said once, in the heading (**new**). They now include the
+  weather on the days someone swims, past a set amount, and a new measured water temperature.
 - **"Notify me" on Home, for a watched swim** (**new** place, **already decided** words and consent).
 - **The Home Screen line on Home** (**reversing** "only on Saved and a saved place's page"): folded, and only for a browser that has come back.
 

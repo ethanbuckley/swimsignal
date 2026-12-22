@@ -132,6 +132,36 @@ test('what changed, in the order a swimmer would act on: the notice, a rise, a f
   assert.match(r.items[0], /^Official notice now shown/); assert.match(r.items[4], /^Water temperature/); assert.equal(r.top, 0);
 });
 
+test('weather that moved is said past a set amount, for the days asked about only, after levels and overflows', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  assert.deepEqual(cur.wx.map(d => d.date), cur.days.map(d => d.date)); assert.ok(cur.wx.some(d => Number.isFinite(d.wind)));
+  const was = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' }, on = (n, d) => n.wx.find(x => x.date === d);
+  Object.assign(on(was, SAT), { wind: 18, air: 9, rain: 2 }); Object.assign(on(cur, SAT), { wind: 34, air: 12, rain: 14 });
+  Object.assign(on(was, SUN), { wind: 10, air: null, rain: null }); Object.assign(on(cur, SUN), { wind: 40, air: 9, rain: 30 });
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW).items), [], 'no days asked about, nothing said');
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items), ["Saturday's weather: wind up from 18 to 34\u00a0km/h and 2-day rain up from 2 to 14\u00a0mm."]);
+  // A figure either look did not have is not compared.
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SUN]).items), ["Sunday's weather: wind up from 10 to 40\u00a0km/h."]);
+  was.discharging = 0; cur.discharging = 2; was.water = 12; cur.water = 9; cur.days.find(d => d.date === SUN).level = 'high';
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items).map(t => t.split(/[: ]/)[0]), ['Sunday', 'Overflows', "Saturday's", 'Water']);
+});
+
+test('a note kept before weather was kept still reads, and is not compared on it; a broken one is dropped', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW)), old = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' };
+  delete old.wx; delete old.measured; assert.ok(P.briefNoteOK(old)); assert.ok(P.briefNoteOK(cur));
+  cur.measured = { c: 7.6, at: NOW, where: 'at Bures Mill' };
+  assert.deepEqual(plain(R.changesOf(P, old, cur, NOW, [], [SAT, SUN]).items), []);
+  for (const bad of [{ wx: 'x' }, { wx: [{ date: 'x' }] }, { wx: [null] }, { measured: {} }]) assert.equal(P.briefNoteOK({ ...cur, ...bad }), false);
+});
+
+test('a new measured water temperature is said once, with where and when, and not beside the estimate it replaced', () => {
+  const { P, R, data, spot } = page(), at = NOW - 3600e3, s = { ...spot(HENLEY), water_temp: { temp_c: 7.6, observed_at: new Date(at).toISOString(), where: 'at Bures Mill' } };
+  const cur = plain(P.briefNote(s, data, NOW)), was = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z', measured: null, water: 10 };
+  assert.deepEqual(cur.measured, { c: 7.6, at, where: 'at Bures Mill' });
+  const said = plain(R.changesOf(P, was, cur, NOW).items); assert.equal(said.length, 1); assert.match(said[0], /^Water temperature now measured: 7\.6 °C at Bures Mill, at \d\d:\d\d\.$/);
+  assert.deepEqual(plain(R.changesOf(P, { ...was, measured: { ...cur.measured, c: 7.4 }, water: 7.4 }, cur, NOW).items), []);
+});
+
 test('the greeting is the clock on the device, and the next swimming day is said only when it is near', () => {
   const { R } = page(), g = h => R.greeting(new Date(2026, 11, 22, h, 30).getTime()), five = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
   assert.deepEqual([4, 5, 11, 12, 16, 17, 23].map(g), ['Good evening', 'Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening']);
@@ -152,6 +182,15 @@ const ADVICE = [{ line: 'Advice against bathing: pollution risk', publisher: 'En
 
 test('nothing saved: app.js keeps its own heading, and Home says what a first save gives', () => {
   const h = home([]); assert.equal(h.hello, null); assert.match(h.html, /What has changed/); assert.match(h.html, /data-ret="find"/); assert.doesNotMatch(h.html, /<table/);
+});
+
+test('nothing saved but a swim watched: the greeting names the swim, its day and its level', () => {
+  const p = page(), s = p.spot(HENLEY), V = p.ctx.PVReturn, kept = [{ id: HENLEY, day: SAT, hour: '09', was: p.ctx.outingWatchRecord(s, SAT, p.data.generated_at, NOW) }];
+  p.ctx.localStorage.getItem = k => (k === 'dipcast.watch' ? JSON.stringify(kept) : null);
+  const at = change => { V.init({ P: p.P, data: () => p.data, now: () => NOW, spot: id => (id === HENLEY ? { ...s, ...change } : undefined), saved: () => [], add: () => true, note() {}, link: r => `?${new URLSearchParams(r)}`, route: () => ({}), draw() {}, count() {}, alertsChanged() {} }); return V.hello('2026-11-05'); };
+  assert.match(at({}).html, /^<b>Your next swim, Saturday 7 November at 09:00: <a href="[^"]*hour=09">[^<]+<\/a>, low risk\.<\/b>/);
+  assert.match(at({ official: ADVICE }).html, /official advice against swimming is in place\. Follow it first\./);
+  assert.equal(V.hello(SAT), null, 'another day picked: the page keeps its own heading');
 });
 
 test('one place: its days in rows. More: the places in rows on one day, every figure under its own heading', () => {
