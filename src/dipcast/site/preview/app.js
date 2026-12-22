@@ -397,7 +397,9 @@ function wlSky(s, day) {
   if (d && isNum(d.rain_48h_mm) && !(d.rain_missing_share > 0)) bits.push(`${d.rain_48h_mm > 0 && d.rain_48h_mm < 1 ? 'under 1' : Math.round(d.rain_48h_mm)} mm rain in 2 days`);
   return bits.length ? `<span class="w-sky">${bits.map(b => `<span>${b}</span>`).join('')}</span>` : '';
 }
-const wlWater = (s, day) => { const e = estOf(s); return e && day === today() ? `<span class="w-wtemp">Water about ${Math.round(e.temp_c)}°</span>` : ''; };
+// A gauge's reading first, as on the place's own page, so Home and the place never give two figures for one water.
+const wlWater = (s, day) => { const e = estOf(s), w = day === today() ? P.waterTemp(s, day, now()) : null, m = w && /^Measured/.test(w.note);
+  return m ? `<span class="w-wtemp">Water ${esc(w.value.replace(/ °C$/, '°'))} measured</span>` : e && day === today() ? `<span class="w-wtemp">Water about ${Math.round(e.temp_c)}°</span>` : ''; };
 const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.restricts ? ' restricts' : ''}"><b>${o.restricts ? 'Official advice' : 'Official notice'}</b> ${esc(o.brief)}</span>` : ''; };
 
 // ---------------------------------------------------------------- home: find somewhere to swim
