@@ -160,6 +160,9 @@ final class ReadyTests: XCTestCase {
         app.terminate()
         start("-tab", "explore")
         XCTAssertTrue(app.buttons["List of places"].waitForExistence(timeout: 10))
+        // The map's own mark for it is in the legend beside the levels.
+        XCTAssertTrue(app.staticTexts["No level"].exists)
+        XCTAssertTrue(app.staticTexts["Official advice"].exists)
         app.buttons["List of places"].tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))

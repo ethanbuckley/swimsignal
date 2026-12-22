@@ -92,6 +92,25 @@ func drawLand(_ g: inout GraphicsContext, _ s: CGSize, _ cam: Camera, _ mid: CGP
             style: StrokeStyle(lineWidth: max(0.6, [0.7, 0.9, 1.4][i] * grow), lineCap: .round, lineJoin: .round))
     }
 }
+/// Where official advice is in place. A shape of its own, because the forecast's colour would speak for the wrong thing.
+struct AdviceMark: Shape {
+    func path(in r: CGRect) -> Path {
+        Path {
+            $0.move(to: CGPoint(x: r.midX, y: r.minY))
+            $0.addLine(to: CGPoint(x: r.maxX, y: r.midY))
+            $0.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+            $0.addLine(to: CGPoint(x: r.minX, y: r.midY))
+            $0.closeSubpath()
+        }
+    }
+    static let paper = Color(hex: 0xfff4dc), edge = Color(hex: 0xc2302f)
+    static func draw(_ g: inout GraphicsContext, _ q: CGPoint, _ r: CGFloat, ring: Color) {
+        let e = AdviceMark().path(in: CGRect(x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r))
+        g.stroke(e, with: .color(ring), lineWidth: 6)
+        g.fill(e, with: .color(paper))
+        g.stroke(e, with: .color(edge), lineWidth: 3)
+    }
+}
 struct StillMap: View {
     let points: [Head]
     var body: some View {
@@ -101,6 +120,10 @@ struct StillMap: View {
             drawLand(&g, s, c, mid)
             for p in points {
                 let q = c.point(p.lat, p.lon, mid)
+                if p.official != nil {
+                    AdviceMark.draw(&g, q, 9, ring: .white)
+                    continue
+                }
                 let e = Path(ellipseIn: CGRect(x: q.x - 7, y: q.y - 7, width: 14, height: 14))
                 g.fill(e, with: .color(p.days[0].level?.fill(true) ?? .foamDim))
                 g.stroke(e, with: .color(.white), lineWidth: 2)
@@ -165,7 +188,8 @@ struct Explore: View {
             Canvas { g, s in
                 let m = mid(s)
                 drawLand(&g, s, cam, m)
-                for p in f.index.places {
+                // Official advice last, so that no level covers it.
+                for p in f.index.places.filter({ $0.official == nil }) + f.index.places.filter({ $0.official != nil }) {
                     let q = cam.point(p.lat, p.lon, m)
                     if q.x > -30, q.y > -30, q.x < s.width + 30, q.y < s.height + 30 { mark(&g, p, q) }
                 }
@@ -281,6 +305,10 @@ struct Explore: View {
             g.stroke(e, with: .color(on ? .white : Color(hex: 0x06212b)), lineWidth: on ? 2.4 : 1.5)
         }
         if layer == .risk {
+            if p.official != nil {
+                AdviceMark.draw(&g, q, r0 + (on ? 6 : 2.5), ring: on ? .white : Color(hex: 0x06212b))
+                return
+            }
             dot(p.days[day].level?.fill(true) ?? Color(hex: 0x8eb0b3), r0 + (on ? 5 : 0))
             return
         }
@@ -382,6 +410,11 @@ struct Explore: View {
                             Circle().fill(l?.fill(true) ?? Color(hex: 0x8eb0b3)).frame(width: 9)
                             Text(l?.word ?? "No level")
                         }
+                    }
+                    HStack(spacing: 5) {
+                        AdviceMark().fill(AdviceMark.paper).stroke(AdviceMark.edge, lineWidth: 2).frame(
+                            width: 11, height: 11)
+                        Text("Official advice")
                     }
                 }.font(.fig(13)).foregroundStyle(Color.foam)
                 Picker("Day", selection: $day) {
