@@ -757,6 +757,8 @@ temperature is never estimated.
 
 ### Swimmers' reviews (3 October 2026)
 
+On a place's page this is replaced by "Reviews with stars" (22 December 2026), under Waterline.
+
 Reviews (`reviews.js`; the service is `reviews/`) are one more tile with the same anatomy, the last of
 the part about the water, after the guide and the notes (see "A swimmer's order"). Its figure
 is the share who would swim there again, "75% would swim here again", shown from three reviews
@@ -10057,6 +10059,35 @@ table on a wide screen, and under the answer and its buttons on a phone, so it i
 in the water ("Planning a swim here?"). Drag along it, tap a day, or use the arrow keys. A 13 inch MacBook
 leaves Safari about 720 px, and a phone on its side about 330 px; both have their own spacing so the levels stay on the
 first screen.
+
+### Reviews with stars (22 December 2026)
+
+Nobody was finding the reviews. On a phone, "From swimmers" was a folded tile about 7,200 px down a 7,700 px page, and no
+review had been published since October. Ethan asked for something like Google Maps' reviews, chose stars, and asked for
+them by the launch.
+
+- **Stars, one to five, for the place** (**reversing** "no tomato, star or thumb stands in for the words", 3 October). The old
+  reason was that a score is not a level. It still holds, so: the stars are the brand's teal, never a level's colour or
+  search's orange; the form asks for stars "for the setting, getting in, parking and how busy it is. Not for how clean the
+  water was"; and the line under the name always says "of the place".
+- **A line under the name** (**new**): the score and the count from three starred reviews, the count below that, "No reviews
+  yet. Be the first" with none. It is a link to the reviews. No empty stars are drawn there: five hollow stars beside a
+  level read as nought out of five.
+- **The part stands open, after the conditions and before "Around here"** (**reversing** the fold and the place at the foot).
+  Level, advice, days, water and weather still come first. Notes on a visit follow the reviews. "Your swims" closes the page.
+- **What reviews are not, said first** (**already decided**, 3 October, now in view and not in a fold). On a day at moderate
+  risk or higher, or under official advice, it leads with that: "High risk is forecast for today. Good reviews do not
+  change that."
+- **Three reviews before a score** (**already decided**), for the stars as for the share.
+- **"Would you swim here again?" stays** (**already decided**), under the stars, so older reviews still count.
+- **A word that the water was clean, or made someone ill, is answered, not refused** (**new**): the form says what nobody can
+  tell from a swim, or gives 111, and `/moderate` marks the review. The rule is `WATER_CLAIM` (`reviews/src/rules.js`).
+- **A tick that the swim was real and unpaid, and a published policy on fake reviews** (**new**), in the terms.
+- **One switch** (**new**): `REVIEW_STARS` in `reviews/wrangler.toml`. Off, the page has the same layout with the share who
+  would swim there again, and no stars in the form, the page or the terms.
+- Left out of this version: marks for getting in or parking, topic filters, "Helpful", replies, a strip of all the photos.
+
+Test it with five swimmers. If any of them reads the stars as "the water is fine", turn the switch off.
 
 ### Photos
 

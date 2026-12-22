@@ -15,6 +15,25 @@ The moderation password is in your Mac's Keychain, under **swimsignal-reviews-ad
 
 The build keeps the photos in its cache between runs, so each photo is downloaded once. If the Worker does not answer, the build publishes the last list it had and the page says the newest may be missing.
 
+## Stars
+
+A review can give the place one to five stars: the setting, getting in, parking, crowds, never the water (docs/DESIGN.md, "Reviews with stars"). The page shows a score from three starred reviews. The form asks for stars only when this Worker says it keeps them (`review_stars` in `/published`), so the site can be merged before or after this Worker is deployed.
+
+To turn them on, from this folder, in this order:
+
+```
+npx wrangler d1 migrations apply swimsignal-reviews --remote
+```
+```
+npx wrangler deploy
+```
+
+The first lists `0006_review_stars.sql`; answer yes. It adds one column and changes no review. You will know it worked when `curl -s https://swimsignal-reviews.swimsignal-push.workers.dev/published | grep -o '"review_stars":[a-z]*'` prints `"review_stars":true`, and after the next site build a spot's form asks for stars. The likely mistake is deploying without the migration: it then prints `false`, and reviews are still taken, without stars, until you apply it.
+
+To take stars away, set `REVIEW_STARS = "off"` in `wrangler.toml` and run `npx wrangler deploy`. The next site build shows the share who would swim there again instead. The stars already given are kept and come back if you turn it on again.
+
+`/moderate` shows a review's stars, and marks a waiting review that may say the water was clean or safe, or made someone ill (`WATER_CLAIM` in `src/rules.js`).
+
 ## Quick notes on a visit
 
 Beside reviews, a swimmer can leave a short, dated note on what a spot was like today or yesterday: ticks from a fixed list (`src/rules.js`, `VISIT_KINDS`), up to 280 characters and one photo. A review describes the place; a note describes a day. The page's tile is "Recent visits", above the reviews (`src/dipcast/site/visits.js`).

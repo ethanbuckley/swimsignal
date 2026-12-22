@@ -755,7 +755,7 @@ test('reviews, notes on a visit and reports of illness are the live site\'s own 
   assert.ok(order.indexOf('preview/host.js') < order.indexOf('reviews.js') && order.indexOf('reviews.js') < order.indexOf('visits.js') && order.indexOf('visits.js') < order.indexOf('preview/app.js'));
   const RV = fs.readFileSync(path.join(SITE, 'reviews.js'), 'utf8'), VN = fs.readFileSync(path.join(SITE, 'visits.js'), 'utf8');
   for (const s of [RV, VN]) assert.match(s, /document\.querySelector\('#result \.stack \.tiles'\)/, 'the live scripts still look for this place');
-  assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" hidden><\/div>/);
+  assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden><\/div>/);
   assert.match(JS, /mountReviews\(s\); if \(typeof mountVisits === 'function'\) mountVisits\(s\); if \(typeof mountIllness === 'function'\) mountIllness\(s\);/);
   // What they have drawn is kept and put back when the page is drawn again, so a form half written is not lost.
   assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); return; \}/);

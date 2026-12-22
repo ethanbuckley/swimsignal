@@ -98,3 +98,46 @@ test('a review of yours the service has published says it is on its way to the s
   const html = r.reviewItem({ ...pub(6), mine: true, waiting: true, photos: 0, token: 'k', state: 'published' }, false);
   assert.ok(html.includes('published: on the site at its next update') && !html.includes('waiting to be checked'));
 });
+
+// Stars for the place (docs/DESIGN.md, "Reviews with stars").
+const star = (n, stars, again = true, extra = {}) => pub(n, again, { ...(stars ? { stars } : {}), ...extra });
+test('the star score is the average of the reviews that gave stars, from three, and each star is counted', () => {
+  assert.deepEqual(r.reviewStars([star(1, 5), star(2, 4)]), { n: 2, avg: null, counts: [1, 1, 0, 0, 0] });
+  assert.deepEqual(r.reviewStars([star(1, 5), star(2, 4), star(3, 4), star(4)]), { n: 3, avg: 4.3, counts: [1, 2, 0, 0, 0] });
+  assert.equal(r.reviewStars([star(1, 9), star(2, '5'), star(3, 0), star(4, 2.5)]).n, 0, 'only whole stars from one to five count');
+});
+
+test('the line under the name says the stars are of the place, and names no score it does not have', () => {
+  const text = h => h.replace(/<[^>]*>/g, '');
+  assert.equal(text(r.reviewHeadline([star(1, 5), star(2, 4), star(3, 4)], true)), '4.3 out of 5 stars, 3 reviews of the place');
+  assert.equal(text(r.reviewHeadline([star(1, 5)], true)), '1 review of the place');
+  assert.equal(text(r.reviewHeadline([star(1), star(2), star(3, 0, false)], true)), '67% would swim here again 3 reviews of the place', 'with stars off');
+  assert.equal(text(r.reviewHeadline([], true)), 'No reviews yet. Be the first');
+  assert.equal(r.reviewHeadline([], false), '', 'nothing where none can be sent');
+});
+
+test('sorting by stars keeps the newest swim first among equals, one without stars last, and your waiting one first', () => {
+  const rows = [star(9, 1, true, { waiting: true }), star(1, 3), star(2, 5), star(3), star(4, 3)], ids = by => r.reviewSorted(rows, by).map(x => Number(x.id));
+  assert.deepEqual(ids('new'), [9, 1, 2, 3, 4]); assert.deepEqual(ids('high'), [9, 2, 1, 4, 3]); assert.deepEqual(ids('low'), [9, 1, 4, 2, 3]);
+});
+
+test('the form asks for stars only when told to, and for the tick that the swim was real', () => {
+  const ok = { again: 'yes', swam_on: '2026-10-02', text: '', name: '', photos: 0, consent: false };
+  assert.equal(r.reviewProblem({ ...ok, asksStars: true, stars: 4, honest: true }, '2026-10-03'), '');
+  assert.match(r.reviewProblem({ ...ok, asksStars: true, stars: null, honest: true }, '2026-10-03'), /one to five stars/);
+  assert.equal(r.reviewProblem({ ...ok, asksStars: false, stars: null, honest: true }, '2026-10-03'), '');
+  assert.match(r.reviewProblem({ ...ok, honest: false }, '2026-10-03'), /nobody paid you/);
+});
+
+test('words that say the water was clean, or made someone ill, are answered in the form, by the service\'s own rule', async () => {
+  const { WATER_CLAIM } = await import('../reviews/src/rules.js');
+  assert.equal(String(r.REVIEW_CLAIM), String(WATER_CLAIM));
+  assert.match(r.reviewCare('The water is clean and safe'), /Nobody can tell from a swim/);
+  assert.match(r.reviewCare('I was sick the day after'), /call 111/);
+  assert.equal(r.reviewCare('Shingle first, then it drops off. Car park full by ten.'), '');
+});
+
+test('a review\'s stars are drawn and said, and one without them says nothing of stars', () => {
+  assert.match(r.reviewItem(star(1, 4), false), /<span class="sr">4 of 5 stars\. <\/span>/);
+  assert.doesNotMatch(r.reviewItem(star(1), false), /stars/);
+});

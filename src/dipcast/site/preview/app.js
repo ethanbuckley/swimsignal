@@ -2917,6 +2917,9 @@ function pnPlaceHtml(s) {
     + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
     + '<p class="meta chat-said" id="chat-said" role="status"></p>');
   const group = (title, parts) => { const body = parts.filter(Boolean).join(''); return body ? `<section class="pn-group"><h2 class="pn-gh">${esc(title)}</h2>${body}</section>` : ''; };
+  // Reviews stand open after the conditions, with your own swims under them (22 December 2026): folded at the foot of the
+  // page, they were 8.5 phone screens down and nobody had found them.
+  const reviews = pt ? '' : reviewsPart(s, day);
   const inWater = c => /Water|level|cloudiness/i.test(c.k), under = pnConds(s, day, inWater) + pnCondTail(s, day), above = pnConds(s, day, c => !inWater(c));
   const chart = window.RiverChart && !pt ? window.RiverChart.slot(s, day === today(), now()) : '';
   // No photo of the place: the site's drawn fells, said to be a drawing, so the page keeps its shape and nothing
@@ -2927,7 +2930,7 @@ function pnPlaceHtml(s) {
     <div class="w-stage${o ? ' has-off' : ''}">
       <figure class="w-fig">${fig}<figcaption>${hero ? credit(hero) : pt || !Object.keys(HERO).length ? 'A drawing, not this place.' : 'No photo of this place yet. A drawing, not this place.'}</figcaption></figure>
       <div class="w-bar">${tools}${actions}</div>
-      <div class="w-head"><h1 id="title" tabindex="-1"${s.name.length > 22 ? ` class="long${s.name.length > 34 ? ' longer' : ''}"` : ''}>${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
+      <div class="w-head"><h1 id="title" tabindex="-1"${s.name.length > 22 ? ` class="long${s.name.length > 34 ? ' longer' : ''}"` : ''}>${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p>${reviews ? `<p class="w-rate" id="rate-line">${rateLine(s)}</p>` : ''}<p class="meta" id="tool-said" role="status"></p></div>
       ${officialHtml(o)}
       <div class="w-sum">${stale()}${missed}${pnLevel(s, day)}</div>
       ${pnAnswer(s, day)}
@@ -2945,10 +2948,11 @@ function pnPlaceHtml(s) {
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
+      ${reviews}
       <div class="w-gr">${group(pt ? 'This point' : 'Around here', [pt ? `<section class="theplace"><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day),
         ...(pt ? [] : [foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])])}
       <div>${pt ? group('How it was tested', [testedHtml(s, day)]) : `${group('History', [seasonTile(s), reliabilityFold(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
-        ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}`}</div></div></div>
+        ${log ? `<div class="pn-group pn-mine">${log}</div>` : ''}`}</div></div></div>
     ${foot()}
   </main>${nxTabbar()}`;
 }
@@ -3118,11 +3122,26 @@ let swim = null;   // { id, el }: what the three have drawn for the place open
 const swimmersHtml = s => typeof mountReviews !== 'function' || !reviewable(s) ? ''
   : `<section class="swimmers" id="swimmers" aria-labelledby="swimmers-h"><h2 id="swimmers-h">From swimmers</h2>
     <p class="sec-lede">What people who have been here say. One person's day, not a water test: it does not change the forecast.</p><div id="swimmers-slot"></div></section>`;
+// The reviews, on the place's own page: not folded, under a heading of their own, with what a review cannot say first.
+// On a day at moderate risk or higher, or under official advice, that comes with the level, so no score reads as an answer to it.
+function reviewsPart(s, day) {
+  if (typeof mountReviews !== 'function' || !reviewable(s)) return '';
+  const a = P.answer(s, day, DATA, now()), raised = rank(a.level) >= 1, off = P.official(s);
+  const first = off ? 'There is official advice about this place. Good reviews do not change that.' : raised ? `${esc(P.levelWords(a.level))} is forecast for ${esc(dayWord(day))}. Good reviews do not change that.` : '';
+  return `<section class="swimmers w-rev" id="swimmers" aria-labelledby="swimmers-h"><h2 id="swimmers-h">Reviews</h2>
+    <p class="rv-limit${first ? ' raised' : ''}">${first ? `<b>${first}</b> ` : ''}Reviews say what a place is like. They are not a test of the water, and they do not change the forecast.</p><div id="swimmers-slot"></div></section>`;
+}
+// Under the place's name: its stars and how many reviews, a link to them. Empty until the list is read, its room kept.
+function rateLine(s) {
+  const data = typeof REVIEWS === 'undefined' ? null : REVIEWS; if (!swimRead || !data || !data.on) return '';
+  const said = reviewHeadline(reviewRows((data.spots || {})[s.id], reviewsNow(), s.id).filter(r => !r.waiting), !!data.submit);
+  return said ? `<a href="#swimmers" data-do="jump" data-to="swimmers">${said}</a>` : '';
+}
 function mountSwimmers(s) {
   const slot = document.getElementById('swimmers-slot'); if (!slot) return;
   if (swim && swim.id === s.id) { slot.replaceWith(swim.el); return; }
   const el = document.createElement('div'); el.id = 'result';
-  el.innerHTML = '<div class="stack"><div class="tiles" hidden></div><p class="meta swim-wait">Reading what swimmers have sent…</p></div>';
+  el.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden></div><p class="meta swim-wait">Reading what swimmers have sent…</p></div>';
   slot.replaceWith(el); swim = { id: s.id, el };
   // Each draws only if another place has not been opened since (their own check), and removes nothing of ours.
   // The refusal only where none of them drew anything: a place with no review yet gets the "Know this spot?" tile
@@ -3131,6 +3150,7 @@ function mountSwimmers(s) {
   Promise.resolve(typeof reviewsLoad === 'function' ? reviewsLoad() : null).then(() => {
     swimRead = true; const face = typeof document.querySelector === 'function' && document.querySelector('section[data-sec="swimmers"] > .sec-said');
     if (face) face.innerHTML = swimmersSaid(s);
+    const line = document.getElementById('rate-line'); if (line) line.innerHTML = rateLine(s);
     mountReviews(s); if (typeof mountVisits === 'function') mountVisits(s); if (typeof mountIllness === 'function') mountIllness(s);
     setTimeout(done, 400); });
 }
