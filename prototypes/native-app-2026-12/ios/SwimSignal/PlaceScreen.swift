@@ -6,6 +6,7 @@ struct PlaceScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var at = 0
     @State private var scrolled = false
+    @Environment(\.dynamicTypeSize) private var type
     @State private var place: Place?
     @State private var hours: [Hour] = []
     /// The day chosen when there are no hours to choose it with.
@@ -61,8 +62,11 @@ struct PlaceScreen: View {
                                     Text(i.line).font(.fig(16, .semibold))
                                     Text(i.checked).font(.fig(13))
                                     if let u = URL(string: i.link) {
-                                        Link("Read it at the source", destination: u).font(.fig(15, .semibold))
-                                            .underline()
+                                        Link(destination: u) {
+                                            Text("Read it at the source").font(.fig(15, .semibold)).underline().frame(
+                                                minHeight: 44
+                                            ).contentShape(.rect)
+                                        }
                                     }
                                 }
                             }
@@ -105,7 +109,7 @@ struct PlaceScreen: View {
                         if let c = today.clears { Text(c) }
                         Text(today.act)
                     }
-                    HStack(spacing: 10) {
+                    Beside(spacing: 10) {
                         let w = Store.Watch(
                             id: p.id, day: today.date, hh: h?.hh ?? "12", was: today.level?.rawValue ?? "none")
                         let on = store.watched.contains { $0.id == w.id && $0.day == w.day }
@@ -123,7 +127,7 @@ struct PlaceScreen: View {
                             .sensoryFeedback(.success, trigger: on)
                         ShareLink(item: words(p, d)) {
                             Label("Share", systemImage: "square.and.arrow.up").font(.fig(16, .semibold)).frame(
-                                maxWidth: 120, minHeight: 50)
+                                maxWidth: type.isAccessibilitySize ? .infinity : 120, minHeight: 50)
                         }.foregroundStyle(Color.foam).background(Color.foam.opacity(0.13), in: .rect(cornerRadius: 12))
                     }.buttonStyle(.plain)
                     part("Right now") { VStack(spacing: 0) { ForEach(p.briefing) { SentenceRow(s: $0) } } }
@@ -215,7 +219,11 @@ struct PlaceScreen: View {
     }
     private var now: some View {
         let x = h
-        return HStack {
+        return LazyVGrid(
+            columns: Array(
+                repeating: GridItem(.flexible(), spacing: 8, alignment: .leading),
+                count: type.isAccessibilitySize ? 2 : 4), alignment: .leading, spacing: 10
+        ) {
             ForEach(
                 [
                     (
@@ -242,7 +250,7 @@ struct PlaceScreen: View {
         }
     }
     private func foot(_ k: String, _ t: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 7) {
+        Beside(spacing: 7) {
             KindTag(kind: k)
             Text(t).font(.fig(13)).foregroundStyle(Color.foamDim)
         }
@@ -257,7 +265,18 @@ struct PlaceScreen: View {
 
 struct DayTabs: View {
     let days: [String], on: Int, tap: (Int) -> Void
+    @Environment(\.dynamicTypeSize) private var type
     var body: some View {
+        if type.isAccessibilitySize {
+            ScrollViewReader { r in
+                ScrollView(.horizontal) { tabs.fixedSize(horizontal: true, vertical: false) }.scrollIndicators(.hidden)
+                    .onChange(of: on, initial: true) { _, i in withAnimation { r.scrollTo(i, anchor: .center) } }
+            }
+        } else {
+            tabs
+        }
+    }
+    private var tabs: some View {
         HStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { i, d in
                 Button {
@@ -265,10 +284,12 @@ struct DayTabs: View {
                 } label: {
                     Text(i == 0 ? "Today" : "\(Feed.shared.name(d)) \(Int(d.suffix(2)) ?? 0)").font(
                         .fig(15, on == i ? .bold : .medium)
-                    ).foregroundStyle(on == i ? Color.ink : .dim).frame(maxWidth: .infinity, minHeight: 44).overlay(
+                    ).foregroundStyle(on == i ? Color.ink : .dim).lineLimit(1).padding(
+                        .horizontal, type.isAccessibilitySize ? 14 : 0
+                    ).frame(maxWidth: .infinity, minHeight: 44).overlay(
                         alignment: .bottom
-                    ) { if on == i { Color.ink.frame(height: 2) } }
-                }.buttonStyle(.plain).accessibilityAddTraits(on == i ? .isSelected : [])
+                    ) { if on == i { Color.ink.frame(height: 2) } }.contentShape(.rect)
+                }.id(i).buttonStyle(.plain).accessibilityAddTraits(on == i ? .isSelected : [])
             }
         }.padding(.horizontal, 14).padding(.top, 10)
     }
@@ -324,7 +345,8 @@ struct Dial: View {
                         y: up - 15
                     ).allowsHitTesting(false)
                 }
-        }.frame(height: up + dn).background {
+            // Its own words stay small enough for their columns. The figures above it and the spoken value grow.
+        }.frame(height: up + dn).dynamicTypeSize(...DynamicTypeSize.xLarge).background {
             VStack(spacing: 0) {
                 Color.bank.frame(height: up)
                 Color.deep

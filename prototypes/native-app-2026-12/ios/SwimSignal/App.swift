@@ -226,6 +226,19 @@ struct Situations: View {
     }
 }
 
+/// Side by side, and one under another at the accessibility text sizes.
+struct Beside<C: View>: View {
+    var spacing: CGFloat = 8
+    @Environment(\.dynamicTypeSize) private var type
+    @ViewBuilder let content: C
+    var body: some View {
+        let l =
+            type.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))
+        l { content }
+    }
+}
+
 struct Photo: View {
     let id: String
     var body: some View {
@@ -237,7 +250,8 @@ struct Photo: View {
                     colors: [Color(hex: 0xa9c9cb), Color(hex: 0x0b6e78), .deep], startPoint: .topLeading,
                     endPoint: .bottomTrailing)
             }
-        }
+        }.accessibilityElement().accessibilityLabel("Photograph of \(Feed.shared.by[id]?.title ?? "the water")")
+            .accessibilityAddTraits(.isImage)
     }
 }
 
@@ -321,7 +335,7 @@ struct SentenceRow: View {
                 }.padding(.vertical, 9).contentShape(.rect)
             }.buttonStyle(.plain).frame(minHeight: 44)
             if on {
-                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Beside(spacing: 9) {
                     KindTag(kind: s.relation)
                     Text(
                         [

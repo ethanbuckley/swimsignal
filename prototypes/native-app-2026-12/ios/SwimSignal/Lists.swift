@@ -66,7 +66,7 @@ struct Plan: View {
                     Picker("Day", selection: $day) {
                         ForEach(0..<f.index.dates.count, id: \.self) { Text(f.name(f.index.dates[$0])).tag($0) }
                     }.pickerStyle(.segmented)
-                    HStack {
+                    Beside {
                         Text(
                             "\(f.name(f.index.dates[day], long: true)), \(String(format: "%02d", Int(hour.rounded()))):00"
                         ).font(.fig(17, .bold)).monospacedDigit()
@@ -75,13 +75,17 @@ struct Plan: View {
                     }.padding(.top, 12)
                     Slider(value: $hour, in: 0...23, step: 1).tint(.ink).accessibilityLabel("Hour")
                         .accessibilityValue("\(String(format: "%02d", Int(hour.rounded()))):00")
-                    HStack {
-                        Menu("Within \(within.whole) miles") {
+                    Beside {
+                        Menu {
                             ForEach([10.0, 25, 50, 100], id: \.self) { m in Button("\(m.whole) miles") { within = m } }
+                        } label: {
+                            Text("Within \(within.whole) miles").frame(minHeight: 44).contentShape(.rect)
                         }
                         Spacer()
-                        Menu("Gusts to \(gust.whole) km/h") {
+                        Menu {
                             ForEach([20.0, 30, 40, 50, 60], id: \.self) { g in Button("\(g.whole) km/h") { gust = g } }
+                        } label: {
+                            Text("Gusts to \(gust.whole) km/h").frame(minHeight: 44).contentShape(.rect)
                         }
                     }.font(.fig(15.5, .semibold)).frame(minHeight: 44)
                 }
@@ -148,7 +152,37 @@ struct Waters: View {
     let open: (Target) -> Void, settings: () -> Void
     @Environment(Store.self) private var store
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var type
     private let f = Feed.shared
+    /// One water with its days in rows: five columns do not hold large words.
+    private func tall(_ p: Head) -> some View {
+        Panel {
+            if p.official != nil {
+                Button {
+                    open(Target(id: p.id))
+                } label: {
+                    AdviceLine(head: p, named: true)
+                }.buttonStyle(.plain).padding(.bottom, 8)
+            }
+            Button {
+                open(Target(id: p.id))
+            } label: {
+                Text(p.title).font(.fig(19, .bold)).multilineTextAlignment(.leading).frame(
+                    maxWidth: .infinity, minHeight: 44, alignment: .leading
+                ).contentShape(.rect)
+            }.buttonStyle(.plain)
+            ForEach(Array(p.days.enumerated()), id: \.offset) { i, d in
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(f.name(d.date)) \(Int(d.date.suffix(2)) ?? 0)").foregroundStyle(Color.dim)
+                    Spacer()
+                    Text(p.every_day != nil ? "No daily level" : d.level?.word ?? "No forecast").font(
+                        .fig(16, .semibold)
+                    ).foregroundStyle(p.every_day != nil ? .dim : d.level?.ink(scheme == .dark) ?? .dim)
+                }.padding(.vertical, 6).overlay(alignment: .top) { Color.rule.frame(height: 1) }
+                    .accessibilityElement(children: .combine)
+            }
+        }
+    }
     var body: some View {
         let dark = scheme == .dark
         ScrollView {
@@ -163,61 +197,70 @@ struct Waters: View {
                     }.buttonStyle(.plain).accessibilityLabel("Developer settings")
                 }
                 Notice()
-                Panel {
-                    Grid(alignment: .topLeading, horizontalSpacing: 4, verticalSpacing: 0) {
-                        GridRow {
-                            Color.clear.frame(width: 116, height: 1)
-                            ForEach(f.index.dates, id: \.self) { d in
-                                VStack(spacing: 0) {
-                                    Text(f.name(d)).font(.fig(13.5)).foregroundStyle(Color.dim)
-                                    Text("\(Int(d.suffix(2)) ?? 0)").font(.fig(14, .bold))
-                                }.frame(maxWidth: .infinity)
-                            }
-                        }.padding(.vertical, 8)
-                        ForEach(store.heads) { p in
-                            Color.rule.frame(height: 1)
-                            if p.official != nil {
-                                Button {
-                                    open(Target(id: p.id))
-                                } label: {
-                                    AdviceLine(head: p, named: true)
-                                }.buttonStyle(.plain).padding(.vertical, 8)
-                            }
+                if type.isAccessibilitySize {
+                    ForEach(store.heads) { tall($0) }
+                } else {
+                    Panel {
+                        Grid(alignment: .topLeading, horizontalSpacing: 4, verticalSpacing: 0) {
                             GridRow {
-                                Button {
-                                    open(Target(id: p.id))
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(p.title).font(.fig(15.5, .semibold)).multilineTextAlignment(.leading)
-                                        Text(
-                                            p.water.map {
-                                                "Water \($0.kind == "measured" ? "" : "about ")\($0.c.whole)°"
-                                            } ?? p.sub ?? ""
-                                        ).font(.fig(13)).foregroundStyle(Color.dim)
-                                    }.frame(width: 116, alignment: .leading).padding(.vertical, 10)
-                                }.buttonStyle(.plain)
-                                ForEach(p.days, id: \.date) { d in
-                                    VStack(spacing: 4) {
-                                        if let l = d.level {
-                                            UnevenRoundedRectangle(bottomLeadingRadius: 3, bottomTrailingRadius: 3)
-                                                .fill(l.fill(dark)).frame(height: l.depth * 36)
-                                            Text(l.short).font(.fig(12.5)).lineLimit(1).minimumScaleFactor(0.8)
-                                        } else {
-                                            Text("None").font(.fig(12.5)).foregroundStyle(Color.dim).padding(.top, 8)
-                                        }
-                                    }.padding(.bottom, 8).frame(maxWidth: .infinity).accessibilityElement()
-                                        .accessibilityLabel(
-                                            "\(f.name(d.date, long: true)), \(d.level?.rawValue ?? "no forecast")")
+                                Color.clear.frame(width: 116, height: 1)
+                                ForEach(f.index.dates, id: \.self) { d in
+                                    VStack(spacing: 0) {
+                                        Text(f.name(d)).font(.fig(13.5)).foregroundStyle(Color.dim)
+                                        Text("\(Int(d.suffix(2)) ?? 0)").font(.fig(14, .bold))
+                                    }.frame(maxWidth: .infinity)
+                                }
+                            }.padding(.vertical, 8)
+                            ForEach(store.heads) { p in
+                                Color.rule.frame(height: 1)
+                                if p.official != nil {
+                                    Button {
+                                        open(Target(id: p.id))
+                                    } label: {
+                                        AdviceLine(head: p, named: true)
+                                    }.buttonStyle(.plain).padding(.vertical, 8)
+                                }
+                                GridRow {
+                                    Button {
+                                        open(Target(id: p.id))
+                                    } label: {
+                                        VStack(alignment: .leading, spacing: 0) {
+                                            Text(p.title).font(.fig(15.5, .semibold)).multilineTextAlignment(.leading)
+                                            Text(
+                                                p.water.map {
+                                                    "Water \($0.kind == "measured" ? "" : "about ")\($0.c.whole)°"
+                                                } ?? p.sub ?? ""
+                                            ).font(.fig(13)).foregroundStyle(Color.dim)
+                                        }.frame(width: 116, alignment: .leading).padding(.vertical, 10)
+                                    }.buttonStyle(.plain)
+                                    ForEach(p.days, id: \.date) { d in
+                                        VStack(spacing: 4) {
+                                            if let l = d.level {
+                                                UnevenRoundedRectangle(bottomLeadingRadius: 3, bottomTrailingRadius: 3)
+                                                    .fill(l.fill(dark)).frame(height: l.depth * 36)
+                                                Text(l.short).font(.fig(12.5)).fixedSize()
+                                            } else {
+                                                Text("None").font(.fig(12.5)).foregroundStyle(Color.dim).padding(
+                                                    .top, 8)
+                                            }
+                                        }.padding(.bottom, 8).frame(maxWidth: .infinity).accessibilityElement()
+                                            .accessibilityLabel(
+                                                "\(f.name(d.date, long: true)), \(d.level?.rawValue ?? "no forecast")")
+                                    }
                                 }
                             }
+                        }.overlay(alignment: .top) { Color.ink.frame(height: 2) }.overlay(alignment: .bottom) {
+                            Color.ink.frame(height: 2)
                         }
-                    }.overlay(alignment: .top) { Color.ink.frame(height: 2) }.overlay(alignment: .bottom) {
-                        Color.ink.frame(height: 2)
                     }
                 }
-                Text("Forecast issued \(f.issuedAt). Risk from sewage spills. A bar hangs deeper as the risk rises.")
+                Panel {
+                    Text(
+                        "Forecast issued \(f.issuedAt). Risk from sewage spills. A bar hangs deeper as the risk rises."
+                    )
                     .font(.fig(13)).foregroundStyle(
                         Color.dim)
+                }
                 Panel {
                     Text("Swims you are watching").font(.fig(19, .bold)).padding(.bottom, 6)
                     if store.watched.isEmpty {
@@ -257,6 +300,7 @@ struct Waters: View {
 struct Journal: View {
     @Environment(Store.self) private var store
     @State private var adding = false
+    @Environment(\.dynamicTypeSize) private var type
     private struct Row: Identifiable {
         let id: UUID
         let place: String
@@ -307,18 +351,25 @@ struct Journal: View {
                     ).padding(13).frame(maxWidth: .infinity, alignment: .leading).background(
                         Color.wash, in: .rect(cornerRadius: 12))
                 }
-                HStack(alignment: .firstTextBaseline) {
-                    ForEach(
-                        [
-                            ("\(r.count)", "swims"), ("\(Set(r.map(\.place)).count)", "waters"),
-                            ("\(m / 60) h \(m % 60) min", "in the water"),
-                            (r.compactMap(\.felt).min().map { String(format: "%.1f°", $0) } ?? "–", "coldest logged"),
-                        ], id: \.1
-                    ) { a in
-                        VStack(alignment: .leading) {
-                            Text(a.0).font(.fig(23, .semibold)).minimumScaleFactor(0.7).lineLimit(1)
-                            Text(a.1).font(.fig(13)).foregroundStyle(Color.dim)
-                        }.frame(maxWidth: .infinity, alignment: .leading)
+                Panel {
+                    let figures = [
+                        ("\(r.count)", "swims"), ("\(Set(r.map(\.place)).count)", "waters"),
+                        ("\(m / 60) h \(m % 60) min", "in the water"),
+                        (r.compactMap(\.felt).min().map { String(format: "%.1f°", $0) } ?? "–", "coldest logged"),
+                    ]
+                    // Each as wide as its words, and in one column when they are large.
+                    let l =
+                        type.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                        : AnyLayout(HStackLayout(spacing: 0))
+                    l {
+                        ForEach(figures, id: \.1) { a in
+                            if a.1 != "swims" { Spacer(minLength: 0) }
+                            VStack(alignment: .leading) {
+                                Text(a.0).font(.fig(21, .semibold))
+                                Text(a.1).font(.fig(13)).foregroundStyle(Color.dim)
+                            }.fixedSize()
+                        }
                     }
                 }
                 ForEach(r) { s in
@@ -331,7 +382,7 @@ struct Journal: View {
                             }
                         }.frame(height: 156)
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack {
+                            Beside(spacing: 2) {
                                 Text(Feed.shared.by[s.place]?.title ?? "").font(.fig(17.5, .semibold))
                                 Spacer()
                                 if s.example { Text("Example").font(.fig(12, .semibold)).foregroundStyle(Color.dim) }

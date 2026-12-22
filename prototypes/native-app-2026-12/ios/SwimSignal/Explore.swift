@@ -224,7 +224,8 @@ struct Explore: View {
                             } label: {
                                 Image(systemName: "list.bullet").font(.system(size: 18, weight: .medium)).frame(
                                     width: 48, height: 48
-                                ).foregroundStyle(Color.foam).background(.ultraThinMaterial, in: Circle())
+                                ).foregroundStyle(Color.foam).background(
+                                    Color(hex: 0x12313a).opacity(0.94), in: Circle())
                             }.accessibilityLabel("List of places")
                         }
                     }.padding(.horizontal, 14)
@@ -241,7 +242,9 @@ struct Explore: View {
                                         Text(l.rawValue).font(.fig(15, .medium)).padding(.horizontal, 15).frame(
                                             minHeight: 40
                                         ).foregroundStyle(layer == l ? Color.deeper : .foam).background(
-                                            layer == l ? AnyShapeStyle(Color.foam) : AnyShapeStyle(.ultraThinMaterial),
+                                            layer == l
+                                                ? AnyShapeStyle(Color.foam)
+                                                : AnyShapeStyle(Color(hex: 0x12313a).opacity(0.94)),
                                             in: Capsule())
                                     }.accessibilityAddTraits(layer == l ? .isSelected : [])
                                 }
@@ -328,7 +331,7 @@ struct Explore: View {
                 TextField(
                     "River, lake or place", text: $query,
                     prompt: Text("River, lake or place").foregroundStyle(Color.foamDim)
-                ).font(.fig(17)).autocorrectionDisabled().focused($typing).onChange(of: typing) { _, on in
+                ).font(.fig(17)).lineLimit(1).autocorrectionDisabled().focused($typing).onChange(of: typing) { _, on in
                     if on { searching = true }
                 }
                 if searching {
@@ -338,7 +341,7 @@ struct Explore: View {
                         typing = false
                     }.font(.fig(16, .medium))
                 }
-            }.padding(.horizontal, 16).frame(height: 48)
+            }.padding(.horizontal, 16).frame(minHeight: 48)
             if searching && query.count > 1 {
                 ForEach(
                     f.index.places.filter { ($0.full + " " + ($0.area ?? "")).localizedCaseInsensitiveContains(query) }
@@ -359,7 +362,7 @@ struct Explore: View {
                     }
                 }
             }
-        }.foregroundStyle(Color.foam).background(.ultraThinMaterial, in: .rect(cornerRadius: 24))
+        }.foregroundStyle(Color.foam).background(Color(hex: 0x12313a).opacity(0.94), in: .rect(cornerRadius: 24))
     }
     private var tray: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -373,14 +376,14 @@ struct Explore: View {
                             : "\(f.name(When.ymd.string(from: t), long: true)), \(When.hm.string(from: t))") : "Now"
             ).font(.fig(23, .bold)).tracking(-0.4).monospacedDigit()
             if layer == .risk {
-                HStack(spacing: 11) {
+                Legend {
                     ForEach([Level.low, .moderate, .high, .veryHigh, nil], id: \.self) { l in
                         HStack(spacing: 5) {
                             Circle().fill(l?.fill(true) ?? Color(hex: 0x8eb0b3)).frame(width: 9)
                             Text(l?.word ?? "No level")
                         }
                     }
-                }.lineLimit(1).minimumScaleFactor(0.8).font(.fig(13)).foregroundStyle(Color.foamDim)
+                }.font(.fig(13)).foregroundStyle(Color.foam)
                 Picker("Day", selection: $day) {
                     ForEach(0..<f.index.dates.count, id: \.self) { Text(f.name(f.index.dates[$0])).tag($0) }
                 }.pickerStyle(.segmented)
@@ -425,9 +428,9 @@ struct Explore: View {
                     hour: layer.hourly && hi > 0 ? When.cal.component(.hour, from: t) : nil))
         } label: {
             HStack(spacing: 0) {
-                Photo(id: p.id).frame(width: 104, height: 124)
+                Photo(id: p.id).frame(width: 104).frame(minHeight: 124)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(p.title).font(.fig(17.5, .semibold)).lineLimit(1)
+                    Text(p.title).font(.fig(17.5, .semibold)).multilineTextAlignment(.leading)
                     Text(p.sub ?? p.area ?? "").font(.fig(13)).foregroundStyle(Color.foamDim)
                     Text(layer.hourly || layer == .water || layer == .level ? reading(p) : p.phrase(day)).font(
                         .fig(15.5, .semibold)
@@ -435,7 +438,9 @@ struct Explore: View {
                     Marks(days: p.days, height: 15).frame(width: 150)
                 }.padding(.horizontal, 14)
                 Spacer(minLength: 0)
-            }.foregroundStyle(Color.foam).background(Color(hex: 0x0d343e).opacity(0.95)).clipShape(
+            }.fixedSize(horizontal: false, vertical: true).foregroundStyle(Color.foam).background(
+                Color(hex: 0x0d343e).opacity(0.95)
+            ).clipShape(
                 .rect(cornerRadius: 22))
         }.buttonStyle(.plain).transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -492,6 +497,39 @@ struct Country: View {
             g.fill(a, with: .color(.rain.opacity(0.3)))
             g.stroke(p(m), with: .color(.foam), lineWidth: 1.6)
         }.accessibilityHidden(true)
+    }
+}
+
+/// Marks and words that go on to another line when they do not fit on one.
+struct Legend: Layout {
+    private let gap: CGFloat = 11, line: CGFloat = 4
+    private func lay(_ width: CGFloat, _ views: Subviews) -> (size: CGSize, at: [CGPoint]) {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var tall: CGFloat = 0
+        var wide: CGFloat = 0
+        var at: [CGPoint] = []
+        for v in views {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0, x + s.width > width {
+                x = 0
+                y += tall + line
+                tall = 0
+            }
+            at.append(CGPoint(x: x, y: y))
+            x += s.width + gap
+            wide = max(wide, x - gap)
+            tall = max(tall, s.height)
+        }
+        return (CGSize(width: wide, height: y + tall), at)
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        lay(proposal.width ?? .infinity, subviews).size
+    }
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (v, p) in zip(subviews, lay(b.width, subviews).at) {
+            v.place(at: CGPoint(x: b.minX + p.x, y: b.minY + p.y), proposal: .unspecified)
+        }
     }
 }
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct Today: View {
     let open: (Target) -> Void
     @Environment(Store.self) private var store
+    @Environment(\.dynamicTypeSize) private var type
     @State private var page: String? =
         Feed.shared.situation.first ?? UserDefaults.standard.string(forKey: "water") ?? "brief"
     /// Pages scrolled up far enough for their words to reach the date.
@@ -44,9 +45,23 @@ struct Today: View {
                             Capsule().frame(width: page == $0 ? 16 : 6, height: 6).opacity(page == $0 ? 1 : 0.4)
                         }
                     }.accessibilityHidden(true)
-                }.foregroundStyle(.white).shadow(color: .deeper.opacity(0.5), radius: 5).padding(.leading, 20).padding(
-                    .top, 4
-                ).allowsHitTesting(false).transition(.opacity)
+                }.foregroundStyle(.white).shadow(color: .deeper.opacity(0.5), radius: 5).padding(.horizontal, 20)
+                    .padding(
+                        .top, 4
+                    ).padding(.bottom, 14).frame(maxWidth: .infinity, alignment: .leading).background {
+                        // Large words reach over the map's own marks. Small ones have to read on a pale sky.
+                        if type.isAccessibilitySize {
+                            Color.deeper.opacity(0.88).ignoresSafeArea(edges: .top)
+                        } else {
+                            LinearGradient(
+                                stops: [
+                                    .init(color: .deeper.opacity(0.8), location: 0),
+                                    .init(color: .deeper.opacity(0.62), location: 0.7),
+                                    .init(color: .clear, location: 1),
+                                ], startPoint: .top, endPoint: .bottom
+                            ).ignoresSafeArea(edges: .top)
+                        }
+                    }.allowsHitTesting(false).transition(.opacity)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: page).environment(\.colorScheme, .dark)
@@ -126,16 +141,15 @@ struct BriefPage: View {
                             Button {
                                 go(p.id)
                             } label: {
-                                HStack {
+                                Beside {
                                     VStack(alignment: .leading) {
                                         Text(p.title).font(.fig(16.5, .semibold))
                                         Text(p.sub ?? p.area ?? "").font(.fig(13)).foregroundStyle(Color.foamDim)
-                                    }.lineLimit(1)
-                                    Spacer()
+                                    }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                                     Text(p.official != nil ? "Official advice" : p.days[0].level?.word ?? p.phrase(0))
                                         .font(.fig(15, .semibold)).foregroundStyle(p.ink(0, true))
                                     Marks(days: p.days, height: 18).frame(width: 74)
-                                }.frame(minHeight: 62).contentShape(.rect)
+                                }.padding(.vertical, 8).frame(minHeight: 62).contentShape(.rect)
                             }.buttonStyle(.plain)
                         }
                     }.padding(.horizontal, 14).background(Color.foam.opacity(0.09), in: .rect(cornerRadius: 16))
@@ -268,7 +282,7 @@ struct WaveBuoy: View {
                     held = true
                     at = min(n, max(0, Int(((v.location.x - 58) / w * CGFloat(n)).rounded())))
                 }.onEnded { _ in held = false })
-        }.frame(height: 48).sensoryFeedback(.selection, trigger: at)
+        }.frame(height: 48).dynamicTypeSize(...DynamicTypeSize.xLarge).sensoryFeedback(.selection, trigger: at)
             .accessibilityElement().accessibilityLabel("Hour").accessibilityValue(
                 "\(hours[min(at, hours.count - 1)].hh):00"
             ).accessibilityAdjustableAction { d in at = min(hours.count - 1, max(0, at + (d == .increment ? 1 : -1))) }
@@ -286,7 +300,9 @@ struct FiveDays: View {
                     } label: {
                         Text(Feed.shared.name(d.date)).font(.fig(14.5, on == i ? .semibold : .regular)).foregroundStyle(
                             on == i ? Color.foam : .foamDim
-                        ).frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                        ).lineLimit(1).minimumScaleFactor(0.5).frame(
+                            maxWidth: .infinity, minHeight: 44, alignment: .leading
+                        ).contentShape(.rect)
                     }.buttonStyle(.plain).accessibilityLabel(
                         "\(Feed.shared.name(d.date, long: true)), \(d.level?.rawValue ?? "no forecast")")
                 }
@@ -298,6 +314,7 @@ struct FiveDays: View {
 
 struct Readings: View {
     let place: Place, hours: [Hour]
+    @Environment(\.dynamicTypeSize) private var type
     private struct Card: Identifiable {
         let id, value, unit, note, kind: String
         let art: AnyView
@@ -456,9 +473,9 @@ struct Readings: View {
                             Text(c.unit).font(.fig(14, .medium))
                         }
                         c.art.frame(height: 42)
-                        Text(c.note).font(.fig(13)).lineLimit(2, reservesSpace: true)
+                        Text(c.note).font(.fig(13)).lineLimit(type.isAccessibilitySize ? 4 : 2, reservesSpace: true)
                         KindTag(kind: c.kind)
-                    }.padding(13).frame(width: 160, alignment: .leading).background(
+                    }.padding(13).frame(width: type.isAccessibilitySize ? 290 : 160, alignment: .leading).background(
                         Color.foam.opacity(0.09), in: .rect(cornerRadius: 16)
                     ).accessibilityElement(children: .combine)
                 }
