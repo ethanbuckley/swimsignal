@@ -1,0 +1,68 @@
+# Launch monitoring, 24 to 28 December 2026
+
+24 December is the rehearsal. 25 to 28 December are the live days. The checks cost nothing: the repository is
+public, so GitHub Actions minutes are free. After 28 December, delete `.github/workflows/launch-monitor.yml`,
+`monitoring/` and `tests/test_launch_monitor.py`.
+
+## How it works
+
+`monitoring/launch_monitor.py` runs in `.github/workflows/launch-monitor.yml`. One job runs a round about every
+15 minutes and then starts the next job. It sends plain GET requests and runs no page script, so it adds nothing
+to the visit counts.
+
+A failed check is run again two minutes later. If it fails twice, the job opens a GitHub issue called
+"Launch monitor: <check>" that mentions and is assigned to Ethan. It opens no second issue while that one is open.
+When the check passes twice, it comments "recovered" and closes the issue. The issues are public.
+
+| Check | What fails it |
+|---|---|
+| homepage | no answer, or a page under 10,000 characters |
+| search | a search file missing, under 140 places with a forecast, or under 850 other official waters |
+| place pages | Cromwheel, Rydal Water, Frensham Great Pond or Rowardennan missing or without its name |
+| forecast age | the forecast or the alerts file over 6 hours old, over 5 failed forecasts, or a past first day |
+| overflow feeds | last read over 6 hours ago, a company feed down or short, or over 20 stale river gauges |
+| official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
+| links and assets | once a day after 07:00 UTC: a link or file on the main and example pages that does not load |
+
+Six hours is the limit for the forecast because builds are asked for about every three hours. The checks read
+those files every 15 minutes, but the values only change when the site builds.
+
+**Not checked:** water samples and satellite pictures (they follow their own publication dates), pages in a real
+browser or phone, push and email alerts, and whether a forecast is right.
+
+**The visit counter** is checked by hand, from Ethan's Mac, because reading it needs `READ_TOKEN`, which stays
+there. Once a day, with `ACTIONS_URL` and `ACTIONS_READ_TOKEN` set in the shell:
+
+    python3 monitoring/launch_monitor.py --only "visit counter"
+
+It reports when the day has used 80% of its writes or reached the limit. A capped day's totals are a minimum.
+Saving and sharing still work when the counter is full.
+
+## Limits of the alerts
+
+- GitHub sends the email or phone notification according to Ethan's notification settings.
+- The monitor and the site both run on GitHub. If GitHub is down, the monitor may be too. A scheduled Claude task
+  runs the same checks from elsewhere every few hours.
+- If a job dies, the schedule restarts it, but GitHub can start a schedule hours late.
+
+## If something is wrong
+
+1. **Stop promotion.** Nothing posts on its own (`docs/AUTOPOST.md`: posting is off). Post nothing new, and pause
+   or delete anything scheduled by hand in Meta Business Suite or LinkedIn.
+2. **Look.** Open the page on a phone and read the newest site build in the Actions tab.
+3. **Old forecast or a failed build.** Run it again: `gh workflow run site.yml`. Builds take up to about 25 minutes.
+4. **A new feature shows something wrong.** If it has a switch in `switches.toml`, set the repository variable to 0
+   (`gh variable set NAME --body 0`), then run the build.
+5. **A change broke the site.** Revert its merge on a branch, open a pull request and merge it:
+   `git revert -m 1 <merge commit>`. The push to main rebuilds the site.
+6. **A warning is missing.** Add or restore its line in `data/advisories/approved.json` by pull request. Never
+   remove a warning because it is old or its source cannot be reached.
+7. **Wrong information with no switch.** There is no switch that hides one place or one figure. Revert the change
+   that brought it in, or merge a fix.
+8. **Say so.** If people may have seen wrong water information, put a short dated correction where the post was.
+
+Steps 4 to 7 change the live site, so they are Ethan's decision.
+
+## Stopping the monitor
+
+In the Actions tab, open "Launch monitor", choose "Disable workflow" and cancel the running job.

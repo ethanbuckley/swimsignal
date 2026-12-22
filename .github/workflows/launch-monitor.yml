@@ -1,0 +1,53 @@
+name: Launch monitor
+
+# Launch-week checks on the live site, 24 to 28 December 2026 (docs/LAUNCH-MONITORING-2026-12.md).
+# GitHub starts schedules hours late, so one job runs a round every 15 minutes itself and then asks for
+# the next job. The schedule is only the restart. Outside the window a run ends at once. Delete after launch.
+on:
+  schedule:
+    - cron: "7,22,37,52 * 24-28 12 *"
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: "Send a test alert and its recovery first"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [monitoring/launch_monitor.py, .github/workflows/launch-monitor.yml]
+
+concurrency:
+  group: launch-monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      issues: write    # the alerts
+      actions: write   # to start the next job
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test alert and recovery
+        if: github.event_name == 'push' || inputs.drill
+        run: python3 monitoring/launch_monitor.py --drill
+
+      - name: Checks, every 15 minutes
+        id: loop
+        run: python3 monitoring/launch_monitor.py --loop 330
+
+      - name: Start the next job
+        if: steps.loop.outputs.more == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/launch-monitor.yml/dispatches" -f ref=main
