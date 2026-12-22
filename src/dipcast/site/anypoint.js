@@ -333,7 +333,7 @@ const AnyPoint = (() => {
     const w = od && od.water_air; if (!w || !w.cells || !w.curves || !(kind === 'river' || kind === 'lake') || !w.curves[kind]) return {};
     const snap = v => Math.round(v * 10) / 10, key = (a, b) => `${(a + 0).toFixed(1)},${(b + 0).toFixed(1)}`;
     const c = [snap(lat), snap(lon)], hills = w.hills || [];
-    // A square centred on a fell top: its air is for that height, not the water's (water_temp.HILL_SQUARES).
+    // A square centred on a fell top: its air is for that height, not the water's (hill_squares.HILL_SQUARES).
     if (hills.includes(key(...c))) return { miss: { why: 'height', date: w.date } };
     let best = typeof w.cells[key(...c)] === 'number' ? { a7: w.cells[key(...c)], km: 0 } : null;
     // The eight squares around, else the sixteen beyond them (#492): a point in the hills, far from any overflow,

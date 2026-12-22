@@ -2637,7 +2637,7 @@ WATER_TEMP_AIR_CELL = {"bw-ukd1230-45750": (54.3, -3.1), "bw-ukd1230-45775": (54
 
 
 class HillSquare(Exception):
-    """The place's weather square is one of water_temp.HILL_SQUARES, so it gets no estimate."""
+    """The place's weather square is one of hill_squares.HILL_SQUARES, so it gets no estimate."""
 
 
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
@@ -2659,7 +2659,7 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
     With config.WATER_TEMP_C1 (water_temp_c1; on since 12 December 2026, DIPCAST_WATER_TEMP_C1=0 turns it off):
     today's summer river figure at the spots that are an EA sampling point less that point's frozen past error, counted
     in the health entry's `c1`. Off, nothing here calls it."""
-    from dipcast import water_temp_ahead
+    from dipcast import hill_squares, water_temp_ahead
     from dipcast.model import water_temp
     model = water_temp.load() if model is None else model
     out = {"estimated": 0, "routes": {}, "missing": {}}
@@ -2684,7 +2684,7 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
         try:
             own = cells_for_sites(pd.Series([r["lat"]], dtype=float), pd.Series([r["lon"]], dtype=float))
             cell = [WATER_TEMP_AIR_CELL[r["id"]]] if r.get("id") in WATER_TEMP_AIR_CELL else own
-            if any((round(float(a), 1), round(float(b), 1)) in water_temp.HILL_SQUARES for a, b in cell):
+            if any((round(float(a), 1), round(float(b), 1)) in hill_squares.HILL_SQUARES for a, b in cell):
                 raise HillSquare
             hourly = forecast(cell)
             elev = hourly["elevation_m"].dropna() if "elevation_m" in hourly else pd.Series(dtype=float)
