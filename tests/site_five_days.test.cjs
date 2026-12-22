@@ -123,7 +123,8 @@ test('a day with no pollution level says "No forecast", not a dash', () => {
   assert.match(h.replace(/<[^>]+>/g, ' '), /No forecast/);
 });
 
-test('a day button\'s accessible name contains its visible text ("Tue 22")', () => {
+test('a day button\'s accessible name contains its visible text ("Tue 22")', t => {
+  t.mock.timers.enable({apis: ['Date'], now: NOW});   // the tab names compare with the clock's day
   const h = F.html(m(), '2026-12-21');
   assert.match(h, /aria-label="Tue 22, moderate risk">Tue<span>22<\/span>/);
   assert.match(h, /aria-label="Today 21, moderate risk"/);

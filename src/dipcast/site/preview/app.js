@@ -400,7 +400,7 @@ const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.
 // none, places at low risk, in photographs standing in the water.
 function nxHome() {
   const day = homeDay(), q = (route.q || '').trim(), mine = mineOf(), own = mine.length > 0;
-  const list = q ? [] : own ? [...mine.slice(0, 5), ...wlCovers(day, 9).filter(s => !mine.includes(s))].slice(0, 5) : wlCovers(day, 5);
+  const list = own ? [...mine.slice(0, 5), ...wlCovers(day, 9).filter(s => !mine.includes(s))].slice(0, 5) : wlCovers(day, 5);
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">
     <section class="w-hero"><div class="w-words"><h1 id="title" tabindex="-1">Where do you swim?</h1>
       <p class="nx-lede">Sewage pollution forecast for ${DATA.spots.length} rivers and lakes<span class="w-more">, five days ahead</span>. Not a water test.</p></div>
@@ -408,13 +408,14 @@ function nxHome() {
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
-      ${q ? '' : `${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
-      <ul class="w-lanes" aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s))).join('')}</ul>${wlWave('w-top')}`}</section>
+      ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
+      <ul class="w-lanes" aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}</ul>${wlWave('w-top')}</section>
     <div id="results" class="w-body">${nxResults(day)}</div>
     ${foot()}
   </main>${nxTabbar()}`;
 }
-const wlLane = (s, i, day, kept) => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(kept ? subOf(s) : s.area || '')}</span></span>
+// The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
+const wlLane = (s, i, day, kept, soon = true) => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(kept ? subOf(s) : s.area || '')}</span></span>
   ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
 // How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
@@ -2472,7 +2473,8 @@ const wildlifeOf = s => { const got = details.get(s.id), w = got && got.detail &
 const seasonOne = (s, key, cls, sec) => { const got = details.get(s.id), w = got && got.detail && got.detail[key];
   const ok = w && typeof w.html === 'string' && typeof w.face === 'string' && w.html.startsWith(`<section class="${cls}"`)
     && now() - Date.parse(w.observed_at) < 24 * 3600e3;
-  return s.unlisted || !ok ? '' : foldSec(w.html, sec, w.face); };
+  // Left out where How today compares (howtoday.js) already says it.
+  return s.unlisted || !ok || (window.HowToday && window.HowToday.covers(got.detail, now(), key)) ? '' : foldSec(w.html, sec, w.face); };
 const seasonTile = s => seasonOne(s, 'water_season', 'theplace wseason', 'wseason') + seasonOne(s, 'lake_season', 'theplace wseason lseason', 'lseason');
 const wildlifeTile = s => { const w = wildlifeOf(s); return s.unlisted || !w ? '' : foldSec(w.html, 'wildlife', w.face); };
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
@@ -2808,6 +2810,7 @@ function pnPlaceHtml(s) {
         ${pt ? '' : pnMeasured(s)}</div>
       ${share}${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day) : ''}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
+      ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${above}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
@@ -3100,7 +3103,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.FiveDays) window.FiveDays.mount(app, now()); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); mountPlume(s); mountRecord(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }

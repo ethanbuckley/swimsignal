@@ -13,7 +13,8 @@
 //   Save            saves the place (dipcast.saved) and says so;
 //   a day           the second day of the five becomes the day shown;
 //   two tiles       each opens its own sheet, not another; its Close closes it; a link inside the sheet takes the tap;
-//   All places      is the element under its centre.
+//   All places      is the element under its centre;
+//   Home's search   typed: results in the top half of the screen.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -169,6 +170,23 @@ for (const [label, w, h, mobile] of [['phone', 375, 812, true], ['desktop', 1280
   // All places, back at the top: only that it takes the tap (following it would leave the page).
   const back = await locate(`[...document.querySelectorAll('.pn-place a')].find(a => a.textContent.trim() === 'All places')`);
   check(back && back.hit, `${label}: All places is the element under its centre (found: ${back && back.top})`);
+
+  // Home's search, typed: the first result is in the top half of the screen, the photographs are out of the way, and
+  // clearing it brings them back. On 21 Dec 2026 results began below the fold on a phone while ?q= looked right.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('dipcast.saved', '["${SPOT}"]'); } catch (e) {}` }, s);
+  await send('Page.navigate', { url: `${BASE}preview/` }, s);
+  let home = false;
+  for (let t = 0; t < 40 && !home; t++) { await sleep(250); home = await ev(`!!document.querySelector('.nx-home .w-lanes a')`); }
+  check(home, `${label}: Home draws its places`);
+  if (home) {
+    await ev(`document.getElementById('q').focus()`); await send('Input.insertText', { text: 'Henley' }, s); await sleep(600);
+    const at = await ev(`(() => { const a = document.querySelector('#results .nx-found a'); return a ? Math.round(a.getBoundingClientRect().top) : null; })()`);
+    const lanes = `document.querySelector('.nx-home .w-lanes').getClientRects().length > 0`;
+    check(at !== null && at < h / 2, `${label}: the first search result is in the top half of the screen (at ${at} of ${h})`);
+    check(!(await ev(lanes)), `${label}: the photographs are hidden while searching`);
+    await ev(`(() => { const q = document.getElementById('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(300);
+    check(await ev(lanes), `${label}: clearing the search brings them back`);
+  }
 
   handlers.delete(on); await send('Target.closeTarget', { targetId });
   for (const e of errors) failures.push(`${label}: script error: ${e}`);
