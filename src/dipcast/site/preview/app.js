@@ -3353,12 +3353,12 @@ app.addEventListener('click', e => {
     if (act === 'plan-map') { e.preventDefault(); mapPick = b.dataset.id; history.pushState(null, '', b.getAttribute('href')); draw({ focus: true }); return; }
     if (act === 'plan-within') { planSet({ within: Number(b.dataset.within) || 0 }); return; }
 
-    if (act === 'share') { const s = spotOf(route.id), day = placeDay(s), url = new URL(link({ id: s.id, day }), document.baseURI).href, t = document.getElementById('tool-said');
+    if (act === 'share') { const s = spotOf(route.id), day = placeDay(s), url = new URL(link({ id: s.id, day }), document.baseURI).href, t = document.getElementById('chat-said') || document.getElementById('tool-said');   // chat-said is in the share sheet; tool-said would be behind it
       const done = msg => { if (t) t.textContent = msg; };
       const title = `${s.name}: ${P.levelWords(dayLevel(s, day)).toLowerCase()} ${dayWord(day)} (SwimSignal forecast)`;
       if (navigator.share) navigator.share({ title, url }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done('Copy the address from the bar above.'));
-      else done('Copy the address from the bar above.');
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done(`Could not copy. The link is: ${url}`));
+      else done(`Could not copy. The link is: ${url}`);
       return; }
     if (act === 'place-ics') { const s = spotOf(route.id); if (!s || s.unlisted) return; placeIcs(s, placeDay(s)); return; }
     if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
