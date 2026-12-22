@@ -10137,3 +10137,12 @@ here" tile on the redesign. The tile counted forecasts at each upstream overflow
   the page gives the sample sizes and says they are too few.
 - No score or percentage of confidence. No figure pooled across spots stands in for the spot's own.
 - May to September 2027 is left out until the 2027 primary evaluation is read.
+
+## No level on a place's share picture (22 December 2026)
+
+A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, where it is, any official advice,
+"Five-day sewage spill forecast" and "Open the page for today's level". It no longer carries the day's level
+(**reversing** the card of 13 October, which put the level beside its issue time). Why: an app keeps a preview for days
+or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
+being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
+The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
