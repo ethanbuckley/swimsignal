@@ -3128,11 +3128,12 @@ function labHtml(s, tile = false) {
   const got = details.get(s.id);
   if (s.unlisted || !got) return '';
   const l = labOf(s), enc = encodeURIComponent, n = (s.upstream_summary || {}).overflows || 0, items = [];
+  const traced = n + ((s.upstream_summary || {}).too_far || 0);   // exhibit 2 draws every one traced, the ones too far to count too
   // Each exhibit's line leads with what it shows here, where the place's file holds it.
   if (l.lake) items.push([1, `lab/lake-from-space/#lake=${enc(l.lake)}`, 'The lake from space', l.sat
     ? `Last clear pass ${P.shortDate(l.sat.date)}: index ${l.sat.ndci.toFixed(2).replace('-', '−')}, on a scale from −1 to 1${l.sat.exp ? ', experimental out of season' : ''}. Cloudy days left blank. Not a toxin measurement.`
     : 'Its satellite pictures and readings, cloudy days left blank. Not a toxin measurement.']);
-  if (n && l.op !== false) items.push([2, `lab/pollution/#spot=${enc(s.id)}`, 'Where does the pollution go?', `The rivers joining its ${n} overflow${n === 1 ? '' : 's'} to it, and how strongly the model counts each.`]);
+  if (n && l.op !== false) items.push([2, `lab/pollution/#spot=${enc(s.id)}`, 'Where does the pollution go?', `The rivers joining its ${traced} overflow${traced === 1 ? '' : 's'} to it, and how strongly the model counts each.`]);
   if (l.bw) items.push([3, `lab/forecasts/#bw=${enc(l.bw)}`, 'How good are the forecasts?', l.samples
     ? `${num(l.samples[0])} E. coli samples here, ${num(l.samples[1])} over 900, each against what the estimate would have said.`
     : 'Its E. coli samples against what the estimate, rebuilt afterwards, would have said.']);

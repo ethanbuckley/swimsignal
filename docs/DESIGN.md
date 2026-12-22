@@ -10217,3 +10217,15 @@ Beside the river level chart stood three blocks of sentences. Ethan found them u
 - **"Not a measure of water quality"** stands apart with a rule beside it, its first sentence in ink. The words are unchanged.
 - A screen reader gets the earlier sentences, and the figures are hidden from it, so nothing is said twice.
 - Low, usual and high here are river levels, so they take none of the pollution level's colours (**already decided**).
+
+## Dates on satellite pictures, and three overflow counts (22 December 2026)
+
+Corrections to what the site said. No layout decision changes.
+
+- **Exhibit 1 keeps three dates apart** (**new**): when the satellite took the picture ("Image captured"), when SwimSignal
+  last looked for a newer one ("Last checked"), and why the passes in between gave none (cloud, low sun, faulty values).
+  The five small pictures said "each on its newest picture" but were wide pictures made on 1 November. They are now each
+  lake's newest usable picture from the imagery file. The large one stays the wide picture, with the date it was captured.
+- **Upstream gives three counts where they differ** (**new**): traced, counted by the forecast, and reporting live. At
+  Armathwaite, 60, 59 and 58. The Lab's tile now gives the forecast's own count. It had counted overflows whose weight is
+  too small to count (`forecast.weighted_here`), so 19 places disagreed with their own page.
