@@ -351,13 +351,13 @@ struct Explore: View {
             ).font(.fig(23, .bold)).tracking(-0.4).monospacedDigit()
             if layer == .risk {
                 HStack(spacing: 11) {
-                    ForEach(Level.allCases, id: \.self) { l in
+                    ForEach([Level.low, .moderate, .high, .veryHigh, nil], id: \.self) { l in
                         HStack(spacing: 5) {
-                            Circle().fill(l.fill(true)).frame(width: 9)
-                            Text(l.word)
+                            Circle().fill(l?.fill(true) ?? Color(hex: 0x8eb0b3)).frame(width: 9)
+                            Text(l?.word ?? "No level")
                         }
                     }
-                }.font(.fig(13)).foregroundStyle(Color.foamDim)
+                }.lineLimit(1).minimumScaleFactor(0.8).font(.fig(13)).foregroundStyle(Color.foamDim)
                 Picker("Day", selection: $day) {
                     ForEach(0..<f.index.dates.count, id: \.self) { Text(f.name(f.index.dates[$0])).tag($0) }
                 }.pickerStyle(.segmented)
