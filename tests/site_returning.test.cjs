@@ -68,7 +68,12 @@ test('a second look on one day: the last look, then the earlier day where nothin
   const morning = { ...structuredClone(cur), at: NOW - 6 * 3600e3, forecast: '2026-11-05T12:00:00Z' };
   const before = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' };
   before.days.find(d => d.date === SAT).level = 'moderate';
-  assert.match(R.sinceFor(P, { cur: morning, prev: before }, cur, NOW).when, /^yesterday/);
+  const old = R.sinceFor(P, { cur: morning, prev: before }, cur, NOW); assert.match(old.when, /^yesterday/); assert.equal(old.earlier, true);
+  // The forecast already seen today, opened again: still yesterday's changes, and not called the last look.
+  assert.equal(R.sinceFor(P, { cur, prev: before }, cur, NOW).earlier, true);
+  assert.equal(R.sinceFor(P, { cur: before, prev: null }, cur, NOW).earlier, undefined);
+  assert.equal(R.sinceWords([old]), ` since ${old.when}`); assert.equal(R.sinceWords([{ when: 'yesterday at 08:00' }]), ' since you looked yesterday at 08:00');
+  assert.equal(R.sinceWords([old, { when: 'today at 09:00' }]), ''); assert.equal(R.sinceWords([{ when: 'a' }, { when: 'b' }]), ' since you looked');
   morning.days.find(d => d.date === SAT).level = 'high';
   const r = R.sinceFor(P, { cur: morning, prev: before }, cur, NOW);
   assert.match(r.when, /^today at /); assert.equal(r.items[0], 'Saturday: forecast down from high to low risk.');

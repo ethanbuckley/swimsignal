@@ -29,7 +29,8 @@ How often this happened to real visitors is not known.
    It also says when the browser is not keeping data, or when the page is open inside an app such as Facebook, whose
    browser keeps its places apart.
 2. **What has changed**, on Home. Each saved place against this browser's last look, with the time of that look. If nothing
-   has moved since then, it compares with the last look on an earlier day. A missing forecast is called missing.
+   has moved since then, it compares with the last look on an earlier day, and says "since yesterday at 22:17" without "you
+   looked", because Saved gives the time of the last look itself. A missing forecast is called missing.
    No reason is given for a change.
 3. **Your weekend**, on Home and Saved. Saved places down the side, the swimmer's days across, up to six places and three
    days. Official advice has its own row.
