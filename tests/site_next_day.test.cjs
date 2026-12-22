@@ -35,6 +35,20 @@ test("the page's day is the device's after midnight", () => {
   assert.equal(L.readerDay('2026-11-01T23:20:06+00:00', Date.parse('2026-11-02T00:30:00Z')), '2026-11-02');
 });
 
+test('a build across midnight: the spots started before it are moved to the new day', () => {
+  const D = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'], on = ds => ds.map(date => ({ date, label: 'low', risk: 0.01 }));
+  const mk = (id, ds) => ({ ...spot(id, []), days: on(ds) }), early = mk('early', D.slice(0, 5)), late = mk('late', D.slice(1));
+  for (const s of [early, late]) L.fromDay(s, '2026-12-22', '2026-12-22');
+  assert.deepEqual(early.days.map(x => x.date), D.slice(1, 5)); assert.deepEqual(early.past.map(x => x.date), [D[0]]);
+  assert.deepEqual(early.contributors[0].p_spill_days, [0.2, 0.3, 0.4, 0.5]);
+  assert.deepEqual(late.days.map(x => x.date), D.slice(1)); assert.equal(late.past, undefined); assert.equal(late.contributors[0].p_spill_days.length, 5);
+  L.fromDay(early, '2026-12-22', '2026-12-22'); assert.equal(early.days.length, 4); assert.equal(early.contributors[0].p_spill_days.length, 4);
+  // The pages' five dates come from the spots that have five, whichever is listed first.
+  globalThis.daily ??= L.daily;   // the page's scripts share levels.js's names
+  const P = require('../src/dipcast/site/preview/model.js');
+  assert.deepEqual(P.dates({ spots: [early, late] }), D.slice(1));
+});
+
 test('the rows before the day leave the five days, with the overflows\' chances by day', () => {
   const s = spot('a', ['high', 'low', 'low', 'moderate', 'low']);
   L.fromDay(s, '2026-10-17', '2026-10-16');

@@ -3328,6 +3328,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
     shutil.copy(TEMPLATE.parent / "lists.js", site / "lists.js")   # named lists of saved spots
     shutil.copy(TEMPLATE.parent / "evidence.js", site / "evidence.js")   # what the level rests on
     shutil.copy(TEMPLATE.parent / "spotscores.js", site / "spotscores.js")   # how the forecast has done here
+    shutil.copy(TEMPLATE.parent / "reliability.js", site / "reliability.js")   # for the redesign's "How reliable is this forecast?"
     shutil.copy(TEMPLATE.parent / "seasonal.js", site / "seasonal.js")   # past spills upstream by month
     shutil.copy(TEMPLATE.parent / "eatoday.js", site / "eatoday.js")   # today's EA advice, the EA's own panel
     shutil.copy(TEMPLATE.parent / "journal.js", site / "journal.js")   # the swim journal, on the device only
@@ -3339,6 +3340,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
     shutil.copy(TEMPLATE.parent / "replay.js", site / "replay.js")   # catchment replay, ?replay=1 only (src/dipcast/replay.py)
     shutil.copy(TEMPLATE.parent / "evmap.js", site / "evmap.js")   # evidence map, ?evidence=1 only (prototype)
     shutil.copy(TEMPLATE.parent / "plume.js", site / "plume.js")   # the spill map on a spot's page (src/dipcast/plume.py)
+    shutil.copy(TEMPLATE.parent / "placesearch.js", site / "placesearch.js")   # the wider search, when Home finds nothing
     shutil.copytree(TEMPLATE.parent / "icons", site / "icons", dirs_exist_ok=True)
     # The map library, Leaflet, served from this site (vendor/leaflet/VERSION.txt) rather than a CDN.
     shutil.copytree(TEMPLATE.parent / "vendor", site / "vendor", dirs_exist_ok=True)
@@ -4035,6 +4037,7 @@ def saved_page(template: str, root: str) -> str:
 # The places Plan a swim can start from: OS Open Names' cities, towns, districts and villages in England
 # and Wales (scripts/make_places.py writes it; it changes only when that is run again).
 PLACES = config.RAW / "places.json"
+PLACES_SCOTLAND = config.RAW / "places_scotland.json"   # make_places.py --scotland: the wider search's only
 # The rivers and lakes the home page's search finds on the map: OS Open Rivers' named rivers and the
 # WFD lakes in England (scripts/make_waters.py writes it; likewise only when run again).
 WATERS = config.RAW / "waters.json"
@@ -4610,6 +4613,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     shutil.copy(PLACES, site / "data" / "places.json")   # before the data page, which lists data/
     shutil.copy(WATERS, site / "data" / "waters.json")
     shutil.copy(POSTCODES, site / "data" / "postcodes.json")
+    shutil.copy(PLACES_SCOTLAND, site / "data" / "places_scotland.json")
     shutil.rmtree(site / "spot", ignore_errors=True)   # a spot dropped from spots.csv loses its page
     tops = prerender_spots(site, root)
     issued = built_issue_time(site)   # the time the built answers are as at (the note without scripts)
@@ -7614,6 +7618,8 @@ def build(refresh: bool = True) -> dict:
     # How the forecast has done at each spot's upstream overflows, from that CSV: before the pages, for data.html.
     from dipcast import spot_scores
     health["spot_scores"] = spot_scores.write(SITE, upstream, generated, credits)
+    from dipcast import spot_record
+    health["spot_record"] = spot_record.write(SITE, generated, credits)
     health["spot_pages"] = write_site_pages(SITE, results, generated, spot_cards, coastal=coastal, **nations)
     # Swimmers' reviews: the published ones into site/reviews/, and their sections into the pages just written.
     from dipcast.reviews import write_reviews

@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'spotscores.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -899,25 +899,22 @@ test('a place links to the pages for a group and to telling Ethan, and a list to
   assert.equal(LISTS.sitesHash('Club launches', ['a', 'b']), '#spots=a,b&name=Club%20launches');
 });
 
-test('the record at a place is the live site\'s own: how the forecast has done there, and past spills by month', () => {
-  const SC = require(path.join(SITE, 'spotscores.js')), SE = require(path.join(SITE, 'seasonal.js'));
+test('the record at a place is the live site\'s own: past spills by month, and how the forecast has done there', () => {
+  const R = require(path.join(SITE, 'reliability.js')), SE = require(path.join(SITE, 'seasonal.js'));
   // The page calls the live scripts for the markup, from the live site's own files.
-  assert.match(JS, /scoresLoad\(\)\.then\(d => \{ SCORES = d \|\| null; scoresRead = true;/);
-  assert.match(JS, /scoresTile\(s, SCORES\)/); assert.match(JS, /const full = got \? \{ \.\.\.s, \.\.\.\(got\.detail \|\| \{\}\) \} : null/); assert.match(JS, /seasonalTile\(full\)/);
-  assert.match(fs.readFileSync(path.join(SITE, 'spotscores.js'), 'utf8'), /const SCORES_FILE = 'data\/spot_scores\.json';/);
-  // How the forecast has done: only where it counts an overflow upstream, as on the live page, never at a place with none.
-  assert.match(JS, /const wanted = typeof scoresWanted === 'function' && scoresWanted\(s\);/); assert.match(JS, /!wanted \? '' : !scoresRead \?/);
-  assert.equal(SC.scoresWanted(spot(ALL)), true); assert.equal(SC.scoresWanted(tarn()), false);
+  assert.match(JS, /const full = got \? \{ \.\.\.s, \.\.\.\(got\.detail \|\| \{\}\) \} : null/); assert.match(JS, /seasonalTile\(full\)/);
+  // How reliable is this forecast: a fold of its own in History, only where an overflow upstream is counted.
+  assert.match(JS, /group\('History', \[seasonTile\(s\), reliabilityFold\(s\), /);
+  assert.equal(R.reliabilityWanted(spot(ALL)), true); assert.equal(R.reliabilityWanted(tarn()), false);
+  assert.match(R.reliabilityHtml(spot(ALL)), /^<section class="reliability" id="reliability"[^>]*><h2 id="reliability-h">How reliable is this forecast\?<\/h2>/);
   // What they give is what the page shows: the counts in words, and twelve months.
-  const tile = SC.scoresTile(spot(ALL), {min_spills: 10, first_day: '2026-09-29', spots: {a: {overflows: 10, scored_overflows: 10, overflow_days: 300, spill_days: 12, forecasts: 1400, hits: 20, misses: 30, false_alarms: 40, days: 37, first_day: '2026-09-29'}}});
-  assert.match(tile, /<section class="tile" id="scores"/); assert.match(tile, /href="verification\.html#warnings"/);
   const months = SE.seasonalTile({...spot(ALL), seasonal: {years: [2024, 2025], overflows: 10, covered_min: 10, days: [62, 57, 62, 60, 62, 60, 62, 62, 60, 62, 60, 62],
     spill: [33, 21, 24, 25, 21, 30, 33, 32, 27, 22, 29, 23], short: {}, made: '2026-10-27'}});
   assert.match(months, /<details class="tile fold" id="seasonal">/); assert.equal((months.match(/<span[^>]*><em>/g) || []).length, 12);
   assert.match(months, /History, not a forecast\./);
   // Kept when the page is drawn again, so a fold opened stays open; and every class they write has a rule here.
   assert.match(JS, /if \(rec && rec\.key === key\) \{ if \(slot !== rec\.el\) slot\.replaceWith\(rec\.el\); return; \}/);
-  for (const c of ['record', 'mchart', 's-now', 's-more', 's-bar', 'seasonal', 'fold']) assert.match(CSS, new RegExp(`\\.${c}\\b`), c);
+  for (const c of ['record', 'reliability', 'mchart', 's-now', 's-more', 's-bar', 'seasonal', 'fold']) assert.match(CSS, new RegExp(`\\.${c}\\b`), c);
 });
 
 test('Saved has the live site\'s own: what changed since you last looked, each place\'s low-risk days, and a list to share', () => {

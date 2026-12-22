@@ -56,7 +56,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     # What it loads from the live site exists where it asks for it.
     # The page asks from the site's root, where its <base> points; its stylesheet asks from where it is, preview/.
     assert '<base href="../">' in page and 'data-home="preview/"' in page
-    for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "spotscores.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
+    for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "reliability.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
                 "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
                 "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/fivedays.js", "preview/wildlife.js", "preview/hours.js", "preview/lakewind.js", "preview/lakewind.css", "preview/returning.js", "preview/returning.css", "preview/howtoday.js", "preview/howtoday.css"):
         assert f'"{src}"' in page, src
