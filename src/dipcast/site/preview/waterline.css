@@ -392,3 +392,5 @@ html.wl.nx .nx-select select, html.wl .ret-sel select, html.wl .sx-row select { 
 html.wl .ret-place a { display: inline-block; padding: 4px 0; } html.wl.nx .nx-bhead h3 a { display: inline-block; padding: 2px 0; }
 /* The smallest phones: a day and its date inside the white marker, and "Very high" clear of its mark. */
 @media (max-width: 359px) { html.wl .w-date { font-size: 12.5px; letter-spacing: -.02em; } html.wl.nx .nx-cell { min-height: 64px; font-size: 12px; line-height: 1.1; letter-spacing: -.035em; } html.wl { --t-level: 30px; } html.wl.nx .nx-search input { padding-left: 6px; font-size: 16px; } }
+/* The Share panel's buttons. */
+html.wl.nx .nx-sheet .pn-sharebtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
