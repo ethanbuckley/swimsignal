@@ -4,6 +4,7 @@ passed, lakes failed, so only river spots get an estimate, and only from May to 
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -156,6 +157,20 @@ def test_attach_gives_every_river_and_lake_spot_an_estimate_all_year_with_its_ro
         # for the river model's summer test alone
         assert e["tested"] is False and e["test"] == "winter" and e["within_c"] == 2 and e["temp_c"] >= 0
         assert e["typical_c"] == (1.63 if x["kind"] == "river" else 1.76)
+
+
+def test_the_coniston_places_share_the_air_of_the_cell_at_the_lakes_height():
+    """22 December 2026: two of the lake's three places took the air of a cell centred on the fells, and read 3 C colder."""
+    import build_site
+    rows = {r["id"]: r for r in csv.DictReader((ROOT / "spots.csv").open(encoding="utf-8"))}
+    ids = ["bw-ukd1230-45725", "bw-ukd1230-45750", "bw-ukd1230-45775"]
+    spots = [{"id": i, "name": rows[i]["name"], "kind": "lake", "lat": float(rows[i]["lat"]), "lon": float(rows[i]["lon"])}
+             for i in ids] + [{"id": "tarn", "name": "A tarn on the fells", "kind": "lake", "lat": 54.4, "lon": -3.1}]
+    air = {(54.3, -3.1): 6.5, (54.4, -3.1): 2.3}
+    build_site.attach_water_temperature_estimate(spots, forecast=lambda cells: hourly_air(31, temp=air[cells[0]], end="2026-12-22"),
+                                                 model=water_temp.load(), now=pd.Timestamp("2026-12-22T09:00", tz="Europe/London"))
+    got = [s["water_temp_est"]["temp_c"] for s in spots]
+    assert got[0] == got[1] == got[2] > got[3]   # one lake, one figure; any other place keeps its own cell
 
 
 def test_a_spot_without_its_air_says_why_and_never_gets_an_old_estimate():
