@@ -2328,6 +2328,11 @@ const TOPICS = { parking: 'Parking', transport: 'Bus and train', path: 'Path to 
 const groupLinks = s => { if (s.unlisted) return ''; const id = encodeURIComponent(s.id), day = placeDay(s);
   return `<p class="meta">Taking a group in the water here, or running an event? <a href="organisers.html#spot=${id}">The event page</a>, with the overflows upstream, a checklist and signs; <a href="clubs.html">tools for clubs and centres</a>; and <a href="record.html#spot=${id}&amp;day=${esc(day)}">a decision record for ${esc(dayName(day))}</a> to print.</p>
     <p class="meta">Did the forecast change where or when you swam? <a href="feedback.html?type=feedback&amp;spot=${encodeURIComponent(s.name)}">Tell&nbsp;Ethan</a>.</p>`; };
+// The facts about a place are the ones a swimmer can put right: a private note to Ethan (feedback.html, an email the
+// swimmer sends), read and checked before anything on the page changes. Nothing sent this way is published.
+const fixHtml = s => `<section class="pn-fix" aria-labelledby="fix-h"><h2 id="fix-h">Know this spot? Help us improve it</h2>
+    <p>Tell us if the way in, parking, facilities, map marker, an official notice or a link is wrong or missing. We check it, then correct the page. Your note is not published.</p>
+    <p><a class="btn" href="feedback.html?type=fix&amp;spot=${encodeURIComponent(s.name)}">Suggest a correction</a></p></section>`;
 function placeFactsHtml(s) {
   const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null, hero = photoOf(s.id), facts = [], guide = [];
   const c = s.classification;
@@ -2946,7 +2951,7 @@ function pnPlaceHtml(s) {
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
       <div class="w-gr">${group(pt ? 'This point' : 'Around here', [pt ? `<section class="theplace"><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day),
-        ...(pt ? [] : [foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])])}
+        ...(pt ? [] : [foldSec(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? foldSec(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? foldSec(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s), fixHtml(s)])])}
       <div>${pt ? group('How it was tested', [testedHtml(s, day)]) : `${group('History', [seasonTile(s), reliabilityFold(s), foldSec(recordHtml(s, testedHtml(s, day) + (labTile(s) ? '' : labHtml(s))), 'record', recordSaid(s)), labTile(s) ? foldSec(labHtml(s, true), 'lab', labSaid(s)) : '', foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s))])}
         ${group('Swimmers', [log, foldSec(swimmersHtml(s), 'swimmers', swimmersSaid(s))])}`}</div></div></div>
     ${foot()}

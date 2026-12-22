@@ -394,3 +394,5 @@ html.wl .ret-place a { display: inline-block; padding: 4px 0; } html.wl.nx .nx-b
 @media (max-width: 359px) { html.wl .w-date { font-size: 12.5px; letter-spacing: -.02em; } html.wl.nx .nx-cell { min-height: 64px; font-size: 12px; line-height: 1.1; letter-spacing: -.035em; } html.wl { --t-level: 30px; } html.wl.nx .nx-search input { padding-left: 6px; font-size: 16px; } }
 /* The Share panel's buttons. */
 html.wl.nx .nx-sheet .pn-sharebtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+/* Corrections, at the end of "Around here". */
+html.wl.nx.pn .pn-fix { margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); } html.wl.nx.pn .pn-fix > h2 { margin: 0; font-size: 17px; line-height: 1.3; letter-spacing: -.01em; } html.wl .pn-fix p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); } html.wl .pn-fix .btn { margin-top: 6px; }

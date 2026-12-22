@@ -49,12 +49,12 @@ def test_terms_and_privacy_keep_the_headings_the_build_and_other_pages_rely_on()
 
 
 def test_feedback_keeps_its_form():
-    """Layout only: the fields, their names and limits, the address and ?type= are as they were."""
+    """The fields, their names and limits, and the address are as they were; ?type=fix came on 22 December 2026."""
     html = read("feedback")
     for field in ('<select id="kind">', '<input id="spot" maxlength="160"', '<select id="decision">',
                   '<textarea id="message" required maxlength="1500"', '<section id="prepared" class="panel" hidden',
                   '<textarea id="email-preview" readonly>', 'id="copy"', 'id="email-link"', 'id="copy-status"'):
         assert html.count(field) == 1, field
-    assert re.findall(r'<option value="(\w+)">', html) == ["feedback", "spot", "problem", "guide"]
-    assert "if (['feedback','spot','problem','guide'].includes(params.get('type'))) $('kind').value = params.get('type');" in html
+    assert re.findall(r'<option value="(\w+)">', html) == ["feedback", "spot", "problem", "guide", "fix"]
+    assert "if (['feedback','spot','problem','guide','fix'].includes(params.get('type'))) $('kind').value = params.get('type');" in html
     assert "href:'mailto:hello@swimsignal.co.uk?subject=' + encodeURIComponent(subject)" in html

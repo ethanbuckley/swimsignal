@@ -32,10 +32,11 @@ main.doc.wide .panel h2 { font-size: var(--fs-head); line-height: 1.25; border-t
 </div>
 <div class="fb-form">
 <form id="feedback-form">
-<label for="kind">What would you like to share?</label><select id="kind"><option value="feedback">Feedback about the app</option><option value="spot">Request a swim spot</option><option value="problem">Report a data or display problem</option><option value="guide">Add to or correct a spot's practical guide</option></select>
+<label for="kind">What would you like to share?</label><select id="kind"><option value="feedback">Feedback about the app</option><option value="spot">Request a swim spot</option><option value="problem">Report a data or display problem</option><option value="guide">Add to or correct a spot's practical guide</option><option value="fix">Correct something about a spot</option></select>
+<div id="about-box" hidden><label for="about">What needs correcting?</label><select id="about"><option value="">Choose one</option><option>The way in, or who can swim</option><option>Toilets or other facilities</option><option>Parking</option><option>The marker is in the wrong place</option><option>An official notice is missing</option><option>A link does not work</option><option>Something else</option></select></div>
 <label for="spot">Spot or area (optional)</label><input id="spot" maxlength="160" autocomplete="off" placeholder="River, lake, nearest town or spot name">
-<label for="decision">Did the forecast change your plans? (optional)</label><select id="decision"><option value="">Prefer not to say / not used yet</option><option>Changed where I would swim</option><option>Changed when I would swim</option><option>Decided not to swim</option><option>Checked it, but kept my plans</option><option>Could not understand the forecast</option></select>
-<label for="message">Your message</label><textarea id="message" required maxlength="1500" aria-describedby="message-hint" placeholder="What were you trying to do, and what would make it easier?"></textarea><p class="hint" id="message-hint">For a new spot, describe where it is. For a practical guide, say where you parked, the path you took, where you got in and out, and the day you went; you can attach photos in your email app if you took them, and say how you would like to be credited. Please leave out health details or other sensitive information. Maximum 1,500 characters.</p>
+<div id="decision-box"><label for="decision">Did the forecast change your plans? (optional)</label><select id="decision"><option value="">Prefer not to say / not used yet</option><option>Changed where I would swim</option><option>Changed when I would swim</option><option>Decided not to swim</option><option>Checked it, but kept my plans</option><option>Could not understand the forecast</option></select></div>
+<label for="message">Your message</label><textarea id="message" required maxlength="1500" aria-describedby="message-hint" placeholder="What were you trying to do, and what would make it easier?"></textarea><p class="hint" id="message-hint">For a new spot, describe where it is. For a correction, say what is wrong, what it should say and how you know. For a practical guide, say where you parked, the path you took, where you got in and out, and the day you went; you can attach photos in your email app if you took them, and say how you would like to be credited. Please leave out health details or other sensitive information. Maximum 1,500 characters.</p>
 <div class="actions"><button type="submit" class="btn primary">Send by email</button></div></form>
 <section id="prepared" class="panel" hidden aria-labelledby="prepared-title"><h2 id="prepared-title" tabindex="-1">Your email app should now be open</h2><p>Check the message there and send it. Nothing has been sent yet. If no email app opened, copy the message below and send it to hello@swimsignal.co.uk yourself, or try again with “Open email app”.</p><label for="email-preview">The message</label><textarea id="email-preview" readonly></textarea><div class="actions"><button type="button" class="btn" id="copy">Copy message</button><a class="btn" id="email-link">Open email app</a></div><p class="hint" id="copy-status" role="status"></p></section>
 </div>
@@ -47,19 +48,23 @@ main.doc.wide .panel h2 { font-size: var(--fs-head); line-height: 1.25; border-t
 <script>
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-if (['feedback','spot','problem','guide'].includes(params.get('type'))) $('kind').value = params.get('type');
+if (['feedback','spot','problem','guide','fix'].includes(params.get('type'))) $('kind').value = params.get('type');
 $('spot').value = (params.get('spot') || '').slice(0,160);
-function prepareEmail(kind, spot, decision, message) {
-  const types = {feedback:'Feedback',spot:'Spot request',problem:'Data or display problem',guide:'Practical guide'};
+// A correction asks what is wrong in place of what the forecast changed. It is an email to Ethan like the rest: nothing
+// is published from it until it has been checked.
+function drawKind() { const fix = $('kind').value === 'fix'; $('about-box').hidden = !fix; $('decision-box').hidden = fix; }
+$('kind').addEventListener('change', drawKind); drawKind();
+function prepareEmail(kind, spot, decision, message, about = '') {
+  const types = {feedback:'Feedback',spot:'Spot request',problem:'Data or display problem',guide:'Practical guide',fix:'Correction to a spot'};
   const subject = 'SwimSignal · ' + (types[kind] || types.feedback);
-  const body = [spot ? 'Spot / area: ' + spot : '', decision ? 'Effect on my plans: ' + decision : '', message].filter(Boolean).join('\n\n');
+  const body = [spot ? 'Spot / area: ' + spot : '', about ? 'What needs correcting: ' + about : '', decision ? 'Effect on my plans: ' + decision : '', message].filter(Boolean).join('\n\n');
   return {text: subject + '\n\n' + body, href:'mailto:hello@swimsignal.co.uk?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)};
 }
 // One step: the mail app opens with the message (a mailto: link; the site has no server to send
 // from), and the copy of the text appears beneath as the fallback for a device with no mail app.
 $('feedback-form').addEventListener('submit', e => {
   e.preventDefault();
-  const draft = prepareEmail($('kind').value,$('spot').value.trim(),$('decision').value,$('message').value.trim());
+  const draft = prepareEmail($('kind').value,$('spot').value.trim(),$('kind').value === 'fix' ? '' : $('decision').value,$('message').value.trim(),$('kind').value === 'fix' ? $('about').value : '');
   if (!$('message').value.trim()) { $('message').setCustomValidity('Please add a message.'); $('message').reportValidity(); return; }
   $('email-preview').value = draft.text; $('email-link').href = draft.href; $('prepared').hidden = false; $('copy-status').textContent = '';
   location.href = draft.href;

@@ -10058,6 +10058,13 @@ in the water ("Planning a swim here?"). Drag along it, tap a day, or use the arr
 leaves Safari about 720 px, and a phone on its side about 330 px; both have their own spacing so the levels stay on the
 first screen.
 
+### Corrections (22 December 2026)
+
+"Know this spot? Help us improve it" closes "Around here", under the facts it is about (**new**). Its button opens the
+feedback form set to a correction: what is wrong (the way in, facilities, parking, the marker, an official notice, a link),
+then the message. It is sent as an email from the swimmer's own app, as all feedback is (**already decided**), so no new
+service or store holds it. Ethan checks it and corrects the page. Nothing sent is published.
+
 ### Photos
 
 `guides/photos/sizes/` holds other sizes of each opening photo, made by `scripts/photo_sizes.py`: 200 px for a row and,
