@@ -10257,3 +10257,29 @@ result was 1,500 to 3,500 px down a phone's page. This has not been tried with s
   the same day). The place's page had opened at its top. It stops as soon as the reader touches the page.
 - **The E. coli page names what each part tests** (**new**): "The E. coli model against each sample", then "A separate test:
   the sewage spill forecast".
+
+## Where someone says not to swim (22 December 2026)
+
+A review found Port Meadow, Oxford, at "Low risk" in search, on the map and in Plan, while Oxford City Council advises
+against swimming there. The council's words were in the place's guide, folded under Your visit. Every rule in every guide
+was read again: 14 listed places have such words. None had an official pollution notice, so nothing kept them back.
+
+- **One notice above the forecast** (**new**, `src/dipcast/local_advice.py`, spots.json `local_advice`). It takes the
+  official notice's place and look: who says it, a link and the day it was last checked. Its words are ours, not a quote.
+- **Advice, a rule and a request are kept apart** (**new**). "Local advice" (a council or an estate advises against
+  swimming, which is not a ban), "Local rule" (the Peak District authority does not permit it without a sign on site) and
+  "Owner's request" (Tellisford Weir, 2022, and Spitchwick, 2023: dated news reports, with today's position not confirmed).
+  None is called official.
+- **Never a suggestion** (already decided, 19 December, for official advice; now these too): Home's photos, Plan's
+  suggestions, "at low risk nearby", Saved's first three, every count of low places, and posts. Plan and Elsewhere list
+  them apart, under "Swimming advised against or not permitted" (**reversing** "Under official advice").
+- **Never "Low risk" on its own there** (**new**). The level reads "Sewage spill risk: low", in no level's colour, after the
+  notice. Official advice restricting swimming gets the same words. Where a rating, a sample or the E. coli estimate set the
+  level, it reads "Pollution risk: high". A search row drops its five coloured days, and a short list has "Advised against",
+  "Not permitted" or "Asked not to swim" in place of the level.
+- **No message is sent for it** (**new**). It stands all year, so it is no news to someone who saved the place. It does lead
+  the action in any message sent for another reason, and stops "back to low risk" (alerts.json `official_restricts`).
+- **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted
+  or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
+
+Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.

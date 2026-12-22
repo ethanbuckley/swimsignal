@@ -25,7 +25,7 @@ const EventPack = (() => {
   const Rec = node ? require('./record.js') : Record;
   const P = node ? require('./printed.js') : Printed;
   const E = node ? require('./evidence.js') : { evidenceAge, evidenceSample };
-  const EA = node ? require('./eatoday.js') : { eaTodayBrief, eaTodayFirst, eaTodayLabel };
+  const EA = node ? require('./eatoday.js') : { eaTodayBrief, eaTodayFirst, eaTodayLabel, eaTodayLead };
   const PL = node ? require('./plume.js') : { plumeSaid, plumeRowSaid, plumeGapsSaid, plumeTime, PLUME_ESTIMATE, PLUME_BACK_H, PLUME_AHEAD_H };
   const SN = node ? require('./since.js') : { lastSaid, seenRecord };
   const PV = node ? require('./preview/model.js') : window.PV;
@@ -155,7 +155,7 @@ const EventPack = (() => {
     const official = EA.eaTodayBrief(s);
     const prev = since && since.issued_at === data.generated_at ? ((since.spots || {})[s.id] || null) : undefined;
     return { s, iso, start, startMs, st, w, data, now,
-      official: official ? { label: EA.eaTodayLabel(s), brief: official, first: EA.eaTodayFirst(s) } : null,
+      official: official ? { label: EA.eaTodayLabel(s), lead: EA.eaTodayLead(s), brief: official, first: EA.eaTodayFirst(s) } : null,
       day: dayLevel(s, iso), days: fiveDays(s, iso), spill: spills(s, replay, startMs, data), lab: samples(s, ecoli, local),
       cond: conditions(s, iso, data, now),
       changed: prev === undefined ? '' : SN.lastSaid(since, prev, SN.seenRecord(s, data.generated_at, now)) };
@@ -227,7 +227,7 @@ const EventPack = (() => {
     L.push(`SwimSignal forecast issued ${at(data.generated_at)} (issue id ${P.issueId(data)})${g.st.org ? `, prepared for ${g.st.org}` : ''}.`);
     L.push('');
     const ea = s.classification && /^https:\/\//.test(s.classification.url || '') ? ` Check the Environment Agency's own page too: ${s.classification.url}` : '';
-    L.push(g.official ? `Official: ${g.official.brief}. ${g.official.first}; the rest is SwimSignal's forecast only.` : `Official advice: none in SwimSignal's data for this venue.${ea}`);
+    L.push(g.official ? `${g.official.lead}: ${g.official.brief}. ${g.official.first}; the rest is SwimSignal's forecast only.` : `Official advice: none in SwimSignal's data for this venue.${ea}`);
     L.push(`Pollution level for the day: ${g.day.head}.`);
     if (g.days.length) L.push(`Five days: ${g.days.map(d => `${shortDay(d.date)} ${d.words.toLowerCase()}${d.event ? ' (event)' : ''}`).join('; ')}.`);
     if (x.total) {

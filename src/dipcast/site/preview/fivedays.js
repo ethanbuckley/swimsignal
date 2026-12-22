@@ -107,7 +107,7 @@ function model(s, data, nowMs, P) {
       rain: rainOf(d), river: levelOf(s, t.date, today, nowMs, lead), water: waterOf(s, t.date, today), air: airOf(s, t.date), lead, i }; });
   if (!cols.length) return null;
   const o = P.official(s);
-  return { id: s.id, name: s.name, cols, hasRiver: cols.some(c => c.river), official: o ? { restricts: !!o.restricts } : null,
+  return { id: s.id, name: s.name, cols, hasRiver: cols.some(c => c.river), official: o ? { restricts: !!o.restricts, notice: o.notice !== false, title: o.title } : null,
     daily: tabs.some(t => t.cls), sources: sources(s, data, nowMs, P), issued: P.issuedWords(data, nowMs) };
 }
 
@@ -135,7 +135,7 @@ function html(m, pick, linkFor) {
   const head = m.cols.map(c => `<th scope="col" class="fd-h${c.isToday ? ' on' : ''}"><button type="button" class="fd-col" data-fd="${esc(c.date)}" aria-pressed="${c.date === sel.date}" aria-label="${esc(`${c.name} ${c.dom}, ${c.short ? `${c.short.toLowerCase()} risk` : 'no forecast'}`)}">${esc(c.name)}<span>${esc(c.dom)}</span></button></th>`).join('');
   const body = rows.map(([label, key]) => `<tr><th scope="row" class="fd-r">${esc(label)}<small>${esc(rowNote[key])}</small></th>${m.cols.map(c => `<td class="fd-c${c.date === sel.date ? ' sel' : ''}" data-fd-cell="${esc(c.date)}">${cell(c, key, m)}</td>`).join('')}</tr>`).join('');
   const reads = m.cols.map(c => `<p class="fd-read" data-fd-read="${esc(c.date)}"${c.date === sel.date ? '' : ' hidden'}>${esc(readOf(c, m))}${linkFor ? ` <a href="${esc(linkFor(c))}">Show ${esc(c.isToday ? 'today' : c.name)} above</a>` : ''}</p>`).join('');
-  const adv = m.official ? `<p class="fd-adv" role="note"><b>${m.official.restricts ? 'Official advice applies here.' : 'An official notice applies here.'}</b> It comes before every row below and is not changed by any of them.</p>` : '';
+  const adv = m.official ? `<p class="fd-adv" role="note"><b>${m.official.notice ? m.official.restricts ? 'Official advice applies here.' : 'An official notice applies here.' : `${esc(m.official.title)}.`}</b> It comes before every row below and is not changed by any of them.</p>` : '';
   const src = m.sources.map(x => `<li><span>${esc(x.k)}</span> ${esc(x.text)}${Number.isFinite(x.t) ? `<span class="fd-age" data-fd-t="${x.t}"></span>` : ''}${x.note ? ` <b class="fd-old">${esc(x.note)}</b>` : ''}</li>`).join('');
   return `<section class="fivedays" id="fivedays" aria-labelledby="fivedays-h"><h2 id="fivedays-h">The next five days</h2>
     <p class="sec-lede">One row for each thing worth checking, one column for each day. Tap a day to read it in words.</p>${adv}

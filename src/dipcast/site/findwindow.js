@@ -28,8 +28,10 @@ const fwTag = () => typeof eaTodayTag === 'function' ? eaTodayTag
   : typeof require === 'function' ? require('./eatoday.js').eaTodayTag : () => '';
 const fwRestricts = () => typeof eaTodayRestricts === 'function' ? eaTodayRestricts
   : typeof require === 'function' ? require('./eatoday.js').eaTodayRestricts : () => false;
+// "official advice", or for a council's or an owner's own, its name (eatoday.js, eaTodayNoun).
+const fwNoun = s => (typeof eaTodayNoun === 'function' ? eaTodayNoun : typeof require === 'function' ? require('./eatoday.js').eaTodayNoun : () => 'official advice')(s);
 // Under a notice's tag: what it is to the levels, and what to do, by its kind.
-const fwApart = s => fwRestricts()(s) ? 'The official advice is not part of these levels: follow it first.'
+const fwApart = s => fwRestricts()(s) ? `The ${fwNoun(s)} is not part of these levels: follow it first.`
   : 'The official notice is not part of these levels: read it first.';
 const fwEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // "Tue 28 Oct", in the reader's calendar, whatever their clock's time of day.
@@ -84,7 +86,7 @@ function fwRows(spots, dates, href, meta = null) {
     return `<li><a href="${fwEsc(href(s))}" data-id="${fwEsc(s.id)}" class="fw-nm">${fwEsc(s.name)}</a>`
       + (meta ? `<p class="fw-note">${fwEsc(meta(s))}</p>` : '')
       + (notice ? `${notice}<p class="fw-apart">${fwApart(s)}</p>` : '')
-      + (fwRestricts()(s) ? '<p class="fw-note">Official advice restricts swimming, so no swimming window is suggested. Follow the advice above.</p><details><summary>Show the separate pollution forecast</summary>' : '')
+      + (fwRestricts()(s) ? `<p class="fw-note">${fwNoun(s).replace(/^./, c => c.toUpperCase())} restricts swimming, so no swimming window is suggested. Follow the ${fwNoun(s).split(' ').pop()} above.</p>` + '<details><summary>Show the separate pollution forecast</summary>' : '')
       + fwWords(fwFind(s, dates)).map((t, i) => `<p class="${i ? 'fw-note' : 'fw-low'}">${fwEsc(t)}</p>`).join('') + (fwRestricts()(s) ? '</details>' : '') + '</li>';
   }).join('');
 }
