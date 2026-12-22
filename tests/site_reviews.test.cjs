@@ -142,3 +142,12 @@ test('a review\'s stars are drawn and said, and one without them says nothing of
   assert.match(r.reviewItem(star(1, 4), false), /<span class="sr">4 of 5 stars\. <\/span>/);
   assert.doesNotMatch(r.reviewItem(star(1), false), /stars/);
 });
+
+test('a field the keyboard covers is scrolled clear of it, and its top never goes under the bar', () => {
+  const view = { offsetTop: 0, height: 450 };
+  assert.equal(r.fieldScroll({ top: 200, bottom: 320 }, view), 0, 'in view: left alone');
+  assert.equal(r.fieldScroll({ top: 500, bottom: 620 }, view), 186, 'its foot 16 px above the keyboard');
+  assert.equal(r.fieldScroll({ top: 300, bottom: 900 }, view), 228, 'taller than the room: its top under the bar');
+  assert.equal(r.fieldScroll({ top: 500, bottom: 620 }, { offsetTop: 180, height: 450 }), 6, 'the window already moved');
+  assert.equal(r.fieldScroll({ top: 40, bottom: 460 }, view), 0, 'never scrolls back up');
+});

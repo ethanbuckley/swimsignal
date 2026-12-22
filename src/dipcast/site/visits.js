@@ -381,6 +381,7 @@ function visitOpenForm(sec, d, data) {
     document.getElementById('vn-said')?.focus();
   });
   if (typeof draftTrack === 'function') draftTrack(f, d.id);
+  if (typeof keepFieldsSeen === 'function') keepFieldsSeen(f);
   f.querySelector('input[name=kind]').focus();
 }
 

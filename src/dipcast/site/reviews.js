@@ -443,12 +443,30 @@ function reviewOpenForm(sec, d, data, first = 0) {
     document.getElementById('rv-said')?.focus();
   });
   if (typeof draftTrack === 'function') draftTrack(f, d.id);
+  keepFieldsSeen(f);
   const pick = [...f.querySelectorAll('input[name=stars]')], n = f.querySelector('#rv-pick-n'), text = f.querySelector('#rv-text'), care = f.querySelector('#rv-care');
   if (first && pick[first - 1]) pick[first - 1].checked = true;
   const drawPick = () => { const on = pick.find(x => x.checked); if (n) n.textContent = on ? `${on.value} of 5` : ''; };
   const drawCare = () => { const said = reviewCare(text.value); if (care.textContent !== said) care.textContent = said; };
   pick.forEach(x => x.addEventListener('change', drawPick)); text.addEventListener('input', drawCare); drawPick(); drawCare();
   (pick.find(x => x.checked) || pick[0] || f.querySelector('input[name=again]')).focus();
+}
+
+// How far to scroll so that a field stands clear of a phone's keyboard: its foot 16 px above it, but its top never under
+// the bar. In Safari on an iPhone the keyboard covered "What was it like?" until something was typed (22 December 2026).
+// `rect` and `view` (visualViewport) are both measured from the top of the window. 0 where it is in view already.
+function fieldScroll(rect, view, bar = 72) {
+  const over = rect.bottom + 16 - (view.offsetTop + view.height);
+  return over > 0 ? Math.round(Math.max(0, Math.min(over, rect.top - view.offsetTop - bar))) : 0;
+}
+function keepFieldsSeen(form) {
+  const view = window.visualViewport; if (!view) return;
+  const see = () => { const el = document.activeElement;
+    if (!form.isConnected) { view.removeEventListener('resize', see); return; }
+    if (!form.contains(el) || !el.matches('textarea, input[type=text]')) return;
+    const by = fieldScroll(el.getBoundingClientRect(), view); if (by) window.scrollBy(0, by); };
+  // Moving on with the keyboard already up changes no size, so the focus asks too, once the browser has done its own.
+  view.addEventListener('resize', see); form.addEventListener('focusin', () => setTimeout(see, 400));
 }
 
 // A photo made ready on the device: decoded the right way up, shrunk to 1280 px on its long side and
@@ -489,5 +507,5 @@ function reviewCanvas(src, w, h) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
+  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
 }
