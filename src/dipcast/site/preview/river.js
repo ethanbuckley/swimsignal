@@ -173,7 +173,7 @@ function rcScale(f) {
   const lo = Number(f.range.low_m) * 1000, hi = Number(f.range.high_m) * 1000, m = v => `${rcM(v)} m`;
   const at = iso => { const t = Date.parse(iso); return Number.isFinite(t) ? rcWhen(t) : 'time not known'; };
   const top = Number(f.range.high_m).toFixed((f.peak_mm / 1000).toFixed(2) === Number(f.range.high_m).toFixed(2) ? 3 : 2);
-  const band = !f.ever_above ? ['Usual range', 'Never above', `Top is ${top} m`]
+  const band = !f.ever_above ? ['Usual range', 'Not above it', `Top is ${top} m`]
     : f.above_now ? ['Usual range', `${m(f.over_top_mm)} above`, `Top is ${top} m. Above ${f.above_from_start ? 'since before these readings' : `from ${at(f.above_from)}`}`]
     : ['Usual range', 'Back inside', `${f.back_gap ? `Between ${at(f.last_above_at)} and ${at(f.back_at)}` : `Since ${at(f.back_at)}`}. Top is ${top} m`];
   const figs = rcFigs([['Latest', m(f.now_mm), f.below_peak_mm > 0 ? `${m(f.below_peak_mm)} below the highest` : 'The highest of the 7 days'], ['Highest in 7 days', m(f.peak_mm), at(f.peak_at)], band]);

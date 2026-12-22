@@ -258,7 +258,7 @@ test('since the peak: the figures say what the sentence says, once for a screen 
   assert.match(back, /<b>1\.95 m<\/b><small>Tue 15 Dec, 03:15<\/small>/);
   assert.match(back, /<b>Back inside<\/b><small>Since Wed 16 Dec, 18:30\. Top is 1\.80 m<\/small>/);
   assert.match(back, /class="rc-figs" aria-hidden="true"/);
-  assert.match(RC.rcSince({ recovery: facts({ ever_above: false, missing: 7 }) }), /<b>Never above<\/b>[\s\S]*7 of 672 readings are missing/);
+  assert.match(RC.rcSince({ recovery: facts({ ever_above: false, missing: 7 }) }), /<b>Not above it<\/b>[\s\S]*7 of 672 readings are missing/);
   const above = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30, now_mm: 1830, below_peak_mm: 120 }) });
   assert.match(above, /<b>0\.03 m above<\/b>/);
   assert.match(above, /<p class="meta" aria-hidden="true">When it will be back inside is not forecast here\./);
