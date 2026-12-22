@@ -12,7 +12,7 @@
 
 import { BadImage, cleanJpeg } from './jpeg.js';
 import { MODERATE_CSS, MODERATE_JS, moderatePage } from './moderate.js';
-import { ILLNESS_DAYS_BACK, ILLNESS_KEEP_DAYS, ILLNESS_MIN, ILLNESS_PER_DAY, ILLNESS_SPOT_DAY, ILLNESS_SYMPTOMS, LIMITS, WILDLIFE_CHECK, MAX_NAME, MAX_PENDING,
+import { ILLNESS_DAYS_BACK, ILLNESS_KEEP_DAYS, ILLNESS_MIN, ILLNESS_PER_DAY, ILLNESS_SPOT_DAY, ILLNESS_SYMPTOMS, LIMITS, WATER_CLAIM, WILDLIFE_CHECK, MAX_NAME, MAX_PENDING,
   MAX_PENDING_PARTNER, MAX_PENDING_VISITS, MAX_PARTNER_CSV, MAX_PARTNER_EMAIL, MAX_PARTNER_MESSAGE, MAX_PARTNER_NAME, MAX_PARTNER_ORG,
   MAX_PARTNER_ROWS, MAX_PHOTOS, MAX_TEXT, MAX_VERIFIED, MAX_VISIT_TEXT, PARTNER_KEEP_DAYS, PHOTOS_PER_DAY,
   PHOTO_STORAGE_LIMIT, PHOTO_STORAGE_WARN, PUBLISHED_LISTED, PUBLISH_TICKS_AT_ONCE, REASONS, SAMPLE_COLUMNS, SAMPLE_COLUMNS_V1, VISIT_KINDS, VISIT_REASONS } from './rules.js';
@@ -255,6 +255,16 @@ async function readPhoto(file, maxBytes, maxSide, what) {
   }
 }
 
+// Whether stars are asked for: REVIEW_STARS is "on" (wrangler.toml) and the sixth migration has been applied. Without
+// either, reviews are taken as before, without stars, and the site shows the share who would swim there again.
+async function hasStars(env) {
+  if (env.REVIEW_STARS !== 'on') return false;
+  try { await env.DB.prepare('SELECT stars FROM reviews LIMIT 1').first(); return true; } catch (err) {
+    if (/no such column/i.test(String(err && err.message))) return false;
+    throw err;
+  }
+}
+
 async function submit(request, env) {
   const length = Number(request.headers.get('Content-Length'));
   check(length > 0, 'a review must say how long it is (Content-Length)');
@@ -271,6 +281,9 @@ async function submit(request, env) {
   check(typeof spot === 'string' && SPOT_ID.test(spot), 'bad spot id');
   check(['yes', 'no'].includes(field('again')), 'say whether you would swim here again');
   const again = field('again') === 'yes' ? 1 : 0;
+  // Optional: a page kept offline from before stars sends none (migrations/0006_review_stars.sql).
+  check(field('stars') === '' || /^[1-5]$/.test(field('stars') ?? 'x'), 'give the place one to five stars');
+  const stars = field('stars') ? Number(field('stars')) : null;
   const swamOn = checkDay(field('swam_on'));
   const body = cleanText(field('text'), MAX_TEXT);
   const name = cleanText(field('name'), MAX_NAME, true);
@@ -293,8 +306,9 @@ async function submit(request, env) {
   await storeWithPhotos(env, id, photos, 'review', async () => {
     // Check and insert in one SQL statement: simultaneous submissions cannot both take the
     // last queue slot. If it filled while the photos were stored, the photos are removed again.
-    const stored = await env.DB.prepare("INSERT INTO reviews (id, spot, again, swam_on, body, name, photos, created_at, token_hash) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM reviews WHERE status = 'pending') < ? RETURNING id")
-      .bind(id, spot, again, swamOn, body, name, JSON.stringify(sizes), nowISO(), await sha256(token), MAX_PENDING).first();
+    const starred = await hasStars(env);
+    const stored = await env.DB.prepare(`INSERT INTO reviews (id, spot, again, ${starred ? 'stars, ' : ''}swam_on, body, name, photos, created_at, token_hash) SELECT ?, ?, ?, ${starred ? '?, ' : ''}?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM reviews WHERE status = 'pending') < ? RETURNING id`)
+      .bind(id, spot, again, ...(starred ? [stars] : []), swamOn, body, name, JSON.stringify(sizes), nowISO(), await sha256(token), MAX_PENDING).first();
     if (!stored) throw new Refused(503, 'The queue of reviews to check is full just now. Try again in a few days');
   });
   return { id, token };
@@ -379,7 +393,7 @@ async function report(request, env) {
 // ---- for the site's build ----
 
 const fromRow = (r) => ({
-  id: r.id, spot: r.spot, again: r.again === 1, swam_on: r.swam_on, text: r.body, name: r.name,
+  id: r.id, spot: r.spot, again: r.again === 1, stars: r.stars ?? null, swam_on: r.swam_on, text: r.body, name: r.name,
   photos: (() => { try { return JSON.parse(r.photos); } catch { return []; } })(),
   created_at: r.created_at, published_at: r.published_at,
 });
@@ -394,7 +408,9 @@ async function published(env) {
   return { generated_at: nowISO(), reviews: results.map((r) => { const { created_at, ...out } = fromRow(r); return out; }),
     visits: visits.results.map((v) => { const { created_at, ...out } = fromVisit(v); return out; }),
     // The ticks this Worker takes, so the site offers a new one only once the Worker that accepts it is deployed.
-    visit_kinds: Object.keys(VISIT_KINDS), ...(illness ? { illness } : {}) };
+    visit_kinds: Object.keys(VISIT_KINDS),
+    // Whether a review's stars are kept, so the site asks for them only once this Worker and its table are up to date.
+    review_stars: await hasStars(env), ...(illness ? { illness } : {}) };
 }
 
 async function servePhoto(request, env, id, n, thumb) {
@@ -433,7 +449,7 @@ async function queue(env) {
   const reasons = (r) => ({ reasons: String(r.reasons || '').split(',').filter(Boolean), reported_at: r.reported_at });
   return {
     summary: await summary(env),
-    pending: pending.map(fromRow),
+    pending: pending.map(checkReview),
     reported: reported.map((r) => ({ ...fromRow(r), ...reasons(r) })),
     published: recent.map(fromRow),
     visits: { pending: vPending.map(checkWildlife), reported: vReported.map((v) => ({ ...fromVisit(v), ...reasons(v) })), published: vRecent.map(fromVisit) },
@@ -510,6 +526,8 @@ export function visitUntil(kinds, seenOn, confirmedOn = null) {
 }
 
 const parseList = (text) => { try { const v = JSON.parse(text); return Array.isArray(v) ? v : []; } catch { return []; } };
+// For the operator only: a review that seems to say the water was clean or safe, or that it made someone ill.
+const checkReview = (r) => { const out = fromRow(r); return WATER_CLAIM.test(out.text) ? { ...out, check: true } : out; };
 // For the operator only: a wildlife note whose words may point to a nest, den or roost, or a protected species.
 const checkWildlife = (v) => { const out = fromVisit(v); return out.kinds.includes('wildlife') && WILDLIFE_CHECK.test(out.text || '') ? { ...out, check: true } : out; };
 const fromVisit = (v) => ({

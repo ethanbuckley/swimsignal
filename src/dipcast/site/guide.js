@@ -258,7 +258,7 @@ function knowAdd(kind, d, open) {
 // shared tile with its last line.
 function knowOpen(kind, sec) {
   const li = document.querySelector(`#result .know [data-know="${kind}"]`); if (!li) return false;
-  const tile = li.closest('.know'), next = kind === 'visits' && document.getElementById('reviews');
+  const tile = li.closest('.know'), next = kind === 'visits' && !(typeof reviewsOwn === 'function' && reviewsOwn()) && document.getElementById('reviews');
   if (next) next.before(sec); else (kind === 'reviews' && document.getElementById('visits') || tile).after(sec);
   li.remove(); if (!tile.querySelector('li')) tile.remove();
   return true;

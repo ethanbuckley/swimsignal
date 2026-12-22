@@ -15,6 +15,10 @@ export const PHOTOS_PER_DAY = 300, MAX_PENDING = 300;
 export const PHOTO_STORAGE_LIMIT = 800_000_000, PHOTO_STORAGE_WARN = 640_000_000;
 // Published reviews the moderation page lists, newest first; older ones by id (README).
 export const PUBLISHED_LISTED = 500;
+// Words that may say the water was clean or safe, or that it made someone ill, which a review of a place cannot show.
+// Flagged on /moderate and never refused: "clean changing rooms" is fine. The form has the same rule (reviews.js), so
+// it can say so while the review is written; a test keeps the two the same.
+export const WATER_CLAIM = /\b(safe|clean|unpolluted|not polluted|no sewage|no pollution|pollution.?free|fine to drink|won.?t get (ill|sick)|(got|was|were|made (me|us)) (ill|sick|unwell)|stomach (bug|upset)|diarrh\w*|vomit\w*)\b/i;
 export const REASONS = ['not-about-spot', 'rude', 'person', 'spam', 'other'];
 
 // ---- quick notes on a visit (migrations/0003_visits.sql) ----

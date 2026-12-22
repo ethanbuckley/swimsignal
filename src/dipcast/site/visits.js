@@ -182,7 +182,7 @@ async function mountVisits(d) {
     const s = visitSection(); if (!document.getElementById('visits') && knowOpen('visits', s)) { drawVisits(s, d, data); visitOpenForm(s, d, data); } })) return;
   const sec = visitSection();
   const reviews = document.getElementById('reviews');
-  if (reviews) reviews.before(sec); else after.after(sec);
+  if (reviews && !reviewsOwn()) reviews.before(sec); else (reviews || after).after(sec);   // after the reviews where they have a part of their own (reviews.js)
   drawVisits(sec, d, data);
   // Own notes the site does not have yet: still waiting, published since, or turned down.
   const want = visitRows((data.visits || {})[d.id], visitsNow(), d.id, today).filter(v => v.waiting && !visitAsked.has(v.id)).map(v => v.id).slice(0, 20);
@@ -381,6 +381,7 @@ function visitOpenForm(sec, d, data) {
     document.getElementById('vn-said')?.focus();
   });
   if (typeof draftTrack === 'function') draftTrack(f, d.id);
+  if (typeof keepFieldsSeen === 'function') keepFieldsSeen(f);
   f.querySelector('input[name=kind]').focus();
 }
 
