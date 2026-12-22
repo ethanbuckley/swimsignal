@@ -13,7 +13,21 @@ To open it: `python -m http.server` in the repository's root, then `/prototypes/
 - Move through 48 hours of readings and 120 hours of forecast, or press play.
 - Replay a storm: 48 stored hours with no forecast in them.
 - Pick a place, a gauge, an overflow or a sensor, and read its figures at that hour with their source and time.
+- Follow a story of three or four stops: a storm, the water above one place, the next five days. Each stop sets the time, the
+  layers and the view. Its words are made from the region's figures by fixed rules, so a stop with no figures is left out. A story
+  says what was recorded and when, and never that one thing caused another.
 - Start from "Worth a look": facts chosen from the data by fixed rules, such as the sharpest rise in 48 hours.
+
+## Changes after the first review, 22 December
+
+- The land is drawn at 64% strength, so the marks stand out.
+- Places closer than 34 pixels share one mark with their number, in the colour of the highest level among them. Choosing it zooms
+  in. Fewer town names are drawn at each zoom. This also ended the overlapping targets that axe-core had found.
+- The nine layers are in three groups: water quality, rivers and weather, wider view.
+- The slider names its stretches. Recorded is solid, a forecast is hatched behind a dashed line, and a replay is sand-coloured.
+- A storm replay turns on rain, rivers and spills. The layers that were on before come back when it is left.
+- On a phone the panel folds to its two tabs, and folds by itself when the map is dragged.
+- A strip above the map always gives the snapshot's date and says that it is not live.
 
 ## How the kinds of figure are kept apart
 
@@ -111,9 +125,9 @@ the public files carry the free API's non-commercial rule. Settle both before co
 - Pollution levels are the live site's; a place's wind and rain are read from its live hourly file, not from the grid. The grid
   samples the 2 km model every 3.5 km. Against the places' own files its wind differs by 5 km/h at the middle and by 18 km/h
   or less in 95 of 100 hours in the Lakes, so the colours are a picture and the place's own figure is the one in words.
-- `tests/site_earth_model.test.cjs`: 17 tests of the rules, on made-up data and on the three files.
+- `tests/site_earth_model.test.cjs`: 21 tests of the rules and the stories, on made-up data and on the three files.
 - Five states at 320, 390, 768, 1280 and 1440 px in Chrome: no script error, nothing wider than the screen.
-- axe-core: the only finding is that map marks of neighbouring places overlap. Every place is also a full-size button in the list.
+- axe-core: no finding in any of those states. Every place on the map is also a full-size button in the list.
 - One step of the slider with eight layers on took 34 to 60 ms at the middle and up to 104 ms, over two runs on a cloud machine.
 - Keyboard: the slider, the layers, picking a place, Escape. With reduced motion, play moves six hours at a time and the wind
   is drawn as still arrows.
