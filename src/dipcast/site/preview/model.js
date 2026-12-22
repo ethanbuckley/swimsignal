@@ -862,7 +862,7 @@ function tally(spots, iso) { const f = forecastPlaces(spots); return { n: f.leng
 const moreThan = n => n > 100 ? `more than ${(Math.floor((n - 1) / 100) * 100).toLocaleString('en-GB')}` : String(n);
 function coverageSaid(spots, outside) {
   const f = moreThan(forecastPlaces(spots).length), total = spots.length + (outside || 0);
-  const tail = `five-day sewage spill forecasts at ${f} rivers and lakes.`;
+  const tail = `five-day sewage spill forecasts at ${f} river and lake spots.`;
   return outside >= 0 && total > 100 ? `Explore ${moreThan(total).replace('more than', 'over')} swimming locations, with ${tail}`
     : capFirst(tail);
 }

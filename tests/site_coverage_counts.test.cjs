@@ -31,9 +31,9 @@ test('the other two kinds are in neither half of "N of M at low risk"', () => {
 test('the opening says both counts as "more than" the hundred below, and claims no total without one', () => {
   const many = n => Array.from({length: n}, (_, i) => place(`p${i}`, 1, true));
   const listed = [...many(107), ...Array.from({length: 35}, (_, i) => place(`u${i}`, 0, true))];
-  assert.equal(M.coverageSaid(listed, 903), 'Explore over 1,000 swimming locations, with five-day sewage spill forecasts at more than 100 rivers and lakes.');
-  assert.equal(M.coverageSaid(listed, undefined), 'Five-day sewage spill forecasts at more than 100 rivers and lakes.');
-  assert.match(M.coverageSaid(many(100), 0), /forecasts at 100 rivers/, 'exactly a hundred is not "more than" a hundred');
+  assert.equal(M.coverageSaid(listed, 903), 'Explore over 1,000 swimming locations, with five-day sewage spill forecasts at more than 100 river and lake spots.');
+  assert.equal(M.coverageSaid(listed, undefined), 'Five-day sewage spill forecasts at more than 100 river and lake spots.');
+  assert.match(M.coverageSaid(many(100), 0), /forecasts at 100 river and lake spots/, 'exactly a hundred is not "more than" a hundred');
 });
 
 test('Home and Map take their counts from those rules, never from the length of the list', () => {
