@@ -44,8 +44,12 @@ function readerDay(generatedAt, nowMs) {
 // (a spot's page greys the last as "Yesterday"), and each overflow's chances of a spill, one a day from
 // the build's date (p_spill_days), lose as many, so "today" in its list is today's. Changes the spot in
 // place, and only once: a spot's own file, merged in later, brings its overflows back, and they are moved then.
+// A build that runs across midnight dates its file the new day but starts the spots worked out before midnight on the
+// old one (22 Dec 2026: 20 of 142, and every page opened on Monday, "No forecast", beside Tuesday's forecast), so a
+// spot whose own first day is before the build's date is moved from that day.
 function fromDay(s, iso, built) {
-  const n = Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(built + 'T12:00:00')) / 864e5);
+  const own = ((s.past || [])[0] || (s.days || [])[0] || {}).date, from = own && own < built ? own : built;
+  const n = Math.round((Date.parse(iso + 'T12:00:00') - Date.parse(from + 'T12:00:00')) / 864e5);
   if (!(n > 0)) return s;
   const days = s.days || [], k = days.filter(x => x.date < iso).length;
   if (k) { s.past = days.slice(0, k); s.days = days.slice(k); }

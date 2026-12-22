@@ -332,3 +332,4 @@ html.wl.nx h1, html.wl.nx h2, html.wl.nx h3, html.wl .w-nm b, html.wl.nx .nx-rma
 html.wl .w-nocast span { color: #cfe4e4; } html.wl .w-atitle .backline a { width: fit-content; border-radius: 22px; margin-left: -10px; padding: 0 14px 0 8px; background: rgba(5, 28, 36, .5); }
 /* A search: the results come straight under the box, at every width. */
 html.wl.nx .has-q .w-lanes, html.wl.nx .has-q .w-minehead, html.wl.nx .has-q .w-hero > .w-top { display: none; }
+html.wl .w-depth.none i { height: 100%; align-items: center; }
