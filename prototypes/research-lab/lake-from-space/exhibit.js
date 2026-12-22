@@ -351,7 +351,7 @@ function renderChart() {
   for (let v = lo; v <= hi; v *= 10) g += `<line x1="${padL}" x2="${W - padR}" y1="${yL(v)}" y2="${yL(v)}" stroke="var(--hair)"/><text x="${padL - 8}" y="${yL(v) + 4}" text-anchor="end">${v >= 1 ? v : v.toFixed(1)}</text>`;
   g += `<text class="lane-label" x="${padL}" y="${laneA[0] - 18}">Satellite index (NDCI)</text>`;
   g += `<text class="lane-label" x="${padL}" y="${laneB[0] - 12}">Lab chlorophyll, µg/l (log scale)</text>`;
-  if (!labs.length) g += `<text x="${padL + 12}" y="${(laneB[0] + laneB[1]) / 2 + 4}" style="font:12px var(--font-text);fill:var(--faint)">${l.lab.length ? `No lab sample at this point in ${y}` : 'The Environment Agency takes no chlorophyll samples at this point'}</text>`;
+  if (!labs.length) g += `<text x="${padL + 12}" y="${(laneB[0] + laneB[1]) / 2 + 4}" style="font:12px var(--font-text);fill:var(--faint)">${l.lab.length ? `No lab sample at this point in ${y}` : narrow ? 'No chlorophyll samples at this point' : 'The Environment Agency takes no chlorophyll samples at this point'}</text>`;
   // lab samples with no clear image within a day (near-lab points): an x on the index lane's floor
   if (l.series_scope !== 'every_scene') {
     for (const s of labs) {
@@ -483,7 +483,7 @@ function renderNotes() {
 
   <div class="fnote"><span class="tag">Note 5 · how often the sky allows a look</span>
     <p class="fig">${gp.median_gap_days} days <small>median wait between clear readings, May–September</small></p>
-    <p>At the ${gp.lakes} lakes where every image was read, half the waits were ${gp.median_gap_days} days or less, but ${pct(gp.share_gaps_over_14_days)} ran past two weeks and the longest was ${gp.longest_gap_days} days. The exhibit draws those as gaps. It never joins two readings with a line.</p></div>
+    <p>At the ${gp.lakes} lakes where every image was read, half the waits were ${gp.median_gap_days} days or less, but ${pct(gp.share_gaps_over_14_days)} ran past two weeks and the longest was ${gp.longest_gap_days} days. This page draws those as gaps. It never joins two readings with a line.</p></div>
 
   <div class="fnote"><span class="tag">Note 6 · enough data to test it properly in 2027?</span>
     <p class="fig">${Math.min(...py.shallow_pairs_per_season)}–${Math.max(...py.shallow_pairs_per_season)} <small>shallow-lake pairs a summer, against a minimum of ${py.protocol_minimum.pairs}</small></p>
