@@ -6747,6 +6747,15 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         return []
 
 
+def waters_outside(directories: dict, results: list[dict]) -> int:
+    """How many official bathing waters have no place of their own among the spots: the number the home page gives. A
+    water that is a place under its own id, or 'bw-' and it (water_pages.forecast_place's rule), is counted once, as
+    that place."""
+    ids = {str(w["id"]) for d in directories.values() for w in (d or {}).get("sites") or [] if w.get("id")}
+    spots = {r.get("id") for r in results}
+    return sum(i not in spots and f"bw-{i}" not in spots for i in ids)
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -7582,6 +7591,7 @@ def build(refresh: bool = True) -> dict:
            # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
            # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
            **({"support": "support.html"} if support_url() else {}),
+           "waters_outside": waters_outside({"england": coastal, **nations}, results),
            "commit": code_commit(), "credits": credits, "spots": results}
     (SITE / "data" / "spots.json").write_text(json.dumps(doc, default=str))
     write_app_data(SITE, doc)   # spots-lite.json and data/spot/<id>.json, what the app loads

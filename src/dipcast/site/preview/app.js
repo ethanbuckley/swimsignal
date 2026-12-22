@@ -403,7 +403,7 @@ function nxHome() {
   const list = own ? [...mine.slice(0, 5), ...wlCovers(day, 9).filter(s => !mine.includes(s))].slice(0, 5) : wlCovers(day, 5);
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">
     <section class="w-hero"><div class="w-words"><h1 id="title" tabindex="-1">Where do you swim?</h1>
-      <p class="nx-lede">Sewage pollution forecast for ${DATA.spots.length} rivers and lakes<span class="w-more">, five days ahead</span>. Not a water test.</p></div>
+      <p class="nx-lede">Sewage pollution forecast for ${P.forecastPlaces(DATA.spots).length} rivers and lakes<span class="w-more">, five days ahead</span>.${P.outsideSaid(DATA.waters_outside) ? ` ${P.outsideSaid(DATA.waters_outside)}` : ''} Not a water test.</p></div>
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
@@ -660,7 +660,7 @@ function nxMap() {
 }
 function nxLayersBody(day) {
   const chk = (k, w, note) => `<label class="nx-layer"><input type="checkbox" id="nxl-${k}" data-nxl="${k}"${NX_LAYERS[k] ? ' checked' : ''}><span><b>${w}</b><span class="meta">${note}</span></span></label>`;
-  return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${DATA.spots.length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
+  return `<div class="nx-checks"><p class="nx-layer on"><span><b>Swimming places</b><span class="meta">The ${P.forecastPlaces(DATA.spots).length} places SwimSignal forecasts, by their level ${esc(dayWord(day))}. Always shown.</span></span></p>
     ${chk('recent', `Spills in the last ${P.RECENT_H} hours`, `Overflows discharging at the last reading, and a ring for each that stopped in the ${P.RECENT_H} hours before. A ring is not discharging. At any zoom.`)}
     ${chk('overflows', 'Sewage overflows', 'Each monitored overflow and whether it is discharging. Zoom in to see them.')}
     ${chk('waters', 'Bathing waters', `${WATERS && WATERS.waters.length ? `${WATERS.waters.length} official` : 'Official'} bathing waters SwimSignal does not forecast, as small rings.`)}
@@ -876,7 +876,7 @@ function homeHtml() {
   if (route.view === 'saved') return savedHtml();
   if (route.view === 'plan') return planHtml();
   const day = homeDay(), tabs = P.dates(DATA).map(d => ({ date: d, name: P.tabName(d), dom: new Date(d + 'T12:00:00').getDate() }));
-  const n = DATA.spots.length, issued = P.issuedWords(DATA, now());
+  const n = P.forecastPlaces(DATA.spots).length, issued = P.issuedWords(DATA, now());
   // A picked area opens on the area: its name as the page's title, its count, and the way back. Under the home page's
   // own opening the area's name began two thirds of the way down a phone (560 px of 844). The search is in the header.
   const area = pickedArea(day), brief = !area && briefShown();
