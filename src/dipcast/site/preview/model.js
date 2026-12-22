@@ -173,7 +173,7 @@ function lowerDay(s, iso, nowMs = Date.now()) {
   return null;
 }
 // How many overflows upstream are expected to spill on a day, as a clause (index.html, spilling): under one on a low
-// day is a spill that is possible, not expected.
+// day is a spill that is possible but not expected. The day comes first, so the sentence does not end "possible today, not expected".
 // some: more overflows are upstream than the forecast counts (levels.js, tooFar: their weight here is too small), so
 // "the overflows upstream" would read as all of them beside Upstream's longer list. Said as the ones it counts.
 function spillingSaid(x, total, when = '', some = false) {
@@ -183,7 +183,7 @@ function spillingSaid(x, total, when = '', some = false) {
   return k >= total ? (total === 1 ? `the ${some ? 'one ' : ''}overflow ${up} is expected to spill${w}` : `${total === 2 ? 'both' : `all ${total}`} overflows ${up} are expected to spill${w}`)
     : k >= 1 ? `about ${k} of the ${total} overflows ${up} ${k === 1 ? 'is' : 'are'} expected to spill${w}`
     : ORDER[x.label] ? `a spill from a nearby overflow upstream is possible${w}`
-    : `a spill from ${total === 1 ? `the overflow ${some ? up : 'upstream'}` : `one of the ${total} overflows ${up}`} is possible${w}, not expected`;
+    : `a spill${w} is possible but not expected from ${total === 1 ? `the overflow ${some ? up : 'upstream'}` : `any of the ${total} overflows ${up}`}`;
 }
 // The water temperature estimate, worded by what was measured for its route and nothing more (index.html, waterEstHow).
 const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
@@ -428,6 +428,19 @@ function chatTextOf(s, iso, data, nowMs, url, hour = null) {
   return parts.join(' ');
 }
 
+// What a day's level was worked out from, in one line under the day's figures. It names what set the level, so a poor
+// rating's "High risk" is never said to come from the rain and the overflows. '' where the day has no level.
+function setFrom(s, iso) {
+  const row = dayRows(s).find(d => d.date === iso), r = row && row.r; if (!r || !r.level) return '';
+  const c = s.classification || {};
+  return r.by === 'record' ? `The level is set by the Environment Agency's poor rating${c.year ? ` for ${c.year}` : ''}, which keeps every day at high risk or above.`
+    : r.by === 'water' ? 'The level is set by the E. coli estimate, a model of the river and not a count.'
+    : r.by === 'sample' ? 'The level is set by a recent Environment Agency sample over 900 E. coli per 100 ml.'
+    : r.by === 'algae' ? "The level is set by algae at the Environment Agency's last check."
+    : r.now ? `The level is set by ${nowBecause(s, r)}, from the overflows' live readings. It is not a test of the water.`
+    : 'Worked out from the rain and the storm overflows upstream, not from a test of the water.';
+}
+
 // ------------------------------------------------------------------------------------------------ behind the level
 // Three things a level word alone runs together, kept apart: the level and what set it; the modelled sewage spill
 // risk, 0 to 100, with its own word; and what the forecast could not see (overflows with no live reading, water
@@ -501,7 +514,7 @@ function ledger(s, iso, data, nowMs) {
   const cover = liveCover(s), n = s.now || {}, gaps = [];
   if (cover) {
     const rest = cover.total - cover.mon, k = Math.min(cover.mon, n.discharging_upstream || 0), at = pollAt(data);
-    const value = cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'It reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
+    const value = cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'The one overflow reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
     const lines = [];
     if (cover.kind === 'none') lines.push(`${cover.total === 1 ? 'The overflow upstream does not report live' : `None of the ${cover.total} overflows upstream reports live`}, so a spill would not be seen. The level is modelled from rain and past spills.`);
     else lines.push(`${k ? `${k} spilling` : cover.total === 1 ? 'Not spilling' : 'None spilling'} at the last poll${at ? ` (${at})` : ''}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
@@ -886,7 +899,7 @@ function coverageSaid(spots, outside) {
 function areas(spots, iso) {
   const names = [...new Set(spots.map(p => p.area).filter(Boolean))];
   return names.map(a => { const ps = spots.filter(p => p.area === a), rows = ps.map(p => placeRow(p, iso));
-    return { name: a, n: ps.length, forecast: forecastPlaces(ps).length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    return { name: a, n: ps.length, forecast: forecastPlaces(ps).length, low: rows.filter(r => r.group === 'low').length, plain: rows.filter(r => r.group === 'plain').length, ids: ps.map(p => p.id) }; }).sort((a, b) => b.forecast - a.forecast || b.n - a.n || a.name.localeCompare(b.name));
 }
 
 // ------------------------------------------------------------------------------------------------ finding a place
@@ -1282,7 +1295,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

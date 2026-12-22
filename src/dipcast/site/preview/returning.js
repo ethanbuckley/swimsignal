@@ -325,7 +325,7 @@ function watchHtml(s, day, hour = null) {
   if (typeof outingWatchRecord !== 'function') return '';
   const dates = P().dates(data()).filter(d => d >= today()), on = watches().filter(w => w.id === s.id), cur = on.find(w => w.day === day), rest = on.filter(w => w !== cur);
   const when = `<div class="ret-add"><label class="ret-sel">Going on<select id="ret-day">${dates.map(d => `<option value="${d}"${d === day ? ' selected' : ''}>${d === today() ? 'Today' : esc(P().longDate(d))}</option>`).join('')}</select></label>
-    ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
+    ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour, day)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
     ${hour && J() ? `<p class="jw-wx" data-jwx="line" data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour}"><b>${J().clock(hour)}</b> Reading the weather…</p>` : ''}`;
   const more = cur ? '' : watches().length >= MAX_WATCH ? `<p class="meta">You are watching ${MAX_WATCH} swims, the most there can be.</p>`
     : '<p class="meta">Watching it keeps the day and time in this browser. Home, this page and Plan then say what has changed, up to the day.</p>';
