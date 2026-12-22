@@ -51,7 +51,7 @@ from dipcast.model.forecast import (
 )
 from dipcast.model import live_status
 from dipcast.model.spill_model import MODEL_PATH
-from dipcast.model.transport import locate_pin, river_velocity, spot_hints, upstream_overflows
+from dipcast.model.transport import COUNT_WEIGHT, locate_pin, river_velocity, spot_hints, upstream_overflows
 from dipcast.overflows import duplicate_site_ids
 from dipcast.spot_links import attach as attach_spot_links
 from dipcast.stretches import attach as attach_stretches
@@ -5369,6 +5369,10 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
     for links_ in (led.get("overflows") or {}).get("links", []):
         for ln in links_ or []:
             per.setdefault(ln[0], []).append(float(ln[1]))
+    # Counted as the forecast counts them (forecast.weighted_here): the ledger traces every overflow, and one whose weight
+    # is too small to count made this tile say 60 at Armathwaite beside Upstream's 59 (22 December 2026). The build's own
+    # count, below, wins where the network has changed since the ledger was made.
+    per = {i: [x for x in w if round(x, 3) >= COUNT_WEIGHT] or w for i, w in per.items()}
     lg = {s["id"]: [len(per[i]), round(max(per[i]) / sum(per[i]), 2)]
           for i, s in enumerate(led.get("spots", [])) if per.get(i) and sum(per[i]) > 0}
     n = 0
@@ -5380,6 +5384,8 @@ def attach_lab_links(results: list[dict], lab: Path = LAB, research: Path = ROOT
                                    ("aw", aw.get(sid)), ("sg", sg.get(sid)), ("lg", lg.get(sid))) if v}
         if paths and ((r.get("upstream_summary") or {}).get("overflows") or 0) > 0 and sid not in paths:
             links["op"] = False   # overflows upstream, but not in exhibit 2's export (the Scotland trial's places): no link to it
+        if links.get("lg") and (r.get("upstream_summary") or {}).get("overflows"):
+            links["lg"] = [r["upstream_summary"]["overflows"], links["lg"][1]]
         if links:
             last = (obs.get(links.get("lake")) or {}).get("latest") or {}
             if last.get("date") and last.get("ndci") is not None:

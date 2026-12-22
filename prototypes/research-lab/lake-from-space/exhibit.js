@@ -76,14 +76,32 @@ function renderFront() {
     `moderately well (rank correlation ${num(r.record_386.rho)}). Within one lake's summer it moves with the lab values ` +
     `only weakly once the time of year is taken out (${num(w.month_removed.rho)}), and it calls the direction of a change ` +
     `no better than the calendar does (${pct(cal.index_same_direction)} against ${pct(cal.calendar_same_direction)}).`);
-  const pics = IMG.sites.flatMap(s => s.scenes.filter(c => c.quality === 'shown')).map(c => c.datetime).sort();
+  const pics = OBS.pilot.sites.map(newestPicture).filter(Boolean).map(c => c.datetime).sort();
   $('#front-status').innerHTML =
     `<b>Exploratory.</b> Historical record May–September 2020–2026, ${plural(OBS.coverage.usable, 'clear reading')} at ` +
-    `${OBS.coverage.with_reading} sites. Five lakes checked weekly since 31 October 2026; newest picture ${fmt(pics[pics.length - 1])}.`;
+    `${OBS.coverage.with_reading} sites. Five lakes checked weekly since 31 October 2026, last on ${fmt(OBS.pilot.sites.map(lastCheck).sort().pop())}; newest usable picture taken ${fmt(pics[pics.length - 1])}.`;
 
   renderHero();
   // A thumbnail opens its lake: the picture above and the lake below are always the same one where it has a picture.
   $('#contact').addEventListener('click', e => { const b = e.target.closest('button[data-hero]'); if (b) selectLake(b.dataset.hero); });
+}
+
+// Three things a satellite picture must not run together (22 December 2026): when the satellite took it (captured), when
+// SwimSignal last looked for a newer one (checked), and what the passes in between were like (why there is none).
+const newestPicture = lid => (PICS[lid]?.scenes || []).filter(c => c.quality === 'shown').sort((a, b) => a.datetime.localeCompare(b.datetime)).pop() || null;
+const lastCheck = lid => LAKES[lid].operation.last_run_at;
+const CLEAR_ENOUGH = 0.8;   // docs/LAKE-IMAGERY-CONTRACT-v1.md: the share of the reading's open water a picture needs clear
+const UNUSED = { sun_too_low: 'the sun too low', invalid_band_values: 'faulty values in the image', snow_or_ice_in_core: 'snow or ice', core_not_classed_water: 'not read as water' };
+// The dates the satellite passed over since the newest usable picture, and why none of them gave another.
+function sinceNewest(lid) {
+  const pic = newestPicture(lid), from = pic ? pic.datetime.slice(0, 10) : '', why = {};
+  const since = passes(lid).filter(f => f.scene_date > from);
+  for (const f of since) {
+    const no = (PICS[lid]?.scenes || []).find(c => c.datetime.slice(0, 10) === f.scene_date && c.quality.startsWith('excluded:'));
+    const k = f.clear_core / f.n_core < CLEAR_ENOUGH ? 'cloud' : (no && UNUSED[no.quality.split(':')[1]]) || 'not usable';
+    why[k] = (why[k] || 0) + 1;
+  }
+  return { n: since.length, why: Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k}`).join(', ') };
 }
 
 // A wide picture: 4 km of the real scene, the 800 m plate window and the reading's 300 m circle marked on it.
@@ -93,16 +111,16 @@ function wideHTML(lid, opts = {}) {
   const km = 1000 / (2 * WIDE.radius_m) * 100;
   return `<div class="im" style="aspect-ratio:${opts.ratio || '1'}"><img src="../${w.file}" alt="True-colour Sentinel-2 picture, 4 km across, around ${esc(l.water_body)}, ${fmt(w.datetime)}">
       <span class="box" title="the 800 m plate; dashed: the 300 m the reading uses"></span><span class="bar" style="width:100%"><i style="width:${km}%"></i>1 km</span></div>
-    <figcaption><b>${esc(l.water_body)}</b>, ${fmt(w.datetime)}, ${utcTime(w.datetime)}, ${sat(w.item_id)}. 4 km across; the square is the 800 m plate below, the dashed circle the 300 m the reading uses. Cloud is shown as it was. Brightened for viewing.</figcaption>`;
+    <figcaption><b>${esc(l.water_body)}</b>, captured ${fmt(w.datetime)}, ${utcTime(w.datetime)}, ${sat(w.item_id)}. Not the water today. 4 km across; the square is the 800 m plate below, the dashed circle the 300 m the reading uses. Cloud is shown as it was. Brightened for viewing.</figcaption>`;
 }
 function renderHero() {
   $('#hero').innerHTML = wideHTML(heroLake);
   $('#contact').innerHTML = OBS.pilot.sites.map(id => {
-    const w = WPIC[id], l = LAKES[id];
-    return `<button type="button" data-hero="${id}" aria-current="${id === heroLake}"><span class="im">${w ? `<img src="../${w.file}" alt="">` : ''}</span><span class="cap"><b>${esc(l.water_body.replace(' Great Pond', ''))}</b>${w ? fmt(w.datetime) : ''}</span></button>`;
+    const c = newestPicture(id), l = LAKES[id];
+    return `<button type="button" data-hero="${id}" aria-current="${id === heroLake}"><span class="im">${c ? `<img src="${DATA + c.image_url}" alt="">` : '<span class="none">No picture</span>'}</span><span class="cap"><b>${esc(l.water_body.replace(' Great Pond', ''))}</b>${c ? `Captured ${fmt(c.datetime)}` : ''}</span></button>`;
   }).join('') + `<p class="contact-note">${S.lake && S.lake !== heroLake
-      ? `${esc(LAKES[S.lake].water_body)}, open below, has no wide picture; this is ${esc(LAKES[heroLake].water_body)}. `
-      : `This is ${esc(LAKES[heroLake].water_body)}, the lake open below. `}<a href="#s-lake" id="hero-open">Go to it</a>. The five lakes checked weekly, each on its newest picture.</p>`;
+      ? `${esc(LAKES[S.lake].water_body)}, open below, has no wide picture; the large one is ${esc(LAKES[heroLake].water_body)}. `
+      : `The large picture is ${esc(LAKES[heroLake].water_body)}, the lake open below. `}<a href="#s-lake" id="hero-open">Go to it</a>. The small ones are the newest usable picture of each lake checked weekly, 800 m across. Last checked ${fmt(OBS.pilot.sites.map(lastCheck).sort().pop())}.</p>`;
   $('#hero-open').onclick = e => { e.preventDefault(); $('#s-lake').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 }
 
@@ -163,7 +181,7 @@ function renderLakeHead() {
   $('#lk-name').textContent = l.name;
   const share = l.shares_water_body_with?.length ? ` · shares ${esc(l.water_body)} with ${plural(l.shares_water_body_with.length, 'other site')}` : '';
   $('#lk-meta').innerHTML = `${kind(l)} · ${region(l)} · ${l.lat.toFixed(4)}°N ${Math.abs(l.lon).toFixed(4)}°${l.lon < 0 ? 'W' : 'E'}${share}`;
-  $('#lk-link').innerHTML = (isPilot(l) ? `Checked weekly · last check ${fmt(l.operation.last_run_at)}` : 'Historical record only')
+  $('#lk-link').innerHTML = (isPilot(l) ? `Checked weekly` : 'Historical record only')
     + (l.site_ids && l.site_ids.bathing_water ? `<br><a href="${LAB.spotURL(l.lake_id)}">Today's forecast for ${esc(l.name)}</a>` : '');   // a bathing water is a spot
   const lab = l.lab.map(x => x.value);
   const latest = l.latest;
@@ -173,6 +191,14 @@ function renderLakeHead() {
     ['Clear images', small(l) ? '–' : `${usable.toLocaleString('en-GB')} of ${scenes.toLocaleString('en-GB')}`, l.series_scope === 'every_scene' ? 'every image May–Sep' : 'only images within a day of a lab sample'],
     ['Lab chlorophyll samples', lab.length ? String(lab.length) : 'none', lab.length ? `${num(Math.min(...lab), 1)}–${num(Math.max(...lab), 0)} µg/l` : 'no EA samples at this point'],
     ['Depth', l.depth_m ? `${num(l.depth_m, 1)} m` : 'not recorded', l.lake_type ? `${l.lake_type} (mean depth, HydroLAKES)` : ''],
+  ].map(([t, v, s]) => `<div><dt>${t}</dt><dd>${v}<small>${s || '&nbsp;'}</small></dd></div>`).join('');
+  // The five lakes checked weekly: when the newest usable picture was taken, when it was last looked for, and why nothing newer.
+  const pic = isPilot(l) ? newestPicture(S.lake) : null, since = isPilot(l) ? sinceNewest(S.lake) : null;
+  $('#lk-picture').hidden = !since;
+  $('#lk-picture').innerHTML = !since ? '' : [
+    ['Image captured', pic ? fmt(pic.datetime) : 'none yet', pic ? `${plural(daysBetween(pic.datetime, todayISO), 'day')} ago, so not the water today` : ''],
+    ['Last checked for a newer one', fmt(lastCheck(S.lake)), 'checked weekly'],
+    ['Newer images', since.n ? 'none usable' : 'no pass since', since.n ? `${plural(since.n, 'date')} with a pass: ${since.why}` : ''],
   ].map(([t, v, s]) => `<div><dt>${t}</dt><dd>${v}<small>${s || '&nbsp;'}</small></dd></div>`).join('');
   $('#rec-aside').textContent = `${plural(ps.length, 'reading')} · ${plural(l.lab.length, 'lab value')}`;
   $('#rec-intro').textContent = l.series_scope === 'every_scene'
