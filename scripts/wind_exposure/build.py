@@ -1,4 +1,4 @@
-"""The shapes the prototype's lake map draws (docs/SWIM-WEATHER-2026-12.md).
+"""The shapes the lake wind map draws (docs/LAKE-WIND-MAP-2026-12.md; the site's copy is src/dipcast/site/preview/lakes).
 
     build.py <terrain.zip> <out folder>
 
@@ -32,7 +32,17 @@ LAKES = {
     "rutland-water": ("Rutland Water", ("GB30536479",), 110),
     "semer-water": ("Semerwater", ("GB30429479",), 18),
     "frensham-great-pond": ("Frensham Great Pond", ("GB30644031",), 18),
+    "bassenthwaite": ("Bassenthwaite Lake", ("GB31228847",), 75),
+    "crummock-water": ("Crummock Water", ("GB31229000",), 55),
+    "buttermere": ("Buttermere", ("GB31229052",), 34),
+    "loweswater": ("Loweswater", ("GB31228986",), 28),
+    "grasmere": ("Grasmere", ("GB31229184",), 28),
+    "rydal-water": ("Rydal Water", ("GB31229197",), 20),
+    "brothers-water": ("Brothers Water", ("GB30229116",), 16),
+    "elter-water": ("Elter Water", ("GB31229222",), 14),
 }
+# A place's point in those files can stand in the village. These two are further from their lake than SPOT_WITHIN_M.
+SPOT_WITHIN_M, FAR_SPOTS, FAR_M = 300, {"buttermere": "buttermere", "ullswater-pooley-bridge": "ullswater"}, 700
 EVERY_DEG = 15
 FETCH_UNIT_M, HILL_UNIT_DEG = 50, 0.2      # one byte a figure: to 12.75 km and to 51 degrees
 _TO_BNG = Transformer.from_crs(4326, 27700, always_xy=True)
@@ -47,15 +57,15 @@ def middle_latlon(lake: str) -> tuple[float, float]:
     return lat, lon
 
 
-def spots_on(water) -> list[dict]:
-    """The site's own lake places on this water (spots.csv), at the nearest water 15 m in from the shore."""
+def spots_on(key: str, water) -> list[dict]:
+    """The site's own lake places on this water (spots.csv, spots-osm.csv), at the nearest water 15 m in from the shore."""
     out = []
-    with (S.ROOT / "spots.csv").open(newline="") as f:
-        for r in csv.DictReader(f):
-            if r["kind"] != "lake":
-                continue
+    for name in ("spots.csv", "spots-osm.csv"):
+        with (S.ROOT / name).open(newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["kind"] == "lake"]
+        for r in rows:
             p = shapely.Point(*_TO_BNG.transform(float(r["lon"]), float(r["lat"])))
-            if water.distance(p) <= 300:
+            if water.distance(p) <= (FAR_M if FAR_SPOTS.get(r["id"]) == key else SPOT_WITHIN_M):
                 q = shapely.shortest_line(water.buffer(-15), p).coords[0]
                 out.append({"id": r["id"], "name": r["name"], "xy": [round(q[0]), round(q[1])]})
     return out
@@ -92,7 +102,7 @@ def lake(key: str, terrain_zip, out: Path) -> dict:
     z0 = S.surface(land, water)
     grid = G.water_grid(water, 5.0 if water.area < 1e6 else 10.0)
     pts = G.points(water, spacing, inset=min(15.0, spacing / 3))
-    spots = spots_on(water)
+    spots = spots_on(key, water)
     p = np.vstack([pts, *[[s["xy"]] for s in spots]]) if spots else pts
     fetch, hill = G.water_upwind(G.ray_fetch(grid, p[:, 0], p[:, 1])), G.hill_angle(land, p[:, 0], p[:, 1], z0)
     x0, y0, x1, y1 = water.bounds
@@ -115,7 +125,6 @@ def lake(key: str, terrain_zip, out: Path) -> dict:
 def main(terrain_zip: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     rows = [lake(k, terrain_zip, out) for k in LAKES]
-    (out / "lakes.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
     for r in rows:
         print(r)
 
