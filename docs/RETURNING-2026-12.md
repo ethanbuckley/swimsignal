@@ -70,7 +70,8 @@ name: `spot`, `day`, `save`, `plan`, `alerts`, `dayalert`, `logswim`, `search`, 
 What the counts miss: visitors who turned counting off or send Global Privacy Control or Do Not Track, blocked requests,
 and the lost Save above. Lists added from a shared link are not counted as saves.
 
-Three new names wait behind `COUNT_RETURNING`, which is false, because the deployed Worker refuses a name it does not know:
+Three new names, sent once `COUNT_RETURNING` is true. The Worker must be deployed first, because it refuses a name it does not know
+(`actions/README.md`, "Coming back"):
 
 | Name | Sent when | Not sent |
 |---|---|---|

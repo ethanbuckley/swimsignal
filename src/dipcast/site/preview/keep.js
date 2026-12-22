@@ -3,7 +3,7 @@
 //   - A plain warning when the device is offline, with the forecast's issue time.
 //   - A fresh load on coming back to a page left open for half an hour, as the earlier pages did.
 //   - The saved places' own files fetched, so the offline copy has them before they are needed.
-//   - Counts of sharing and installing, switched off until the counting Worker takes the names (COUNT). Nothing is stored
+//   - Counts of sharing and installing, sent since the counting Worker took the names (COUNT). Nothing is stored
 //     for them: 'share' is a press of a share button, not a message sent; 'sharedopen' is each load of a shared link;
 //     'install' is the browser's own appinstalled, which an iPhone never sends, so iPhone installs are not counted.
 (function () {
@@ -16,10 +16,10 @@ const where = () => (window.PVAlerts && window.PVAlerts.where) || {};
 const LOADED = Date.now(), STALE_MS = 30 * 60 * 1000;
 
 // ------------------------------------------------------------------------------------------------ counts
-// app.js countAction's rules, for three names of its own: 'share', 'sharedopen' and 'install', none with a place. Off:
-// the counting Worker answers 400 to a name it does not know, so it takes them first (actions/src/index.js, deployed),
-// and the privacy notice lists them in the same change that turns COUNT on (build_site.ACTIONS_PRIVACY).
-const COUNT = false;
+// app.js countAction's rules, for three names of its own: 'share', 'sharedopen' and 'install', none with a place. The
+// counting Worker takes them (actions/src/index.js, deployed 21 Dec 2026) and the privacy notice lists them
+// (build_site.ACTIONS_PRIVACY). To stop sending them, set COUNT to false and take them out of the notice.
+const COUNT = true;
 function count(event) {
   const url = (document.querySelector('meta[name="swimsignal-actions"]') || {}).content || '';
   if (!COUNT || !url || get('dipcast.count') === 'off' || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;

@@ -2,13 +2,13 @@
 
 **Status, 12 November 2026: on.** Deployed 10 Nov 2026 at `https://swimsignal-actions.swimsignal-push.workers.dev`.
 Checked 12 Nov: the secret `READ_TOKEN` is set (`wrangler secret list`), the repository variable `DIPCAST_ACTIONS_URL`
-is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. The deployed version
-takes the first five events only; the six added for the redesign are refused with 400 until it is deployed again
-(step 4 below).
+is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. Deployed again on
+21 December 2026, with every name in `EVENTS`, `savedback`, `watch`, `prefs`, `share`, `sharedopen` and `install` included.
 
-A Cloudflare Worker that counts eleven things done on swimsignal.co.uk, as daily totals. It answers one question that
+A Cloudflare Worker that counts seventeen things done on swimsignal.co.uk, as daily totals. It answers one question that
 Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
-cannot say whether anyone comes back: it keeps nothing that could tell two visitors apart, by design.
+cannot say how many people come back: it keeps nothing that could tell two visitors apart, by design. `savedback` says
+on how many browser-days a saved place was looked at again (docs/RETURNING-2026-12.md, "Counting it").
 
 ## What it counts
 
@@ -25,6 +25,12 @@ cannot say whether anyone comes back: it keeps nothing that could tell two visit
 | `feed`   | a row of the home page's spill feed is opened (`#home-feed`); the spot it opens counts as `spot` too | no |
 | `search` | the phone's search button opens the search field (`#searchbtn`); not when it closes it | no |
 | `mapday` | a day is picked in the five-day strip on the phone's full map (`#mapdays`); not the select on Saved and Plan a swim's maps | no |
+| `savedback` | on the redesign, a place saved in this browser and shown on an earlier day is shown again (`returning.js`, `cameBack`); at most once a day for a browser. Days a browser came back, not people | no |
+| `watch` | "Watch this swim" is pressed on a place's page | no |
+| `prefs` | "Keep these" is pressed on what suits you; not the choices | no |
+| `share` | a share button is pressed (`keep.js`, `share.js`); the press, not a message sent | no |
+| `sharedopen` | a page is loaded from a shared link (`via=share`, or a list after `#list=`); a list link loaded again counts again | no |
+| `install` | the browser says SwimSignal was added to a Home Screen; an iPhone never says so | no |
 | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
 
 The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
@@ -42,6 +48,16 @@ that name rather than report a total of 0 for a control nobody can press. When t
 `changed` to `EVENTS` in `src/index.js`, call `countAction('changed')` from it, and add it to the privacy section
 (`ACTIONS_PRIVACY` and `ACTIONS_SWAPS` in `scripts/build_site.py`, which say how many; `tests/test_action_counts.py`
 checks the number against `EVENTS`).
+
+## Coming back: deploy the Worker before the page (21 December 2026)
+
+`savedback`, `watch` and `prefs` are in `EVENTS`, the privacy notice and the page (`COUNT_RETURNING`) in one change. In order:
+
+1. (Ethan) From that branch, inside `actions/`: `npx wrangler deploy`.
+2. (Ethan) The GET under "Reading the totals", for today: its `"events"` list should have these three names and `share`, `sharedopen`, `install`. Do not post a test event.
+3. Merge, moving the privacy notice's date to that day.
+
+`patches/count-kept-swims.patch`, below, was written against the eleven actions before these and no longer applies as it is.
 
 ## A swim kept: switched off (14 December 2026)
 
