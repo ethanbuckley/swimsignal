@@ -123,7 +123,7 @@ test('the page draws the tile over the places near a town and near you, with its
   const fn = JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control'));
   assert.match(fn, /`Within \$\{D\.miles\} miles of \$\{esc\(name\)\}`/);
   assert.match(fn, /Low risk is the forecast for sewage pollution, not a safety check\./);
-  assert.match(fn, /no monitored overflow upstream, so no daily level/);
+  assert.match(fn, /no daily forecast and /);
   assert.match(fn, /class="dn-bar" aria-hidden="true"/, 'the bar is a glance: the words carry the count');
   assert.match(fn, /data-day="\$\{d\.date\}"/, "a day's name shows the list for that day");
   // The figure's line: "1 of 5 places at low risk, more than any other day"; on a tie "also Monday"; with none, no day.

@@ -10107,6 +10107,21 @@ Details and rules: `docs/RETURNING-2026-12.md`, "Home for someone with places sa
 - **"Notify me" on Home, for a watched swim** (**new** place, **already decided** words and consent).
 - **The Home Screen line on Home** (**reversing** "only on Saved and a saved place's page"): folded, and only for a browser that has come back.
 
+## One swim from start to finish (22 December 2026)
+
+`preview/journey.js` and `journey.css` (layout only, on the redesign's own variables). The journey as it was, the rules and
+the checks are in `docs/SWIM-JOURNEY-2026-12.md`.
+
+- **One hour across Plan, a place, the map, a shared link and a watch** (**new**). It is in the address, so Back and a copied link keep it.
+- **A pollution level is for a whole day** (**already decided**). Picking an hour changes the weather and nothing else.
+- **A new day keeps the time** (**reversing** "a day picked drops the time"). That rule belonged to an outing whose time was
+  folded away. The time is now in view beside the day, and someone comparing Saturday with Sunday means the same hour.
+- **"Watch this swim" replaces "Keep plan"** on the redesign's Plan (**reversing**). Both kept the choice, and only one said what changed.
+- **Up to three places side by side, from Plan** (**new** place; **already decided** on Saved: three at most, no score, no order of merit).
+- **Plan from a place keeps the plan's start and distance** when the place is within reach (**reversing** a fresh plan around the place).
+- **"Your outing" is folded for the swimmer's own plan** (**reversing** open once a place is chosen). It opens for a shared one.
+- **"What suits you" is also in Plan's filters** (**already decided** choices and wording). It hides no place and sorts none.
+
 ## Sharing and keeping (21 December 2026)
 
 `preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at
@@ -10137,3 +10152,12 @@ here" tile on the redesign. The tile counted forecasts at each upstream overflow
   the page gives the sample sizes and says they are too few.
 - No score or percentage of confidence. No figure pooled across spots stands in for the spot's own.
 - May to September 2027 is left out until the 2027 primary evaluation is read.
+
+## No level on a place's share picture (22 December 2026)
+
+A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, where it is, any official advice,
+"Five-day sewage spill forecast" and "Open the page for today's level". It no longer carries the day's level
+(**reversing** the card of 13 October, which put the level beside its issue time). Why: an app keeps a preview for days
+or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
+being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
+The pictures a swimmer makes from "Share this forecast" still give the level, with its date.

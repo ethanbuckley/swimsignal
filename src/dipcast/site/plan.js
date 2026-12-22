@@ -346,7 +346,7 @@ function planAreas(spots, p, milesBetween, n = 3) {
     const lat = round(mean(ys.map(s => s.lat))), lon = round(mean(ys.map(s => s.lon)));
     const far = Math.max(...ys.map(s => milesBetween([lat, lon], [s.lat, s.lon])));
     const within = reachFor(far) || RADII[RADII.length - 1], shown = xs.filter(s => milesBetween([lat, lon], [s.lat, s.lon]) <= within);
-    return { area, lat, lon, total: shown.length, low: shown.filter(s => R.dayLevel(s, p.day) === 'low' && !planAdvised(s)).length, within };
+    return { area, lat, lon, total: shown.filter(R.daily).length, low: shown.filter(s => R.dayLevel(s, p.day) === 'low' && !planAdvised(s)).length, within };
   }).filter(a => a.low > 0).sort((a, b) => b.low - a.low || a.area.localeCompare(b.area)).slice(0, n);
 }
 // The address of a plan from one of those areas: the plan as it stands, from the area's middle, at its distance.
