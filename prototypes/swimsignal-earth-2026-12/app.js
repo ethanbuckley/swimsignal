@@ -18,7 +18,7 @@ const view = () => ({ on: Object.fromEntries([...S.on].map(x => [x, true])), kin
 // ------------------------------------------------------------------------------------------------ address
 function read() { const q = new URLSearchParams(location.hash.slice(1)); if (REGIONS.some(r => r[0] === q.get('r'))) S.region = q.get('r'); S.mode = q.get('m') === 'replay' ? 'replay' : 'now';
   S.i = q.has('i') && /^\d{1,3}$/.test(q.get('i')) ? +q.get('i') : 48; S.on = new Set(q.has('l') ? q.get('l').split('.').filter(L_) : DEFAULT); const s = (q.get('s') || '').match(/^(place|gauge|rain|spill|sensor|water):(.+)$/); S.sel = s ? [s[1], s[2]] : null; }
-let wrote = ''; function write() { const q = new URLSearchParams({ r: S.region, m: S.mode, i: S.i, l: [...S.on].join('.') }); if (S.sel) q.set('s', S.sel.join(':')); wrote = '#' + q; if (location.hash !== wrote) history.replaceState(null, '', wrote); }
+let wrote = ''; function write() { const q = new URLSearchParams({ r: S.region, m: S.mode, i: S.i, l: [...S.on].join('.') }); if (S.sel) q.set('s', S.sel.join(':')); wrote = '#' + q; if (location.hash !== wrote) try { history.replaceState(null, '', wrote); } catch { /* a framed copy has no address of its own */ } }
 
 // ------------------------------------------------------------------------------------------------ the layer list
 const swatch = (style, cls = '') => `<i class="sw ${cls}" style="${style}"></i>`, key = parts => `<span class="key">${parts.map(([m, t]) => `<span>${m}${esc(t)}</span>`).join('')}</span>`;
