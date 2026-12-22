@@ -10258,6 +10258,17 @@ result was 1,500 to 3,500 px down a phone's page. This has not been tried with s
 - **The E. coli page names what each part tests** (**new**): "The E. coli model against each sample", then "A separate test:
   the sewage spill forecast".
 
+## No water estimate from a fell-top weather square (22 December 2026)
+
+The water estimate uses a weather model's air temperature for a square about 7 by 11 km, given for the height of the square's centre. Two
+Coniston places took the air of a fell top at 734 m and read 4 °C, while the same lake read 7 °C at Brown Howe. They now
+take Brown Howe's square. A click on the map there still gave 4 °C, and a click at Grasmere 4 °C against 6 °C on its page.
+
+- **No estimate from three Lake District squares** (**new**, `hill_squares.HILL_SQUARES`, centres at 588 to 734 m). A click on
+  a lake or river there, and Blea Tarn (187 m), get no figure. The older page says why. No other air is borrowed for them:
+  nothing measured shows which would be right.
+- **Not a survey.** Other hill squares, such as north Dartmoor's at 520 m, have the same doubt and are left as they were.
+
 ## Where someone says not to swim (22 December 2026)
 
 A review found Port Meadow, Oxford, at "Low risk" in search, on the map and in Plan, while Oxford City Council advises

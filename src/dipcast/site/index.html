@@ -2693,7 +2693,8 @@ function waterTile(w, e = null, kind = null, miss = null) {
       // No estimate today because its inputs did not arrive: said, rather than an empty space read as "none needed".
       if (miss && miss.date === today() && (kind === 'river' || kind === 'lake'))
         return { icon: wtIcon(), label: 'Water temperature', fig: '–', unit: 'not estimated today',
-          say: 'No estimate in this update: the air temperatures it is worked out from did not all arrive.', more: 'The next update will try again. An older estimate is not shown as today\'s.' };
+          ...(miss.why === 'height' ? { say: 'No estimate here: the air temperature it would be worked out from is for a hilltop far above this water.', more: 'There is no water sensor here either.' } : {
+          say: 'No estimate in this update: the air temperatures it is worked out from did not all arrive.', more: 'The next update will try again. An older estimate is not shown as today\'s.' }) };
       return null;
     }
     return { icon: wtIcon(), label: 'Water temperature', fig: `${est.temp_c}°`, unit: est.route && est.route !== 'river_model' ? 'C, provisional estimate' : 'C, estimated',

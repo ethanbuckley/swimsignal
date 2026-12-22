@@ -169,8 +169,10 @@ def test_the_coniston_places_share_the_air_of_the_cell_at_the_lakes_height():
     air = {(54.3, -3.1): 6.5, (54.4, -3.1): 2.3}
     build_site.attach_water_temperature_estimate(spots, forecast=lambda cells: hourly_air(31, temp=air[cells[0]], end="2026-12-22"),
                                                  model=water_temp.load(), now=pd.Timestamp("2026-12-22T09:00", tz="Europe/London"))
-    got = [s["water_temp_est"]["temp_c"] for s in spots]
-    assert got[0] == got[1] == got[2] > got[3]   # one lake, one figure; any other place keeps its own cell
+    got = [s["water_temp_est"]["temp_c"] for s in spots[:3]]
+    assert got[0] == got[1] == got[2]   # one lake, one figure
+    # Any other water in that square, such as Blea Tarn, gets none: its air is for a fell top at 734 m.
+    assert "water_temp_est" not in spots[3] and spots[3]["water_temp_est_missing"] == {"why": "height", "date": "2026-12-22"}
 
 
 def test_a_spot_without_its_air_says_why_and_never_gets_an_old_estimate():
