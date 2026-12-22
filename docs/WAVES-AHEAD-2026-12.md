@@ -183,3 +183,9 @@ That the page's figure, a one-day forecast, does as well is inferred (the QUID s
 - The Mac job makes the daily wave file and keeps the dated copies Part 2 needs, once Ethan adds two paths to its
   clone ([SEA-TEMP-DAILY-FETCH](SEA-TEMP-DAILY-FETCH.md), "The wave file"). Every day before he does is a day Part 2
   does not have; the gate is 30 files by 31 January.
+
+### Note, 22 December 2026: the hourly section does not read Part 2
+
+`DIPCAST_COAST_HOURS` ([COAST-HOURS](COAST-HOURS-2026-12.md)) can show tomorrow's waves before Part 2 is read. It rests on a
+different check, of past runs from March 2025 to November 2026. The forecasts saved from 16 December 2026 to 31 January 2027
+have not been compared with any buoy. Part 2 stays shut until 16 February 2027, and if it fails, tomorrow comes off.

@@ -6866,6 +6866,12 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         announce(f"Beach rain gauges {rain_gauges['state']}: no gauge readings on beach pages")
     elif rain_gauges["state"] != "shown":
         announce(f"Beach rain gauges {rain_gauges['state']}: some readings are from earlier builds")
+    # Waves and wind by the hour at UK sea waters (coast_hours.py), read in the same way; off or down: no section.
+    from dipcast import coast_hours
+    sea_hours = coast_hours.collect()
+    log.info("coast hours: %s", sea_hours)
+    if sea_hours["state"] in ("unavailable", "late") or sea_hours.get("note"):
+        announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
     from dipcast import sample_history as sh
     histories = {}
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():
@@ -7253,6 +7259,8 @@ def build(refresh: bool = True) -> dict:
     require_spill_model()
     from dipcast import beach_gauges
     beach_gauges.start()   # the EA's slow rain readings for the beach pages, while the forecast runs
+    from dipcast import coast_hours
+    coast_hours.start()   # waves and wind by the hour for the beach pages, the same way; nothing while its switch is off
     if refresh:
         refresh_all(_net())
         reload_caches()
