@@ -117,7 +117,7 @@ struct Root: View {
             }.id(store.situation)
                 // White words in the status bar over the photographs and the map, which are dark in both appearances.
                 .preferredColorScheme(tab == .today || tab == .explore ? .dark : phone)
-                .fullScreenCover(item: allowed) { PlaceScreen(target: $0).preferredColorScheme(phone) }
+                .fullScreenCover(item: allowed) { PlaceScreen(target: $0, phone: phone) }
                 .sheet(
                     isPresented: $choosing,
                     onDismiss: {

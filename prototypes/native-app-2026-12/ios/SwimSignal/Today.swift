@@ -164,7 +164,11 @@ struct WaterPage: View {
         ScrollView {
             VStack(spacing: 0) {
                 Hero(id: head.id, hour: hours.indices.contains(at) ? hours[at] : nil, light: place?.hourly?.light ?? [])
-                    .frame(height: 420).overlay(alignment: .bottomLeading) {
+                    .frame(height: 420).overlay(alignment: .bottom) {
+                        // So that the name reads on pale sand too.
+                        LinearGradient(colors: [.clear, .deeper.opacity(0.75)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 220)
+                    }.overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(head.title).font(.fig(32, .bold)).tracking(-0.6)
                             Text(head.sub ?? head.area ?? "").font(.fig(17))

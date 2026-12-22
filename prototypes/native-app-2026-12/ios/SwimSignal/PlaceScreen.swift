@@ -1,10 +1,9 @@
 import SwiftUI
 
 struct PlaceScreen: View {
-    let target: Target
+    let target: Target, phone: ColorScheme
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @State private var at = 0
     @State private var scrolled = false
     @State private var place: Place?
@@ -20,6 +19,8 @@ struct PlaceScreen: View {
             Color.deeper.ignoresSafeArea()
             if let p = place { content(p) }
         }
+        // White words in the status bar while the photograph is under them.
+        .environment(\.colorScheme, phone).preferredColorScheme(scrolled ? phone : .dark)
         .task {
             guard place == nil, let p = Feed.shared.place(target.id) else { return }
             hours = Feed.shared.hours(p)
@@ -240,7 +241,7 @@ struct PlaceScreen: View {
         Button(action: f) {
             Image(systemName: i).font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44).background(
                 .ultraThinMaterial, in: Circle())
-        }.buttonStyle(.plain).accessibilityLabel(l).environment(\.colorScheme, scrolled ? scheme : .dark)
+        }.buttonStyle(.plain).accessibilityLabel(l).environment(\.colorScheme, scrolled ? phone : .dark)
     }
 }
 
