@@ -64,7 +64,7 @@ test('nothing is called safe or clean, and no em-dash is written', () => {
   const NOT_CLEAN = 'so no alert does not mean the water is clean';
   assert.ok(LIVE.includes(NOT_CLEAN) && JS.includes(NOT_CLEAN));
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
-    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
+    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|left|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
     assert.doesNotMatch(text, /—/, name);
   }
   assert.match(JS, /not a safety check/);
@@ -1611,4 +1611,12 @@ test('where swimming is advised against, the five days have no level\'s colour o
   assert.equal(JS.match(/\$\{isAdvised\(s\) \? ' is-apart' : ''\}/g).length, 3, 'the marks, the cells and the place page');
   const css = fs.readFileSync(path.join(SITE, 'preview/waterline.css'), 'utf8');
   assert.match(css, /\.is-apart :is\(\.wl-m, \.wl-lv, \.nx-cell\) \{ --c: var\(--unknown\)/);
+});
+
+test('a phone held sideways: the gutter clears the camera cut-out at every width, and so do the map\'s controls', () => {
+  const css = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', f), 'utf8');
+  const all = ['preview.css', 'next.css', 'waterline.css'].map(css).join('\n'), set = all.match(/--gutter:\s*[^;]+/g);
+  assert.ok(set.length >= 6);
+  for (const g of set) assert.match(g, /^--gutter: max\(\d+px, env\(safe-area-inset-left\), env\(safe-area-inset-right\)\)$/);
+  assert.match(all, /\.nx-float, html\.nx \.nx-msheet[^{]*\{ margin-left: env\(safe-area-inset-left\); margin-right: env\(safe-area-inset-right\); \}/);
 });

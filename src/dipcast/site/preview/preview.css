@@ -32,7 +32,8 @@
   --ov-none: #7b848c;
   /* A field, the page dimmed behind a photo, and a control floating over one: the live site's. */
   --field: #fff; --scrim: rgba(15, 28, 35, .36); --float: #fff;
-  --gutter: 16px;
+  /* Never under a phone's camera cut-out when it is held sideways: the page is drawn edge to edge (viewport-fit=cover). */
+  --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   /* The frame every page is laid out in, the header's mark and links on its edges (docs/DESIGN.md, "The frame fills the
      screen", 7 December 2026). page.css writes the same 1,600 px; tests/test_site_frame.py holds the two together. */
   --frame: 1120px;
@@ -879,7 +880,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
 
 /* ---------------------------------------------------------------- wider screens */
 @media (min-width: 620px) {
-  :root { --gutter: 24px; }
+  :root { --gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .act-go { display: flex; flex-wrap: wrap; }
   /* The conditions: four in a row; three, five or six in rows of three and two, so no cell sits beside an empty one
@@ -893,7 +894,7 @@ dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); line-h
   .hero img { height: 300px; }
 }
 @media (min-width: 960px) {
-  :root { --gutter: 32px; }
+  :root { --gutter: max(32px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   html { scroll-padding-top: 24px; scroll-padding-bottom: 0; }
   .wide-only { display: inline-flex; }
   span.wide-only { display: inline; }
@@ -1208,7 +1209,7 @@ button.rd-col:focus-visible { outline: 2px solid var(--focus); outline-offset: 1
 @media screen {
   html:has(section.sec[data-sec].open) { overflow: hidden; }
   .place section.sec[data-sec].open::after { content: ""; position: fixed; inset: 0; z-index: 1300; background: var(--scrim); }
-  .place section.sec[data-sec].open > .sec-body { position: fixed; z-index: 1301; top: 0; right: 0; bottom: 0; width: min(520px, 100%); padding: 0 24px 40px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
+  .place section.sec[data-sec].open > .sec-body { position: fixed; z-index: 1301; top: 0; right: 0; bottom: 0; width: min(520px, 100%); padding: 0 max(24px, env(safe-area-inset-right)) 40px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
   .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding: 18px 0 12px; background: var(--card); }
   .sheet-h { font-size: var(--fs-sheet); font-weight: 700; letter-spacing: -.015em; line-height: 1.15; color: var(--ink); }
   .sheet-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--hover); cursor: pointer; }
