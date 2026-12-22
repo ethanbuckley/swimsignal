@@ -4978,7 +4978,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "how_today")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "how_today")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -6202,6 +6202,27 @@ def write_wessex_samples(site: Path, token: str | None = None, root: str | None 
                                                           "sites": doc["coverage"]["sites"], "version": doc["version"]}
 
 
+def attach_local_samples(results: list[dict], wet: Path | None = None, wessex: Path | None = None) -> int:
+    """`local_samples` on each spot whose published samples have a page of their own (waterhead.html,
+    wessex-river-samples.html): the same link data/research/local-samples.json gives, in the place's own file, so its
+    "The last water test" box does not say none are held. Another place's samples (`elsewhere`) are not attached.
+    An export the pages would not publish attaches nothing. Returns how many places got one."""
+    links: dict[str, dict] = {}
+    for path, schema, major, read in ((wet or WET, WET_SCHEMA, WET_MAJOR, lambda d: {i: wet_link(d) for i in d.get("spots", []) if SPOT_ID.fullmatch(i)}),
+                                      (wessex or WESSEX, WESSEX_SCHEMA, WESSEX_MAJOR, wessex_links)):
+        if not path.is_file():
+            continue
+        doc = json.loads(path.read_text())
+        if doc.get("schema") == schema and str(doc.get("version", "")).split(".")[0] == major:
+            links |= read(doc)
+    n = 0
+    for r in results:
+        if r["id"] in links:
+            r["local_samples"] = {k: v for k, v in links[r["id"]].items() if k != "data"}
+            n += 1
+    return n
+
+
 # The research catalogue (docs/RESEARCH-CATALOGUE-CONTRACT-v1.md): one entry per record in the recovery register
 # (docs/RESEARCH-RECOVERY-2026-10.md), each with its original verdict kept apart from its current stage, its scope, its
 # records and PRs (closed ones with their branch), and, for an archived version, what would reopen it. Edited by hand;
@@ -7279,6 +7300,7 @@ def build(refresh: bool = True) -> dict:
     (SITE / "data" / "research").mkdir(parents=True, exist_ok=True)
     (SITE / "data" / "research" / "group-samples.json").write_text(json.dumps({k: v for k, v in groups.items() if k != "warnings"},
                                                                               ensure_ascii=False, separators=(",", ":")))
+    attach_local_samples(results)   # samples with a page of their own (Waterhead, Wessex Water): files, no request
     n_classified = attach_classifications(results)
     water_body = attach_water_body(results)   # the EA's reasons for not reaching good status, from a file: no request
     upgrades = attach_upgrades(results)   # notes on announced upgrades, after the forecasts: the model never reads them

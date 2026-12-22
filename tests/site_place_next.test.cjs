@@ -86,3 +86,15 @@ test('the foot comes after every section, and official advice before the forecas
   const order = c => Number(new RegExp(`\\.w-stage > \\.${c} \\{ order: (\\d)`).exec(css)[1]);
   assert.ok(order('w-head') < order('official') && order('official') < order('w-sum') && order('w-sum') < order('w-days'));
 });
+
+test('a place whose samples are published on a page of their own never says none are held', () => {
+  const make = local => new Function('details', 'P', `const esc = String, num = (v, d = 0) => Number(v).toFixed(d), now = () => 0, groupsSaid = () => '', gsDay = d => d; ${fn('localSaid')}; ${fn('pnMeasured')}; return pnMeasured({ id: 'x' });`)(
+    new Map([['x', { detail: { local_samples: local } }]]), { longDate: d => d, isNil: v => v == null });
+  const here = { href: 'waterhead.html', place: 'Waterhead, Windermere', by: 'Ambleside Action for a Future', samples: 59, first: '2025-04-16', last: '2026-10-12' };
+  const own = make(here);
+  assert.match(own, /59 past samples here/); assert.match(own, /not today's water/); assert.match(own, /<a href="waterhead\.html">/);
+  assert.doesNotMatch(own, /No water test held|holds no laboratory/); assert.doesNotMatch(own, /\b(safe|clean)\b/i);
+  const along = make({ ...here, href: 'wessex-river-samples.html#a-b', along_m: 51, direction: 'downstream', place: 'the River Avon' });
+  assert.match(along, /past samples nearby/); assert.match(along, /about 50 m downstream, on the River Avon/);
+  for (const bad of [null, { ...here, samples: 0 }, { ...here, href: 'javascript:alert(1)' }]) assert.match(make(bad), /No water test held here/);
+});
