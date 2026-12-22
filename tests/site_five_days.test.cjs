@@ -68,7 +68,7 @@ test('missing rain is "no figure" or "part missing", never 0', () => {
 
 test('water is an estimate for every day, and a day with none says so', () => {
   const c = m().cols;
-  assert.equal(c[0].water.said, '7°'); assert.match(c[1].water.why, /give or take 3 °C\. An estimate from the weather, not a reading/);
+  assert.equal(c[0].water.said, '7°'); assert.match(c[1].water.why, /give or take 3\u00a0°C\. An estimate from the weather, not a reading/);
   assert.equal(c[4].water.tag, 'estimate');
   const s = spot({water_temp_days: null}); assert.equal(m(s).cols[2].water.said, 'no figure');
 });
