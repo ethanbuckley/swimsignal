@@ -9252,8 +9252,10 @@ same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in o
   with the mark so it reads at 16 and 32 px. `icon-192.png`, `icon-512.png` (also the maskable icon) and
   `apple-touch-icon.png` keep the mark inside the central circle of radius 205 that Android keeps.
   No separate 16 px drawing (Ethan, 19 December): at 16 px arm and wave merge, the orange head still shows.
-- **Share card.** `icons/og.png` is redrawn by `build.py --site` in Figtree on the paper: the icon, the
-  name in teal, the tagline and line. The river line under the name goes with the river mark.
+- **Share card.** `icons/share.jpg` is drawn by `build.py --site` in Figtree over our own lake photograph
+  (`share-photo.jpg`): the lockup, "Your wild swimming companion" and one line on the forecast (Ethan,
+  22 December, replacing the paper card and its "five-day pollution risk forecasts" line). The home
+  page's share title matches; its browser and search title do not change.
   `scripts/make_share_image.py` no longer draws the current card.
 - **Headers not yet swapped.** The inline mark in every header (`MARK` in `preview/app.js` and
   `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until
@@ -10285,3 +10287,44 @@ result was 1,500 to 3,500 px down a phone's page. This has not been tried with s
   find a swim spot (**reversing** the drawn covers of 8 December). A question heads each page too.
 - **A research page opened from a place leads with it** (**new**): the way back, the place, the question, its answer there
   and the limit of that answer, then the detail, then every spot together.
+- **Back from a research page returns to the link followed**, with its sheet open (**new**, from the check of the live site
+  the same day). The place's page had opened at its top. It stops as soon as the reader touches the page.
+- **The E. coli page names what each part tests** (**new**): "The E. coli model against each sample", then "A separate test:
+  the sewage spill forecast".
+
+## No water estimate from a fell-top weather square (22 December 2026)
+
+The water estimate uses a weather model's air temperature for a square about 7 by 11 km, given for the height of the square's centre. Two
+Coniston places took the air of a fell top at 734 m and read 4 °C, while the same lake read 7 °C at Brown Howe. They now
+take Brown Howe's square. A click on the map there still gave 4 °C, and a click at Grasmere 4 °C against 6 °C on its page.
+
+- **No estimate from three Lake District squares** (**new**, `hill_squares.HILL_SQUARES`, centres at 588 to 734 m). A click on
+  a lake or river there, and Blea Tarn (187 m), get no figure. The older page says why. No other air is borrowed for them:
+  nothing measured shows which would be right.
+- **Not a survey.** Other hill squares, such as north Dartmoor's at 520 m, have the same doubt and are left as they were.
+
+## Where someone says not to swim (22 December 2026)
+
+A review found Port Meadow, Oxford, at "Low risk" in search, on the map and in Plan, while Oxford City Council advises
+against swimming there. The council's words were in the place's guide, folded under Your visit. Every rule in every guide
+was read again: 14 listed places have such words. None had an official pollution notice, so nothing kept them back.
+
+- **One notice above the forecast** (**new**, `src/dipcast/local_advice.py`, spots.json `local_advice`). It takes the
+  official notice's place and look: who says it, a link and the day it was last checked. Its words are ours, not a quote.
+- **Advice, a rule and a request are kept apart** (**new**). "Local advice" (a council or an estate advises against
+  swimming, which is not a ban), "Local rule" (the Peak District authority does not permit it without a sign on site) and
+  "Owner's request" (Tellisford Weir, 2022, and Spitchwick, 2023: dated news reports, with today's position not confirmed).
+  None is called official.
+- **Never a suggestion** (already decided, 19 December, for official advice; now these too): Home's photos, Plan's
+  suggestions, "at low risk nearby", Saved's first three, every count of low places, and posts. Plan and Elsewhere list
+  them apart, under "Swimming advised against or not permitted" (**reversing** "Under official advice").
+- **Never "Low risk" on its own there** (**new**). The level reads "Sewage spill risk: low", in no level's colour, after the
+  notice. Official advice restricting swimming gets the same words. Where a rating, a sample or the E. coli estimate set the
+  level, it reads "Pollution risk: high". A search row drops its five coloured days, and a short list has "Advised against",
+  "Not permitted" or "Asked not to swim" in place of the level.
+- **No message is sent for it** (**new**). It stands all year, so it is no news to someone who saved the place. It does lead
+  the action in any message sent for another reason, and stops "back to low risk" (alerts.json `official_restricts`).
+- **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted
+  or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
+
+Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.

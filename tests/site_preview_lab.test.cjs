@@ -98,3 +98,11 @@ test('the opening no longer says where the places listed stop: the search and th
   const out = built([place('a')], {a: {id: 'a'}});
   assert.doesNotMatch(out.home, /coverage-line/);   // 8 December 2026; a search that finds nothing still links the official sources
 });
+
+test('Back from a research page finds the link that was followed, and its sheet', () => {
+  // 22 December 2026: it opened the place at its top with the sheet shut, at three places on a phone and a laptop.
+  const JS = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/preview/app.js'), 'utf8');
+  assert.match(JS, /if \(a && a\.closest\('\.labx, \.found'\)\) keepLeft\(a\);/);
+  assert.match(JS, /nav\.type !== 'back_forward'\) return;/);
+  assert.match(JS, /syncSoon\(\); returnToLeft\(\);/);
+});

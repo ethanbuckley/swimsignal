@@ -110,6 +110,7 @@ test('the star score is the average of the reviews that gave stars, from three, 
 test('the line after the forecast says the stars are visitors\' experience, and names no score it does not have', () => {
   const text = h => h.replace(/<[^>]*>/g, '');
   assert.equal(text(r.reviewHeadline([star(1, 5), star(2, 4), star(3, 4)], true)), '4.3 out of 5 stars, 3 visitor reviewsAccess, facilities and overall experience');
+  assert.equal(text(r.reviewHeadline([star(1, 5), star(2, 4), star(3, 4), star(4)], true)), '4.3 out of 5 stars, 3 of 4 visitor reviewsAccess, facilities and overall experience', 'the score never claims a review without stars');
   assert.equal(text(r.reviewHeadline([star(1, 5)], true)), '1 visitor reviewAccess, facilities and overall experience');
   assert.equal(text(r.reviewHeadline([star(1), star(2), star(3, 0, false)], true)), '67% would swim here again 3 visitor reviewsAccess, facilities and overall experience', 'with stars off');
   assert.equal(text(r.reviewHeadline([], true)), 'No visitor reviews yet. Be the first');

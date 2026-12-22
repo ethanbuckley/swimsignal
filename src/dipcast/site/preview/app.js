@@ -199,9 +199,10 @@ const weekSaid = r => r.week.filter(d => !d.on).map(d => `${d.said}.`).join(' ')
 const week = r => r.week.length ? `<span class="week" aria-hidden="true">${r.week.map(d => `<i class="${d.cls}${d.on ? ' on' : ''}"></i>`).join('')}</span>`
   + (weekSaid(r) ? `<span class="sr">${esc(weekSaid(r))}</span>` : '') : '';
 const rowLink = (r, day) => `<a class="row" href="${link({ id: r.id, day })}">${thumb(r.id)}<span class="row-main"><b>${esc(r.name)}</b>`
-  + `<span class="row-level ${r.cls}">${esc(r.words)}</span>`
-  + (r.notice ? `<span class="row-notice">Official: ${esc(r.notice)}</span>` : '')
-  + `<span class="row-sub">${esc([r.said, r.water || (r.said ? '' : r.area)].filter(Boolean).join(' · '))}</span></span>${week(r)}</a>`;
+  + (r.restricts ? '' : `<span class="row-level ${r.cls}">${esc(r.words)}</span>`)
+  + (r.notice ? `<span class="row-notice">${esc(r.noticeLabel)}: ${esc(r.notice)}</span>` : '')
+  + (r.restricts ? `<span class="row-level lv-none">${esc(r.words)}</span>` : '')   // the notice first, then what the risk is of
+  + `<span class="row-sub">${esc([r.said, r.water || (r.said ? '' : r.area)].filter(Boolean).join(' · '))}</span></span>${r.restricts ? '' : week(r)}</a>`;
 const rowHtml = (r, day) => `<li>${rowLink(r, day)}</li>`;
 const rows = (list, day) => `<ul class="rows">${list.map(r => rowHtml(r, day)).join('')}</ul>`;
 // The day control: every date the forecast covers. On the opening it sets the day the lists show; on a place, the page.
@@ -331,8 +332,12 @@ const nxPhoto = (id, cls = 'nx-photo', first = false) => { const p = id && photo
 // A level as a chip: the short word with "risk", or the place's own words where it has no daily level. Never colour alone.
 const nxWords = l => { const w = P.shortLevel(l); return ['Low', 'Moderate', 'High', 'Very high'].includes(w) ? `${w} risk` : w; };
 const nxChip = l => `<span class="nx-chip ${P.cls(l)} r${WL_RANK[l] || 0}">${esc(nxWords(l))}</span>`;
+// The same for a place on a day. Where swimming is advised against or not permitted, never a level's chip: the words say
+// what the risk is of, in no level's colour (model.js, apartWords).
+const isAdvised = s => { const o = P.official(s); return !!(o && o.restricts); };
+const nxPlaceChip = (s, day) => isAdvised(s) ? `<span class="nx-chip nx-apart">${esc(P.apartWords(s, day))}</span>` : nxChip(dayLevel(s, day));
 const nxNotice = (s, short = false) => { const o = P.official(s); if (!o) return '';
-  return `<p class="nx-notice${o.restricts ? ' restricts' : ''}"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}.${short ? '' : ` ${o.restricts ? 'Follow it first.' : 'Read it first.'}`}</p>`; };
+  return `<p class="nx-notice${o.restricts ? ' restricts' : ''}"><b>${esc(o.label)}:</b> ${esc(o.brief)}.${short ? '' : ` ${o.ask}`}</p>`; };
 // A place's days as cells, one per date the forecast covers, in the same columns on every card. A day with no forecast
 // is its own cell, hatched and "No data", never blank and never a level's colour. A place with no daily level has one
 // cell across the five in its own words: five cells would read as five days of a level.
@@ -347,9 +352,10 @@ function nxCells(s) {
 const nxDayHead = () => `<ol class="nx-dayhead" aria-hidden="true">${dates().map(d => `<li><span>${esc(P.headDay(d) === 'today' ? 'Today' : P.tabName(d))}</span><b>${new Date(d + 'T12:00:00').getDate()}</b></li>`).join('')}</ol>`;
 // A search's places in the next look are the same rows as everywhere else in it; the current look keeps its cards.
 const foundRows = (list, day) => NEXT ? `<ul class="nx-list">${list.map(r => nxRow(r, day)).join('')}</ul>` : rows(list, day);
+const nxRowNotice = r => r.notice ? `<span class="nx-rnotice">${esc(r.noticeLabel)}: ${esc(r.notice)}</span>` : '';
 const nxRow = (r, day, extra = '', num = 0) => `<li${num ? ` data-pin="${esc(r.id)}"` : ''}><a class="nx-row" href="${link({ id: r.id, day })}">${num ? `<span class="nx-tw">${nxPhoto(r.id, 'nx-thumb')}<span class="nx-num" aria-hidden="true">${num}</span></span>` : nxPhoto(r.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(r.name)}</b>`
-  + `<span class="meta">${esc([r.said, r.water || r.area].filter(Boolean).join(' · '))}</span>${nxChip(r.level)}${r.notice ? `<span class="nx-rnotice">Official: ${esc(r.notice)}</span>` : ''}${r.more || ''}</span>`
-  + `${spotOf(r.id) && !extra ? wlMarks(spotOf(r.id)) : ''}${extra ? '' : NX_IC.chev}</a>${extra}</li>`;
+  + `<span class="meta">${esc([r.said, r.water || r.area].filter(Boolean).join(' · '))}</span>${r.restricts ? `${nxRowNotice(r)}<span class="nx-chip nx-apart">${esc(r.words)}</span>` : nxChip(r.level) + nxRowNotice(r)}${r.more || ''}</span>`
+  + `${spotOf(r.id) && !extra && !r.restricts ? wlMarks(spotOf(r.id)) : ''}${extra ? '' : NX_IC.chev}</a>${extra}</li>`;
 // A sheet: what a section holds, opened from a button elsewhere (data-do="jump", data-to its id), from the foot on a
 // phone and the right on a wide screen. It is foldSec's own markup, so Escape, Close, a click beside it and focus
 // leaving it shut it as they shut a place's sheets, and focus goes back to the button that opened it.
@@ -383,7 +389,7 @@ const mineOf = () => knownSaved().map(spotOf).filter(Boolean);
 const wlWave = (cls = '') => `<svg class="w-wave ${cls}" viewBox="0 0 2880 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 20C120 6 240 6 360 18S600 34 720 20 960 6 1080 18 1320 34 1440 20 1680 6 1800 18 2040 34 2160 20 2400 6 2520 18 2760 34 2880 20V40H0Z"/></svg>`;
 // A place's photo; where there is none, the site's own drawn fells, never another place's photo.
 const wlPhoto = (id, cls, first = false) => photoOf(id) ? nxPhoto(id, cls, first) : `<img class="${cls} w-drawn" src="icons/fells.webp" width="1500" height="1000" alt="" loading="lazy" decoding="async">`;
-const wlWord = (s, day) => { const l = dayLevel(s, day); return `<span class="wl-lv ${P.cls(l)} r${WL_RANK[l] || 0}">${esc(nxWords(l))}</span>`; };
+const wlWord = (s, day) => { if (isAdvised(s)) return `<span class="wl-lv wl-apart">${esc(P.apartWords(s, day))}</span>`; const l = dayLevel(s, day); return `<span class="wl-lv ${P.cls(l)} r${WL_RANK[l] || 0}">${esc(nxWords(l))}</span>`; };
 // A day's name, cut to its first letter by the stylesheet where the column is too narrow for three.
 const wlShort = d => { const w = P.headDay(d) === 'today' ? 'Today' : P.tabName(d).slice(0, 3); return `${esc(w[0])}<s>${esc(w.slice(1))}</s>`; };
 // Five days as five marks hanging from the line. A mark is longer for each level as well as its colour, so it is never
@@ -404,7 +410,7 @@ function wlSky(s, day) {
 // A gauge's reading first, as on the place's own page, so Home and the place never give two figures for one water.
 const wlWater = (s, day) => { const e = estOf(s), w = day === today() ? P.waterTemp(s, day, now()) : null, m = w && /^Measured/.test(w.note);
   return m ? `<span class="w-wtemp">Water ${esc(w.value.replace(/ °C$/, '°'))} measured</span>` : e && day === today() ? `<span class="w-wtemp">Water about ${Math.round(e.temp_c)}°</span>` : ''; };
-const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.restricts ? ' restricts' : ''}"><b>${o.restricts ? 'Official advice' : 'Official notice'}</b> ${esc(o.brief)}</span>` : ''; };
+const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.restricts ? ' restricts' : ''}"><b>${esc(o.label)}</b> ${esc(o.brief)}</span>` : ''; };
 
 // ---------------------------------------------------------------- home: find somewhere to swim
 // The search and the three ways in come first on every screen. Then, with places saved, those places on the day; with
@@ -420,7 +426,7 @@ function nxHome() {
     <section class="w-hero"><div class="w-words${hi ? ' ret-hello' : ''}"><h1 id="title" tabindex="-1">${hi ? esc(hi.title) : 'Where do you swim?'}</h1>
       <p class="nx-lede">${hi ? hi.html : `${P.coverageSaid(DATA.spots, DATA.waters_outside)} Not a water test.`}</p></div>
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A river, lake, town or postcode</label>
-        <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
+        <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
       ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
@@ -476,7 +482,7 @@ function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
   const mine = mineOf(), shown = (mine.length ? [...mine.slice(0, 5), ...(mine.length === 1 ? wlBeside(mine[0], day) : [])] : wlCovers(day, 9)).map(s => s.id), t = P.tally(DATA.spots, day), n = {};
   for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
-  const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Official advice'], ['other', 'No daily level']].filter(([k]) => n[k]);
+  const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Advised against or not permitted'], ['other', 'No daily level']].filter(([k]) => n[k]);
   return `<div class="w-deep"><div class="w-in">${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}${here ? nxNearby(day) : ''}
       <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} river and lake spots at low risk ${esc(dayWord(day))}</h2>
         <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
@@ -568,7 +574,7 @@ function nxPlan() {
     <div class="nx-planl">
     <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
       <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river or a place</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
       ${f ? '' : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}</section>
     ${stale()}
@@ -621,12 +627,12 @@ function nxPlanAnswer() {
   const official = nxOfficialNear(start, A.best ? A.best.miles : Infinity);
   if (!A.best && !advised.length) return nxNoneNear(found, f, official);
   if (!A.best) return advised.length ? `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
-    <p>Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>` : '';
+    <p>At every listed place within reach, swimming is advised against or not permitted. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>` : '';
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(nxWhy(s, day));
   const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
   const fin = fins && (fins.find(x => x.id === PLAN.finish) || fins[0]);
-  const finHtml = !fins ? '' : fin ? `<p class="nx-fin"><span class="meta">Finish downstream</span> <a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down ${nxChip(dayLevel(byId.get(fin.id), day))}</p>`
+  const finHtml = !fins ? '' : fin ? `<p class="nx-fin"><span class="meta">Finish downstream</span> <a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down ${nxPlaceChip(byId.get(fin.id), day)}</p>`
     : '<p class="meta nx-fin">No listed place downstream that SwimSignal can trace the river to, so no finish is suggested.</p>';
   const apart = b && planApart(best, b), same = b && best.catchment && best.catchment === b.catchment;
   const bWhy = !b ? '' : apart ? `Another catchment: a spill that reaches ${shortName(best)} does not reach it.` : same ? 'Same catchment: one spill can reach both.' : '';
@@ -638,20 +644,20 @@ function nxPlanAnswer() {
   // the same place by the same number. Places under advice are drawn too, ringed, and never numbered.
   const ranked = [best, ...(b ? [b] : []), ...A.others.map(o => o.s)], num = new Map(ranked.map((x, i) => [x.id, i + 1]));
   nxPlanPins = { start, within: PLAN.within || 0, pins: [...ranked.map(x => ({ id: x.id, lat: x.lat, lon: x.lon, cls: P.cls(dayLevel(x, day)), name: x.name, words: nxWords(dayLevel(x, day)), n: num.get(x.id) })),
-    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'under official advice', advised: true }))] };
+    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'swimming advised against or not permitted', advised: true }))] };
   const n = x => `<span class="nx-num" aria-hidden="true">${num.get(x.id)}</span>`;
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
     ${hour ? `<p class="meta jw-kinds">${planGone() ? `${hour}:00 has passed today. Pick a later time, or another day.` : `The pollution level is for the whole day. The weather is for ${hour}:00.`}</p>` : ''}
     <article class="nx-best" data-pin="${esc(best.id)}"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}${n(best)}</a>
       <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
-        <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxChip(dayLevel(best, day))}</div>
+        <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxPlaceChip(best, day)}</div>
         <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
         <a class="nx-cta" href="${link({ id: best.id, day })}">View conditions</a>
         <p class="nx-acts">${swim || !window.PVReturn ? '' : `<button type="button" class="nx-ghost" data-do="plan-watch" data-id="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${NX_IC.bell}Watch this swim</button>`}
           <a class="nx-ghost" href="${link({ view: 'map', day })}#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
     ${swim ? `<section class="ret ret-placebox jw-swim" aria-label="Your swim">${swim}</section>` : ''}<p class="meta jw-said" id="ret-said" role="status">${esc(window.PVReturn ? window.PVReturn.said() : '')}</p>
     ${planShown.length > 1 ? `<button type="button" class="nx-ctl jw-compare-go" data-do="plan-compare">Compare ${planPicked().length} places side by side</button>` : ''}
-    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxChip(dayLevel(b, day))}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
+    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxPlaceChip(b, day)}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
     ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
     ${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
@@ -719,7 +725,7 @@ function nxPickedFor(o, river) {
   return g === 0 ? `Nearest at low risk${on}` : g === 1 ? `Nearest with no monitored overflow upstream${on}` : `Lowest forecast risk within reach${on}`;
 }
 // Places within reach under official advice: listed so they are not missing, never offered, each with its advice.
-const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Under official advice</h3><ul class="nx-list">${list.map(o =>
+const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Swimming advised against or not permitted</h3><ul class="nx-list">${list.map(o =>
   `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxNotice(o.s, true)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- map: explore
@@ -739,7 +745,7 @@ function nxMap() {
     <div class="nx-mapwrap"><div class="map-slot" id="home-map"><p class="meta map-wait">Reading the map…</p></div>
       <div class="nx-float">
         <div class="nx-mtop"><form class="nx-mfind" role="search" onsubmit="return false"><label class="sr" for="mq">Find a place on the map</label>
-          <div class="field">${IC.search}<input id="mq" type="search" placeholder="Search the map" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(nxMapQ)}"></div>
+          <div class="field">${IC.search}<input id="mq" type="search" placeholder="Search the map" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(nxMapQ)}"></div>
           <ul class="nx-moffers" id="mq-offers">${nxMapOffers(nxMapQ)}</ul></form>
           <button type="button" class="nx-fab" data-do="jump" data-to="nx-layers" aria-label="Layers and key">${NX_IC.layers}</button>
           <button type="button" class="nx-fab" data-do="jump" data-to="nx-filter" aria-label="Filter places${hidden ? `: ${hidden} hidden` : ''}">${NX_IC.filter}${hidden ? '<span class="nx-badge" aria-hidden="true"></span>' : ''}</button></div>
@@ -770,7 +776,7 @@ const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return 
       return '<li class="meta nx-moffer-none">Looking…</li>'; }
     if (FINDER) hits = FINDER.search(v, { limit: 20 }).results.filter(x => x.type === 'forecast').map(x => spotOf(x.id)).filter(Boolean).slice(0, 6);
   }
-  return hits.length ? hits.map(s => `<li><button type="button" data-do="nx-mfind" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><span class="meta">${esc(s.area || '')}</span></span>${nxChip(dayLevel(s, homeDay()))}</button></li>`).join('')
+  return hits.length ? hits.map(s => `<li><button type="button" data-do="nx-mfind" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><span class="meta">${esc(s.area || '')}</span></span>${isAdvised(s) ? `<span class="nx-chip nx-apart">${esc(P.official(s).mark)}</span>` : nxChip(dayLevel(s, homeDay()))}</button></li>`).join('')
     : `<li class="meta nx-moffer-none">No listed place matches “${esc(v)}”.</li>`; };
 function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
@@ -785,9 +791,9 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   // reason, and a taller photo. The map does not move either way.
   return `<div class="nx-card${nxMapOpen ? ' open' : ''}"><a class="nx-cphoto" href="${link({ id: s.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(s.id)}</a>
     <button type="button" class="nx-grab" data-do="nx-expand" aria-expanded="${nxMapOpen}" aria-label="${nxMapOpen ? 'Show less' : 'Show more'} about ${esc(s.name)}"><i></i></button>
-    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${link({ id: s.id, day })}">${esc(s.name)}</a></h2>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}</div>${nxChip(dayLevel(s, day))}
+    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${link({ id: s.id, day })}">${esc(s.name)}</a></h2>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}</div>${isAdvised(s) ? '' : nxChip(dayLevel(s, day))}
       <button type="button" class="x" data-do="map-close" aria-label="Close ${esc(s.name)}">${IC.x}</button></div>
-    ${nxNotice(s)}
+    ${nxNotice(s)}${isAdvised(s) ? `<p class="nx-apartline">${nxPlaceChip(s, day)}</p>` : ''}
     ${(nxMapOpen || matchMedia('(min-width: 960px)').matches) && why ? `<p class="nx-why">${esc(why)}</p>` : ''}${nxDayHead()}${nxCells(s)}
     <div class="nx-cacts"><a class="nx-cta" href="${link({ id: s.id, day })}">View conditions</a><button type="button" class="nx-ghost" data-do="nx-save" data-id="${esc(s.id)}" aria-pressed="${saved}">${IC.save}${saved ? 'Saved' : 'Save'}</button></div></div>`;
 }
@@ -828,7 +834,7 @@ function nxSaved() {
   if (listForm && !secOpen.has('nx-manage')) { for (const k of [...secOpen]) secOpen.delete(k); secOpen.add('nx-manage'); }
   const card = s => `<li class="nx-scard"><div class="nx-shead"><a class="nx-sname" href="${link({ id: s.id })}">${nxPhoto(s.id, 'nx-thumb')}<span><b>${esc(s.name)}</b><span class="meta">${esc(s.river && !s.name.includes(s.river) ? s.river : s.area || '')}</span></span></a>
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
-    ${nxCells(s)}${nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
+    ${isAdvised(s) ? nxNotice(s, true) + nxCells(s) : nxCells(s) + nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
   const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not in this browser' : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
@@ -940,7 +946,7 @@ function briefCardHtml(s) {
     : `<div class="brief-since ${since.state}"><h4>${since.state === 'none' ? 'Since yesterday' : `Since you looked ${esc(since.when)}`}</h4><p>${esc(since.text)}</p></div>`;
   return `<li class="brief-card"><article aria-labelledby="brief-${esc(b.id)}">
     <h3 id="brief-${esc(b.id)}"><a href="${link({ id: b.id })}">${esc(b.name)}</a></h3>${sub ? `<p class="meta">${esc(sub)}</p>` : ''}
-    ${b.official ? `<p class="brief-official"><b>${b.official.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(b.official.brief)}. ${b.official.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+    ${b.official ? `<p class="brief-official"><b>${esc(b.official.label)}:</b> ${esc(b.official.brief)}. ${b.official.ask}</p>` : ''}
     ${b.lead ? `<p class="brief-lead">${esc(b.lead)}</p>` : ''}
     <p class="level brief-level ${b.cls}">${esc(b.head)}</p>${b.why ? `<p class="brief-why">${esc(b.why)}</p>` : ''}
     ${b.days.length ? `<ol class="brief-days" aria-label="Pollution risk, next ${b.days.length} days">${b.days.map(d => `<li class="${d.cls}"><span class="bd-name">${esc(d.name)}</span><span class="bd-level">${esc(d.short)}</span></li>`).join('')}</ol>` : ''}
@@ -981,7 +987,7 @@ function homeHtml() {
       <p class="lede">Sewage pollution risk for the next five days at ${n} river and lake spots. A forecast, not a water test.</p>
       <form class="ask" role="search" onsubmit="return false" id="find">
         <label class="sr" for="q">A river, lake, town or postcode</label>
-        <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}">
+        <div class="field">${IC.search}<input id="q" type="search" placeholder="River, lake, town or postcode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}">
           </div>
         <p class="near"><button type="button" class="textbtn" data-do="locate">${IC.pin}Places near me</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>
       </form>
@@ -1208,6 +1214,14 @@ const outsideList = (ws, from) => `<ul class="outside-list">${ws.map(w => `<li><
 
 // ------------------------------------------------------------------------------------------------ the map
 const TOUCH = matchMedia('(pointer: coarse)').matches;
+// Focus given back to a control the page has just redrawn. On an iPhone, focusing a list opens it, so the day and hour
+// lists opened again by themselves after each choice and covered the answer (Safari, iOS 27.3, 22 December 2026). On a
+// touch screen a list's label takes the focus instead, which keeps a screen reader's place and opens nothing.
+function refocus(el) {
+  const label = TOUCH && el.matches('select') && el.closest('label');
+  if (label) { label.tabIndex = -1; label.style.outline = 'none'; }
+  (label || el).focus({ preventScroll: true });
+}
 const KEYS = [['lv-low', 'Low'], ['lv-moderate', 'Moderate'], ['lv-high', 'High'], ['lv-veryhigh', 'Very high'], ['lv-clear', 'No monitored overflow found upstream'], ['lv-none', 'No level']];
 function mapCardHtml(day) {
   // A bathing water outside the forecast ('water:<id>', map.js): its name, where it is and the link to its page.
@@ -1490,7 +1504,7 @@ function redrawCompare() {
   t.innerHTML = NEXT ? nxSheetOf(cmp, 'compare') : cmp;
   el.replaceWith(t.content); mountCompare();
   const sc2 = document.querySelector('#compare .cmp-scroll'); if (sc2) sc2.scrollLeft = left;
-  if (focus && /^cmp-\d$/.test(focus)) { const f = document.getElementById(focus); if (f) f.focus({ preventScroll: true }); }
+  if (focus && /^cmp-\d$/.test(focus)) { const f = document.getElementById(focus); if (f) refocus(f); }
 }
 function mountCompare() {
   if (!document.getElementById('compare')) return;
@@ -1560,7 +1574,7 @@ function offersHtml(v) {
   const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES;
   const group = (head, items) => items.length ? `<li class="offer-head" aria-hidden="true">${esc(head)}</li>${items.join('')}` : '';
   const html = group('Rivers', rivers.map(r => `<li><button type="button" data-do="plan-river" data-name="${esc(r.name)}" data-lat="${r.lat}" data-lon="${r.lon}">${IC.pin}<span><b>${esc(r.name)}</b> <span class="meta">${r.n === 1 ? 'one place' : `${r.n} places`} SwimSignal forecasts</span></span></button></li>`))
-    + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${P.cls(dayLevel(s, PLAN.day))}">${esc(P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
+    + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${isAdvised(s) ? '' : P.cls(dayLevel(s, PLAN.day))}">${esc(isAdvised(s) ? P.official(s).mark : P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
     + group(looksLikePostcode(v) ? 'Postcode' : 'Towns and villages', offers.map(o => `<li><button type="button" data-do="plan-from" data-name="${esc(o.name)}" data-lat="${o.lat}" data-lon="${o.lon}">${IC.pin}<span>${esc(o.name)}</span></button></li>`));
   return html ? `<ul class="offers" aria-label="Rivers, places and towns that match">${html}</ul>`
     : `<p class="none">${!ready ? 'Looking…' : `Nothing found for “${esc(v)}”. Try a town, a postcode, a river or a place.`}</p>`;
@@ -1576,7 +1590,7 @@ const shortName = s => { const x = s.name.split(', '); return x.length > 1 && s.
 const actWord = a => ({ paddle: 'by kayak or canoe', sup: 'by paddleboard' })[a] || '';
 // Official advice on a suggestion, in the plan's brief words (P.official): only on a place the plan names itself,
 // since planAnswer never suggests one under advice. A notice that does not restrict swimming is read first, too.
-const betAdvice = s => { const o = P.official(s); return !o ? '' : `<p class="brief-official"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>`; };
+const betAdvice = s => { const o = P.official(s); return !o ? '' : `<p class="brief-official"><b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}</p>`; };
 function betHtml(o, k, head, why, extra = '') {
   const s = o.s, l = dayLevel(s, PLAN.day);
   return `<div class="bet${k === 1 ? ' best' : ''}"><p class="bet-k">${k} · ${esc(head)}</p>
@@ -1590,9 +1604,9 @@ function planAnswerHtml() {
   const river = PLAN.river && DATA.spots.some(s => s.river === PLAN.river) ? PLAN.river : null, p = { ...PLAN, river };
   const A = planAnswer(planSpots(DATA.spots, p, milesOf), p, byId, milesOf, 5);
   // The places under official advice within reach, apart and with their advice: never a suggestion (plan.js, planAnswer).
-  const advisedHtml = !A.advised.length ? '' : `<h3>Under official advice</h3><ul class="also advised">${A.advised.map(o => `<li><a href="${link({ id: o.s.id, day: PLAN.day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span>${betAdvice(o.s)}</li>`).join('')}</ul>`;
+  const advisedHtml = !A.advised.length ? '' : `<h3>Swimming advised against or not permitted</h3><ul class="also advised">${A.advised.map(o => `<li><a href="${link({ id: o.s.id, day: PLAN.day })}">${esc(o.s.name)}</a> <span class="meta">${esc(milesAway(o.miles))}</span>${betAdvice(o.s)}</li>`).join('')}</ul>`;
   if (!A.best) return !A.advised.length ? '' : `<section class="block answer" aria-labelledby="ans-h"><h2 id="ans-h" tabindex="-1">No place to suggest</h2>
-    <p class="sec-lede">Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${advisedHtml}</section>`;
+    <p class="sec-lede">At every listed place within reach, swimming is advised against or not permitted. Try a longer distance.</p>${advisedHtml}</section>`;
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(((P.answer(s, day, DATA, now()).why || [])[0]) || '');
   // A paddle's finish: the first listed spot downstream (stretches.py), inside the best bet so the trip reads as one.
@@ -1621,8 +1635,10 @@ function planResultsHtml() {
   if (!f) { const as = planAreas(DATA.spots, PLAN, (a, b) => P.kmBetween({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / MILE_KM, 3);
     // No start yet: the areas with places at low risk, each with its count (docs/DESIGN.md, "Every tile leads with a
     // figure", 9 December 2026). The search box above says what to type; a sentence here repeated it.
-    return as.length ? `<section class="block"><h2>Or start from an area</h2><ul class="starts">${as.map(a => `<li><a href="${HOME}?view=plan${planFromArea(a, PLAN)}">`
-      + `<span class="fig-k">${esc(a.area)}</span><span class="fig">${a.low} of ${a.total} <small>at low risk ${esc(when)}</small></span></a></li>`).join('')}</ul></section>`
+    // The count is of every place within the distance, not of the area's own as Home's is, so it says so: on 22 December
+    // 2026 Home had Scotland at 11 of 17 and this list at 7 of 10, under the same words.
+    return as.length ? `<section class="block"><h2>Or start from an area</h2><p class="meta">Places at low risk ${esc(when)}, counted from the middle of each area.</p><ul class="starts">${as.map(a => `<li><a href="${HOME}?view=plan${planFromArea(a, PLAN)}">`
+      + `<span class="fig-k">${esc(a.area)}</span><span class="fig">${a.low} of ${a.total} <small>within ${a.within} miles</small></span></a></li>`).join('')}</ul></section>`
       : `<section class="block"><p class="meta">No area has a place at low risk ${esc(when)}. Start from a town or a postcode above.</p></section>`; }
   if (f.here && !here) return `<section class="block"><h2>This plan starts from where you are</h2><p class="sec-lede">Your position is never kept or put in a link, so this browser is asked for it again.</p>
     <p><button type="button" class="btn primary" data-do="plan-here">${IC.pin}Use my location</button></p></section>`;
@@ -1692,7 +1708,7 @@ function planHtml() {
       ${f ? '' : '<p class="lede">Search a town, a postcode, a river or a place. You get a best bet, a plan B and the rest within reach.</p>'}
       <form class="ask" role="search" onsubmit="return false">
         <label class="sr" for="from">Where: a town, a postcode, a river or a place</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div>
         <p class="near"><button type="button" class="textbtn" data-do="plan-here">${IC.pin}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>
       </form>
@@ -2329,7 +2345,7 @@ function nearbyHtml(s, day) {
     ${group('low', 'at low risk', `Low risk ${when}, nearest first`, E.low) || `<p class="none">No listed place ${E.widened ? 'nearby' : `within ${E.miles} miles`} is forecast at low risk ${esc(when)}.</p>`}
     ${E.lowerThan ? group('moderate', 'at moderate risk', `Moderate risk ${when}: lower than here`, E.moderate) : ''}
     ${group('plain', 'with no daily level', 'No daily level', E.plain, 'No monitored overflow was found upstream of these. That is not the same as low risk.')}
-    ${group('advice', 'under official advice', 'Under official advice', E.advice, 'Follow the advice first, whatever the level beside it.')}
+    ${group('advice', 'where swimming is advised against or not permitted', 'Swimming advised against or not permitted', E.advice, 'Follow the advice or rule first, whatever the level beside it.')}
     ${E.folded.length ? `<details class="raised"><summary>${E.folded.length === 1 ? 'One place' : `${E.folded.length} places`} ${E.lowerThan ? 'at high or very high risk' : 'at moderate risk or higher'} ${esc(when)}</summary>${rows(E.folded, day)}</details>` : ''}
     ${outsideNear(s, day, from, here ? 'you' : '', cut, all)}
     <p class="meta">Miles in a straight line. Low risk is the forecast for sewage pollution, not a safety check. <a href="${planLink(day, { from: { name: s.name.slice(0, 80), lat: Math.round(s.lat * 1e4) / 1e4, lon: Math.round(s.lon * 1e4) / 1e4 } })}">Plan a swim from here</a></p></section>`);
@@ -2933,6 +2949,15 @@ function pnDays(s, day) {
 }
 // What was measured here: the last count from a laboratory, with its date, on a label of its own. Never beside the
 // forecast's level as if it were the same thing, and where none is held it says so.
+// Samples this site publishes on a page of their own (local_samples, build_site.attach_local_samples): a local group's at
+// the place, or a water company's from a point along the river. How many, whose and to when; the counts are on the page.
+function localSaid(s) {
+  const got = details.get(s.id), l = got && got.detail && got.detail.local_samples;
+  if (!l || !l.samples || !l.last || !/^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/.test(l.href || '')) return '';
+  const along = Number.isFinite(l.along_m) && /^(up|down)stream$/.test(l.direction || '') ? `about ${l.along_m < 1000 ? `${num(Math.max(10, Math.round(l.along_m / 10) * 10))} m` : `${num(l.along_m / 1000, 1)} km`} ${l.direction}` : '';
+  return `<p class="w-count none"><b>${num(l.samples)} past samples${along ? ' nearby' : ' here'}</b></p>
+    <p>Taken by ${esc(l.by)} ${along ? `${along}, on ${esc(l.place)}` : `at ${esc(l.place)}`}, ${esc(gsDay(l.first))} to ${esc(gsDay(l.last))}. They are past readings, not today's water, and they do not change the forecast. <a href="${esc(l.href)}">See every count</a></p>`;
+}
 function pnMeasured(s) {
   const ls = s.lab_sample, t = s.ecoli_typical, c = s.classification, days = ls && ls.taken_at ? Math.floor((now() - Date.parse(ls.taken_at)) / 864e5) : null;
   const rate = c && c.class ? `<p class="w-rate"><b>Rated ${esc(String(c.class).toLowerCase())}</b>${c.year ? ` for ${esc(c.year)}` : ''} by the Environment Agency, from its samples over up to four seasons.</p>` : '';
@@ -2942,7 +2967,7 @@ function pnMeasured(s) {
       <p class="w-count"><b>${esc(ls.qualifier || '')}${num(ls.ecoli)}</b> E.&nbsp;coli per 100 ml</p>
       <p>A laboratory count of one sample. It is a past reading, not today's water: after rain a count can change within hours.${t ? ` ${num(t.over_line)} of ${num(t.samples)} samples here from ${esc(t.first_year)} to ${esc(t.last_year)} were over 900.` : ''}</p>${rate}`;
   else { const g = groupsSaid(s), read = g && !/^Reading/.test(g);
-    body = read ? `<div class="w-group">${g}</div>${rate}` : `<p class="w-count none"><b>No water test held here</b></p><p>${s.sepa ? "SEPA's own lab samples are on its page. SwimSignal does not hold them." : 'SwimSignal holds no laboratory sample for this place.'} ${s.error ? 'So there is neither a forecast nor a measurement to go on here.' : 'The level above is a prediction, and no count here can confirm it.'}</p>${rate}`; }
+    body = read ? `<div class="w-group">${g}</div>${rate}` : localSaid(s) ? localSaid(s) + rate : `<p class="w-count none"><b>No water test held here</b></p><p>${s.sepa ? "SEPA's own lab samples are on its page. SwimSignal does not hold them." : 'SwimSignal holds no laboratory sample for this place.'} ${s.error ? 'So there is neither a forecast nor a measurement to go on here.' : 'The level above is a prediction, and no count here can confirm it.'}</p>${rate}`; }
   return `<section class="w-label" aria-labelledby="meas-h"><h2 id="meas-h"><span class="w-kind">Measured</span>The last water test</h2>${body}<p class="meta">${go}</p></section>`;
 }
 function pnPlaceHtml(s) {
@@ -3172,7 +3197,7 @@ const swimmersHtml = s => typeof mountReviews !== 'function' || !reviewable(s) ?
 function reviewsPart(s, day) {
   if (typeof mountReviews !== 'function' || !reviewable(s)) return '';
   const a = P.answer(s, day, DATA, now()), raised = rank(a.level) >= 1, off = P.official(s);
-  const first = off ? 'There is official advice about this place. Good reviews do not change that.' : raised ? `${esc(P.levelWords(a.level))} is forecast for ${esc(dayWord(day))}. Good reviews do not change that.` : '';
+  const first = off ? `Read the ${esc(off.noun)} at the top of this page first. Good reviews do not change it.` : raised ? `${esc(P.levelWords(a.level))} is forecast for ${esc(dayWord(day))}. Good reviews do not change that.` : '';
   return `<section class="swimmers w-rev" id="swimmers" aria-labelledby="swimmers-h"><h2 id="swimmers-h">Reviews</h2>
     <p class="rv-limit${first ? ' raised' : ''}">${first ? `<b>${first}</b> ` : ''}Reviews say what a place is like. They are not a test of the water, and they do not change the forecast.</p><div id="swimmers-slot"></div></section>`;
 }
@@ -3364,7 +3389,7 @@ function draw(opts = {}) {
   } else {
     window.scrollTo(0, y);
     const again = sel && app.querySelector(sel);
-    if (again) { again.focus({ preventScroll: true }); if (caret !== null && again.setSelectionRange) again.setSelectionRange(caret, caret); }
+    if (again) { refocus(again); if (caret !== null && again.setSelectionRange) again.setSelectionRange(caret, caret); }
   }
   // "Your journal", from a swim just logged or from a link (saved/#journal): the journal, not the top of Saved.
   if (key !== lastKey && route.view === 'saved' && location.hash === '#journal' && typeof journalFocus === 'function') journalFocus();
@@ -3427,7 +3452,8 @@ function setWhen({ day, hour }) {
 // A swim as a link: the place, its day and its hour, always written out, so it opens the same tomorrow.
 function shareSwim(s, day, hour, said) {
   const url = window.PVShare ? window.PVShare.placeUrl(s, day, hour) : new URL(link({ id: s.id, day, hour }), document.baseURI).href;
-  const at = `${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? ` at ${hour}:00` : ''}`, title = `${s.name}, ${at}: ${P.levelWords(dayLevel(s, day)).toLowerCase()} for the day (SwimSignal forecast)`;
+  const at = `${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? ` at ${hour}:00` : ''}`, o = P.official(s),
+    title = `${s.name}, ${at}: ${o && o.restricts ? `${o.brief}. ${P.apartWords(s, day)}` : P.levelWords(dayLevel(s, day)).toLowerCase()} for the day (SwimSignal forecast)`;
   if (navigator.share) navigator.share({ title, url }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => said(`Link copied. It opens this place on ${at}.`.replace('on today', 'today')), () => said(`Could not copy. The link is: ${url}`));
   else said(`Could not copy. The link is: ${url}`);
@@ -3620,6 +3646,7 @@ app.addEventListener('click', e => {
   // plan/ and saved/ are these pages' own too, where they are the site's: the live scripts link to Saved by that
   // address (host.js, savedPath), and two of them (journal.js, outing.js) stop the browser following their link
   // because their own page opens Saved itself. Here this handler is what opens it, so it must take the address.
+  if (a && a.closest('.labx, .found')) keepLeft(a);   // to a research page, which is another document
   if (rel === null || !(rel === '' || /^(spot\/[A-Za-z0-9_-]+|plan|saved)\/$/.test(rel))) return;
   if (a.getAttribute('href').startsWith('#')) return;
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
@@ -3646,6 +3673,20 @@ document.addEventListener('click', e => {
 // Back returns to where the page was left: the list of places elsewhere, not the top of the page.
 const leftAt = new Map();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// A research page is another document (22 December 2026): Back from one loaded this page afresh, at its top with the sheet
+// shut. The link followed and its sheet are kept with this entry in the browser's history, and found again on the way back,
+// for the few seconds the page is still filling in, or until the reader does something.
+function keepLeft(a) { const sec = a.closest('.sec.open'); try { history.replaceState({ ...history.state, left: { href: a.getAttribute('href'), sec: sec ? sec.dataset.sec : '' } }, ''); } catch (e) { /* Back then opens at the top */ } }
+function returnToLeft() {
+  const left = (history.state || {}).left, nav = typeof performance !== 'undefined' && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  if (!left || !nav || nav.type !== 'back_forward') return;
+  let tries = 0, timer = 0; const stop = () => { clearInterval(timer); for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, stop); };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, stop, { passive: true });
+  timer = setInterval(() => { if (++tries > 12) { stop(); return; }
+    const sec = left.sec && app.querySelector(`section.sec[data-sec="${CSS.escape(left.sec)}"]`); if (sec && !sec.classList.contains('open')) openSec(sec);
+    const a = [...app.querySelectorAll('.labx a[href], .found a[href]')].find(x => x.getAttribute('href') === left.href); if (!a) return;
+    if (tries === 1 || document.activeElement !== a) a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'center' }); }, 250);
+}
 // The fold over a visitor's data, and the tested section's, stay as they were left when the page is drawn again (a
 // details' toggle does not bubble).
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'your-data') dataOpen = e.target.open;
@@ -3697,7 +3738,7 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
       if (m) m.insertAdjacentHTML('afterbegin', '<p class="notice" role="note"><b>The latest forecast could not be read.</b> This page shows the forecast as it was when the page was made. Check the connection and load it again.</p>');
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
-  draw({ first: true }); saveEarly(true); syncSoon();
+  draw({ first: true }); saveEarly(true); syncSoon(); returnToLeft();
   window.setInterval(refreshGauge, 60000);
   document.addEventListener('visibilitychange', refreshGauge);
 })();

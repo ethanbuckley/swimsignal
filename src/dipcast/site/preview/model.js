@@ -113,14 +113,23 @@ function official(s) {
   const items = eaTodayAdvice(s);
   if (!items.length) return null;
   const restricts = eaTodayRestricts(s);
-  return { restricts, title: restricts ? 'Official advice' : 'Official notice',
+  // `label` names the notice wherever its short form is shown ("Official advice", "Local rule"), `ask` what to do about it,
+  // `notice` whether any of it is an official pollution notice (local advice alone is not: eatoday.js, eaTodayLocal).
+  return { restricts, title: eaTodayTitle(s), label: eaTodayLabel(s), noun: eaTodayNoun(s), lead: eaTodayLead(s), mark: eaTodayMark(s), ask: restricts ? 'Follow it first.' : 'Read it first.', notice: eaTodayNotices(s).length > 0,
     items: items.map(o => ({ line: o.line, publisher: o.publisher, link: httpsLink(o.link) ? o.link : '', checked: eaTodayChecked(o) })),
-    first: `${restricts ? 'Follow this advice first' : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.`,
+    first: `${restricts ? `Follow this ${eaTodayWhat(s)} first` : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.`,
     act: eaTodayAct(s), brief: eaTodayBrief(s) };
 }
 
 // ------------------------------------------------------------------------------------------------ the five days
 const levelWords = l => COVER[l] || (ORDER[l] !== undefined ? `${capFirst(l)} risk` : 'No forecast for this day');
+// The level where swimming is advised against or not permitted. "Low risk" there reads as leave to swim, so the words
+// say what the level is of: the spill risk where that set it, else the pollution risk (a rating, a sample, the estimate).
+function apartWords(s, iso) {
+  const l = dayLevel(s, iso); if (ORDER[l] === undefined) return levelWords(l);
+  const row = dayRows(s).find(d => d.date === iso);
+  return `${row && spillSet(s, row.r) ? 'Sewage spill' : 'Pollution'} risk: ${l}`;
+}
 const shortLevel = l => ORDER[l] !== undefined ? capFirst(l) : plainLevel(l) ? 'No daily level' : 'No forecast';
 const cls = l => ORDER[l] !== undefined ? 'lv-' + l.replace(' ', '') : plainLevel(l) ? 'lv-clear' : 'lv-none';
 // The rain runs' range on days 3 to 5, where the bar is the spill risk's own (index.html, bandPlace and bandSaid).
@@ -139,10 +148,10 @@ function dayRows(s) {
 // The five tabs for a place: every date the forecast covers, with this place's level on it. A place with no daily
 // forecast has one level for every day, and its tabs say so.
 function dayTabs(s, data) {
-  const rows = dayRows(s), by = new Map(rows.map(r => [r.date, r])), l = level(s);
+  const rows = dayRows(s), by = new Map(rows.map(r => [r.date, r])), l = level(s), o = official(s), apart = o && o.restricts;   // apart: the level says what it is of
   return dates(data).map(d => { const r = by.get(d), lv = daily(s) ? (r && r.level) || NO_FORECAST : l;
     return { date: d, name: tabName(d), dom: noon(d).getDate(), level: lv, cls: daily(s) ? cls(lv) : '', short: daily(s) ? shortLevel(lv) : '',
-      said: `${capFirst(longDate(d))}: ${daily(s) ? (r && r.level ? `${r.level} risk` : 'no forecast') : levelWords(l).toLowerCase() + ', the same every day'}` }; });
+      said: `${capFirst(longDate(d))}: ${daily(s) ? (r && r.level ? apart ? apartWords(s, d).replace(/^./, x => x.toLowerCase()) : `${r.level} risk` : 'no forecast') : levelWords(l).toLowerCase() + ', the same every day'}` }; });
 }
 // The first later day whose level is lower than the day shown: [date, level], low first, else moderate. Never at a
 // water rated poor (every day is at least high) or under official advice restricting swimming. Never a day before the
@@ -310,6 +319,7 @@ function answer(s, iso, data, nowMs) {
       const x = row.x, total = (s.upstream_summary || {}).overflows || 0, say = spillingSaid(x, total, dayWord(iso), tooFar(s) > 0);
       out.cls = cls(r.level); out.level = r.level; out.score = row.score;
       out.head = spills ? `${capFirst(r.level)} ${HEAD_SCOPE}` : `${capFirst(r.level)} risk`;
+      if (o && o.restricts) { out.head = apartWords(s, iso); out.cls = 'lv-ink'; }
       if (r.by === 'record') out.why.push(ratedPoor(s) && inBathingSeason(iso) ? 'Rated poor, with advice against bathing. Every day here is at least high risk.' : 'Rated poor, so every day here is at least high risk.');
       else if (!spills) out.why.push(capFirst(dayBecause(s, r)) + '.');
       else if (r.now) out.why.push(capFirst(nowBecause(s, r)) + '.');
@@ -357,9 +367,9 @@ function answer(s, iso, data, nowMs) {
   const cl = iso === today() && typeof clarityNow === 'function' ? clarityNow(s, nowMs) : null;
   if (cl) out.conditions.push({ k: 'River cloudiness', v: cl.value,
     note: cl.word ? `${cl.where}, ${cl.when}. Not a bacteria test.` : `${cl.where}${cl.when ? `, last read ${cl.when}` : ''}` });
-  if (o) out.apart = `This level is SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} above is separate.`;
+  if (o) out.apart = `This level is SwimSignal's forecast. The ${o.noun} above is separate.`;
   // The Environment Agency's own advice for today cannot be read by the build or the page: said, with where to look.
-  if (!o && eaUnchecked(s)) out.unchecked = { text: "SwimSignal cannot see today's official advice here.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: "Check the Environment Agency's advice" };
+  if (!(o && o.notice) && eaUnchecked(s)) out.unchecked = { text: "SwimSignal cannot see today's official advice here.", link: httpsLink((s.classification || {}).url) ? s.classification.url : '', words: "Check the Environment Agency's advice" };
   return out;
 }
 
@@ -381,9 +391,9 @@ function pictureOf(s, iso, data, nowMs) {
     return { date: d.date, name: d.name, level: lv, tone: lv ? toneOf(lv) : 'na', word: !on ? '–' : lv ? capFirst(lv) : 'No data', risk: lv ? 'risk' : '',
       rain: x && !isNil(x.rain_48h_mm) ? rainSaid(x.rain_48h_mm) : '–' }; });
   return { brand: 'SwimSignal', name: s.name, on,
-    notice: brief ? `Official: ${brief}. ${eaTodayFirst(s)}; the level is SwimSignal's sewage forecast only.` : '',
+    notice: brief ? `${eaTodayLead(s)}: ${brief}. ${eaTodayFirst(s)}; the level is SwimSignal's sewage forecast only.` : '',
     when: a.dateLabel + (a.everyDay ? '. The level here is the same every day.' : ''),
-    lead: a.lead ? a.lead.replace(/\.?$/, '.') : '', head: a.head, level: a.level, tone: toneOf(a.level),
+    lead: a.lead ? a.lead.replace(/\.?$/, '.') : '', head: a.head, level: a.level, tone: a.cls === 'lv-ink' ? 'ink' : toneOf(a.level),
     why: [a.modelled, ...a.why].filter(Boolean),
     // Today's advice not checked where the page says so (not under an official notice), in the picture's short words.
     notes: [walesWords(s, true), trialWords(s, true), a.unchecked ? "Today's EA advice not shown: see the EA's page" : ''].filter(Boolean),
@@ -407,8 +417,8 @@ function chatTextOf(s, iso, data, nowMs, url, hour = null) {
   const head = !on && plainLevel(l) ? `${a.head}, so no sewage spill level here`
     : !on && / risk$/.test(a.head) && a.why[0] ? `${a.head}, ${lower(a.why[0]).replace(/\.$/, '')}` : a.head;
   const parts = [`${s.name}, ${day}:`];
-  if (o && o.brief) parts.push(`Official: ${o.brief}. ${eaTodayFirst(s)}. SwimSignal:`);
-  parts.push(`${a.lead ? `${a.lead.replace(/\.$/, '')}. ` : ''}${head} (${o && o.brief ? 'a forecast, not a water test' : CHAT_NOT}).`);
+  if (o && o.brief) parts.push(`${o.lead}: ${o.brief}. ${eaTodayFirst(s)}. ${o.restricts && !a.lead ? "SwimSignal's" : 'SwimSignal:'}`);
+  parts.push(`${a.lead ? `${a.lead.replace(/\.$/, '')}. ` : ''}${o && o.restricts && !a.lead ? lower(head) : head} (${o && o.brief ? 'a forecast, not a water test' : CHAT_NOT}).`);
   const w = ((s.weather || {}).days || []).find(d => d.date === iso);
   if (w && !isNil(w.tmax) && !isNil(w.wind_kmh) && w.sunrise && w.sunset) parts.push(`High ${w.tmax}°, wind ${w.wind_kmh} km/h, light ${w.sunrise} to ${w.sunset}.`);
   const wt = waterTemp(s, iso, nowMs);
@@ -463,8 +473,8 @@ function ledger(s, iso, data, nowMs) {
     : r.by === 'water' ? 'Set by the E. coli estimate below, which is higher than the sewage spill risk.'
     : r.by === 'sample' ? 'Set by a recent Environment Agency sample over 900 E. coli per 100 ml.'
     : r.by === 'algae' ? "Set by algae at the Environment Agency's last check." : '';
-  rows.push({ key: 'level', label: `Level ${when}`, value: `${capFirst(r.level)} risk`, cls: cls(r.level),
-    lines: [setBy, o ? `SwimSignal's forecast. The official ${o.restricts ? 'advice' : 'notice'} is separate and comes first.` : ''].filter(Boolean) });
+  rows.push({ key: 'level', label: `Level ${when}`, value: o && o.restricts ? apartWords(s, iso) : `${capFirst(r.level)} risk`, cls: o && o.restricts ? 'lv-ink' : cls(r.level),
+    lines: [setBy, o ? `SwimSignal's forecast. The ${o.noun} is separate and comes first.` : ''].filter(Boolean) });
   // The modelled score: its own word, which the level above may be higher than.
   const x = row.x, say = spillingSaid(x, total, when, tooFar(s) > 0), join = tileLine(s, 'spill', iso);
   rows.push({ key: 'spill', label: 'Sewage spill risk, modelled', value: `${row.score} of 100`, word: row.own, cls: cls(row.own),
@@ -722,7 +732,7 @@ const markDay = iso => { const k = `${today()} ${iso}`; if (!markDays.has(k)) ma
 function placeRow(p, iso, from = null, data = null) {
   const l = dayLevel(p, iso), o = official(p), km = from ? kmBetween(from, p) : null;
   return { id: p.id, name: p.name, water: p.river && !fold(p.name).includes(fold(p.river)) ? p.river : '', area: p.area || '', km,
-    said: km === null ? '' : milesSaid(km, compass(from, p)), level: l, words: levelWords(l), cls: cls(l), notice: o ? o.brief : '', restricts: !!(o && o.restricts),
+    said: km === null ? '' : milesSaid(km, compass(from, p)), level: l, words: o && o.restricts ? apartWords(p, iso) : levelWords(l), cls: cls(l), notice: o ? o.brief : '', noticeLabel: o ? o.lead : '', restricts: !!(o && o.restricts),
     week: daily(p) ? dayRows(p).map(r => ({ date: r.date, cls: cls(r.level || NO_FORECAST), on: r.date === iso,
       said: `${markDay(r.date)}: ${r.level ? `${r.level} risk` : 'no forecast'}` })) : [],
     group: o && o.restricts ? 'advice' : ORDER[l] === undefined ? 'plain' : l === 'low' ? 'low' : 'raised' };
@@ -988,8 +998,8 @@ function planRows(found, iso, from) {
   return found.groups.map((g, i) => ({ key: ['low', 'plain', 'raised', 'none'][i], head: PLAN_HEADS[i], rows: g.map(o => ({ ...placeRow(o.s, iso), km: o.miles * KM_PER_MILE, said: far(o) })) })).filter(g => g.rows.length);
 }
 // Every place as a point for the map, on one day: where it is, its level's class and whether official advice rings it.
-const mapPoints = (spots, iso) => spots.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => { const l = dayLevel(p, iso);
-  return { id: p.id, name: p.name, lat: p.lat, lon: p.lon, level: l, cls: cls(l), words: levelWords(l), advised: !!official(p) }; });
+const mapPoints = (spots, iso) => spots.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => { const l = dayLevel(p, iso), o = official(p);
+  return { id: p.id, name: p.name, lat: p.lat, lon: p.lon, level: l, cls: cls(l), words: o && o.restricts ? `${o.brief}. ${apartWords(p, iso)}` : levelWords(l), advised: !!o }; });
 // The overflows upstream as points for the map: the line's own items (riverLine) at their positions in the upstream
 // file, so the map's mark, name and words for an overflow are the line's and the two cannot disagree.
 function overflowPoints(items, up) {
@@ -1174,7 +1184,7 @@ function briefing(s, data, nowMs) {
   const days = daily(s) ? dayTabs(s, data).slice(0, BRIEF_DAYS).map(t => ({ date: t.date, name: capFirst(dayNm(t.date)), cls: t.cls, short: t.short })) : [];
   const facts = [overflowFact(s, data, nowMs), riverFact(s, nowMs), waterFact(s, iso, nowMs), rainFact(s, iso, nowMs)].filter(Boolean);
   return { id: s.id, name: s.name, kind: s.kind, area: s.area || '', water: s.river && !fold(s.name).includes(fold(s.river)) ? s.river : '',
-    head: a.head, cls: a.cls, lead: a.lead, why: a.why[0] || '', official: o ? { brief: o.brief, restricts: o.restricts } : null,
+    head: a.head, cls: a.cls, lead: a.lead, why: a.why[0] || '', official: o ? { brief: o.brief, restricts: o.restricts, label: o.label, ask: o.ask } : null,
     days, facts, cold: a.cold || '', limits: briefLimits(s, iso) };
 }
 
@@ -1186,7 +1196,7 @@ function briefing(s, data, nowMs) {
 function briefNote(s, data, nowMs) {
   const n = s.now || {}, c = liveCover(s), rs = s.river_state, wt = waterTemp(s, today(), nowMs);
   const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
-  const cl = s.classification, o = official(s);
+  const cl = s.classification, o = eaTodayBrief({ official: s.official });   // not local advice: it stands all year
   return { id: s.id, day: today(), at: nowMs, forecast: String(data.generated_at),
     days: daily(s) ? dayRows(s).map(r => ({ date: r.date, level: r.level || null })) : [],
     plain: daily(s) ? null : level(s), discharging: known ? k : null,
@@ -1194,7 +1204,7 @@ function briefNote(s, data, nowMs) {
     water: wt && !wt.ahead && !wt.dated ? parseFloat(String(wt.value).replace(/^About /, '')) : null,
     measured: wt && /^Measured/.test(wt.note) ? { c: s.water_temp.temp_c, at: Date.parse(s.water_temp.observed_at), where: String(s.water_temp.where || '').slice(0, 80) } : null,
     wx: noteWeather(s, data),
-    rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.brief.slice(0, 300) : null };
+    rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.slice(0, 300) : null };
 }
 // Each forecast day's weather, for a note: the warmest air, the wind, and two days' rain where none of it is missing.
 function noteWeather(s, data) {
@@ -1273,7 +1283,7 @@ function briefSince(prev, cur, nowMs) {
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
   nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
-  savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
+  apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
   briefing, briefNote, briefNoteOK, readBriefNotes, briefAnchor, keepBriefNotes, briefSince,

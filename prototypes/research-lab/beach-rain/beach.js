@@ -69,7 +69,7 @@
     const named = BEACHES.filter(id => NAMES[id]);
     if (!named.length) return;
     const el = $('beaches');
-    el.innerHTML = `<h2 id="beaches-h">${int(named.length)} beaches in this exhibit</h2>`
+    el.innerHTML = `<h2 id="beaches-h">${int(named.length)} beaches on this page</h2>`
       + `<p class="meta">Each name opens that beach's page. "Here" shows the beach above.</p>`
       + `<details><summary>Every beach, by name</summary><ul>${named.map(id => `<li><a href="${esc(pageOf(id))}">${esc(nameOf(id))}</a> <a class="here" href="#bw=${esc(encodeURIComponent(id))}" data-id="${esc(id)}" aria-label="${esc(nameOf(id))} in this exhibit">Here</a></li>`).join('')}</ul></details>`;
     el.hidden = false;

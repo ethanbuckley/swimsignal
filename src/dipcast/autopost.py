@@ -36,6 +36,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from dipcast import cards
+from dipcast.local_advice import LOCAL_ADVICE
 
 log = logging.getLogger(__name__)
 
@@ -192,9 +193,10 @@ def forecast_days(rec: dict) -> list[dict]:
     return [x for x in rec.get("days") or [] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.get("date") or "")]
 
 
-def held(rec: dict) -> bool:
-    """A level held by a rating or official advice, not by spills: not news when it is high."""
-    return bool(rec.get("official")) or any(x.get("by") == "rated poor" for x in forecast_days(rec))
+def held(rec: dict, sid: str) -> bool:
+    """A level held by a rating or official advice, not by spills: not news when it is high. And a place where swimming is
+    advised against or not permitted (local_advice.py), which a post must never offer."""
+    return bool(rec.get("official")) or sid in LOCAL_ADVICE or any(x.get("by") == "rated poor" for x in forecast_days(rec))
 
 
 def daily(rec: dict) -> bool:
@@ -273,7 +275,7 @@ def candidates(issue: Issue, prev: Issue | None, places: dict[str, Place]) -> li
         rising = {}
         for s in live:
             r = recs[s]
-            if held(r):
+            if held(r, s):
                 continue
             days = forecast_days(r)
             now = r.get("nowLevel") or (days[0]["level"] if days else None)
@@ -306,7 +308,7 @@ def candidates(issue: Issue, prev: Issue | None, places: dict[str, Place]) -> li
         for s in live:
             r = recs[s]
             at = r.get("clears")
-            if held(r) or r.get("nowLevel") not in HIGH or not at:
+            if held(r, s) or r.get("nowLevel") not in HIGH or not at:
                 continue
             t = datetime.fromisoformat(at)
             if not (issue.issued_at < t <= issue.issued_at + timedelta(hours=36)):
@@ -328,7 +330,7 @@ def candidates(issue: Issue, prev: Issue | None, places: dict[str, Place]) -> li
             sun = (today + timedelta(days=6 - wd)).isoformat()
             worst = {}
             for s in live:
-                if held(recs[s]):
+                if held(recs[s], s):
                     continue
                 a, b = day_level(recs[s], sat)[0], day_level(recs[s], sun)[0]
                 if a in LEVELS and b in LEVELS:
@@ -343,7 +345,7 @@ def candidates(issue: Issue, prev: Issue | None, places: dict[str, Place]) -> li
                                      {"sat": sat, "sun": sun, "lows": lows, "highs": highs, "plain": plain,
                                       "worst": worst}))
         if today.weekday() == 6 and len(live) >= 3:
-            five = {s: [x["level"] for x in forecast_days(recs[s])] for s in live if not held(recs[s])}
+            five = {s: [x["level"] for x in forecast_days(recs[s])] for s in live if not held(recs[s], s)}
             lows = [s for s, lv in five.items() if len(lv) == 5 and all(x == "low" for x in lv)]
             ups = [s for s, lv in five.items() if any(x in HIGH for x in lv)]
             if lows:

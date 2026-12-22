@@ -440,3 +440,37 @@ def test_the_pages_that_ask_an_exhibits_question_link_it():
         for e in exhibits:
             assert (lab / e / "index.html").is_file(), e
             assert re.search(rf'href="/?lab/{e}/"', s) or f"route('{e}'" in s, (page, e)
+
+
+def test_an_unnamed_overflow_does_not_stop_a_spots_river_page(tmp_path, monkeypatch):
+    """22 December 2026: 11 spots upstream of an overflow with no name (Southern Water, SWS90148, one of them) had a
+    paths file with NaN in it, which no browser can read, so the page about their river stayed empty."""
+    from types import SimpleNamespace
+
+    import lab_pollution_paths as lpp
+    import pandas as pd
+    monkeypatch.setattr(lpp, "locate_pin", lambda *a, **k: SimpleNamespace(trace_node=1, mode="river", x=0.0, y=0.0))
+    monkeypatch.setattr(lpp, "path_links", lambda *a: set())
+    monkeypatch.setattr(lpp, "bng_to_lonlat", lambda x, y: (0.0, 51.0))
+    monkeypatch.setattr(lpp, "upstream_overflows", lambda *a, **k: pd.DataFrame([
+        {"site_id": "A", "site_name": float("nan"), "company": "W", "receiving_watercourse": float("nan"), "lat": 51.1, "lon": 0.1,
+         "lta_spills": float("nan"), "travel_h": 2.0, "weight": 0.5, "decay": 0.6, "dilution": 0.9, "distance_m": 1000.0}]))
+    links = pd.DataFrame({"form": [], "geometry": []})
+    links.geometry = links["geometry"]
+    net = SimpleNamespace(upstream_edges=lambda *a: [], links=links)
+    spots = pd.DataFrame([{"id": "s", "name": "S", "lat": 51.0, "lon": 0.0, "kind": "river", "river": "R", "area": "X"}])
+    lpp.export(tmp_path, spots, net, None, {}, say=lambda m: None)
+
+    def refuse(x):
+        raise AssertionError(f"not JSON: {x}")
+    for f in ("s.json", "index.json"):
+        json.loads((tmp_path / f).read_text(), parse_constant=refuse)
+    assert json.loads((tmp_path / "s.json").read_text())["overflows"][0]["name"] is None
+
+
+def test_a_lake_with_no_clear_reading_still_opens(site):
+    """Its `latest` is there with an empty date (the three Hampstead ponds and Henleaze Lake, 22 December 2026)."""
+    lakes = json.loads((build_site.ROOT / "data" / "research" / "lake_observations.v1.json").read_text())["lakes"]
+    assert any(x["latest"] and x["latest"]["date"] is None for x in lakes)
+    js = (site / "lab" / "lake-from-space" / "exhibit.js").read_text()
+    assert "say: at.latest?.date ?" in js and "const latest = l.latest?.date ? l.latest : null;" in js

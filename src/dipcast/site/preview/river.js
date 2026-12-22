@@ -280,7 +280,9 @@ function chartSvg(doc, rs, hours, nowMs, w) {
   }
   const span = hours >= 168 ? '7 days' : `${hours} hours`;
   const gaps = sum.gaps ? ` ${sum.gaps === 1 ? 'One gap' : `${sum.gaps} gaps`} where the gauge sent no reading.` : '';
-  const said = `Last ${span}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m (the reading above, ${rcTime(sum.last.t)}). Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
+  // Where the readings start over an hour into the window, the change is over less than the window: say from when.
+  const late = sum.first.t - t0 > 36e5, since = rcWhen(sum.first.t);
+  const said = `${late ? `Since ${since}` : `Last ${span}`}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m (the reading above, ${rcTime(sum.last.t)}). Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
   const what = ahead.length ? `Every reading in the last ${span} and the forecast` : `Every reading in the last ${span}`;
   const note = !rng ? 'This gauge has no usual range.'
     : where === 'inside' ? `${what} ${ahead.length ? 'were' : 'was'} inside ${rcRangeWords(rng, doc.source)}.`
@@ -291,7 +293,7 @@ function chartSvg(doc, rs, hours, nowMs, w) {
   const src = doc.source === 'SEPA' ? 'Readings: SEPA, Open Government Licence.' : 'Readings: Environment Agency, Open Government Licence.';
   // The span's three figures, and under them what the figures leave out: gaps, what the bars are, and whose readings.
   const moved = sum.last.mm - sum.first.mm, day = p => rcWhen(p.t);
-  const span3 = rcFigs([[`Over ${span}`, Math.abs(moved) < 5 ? 'No change' : `${moved > 0 ? 'Up' : 'Down'} ${rcM(Math.abs(moved))} m`, `${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m`],
+  const span3 = rcFigs([[late ? `Since ${rcUk(sum.first.t, { weekday: 'short' })} ${rcTime(sum.first.t)}` : `Over ${span}`, Math.abs(moved) < 5 ? 'No change' : `${moved > 0 ? 'Up' : 'Down'} ${rcM(Math.abs(moved))} m`, `${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m`],
     ['Highest', `${rcM(sum.hi.mm)} m`, day(sum.hi)], ['Lowest', `${rcM(sum.lo.mm)} m`, day(sum.lo)]]) + `<p class="meta" aria-hidden="true">${rcEsc(`${gaps}${fc} ${src}`.trim())}</p>`;
   const geo = { w, h, padT, padB, t0, t1, lo, hi, pts: pts.filter(p => p.mm !== null).map(p => ({ t: p.t, mm: p.mm, x: x(p.t), y: y(p.mm) })),
     slots: pts.map(p => ({ t: p.t, gap: p.mm === null, x: x(p.t) })),

@@ -184,7 +184,7 @@ function renderLakeHead() {
   $('#lk-link').innerHTML = (isPilot(l) ? `Checked weekly` : 'Historical record only')
     + (l.site_ids && l.site_ids.bathing_water ? `<br><a href="${LAB.spotURL(l.lake_id)}">Today's forecast for ${esc(l.name)}</a>` : '');   // a bathing water is a spot
   const lab = l.lab.map(x => x.value);
-  const latest = l.latest;
+  const latest = l.latest?.date ? l.latest : null;   // it is there, with no date, where no clear reading was ever made
   const age = latest ? daysBetween(latest.date, todayISO) : null;
   $('#lk-facts').innerHTML = [
     ['Latest clear reading', latest ? fmt(latest.date) : 'none', latest ? `${plural(age, 'day')} ago` : small(l) ? 'too small for 20 m pixels' : ''],
@@ -351,7 +351,7 @@ function renderChart() {
   for (let v = lo; v <= hi; v *= 10) g += `<line x1="${padL}" x2="${W - padR}" y1="${yL(v)}" y2="${yL(v)}" stroke="var(--hair)"/><text x="${padL - 8}" y="${yL(v) + 4}" text-anchor="end">${v >= 1 ? v : v.toFixed(1)}</text>`;
   g += `<text class="lane-label" x="${padL}" y="${laneA[0] - 18}">Satellite index (NDCI)</text>`;
   g += `<text class="lane-label" x="${padL}" y="${laneB[0] - 12}">Lab chlorophyll, µg/l (log scale)</text>`;
-  if (!labs.length) g += `<text x="${padL + 12}" y="${(laneB[0] + laneB[1]) / 2 + 4}" style="font:12px var(--font-text);fill:var(--faint)">${l.lab.length ? `No lab sample at this point in ${y}` : 'The Environment Agency takes no chlorophyll samples at this point'}</text>`;
+  if (!labs.length) g += `<text x="${padL + 12}" y="${(laneB[0] + laneB[1]) / 2 + 4}" style="font:12px var(--font-text);fill:var(--faint)">${l.lab.length ? `No lab sample at this point in ${y}` : narrow ? 'No chlorophyll samples at this point' : 'The Environment Agency takes no chlorophyll samples at this point'}</text>`;
   // lab samples with no clear image within a day (near-lab points): an x on the index lane's floor
   if (l.series_scope !== 'every_scene') {
     for (const s of labs) {
@@ -483,7 +483,7 @@ function renderNotes() {
 
   <div class="fnote"><span class="tag">Note 5 · how often the sky allows a look</span>
     <p class="fig">${gp.median_gap_days} days <small>median wait between clear readings, May–September</small></p>
-    <p>At the ${gp.lakes} lakes where every image was read, half the waits were ${gp.median_gap_days} days or less, but ${pct(gp.share_gaps_over_14_days)} ran past two weeks and the longest was ${gp.longest_gap_days} days. The exhibit draws those as gaps. It never joins two readings with a line.</p></div>
+    <p>At the ${gp.lakes} lakes where every image was read, half the waits were ${gp.median_gap_days} days or less, but ${pct(gp.share_gaps_over_14_days)} ran past two weeks and the longest was ${gp.longest_gap_days} days. This page draws those as gaps. It never joins two readings with a line.</p></div>
 
   <div class="fnote"><span class="tag">Note 6 · enough data to test it properly in 2027?</span>
     <p class="fig">${Math.min(...py.shallow_pairs_per_season)}–${Math.max(...py.shallow_pairs_per_season)} <small>shallow-lake pairs a summer, against a minimum of ${py.protocol_minimum.pairs}</small></p>
@@ -523,7 +523,7 @@ Promise.all([DATA + 'lake_observations.v1.json', DATA + 'lake_imagery.v1.json', 
     selectLake(LAKES[h.lake] ? h.lake : OBS.pilot.sites[0], h.date);
     const at = LAKES[h.lake];
     if (at) LAB.atPlace({ id: at.site_ids?.bathing_water ? at.lake_id : null, name: at.name, title: 'What can satellite images tell us about this lake?', sections: ['s-lake', 's-record'],
-      say: at.latest ? `How green its open water looked on clear days. The last clear reading was on ${fmt(at.latest.date)}.` : 'Nothing yet: we have no clear reading of it.',
+      say: at.latest?.date ? `How green its open water looked on clear days. The last clear reading was on ${fmt(at.latest.date)}.` : 'Nothing yet: we have no clear reading of it.',
       limit: 'It cannot tell harmful algae from harmless, or show the water today. Cloudy days are left blank.' });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); renderNotes(); drawAtlasMap(); }, 150); });
     window.addEventListener('hashchange', () => { const k = readHash(); if (k.lake && (k.lake !== S.lake || k.date !== S.date)) selectLake(k.lake, k.date); });

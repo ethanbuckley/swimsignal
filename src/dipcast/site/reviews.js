@@ -66,7 +66,7 @@ function starsHtml(v, size = 18) {
 // what visitors score, so that stars on a page with a level are not read as the water's. '' where there is nothing to say.
 function reviewHeadline(published, canWrite) {
   const st = reviewStars(published), sc = reviewScore(published), n = sc.n, many = `${n} visitor review${n === 1 ? '' : 's'}`, of = '<small>Access, facilities and overall experience</small>';
-  if (st.avg !== null) return `<b>${st.avg.toFixed(1)}</b>${starsHtml(st.avg)}<span class="sr"> out of 5 stars, </span><u>${many}</u>${of}`;
+  if (st.avg !== null) return `<b>${st.avg.toFixed(1)}</b>${starsHtml(st.avg)}<span class="sr"> out of 5 stars, </span><u>${st.n < n ? `${st.n} of ` : ''}${many}</u>${of}`;
   if (sc.pct !== null) return `<b>${sc.pct}%</b> would swim here again <u>${many}</u>${of}`;
   if (n) return `<u>${many}</u>${of}`;
   return canWrite ? '<u>No visitor reviews yet. Be the first</u>' : '';

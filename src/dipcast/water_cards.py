@@ -1,5 +1,5 @@
 """A water's share card (11 December 2026): cards/water/<id>.png at 1200 x 630, the picture a link to a water's page
-shows on Facebook or WhatsApp (its og:image), in place of the site's shared icons/og.png.
+shows on Facebook or WhatsApp (its og:image), in place of the site's shared icons/share.jpg.
 
 The card says what the page's own tiles say, read from the page's HTML (water_tiles.py), so the two cannot differ: the
 water's name, where it is, and two tiles. For a beach, the sea or water temperature and the next high water where the
@@ -37,7 +37,7 @@ FORECAST_FOOT = "SwimSignal forecasts this water. Check the official page and th
 TILE = re.compile(r'<section class="wt" id="([^"]+)"[^>]*><h2 class="wt-name">(.*?)</h2><p class="wt-face">(.*?)</p>', re.S)
 TAG = re.compile(r"<[^>]+>")
 VERSION = "1"   # drawn differently: change it, and every card is drawn again
-OG_ALT = "SwimSignal: pollution risk forecasts for river and lake swim spots"   # profile.share_tags's alt
+OG_ALT = "SwimSignal: your wild swimming companion"   # profile.share_tags's alt
 # Seconds a build may spend drawing cards (measured 11 Dec 2026: about 8 ms a card drawn and saved on an idle Mac,
 # 30 ms under load, so 906 from cold take 7 to 27 s). Past this, a water whose card is not already kept keeps the
 # shared picture, and a later build draws it; copying a kept card costs well under a millisecond.
@@ -204,8 +204,8 @@ def write(site: Path, nation: str, water: dict, page_html: str, cache: Path | No
 
 
 def with_card(page_html: str, root: str, src: str, alt_text: str) -> str:
-    """The page's preview picture swapped from the shared icons/og.png (profile.share_tags) to the water's card."""
-    old = f'<meta property="og:image" content="{escape(root + "icons/og.png")}">'
+    """The page's preview picture swapped from the shared icons/share.jpg (profile.share_tags) to the water's card."""
+    old = f'<meta property="og:image" content="{escape(root + "icons/share.jpg")}">'
     if old not in page_html:
         return page_html
     return (page_html.replace(old, f'<meta property="og:image" content="{escape(root + src)}">', 1)
