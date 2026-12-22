@@ -156,8 +156,8 @@ def test_a_profile_page_has_the_same_link_preview_tags_as_the_other_pages(tmp_pa
     assert tags["og:title"] == title == "Overflow history: Wharfe & Ilkley · SwimSignal"   # escaped once in the HTML
     assert tags["og:description"] == description and "2021 to 2025" in description
     assert tags["og:url"] == canonical == "https://example.org/spot/wharfe-ilkley/profile/"
-    assert tags["og:image"] == "https://example.org/icons/og.png" and tags["og:image"] == other["og:image"]
-    assert (bs.TEMPLATE.parent / "icons" / "og.png").exists()
+    assert tags["og:image"] == "https://example.org/icons/share.jpg" and tags["og:image"] == other["og:image"]
+    assert (bs.TEMPLATE.parent / "icons" / "share.jpg").exists()
     assert "cards/spot/" not in page   # never the spot's card with today's level
     for words in (tags["og:title"], tags["og:description"]):
         assert not re.search(r"\b(risk|safe|today|right now|forecast)\b", words, re.I), words
