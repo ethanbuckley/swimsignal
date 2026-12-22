@@ -4682,7 +4682,6 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
     if support:
         add_support_links(site)   # last, so every page written above has its foot
-    lean_assets(site)   # after every script and stylesheet is copied
     return len(ids)
 
 
@@ -7069,13 +7068,15 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
     """write_pages with this run's settings. build() and rebuild_pages() both write the pages through here, so a
     page-only build cannot be given different arguments from a full one."""
     push, email, ask = push_config(), email_config(), ask_config()
-    return write_pages(site, results, os.environ.get(COUNTER_TOKEN_ENV, "").strip(), day=generated.date().isoformat(),
+    n = write_pages(site, results, os.environ.get(COUNTER_TOKEN_ENV, "").strip(), day=generated.date().isoformat(),
                        push=push is not None, coastal=coastal, wales=wales, scotland=scotland, email=email is not None,
                        ireland=ireland, northern_ireland=northern_ireland, support=support_url(), tiles=tile_config(),
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
                        push_suits=bool(push and push.get("suits")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True)
+    lean_assets(site)   # after every script and stylesheet is copied
+    return n
 
 
 # A page-only build (docs/PAGE-ONLY-BUILDS-2026-11.md). A push to main that changes only what the pages are made from
