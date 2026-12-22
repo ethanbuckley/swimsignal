@@ -514,7 +514,7 @@ function nxArea(area, day) {
       ${daysNearHtml(mid, area.name, day, { spots: ps, miles: Infinity, title: `Low risk in ${area.name}, day by day`, distances: false, dayHref: d => link({ area: area.name, day: d }) })}</div></div>
     ${wlWave('w-foot')}
     <div class="w-bank" id="results"><section class="area-page" aria-labelledby="ap-h"><h2 id="ap-h">Every place, ${esc(dayWord(day))}</h2>
-      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}<ul class="nx-list">${w.rows.map(r => nxRow({ ...r, area: '' }, day)).join('')}</ul></div>`).join('')}</section>
+      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}<ul class="nx-list">${w.rows.map(r => nxRow({ ...r, area: '' }, day)).join('')}</ul></div>`).join('')}</section>${areaOfficialHtml(ps)}
       <p class="meta nx-issued">${nxIssued()}. Levels are for ${esc(P.headDay(day) === 'today' ? 'today' : P.longDate(day))}. A forecast, not a water test.</p>${nxCredits([id, ...ps.map(p => p.id)].filter(Boolean))}</div>
     ${foot()}
   </main>${nxTabbar()}`;
@@ -947,6 +947,19 @@ function daysNearHtml(from, name, day, o = {}) {
     <p class="fig">${fig}</p>${farther}<ol class="dn-days">${D.days.map(row).join('')}</ol>
     <p class="meta">${o.distances === false ? '' : 'Miles in a straight line. '}Low risk is the forecast for sewage pollution, not a safety check.${D.plain ? ` ${D.plain === 1 ? 'One of these has' : `${D.plain} of these have`} no monitored overflow upstream, so no daily level.` : ''}</p></section>`;
 }
+// The official waters by an area's places, under them: each said with the place it is nearest, and no level.
+function areaOfficialHtml(places) {
+  // water/index.json is read the first time it is wanted, and this part alone is filled when it arrives.
+  if (!WATERS) wantWaters(() => { const el = document.getElementById('area-official'); if (el) el.innerHTML = areaOfficialRows(places); });
+  return `<div id="area-official">${WATERS ? areaOfficialRows(places) : ''}</div>`;
+}
+function areaOfficialRows(places) {
+  const { rows, count } = P.watersByPlaces(WATERS.waters, places);
+  return !count ? '' : `<section class="block outside"><h2>Bathing waters nearby that SwimSignal does not forecast</h2>
+    <p class="sec-lede">${count === 1 ? 'One' : count} within 10 miles of a place above${count > rows.length ? `, the nearest ${rows.length} here` : ''}. Miles in a straight line.</p>
+    <ul class="outside-list">${rows.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.by)}</span></li>`).join('')}</ul>
+    <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
+}
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
   const q = (route.q || '').trim(); let out = '';
@@ -1001,7 +1014,7 @@ function resultsHtml(day) {
     // Its days (11 December 2026): the days-near tile over the area's own places, from its middle, with no distances.
     const mid = ps.length ? { lat: ps.reduce((a, p) => a + p.lat, 0) / ps.length, lon: ps.reduce((a, p) => a + p.lon, 0) / ps.length } : null;
     if (ps.length) return `${daysNearHtml(mid, route.area, day, { spots: ps, miles: Infinity, title: `In ${route.area}`, distances: false, dayHref: d => link({ area: route.area, day: d }) })}<section class="area-page">
-      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>`;
+      ${areaWaters(P.waters(ps, day)).map(w => `<div class="water${w.ordered ? ' ordered' : ''}">${w.rows.length > 1 && w.name ? `<h3>${esc(w.name)}${w.ordered ? ' <span class="meta">from the top of the river down</span>' : ''}</h3>` : ''}${rows(w.rows.map(r => ({ ...r, area: '' })), day)}</div>`).join('')}</section>${areaOfficialHtml(ps)}`;
   }
   const mine = knownSaved().map(spotOf);
   // With the briefing over the page the same places are its cards, so the rows are for another day picked only.
@@ -1525,7 +1538,8 @@ function planResultsHtml() {
   const found = planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM);
   // With every kind of water, the beaches and sea near the start follow the places SwimSignal forecasts: a plan from
   // a seaside town found nothing before them (17 December 2026).
-  const sea = PLAN.kind === 'all' ? planSeaHtml(start, name, 6) : '';
+  // Official lakes and rivers with no forecast come first of the two (22 December 2026): Plan listed only the sea's.
+  const sea = planInlandHtml(start, name) + (PLAN.kind === 'all' ? planSeaHtml(start, name, 6) : '');
   // What is counted, by the waters chosen: several listed places can be on one lake, so it is places that are counted.
   const [one, some] = ({ river: ['place on a river', 'places on rivers'], lake: ['place on a lake', 'places on lakes'], designated: ['designated bathing water', 'designated bathing waters'] })[PLAN.kind] || ['place', 'places'];
   const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from';
@@ -1554,6 +1568,15 @@ function planResultsHtml() {
 // else they are listed; each links its own page. "RNLI lifeguards in season" where the RNLI lists a unit at the
 // beach (water_pages.index; lifeguards.py), with the RNLI's licence words. The file is read once, when first needed.
 const RNLI_LICENCE = 'https://data-rnli.opendata.arcgis.com/datasets/5575e661eb8d40e9aff0f93f4e8d4c79';
+function planInlandHtml(start, name) {
+  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') box.innerHTML = planResultsHtml(); }); return ''; }
+  const { rows, count } = P.inlandNear(WATERS.waters, start, PLAN.within, 6, PLAN.kind);
+  if (!count) return '';
+  const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from';
+  return `<section class="block outside"><h2>Official bathing lakes and rivers ${esc(within)} ${esc(name)}, not forecast</h2>
+    <p class="sec-lede">${count === 1 ? 'One' : count}${count > rows.length ? `, the nearest ${rows.length} here` : ''}, nearest first. Miles in a straight line.</p>
+    ${outsideList(rows)}</section>`;
+}
 function planSeaHtml(start, name, n) {
   const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from', only = PLAN.kind === 'sea';
   const head = `<h2>Beaches and sea ${esc(within)} ${esc(name)}</h2>`;
