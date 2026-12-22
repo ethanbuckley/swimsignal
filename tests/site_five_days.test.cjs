@@ -15,6 +15,8 @@ const P = require('../src/dipcast/site/preview/model.js');
 const R_ = require(path.join(SITE, 'levels.js'));
 
 const NOW = Date.parse('2026-12-21T15:00:00Z');
+// The page's "today" reads the clock (levels.js), so the clock stands at NOW: on 22 December 2026 "Tue 22" became "Today 22".
+globalThis.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [NOW])); } static now() { return NOW; } };
 const DATES = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
 const data = (extra = {}) => ({generated_at: '2026-12-21T14:08:00+00:00', ...extra});
 const spot = (extra = {}) => ({id: 'w', name: 'River Wharfe, Burnsall', kind: 'river', river: 'River Wharfe', source: 'curated', lat: 54, lon: -2,
@@ -123,8 +125,7 @@ test('a day with no pollution level says "No forecast", not a dash', () => {
   assert.match(h.replace(/<[^>]+>/g, ' '), /No forecast/);
 });
 
-test('a day button\'s accessible name contains its visible text ("Tue 22")', t => {
-  t.mock.timers.enable({apis: ['Date'], now: NOW});   // the tab names compare with the clock's day
+test('a day button\'s accessible name contains its visible text ("Tue 22")', () => {
   const h = F.html(m(), '2026-12-21');
   assert.match(h, /aria-label="Tue 22, moderate risk">Tue<span>22<\/span>/);
   assert.match(h, /aria-label="Today 21, moderate risk"/);
