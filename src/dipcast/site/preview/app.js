@@ -40,7 +40,8 @@ function foldSec(html, k, said) {
 // A section with no tile of its own (sheet-only: Elsewhere, 8 December 2026) is opened by a button in the answer, so
 // focus goes back to that button when it shuts.
 function shutSec(sec) { secOpen.delete(sec.dataset.sec); sec.classList.remove('open'); const b = sec.querySelector('.sec-h'); if (b) b.setAttribute('aria-expanded', 'false');
-  return sec.classList.contains('sheet-only') ? document.querySelector(`[data-to="${sec.id}"]`) || b : b; }
+  if (sec.dataset.sec === 'plan-cmp') planCompareShut();
+  return sec.classList.contains('sheet-only') ? document.querySelector(sec.dataset.sec === 'plan-cmp' ? '[data-do="plan-compare"]' : `[data-to="${sec.id}"]`) || b : b; }
 // No fold inside a sheet (8 December 2026, Ethan: "drop down clutter"). Opening a tile is the reader asking for what
 // is in it, so the sheet shows all of it: every fold inside is opened, and its summary is drawn as a heading that is not
 // a control (preview.css, .sec-body summary). A fold that reads its file when opened (the evidence timeline) reads it
@@ -161,12 +162,16 @@ const NEXT = (() => { const c = document.documentElement.classList; return c ? c
 // site it is no longer published (8 December 2026): classic/ addresses go to these pages, and nothing here links it.
 const classic = (path = '') => ((PREVIEW ? '' : 'classic/') + path) || './';
 const OLD = PREVIEW ? 'the current site' : 'the earlier version';
-const link = r => { const a = P.queryFor(r); return a === './' ? HOME || './' : HOME + a; };
+// The hour of the swim (journey.js) goes along with a link to a place or to the map, as the day does, unless the link says
+// its own. It is the address's on those two, and the plan's time on Plan.
+const J = window.PVJourney || null;
+const hourNow = () => !route ? null : route.view === 'plan' ? (PLAN && J ? J.hourOf(PLAN.when) : null) : route.hour || null;
+const link = r => { const h = r.hour === undefined && (r.id || r.view === 'map') ? hourNow() : null, a = P.queryFor(h ? { ...r, hour: h } : r); return a === './' ? HOME || './' : HOME + a; };
 const dates = () => P.dates(DATA);
 // The plan kept in this browser, as the live site keeps it (plan.js, planKept): never your own position.
 const keptPlan = () => planKept(stored(PLAN_KEY), dates());
 // A plan's address: "?view=plan" and its choices after the #, as the live site writes them (plan.js, planHash).
-const planLink = (day, over = {}) => { const k = PLAN || keptPlan(); return HOME + '?view=plan' + planHash({ ...k, day: dates().includes(day) ? day : k.day || dates()[0], ...over }); };
+const planLink = (day, over = {}) => { const k = PLAN || keptPlan(); return HOME + '?view=plan' + planHash({ ...k, compare: undefined, day: dates().includes(day) ? day : k.day || dates()[0], ...over }); };
 // One header and one phone bar for every page (docs/DESIGN.md, "One header and one bar", 1 December 2026): the prose
 // pages' come from build_site.SITE_LINKS and ABOUT_PAGES, and tests/test_site_nav.py holds these to them. The phone's
 // bar holds the four places (Today, Map, Plan, Saved) and About; from 960 px the header holds Map, Plan a swim, Saved
@@ -301,7 +306,7 @@ const nxOn = v => route.screen === 'find' && !route.area && (route.view || '') =
 // The day being looked at goes with you between Plan, Map and a place's page: Plan's day is in its hash, the others'
 // in ?day=. Home and Saved show all five days, so they take none.
 const nxDay = () => { const d = route.view === 'plan' && PLAN ? PLAN.day : route.day; return dates().includes(d) ? d : null; };
-const nxHref = v => v === 'plan' ? planLink(nxDay()) : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
+const nxHref = v => v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
 // One header on every page: the mark, the four places from 960 px, and About, which lists the rest (decided 8 December
 // 2026: no menu of links behind a button).
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
@@ -339,7 +344,7 @@ const nxDayHead = () => `<ol class="nx-dayhead" aria-hidden="true">${dates().map
 // A search's places in the next look are the same rows as everywhere else in it; the current look keeps its cards.
 const foundRows = (list, day) => NEXT ? `<ul class="nx-list">${list.map(r => nxRow(r, day)).join('')}</ul>` : rows(list, day);
 const nxRow = (r, day, extra = '', num = 0) => `<li${num ? ` data-pin="${esc(r.id)}"` : ''}><a class="nx-row" href="${link({ id: r.id, day })}">${num ? `<span class="nx-tw">${nxPhoto(r.id, 'nx-thumb')}<span class="nx-num" aria-hidden="true">${num}</span></span>` : nxPhoto(r.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(r.name)}</b>`
-  + `<span class="meta">${esc([r.said, r.water || r.area].filter(Boolean).join(' · '))}</span>${nxChip(r.level)}${r.notice ? `<span class="nx-rnotice">Official: ${esc(r.notice)}</span>` : ''}</span>`
+  + `<span class="meta">${esc([r.said, r.water || r.area].filter(Boolean).join(' · '))}</span>${nxChip(r.level)}${r.notice ? `<span class="nx-rnotice">Official: ${esc(r.notice)}</span>` : ''}${r.more || ''}</span>`
   + `${spotOf(r.id) && !extra ? wlMarks(spotOf(r.id)) : ''}${extra ? '' : NX_IC.chev}</a>${extra}</li>`;
 // A sheet: what a section holds, opened from a button elsewhere (data-do="jump", data-to its id), from the foot on a
 // phone and the right on a wide screen. It is foldSec's own markup, so Escape, Close, a click beside it and focus
@@ -535,7 +540,9 @@ function nxPlan() {
   const day = PLAN.day, f = PLAN.from, typed = planTyped !== null ? planTyped : f && !f.here ? f.name : '';
   const start = f && !(f.here && !here) ? planPoint() : null, acts = [['', 'Swimming'], ['paddle', 'Kayak or canoe'], ['sup', 'Paddleboard']];
   const act = PLAN.act && PLAN.act !== 'swim' ? PLAN.act : '', D = start ? P.daysNear(DATA.spots.filter(s => kindMatch(s, PLAN.kind)), start, dates(), PLAN.within || Infinity) : null;
-  const dayBox = d => { const on = d === day, x = D && D.days.find(y => y.date === d), share = x && x.n ? x.low / x.n : 0;
+  // daysNear looks further out where nothing is within reach; the days' bars count only what is.
+  const near = D && (!PLAN.within || D.miles <= PLAN.within) ? D : null;
+  const dayBox = d => { const on = d === day, x = near && near.days.find(y => y.date === d), share = x && x.n ? x.low / x.n : 0;
     const said = `${capFirst(P.longDate(d))}${x ? `: ${x.low} of ${x.n} places within reach at low risk` : ''}`;
     return `<li><a class="daytab nx-day${on ? ' on' : ''}" href="${planLink(d)}" data-day="${d}"${on ? ' aria-current="true"' : ''} aria-label="${esc(said)}"><span>${esc(P.headDay(d) === 'today' ? 'Today' : P.tabName(d))}</span><b>${new Date(d + 'T12:00:00').getDate()}</b>`
       + `${x ? `<i class="nx-share" aria-hidden="true"><i style="width:${Math.round(share * 100)}%"></i></i>` : ''}</a></li>`; };
@@ -549,7 +556,7 @@ function nxPlan() {
     ${stale()}
     <div class="nx-body">
       <nav class="daytabs nx-days" aria-label="Day of the swim"><ol>${dates().map(dayBox).join('')}</ol></nav>
-      <div class="nx-controls"><label class="nx-select" for="plan-within"><span class="sr">How far</span><select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select>${IC.down}</label>
+      <div class="nx-controls">${J ? `<label class="nx-select jw-when" for="plan-when"><span class="sr">What time</span><select id="plan-when">${J.options(PLAN.when)}</select>${IC.down}</label>` : ''}<label class="nx-select" for="plan-within"><span class="sr">How far</span><select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select>${IC.down}</label>
         <button type="button" class="nx-ctl" data-do="jump" data-to="nx-filters" aria-label="Filters${act ? ': 1 on' : ''}">${NX_IC.filter}Filters${act ? '<span class="nx-badge" aria-hidden="true">1</span>' : ''}</button></div>
       ${PLAN.kind !== 'all' ? `<p class="kind-on"><span>Only ${esc(({ river: 'rivers', lake: 'lakes', sea: 'beaches and sea', designated: 'designated bathing waters' })[PLAN.kind] || PLAN.kind)}</span><button type="button" class="textbtn" data-do="plan-all">Show all waters</button></p>` : ''}
       <div id="answer">${nxPlanAnswer()}</div>
@@ -562,7 +569,9 @@ function nxPlan() {
     ${start ? `<aside class="nx-planmap" aria-label="Map of the places suggested"><div class="map-slot" id="plan-map"></div><p class="nx-pmkey meta" aria-hidden="true"><span><i class="nx-pmstart"></i>Your start</span><span><i class="nx-pmnum">1</i>Numbered as in the list</span></p></aside>` : ''}
     ${nxSheet('nx-filters', 'Filters', `<fieldset class="nx-seg"><legend>What are you doing?</legend>${acts.map(([k, w]) => `<button type="button" class="nx-segbtn" data-do="nx-act" data-act="${k}" aria-pressed="${k === act}">${w}</button>`).join('')}</fieldset>
       <p class="meta">With a kayak, canoe or paddleboard the best bet also names a finish downstream where SwimSignal can trace the river.</p>
-      <p class="meta">Beaches and sea bathing waters near your start are listed after the rivers and lakes, under "Every place within reach".</p>`)}
+      <p class="meta">Beaches and sea bathing waters near your start are listed after the rivers and lakes, under "Every place within reach".</p>
+      ${window.PVReturn ? `<div class="jw-suits"><h3>What suits you</h3><p class="meta">No place is hidden by these. Each one offered says whether it matches.</p>${window.PVReturn.prefsHtml(true)}</div>` : ''}`)}
+    ${start ? planCompareHtml(start) : ''}
     ${foot()}
   </main>${nxTabbar()}`;
 }
@@ -591,8 +600,10 @@ function nxPlanAnswer() {
   const found = planSpots(DATA.spots, p, milesOf), advised = found.groups.flat().filter(o => planAdvised(o.s) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
   const off = new Set(advised.map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
   const A = planAnswer(clear, p, byId, milesOf, 5);
+  const official = nxOfficialNear(start, A.best ? A.best.miles : Infinity);
+  if (!A.best && !advised.length) return nxNoneNear(found, f, official);
   if (!A.best) return advised.length ? `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
-    <p>Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}</section>` : '';
+    <p>Every listed place within reach is under official advice against swimming. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>` : '';
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(nxWhy(s, day));
   const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
@@ -601,8 +612,9 @@ function nxPlanAnswer() {
     : '<p class="meta nx-fin">No listed place downstream that SwimSignal can trace the river to, so no finish is suggested.</p>';
   const apart = b && planApart(best, b), same = b && best.catchment && best.catchment === b.catchment;
   const bWhy = !b ? '' : apart ? `Another catchment: a spill that reaches ${shortName(best)} does not reach it.` : same ? 'Same catchment: one spill can reach both.' : '';
-  const kept = PLAN.spot === best.id && (!b || PLAN.backup === b.id);
-  const head = `${river || (PLAN.spot === best.id && f.name === best.name ? shortName(best) : `Near ${name}`)}, ${day ? dayWord(day).replace(/^on /, '') : 'today'}${actWord(PLAN.act) ? `, ${actWord(PLAN.act)}` : ''}`;
+  planShown = [best, b, ...A.others.map(o => o.s)].filter(Boolean).map(x => x.id);
+  const hour = hourNow(), swim = PLAN.spot === best.id && window.PVReturn && !planPreview ? window.PVReturn.swimHtml(best.id, day) : '';
+  const head = `${river || (PLAN.spot === best.id && f.name === best.name ? shortName(best) : `Near ${name}`)}, ${day ? dayWord(day).replace(/^on /, '') : 'today'}${PLAN.when ? (J && J.hourOf(PLAN.when) === PLAN.when ? ` at ${PLAN.when}:00` : `, ${PLAN.when}`) : ''}${actWord(PLAN.act) ? `, ${actWord(PLAN.act)}` : ''}`;
   const sub = s => [capFirst(milesAway(milesOf(s))), s.river && !s.name.includes(s.river) ? s.river : ''].filter(Boolean).join(' · ');
   // The places offered, numbered in the order they are listed, so the list and the map beside it on a wide screen name
   // the same place by the same number. Places under advice are drawn too, ringed, and never numbered.
@@ -611,19 +623,75 @@ function nxPlanAnswer() {
     ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'under official advice', advised: true }))] };
   const n = x => `<span class="nx-num" aria-hidden="true">${num.get(x.id)}</span>`;
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
+    ${hour ? `<p class="meta jw-kinds">${planGone() ? `${hour}:00 has passed today. Pick a later time, or another day.` : `The pollution level is for the whole day. The weather is for ${hour}:00.`}</p>` : ''}
     <article class="nx-best" data-pin="${esc(best.id)}"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}${n(best)}</a>
       <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
         <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxChip(dayLevel(best, day))}</div>
-        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
+        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
         <a class="nx-cta" href="${link({ id: best.id, day })}">View conditions</a>
-        <p class="nx-acts">${kept ? '<span class="meta" role="status">Plan kept in this browser. Calendar, link and alerts are under Your outing.</span>'
-          : `<button type="button" class="nx-ghost" data-do="plan-keep" data-spot="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${IC.save}Keep plan</button>`}
+        <p class="nx-acts">${swim || !window.PVReturn ? '' : `<button type="button" class="nx-ghost" data-do="plan-watch" data-id="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${NX_IC.bell}Watch this swim</button>`}
           <a class="nx-ghost" href="${link({ view: 'map', day })}#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
-    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxChip(dayLevel(b, day))}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}</span>${NX_IC.chev}</a></li></ul>`
+    ${swim ? `<section class="ret ret-placebox jw-swim" aria-label="Your swim">${swim}</section>` : ''}<p class="meta jw-said" id="ret-said" role="status">${esc(window.PVReturn ? window.PVReturn.said() : '')}</p>
+    ${planShown.length > 1 ? `<button type="button" class="nx-ctl jw-compare-go" data-do="plan-compare">Compare ${planPicked().length} places side by side</button>` : ''}
+    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxChip(dayLevel(b, day))}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
-    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles) }, day,
-      `<button type="button" class="nx-mini" data-do="plan-b" data-id="${esc(o.s.id)}" aria-label="Make ${esc(o.s.name)} plan B">Plan B</button>`, num.get(o.s.id))).join('')}</ul>` : ''}
-    ${nxAdvisedList(advised, day, milesOf)}</section>`;
+    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
+    ${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
+}
+// The weather at the plan's hour beside a place (journey.js fills it once the place's hourly file is read), and whether the
+// place matches what the swimmer chose. With no time picked there is no hour to give, so only the match is said.
+function planWx(s, day, form = 'short') {
+  const h = planGone() ? null : hourNow(); if (!J) return '';
+  if (h) return `<span class="jw-wx" data-jwx="${form}" data-id="${esc(s.id)}" data-day="${day}" data-hour="${h}"><b>${h}:00</b> Reading the weather…</span>`;
+  const fit = fitSaid(s, day); return fit ? `<span class="jw-wx"><span class="jw-fit">${esc(fit)}</span></span>` : '';
+}
+// The plan's time today, once it has gone by: said once under the heading, and no place is given weather for it.
+const planGone = () => { const h = hourNow(); return !!h && PLAN.day === today() && Number(h) < new Date(now()).getHours(); };
+// returning.js's own rule and words. w: the weather at the plan's hour (journey.js), or none for the whole day's.
+function fitSaid(s, day, w = null) {
+  const R = window.PVReturn, p = R && R.prefs(); if (!p) return '';
+  if (w && w.state !== 'ok' && (p.wind || p.air)) return 'Cannot say: no weather for this hour';
+  return R.rules.suitsSaid(J.suitsAt(R.rules.suits, P, s, day, p, DATA, now(), w));
+}
+// Which places Compare puts side by side: the first suggestion, and two more, the next two until others are picked.
+let planShown = [], planPick = null;
+const planPicked = () => { const rest = planShown.slice(1), own = (planPick || []).filter(id => rest.includes(id)); return [planShown[0], ...(own.length ? own : rest.slice(0, 2))].filter(Boolean); };
+const planPickBtn = s => { const on = planPicked().includes(s.id);
+  return `<button type="button" class="nx-mini jw-pick" data-do="plan-pick" data-id="${esc(s.id)}" aria-pressed="${on}" aria-label="Compare ${esc(s.name)}">${on ? 'Comparing' : 'Compare'}</button>`; };
+// Up to three places side by side, in a sheet (journey.js, compareHtml). It is open while the address says so ("compare="),
+// so Back shuts it and the link opens on it; the plan kept in this browser leaves it out.
+let planCmpPushed = false;
+function planCompareHtml(start) {
+  if (!J || !Array.isArray(PLAN.compare)) return '';
+  const asked = PLAN.compare.map(spotOf).filter(Boolean), spots = asked.length >= 2 ? asked : planPicked().map(spotOf).filter(Boolean), day = PLAN.day;
+  if (spots.length < 2) return '';
+  const tag = (kind, words) => `<span class="vt vt-${kind}">${words}</span>`;
+  return nxSheetOf(J.compareHtml({ P, day, hour: hourNow(), spots, dayName: dayWord(day).replace(/^on /, ''), level: s => dayLevel(s, day), tag, prefs: window.PVReturn && window.PVReturn.prefs(),
+    away: s => capFirst(milesAway(P.kmBetween(start, s) / MILE_KM)), link: s => link({ id: s.id, day }), water: compareWater, fit: s => fitSaid(s, day),
+    main: PLAN.spot || planShown[0], backup: PLAN.backup, watched: id => !!(window.PVReturn && window.PVReturn.watchOf(id, day)) }), 'plan-cmp');
+}
+// Shutting the sheet takes it out of the address: Back where opening it was the last step here, else in place.
+function planCompareShut() {
+  if (!PLAN || !Array.isArray(PLAN.compare)) return;
+  delete PLAN.compare;
+  if (planCmpPushed) { planCmpPushed = false; history.back(); } else planAddress();
+}
+// Official bathing waters SwimSignal does not forecast: said in the answer itself where one is nearer than the first
+// suggestion, or where there is nothing to suggest. They have no level and no weather by the hour here, so they are
+// never compared or watched: each links to its own page of official records.
+function nxOfficialNear(start, than) {
+  if (!WATERS) { wantWaters(() => { if (route.view === 'plan' && WATERS) draw(); }); return ''; }
+  const rows = P.watersNear(WATERS.waters, start, PLAN.within || 1000, than === Infinity ? 6 : 3).filter(w => w.km / MILE_KM < than);
+  return !rows.length ? '' : `<h3 class="nx-sub">Official bathing waters ${than === Infinity ? 'within reach' : 'nearer to you'}</h3>
+    <p class="meta">SwimSignal makes no forecast for these, so they have no level and cannot be compared or watched here. Each page shows what the official source publishes, with dates, and any pollution warning it gives.</p>
+    <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span><span class="jw-none">No SwimSignal forecast</span></span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
+}
+// Nothing with a forecast within reach: said, with the nearest one, how to reach it, and what is close by.
+function nxNoneNear(found, f, official) {
+  const o = found.nearest, reach = o ? reachFor(o.miles) : 0;
+  return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" tabindex="-1">No forecast place within ${PLAN.within} miles of ${esc(f.here ? 'where you are' : f.name)}</h2>
+    ${o ? `<p>The nearest is <a href="${link({ id: o.s.id, day: PLAN.day })}">${esc(o.s.name)}</a>, ${esc(milesAway(o.miles))}.</p>
+    <p><button type="button" class="nx-ctl jw-further" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : ''}${official}</section>`;
 }
 // What the first suggestion is, in words: what it was ranked on (plan.js, planSpots: the lowest level first, then the
 // nearest), so the label never claims more than that.
@@ -1639,16 +1707,17 @@ function planHtml() {
 function planAddress() {
   const h = planHash(PLAN);
   history.replaceState(null, '', HOME + '?view=plan' + h); planSeen = location.hash;
-  if (!planPreview) try { localStorage.setItem(PLAN_KEY, h); } catch (e) { /* kept for this visit only */ }
+  if (!planPreview) try { localStorage.setItem(PLAN_KEY, planHash({ ...PLAN, compare: undefined })); } catch (e) { /* kept for this visit only */ }
 }
 function planArrived() {
-  const hash = location.hash; if (planSeen === hash) return;
-  const kept = keptPlan(), had = hash.length > 1, started = planNew;
-  planPreview = planInvited(PLAN, kept, had, planPreview) && !(planNew && !planHasOuting(kept, dates()));
+  const hash = location.hash; if (planSeen === hash) { planOwn = false; return; }
+  const kept = keptPlan(), had = hash.length > 1, started = planNew || planOwn;
+  planPreview = !planOwn && planInvited(PLAN, kept, had, planPreview) && !(planNew && !planHasOuting(kept, dates()));
   planFresh = planPreview && (planNew || planFresh); planNew = false;
   planOff = planPreview && had ? planDayOff(hash, dates()) : null;
   // "Plan a swim here" with no outing still to come in this browser: kept at once, as on the live page.
-  if (started && !planPreview) try { localStorage.setItem(PLAN_KEY, planHash(PLAN)); } catch (e) { /* kept for this visit only */ }
+  if (started && !planPreview) try { localStorage.setItem(PLAN_KEY, planHash({ ...PLAN, compare: undefined })); } catch (e) { /* kept for this visit only */ }
+  planOwn = false;
   if (typeof OUTING_DAY !== 'undefined') OUTING_DAY = null;   // an address's day is not a change of day (outing.js, outingForDay)
   planSeen = hash;
 }
@@ -1658,7 +1727,31 @@ function canPlanHere(s) { return typeof planFromSpot === 'function' && !!s && Nu
 // The plan a new outing starts from: the one kept here, as what this browser last chose to do on the water (plan.js,
 // readActs: a kayak or a board chosen on the live page's Plan a swim), so the link and its words follow it.
 function planBase() { const b = keptPlan(), a = actDefault(readActs(stored(ACTS_KEY))); return a ? { ...b, act: a } : b; }
-function planHereLink(s, day) { const base = planBase(); return HOME + '?view=plan' + planFromSpot(s, base, dates().includes(day) ? day : null); }
+// Where the plan kept here already starts within reach of the place, its start and distance stay (22 December 2026): until
+// then "Plan" on a place moved the start to the place itself, and the town first typed was lost.
+function planHereLink(s, day) {
+  const base = planBase(), d = dates().includes(day) ? day : null, when = hourNow() || undefined, f = base.from;
+  if (NEXT && f && !f.here && P.kmBetween(f, s) / MILE_KM <= (base.within || Infinity))
+    return HOME + '?view=plan' + planHash({ ...PLAN_DEFAULT, day: d || base.day || dates()[0], within: base.within, from: f, spot: s.id, when, ...(OUTING_ACTS.includes(base.act) ? { act: base.act } : {}) });
+  return HOME + '?view=plan' + planFromSpot(s, base, d) + (when ? `&when=${when}` : '');
+}
+// The way back to a plan from a place opened on it: the same start, distance and choices, on the day and at the time the
+// place's page now shows. It is this browser's own plan, changed by its own swimmer, so it is kept, not shown as one from a
+// link (planOwn). planBack: { hash, own }, noted while Plan is on screen and let go on any page but a place's.
+let planBack = null, planOwn = false;
+function planReturn() {
+  const p = readPlan(planBack.hash, dates(), keptPlan()), s = spotOf(route.id), h = hourNow();
+  const when = J && p.when && J.hourOf(p.when) === h ? p.when : h || undefined;
+  return HOME + '?view=plan' + planHash({ ...p, compare: undefined, day: s ? placeDay(s) : p.day, when });
+}
+// Plan in the header and the phone's bar: back to the plan a place was opened from; else the swim kept here, unchanged,
+// while its day is still to come; else a plan on the day and at the time shown.
+function planTab() {
+  if (route.view === 'plan') return planLink(nxDay());
+  if (planBack && route.screen === 'place') return planReturn();
+  const k = keptPlan(); if (planHasOuting(k, dates())) return planLink(k.day);
+  return planLink(nxDay(), { spot: undefined, backup: undefined, finish: undefined, meet: undefined, sent: undefined, ...(hourNow() ? { when: hourNow() } : {}) });
+}
 function planHereWords() { const a = planBase().act; return OUTING_FINISH_ACTS.includes(a) && typeof OUTING_ACT_WORDS === 'object' ? `Plan ${OUTING_ACT_WORDS[a][1]} here` : 'Plan a swim here'; }
 // A place's own file, into the place itself, as the live page does (index.html, spotDetail): the outing reads the
 // guide, the link between two places and a paddle's stretches from the place it was given.
@@ -1730,6 +1823,8 @@ function mountOuting() {
   const start = PLAN.from ? planPoint() : null;
   // Only once the plan has a spot (kept with "Keep this plan", or from a link): the answer above offers the choices.
   if (!PLAN.spot) { const old = document.getElementById('outing'); if (old) old.remove(); return; }
+  // Shut until asked for: time, watching and sharing are above it now. One from a link opens, for "Keep this outing".
+  if (NEXT && !planPreview && OUTING_OPEN === null) OUTING_OPEN = false;
   drawOuting(box, start ? planSpots(DATA.spots, PLAN, s => P.kmBetween(start, s) / MILE_KM).groups.flat() : []);
   if (!planWarnAsked && typeof evidenceWarnings === 'function') { planWarnAsked = true;
     evidenceWarnings().then(W => { if (!W) return; planWarn = W;
@@ -1739,14 +1834,15 @@ function mountOuting() {
 function planSet(over) {
   // An outing made on the live site keeps its place here, but its time and the levels it was sent with were for its
   // own day: on another day they go, as the live plan drops them (plan.js, planKept).
-  if (over.day && over.day !== PLAN.day) for (const k of ['when', 'sent', 'lv', 'blv', 'flv']) delete PLAN[k];
+  // In the next look the time is a choice beside the day, so it stays when the day changes (22 December 2026).
+  if (over.day && over.day !== PLAN.day) { for (const k of [...(NEXT ? [] : ['when']), 'sent', 'lv', 'blv', 'flv']) delete PLAN[k]; if (NEXT && typeof OUTING_DAY !== 'undefined') OUTING_DAY = null; }
   PLAN = { ...PLAN, ...over }; planTyped = null;
   planAddress(); draw();
 }
 // A new start from the search: the outing's spots, its time, finish, meeting point and any shared stamp go, and so
 // does a filter kept from an earlier plan ("Beaches" hid every river, 17 Dec 2026); the day, distance and activity stay.
 const PLAN_FRESH = ['spot', 'backup', 'finish', 'when', 'meet', 'sent', 'lv', 'blv', 'flv', 'river', 'compare'];
-function planFreshFrom(from, over = {}) { for (const k of PLAN_FRESH) delete PLAN[k]; planSet({ from, kind: 'all', ...over }); }
+function planFreshFrom(from, over = {}) { planPick = null; for (const k of PLAN_FRESH) if (!(NEXT && k === 'when')) delete PLAN[k]; planSet({ from, kind: 'all', ...over }); }
 function planFocus() { const h = document.getElementById('ans-h') || app.querySelector('#results h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); } }
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
@@ -1823,7 +1919,7 @@ async function sharePicture(s, day) {
 const chatShares = () => TOUCH && typeof navigator !== 'undefined' && !!navigator.share;
 const chatSaid = msg => { const t = document.getElementById('chat-said'); if (t) t.textContent = msg; };
 async function shareChatText(s, day, b) {
-  const text = P.chatTextOf(s, day, DATA, now(), new URL(link({ id: s.id, day }), document.baseURI).href);
+  const text = P.chatTextOf(s, day, DATA, now(), window.PVShare.placeUrl(s, day, route.hour), route.hour);
   if (chatShares()) { try { await navigator.share({ text }); } catch (e) { if (e.name !== 'AbortError') chatSaid('The share sheet would not open.'); } return; }
   try { await navigator.clipboard.writeText(text); }
   catch (e) { chatSaid(`Could not copy. The text is: ${text}`); return; }
@@ -1839,8 +1935,8 @@ async function shareChatText(s, day, b) {
 // outing"): it would be out of date by the time the calendar shows it.
 function placeIcs(s, day) {
   const got = details.get(s.id), full = got ? { ...s, ...(got.detail || {}) } : s;
-  const text = outingIcs({ day, when: null, act: null, meet: null, finish: null, backup: null, plan: null, host: location.hostname,
-    main: { id: s.id, name: s.name, url: new URL(link({ id: s.id, day }), document.baseURI).href, practical: typeof outingPractical === 'function' ? outingPractical(full) : [] } });
+  const text = outingIcs({ day, when: route.hour || null, act: null, meet: null, finish: null, backup: null, plan: null, host: location.hostname,
+    main: { id: s.id, name: s.name, url: new URL(link({ id: s.id, day, hour: route.hour || null }), document.baseURI).href, practical: typeof outingPractical === 'function' ? outingPractical(full) : [] } });
   saveFile(new Blob([text], { type: 'text/calendar;charset=utf-8' }), `swimsignal-${s.id}-${day}.ics`);
   chatSaid(`Calendar file saved for ${P.longDate(day)}. Open it to add the day. It has no level, which would go out of date: check here before you go.`);
 }
@@ -2804,7 +2900,7 @@ function pnMeasured(s) {
 function pnPlaceHtml(s) {
   const day = placeDay(s), hero = photoOf(s.id), isKept = shownList(LISTS).spots.includes(s.id), o = P.official(s), pt = !!s.unlisted, d = pnDays(s, day);
   const missed = route.day && route.day !== day ? `<p class="notice" role="note"><b>This link was for ${esc(P.longDate(route.day))}.</b> That day is no longer in the forecast, so this shows today.</p>` : '';
-  const tools = `<div class="tools"><a class="tool" href="${pt ? link({ view: 'map', day }) : link({ day })}">${IC.back}<span>${pt ? 'Map' : 'All places'}</span></a><span class="tools-r">${pt ? '' : `<button type="button" class="tool" data-do="keep" aria-pressed="${isKept}">${IC.save}<span>${isKept ? 'Saved' : 'Save'}</span></button>`}</span></div>`;
+  const tools = `<div class="tools"><a class="tool" href="${pt ? link({ view: 'map', day }) : planBack ? esc(planReturn()) : link({ day })}">${IC.back}<span>${pt ? 'Map' : planBack ? 'Your plan' : 'All places'}</span></a><span class="tools-r">${pt ? '' : `<button type="button" class="tool" data-do="keep" aria-pressed="${isKept}">${IC.save}<span>${isKept ? 'Saved' : 'Save'}</span></button>`}</span></div>`;
   const log = pt ? '' : logHtml(s);
   const actions = `<div class="pn-actions">
       ${pt ? `<button type="button" class="pn-act" data-do="share">${IC.share}<span>Share</span></button>` : `<button type="button" class="pn-act" data-do="jump" data-to="pn-share">${IC.share}<span>Share</span></button>`}
@@ -2813,7 +2909,7 @@ function pnPlaceHtml(s) {
   // Alerts stay under the answer (mountClear: moderate risk or higher), not in the action row, so the row's buttons are
   // the same at every level (Ethan, 20 December 2026).
   const alerts = pt ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p><div class="clear-line suit-line" id="suit-line"></div><p class="meta clear-msg" id="suit-msg" role="status"></p>';
-  const share = pt ? '' : nxSheet('pn-share', 'Share this forecast', `<p class="meta">${esc(s.name)}, ${esc(dayWord(day))}.</p><p class="pn-sharebtns">`
+  const share = pt ? '' : nxSheet('pn-share', 'Share this forecast', `<p class="meta">${esc(s.name)}, ${esc(dayWord(day))}${route.hour ? ` at ${route.hour}:00` : ''}.</p><p class="pn-sharebtns">`
     + `<button type="button" class="btn" data-do="share-picture">As a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'As text' : 'Copy as text'}</button>`
     + `<button type="button" class="btn" data-do="share">Link</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}</p>`
     + '<p class="meta chat-said" id="chat-said" role="status"></p>');
@@ -2836,10 +2932,11 @@ function pnPlaceHtml(s) {
       ${d.html}
     </div>
     <div class="w-deep"><div class="w-in">
+      ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
           ${s.error ? '' : '<p class="w-how">Worked out from the rain and the storm overflows upstream, not from a test of the water. Not a safety check.</p>'}${alerts}</section>
         ${pt ? '' : pnMeasured(s)}</div>
-      ${share}${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day) : ''}
+      ${share}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
       ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
@@ -3099,6 +3196,8 @@ function draw(opts = {}) {
   if (route.id !== was) secOpen.clear();   // a sheet left open does not follow the reader to another place
   // A link from before places had addresses ("?spot=<id>"): the same place, at its address.
   if (route.screen === 'place' && !route.point && !location.pathname.startsWith(BASE + 'spot/')) history.replaceState(null, '', link(route) + location.hash);
+  // An hour was for its own day: where the link's day has gone, or is not in the forecast yet, it goes too.
+  if (route.hour && route.day && !dates().includes(route.day)) delete route.hour;
   // A day that came after the # (the live page's form) is put where these pages keep it, so a day picked next is not undone by it.
   if (route.screen === 'place' && /^#day=/.test(location.hash)) history.replaceState(null, '', link(route));
   // A point on the map: worked out once, by the live site's own arithmetic, then drawn as a place is.
@@ -3110,8 +3209,9 @@ function draw(opts = {}) {
   if (route.screen === 'place' && spotOf(route.id) && !details.has(route.id)) loadDetail(route.id);
   if (route.screen === 'find' && route.q) nearWords(route.q);
   // A plan's day is the plan's own, from its address or the plan kept in this browser.
-  if (route.view === 'plan') { PLAN = readPlan(location.hash, dates(), keptPlan()); route.day = PLAN.day; planArrived(); }
-  else { PLAN = null; planTyped = null; planPreview = planFresh = planNew = false; planOff = planSeen = null; }
+  if (route.view === 'plan') { PLAN = readPlan(location.hash, dates(), keptPlan()); route.day = PLAN.day; planArrived();
+    planBack = PLAN.from ? { hash: planHash({ ...PLAN, compare: undefined }), own: !planPreview } : null; if (Array.isArray(PLAN.compare)) secOpen.add('plan-cmp'); else { secOpen.delete('plan-cmp'); planCmpPushed = false; } }
+  else { PLAN = null; planTyped = null; planPreview = planFresh = planNew = false; planOff = planSeen = null; if (route.screen !== 'place') planBack = null; }
   if (route.view !== 'saved') listForm = null;
   const y = window.scrollY, key = route.screen === 'place' ? `place/${route.id}` : `find/${route.view || ''}/${route.area || ''}`;
   const active = document.activeElement, ds = active && active !== document.body && app.contains(active) ? active.dataset : null;
@@ -3131,7 +3231,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.LakeWind) window.LakeWind.mount(app, s); if (window.SwimHours) window.SwimHours.mount(app, s, { onWind: w => { if (window.LakeWind) window.LakeWind.setWind(s.id, w); }, day: placeDay(s), now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); if (typeof reliabilityMount === 'function') reliabilityMount(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.LakeWind) window.LakeWind.mount(app, s); if (window.SwimHours) window.SwimHours.mount(app, s, { onWind: w => { if (window.LakeWind) window.LakeWind.setWind(s.id, w); }, day: placeDay(s), hour: route.hour, onPick: setWhen, now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); if (typeof reliabilityMount === 'function') reliabilityMount(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }
@@ -3156,6 +3256,7 @@ function draw(opts = {}) {
     if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
   if (NEXT) wlMount(key !== lastKey, s);
   if (NEXT && window.PVReturn) window.PVReturn.drawn(route, s);
+  if (J) J.mount(app);
   extras(s);
   lastKey = key;
   watchTabs();
@@ -3194,6 +3295,26 @@ function setDay(d) {
   const s = route.id && spotOf(route.id);
   say(s ? `${P.dayTabs(s, DATA).find(t => t.date === d).said}. The page now shows ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.` : `Levels shown for ${P.headDay(d) === 'today' ? 'today' : P.longDate(d)}.`);
 }
+// The day and the hour of a swim, picked on a place's page: in its own selects (returning.js) or on the hourly weather
+// (hours.js). The address and the whole page follow. What was in use stays under the finger: the page keeps its place on
+// the screen, the strip of hours its own, and the control its focus.
+function setWhen({ day, hour }) {
+  const a = document.activeElement, box = a && a.closest && a.closest('#hours-slot'), y = box && box.getBoundingClientRect().top, strip = box && box.querySelector('.sw-strip'), x = strip && strip.scrollLeft;
+  const same = day === placeDay(spotOf(route.id)), q = !box ? '' : a.dataset.hd ? `[data-hd="${day}"]` : a.dataset.step ? `[data-step="${a.dataset.step}"]` : a.matches('input') ? 'input' : '';
+  history.replaceState(null, '', link({ ...route, day, hour: hour || null })); draw();
+  if (!same && listed(route.id)) countAction('day', route.id);
+  const now2 = box && document.getElementById('hours-slot');
+  if (now2) { window.scrollBy(0, now2.getBoundingClientRect().top - y); const s2 = now2.querySelector('.sw-strip'); if (s2) s2.scrollLeft = x; const f = q && now2.querySelector(q); if (f) f.focus({ preventScroll: true }); }
+  if (!box || !same) say(`The page now shows ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? `, with the weather at ${hour}:00` : ''}.`);
+}
+// A swim as a link: the place, its day and its hour, always written out, so it opens the same tomorrow.
+function shareSwim(s, day, hour, said) {
+  const url = window.PVShare ? window.PVShare.placeUrl(s, day, hour) : new URL(link({ id: s.id, day, hour }), document.baseURI).href;
+  const at = `${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? ` at ${hour}:00` : ''}`, title = `${s.name}, ${at}: ${P.levelWords(dayLevel(s, day)).toLowerCase()} for the day (SwimSignal forecast)`;
+  if (navigator.share) navigator.share({ title, url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => said(`Link copied. It opens this place on ${at}.`.replace('on today', 'today')), () => said(url));
+  else said(url);
+}
 function jump(id) { const el = document.getElementById(id); if (!el) return; openSec(el);
   const x = el.matches('section.sec[data-sec].open') && el.querySelector('.sheet-x'); if (x) { x.focus({ preventScroll: true }); return; }   // opened as a sheet
   const h = el.querySelector('h2') || el; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }
@@ -3222,6 +3343,7 @@ document.addEventListener('toggle', e => { if (e.target && e.target.classList &&
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
 app.addEventListener('change', async e => {
   if (e.target.id === 'plan-within') { planSet({ within: Number(e.target.value) || 0 }); return; }
+  if (e.target.id === 'plan-when') { if (e.target.value) planSet({ when: e.target.value }); else { delete PLAN.when; planSet({}); } return; }
   if (e.target.id === 'nx-list') { setLists(pickList(LISTS, e.target.value)); draw(); return; }
   if (e.target.dataset.nxl) { NX_LAYERS[e.target.dataset.nxl] = e.target.checked; window.PVMap.layers(NX_LAYERS); draw(); return; }
   if (e.target.dataset.nxf) { if (e.target.checked) NX_HIDE.delete(e.target.dataset.nxf); else NX_HIDE.add(e.target.dataset.nxf); draw(); return; }
@@ -3348,18 +3470,23 @@ app.addEventListener('click', e => {
     if (act === 'plan-place') { const s = spotOf(b.dataset.id); if (s) planFreshFrom({ name: s.name.slice(0, 80), lat: s.lat, lon: s.lon }, { spot: s.id }); planFocus(); return; }
     if (act === 'plan-b') { planSet({ backup: b.dataset.id }); planFocus(); return; }
     if (act === 'plan-all') { planSet({ kind: 'all' }); return; }
-    if (act === 'plan-keep') { const over = { spot: b.dataset.spot }; if (b.dataset.backup) over.backup = b.dataset.backup; if (b.dataset.finish) over.finish = b.dataset.finish;
-      OUTING_OPEN = true; planPreview = false; planSet(over); const t = document.getElementById('outing'); if (t) t.scrollIntoView({ block: 'start' }); return; }
+    if (act === 'plan-pick') { const id = b.dataset.id, rest = planPicked().slice(1), on = rest.includes(id), s = spotOf(id);
+      if (on && rest.length === 1) { say('A comparison needs two places. Pick another first.'); return; }
+      const out = !on && rest.length > 1 ? spotOf(rest[0]) : null; planPick = on ? rest.filter(x => x !== id) : [...(out ? rest.slice(1) : rest), id]; draw();
+      say(on ? `${s.name} is out of the comparison.` : `${s.name} will be compared${out ? `, in place of ${out.name}` : ''}.`); return; }
+    if (act === 'plan-compare') { PLAN.compare = planPicked(); history.pushState(null, '', HOME + '?view=plan' + planHash(PLAN)); planSeen = location.hash;
+      b.blur(); draw(); planCmpPushed = true;   // let go first: focus put back on the button, beside the open sheet, would shut it
+      const x = document.querySelector('#plan-cmp .sheet-x'); if (x) x.focus({ preventScroll: true }); return; }
+    // "Watch this swim" on Plan: the plan's choice, kept as its outing, and a watch on that day and time, in one press.
+    if (act === 'plan-watch') { const id = b.dataset.id, over = { spot: id }, got = window.PVReturn.watch(id, PLAN.day, hourNow());
+      if (!got.ok) { say(window.PVReturn.said()); planSet({}); return; }
+      if (b.dataset.backup) over.backup = b.dataset.backup; if (PLAN.backup === id) delete PLAN.backup; if (b.dataset.finish) over.finish = b.dataset.finish; else if (PLAN.spot !== id) { delete PLAN.finish; delete PLAN.meet; }
+      delete PLAN.compare; planCmpPushed = false; if (OUTING_OPEN === null) OUTING_OPEN = false; planPreview = false; planSet(over);
+      const h = app.querySelector('.jw-swim h3'); if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'center' }); h.focus({ preventScroll: true }); } return; }
     if (act === 'plan-map') { e.preventDefault(); mapPick = b.dataset.id; history.pushState(null, '', b.getAttribute('href')); draw({ focus: true }); return; }
     if (act === 'plan-within') { planSet({ within: Number(b.dataset.within) || 0 }); return; }
 
-    if (act === 'share') { const s = spotOf(route.id), day = placeDay(s), url = new URL(link({ id: s.id, day }), document.baseURI).href, t = document.getElementById('tool-said');
-      const done = msg => { if (t) t.textContent = msg; };
-      const title = `${s.name}: ${P.levelWords(dayLevel(s, day)).toLowerCase()} ${dayWord(day)} (SwimSignal forecast)`;
-      if (navigator.share) navigator.share({ title, url }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done(`Link copied. It opens this place on ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}.`), () => done('Copy the address from the bar above.'));
-      else done('Copy the address from the bar above.');
-      return; }
+    if (act === 'share') { const s = spotOf(route.id), t = document.getElementById('tool-said'); shareSwim(s, placeDay(s), route.hour || null, m => { if (t) t.textContent = m; }); return; }
     if (act === 'place-ics') { const s = spotOf(route.id); if (!s || s.unlisted) return; placeIcs(s, placeDay(s)); return; }
     if (act === 'chat-text') { const s = spotOf(route.id); if (!s || s.unlisted) return; shareChatText(s, placeDay(s), b); return; }
     if (act === 'share-picture') { const s = spotOf(route.id); if (!s || s.unlisted) return;
@@ -3374,6 +3501,7 @@ app.addEventListener('click', e => {
   if (rel === null || !(rel === '' || /^(spot\/[A-Za-z0-9_-]+|plan|saved)\/$/.test(rel))) return;
   if (a.getAttribute('href').startsWith('#')) return;
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
+  if (planBack && planBack.own && route.screen === 'place' && a.getAttribute('href') === planReturn()) planOwn = true;
   if (a.dataset.planNew !== undefined) planNew = true;   // "Plan a swim here": started here, not opened from a link
   e.preventDefault(); leftAt.set(location.pathname + location.search, { y: window.scrollY, href: a.getAttribute('href') }); history.pushState(null, '', a.getAttribute('href')); drawFrom(a);
 });
@@ -3425,7 +3553,9 @@ window.PVBuilt = {
 
 // Coming back (returning.js): what it may read and do here.
 if (window.PVReturn) window.PVReturn.init({ P, data: () => DATA, now, spot: spotOf, saved: savedIds, add: id => setLists(addToList(LISTS, shownList(LISTS).id, id)), note: noteMorning,
-  link, route: () => route, draw, count: (e, id) => countAction(e, id), alertsChanged: () => { alertsOn = null; } });
+  link, route: () => route, draw, when: setWhen, share: (id, day, hour, said) => { const s = spotOf(id); if (s) shareSwim(s, day, hour, said); }, count: (e, id) => countAction(e, id), alertsChanged: () => { alertsOn = null; } });
+
+if (J) J.init({ now, spot: spotOf, fit: fitSaid, watch: (id, day) => (window.PVReturn ? window.PVReturn.watchOf(id, day) : null) });
 
 // As the site's own pages they are kept for the water's edge as the app's are, by the site's worker (sw.js), unless
 // the offline copy has been turned off in this browser (the app's "Your data"). A preview starts no worker: it is

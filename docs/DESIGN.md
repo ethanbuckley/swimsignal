@@ -10107,6 +10107,21 @@ Details and rules: `docs/RETURNING-2026-12.md`, "Home for someone with places sa
 - **"Notify me" on Home, for a watched swim** (**new** place, **already decided** words and consent).
 - **The Home Screen line on Home** (**reversing** "only on Saved and a saved place's page"): folded, and only for a browser that has come back.
 
+## One swim from start to finish (22 December 2026)
+
+`preview/journey.js` and `journey.css` (layout only, on the redesign's own variables). The journey as it was, the rules and
+the checks are in `docs/SWIM-JOURNEY-2026-12.md`.
+
+- **One hour across Plan, a place, the map, a shared link and a watch** (**new**). It is in the address, so Back and a copied link keep it.
+- **A pollution level is for a whole day** (**already decided**). Picking an hour changes the weather and nothing else.
+- **A new day keeps the time** (**reversing** "a day picked drops the time"). That rule belonged to an outing whose time was
+  folded away. The time is now in view beside the day, and someone comparing Saturday with Sunday means the same hour.
+- **"Watch this swim" replaces "Keep plan"** on the redesign's Plan (**reversing**). Both kept the choice, and only one said what changed.
+- **Up to three places side by side, from Plan** (**new** place; **already decided** on Saved: three at most, no score, no order of merit).
+- **Plan from a place keeps the plan's start and distance** when the place is within reach (**reversing** a fresh plan around the place).
+- **"Your outing" is folded for the swimmer's own plan** (**reversing** open once a place is chosen). It opens for a shared one.
+- **"What suits you" is also in Plan's filters** (**already decided** choices and wording). It hides no place and sorts none.
+
 ## Sharing and keeping (21 December 2026)
 
 `preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at

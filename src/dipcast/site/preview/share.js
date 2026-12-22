@@ -21,8 +21,9 @@ function creditLines(p) {
 }
 
 // The address a card or a message carries: the place on the day it speaks of, marked as arriving by a share.
-const placeUrl = (s, day) => { const u = new URL(`${document.documentElement.dataset.home || ''}spot/${encodeURIComponent(s.id)}/`, document.baseURI);
-  u.searchParams.set('day', day); u.searchParams.set('via', 'share'); return u.href; };
+// hour ("09"): the time of the swim, where one was picked. It opens the weather at that hour.
+const placeUrl = (s, day, hour = null) => { const u = new URL(`${document.documentElement.dataset.home || ''}spot/${encodeURIComponent(s.id)}/`, document.baseURI);
+  u.searchParams.set('day', day); if (hour) u.searchParams.set('hour', hour); u.searchParams.set('via', 'share'); return u.href; };
 
 function lines(g, text, maxW) {
   const out = []; let line = '';
