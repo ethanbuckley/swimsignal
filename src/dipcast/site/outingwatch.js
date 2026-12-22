@@ -15,7 +15,7 @@
 // A plain script, as since.js: globals in the page, exports in Node. It asks for the other scripts' rules
 // when it is called, so in the page it only has to load before the outing is drawn.
 const owRules = () => typeof dayLevel === 'function'
-  ? { dayLevel, daily, today, dayWord, ORDER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, NOT_COVERED, COVER, flowFacts }
+  ? { dayLevel, daily, today, dayWord, ORDER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, NOT_COVERED, COVER, flowFacts, eaUnchecked }
   : { ...require('./levels.js'), ...require('./experience.js') };
 const owSince = () => typeof seenOfficial === 'function' ? { seenOfficial, officialChange, issuedWords, levelWords } : require('./since.js');
 
@@ -46,7 +46,9 @@ function owRiver(s, nowMs, generatedAt) {
 // forecast has none for the day), its official advice (since.js, seenOfficial: undefined where the page has
 // no eatoday.js), the river at its gauge, the forecast it came from and when the note was made.
 function outingWatchRecord(s, day, forecast, at, nowMs = at) {
-  return { id: s.id, day, level: owRules().dayLevel(s, day), official: owSince().seenOfficial(s), river: owRiver(s, nowMs, forecast), forecast, at };
+  const official = owSince().seenOfficial(s);
+  // unread: a bathing water whose official advice SwimSignal cannot read (levels.js, eaUnchecked). Said as that, never as "none".
+  return { id: s.id, day, level: owRules().dayLevel(s, day), official, river: owRiver(s, nowMs, forecast), forecast, at, ...(official === null && owRules().eaUnchecked(s) ? { unread: true } : {}) };
 }
 
 // The note as stored, read back safely: anything that is not what this file writes reads as no note, so the
@@ -130,7 +132,8 @@ function outingWatchLines(was, now) {
     } else if (o === 'gone') {
       changed++;
       out.push(`Official notice: none shown here now. Changed: was ${was.official.brief}. That is not an all-clear: check the ${was.official.publisher}'s own page before you swim.`);
-    } else say('Official notice', 'none shown', compared && was.official !== undefined ? 'none shown' : null);
+    } else if (now.unread) out.push('Official notice: not read by SwimSignal. Check the Environment Agency\'s page before you swim.');
+    else say('Official notice', 'none shown', compared && was.official !== undefined ? 'none shown' : null);
   }
   say(`Level for ${owDay(day)}`, owLevel(now.level, day), compared ? owLevel(was.level, day) : null);
   // The river now, at the gauge. A gauge with no reading in this update, where the note had one, says so.
