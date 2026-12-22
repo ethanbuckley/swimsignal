@@ -40,7 +40,7 @@ test('the page keeps every part: advice first, the dated forecast, alerts, shari
   for (const k of ['behind', 'upstream', 'riverdays', 'record', 'lab', 'groupsamples', 'getthere', 'toilets', 'access', 'after', 'outdoors', 'swimmers'])
     assert.match(page, new RegExp(`'${k}'`), k);
   assert.match(page, /logHtml\(s\)/); assert.match(page, /nearbyHtml\(s, day\)/); assert.match(page, /\$\{stale\(\)\}\$\{missed\}/);
-  assert.match(answer, /<b>Forecast for \$\{esc\(a\.dateLabel\)\}<\/b> · \$\{esc\(P\.issuedWords\(DATA, now\(\)\)\.text\)\}/);
+  assert.match(answer, /<b>Forecast for \$\{esc\(a\.dateLabel\)\}<\/b><span class="sep"> · <\/span>\$\{esc\(P\.issuedWords\(DATA, now\(\)\)\.text\)\}/);
   assert.match(answer, /\$\{flowHtml\(s\)\}/, 'the river-high hazard stays in the answer');
   assert.match(answer, /\$\{unchecked\}/, 'unchecked official advice stays in the answer');
   assert.match(answer, /<details class="pn-more"><summary>More about this level<\/summary>/);

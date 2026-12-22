@@ -746,13 +746,13 @@ function nxSaved() {
       ${many ? `<label class="nx-listpick" for="nx-list"><span class="sr">Which list</span>${NX_IC.list}<select id="nx-list">${LISTS.lists.map(l => `<option value="${esc(l.id)}"${l.id === cur.id ? ' selected' : ''}>${esc(l.name)} (${l.spots.filter(spotOf).length})</option>`).join('')}</select>${IC.down}</label>` : ''}</section>
     ${stale()}
     <div class="nx-body">
-      ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
         <p class="meta nx-issued">${S.low} of ${S.rows.length} at low risk ${esc(dayWord(day))}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
         <p id="list-said" class="meta" role="status"></p>`
       : nxEmpty(day, many, cur)}
+      ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
       <div class="nx-rail">${mine.length > 1 ? `<button type="button" class="nx-wide" data-do="jump" data-to="compare">Compare places</button>` : ''}
       <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
         ${alertFig ? tool('alerts', NX_IC.bell, 'Alerts', alertFig) : ''}
@@ -2706,7 +2706,7 @@ function pnCondTail(s, day) {
 function pnLevel(s, day) {
   const a = P.answer(s, day, DATA, now());
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
-    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b> · ${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error ? ' · The level here is the same every day.' : ''}</p>
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel)}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2></section>`;
 }

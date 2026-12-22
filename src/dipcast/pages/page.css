@@ -74,7 +74,7 @@ pre.example { white-space: pre; overflow-wrap: normal; overflow-x: auto; -webkit
 @media (min-width: 620px) { .top { padding-left: 24px; padding-right: 24px; } }
 /* From 960 px the mark and the links sit on the edges of the 1,320 px frame the pages are laid out in (8 December 2026,
    1,600 px the day before; preview.css's --frame, held equal by tests/test_site_frame.py). */
-@media (min-width: 960px) { .top { padding-left: max(32px, calc((100% - 1320px) / 2)); padding-right: max(32px, calc((100% - 1320px) / 2)); } }
+@media (min-width: 960px) { .top { padding-left: max(32px, calc((100% - 1240px) / 2)); padding-right: max(32px, calc((100% - 1240px) / 2)); } }
 .brand { display: inline-flex; align-items: center; gap: 10px; padding: 8px 0; margin: -8px 0; color: var(--ink); text-decoration: none; font: 700 var(--fs-head)/1 var(--font-display); letter-spacing: -.01em; }   /* a 44 px target that moves nothing */
 .brand svg { display: block; width: 28px; height: 28px; border-radius: var(--radius-mark); }
 .top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-left: auto; }
@@ -272,7 +272,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
    at 720 px with a contents rail beside it from 1,100 px. Section headings at the figure's 30 px under an ink rule, so
    the page reads as parts; h3 at the heading size. Facts a reader looks for are figures, a 30 px number over a line. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the app's own (index.html) */
-main.doc.wide, body.wide .site-foot { max-width: calc(1320px + 64px); }   /* the frame and its 32 px gutters (8 Dec 2026; 1,600 px on 7 Dec, 1,180 px before) */
+main.doc.wide, body.wide .site-foot { max-width: calc(1240px + 64px); }   /* the frame and its 32 px gutters (8 Dec 2026; 1,600 px on 7 Dec, 1,180 px before) */
 @media (min-width: 960px) { main.doc.wide { padding: 56px 32px 72px; } body.wide .site-foot { padding-left: 32px; padding-right: 32px; } }
 main.doc.wide h2 { font-size: var(--fs-level); line-height: 1.15; border-top: 1px solid var(--ink); padding-top: 14px; margin: 64px 0 16px; }
 main.doc.wide h3 { font-size: var(--fs-head); line-height: 1.25; margin: 40px 0 8px; }
@@ -372,14 +372,19 @@ svg.wl-map circle.here { fill: var(--card); stroke: var(--ink); stroke-width: 2.
 .wl-pick select { min-height: 44px; margin-left: 6px; font: inherit; }
 
 /* Waterline (docs/DESIGN.md, "Waterline", 21 December 2026): the prose pages take the look's colours (:root, above), its
-   large tight headings, its pills and its white fields. No photograph and no wave: these are pages to read, and the
+   headings, its controls and its white fields. No photograph and no wave: these are pages to read, and the
    waterline means something only where a page crosses from the bank to the water. */
-.top { min-height: 64px; background: var(--bg); border-bottom-color: transparent; }
-.top nav a { border-radius: 999px; padding: 8px 14px; } .top nav a[aria-current=page] { background: var(--brand-tint); color: var(--brand-deep); }
-main.doc h1 { font-size: clamp(36px, 5.6vw, 76px); line-height: .98; letter-spacing: -.05em; margin: 0 0 18px; text-wrap: balance; overflow-wrap: break-word; }
-main.doc h2 { font-weight: 650; letter-spacing: -.025em; text-wrap: balance; } main.doc.wide h2 { border-top-color: var(--line); padding-top: 20px; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
+.top { min-height: 56px; background: var(--bg); border-bottom-color: transparent; }
+.top nav a { border-radius: var(--radius-mark); padding: 8px 12px; }
+/* The links stand where the app's do: beside the name, with About at the far end. */
+@media (min-width: 768px) { .top .brand { font-size: var(--fs-body); font-weight: 650; } .top nav { flex: 1; margin-left: 26px; } .top nav a:last-child { margin-left: auto; margin-right: -12px; } }
+@media (min-width: 960px) { main.doc.wide { padding-top: 32px; } }
+.figs dt { font-size: clamp(22px, .5vw + 19px, 26px); } p.lead { font-size: var(--fs-body); line-height: 1.5; }
+.fig { font-size: var(--fs-head); font-weight: 600; } .fig.words { font-size: var(--fs-body); } .tile, .panel, .place-card { border-radius: var(--radius); } .top nav a[aria-current=page] { background: var(--brand-tint); color: var(--brand-deep); }
+main.doc h1 { font-size: clamp(26px, 1.2vw + 20px, 36px); font-weight: 650; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; overflow-wrap: break-word; }
+main.doc h2 { font-weight: 600; letter-spacing: -.02em; text-wrap: balance; } main.doc.wide h2 { border-top-color: var(--line); padding-top: 20px; font-size: clamp(20px, .5vw + 17px, 24px); line-height: 1.2; }
 main.doc h3 { letter-spacing: -.01em; }
-.btn, button.btn { border-radius: 999px; padding: 9px 18px; } .panel, .place-card { box-shadow: 0 0 0 1px var(--line); }
-.figs dt, .place-head { letter-spacing: -.03em; }
+.btn, button.btn { border-radius: var(--radius-mark); padding: 8px 16px; } .panel, .place-card { box-shadow: 0 0 0 1px var(--line); }
+.figs dt, .place-head { letter-spacing: -.02em; }
 @media (hover: none) { .btn:active { transform: scale(.98); } }
 @media print { .top { background: none; } main.doc h1 { font-size: var(--fs-title); } }

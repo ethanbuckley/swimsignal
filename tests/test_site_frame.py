@@ -25,10 +25,10 @@ def test_the_two_stylesheets_name_one_frame():
     # page.css shares no custom properties with preview.css (tests/test_design_tokens.py compares it with index.html),
     # so it writes the number: every frame width in it is the same one.
     widths = set(re.findall(r"\(100% - (\d+)px\) / 2", PAGE)) | set(re.findall(r"calc\((\d+)px \+ 64px\)", PAGE))
-    # Waterline (21 December 2026) lays every page out on 1,320 px, over preview.css's own frame.
+    # Waterline (21 December 2026) lays every page out on 1,240 px (1,320 px until the polish of 22 December), over preview.css's own frame.
     wl = (ROOT / "src" / "dipcast" / "site" / "preview" / "waterline.css").read_text()
-    assert widths == {re.search(r"--frame:\s*(\d+)px", wl).group(1)} == {"1320"}
-    assert any("max-width: calc(1320px + 64px)" in r for r in rules(PAGE, "main.doc.wide, body.wide .site-foot"))
+    assert widths == {re.search(r"--frame:\s*(\d+)px", wl).group(1)} == {"1240"}
+    assert any("max-width: calc(1240px + 64px)" in r for r in rules(PAGE, "main.doc.wide, body.wide .site-foot"))
     # No page is held to the old 1,180 px or 1,184 px frame.
     assert not re.search(r"max-width:\s*11(80|84)px", PREVIEW + PAGE)
 
@@ -38,7 +38,7 @@ def test_the_header_sits_on_the_frame_s_edges():
     bar = rules(PREVIEW, ".bar")
     assert any(f"padding-left: {edge}" in r and f"padding-right: {edge}" in r for r in bar)
     top = rules(PAGE, ".top")
-    assert any("padding-left: max(32px, calc((100% - 1320px) / 2))" in r for r in top)
+    assert any("padding-left: max(32px, calc((100% - 1240px) / 2))" in r for r in top)
     # Over the map the header keeps the gutter, as the map runs edge to edge.
     assert any("padding-left: var(--gutter)" in r for r in rules(PREVIEW, ".bar:has(+ main.view-map)"))
 
