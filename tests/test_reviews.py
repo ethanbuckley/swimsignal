@@ -296,3 +296,19 @@ def test_the_ticks_the_worker_takes_reach_the_page_so_wildlife_shows_only_once_d
     assert "visit_kinds" not in json.loads((tmp_path / "reviews" / "index.json").read_text())
     rv.write_reviews(tmp_path, URL, get=Worker([], kinds=["busy", "wildlife", "<b>", 3]), cache=tmp_path / "cache2")
     assert json.loads((tmp_path / "reviews" / "index.json").read_text())["visit_kinds"] == ["busy", "wildlife"]
+
+
+def test_stars_reach_the_page_only_while_the_worker_asks_for_them(tmp_path):
+    """docs/DESIGN.md, "Reviews with stars": an older Worker, or one with REVIEW_STARS off, sends no review_stars, so the
+    page keeps the share who would swim there again and the terms do not speak of stars."""
+    listed = [review(1, stars=4), review(2, stars=None), review(3, stars=9), review(4)]
+    on, off = rv.site_entries({"reviews": listed, "review_stars": True}), rv.site_entries({"reviews": listed})
+    by_id = {r["id"][-1]: r.get("stars") for r in on["wharfe-burnsall"]}
+    assert by_id == {"1": 4, "2": None, "3": None, "4": None}
+    assert all("stars" not in r for r in off["wharfe-burnsall"])
+    for page, before in (("terms.html", rv.TERMS_SECTION_BEFORE), ("privacy.html", rv.PRIVACY_SECTION_BEFORE)):
+        assert " stars" in rv.with_reviews(before, page, stars=True)
+        plain = rv.with_reviews(before, page)
+        assert " stars" not in plain.lower() and "star score" not in plain
+    assert all(said in rv.REVIEWS_PRIVACY + rv.REVIEWS_TERMS for said in rv.STARS_SAID)
+    assert "because it is critical.</p>" in rv.with_reviews(rv.TERMS_SECTION_BEFORE, "terms.html")
