@@ -836,6 +836,9 @@ SCRIPT = """<script>(() => {
     b.textContent = h.textContent; h.textContent = ''; h.append(b);
   }
   let open = null;
+  // What was last used, for the focus ring (page.css, .by-pointer).
+  document.addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
+  document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Shift') document.documentElement.classList.remove('by-pointer'); }, true);
   const shut = () => { const s = open; if (!s) return null; open = null; s.classList.remove('open');
     const b = s.querySelector('.wt-h'); b.setAttribute('aria-expanded', 'false'); return b; };
   const show = s => { shut(); open = s; s.classList.add('open'); s.querySelector('.wt-h').setAttribute('aria-expanded', 'true');

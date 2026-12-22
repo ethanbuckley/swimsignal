@@ -37,6 +37,11 @@ html.wl body { overflow-x: clip; background: var(--bg); }
 html.wl .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.wl img { max-width: 100%; }
 html.wl :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* The ring is for a control reached by the keyboard. A heading or a note is given focus by the page, so that a screen
+   reader starts there, and draws none. Nor does a button the page moves focus to after a mouse or a finger was used:
+   Safari rings those, and app.js marks the page (.by-pointer) until a key is pressed. A box to type in keeps its ring. */
+html.wl [tabindex="-1"]:not(a, button, input, select, textarea, summary):focus-visible { outline: 0; }
+@media (forced-colors: none) { html.wl.by-pointer :focus-visible:not(input, select, textarea), html.wl.by-pointer :focus-visible:not(input, select, textarea)::before { outline: 0 !important; } }
 html.wl .w-deep :focus-visible, html.wl .w-lanes :focus-visible { outline-color: #fff; }
 /* Everything a page holds sits on one frame; the bands behind it run the width of the window. */
 html.wl { --edge: max(var(--gutter), calc((100vw - var(--frame)) / 2)); }
@@ -199,9 +204,8 @@ html.wl .w-air { align-self: center; color: #0c2a30; } html.wl .w-tmp { font-siz
 html.wl .w-rain { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; } /* The rain stands on a line. */ html.wl .w-days:not(.no-cast, .bare) .w-cols::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--h1) + var(--h2)); height: 1px; background: var(--line); } html.wl .w-rain i { display: block; width: 40%; max-width: 48px; height: max(2px, calc(var(--r) * 34px)); border-radius: 3px 3px 0 0; background: #4f88b0; } html.wl .w-rain.no i { height: 0; }
 html.wl .w-date { align-self: center; position: relative; font-size: 15px; font-weight: 500; white-space: nowrap; } html.wl .w-date b { font-weight: 650; } html.wl .w-col[aria-current] .w-date, html.wl .w-col.w-near .w-date { color: #0c2a30; font-weight: 650; } html.wl .sliding .w-col[aria-current]:not(.w-near) .w-date { color: inherit; }
 /* The day shown: a white buoy on the surface, and its light going down. */
-html.wl .w-float, html.wl .w-shaft { position: absolute; left: 0; width: calc(100% / var(--n)); transform: translateX(calc(var(--at) * 100%)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); pointer-events: none; } html.wl .sliding .w-float, html.wl .sliding .w-shaft { transition-duration: .08s; }
-html.wl .w-float { top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 17px); height: 34px; } html.wl .w-float::before { content: ""; position: absolute; inset: 0 10%; max-width: 104px; margin-inline: auto; border-radius: 17px; background: var(--buoy); box-shadow: 0 0 0 1.5px #0c2a30, 0 2px 8px rgba(4, 34, 42, .3); }
-html.wl .w-shaft { top: 0; bottom: 0; } html.wl .w-shaft::before { content: ""; position: absolute; inset: -4px 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+html.wl .w-shaft { position: absolute; left: 0; width: calc(100% / var(--n)); transform: translateX(calc(var(--at) * 100%)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); pointer-events: none; } html.wl .sliding .w-shaft { transition-duration: .08s; }
+html.wl .w-shaft { top: 0; bottom: 0; } html.wl .w-shaft::before { content: ""; position: absolute; inset: -4px 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #8aa5a8; }
 /* The risk hangs from the surface. */
 html.wl .w-depth { display: block; height: calc(var(--h4) - 8px); border-radius: 0 0 8px 8px; background: rgba(12, 42, 48, .06); } html.wl .w-depth i { display: flex; align-items: flex-end; justify-content: center; height: 32%; min-height: 26px; padding: 5px 2px; border-radius: 0 0 8px 8px; background: var(--c); color: #06262d; font-style: normal; transition: filter .15s; } html.wl .w-depth.r2 i { height: 54%; } html.wl .w-depth.r3 i { height: 77%; } html.wl .w-depth.r4 i { height: 100%; } html.wl .w-depth.none i { height: 40%; background: none; color: var(--muted); } html.wl .w-depth b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; line-height: 1.1; } html.wl .no-cast .w-depth.none { background: none; } html.wl .w-depth.none { background: repeating-linear-gradient(135deg, rgba(12, 42, 48, .08) 0 5px, rgba(12, 42, 48, 0) 5px 11px); }
 @media (hover: hover) { html.wl .w-col:hover .w-depth i { filter: brightness(1.1); } html.wl .w-col:hover:not([aria-current]) .w-date { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; } }
@@ -251,21 +255,21 @@ html.wl .w-gr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   html.wl.nx.pn .w-stage > .w-days { order: 5; margin: 8px 0 0; padding-bottom: 6px; } html.wl.nx.pn .w-stage > .w-say { order: 6; min-height: 0; border-radius: 0; margin: 0 calc(-1 * var(--gutter)); padding: 16px var(--gutter) 0; } html.wl.nx.pn .pn-place .w-bar > .pn-actions { order: 7; padding: 16px 0 0; }
   html.wl.nx.pn .w-bar > .pn-actions .pn-act { flex: 1 1 auto; justify-content: center; padding: 0 8px; white-space: nowrap; }
   html.wl .w-days { --h1: 38px; --h2: 46px; --h3: 46px; --h4: 82px; --h5: 26px; }
-  html.wl .w-rows, html.wl .w-cols { position: relative; z-index: 1; } html.wl .w-rain { gap: 2px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 20px)); } html.wl .w-float { height: 32px; top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 16px); }
+  html.wl .w-rows, html.wl .w-cols { position: relative; z-index: 1; } html.wl .w-rain { gap: 2px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 20px)); }
   html.wl .w-pair, html.wl .w-gr { grid-template-columns: minmax(0, 1fr); } html.wl.nx.pn .w-why > .pn-group { columns: 1; } html.wl .w-above .wl-conds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; } html.wl.nx .w-inwater { margin-top: 44px; } html.wl .w-why { margin-top: 48px; } html.wl .w-gr { margin-top: 48px; }
 }
 @media (max-width: 767px) {
-  html.wl.nx.pn .w-days { grid-template-columns: minmax(0, 1fr); } html.wl .w-rows { display: none; } html.wl .w-cols { margin-inline: -8px; } html.wl .w-col { padding: 0 2px; } html.wl .w-air { display: grid; line-height: 1.1; } html.wl .w-air small { margin: 0; font-size: 12px; } html.wl .w-tmp { font-size: 17px; line-height: 1.1; } html.wl .w-rain small { font-size: 12px; } html.wl .w-date { font-size: 14px; } html.wl .w-depth b { font-size: 13px; } html.wl .w-wt, html.wl .w-rv { font-size: 13px; } html.wl .w-days .no { font-size: 12px; } html.wl .w-float::before { inset: 0 1px; }
+  html.wl.nx.pn .w-days { grid-template-columns: minmax(0, 1fr); } html.wl .w-rows { display: none; } html.wl .w-cols { margin-inline: -8px; } html.wl .w-col { padding: 0 2px; } html.wl .w-air { display: grid; line-height: 1.1; } html.wl .w-air small { margin: 0; font-size: 12px; } html.wl .w-tmp { font-size: 17px; line-height: 1.1; } html.wl .w-rain small { font-size: 12px; } html.wl .w-date { font-size: 14px; } html.wl .w-depth b { font-size: 13px; } html.wl .w-wt, html.wl .w-rv { font-size: 13px; } html.wl .w-days .no { font-size: 12px; }
   html.wl.nx.pn .w-pred, html.wl.nx.pn .w-label { padding: 16px 16px 14px; } 
 }
-@media (min-width: 900px) and (max-width: 1199px) { html.wl .w-stage { column-gap: 36px; } html.wl .w-air { display: grid; line-height: 1.15; } html.wl .w-air small { margin: 0; } html.wl .w-depth b { font-size: 14px; } html.wl .w-col { padding-inline: 3px; } html.wl .w-date { font-size: 15px; } html.wl .w-float::before { inset: 0 2px; } html.wl.nx.pn .w-days { grid-template-columns: 88px minmax(0, 1fr); } }
+@media (min-width: 900px) and (max-width: 1199px) { html.wl .w-stage { column-gap: 36px; } html.wl .w-air { display: grid; line-height: 1.15; } html.wl .w-air small { margin: 0; } html.wl .w-depth b { font-size: 14px; } html.wl .w-col { padding-inline: 3px; } html.wl .w-date { font-size: 15px; } html.wl.nx.pn .w-days { grid-template-columns: 88px minmax(0, 1fr); } }
 
 /* A phone on its side: little height, so the answer and the five days stand beside each other, and Home keeps its search. */
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) {
   html.wl .w-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; column-gap: 24px; } html.wl .w-stage > .w-fig { grid-area: 1 / 1 / 2 / 3; } html.wl .w-fig img { height: 64px; } html.wl .w-fig figcaption { display: none; }
   html.wl .w-stage > .w-head { grid-area: 2 / 1 / 3 / 2; padding: 8px 0 4px; } html.wl.nx .w-head h1, html.wl.nx .w-head h1.long, html.wl.nx .w-head h1.longer { font-size: 26px; line-height: 1; } html.wl .w-stage > .w-sum { grid-area: 3 / 1 / 4 / 2; align-self: start; } html.wl.nx.pn .w-level .level { font-size: 30px; }
   html.wl.nx.pn .w-stage > .w-days { grid-area: 2 / 2 / 4 / 3; margin: 10px 0 14px; padding: 0 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, .55); } html.wl .w-days { --h1: 30px; --h2: 38px; --h3: 40px; --h4: 66px; }
-  html.wl.nx.pn .w-days { grid-template-columns: minmax(0, 1fr); } html.wl .w-rows { display: none; } html.wl .w-col { padding: 0 2px; } html.wl .w-air { display: grid; line-height: 1.05; } html.wl .w-air small { margin: 0; font-size: 12px; } html.wl .w-tmp { font-size: 17px; } html.wl .w-rain small { font-size: 12px; } html.wl .w-date { font-size: 13px; } html.wl .w-depth b { font-size: 12px; } html.wl .w-float { height: 32px; top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 16px); }
+  html.wl.nx.pn .w-days { grid-template-columns: minmax(0, 1fr); } html.wl .w-rows { display: none; } html.wl .w-col { padding: 0 2px; } html.wl .w-air { display: grid; line-height: 1.05; } html.wl .w-air small { margin: 0; font-size: 12px; } html.wl .w-tmp { font-size: 17px; } html.wl .w-rain small { font-size: 12px; } html.wl .w-date { font-size: 13px; } html.wl .w-depth b { font-size: 12px; }
   html.wl.nx.pn .pn-place .w-stage > .official { grid-area: 4 / 1 / 5 / 3; } html.wl .w-stage.has-off > .w-head { grid-area: 2 / 1 / 3 / 3; } html.wl.nx.pn .pn-place .w-stage.has-off > .official { grid-area: 3 / 1 / 4 / 3; } html.wl .w-stage.has-off > .w-sum { grid-area: 4 / 1 / 5 / 2; } html.wl.nx.pn .w-stage.has-off > .w-days { grid-area: 4 / 2 / 5 / 3; }
   html.wl.nx.pn .w-stage > .w-say { grid-area: 5 / 1 / 6 / 3; } html.wl.nx.pn .pn-place .w-bar > .pn-actions { grid-area: 6 / 1 / 7 / 3; }
 }
@@ -320,7 +324,7 @@ html.wl .w-deep .chip.on { background: #f2f9f8; border-color: #f2f9f8; color: #0
 }
 @media (hover: hover) and (min-width: 768px) and (prefers-reduced-motion: no-preference) { html.wl .w-lane a:hover .w-ph { transform: translateY(-8px) scale(1.03); } }
 @keyframes w-drift { to { transform: translateX(-50%); } } @keyframes w-sink { from { transform: scaleY(0); } }
-@media (prefers-reduced-motion: reduce) { html.wl .w-float, html.wl .w-shaft, html.wl .w-ph, html.wl .w-dots .dot, html.wl .nx-pill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.wl .w-shaft, html.wl .w-ph, html.wl .w-dots .dot, html.wl .nx-pill { transition: none; } }
 ::view-transition-group(place-photo) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
 
 /* Found by the contrast check (21 December 2026): a second button in the phone's deep, the way back over an area's photo, the plan's marker. */
