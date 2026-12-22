@@ -3,7 +3,8 @@ replay, kept one file a gauge so a second run asks for nothing twice.
 
     python scripts/earth/readings.py <cache folder>
 
-One request a gauge, a few a second: about 300 in all. This is a hand-run read for a prototype. A site build must not do it
+One request a gauge, a few a second: about 300 in all. It fills an empty folder; after that recent.py keeps it up to date
+in about seven requests. This is a hand-run read for a prototype. A site build must not do it
 (docs/SWIMSIGNAL-EARTH-2026-12.md, "What each layer needs"): the Agency's limit was met at about 340 files on 21 December."""
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from regions import REGIONS, inside
 
 API = "https://environment.data.gov.uk/flood-monitoring"
 HYDROLOGY = "https://environment.data.gov.uk/hydrology"
-SINCE = "2026-12-14T20:00:00Z"
+SINCE = "2026-12-14T20:00:00Z"   # the start of the earliest replay
 http = httpx.Client(timeout=45, follow_redirects=True, transport=httpx.HTTPTransport(retries=2))
 
 
@@ -36,7 +37,7 @@ def ask(url: str, **params) -> dict:
     raise RuntimeError(f"the Agency did not answer {url}")
 
 
-def main(folder: Path) -> None:
+def main(folder: Path, since: str = SINCE) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     jobs = []
     for key, reg in REGIONS.items():
@@ -75,10 +76,10 @@ def main(folder: Path) -> None:
             return len(json.loads(out.read_text())) > 0
         time.sleep(1)
         if measure.startswith("T:"):
-            items = ask(f"{HYDROLOGY}/id/measures/{measure[2:]}/readings", **{"min-date": "2026-12-20", "_limit": 2000})["items"]
+            items = ask(f"{HYDROLOGY}/id/measures/{measure[2:]}/readings", **{"min-date": since[:10], "_limit": 2000})["items"]
             out.write_text(json.dumps([[i["dateTime"], i.get("value"), i.get("quality")] for i in items]))
         else:
-            items = ask(f"{API}/id/measures/{measure}/readings", since=SINCE, _sorted="", _limit=2000)["items"]
+            items = ask(f"{API}/id/measures/{measure}/readings", since=since, _sorted="", _limit=2000)["items"]
             out.write_text(json.dumps([[i["dateTime"], i["value"]] for i in items]))
         return len(items) > 0
 
@@ -104,4 +105,6 @@ def main(folder: Path) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
-    main(ap.parse_args().folder)
+    ap.add_argument("--since", default=SINCE, help="the first time wanted, e.g. 2026-12-20T10:00:00Z")
+    a = ap.parse_args()
+    main(a.folder, a.since)

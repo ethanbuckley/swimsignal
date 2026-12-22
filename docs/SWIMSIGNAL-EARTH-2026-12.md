@@ -2,7 +2,8 @@
 
 A separate prototype in `prototypes/swimsignal-earth-2026-12/`. No live file changed and no build publishes it. It joins nine
 layers on one map with one time slider, for three regions: the Lake District, the River Wharfe, and the River Avon around
-Warleigh Weir. Its data is one reading, made on 22 December 2026 at 11:00, and does not update.
+Warleigh Weir. Its data is one reading, made on 22 December 2026 at 11:00. It does not update by itself: one
+command makes it again, by hand.
 
 To open it: `python -m http.server` in the repository's root, then `/prototypes/swimsignal-earth-2026-12/`.
 
@@ -28,6 +29,31 @@ To open it: `python -m http.server` in the repository's root, then `/prototypes/
 - A storm replay turns on rain, rivers and spills. The layers that were on before come back when it is left.
 - On a phone the panel folds to its two tabs, and folds by itself when the map is dragged.
 - A strip above the map always gives the snapshot's date and says that it is not live.
+
+## Second round, 22 December: fit to be judged
+
+- The strip says how old the reading is by the reader's own clock. From six hours it turns dark red and says that part of the
+  forecast has passed.
+- `scripts/earth/refresh.py` makes the data again in one command. See "Making the data again".
+- The mark for a place's pollution level is larger. It was the map's main figure and the hardest to see.
+- On a wide screen both panels can be hidden, to see the whole map. Picking a place brings them back.
+- In a forecast hour or a replay, the list of facts beside the map now says that it is about the latest reading.
+- On a phone the card on the map no longer repeats the time, which the slider shows. Temperature labels no longer overlap.
+- While the map plays, a screen reader is no longer told of every hour.
+
+## Is it ready to announce?
+
+No. It is good enough to judge. Before it could be shown to the public it needs:
+
+1. **Data that updates by itself.** No build makes it. The spill record is the hard part here: the public copy of the poll
+   record is up to 12 hours old, so a refresh by hand can show spills hours behind the rest. The site's build has the record
+   itself, so this work belongs there.
+2. **More than three regions**, or a plain statement that these three are all there is.
+3. **An answer to the two licence questions** under "Licence".
+4. **People who swim trying it.** Nobody outside the project has used it. No measure exists of whether the slider or the
+   stories help.
+5. **A real iPhone and a real Android phone**, and a person who uses a screen reader.
+6. **Official daily advice**, which the Agency does not yet let the build read. Until then the map says it could not be read.
 
 ## How the kinds of figure are kept apart
 
@@ -57,7 +83,7 @@ open and already used, but the regional version is not made by any build. The pr
 | Pollution forecast | Ready | five days at every listed place | nothing |
 | Sewage spills | Ready at the latest reading; history needs a build step | overflow tiles; 48 hours for each place's own overflows | 48 hours for every overflow in a region, from the poll record the build already keeps |
 | River levels, listed places' gauges | Ready | 7 days at 86 gauges; one to three days ahead at 44 places | nothing |
-| River levels, every gauge | Needs a build step | the Environment Agency's one "all latest readings" answer | keeping 48 hours of it |
+| River levels, every gauge | Needs a build step | `recent.py`: the newest readings of every gauge in England, a page at a time | keeping 48 hours of it in a build |
 | Rain, measured | Needs a build step | as above | as above |
 | Rain and wind ahead, as a picture | Needs a build step, and a licence answer | the same public model files as the live hourly weather | a grid file for each region; see "Licence" |
 | Rain and wind ahead, at a place | Ready (live) | `data/hourly/<id>.json` | the same licence answer |
@@ -102,9 +128,11 @@ Each phase is useful alone, and each needs Ethan's yes before it goes live.
 
 1. **Time on the live map, places only.** The hour slider with the pollution forecast, the hourly weather and the listed
    places' gauges. Every file exists. Cost to the build: none.
-2. **A regional history file.** The build keeps 48 hours of the Agency's "all latest readings" answer, which it asks for once
-   a run. This gives every gauge and rain gauge without a request for each. The prototype's own reader asks gauge by gauge
-   (291 here) and must stay hand-run: the Agency's limit was met at about 340 files on 21 December.
+2. **A regional history file.** The build keeps 48 hours of readings with `scripts/earth/recent.py`, which asks for every
+   gauge's newest readings in England a page at a time, about 7 requests a run. An earlier version of this plan said that the
+   one "all latest readings" answer would do. It would not: it holds one 15-minute reading a gauge, a build that runs every
+   30 minutes would miss half of them, and an hour's rain needs all four. A page took 6 to 28 seconds on 22 December, and the
+   build has a 25-minute limit, so this step needs its own time limit.
 3. **Spills through time.** The same 48 hours for every overflow, from the poll record. It joins the map only with its gaps.
 4. **The weather picture.** The grid for each region, after the licence answer.
 5. **Storm replay**, for storms picked by a written rule.
@@ -125,14 +153,21 @@ the public files carry the free API's non-commercial rule. Settle both before co
 - Pollution levels are the live site's; a place's wind and rain are read from its live hourly file, not from the grid. The grid
   samples the 2 km model every 3.5 km. Against the places' own files its wind differs by 5 km/h at the middle and by 18 km/h
   or less in 95 of 100 hours in the Lakes, so the colours are a picture and the place's own figure is the one in words.
-- `tests/site_earth_model.test.cjs`: 21 tests of the rules and the stories, on made-up data and on the three files.
+- `tests/site_earth_model.test.cjs`: 22 tests of the rules and the stories, on made-up data and on the three files.
 - Five states at 320, 390, 768, 1280 and 1440 px in Chrome: no script error, nothing wider than the screen.
+- `tests/test_earth_refresh.py`: 14 tests of the refresh, on made-up answers.
+- A refresh for 14:00 on 22 December against the 11:00 file: about 12,500 readings in the hours both hold, and none differed.
+  28 readings that had come late were filled in, and none was lost.
+- Firefox 153 and WebKitGTK 2.52, which shares Safari's engine, at 1280 and 500 px: every region, layer view and story works, with
+  no script error. This is not Safari itself, and touch was not tried there.
+- A phone-sized Chrome slowed to a quarter of its speed on a 1.6 Mbit/s line: first paint in 0.6 s, places shown in 3.0 to 3.3 s,
+  540 to 665 kB in all, and one step of the slider in 40 to 60 ms.
 - axe-core: no finding in any of those states. Every place on the map is also a full-size button in the list.
 - One step of the slider with eight layers on took 34 to 60 ms at the middle and up to 104 ms, over two runs on a cloud machine.
 - Keyboard: the slider, the layers, picking a place, Escape. With reduced motion, play moves six hours at a time and the wind
   is drawn as still arrows.
 
-Not checked: Safari, Firefox, a real phone, a screen reader, or any swimmer's view of it.
+Not checked: Safari itself, a real phone, a screen reader in use, or any swimmer's view of it.
 
 ## Known limits
 
@@ -145,5 +180,13 @@ Not checked: Safari, Firefox, a real phone, a screen reader, or any swimmer's vi
 
 ## Making the data again
 
-`scripts/earth/`: `live_files.py`, `readings.py`, `field.py`, `levels.cjs`, `basemap.py`, then `pack.py`. Each file says what it
-reads. `pack.py` asks nothing of any service.
+`python scripts/earth/refresh.py <work folder>` does all of it for the last whole hour and took under six minutes. On an empty
+folder it asks the Agency for each gauge once (about 291 requests). After that it needs far fewer: 28 on 22 December, of which 17
+were the temperature sensors, on another service.
+
+It checks each region before it replaces anything (`check.py`). It stops if fewer than eight in ten working gauges have sent a
+reading in six hours, if the pollution forecast or the spill record is more than six hours old, if the weather is a day old or
+short, or if a tenth of the places, gauges or overflows are gone. One failure leaves all three regions as they were, with their own
+date. The storm replays are stored records and are taken over unchanged.
+
+The land and water drawings are made once, by `basemap.py`.

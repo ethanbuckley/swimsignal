@@ -51,6 +51,11 @@ def readings(folder: Path, name: str) -> dict[datetime, float] | None:
     return out
 
 
+def kept(old: dict | None, part: str) -> dict:
+    """{id: record} of the file being replaced. A replay is a stored record: a refresh takes it over, and never asks for it again."""
+    return {x["id"]: x for x in (old or {}).get(part, [])}
+
+
 def first(folder: Path, names: list[str]) -> dict[datetime, float] | None:
     """The readings of the first of a gauge's measures that has any; None where none was answered."""
     got = [r for n in names if (r := readings(folder, n)) is not None]
@@ -67,8 +72,9 @@ def hourly(got: dict, start: datetime, hours: int) -> list:
     return out
 
 
-def gauges(ea: Path, key: str, now, r0, box) -> tuple[list, list, list]:
+def gauges(ea: Path, key: str, now, r0, box, old: dict | None = None) -> tuple[list, list, list]:
     levels, rain, temps = [], [], []
+    was, wet = kept(old, "gauges"), kept(old, "rain")
     for s in load(ea / f"{key}-level.json"):
         got = first(ea, s["measures"])
         doc = {k: s[k] for k in ("id", "name", "river", "lat", "lon", "low", "high")}
@@ -77,7 +83,7 @@ def gauges(ea: Path, key: str, now, r0, box) -> tuple[list, list, list]:
             continue
         got = {t: v for t, v in got.items() if t <= now}
         last = max(got, default=None)
-        levels.append(doc | {"read": True, "m": hourly(got, now - timedelta(hours=PAST), PAST), "r": hourly(got, r0, 48),
+        levels.append(doc | {"read": True, "m": hourly(got, now - timedelta(hours=PAST), PAST), "r": was.get(s["id"], {}).get("r", [None] * 49) if old else hourly(got, r0, 48),
                              "last": last and [iso(last), round(got[last], 3)]})
     for s in load(ea / f"{key}-rainfall.json"):
         got = first(ea, s["measures"])
@@ -88,7 +94,7 @@ def gauges(ea: Path, key: str, now, r0, box) -> tuple[list, list, list]:
             rain.append(doc | {"read": False})
             continue
         got = {t: v for t, v in got.items() if t <= now}
-        rain.append(doc | {"read": True, "mm": rules.rain_hours(got, now - timedelta(hours=PAST)), "r": rules.rain_hours(got, r0),
+        rain.append(doc | {"read": True, "mm": rules.rain_hours(got, now - timedelta(hours=PAST)), "r": wet.get(s["id"], {}).get("r", [None] * 48) if old else rules.rain_hours(got, r0),
                            "last": iso(max(got)) if got else None})
     # A gauge that caught under a tenth of the middle one is most likely blocked: marked, and never the wettest or driest.
     for part in ("mm", "r"):
@@ -108,7 +114,7 @@ def gauges(ea: Path, key: str, now, r0, box) -> tuple[list, list, list]:
     return levels, rain, temps
 
 
-def spills(live: Path, state: dict, box, now, r0) -> tuple[list, dict]:
+def spills(live: Path, state: dict, box, now, r0, old: dict | None = None) -> tuple[list, dict]:
     """Every monitored overflow in the box, with each spill its company's feed reported in the two windows."""
     s, w, n, e = box
     z = 10
@@ -125,7 +131,7 @@ def spills(live: Path, state: dict, box, now, r0) -> tuple[list, dict]:
     hist = replay.group_history(state["history"], set(feats))
     polled = state["polled"]
     windows = {"ev": (now - timedelta(hours=PAST), polled), "rev": (r0, r0 + timedelta(hours=48))}
-    out, polls = [], {}
+    out, polls, was = [], {}, kept(old, "overflows")
     for sid, (lat, lon, p) in sorted(feats.items()):
         co, rows = p["company"], hist.get(sid, [])
         cur = state["latest"].get(sid)
@@ -136,6 +142,9 @@ def spills(live: Path, state: dict, box, now, r0) -> tuple[list, dict]:
             spans = replay.spill_intervals(rows, cur, pd.Timestamp(polled), gaps)
             off = replay.offline_spans(rows, cur, pd.Timestamp(polled))
             for k, (a, b) in windows.items():
+                if old and k == "rev":
+                    doc |= {q: was[sid][q] for q in ("rev", "roff") if q in was.get(sid, {})}
+                    continue
                 got = [x for q in spans if (x := rules.spill_span(q, a, b, polled))]
                 if got:
                     doc[k] = got
@@ -146,6 +155,9 @@ def spills(live: Path, state: dict, box, now, r0) -> tuple[list, dict]:
     for co in sorted({d["company"] for d in out if d["feed"]}):
         got = {}
         for k, (a, b) in windows.items():
+            if old and k == "rev":
+                got[k] = old["polls"].get(co, {}).get(k, {"n": 0, "longest_gap_h": 48})
+                continue
             at = [t for t in state["polls"].get(co, []) if a <= t <= b]
             g = rules.poll_gaps(at, a, b)
             got[k] = {"n": len(at), "longest_gap_h": round(max(((q - p).total_seconds() / 3600 for p, q in g), default=0), 1)}
@@ -230,6 +242,7 @@ def main() -> None:
     for k in ("live", "state", "ea", "field", "out"):
         ap.add_argument("--" + k, type=Path, required=True)
     ap.add_argument("--now", required=True)
+    ap.add_argument("--old", type=Path, help="the data folder being refreshed: its storm replays are taken over as they are")
     a = ap.parse_args()
     now = rules.utc(a.now)
     log = pd.read_parquet(a.state / "poll_log.parquet")
@@ -243,8 +256,11 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     for key, reg in REGIONS.items():
         box, r0 = reg["box"], rules.utc(reg["replay"][0])
-        lv, rn, tm = gauges(a.ea, key, now, r0, box)
-        ov, pl = spills(a.live, state, box, now, r0)
+        old = load(a.old / f"{key}.json") if a.old else None
+        if old and old["replay"]["from"] != iso(r0):
+            raise SystemExit(f"{key}: the replay in regions.py is not the one in {a.old}. Run without --old, on readings that reach back to it.")
+        lv, rn, tm = gauges(a.ea, key, now, r0, box, old)
+        ov, pl = spills(a.live, state, box, now, r0, old)
         off, read = official_waters(a.live, box)
         mid = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
         doc = {"schema": "swimsignal.earth-region", "version": 1, "id": key, "name": reg["name"], "box": box, "home": reg["home"], "opens_on": reg["place"],

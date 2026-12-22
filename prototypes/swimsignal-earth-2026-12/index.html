@@ -14,6 +14,7 @@
 <header class="top">
   <span class="brand"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg><b>SwimSignal <span>Earth</span></b><i class="proto">Prototype</i></span>
   <nav class="regions" aria-label="Region" id="regions"></nav>
+  <button type="button" class="about" id="clear">Hide panels</button>
   <button type="button" class="about" id="about" aria-haspopup="dialog">About and sources</button>
 </header>
 <aside class="fresh" id="fresh" aria-label="Age of the data"></aside>
@@ -21,7 +22,7 @@
   <h1 class="sr">SwimSignal Earth: a map of the water and weather in three regions</h1>
   <div id="map" role="application" aria-label="Map. The same places and readings are listed in the panel beside it."></div>
   <div id="wash" aria-hidden="true"></div>
-  <div class="stamp" id="stamp" role="status" aria-live="polite"></div>
+  <div class="stamp" id="stamp" role="status" aria-live="polite"><b>Loading the map</b></div>
   <section class="layers" id="layers" aria-label="Layers"></section>
   <section class="sheet" id="sheet" aria-label="Details"></section>
   <section class="dock" id="dock" aria-label="Time"></section>

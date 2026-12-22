@@ -37,6 +37,16 @@ function span(doc, mode) {
 // Hour i of a view as { t, h }: the time, and in "now" the hours from the reading (negative: before it).
 const at = (doc, mode, i) => { const s = span(doc, mode); return { t: s.t0 + i * HOUR, h: mode === 'replay' ? null : i - doc.past }; };
 
+// How old the reading is by the reader's own clock, and whether part of its forecast has already passed. The one rule here
+// that needs a clock, so the clock is passed in. A clock set wrong, before the reading, gives no age rather than a false one.
+const OLD_H = 6;
+function age(doc, clockMs) {
+  const h = (clockMs - ms(doc.now)) / HOUR;
+  if (!(h >= -.25)) return { hours: null, old: false, passed: false, said: '' };
+  const n = h < 1 ? 0 : h < 48 ? Math.floor(h) : Math.floor(h / 24);
+  return { hours: h, old: h >= OLD_H, passed: h >= doc.ahead, said: h < 1 ? 'under an hour old' : h < 48 ? `${n} ${n === 1 ? 'hour' : 'hours'} old` : `${n} days old` };
+}
+
 // ------------------------------------------------------------------------------------------------ one figure at an hour
 const ORDER = { low: 1, moderate: 2, high: 3, 'very high': 4 };
 function pollution(p, doc, mode, i) {
@@ -284,6 +294,6 @@ function rainStrip(doc, f, mode) {
 function decode(s) { const out = []; let i = 0, la = 0, lo = 0; const next = () => { let r = 0, b, k = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << k; k += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
   while (i < s.length) { la += next(); lo += next(); out.push([la / 1e5, lo / 1e5]); } return out; }
 
-const api = { HOUR, LATE_H, KINDS, LAYERS, GROUPS, STORM, TRIALS, ORDER, SPILL_SAID, RECENT_H, span, at, pollution, share, rangeSaid, level, ahead, rainAt, sensor, waterTemp, spill, spillCounts, field, compass, weather, turns, layerAt, trialAt, lookouts, stories, stormSaid, rainStrip, decode, clock, dayName, isoDay, isoSaid, when, ms, nil, wd: t => F.wd.format(t), dnum: t => F.d.format(t) };
+const api = { HOUR, OLD_H, age, LATE_H, KINDS, LAYERS, GROUPS, STORM, TRIALS, ORDER, SPILL_SAID, RECENT_H, span, at, pollution, share, rangeSaid, level, ahead, rainAt, sensor, waterTemp, spill, spillCounts, field, compass, weather, turns, layerAt, trialAt, lookouts, stories, stormSaid, rainStrip, decode, clock, dayName, isoDay, isoSaid, when, ms, nil, wd: t => F.wd.format(t), dnum: t => F.d.format(t) };
 if (typeof module === 'object' && module.exports) module.exports = api; else window.EarthModel = api;
 })();

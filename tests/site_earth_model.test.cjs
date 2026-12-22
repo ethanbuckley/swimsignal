@@ -67,3 +67,9 @@ for (const id of REGIONS) test(`${id}: every stop of a story shows something, in
   for (const s of all) { assert.ok(s.stops.length >= 2); s.stops.forEach((x, k) => { assert.ok(k === 0 || x.i >= s.stops[k - 1].i, `${s.id} runs forward`); assert.ok(x.i >= 0 && x.i <= M.span(d, x.mode).n);
     assert.doesNotMatch(x.head + x.say, /undefined|NaN|because|caused|arriv|safe|clean/i); const p = x.sel && x.sel[0] === 'place' ? d.places.find(q => q.id === x.sel[1]) : null; for (const l of x.layers) assert.notEqual(M.layerAt(l, d, x.mode, x.i, p).kind, 'none', `${s.id} ${k} ${l}`); }); }
 });
+test('the reading says its age, and that part of its forecast has passed', () => {
+  const d = { now: '2026-12-22T11:00Z', ahead: 120 }, t = h => Date.parse(d.now) + h * M.HOUR;
+  assert.equal(M.age(d, t(.5)).said, 'under an hour old'); assert.equal(M.age(d, t(1)).said, '1 hour old'); assert.equal(M.age(d, t(47.9)).said, '47 hours old'); assert.equal(M.age(d, t(49)).said, '2 days old');
+  assert.equal(M.age(d, t(5.9)).old, false); assert.equal(M.age(d, t(6)).old, true); assert.equal(M.age(d, t(119)).passed, false); assert.equal(M.age(d, t(120)).passed, true);
+  assert.deepEqual(M.age(d, t(-3)), { hours: null, old: false, passed: false, said: '' });   // the reader's clock is wrong
+});
