@@ -42,6 +42,8 @@ data/processed/*
 !data/processed/water_temp_usual.v1.json
 # Each EA lake gauge's level by time of year, 2006 to 2025 (scripts/make_lake_level_usual.py, water_season.lake_block)
 !data/processed/lake_level_usual.v1.json
+# Each place's daily level, rain and temperature record, 2006 on (scripts/make_place_past.py, place_past.py)
+!data/processed/place_past.v1.json.gz
 !data/processed/rain_usual.v1.json
 !data/processed/beach_rain_gauges.v1.json
 !data/processed/place_rain_gauges.v1.json
@@ -95,6 +97,7 @@ data/raw/*
 # Each English and Welsh bathing water's sampling point, for the directories' water temperature (scripts/refresh_bathing_water_points.py; OGL v3.0).
 !data/raw/bathing_water_points.json
 !data/raw/places.json
+!data/raw/places_scotland.json
 # The rivers and lakes the home page's search finds on the map (scripts/make_waters.py).
 !data/raw/waters.json
 !data/raw/postcodes.json

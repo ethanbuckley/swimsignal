@@ -1,0 +1,259 @@
+# category	query	acceptable results (grammar in tests/search/evaluate.cjs). Written before the new engine.
+exact	Buttermere	spot:buttermere
+exact	Crummock Water	spot:crummock water
+exact	Rydal Water	spot:rydal water
+exact	Windermere	lake:windermere
+exact	Coniston Water	lake:coniston water
+exact	Ullswater	lake:ullswater
+exact	Derwent Water	lake:derwent water
+exact	Semerwater	spot:semerwater
+exact	Loch Morlich	spot:loch morlich
+exact	Loch Lomond	lake:loch lomond
+exact	Port Meadow	spot:port meadow
+exact	Warleigh Weir	spot:warleigh weir
+exact	Sharrah Pool	spot:sharrah pool
+exact	Grantchester Meadows	spot:grantchester
+exact	Hatchmere	spot:hatchmere
+exact	Frensham Great Pond	spot:frensham
+exact	Serpentine	spot:serpentine
+exact	Symonds Yat	spot:symonds yat
+exact	Janet's Foss	spot:janet
+exact	Fistral	water:fistral
+exact	Porthmeor	water:porthmeor
+exact	Forty Foot	water:forty foot
+exact	Portobello	water:portobello
+exact	Salthill	water:salthill
+partial	winder	lake:windermere
+partial	coni	lake:coniston
+partial	ullsw	lake:ullswater
+partial	butterm	spot:buttermere
+partial	grasm	spot:grasmere
+partial	bassenth	spot:bassenthwaite
+partial	wharf	river:River Wharfe
+partial	aysg	spot:aysgarth
+partial	symo	spot:symonds
+partial	grantch	spot:grantchester
+partial	bourne	water:bournemouth|near:Bournemouth,8
+partial	scarbor	water:scarborough|near:Scarborough,8
+partial	port meado	spot:port meadow
+partial	river dar	river:River Dart
+partial	loch lom	lake:loch lomond
+partial	rydal w	spot:rydal water
+partial	lady bay	water:lady's bay
+partial	fist	water:fistral
+partial	aberys	water:aberystwyth
+partial	ports	water:portstewart|near:Portsmouth,8
+partial	Burns	spot:burnsall
+partial	Stainf	spot:stainforth
+misspell	Windemere	lake:windermere
+misspell	Windermear	lake:windermere
+misspell	Windrmere	lake:windermere
+misspell	Winermere	lake:windermere
+misspell	Ulswater	lake:ullswater
+misspell	Ullswatter	lake:ullswater
+misspell	Conniston	lake:coniston
+misspell	Conistan water	lake:coniston water
+misspell	Butermere	spot:buttermere
+misspell	Buttermear	spot:buttermere
+misspell	Grassmere	spot:grasmere
+misspell	Bassenthwate	spot:bassenthwaite
+misspell	Bassenthwaite lake	spot:bassenthwaite
+misspell	Lowswater	spot:loweswater
+misspell	Crumock water	spot:crummock water
+misspell	Derwentwater	lake:derwent water
+misspell	Wast water	spot:wastwater
+misspell	Semer Water	spot:semerwater
+misspell	Wharf	river:River Wharfe
+misspell	Warfe	river:River Wharfe
+misspell	River Wharf Ilkley	spot:wharfe+ilkley
+misspell	Ilkely	near:Ilkley,6
+misspell	Ribbel	river:River Ribble
+misspell	River Sevren	river:River Severn
+misspell	Thmes	river:River Thames
+misspell	River Tees low forse	spot:low force
+misspell	Knaresburough	spot:knaresborough
+misspell	Aysgath falls	spot:aysgarth
+misspell	Bolton Abby	spot:bolton abbey
+misspell	Appltreewick	spot:appletreewick
+town	Hethersett	near:Hethersett,30
+misspell	Grantchestor	spot:grantchester
+misspell	Fingel bridge	spot:fingle
+misspell	Spitchwik	spot:spitchwick
+misspell	Tarr steeps	spot:tarr steps
+misspell	Serpantine	spot:serpentine
+misspell	Hamsptead ladies	spot:ladies pond
+misspell	Forty fot	water:forty foot
+misspell	Fistrel beach	water:fistral
+misspell	Portobelo	water:portobello
+misspell	Bournmouth	water:bournemouth|near:Bournemouth,8
+misspell	Scarborugh	water:scarborough|near:Scarborough,8
+misspell	Porthmoer	water:porthmeor
+misspell	Loch Lomand	lake:loch lomond
+misspell	Lock Lomond	lake:loch lomond
+misspell	Loch Morlick	spot:loch morlich
+misspell	Aberystwith	water:aberystwyth
+misspell	Lake Windemere	lake:windermere
+alias	Wastwater	spot:wastwater
+alias	Lake Coniston	lake:coniston water
+alias	Lake Ullswater	lake:ullswater
+alias	Lake Buttermere	spot:buttermere
+alias	Lake Grasmere	spot:grasmere
+alias	Lady's pond Hampstead	spot:ladies pond
+alias	Hampstead ponds	spot:hampstead
+alias	Hyde Park swimming	spot:serpentine
+alias	Lomond	lake:loch lomond
+alias	Morlich	spot:loch morlich
+alias	Devils Bridge	spot:devil's bridge
+alias	Crook of Lune	spot:crook o
+alias	Bath weir	spot:warleigh
+alias	Cromwheel	spot:cromwheel
+alias	Waterhead	spot:waterhead
+alias	Millerground	spot:millerground
+alias	Rayrigg	spot:rayrigg
+alias	Fell Foot	spot:fellfoot
+alias	Sheeps Green	spot:sheep
+alias	Isis	river:River Thames
+alias	Afon Gwy	river:River Wye
+alias	River Severn Shrewsbury	spot:shrewsbury
+alias	Lake District	area:Cumbria and the Lake District
+alias	Peak District	area:Peak District and Sheffield
+alias	Yorkshire Dales	area:Yorkshire
+alias	Cotswolds	spot:cotswold|near:Cirencester,15
+alias	Norfolk Broads	area:East of England
+alias	Dun Laoghaire	water:dun laoghaire|water:forty foot|water:seapoint
+alias	Barry Island	water:barry island
+alias	Whitmore Bay	water:whitmore bay
+town	Ilkley	near:Ilkley,6
+town	Kendal	near:Kendal,14
+town	Ambleside	near:Ambleside,5
+town	Keswick	near:Keswick,8
+town	Bowness	near:Bowness-on-Windermere,6
+town	Coniston	lake:coniston water
+town	Glenridding	spot:glenridding
+town	Pooley Bridge	spot:pooley bridge
+town	Grassington	spot:grassington|near:Grassington,5
+town	Knaresborough	spot:knaresborough
+town	Clitheroe	spot:clitheroe
+town	Oxford	near:Oxford,8
+town	Henley	spot:henley
+town	Lechlade	spot:lechlade
+town	Shrewsbury	spot:shrewsbury
+town	Ludlow	spot:ludlow
+town	Hereford	spot:hereford
+town	Cambridge	near:Cambridge,6
+town	Bungay	spot:bungay
+town	Farnham	spot:farnham
+town	Sheffield	near:Sheffield,12
+town	Manchester	near:Manchester,25
+town	Leeds	near:Leeds,18
+town	York	near:York,20
+town	Bristol	near:Bristol,12
+town	Bath	near:Bath,7
+town	Brighton	near:Brighton,6
+town	Whitby	water:whitby|near:Whitby,5
+town	Newquay	near:Newquay,6
+town	Bude	near:Bude,6
+town	Tenby	near:Tenby,5
+town	Cardiff	near:Cardiff,15
+town	Exeter	near:Exeter,15
+town	Norwich	near:Norwich,30
+town	Peebles	spot:peebles
+town	Aboyne	spot:aboyne
+town	Aviemore	spot:loch morlich
+town	Edinburgh	near:geo:55.953/-3.19,6
+town	Glasgow	near:geo:55.861/-4.251,20
+town	Aberdeen	near:geo:57.149/-2.094,6
+town	Galway	near:geo:53.271/-9.057,6
+town	Dublin	near:geo:53.350/-6.260,10
+town	Belfast	near:geo:54.597/-5.930,16
+town	Portrush	water:portrush
+postcode	LA22	near:pc:LA22,6
+postcode	LA23 3	near:pc:LA23 3,6
+postcode	LA21	near:pc:LA21,6
+postcode	LS29	near:pc:LS29,8
+postcode	ls29 9bz	near:pc:LS29 9,8
+postcode	BD23	near:pc:BD23,10
+postcode	OX1	near:pc:OX1,6
+postcode	OX2 0	near:pc:OX2 0,6
+postcode	NW1	near:pc:NW1,5
+postcode	nw3 1aa	near:pc:NW3 1,4
+postcode	SW15	near:pc:SW15,7
+postcode	BN1	near:pc:BN1,6
+postcode	TR7	near:pc:TR7,6
+postcode	EX23	near:pc:EX23,8
+postcode	BA1	near:pc:BA1,6
+postcode	S11	near:pc:S11,10
+postcode	CB3 9	near:pc:CB3 9,6
+postcode	SY1	near:pc:SY1,6
+postcode	EH15	near:pc:EH15,5
+postcode	G63	near:pc:G63,14
+postcode	CA12	near:pc:CA12,8
+postcode	ZZ99	nothing
+river	River Wharfe	river:River Wharfe
+river	Thames	river:River Thames
+river	River Dart	river:River Dart
+river	River Wye	river:River Wye
+river	Ribble	river:River Ribble
+river	Severn	river:River Severn
+river	Avon	river:River Avon
+river	River Stour	river:River Stour
+river	Great Ouse	river:River Great Ouse
+river	River Lune	river:River Lune
+river	Gordale Beck	river:Gordale Beck
+river	River Spey	river:River Spey
+river	River Dee	river:River Dee
+river	River Kennet	feature:River Kennet|feature:River Kennett
+river	River Trent	feature:River Trent
+river	Thames near Oxford	rivernear:River Thames@Oxford
+river	River Thames near Oxford	rivernear:River Thames@Oxford
+river	Thames Henley	spot:henley
+river	Wharfe at Burnsall	spot:burnsall
+river	Wye near Hereford	spot:hereford
+river	river avon bath	spot:warleigh
+natural	lakes near Manchester	near:Manchester,40,lake
+natural	Lakes near Kendal	near:Kendal,14,lake
+natural	lakes near Keswick	near:Keswick,10,lake
+natural	lake near Sheffield	near:Sheffield,40,lake
+natural	rivers near Leeds	near:Leeds,18,river
+natural	rivers near York	near:York,25,river
+natural	river swimming near Bristol	near:Bristol,15,river
+natural	beaches near Brighton	near:Brighton,8,sea
+natural	beaches near Newquay	near:Newquay,6,sea
+natural	beach near Whitby	near:Whitby,6,sea
+natural	beaches near Bournemouth	near:Bournemouth,6,sea
+natural	beaches in Tenby	near:Tenby,4,sea
+natural	beaches near Edinburgh	near:geo:55.953/-3.19,8,sea
+natural	sea swimming near Scarborough	near:Scarborough,8,sea
+natural	swimming near NW1	near:pc:NW1,5
+natural	swimming near LS29	near:pc:LS29,8
+natural	wild swimming near London	near:London,14
+natural	wild swimming in the Lake District	area:Cumbria and the Lake District
+natural	swimming near Cambridge	near:Cambridge,6
+natural	places to swim near Oxford	near:Oxford,8
+natural	Coniston boating	lake:coniston water
+natural	Windermere swimming	lake:windermere
+natural	Ullswater paddleboarding	lake:ullswater
+natural	is Windermere clean today	lake:windermere
+natural	sewage at Ilkley	near:Ilkley,6
+natural	Wharfe water quality	river:River Wharfe
+natural	water temperature Buttermere	spot:buttermere
+natural	swimming around Ambleside	near:Ambleside,5
+natural	lochs near Glasgow	near:geo:55.861/-4.251,25,lake
+ambiguous	Derwent	lake:derwent water|river:River Derwent
+ambiguous	Ouse	river:River Great Ouse|spot:sussex
+ambiguous	Frome	river:River Frome
+ambiguous	Newport	near:Newport,10|near:geo:50.70/-1.29,8|near:geo:52.02/-4.83,8
+ambiguous	Whitesands	water:whitesands
+ambiguous	Seapoint	water:seapoint
+ambiguous	Silver Strand	water:silver strand
+ambiguous	St Ives	near:geo:50.21/-5.48,5|near:geo:52.32/-0.07,10
+ambiguous	Teign	river:River Teign
+ambiguous	Dee	river:River Dee
+ambiguous	Bridge	name:bridge
+ambiguous	Weir	name:weir
+negative	asdfgh	nothing
+negative	pizza	nothing
+negative	qqqq	nothing
+negative	Mallorca	nothing
+negative	swimming lessons	nothing
+negative	xyzzy lake	nothing
