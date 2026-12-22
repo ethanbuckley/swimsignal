@@ -10370,7 +10370,7 @@ The data, accuracy and method pages were read from end to end, leaving out figur
 
 ## Waves and wind by the hour at beaches (22 December 2026)
 
-Built and off (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.
+On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.
 
 - **One section above the tiles** (**new**). It has the day, the hour, one large wave height, and one line for the gap, the
   swell and the wind. A reader moves the hour with a slider under the tide's curve. The tiles are as they were.
