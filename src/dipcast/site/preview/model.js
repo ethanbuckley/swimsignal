@@ -90,8 +90,8 @@ function placeTitle(s) {
   const none = (s.error && !String(s.error).startsWith('forecast failed')) || (s.upstream_summary || {}).overflows === 0;
   return `${s.name}: ${none ? 'swimming and sewage overflows' : 'sewage spill risk for swimming'} · SwimSignal`;
 }
-// The dates the forecast covers, from the first spot with a daily forecast.
-const dates = data => ((data.spots.find(daily) || {}).days || []).slice(0, 5).map(d => d.date);
+// The dates the forecast covers, from the spot with the most days left: after a build across midnight some have four.
+const dates = data => data.spots.reduce((m, s) => daily(s) && s.days.length > m.length ? s.days : m, []).slice(0, 5).map(d => d.date);
 // When the companies' live feeds were last read by the build, in ms; NaN without it. The file writes a space where
 // ISO has a T, which Safari's Date.parse refuses.
 const polledMs = data => Date.parse(String(((data || {}).build || {}).live_feeds ? data.build.live_feeds.polled_at || '' : '').replace(' ', 'T'));

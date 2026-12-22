@@ -671,7 +671,12 @@ function nxLayersBody(day) {
     <p class="meta">${esc(((DATA && DATA.credits) || {}).attribution || '')} <a href="terms.html#data">Data credits</a></p>`;
 }
 const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return '';
-  const hits = P.findSpots(DATA.spots, v, false).slice(0, 6);
+  let hits = P.findSpots(DATA.spots, v, false).slice(0, 6);
+  if (!hits.length) {   // as Home's: misspellings and the rest (widerHtml)
+    if (FINDER === null) { wantFinder(() => { const o = document.getElementById('mq-offers'), box = document.getElementById('mq'); if (o && box && box.value.trim() === v) o.innerHTML = nxMapOffers(v); });
+      return '<li class="meta nx-moffer-none">Looking…</li>'; }
+    if (FINDER) hits = FINDER.search(v, { limit: 20 }).results.filter(x => x.type === 'forecast').map(x => spotOf(x.id)).filter(Boolean).slice(0, 6);
+  }
   return hits.length ? hits.map(s => `<li><button type="button" data-do="nx-mfind" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><span class="meta">${esc(s.area || '')}</span></span>${nxChip(dayLevel(s, homeDay()))}</button></li>`).join('')
     : `<li class="meta nx-moffer-none">No listed place matches “${esc(v)}”.</li>`; };
 function nxMapCard(day, t = P.tally(DATA.spots, day)) {
@@ -982,8 +987,13 @@ function resultsHtml(day) {
       <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
     out += first ? outsideOut + nearOut : nearOut + outsideOut;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
-    if (!hits.length && !points.length && !outside.length) out += `<p class="none">${!(pc ? POSTCODES : PLACES) ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
-      : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${!(pc ? POSTCODES : PLACES) ? '' : COVERAGE_LINE}`;
+    if (!hits.length && !points.length && !outside.length) {
+      // Nothing above: the wider search (placesearch.js) reads misspellings and "lakes near Kendal". It is read the
+      // first time it is needed. What the search above finds is left as it is.
+      const loaded = !!(pc ? POSTCODES : PLACES), wider = loaded ? widerHtml(q, day) : null;
+      out += wider ? wider : `<p class="none">${wider === null ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
+        : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${wider === null ? '' : COVERAGE_LINE}`;
+    }
     return out;
   }
   if (route.area) {
@@ -1010,6 +1020,40 @@ function resultsHtml(day) {
   return out;
 }
 const loadJson = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
+// The wider search, asked for only when the search finds nothing (docs/LOCATION-SEARCH-2026-12.md): its script and the
+// files it reads, once. FINDER is false where they could not be read, and the page says it found nothing.
+let FINDER = null, finderAsked = null;
+function wantFinder(then) {
+  if (FINDER !== null) return;
+  finderAsked = finderAsked || (async () => {
+    await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'placesearch.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    const read = path => loadJson(path).catch(() => ({}));   // a file not read leaves the rest working
+    const [places, scotland, postcodes, features, waters] = await Promise.all(['data/places.json', 'data/places_scotland.json', 'data/postcodes.json', 'data/waters.json', 'water/index.json'].map(read));
+    FINDER = window.PlaceSearch.createSearch({ spots: DATA.spots, waters: waters.waters, places: [...(places.places || []), ...(scotland.places || [])],
+      features: features.waters, postcodes: postcodes.districts ? postcodes : null });
+  })().catch(() => { FINDER = false; });
+  finderAsked.then(then);
+}
+// What the wider search finds, as the rows and lists the page already draws: null while it is being read, '' for
+// nothing. Its order is by name and distance; a level or a notice never moves a result.
+function widerHtml(q, day) {
+  if (FINDER === null) { wantFinder(() => { const box = document.getElementById('results'); if (box && (route.q || '').trim() === q) box.innerHTML = homeResults(); }); return null; }
+  if (!FINDER) return '';
+  const r = FINDER.search(q, { limit: 8, here });
+  if (r.intent === 'need-location') return '<p class="none">To search around you, press “Near me”.</p>';
+  if (!r.results.length) return '';
+  const at = r.place && Number.isFinite(r.place.lat) ? r.place : null;
+  const name = at ? String(at.name).split(',')[0] : '';
+  const head = !at ? (r.area ? `In ${r.area}` : 'No exact match. Closest:') : r.intent === 'named-near' ? `Nearest to ${name}` : `Near ${name}`;
+  const of = type => r.results.filter(x => x.type === type);
+  const spots = of('forecast').map(x => spotOf(x.id)).filter(Boolean).map(s => P.placeRow(s, day, at));
+  const official = of('official').map(x => `<li><a href="water/${encodeURIComponent(x.id)}/">${esc(x.name)}</a> <span class="meta">${esc(x.area)}${at ? ` · ${esc(P.milesSaid(P.kmBetween(at, x), P.compass(at, x)))}` : ''}</span></li>`).join('');
+  const water = of('map').map(x => `<li><a href="${link({ view: 'map', day })}">${esc(x.name)}</a> <span class="meta">${x.from ? `near ${esc(x.from)} · ` : ''}no listed place: on the map, tap the water for its forecast</span></li>`).join('');
+  const part = { forecast: spots.length ? `<section class="block"><h2>${esc(head)}</h2>${foundRows(spots, day)}${at ? `<p class="meta">Miles in a straight line from ${esc(name)}.</p>` : ''}</section>` : '',
+    official: official ? `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${official}</ul><p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>` : '',
+    map: water ? `<section class="block outside"><h2>Rivers and lakes</h2><ul class="outside-list">${water}</ul></section>` : '' };
+  return [...new Set(r.results.map(x => x.type))].map(t => part[t] || '').join('');   // the nearer or closer kind first
+}
 // The towns or the postcodes, read the first time one is searched for, then the results drawn again with them. A
 // search that arrives in the address (a link, or Back from a place) needs them as much as one being typed.
 async function loadNear(v) {
