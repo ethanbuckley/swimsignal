@@ -213,7 +213,10 @@ const stale = () => { const i = P.issuedWords(DATA, now()); return i.stale ? `<p
 // already read. From 19:53 to the evening of 24 November 2026 the redesign was the home page without it.
 let dataOpen = false, offlineSaid = '', countSaid = '';
 const stayOff = key => { try { return localStorage.getItem(key) === 'off'; } catch (e) { return false; } };
-const startWorker = () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {});
+// Registered once the page has loaded: the worker's first act is to fetch the pages' files to store, which on a slow
+// connection would take the line from the forecast and the photos the reader is waiting for.
+const startWorker = () => { const go = () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {});
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true }); };
 const noTrack = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
 function yourDataHtml() {
   if (PREVIEW) return '';   // beside a preview the home page is the app's, which has it
@@ -3408,9 +3411,7 @@ if (window.PVReturn) window.PVReturn.init({ P, data: () => DATA, now, spot: spot
 // the offline copy has been turned off in this browser (the app's "Your data"). A preview starts no worker: it is
 // kept only where the worker is already running.
 if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = localStorage.getItem('dipcast.offline') === 'off'; } catch (e) { off = false; }
-  // Once the page has loaded: the worker's first act is to fetch the pages' files to store, which on a slow
-  // connection took the line from the forecast and the photos the reader was waiting for.
-  if (!off) { if (document.readyState === 'complete') startWorker(); else window.addEventListener('load', startWorker, { once: true }); } }
+  if (!off) startWorker(); }
 
 (async function start() {
   try { const [data, hero, figs] = await Promise.all([loadJson('data/spots-lite.json'), loadJson('preview/hero-photos.json').catch(() => ({})),
