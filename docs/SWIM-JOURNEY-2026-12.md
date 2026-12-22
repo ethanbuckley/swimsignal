@@ -46,7 +46,7 @@ Read in the code and pressed in headless Chromium at 390 and 1280 pixels.
 
 Picking an hour never changes a pollution level. The comparison names what each row covers, says it is not in order of merit, and has no
 score. Places on Plan are not reordered by weather. Where SwimSignal could not read the official advice it says "Not read",
-never "none".
+never "none". A watched swim and an outing said "none shown" there before, and now say it was not read.
 
 ## When the weather counts as changed
 

@@ -258,12 +258,12 @@ const watchOf = (id, day) => watches().find(w => w.id === id && w.day === day) |
 const nowRecord = (s, day) => outingWatchRecord(s, day, data().generated_at, nowMs());
 function watchState(w) {
   const s = A.spot(w.id); if (!s) return null;
-  const r = outingWatchLines(w.was, nowRecord(s, w.day)), began = `${localDay(w.was.at) === today() ? 'today' : `on ${dayName(localDay(w.was.at))}`} at ${clock(w.was.at)}`;
+  const now = nowRecord(s, w.day), r = outingWatchLines(w.was, now), began = `${localDay(w.was.at) === today() ? 'today' : `on ${dayName(localDay(w.was.at))}`} at ${clock(w.was.at)}`;
   // On the day itself, whether the overflow monitors upstream are reporting (model.js, overflowFact, through briefing).
   const f = w.day === today() ? P().briefing(s, data(), nowMs()).facts.find(x => x.k === 'Overflows upstream') : null;
-  return { s, began, ...r, live: f ? `Overflows upstream: ${f.v}. ${f.note}` : '' };
+  return { s, began, ...r, unread: !!now.unread, live: f ? `Overflows upstream: ${f.v}. ${f.note}` : '' };
 }
-const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed in the level, the notice or the readings since you began watching ${r.began}.` : `No change in the forecast level or the official notice since you began watching ${r.began}.`;
+const watchLead = r => !r.compared ? `Watching since ${r.began}. When a newer forecast is issued, this says what has changed.` : r.changed ? `${r.changed === 1 ? 'One thing has' : `${r.changed} things have`} changed in the level, the notice or the readings since you began watching ${r.began}.` : `No change in the forecast level${r.unread ? '' : ' or the official notice'} since you began watching ${r.began}.`;
 const tabName = d => (d === today() ? 'Today' : `${dayName(d).slice(0, 3)} ${noon(d).getDate()}`);
 const awaySaid = d => { const k = Math.round((noon(d) - noon(today())) / 864e5); return k <= 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
 const hourSaid = w => (/^\d{2}$/.test(w.hour || '') ? ` at ${w.hour}:00` : '');

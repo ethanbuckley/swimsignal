@@ -106,3 +106,9 @@ test('nothing here gives a pollution figure for an hour or calls a place safe', 
   const code = src('preview/journey.js').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   assert.doesNotMatch(code, /\b(safe|clean|swimmable|hourly pollution)\b/i);
 });
+
+test('a watch says official advice is not read where SwimSignal cannot read it, never that there is none', () => {
+  const { R, ctx, data } = page(), un = vm.runInContext('eaUnchecked', ctx), s = data.spots.find(x => un(x) && !ctx.PV.official(x)); assert.ok(s, 'the fixture has one');
+  R.watch(s.id, SAT, '09'); const t = words(R.swimHtml(s.id, SAT)); assert.match(t, /Official notice: not read by SwimSignal\. Check the Environment Agency/); assert.doesNotMatch(t, /none shown/);
+  R.watch(HENLEY, SAT, '09'); if (!un(data.spots.find(x => x.id === HENLEY))) assert.match(words(R.swimHtml(HENLEY, SAT)), /none shown/);
+});
