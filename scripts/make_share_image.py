@@ -1,4 +1,4 @@
-"""Superseded on 19 December 2026: icons/og.png is now drawn with the swimmer mark by
+"""Superseded on 19 December 2026 (and since 22 December the card is icons/share.jpg): icons/og.png was then drawn with the swimmer mark by
 assets/brand/swimmer-2026-12/build.py --site (docs/DESIGN.md, "Swimmer mark"). Kept for the record.
 
 Draw the link-preview image (src/dipcast/site/icons/og.png, 1200 x 630) that messaging apps

@@ -9250,8 +9250,10 @@ same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in o
   with the mark so it reads at 16 and 32 px. `icon-192.png`, `icon-512.png` (also the maskable icon) and
   `apple-touch-icon.png` keep the mark inside the central circle of radius 205 that Android keeps.
   No separate 16 px drawing (Ethan, 19 December): at 16 px arm and wave merge, the orange head still shows.
-- **Share card.** `icons/og.png` is redrawn by `build.py --site` in Figtree on the paper: the icon, the
-  name in teal, the tagline and line. The river line under the name goes with the river mark.
+- **Share card.** `icons/share.jpg` is drawn by `build.py --site` in Figtree over our own lake photograph
+  (`share-photo.jpg`): the lockup, "Your wild swimming companion" and one line on the forecast (Ethan,
+  22 December, replacing the paper card and its "five-day pollution risk forecasts" line). The home
+  page's share title matches; its browser and search title do not change.
   `scripts/make_share_image.py` no longer draws the current card.
 - **Headers not yet swapped.** The inline mark in every header (`MARK` in `preview/app.js` and
   `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until

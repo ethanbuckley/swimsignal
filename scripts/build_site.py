@@ -102,6 +102,7 @@ REWRITES = [('href="/feedback"', 'href="feedback.html"'), ('href="/feedback?type
 BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
+HOME_SHARE_TITLE = f"{BRAND} · your wild swimming companion"   # under the picture when the home page is shared
 # The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
 # map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
 DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
@@ -3650,7 +3651,7 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
     preview/app.js's countAction (from 8 December 2026: the redesign went live without it on 24 November)."""
     page = with_actions((PREVIEW / "index.html").read_text(), "index.html", actions)
     built, issued = prerender_preview(site, home=""), built_issue_time(site)
-    head = page_meta(HOME_TITLE, DESCRIPTION, root, root, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
+    head = page_meta(HOME_TITLE, DESCRIPTION, root, root, share_title=HOME_SHARE_TITLE, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
     (site / "index.html").write_text(with_counter(with_first_picture(preview_built(home, built.get("home"), issued, home=True), home=True), token))
     for folder, title, blurb, noindex in (("plan", PLAN_TITLE, PLAN_DESCRIPTION, False), ("saved", SAVED_TITLE, SAVED_DESCRIPTION, True)):
@@ -3686,16 +3687,18 @@ def site_url() -> str:
 
 
 def page_meta(title: str, description: str, url: str, root: str, base: str | None = None, noindex: bool = False,
-              image: tuple[str, str] | None = None, feed: tuple[str, str] | None = None) -> str:
+              image: tuple[str, str] | None = None, feed: tuple[str, str] | None = None,
+              share_title: str | None = None) -> str:
     """The <head> block index.html marks with page-meta. Messaging apps and search engines need
     absolute addresses for the page and its preview image. Every page gets a relative <base> at
     the site root ("./" on the home page, "../../" in spot/<id>/). The page moves between the list
     and spots with pushState, and without a <base> every relative link would then resolve inside
     spot/<id>/; a <base> is resolved once, as the page loads. Relative, so the pages work at any
     address (a custom domain serves the site at / rather than /dipcast/). image: a picture of the page's
-    own and its description, (path from the site root, alt), in place of the shared icons/og.png. feed: the
+    own and its description, (path from the site root, alt), in place of the shared icons/share.jpg. share_title:
+    the title a shared link shows, where it differs from the browser's. feed: the
     page's Atom feed, (path from the site root, title), so a feed reader given the page finds it."""
-    src, alt = image or ("icons/og.png", f"{BRAND}: pollution risk forecasts for river and lake swim spots")
+    src, alt = image or ("icons/share.jpg", f"{BRAND}: your wild swimming companion")
     return "\n".join([
         *([f'<base href="{escape(base)}">'] if base else []),
         f"<title>{escape(title)}</title>",
@@ -3705,7 +3708,7 @@ def page_meta(title: str, description: str, url: str, root: str, base: str | Non
         *([f'<link rel="alternate" type="application/atom+xml" title="{escape(feed[1])}" href="{escape(root + feed[0])}">'] if feed else []),
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{escape(BRAND)}">',
-        f'<meta property="og:title" content="{escape(title)}">',
+        f'<meta property="og:title" content="{escape(share_title or title)}">',
         f'<meta property="og:description" content="{escape(description)}">',
         f'<meta property="og:url" content="{escape(url)}">',
         f'<meta property="og:image" content="{escape(root + src)}">',
@@ -3785,7 +3788,7 @@ def with_phone_nav(page: str, r: str = "") -> str:
 
 def with_share_meta(page: str, path: str, root: str) -> str:
     """A prose page with page_meta's block in place of its own <title> and description: its canonical
-    link and its share preview (og: and twitter: tags, with the shared icons/og.png), in the page's own
+    link and its share preview (og: and twitter: tags, with the shared icons/share.jpg), in the page's own
     title and description, at root + path. Without them a link to the page in a post or a message showed
     whatever picture and words the app picked from the page."""
     head, sep, rest = page.partition("</head>")
@@ -4621,7 +4624,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_figures(site)   # what each figure was tested on, for a place's page: before the pages are drawn with it
     write_preview(site, results, tiles, root, spot_cards, cards_v)   # the redesign preview at preview/, beside the live pages; after the scripts it loads
     feeds = (site / "data" / "alerts.json").is_file()   # write_feeds writes them from it, after the spot pages
-    home = PAGE_META.sub(lambda m: page_meta(HOME_TITLE, DESCRIPTION, root, root, base="./",
+    home = PAGE_META.sub(lambda m: page_meta(HOME_TITLE, DESCRIPTION, root, root, base="./", share_title=HOME_SHARE_TITLE,
                                              feed=("feed.xml", f"{BRAND} · every spot") if feeds else None), template, count=1)
     five = [(pd.Timestamp(day) + pd.Timedelta(days=i)).date().isoformat() for i in range(5)] if day else None
     home = home.replace(LOADING, home_lead(len(results), five, spots_where(results)), 1)

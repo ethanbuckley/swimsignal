@@ -352,7 +352,7 @@ def body(spot: dict, t: pd.DataFrame | None, durations: dict | None = None) -> s
 
 def share_tags(title: str, description: str, url: str, root: str) -> str:
     """A link preview for the page, the tags build_site.page_meta gives every other page: its own title
-    and description, its address, and the site's shared picture (icons/og.png). Not the spot's own card
+    and description, its address, and the site's shared picture (icons/share.jpg). Not the spot's own card
     (cards/spot/<id>.png), which shows today's level: a preview is kept for days, and this page is about
     past years. Values escaped here."""
     return "\n".join([
@@ -361,10 +361,10 @@ def share_tags(title: str, description: str, url: str, root: str) -> str:
         f'<meta property="og:title" content="{escape(title)}">',
         f'<meta property="og:description" content="{escape(description)}">',
         f'<meta property="og:url" content="{escape(url)}">',
-        f'<meta property="og:image" content="{escape(root + "icons/og.png")}">',
+        f'<meta property="og:image" content="{escape(root + "icons/share.jpg")}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="SwimSignal: pollution risk forecasts for river and lake swim spots">',
+        '<meta property="og:image:alt" content="SwimSignal: your wild swimming companion">',
         '<meta name="twitter:card" content="summary_large_image">',
     ])
 
