@@ -16,6 +16,9 @@ const LAYERS = [
   { id: 'wind', name: 'Wind', short: 'Wind' }, { id: 'temp', name: 'Water temperature', short: 'Water °C' },
   { id: 'notices', name: 'Official ratings and notices', short: 'Official' }, { id: 'satellite', name: 'Lakes from space', short: 'From space' },
   { id: 'upstream', name: 'Water upstream', short: 'Upstream' }];
+// The nine layers in three groups, in the order they are listed.
+const GROUPS = [['Water quality', ['pollution', 'spills', 'notices']], ['Rivers and weather', ['rain', 'levels', 'wind', 'temp']], ['Wider view', ['upstream', 'satellite']]];
+const STORM = ['rain', 'levels', 'spills'];   // what a storm replay opens with
 const TRIALS = [{ id: 'riverModel', name: 'River level model', short: 'Trial' }];
 
 const zone = o => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...o });
@@ -238,6 +241,34 @@ function stormSaid(doc) {
   return { from: ms(doc.replay.from), to: ms(doc.replay.to), over, spilled: sp, wet: wet ? { name: wet.g.name, mm: wet.mm } : null,
     say: `${wet ? `Up to ${wet.mm.toFixed(0)} mm of rain, at ${wet.g.name}. ` : ''}${over} river ${over === 1 ? 'gauge' : 'gauges'} went above ${over === 1 ? 'its' : 'their'} usual range. ${sp} overflows reported a spill.` };
 }
+// Guided stories: a few stops, each a time, a set of layers and a sentence made from the region's own figures. A stop is left
+// out when its figures are not there. They say what was recorded and when, never that one thing caused another.
+function stories(doc, f, names) {
+  const out = [], T = i => when(at(doc, 'replay', i).t), strip = rainStrip(doc, f, 'replay'), stop = [];
+  let wet = null; strip.forEach((x, i) => { if (x && (!wet || x.v > wet.v)) wet = { v: x.v, i }; });
+  if (wet && wet.v > 0) stop.push({ mode: 'replay', i: wet.i, layers: ['rain'], head: 'The heaviest hour of rain', say: `In the hour to ${T(wet.i)} the gauges here averaged ${wet.v.toFixed(1)} mm. A bigger circle is more rain.` });
+  let r = null; for (const g of doc.gauges) if (g.read && !/reservoir/i.test(g.name) && turns({ ...g, m: g.r }) < 4) for (let i = 12; i <= 48; i++) { const a = share(g, g.r[i - 12]), b = share(g, g.r[i]); if (a !== null && b !== null && (!r || b - a > r.d)) r = { d: b - a, g, i }; }
+  if (r && r.d > .1) stop.push({ mode: 'replay', i: r.i, from: r.i - 12, layers: ['rain', 'levels'], at: [r.g.lat, r.g.lon], sel: ['gauge', r.g.id], head: `${r.g.river} rose ${Math.round((r.g.r[r.i] - r.g.r[r.i - 12]) * 100)} cm in 12 hours`, say: `At ${r.g.name}, by ${T(r.i)}. It was the sharpest rise on this map in the replay, against each gauge's own range.` });
+  let sp = { n: 0, i: 0 }; for (let i = 0; i <= 48; i++) { const n = spillCounts(doc, 'replay', i).on; if (n > sp.n) sp = { n, i }; }
+  if (sp.n) { const c = spillCounts(doc, 'replay', sp.i); stop.push({ mode: 'replay', i: sp.i, layers: ['spills', 'levels'], head: `${sp.n} overflows reported a spill at once`, say: `At ${T(sp.i)}, the most in these 48 hours. ${c.off + c.none ? `${c.off + c.none} more had no usable record, so the true number may be higher.` : ''}`.trim() });
+    const e = spillCounts(doc, 'replay', 48), hi = doc.gauges.filter(g => (level(g, doc, 'replay', 48).x ?? 0) > 1).length; stop.push({ mode: 'replay', i: 48, layers: ['spills', 'levels'], head: 'Where it stood at the end', say: `At ${T(48)}, ${e.on} ${e.on === 1 ? 'overflow' : 'overflows'} still reported a spill, and ${hi} ${hi === 1 ? 'gauge was' : 'gauges were'} above ${hi === 1 ? 'its' : 'their'} usual range. These records do not show what reached any swimming place.` }); }
+  stop.sort((a, b) => a.i - b.i);
+  if (stop.length > 1) out.push({ id: 'storm', kind: 'replay', name: `Follow the storm of ${dayName(ms(doc.replay.from)).slice(4)}`, stops: stop });
+  const p = doc.places.find(x => x.id === doc.opens_on), now = doc.past, up = [];
+  if (p && p.trace) { const s = pollution(p, doc, 'now', now), g = p.gauge && doc.gauges.find(x => x.id === p.gauge.id), here = doc.overflows.filter(o => p.trace.overflows.includes(o.id)), n = here.filter(o => spill(o, doc, 'now', now) === 'on').length, short = p.name.replace(/^(River \w+|Windermere), /, '');
+    const base = { mode: 'now', i: now, sel: ['place', p.id] };
+    up.push({ ...base, layers: ['upstream'], fit: true, head: `The water above ${short}`, say: 'Every mapped river and stream that drains to it, up to 60 km. Rain that falls beside any of these lines can end up in one of them.' });
+    if (here.length) up.push({ ...base, layers: ['upstream', 'spills'], fit: true, head: `${here.length} monitored overflows ${here.length === 1 ? 'is' : 'are'} on that water`.replace('overflows is', 'overflow is'), say: `${n || 'None'} of them reported a spill at the last reading, ${when(ms(doc.polled))}. This says nothing about when, or whether, a spill reaches ${short}.` });
+    const x = g && level(g, doc, 'now', now); if (x && x.kind === 'measured') up.push({ ...base, layers: ['upstream', 'levels'], at: [p.lat, p.lon], head: `The nearest gauge read ${x.m.toFixed(2)} m`, say: `${g.river} at ${g.name}, ${when(x.at || ms(doc.now))}${x.x === null ? '' : `, ${rangeSaid(x.x)}`}.` });
+    if (s.kind === 'predicted') up.push({ ...base, layers: ['pollution'], at: [p.lat, p.lon], head: `The forecast for ${dayName(ms(doc.now))}: ${s.level} risk`, say: 'One level for the whole day, worked out from rain and sewage records. It is an estimate, not a water test.' });
+    out.push({ id: 'upstream', kind: 'listed', name: `What drains to ${short}`, stops: up }); }
+  const l = Object.fromEntries(lookouts(doc, f, names).map(x => [x.id, x])), next = ['gust', 'rain'].map(k => l[k]).filter(Boolean).sort((a, b) => a.i - b.i).map(x => ({ mode: 'now', i: x.id === 'rain' ? x.i + 5 : x.i, layers: x.layers, at: x.at, head: x.head, say: x.say }));
+  const worst = doc.places.flatMap(q => q.days.map(d => ({ q, d, r: ORDER[d[1]] || 0 }))).sort((a, b) => b.r - a.r || (a.d[0] < b.d[0] ? -1 : 1))[0];
+  if (worst && worst.r > 1) { const same = doc.places.filter(q => q.days.some(d => d[0] === worst.d[0] && d[1] === worst.d[1])).length; next.push({ mode: 'now', i: worst.d[0] === isoDay(ms(doc.now)) ? now : Math.round((ms(worst.d[0] + 'T12:00Z') - at(doc, 'now', 0).t) / HOUR), layers: ['pollution'], at: null, head: `The highest pollution level is ${worst.d[1]}`, say: `${same} of the ${doc.places.length} places here ${same === 1 ? 'has' : 'have'} it on ${dayName(ms(worst.d[0] + 'T12:00Z'))}. Each level is for a whole day.` }); }
+  next.sort((a, b) => a.i - b.i);
+  if (next.length > 1) out.push({ id: 'next', kind: 'predicted', name: 'Look at the next five days', stops: next });
+  return out;
+}
 // Rain across the region for each hour of a view: { v, kind } or null. Measured: the mean of the gauges with that hour, when at
 // least half have it. Predicted: the mean of the weather model's grid. The two are different things and are drawn differently.
 function rainStrip(doc, f, mode) {
@@ -253,6 +284,6 @@ function rainStrip(doc, f, mode) {
 function decode(s) { const out = []; let i = 0, la = 0, lo = 0; const next = () => { let r = 0, b, k = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << k; k += 5; } while (b >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
   while (i < s.length) { la += next(); lo += next(); out.push([la / 1e5, lo / 1e5]); } return out; }
 
-const api = { HOUR, LATE_H, KINDS, LAYERS, TRIALS, ORDER, SPILL_SAID, RECENT_H, span, at, pollution, share, rangeSaid, level, ahead, rainAt, sensor, waterTemp, spill, spillCounts, field, compass, weather, turns, layerAt, trialAt, lookouts, stormSaid, rainStrip, decode, clock, dayName, isoDay, isoSaid, when, ms, nil, wd: t => F.wd.format(t), dnum: t => F.d.format(t) };
+const api = { HOUR, LATE_H, KINDS, LAYERS, GROUPS, STORM, TRIALS, ORDER, SPILL_SAID, RECENT_H, span, at, pollution, share, rangeSaid, level, ahead, rainAt, sensor, waterTemp, spill, spillCounts, field, compass, weather, turns, layerAt, trialAt, lookouts, stories, stormSaid, rainStrip, decode, clock, dayName, isoDay, isoSaid, when, ms, nil, wd: t => F.wd.format(t), dnum: t => F.d.format(t) };
 if (typeof module === 'object' && module.exports) module.exports = api; else window.EarthModel = api;
 })();

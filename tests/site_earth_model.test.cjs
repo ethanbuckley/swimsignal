@@ -59,3 +59,11 @@ test('the trial model is in the Wharfe replay only, and only after it was issued
   const d = load('wharfe'), first = d.replay.trial.first; assert.equal(M.layerAt('riverModel', d, 'replay', first - 1).kind, 'none'); assert.equal(M.layerAt('riverModel', d, 'replay', first).word, 'Trial');
   assert.equal(load('lakes').replay.trial ?? null, null); assert.ok(!M.LAYERS.some(l => l.id === 'riverModel'), 'it is not among the layers everyone sees');
 });
+test('the three groups hold every layer once, and a storm replay opens on rain, rivers and spills', () => {
+  assert.deepEqual(M.GROUPS.flatMap(g => g[1]).sort(), M.LAYERS.map(l => l.id).sort()); assert.deepEqual([...M.STORM].sort(), ['levels', 'rain', 'spills']);
+});
+for (const id of REGIONS) test(`${id}: every stop of a story shows something, in time order, and claims no cause or arrival`, () => {
+  const d = load(id), all = M.stories(d, M.field(d.field), [['Somewhere', d.box[0], d.box[1]]]); assert.deepEqual(all.map(s => s.id), ['storm', 'upstream', 'next']);
+  for (const s of all) { assert.ok(s.stops.length >= 2); s.stops.forEach((x, k) => { assert.ok(k === 0 || x.i >= s.stops[k - 1].i, `${s.id} runs forward`); assert.ok(x.i >= 0 && x.i <= M.span(d, x.mode).n);
+    assert.doesNotMatch(x.head + x.say, /undefined|NaN|because|caused|arriv|safe|clean/i); const p = x.sel && x.sel[0] === 'place' ? d.places.find(q => q.id === x.sel[1]) : null; for (const l of x.layers) assert.notEqual(M.layerAt(l, d, x.mode, x.i, p).kind, 'none', `${s.id} ${k} ${l}`); }); }
+});
