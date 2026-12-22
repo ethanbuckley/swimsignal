@@ -57,6 +57,9 @@ body { margin: 0; font: 400 var(--fs-body)/1.5 var(--font-text); color: var(--in
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* No ring on a heading the page moves focus to, nor, after a mouse or a finger, on a button it moves focus to (water_tiles.py, .by-pointer). */
+[tabindex="-1"]:not(a, button, input, select, textarea, summary):focus-visible { outline: 0; }
+@media (forced-colors: none) { .by-pointer :focus-visible:not(input, select, textarea), .by-pointer :focus-visible:not(input, select, textarea)::before { outline: 0 !important; } }
 a:focus-visible { border-radius: var(--radius-ring); }   /* a rounded ring on text links; controls keep their own radius */
 /* The app's skip link (index.html, .skip): out of sight until Tab reaches it, then over the header. */
 .skip { position: fixed; top: -100px; left: 16px; z-index: 3000; background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: var(--radius); }
