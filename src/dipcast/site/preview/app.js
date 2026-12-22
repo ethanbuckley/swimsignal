@@ -2933,6 +2933,15 @@ function pnDays(s, day) {
 }
 // What was measured here: the last count from a laboratory, with its date, on a label of its own. Never beside the
 // forecast's level as if it were the same thing, and where none is held it says so.
+// Samples this site publishes on a page of their own (local_samples, build_site.attach_local_samples): a local group's at
+// the place, or a water company's from a point along the river. How many, whose and to when; the counts are on the page.
+function localSaid(s) {
+  const got = details.get(s.id), l = got && got.detail && got.detail.local_samples;
+  if (!l || !l.samples || !l.last || !/^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/.test(l.href || '')) return '';
+  const along = Number.isFinite(l.along_m) && /^(up|down)stream$/.test(l.direction || '') ? `about ${l.along_m < 1000 ? `${num(Math.max(10, Math.round(l.along_m / 10) * 10))} m` : `${num(l.along_m / 1000, 1)} km`} ${l.direction}` : '';
+  return `<p class="w-count none"><b>${num(l.samples)} past samples${along ? ' nearby' : ' here'}</b></p>
+    <p>Taken by ${esc(l.by)} ${along ? `${along}, on ${esc(l.place)}` : `at ${esc(l.place)}`}, ${esc(gsDay(l.first))} to ${esc(gsDay(l.last))}. They are past readings, not today's water, and they do not change the forecast. <a href="${esc(l.href)}">See every count</a></p>`;
+}
 function pnMeasured(s) {
   const ls = s.lab_sample, t = s.ecoli_typical, c = s.classification, days = ls && ls.taken_at ? Math.floor((now() - Date.parse(ls.taken_at)) / 864e5) : null;
   const rate = c && c.class ? `<p class="w-rate"><b>Rated ${esc(String(c.class).toLowerCase())}</b>${c.year ? ` for ${esc(c.year)}` : ''} by the Environment Agency, from its samples over up to four seasons.</p>` : '';
@@ -2942,7 +2951,7 @@ function pnMeasured(s) {
       <p class="w-count"><b>${esc(ls.qualifier || '')}${num(ls.ecoli)}</b> E.&nbsp;coli per 100 ml</p>
       <p>A laboratory count of one sample. It is a past reading, not today's water: after rain a count can change within hours.${t ? ` ${num(t.over_line)} of ${num(t.samples)} samples here from ${esc(t.first_year)} to ${esc(t.last_year)} were over 900.` : ''}</p>${rate}`;
   else { const g = groupsSaid(s), read = g && !/^Reading/.test(g);
-    body = read ? `<div class="w-group">${g}</div>${rate}` : `<p class="w-count none"><b>No water test held here</b></p><p>${s.sepa ? "SEPA's own lab samples are on its page. SwimSignal does not hold them." : 'SwimSignal holds no laboratory sample for this place.'} ${s.error ? 'So there is neither a forecast nor a measurement to go on here.' : 'The level above is a prediction, and no count here can confirm it.'}</p>${rate}`; }
+    body = read ? `<div class="w-group">${g}</div>${rate}` : localSaid(s) ? localSaid(s) + rate : `<p class="w-count none"><b>No water test held here</b></p><p>${s.sepa ? "SEPA's own lab samples are on its page. SwimSignal does not hold them." : 'SwimSignal holds no laboratory sample for this place.'} ${s.error ? 'So there is neither a forecast nor a measurement to go on here.' : 'The level above is a prediction, and no count here can confirm it.'}</p>${rate}`; }
   return `<section class="w-label" aria-labelledby="meas-h"><h2 id="meas-h"><span class="w-kind">Measured</span>The last water test</h2>${body}<p class="meta">${go}</p></section>`;
 }
 function pnPlaceHtml(s) {
