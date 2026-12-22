@@ -2877,7 +2877,7 @@ function pnDays(s, day) {
       <span class="w-date">${esc(c.name)} <b>${esc(c.dom)}</b></span>
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
       ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
-  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>${wlWave('w-line')}<i class="w-sea" aria-hidden="true"></i>
+  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
     <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, estimate</span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span><span class="w-float" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
@@ -2931,9 +2931,9 @@ function pnPlaceHtml(s) {
       ${officialHtml(o)}
       <div class="w-sum">${stale()}${missed}${pnLevel(s, day)}</div>
       ${pnAnswer(s, day)}
-      <div class="w-water" aria-hidden="true">${wlWave()}<i></i></div><div class="w-tint" aria-hidden="true">${wlWave()}<i></i></div>
       ${d.html}
     </div>
+    ${wlWave('w-edge')}
     <div class="w-deep"><div class="w-in">
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}

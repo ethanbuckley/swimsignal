@@ -1,14 +1,14 @@
 /* SwimSignal, Waterline (docs/DESIGN.md, "Waterline"; chosen by Ethan 21 December 2026). Loaded over preview.css and
    next.css, every rule under html.wl, so "?ui=current" still opens the earlier look untouched.
 
-   One idea: a waterline. Above it, what you see from the bank: photographs, air, rain, daylight. Below it, deep water:
-   pollution, temperature, the level at the gauge. A level hangs from the surface and hangs further as the risk rises, so
-   its length says it as well as its colour and its word.
+   One idea: a waterline. Above it, the bank: photographs, and on a place's page the answer and its five days. Below it,
+   deep water: what is behind them. Text and tables never cross it (22 December 2026). A level hangs further down its
+   track as the risk rises, so its length says it as well as its colour and its word.
 
    The rules that keep it usable:
    - the wave is drawn only where a page crosses from one to the other: Home, a place, an area. Plan, Map, Saved and the
      prose pages use its colours, type and marks without it;
-   - the day shown is white: a buoy, and light falling from it through the water. White is no level's colour;
+   - the day shown is white: a buoy, and on a place's page a white column under it. White is no level's colour;
    - the orange of the mark is for one thing, the search;
    - a prediction sits in the water behind a dashed line; a measurement is a white label with its date on it. */
 
@@ -24,7 +24,7 @@ html.wl.nx, html.wl .w-label, html.wl .w-deep .notice, html.wl .w-stage .notice,
 html.wl { --t-title: clamp(26px, 1.2vw + 20px, 36px); --t-level: clamp(34px, 1vw + 30px, 44px); --t-head: clamp(20px, .5vw + 17px, 24px); --t-fig: clamp(22px, .5vw + 19px, 26px); --t-row: 17px; --ctl: 44px; }
 @media (min-width: 900px) and (pointer: fine) { html.wl { --ctl: 38px; } }
 html.wl.nx { --frame: 1240px; --ph: 8px; --r-ctl: 10px; --r-card: 12px; overflow-x: clip; background: var(--bg); }
-html.wl .w-deep, html.wl .w-days, html.wl .w-under, html.wl .nx-msheet .nx-card:not(.nx-peek), html.wl .nx-board, html.wl .nx-best {
+html.wl .w-deep, html.wl .w-under, html.wl .nx-msheet .nx-card:not(.nx-peek), html.wl .nx-board, html.wl .nx-best {
   --surface: var(--deep); --on-fill: #07303a; --ink: #f2f9f8; --muted: #a9cacc; --line: rgba(214, 240, 240, .2); --hair: rgba(214, 240, 240, .2); --track: rgba(214, 240, 240, .2); --hover: rgba(214, 240, 240, .08); --active: rgba(214, 240, 240, .14); --card: rgba(214, 240, 240, .07);
   --brand: #8fdadb; --brand-deep: #a9e6e5; --brand-soft: rgba(214, 240, 240, .12); --link: #a9e6e5; --focus: #fff;
   --k-low: #8be3ac; --k-moderate: #ffd166; --k-high: #ffab84; --k-veryhigh: #ffa09c; --k-na: #b9d1d3; --k-clear: #9be2dd;
@@ -37,7 +37,7 @@ html.wl body { overflow-x: clip; background: var(--bg); }
 html.wl .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.wl img { max-width: 100%; }
 html.wl :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-html.wl .w-deep :focus-visible, html.wl .w-lanes :focus-visible, html.wl .w-days :focus-visible { outline-color: #fff; }
+html.wl .w-deep :focus-visible, html.wl .w-lanes :focus-visible { outline-color: #fff; }
 /* Everything a page holds sits on one frame; the bands behind it run the width of the window. */
 html.wl { --edge: max(var(--gutter), calc((100vw - var(--frame)) / 2)); }
 html.wl.nx .nx-bar { padding-inline: max(var(--gutter), calc((100vw - var(--frame)) / 2)); background: var(--bg); border: 0; }
@@ -161,41 +161,43 @@ html.wl.nx .nx-support { max-width: none; } html.wl.nx .nx-support > p { max-wid
   html.wl .w-deep { padding: 20px 0 40px; } html.wl .w-areas { margin-top: 32px; } html.wl .w-atext ul { margin-top: 20px; } html.wl .w-atext li a { grid-template-columns: minmax(0, 1fr) 56px 86px; gap: 12px; } html.wl .w-atext li b { font-size: 16px; } html.wl .w-atext li a > span:last-child { font-size: 14px; }
 }
 
-/* ---------------------------------------------------------------- a place: the photograph stands in the water, and the five days cross the line with it */
-html.wl .w-stage { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto auto auto 102px auto; column-gap: 56px; padding-inline: max(var(--gutter), calc((100vw - var(--frame)) / 2)); }
+/* ---------------------------------------------------------------- a place: the photograph, the answer and the five days stand on the bank; the waterline is under them, over what is in the water */
+html.wl .w-stage { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto auto auto auto; column-gap: 56px; padding-inline: max(var(--gutter), calc((100vw - var(--frame)) / 2)); }
 html.wl .w-stage > .w-bar { grid-area: 1 / 1 / 2 / 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 10px; } html.wl.nx.pn .pn-place .w-bar .tools { position: static; padding: 0; justify-content: flex-start; } html.wl .tool, html.wl.nx.pn .pn-act { border: 0; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; } html.wl .tool:hover, html.wl.nx.pn .pn-act:hover { background: #fff; }
 html.wl.nx.pn .pn-place .pn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; } html.wl.nx.pn .pn-place .pn-act { flex: 0 0 auto; flex-direction: row; gap: 8px; padding: 0 14px; transition: background .15s, transform .12s; } html.wl.nx.pn .pn-act .ic { width: 18px; height: 18px; }
 html.wl .w-head { grid-area: 2 / 1 / 3 / 3; padding: 18px 0 18px; } html.wl.nx .w-head h1 { margin: 0; font-size: var(--t-title); overflow-wrap: break-word; } html.wl .w-head .kind { margin: 2px 0 0; font-size: 16px; color: var(--muted); } html.wl .w-head .meta:empty { display: none; }
 /* Official advice: the largest thing on the page after the name, over SwimSignal's own level, which steps back. */
 html.wl.nx.pn .pn-place .official { grid-area: 3 / 1 / 4 / 3; margin: 0 0 20px; padding: 16px 20px; font-size: 16px; border: 0; border-left: 5px solid var(--veryhigh); border-radius: 4px 10px 10px 4px; background: #fff4dc; box-shadow: 0 1px 2px rgba(4, 34, 42, .1); } html.wl.nx.pn .official h2 { margin: 0 0 4px; font-size: var(--t-head); line-height: 1.2; }
 html.wl.nx.pn .has-off .level { font-size: var(--t-head) !important; }
-html.wl .w-fig { grid-area: 4 / 1 / 8 / 2; position: relative; display: flex; flex-direction: column; margin: 0 0 20px; } html.wl .w-fig img { position: relative; z-index: 1; display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; border-radius: var(--ph); } html.wl .w-fig figcaption { position: relative; z-index: 3; padding: 8px 0 0; font-size: 13px; line-height: 1.4; color: #c3dcdd; } html.wl .w-fig figcaption a { color: #e3f3f3; }
+html.wl .w-fig { grid-area: 4 / 1 / 7 / 2; position: relative; display: flex; flex-direction: column; margin: 0 0 20px; } html.wl .w-fig img { position: relative; z-index: 1; display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; border-radius: var(--ph); } html.wl .w-fig figcaption { position: relative; z-index: 3; padding: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } html.wl .w-fig figcaption a { color: var(--link); }
 html.wl .w-sum { grid-area: 4 / 2 / 5 / 3; align-self: end; } html.wl.nx.pn .w-stage > .w-say { grid-area: 5 / 2 / 6 / 3; align-self: start; min-height: 100px; padding: 10px 0 20px; }
 html.wl.nx.pn .answer { margin: 0; padding: 0; border: 0; background: none; display: block; } html.wl .answer .level::before { display: none; } html.wl .pn-when { font-size: 14px; color: var(--muted); } html.wl .pn-when { text-wrap: balance; } html.wl .pn-when b { color: var(--ink); font-weight: 600; white-space: nowrap; }
 html.wl.nx.pn .w-level .level { display: block; margin: 8px 0 0 -1px; font-size: var(--t-level); font-weight: 650; letter-spacing: -.02em; line-height: 1.05; color: var(--k, var(--ink)); } html.wl .w-level .lv-of { display: inline-block; margin: 0 0 0 10px; font-size: 17px; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: var(--ink); } html.wl.nx.pn .w-level.words .level { font-size: var(--t-title); line-height: 1.15; } html.wl.nx.pn .no-cast .w-level .level { color: var(--ink); }
 html.wl .w-say .why, html.wl .w-say .act-plain { max-width: 40em; margin: 0 0 6px; font-size: 16px; line-height: 1.5; } html.wl.nx.pn .w-say .act { margin: 10px 0 0; padding: 0; border: 0; background: none; max-width: 40em; font-size: 16px; } html.wl .w-say .meta, html.wl .w-say .scope { max-width: 42em; } html.wl.nx.pn .pn-more p { color: inherit; }
-/* The water behind the photo and the days, and a tint over the photo's foot. */
-html.wl .w-water, html.wl .w-tint { grid-area: 7 / 1 / 8 / 3; position: relative; margin: -34px calc(50% - 50vw) 0; overflow: hidden; pointer-events: none; } html.wl .w-water > i, html.wl .w-tint > i { position: absolute; inset: 39px 0 0; display: block; background: var(--deep); } html.wl .w-tint { z-index: 2; opacity: .7; }
-html.wl.nx.pn .w-days { grid-area: 6 / 2 / 8 / 3; position: relative; z-index: 3; display: grid; grid-template-columns: 104px minmax(0, 1fr); margin: 0; padding: 0; border: 0; background: none; max-width: none; }
-html.wl .w-days { --h1: 30px; --h2: 72px; --h3: 50px; --h4: 112px; --h5: 34px; } html.wl .w-days > .w-line, html.wl .w-days > .w-sea { display: none; }
+/* The waterline: between the five days and what is in the water. Nothing to be read crosses it. */
+html.wl .w-edge { margin: 4px 0 -1px; } html.wl .w-edge + .w-deep { padding-top: 14px; } html.wl .w-edge + .w-deep > .w-in > .ret-slot:first-child .ret-placebox { border: 0; padding: 0; } html.wl .ret-slot:first-child + .w-pair { margin-top: 32px; }
+/* The five days. Their fills are the bright ones a dark word sits on, at every level. */
+html.wl .w-days { --low: #4fcb82; --moderate: #f2bb37; --high: #f58352; --veryhigh: #ef5f5b; --clear: #62cbc5; }
+html.wl.nx.pn .w-days { grid-area: 6 / 2 / 7 / 3; position: relative; z-index: 3; display: grid; grid-template-columns: 104px minmax(0, 1fr); margin: 0; padding: 0; border: 0; background: none; max-width: none; }
+html.wl .w-days { --h1: 30px; --h2: 62px; --h3: 52px; --h4: 112px; --h5: 34px; }
 html.wl .w-rows, html.wl .w-col { display: grid; grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4) var(--h5); } html.wl .has-river .w-rows, html.wl .has-river .w-col { grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4) var(--h5) var(--h5); }
-html.wl .no-cast .w-rows, html.wl .no-cast .w-col { grid-template-rows: calc(var(--h1) + var(--h2)) var(--h3) var(--h4); } html.wl .no-cast .w-rows span:first-child, html.wl .no-cast .w-air { align-self: end; padding-bottom: 26px; }
-html.wl .bare .w-rows, html.wl .bare .w-col { grid-template-rows: var(--h3) var(--h4); } html.wl .bare .w-col, html.wl .bare .w-rows { padding-top: calc(var(--h1) + var(--h2)); }
-html.wl .w-rows { padding-right: 12px; font-size: 13px; line-height: 1.25; color: #a9cacc; } html.wl .w-rows span { align-self: center; } html.wl .w-days:not(.no-cast, .bare) .w-rows span:nth-child(-n+2), html.wl .no-cast .w-rows span:first-child { color: #48626a; } html.wl .w-days:not(.no-cast, .bare) .w-rows span:nth-child(2) { align-self: end; padding-bottom: 30px; } html.wl .w-days:not(.no-cast, .bare) .w-rows span:nth-child(4), html.wl .no-cast .w-rows span:nth-child(3), html.wl .bare .w-rows span:nth-child(2) { align-self: start; padding-top: 10px; }
+html.wl .no-cast .w-rows, html.wl .no-cast .w-col { grid-template-rows: var(--h1) var(--h3) var(--h4); } html.wl .w-days.no-cast, html.wl .w-days.bare { --h2: 0px; } html.wl .w-days.bare { --h1: 0px; }
+html.wl .bare .w-rows, html.wl .bare .w-col { grid-template-rows: var(--h3) var(--h4); }
+html.wl .w-rows { padding-right: 12px; font-size: 13px; line-height: 1.25; color: var(--muted); } html.wl .w-rows span { align-self: center; } html.wl .w-days:not(.no-cast, .bare) .w-rows span:nth-child(2) { align-self: end; padding-bottom: 6px; } html.wl .w-days:not(.no-cast, .bare) .w-rows span:nth-child(4), html.wl .no-cast .w-rows span:nth-child(3), html.wl .bare .w-rows span:nth-child(2) { align-self: start; padding-top: 10px; }
 html.wl .w-cols { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); touch-action: pan-y; cursor: grab; } html.wl .w-cols.sliding { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 html.wl .w-col { position: relative; z-index: 1; padding: 0 5px; border-radius: 10px; color: var(--ink); text-align: center; text-decoration: none; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 html.wl .w-air { align-self: center; color: #0c2a30; } html.wl .w-tmp { font-size: 18px; font-weight: 600; letter-spacing: -.02em; } html.wl .w-air small { margin-left: 6px; } html.wl .w-air small, html.wl .w-rain small { font-size: 13px; color: #48626a; }
-html.wl .w-rain { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; padding-bottom: 22px; } html.wl .w-rain i { display: block; width: 40%; max-width: 48px; height: max(2px, calc(var(--r) * 34px)); border-radius: 3px 3px 0 0; background: #4f88b0; } html.wl .w-rain.no i { height: 0; }
+html.wl .w-rain { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; } /* The rain stands on a line. */ html.wl .w-days:not(.no-cast, .bare) .w-cols::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--h1) + var(--h2)); height: 1px; background: var(--line); } html.wl .w-rain i { display: block; width: 40%; max-width: 48px; height: max(2px, calc(var(--r) * 34px)); border-radius: 3px 3px 0 0; background: #4f88b0; } html.wl .w-rain.no i { height: 0; }
 html.wl .w-date { align-self: center; position: relative; font-size: 15px; font-weight: 500; white-space: nowrap; } html.wl .w-date b { font-weight: 650; } html.wl .w-col[aria-current] .w-date, html.wl .w-col.w-near .w-date { color: #0c2a30; font-weight: 650; } html.wl .sliding .w-col[aria-current]:not(.w-near) .w-date { color: inherit; }
 /* The day shown: a white buoy on the surface, and its light going down. */
 html.wl .w-float, html.wl .w-shaft { position: absolute; left: 0; width: calc(100% / var(--n)); transform: translateX(calc(var(--at) * 100%)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); pointer-events: none; } html.wl .sliding .w-float, html.wl .sliding .w-shaft { transition-duration: .08s; }
 html.wl .w-float { top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 17px); height: 34px; } html.wl .w-float::before { content: ""; position: absolute; inset: 0 10%; max-width: 104px; margin-inline: auto; border-radius: 17px; background: var(--buoy); box-shadow: 0 0 0 1.5px #0c2a30, 0 2px 8px rgba(4, 34, 42, .3); }
-html.wl .w-shaft { top: 0; bottom: 0; } html.wl .w-shaft::before { content: ""; position: absolute; inset: 0 2px; border-radius: 10px; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .7) calc(var(--h1) + var(--h2)), rgba(255, 255, 255, .2) calc(var(--h1) + var(--h2) + var(--h3)), rgba(255, 255, 255, .05)); }
+html.wl .w-shaft { top: 0; bottom: 0; } html.wl .w-shaft::before { content: ""; position: absolute; inset: -4px 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 /* The risk hangs from the surface. */
-html.wl .w-depth { display: block; height: calc(var(--h4) - 8px); border-radius: 0 0 8px 8px; background: rgba(214, 240, 240, .055); } html.wl .w-depth i { display: flex; align-items: flex-end; justify-content: center; height: 32%; padding: 6px 2px; border-radius: 0 0 8px 8px; background: var(--c); color: #06262d; font-style: normal; transition: filter .15s; } html.wl .w-depth.r2 i { height: 54%; } html.wl .w-depth.r3 i { height: 77%; } html.wl .w-depth.r4 i { height: 100%; } html.wl .w-depth.none i { height: 40%; background: none; color: var(--muted); } html.wl .w-depth b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; line-height: 1.1; } html.wl .no-cast .w-depth.none { background: none; } html.wl .w-depth.none { background: repeating-linear-gradient(135deg, rgba(214, 240, 240, .1) 0 5px, rgba(214, 240, 240, 0) 5px 11px); }
+html.wl .w-depth { display: block; height: calc(var(--h4) - 8px); border-radius: 0 0 8px 8px; background: rgba(12, 42, 48, .06); } html.wl .w-depth i { display: flex; align-items: flex-end; justify-content: center; height: 32%; min-height: 26px; padding: 5px 2px; border-radius: 0 0 8px 8px; background: var(--c); color: #06262d; font-style: normal; transition: filter .15s; } html.wl .w-depth.r2 i { height: 54%; } html.wl .w-depth.r3 i { height: 77%; } html.wl .w-depth.r4 i { height: 100%; } html.wl .w-depth.none i { height: 40%; background: none; color: var(--muted); } html.wl .w-depth b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; line-height: 1.1; } html.wl .no-cast .w-depth.none { background: none; } html.wl .w-depth.none { background: repeating-linear-gradient(135deg, rgba(12, 42, 48, .08) 0 5px, rgba(12, 42, 48, 0) 5px 11px); }
 @media (hover: hover) { html.wl .w-col:hover .w-depth i { filter: brightness(1.1); } html.wl .w-col:hover:not([aria-current]) .w-date { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; } }
 html.wl .w-wt, html.wl .w-rv { align-self: center; font-size: 15px; } html.wl .w-days .no { color: var(--muted); font-size: 14px; } html.wl .w-air .no { color: #48626a; }
-html.wl .w-nocast { position: absolute; z-index: 2; left: 5px; right: 5px; bottom: 8px; height: calc(var(--h4) - 8px); margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 0 12px; text-align: center; color: #f2f9f8; pointer-events: none; border: 1.5px dashed rgba(169, 202, 204, .6); border-radius: 8px; } html.wl .w-nocast b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; } html.wl .w-nocast span { font-size: 14px; color: #a9cacc; }
+html.wl .w-nocast { position: absolute; z-index: 2; left: 5px; right: 5px; bottom: 8px; height: calc(var(--h4) - 8px); margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 0 12px; text-align: center; color: var(--ink); pointer-events: none; background: var(--bg); border: 1.5px dashed #8aa0a4; border-radius: 8px; } html.wl .w-nocast b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; } html.wl .w-nocast span { font-size: 14px; color: var(--muted); }
 
 /* Predicted, and measured: two things that never look alike. */
 html.wl .w-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 40px; align-items: start; }
@@ -231,17 +233,16 @@ html.wl .w-gr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
 
 /* A place on a tablet's width or less: one column. The answer, then the five days, inside the first screen. */
 @media (max-width: 899px) {
-  html.wl .w-stage { display: flex; flex-direction: column; } html.wl .w-stage > .w-bar { display: contents; } html.wl .w-stage > .w-water, html.wl .w-stage > .w-tint { display: none; }
+  html.wl .w-stage { display: flex; flex-direction: column; } html.wl .w-stage > .w-bar { display: contents; }
   html.wl .w-stage > .w-fig { order: 1; display: block; margin: 0 calc(-1 * max(var(--gutter), calc((100vw - var(--frame)) / 2))); } html.wl .w-fig img { height: clamp(128px, calc(100svh - 596px), 50vw); border-radius: 0; } html.wl .w-fig { position: relative; } html.wl .w-fig figcaption { position: absolute; z-index: 2; inset: auto 0 0; padding: 26px var(--gutter) 6px; font-size: 12px; line-height: 1.3; color: #fff; background: linear-gradient(rgba(5, 28, 36, 0), rgba(5, 28, 36, .78) 62%); } html.wl .w-fig figcaption a { color: inherit; }
   html.wl.nx.pn .pn-place .w-bar > .tools { position: absolute; z-index: 4; top: 10px; left: var(--gutter); right: var(--gutter); justify-content: space-between; } html.wl .tool { background: rgba(255, 255, 255, .94); box-shadow: 0 1px 3px rgba(4, 34, 42, .3); }
   html.wl .w-stage > .w-head { order: 2; padding: 12px 0 10px; } html.wl.nx .w-head h1.longer { font-size: 23px; } html.wl .w-head .kind { margin-top: 4px; font-size: 15px; line-height: 1.3; }
   html.wl.nx.pn .pn-place .w-stage > .official { order: 3; margin: 4px 0 14px; padding: 14px 16px; font-size: 16px; }
   html.wl .w-stage > .w-sum { order: 4; align-self: stretch; } html.wl .pn-when { font-size: clamp(12px, 3.15vw, 14px); letter-spacing: -.012em; } html.wl.nx.pn .w-level .level { margin-top: 3px; } html.wl .w-level .lv-of { margin-left: 8px; font-size: 15px; }
-  html.wl.nx.pn .w-stage > .w-days { order: 5; margin: 8px 0 0; padding-bottom: 6px; } html.wl.nx.pn .w-stage > .w-say { order: 6; min-height: 0; border-radius: 0; margin: 0 calc(-1 * var(--gutter)); padding: 18px var(--gutter) 0; background: var(--deep); color: #f2f9f8; } html.wl.nx.pn .pn-place .w-bar > .pn-actions { order: 7; margin: 0 calc(-1 * var(--gutter)); padding: 18px var(--gutter) 0; background: var(--deep); }
-  html.wl .w-say { --ink: #f2f9f8; --muted: #a9cacc; --link: #a9e6e5; --brand-deep: #a9e6e5; --line: rgba(214, 240, 240, .2); } html.wl.nx.pn .w-say a:not(.btn) { color: #a9e6e5; } html.wl.nx.pn .w-bar > .pn-actions .pn-act { flex: 1 1 auto; justify-content: center; padding: 0 8px; white-space: nowrap; background: rgba(214, 240, 240, .1); color: #f2f9f8; box-shadow: inset 0 0 0 1px rgba(214, 240, 240, .22); } html.wl.nx.pn .w-bar > .pn-actions .ic { color: #8fdadb; }
-  html.wl .w-days { --h1: 38px; --h2: 46px; --h3: 46px; --h4: 82px; --h5: 26px; } html.wl .w-days > .w-line, html.wl .w-days > .w-sea { display: block; position: absolute; left: calc(50% - 50vw); } html.wl .w-days > .w-line { top: calc(var(--h1) + var(--h2) - 14px); height: 30px; } html.wl .w-days > .w-sea { top: calc(var(--h1) + var(--h2) + 15px); bottom: 0; width: 100vw; background: var(--deep); } html.wl .bare { --h1: 6px; --h2: 14px; }
-  html.wl .w-rows, html.wl .w-cols { position: relative; z-index: 1; } html.wl .w-rain { padding-bottom: 8px; gap: 2px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 20px)); } html.wl .w-float { height: 32px; top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 16px); }
-  html.wl .no-cast .w-air { padding-bottom: 14px; }
+  html.wl.nx.pn .w-stage > .w-days { order: 5; margin: 8px 0 0; padding-bottom: 6px; } html.wl.nx.pn .w-stage > .w-say { order: 6; min-height: 0; border-radius: 0; margin: 0 calc(-1 * var(--gutter)); padding: 16px var(--gutter) 0; } html.wl.nx.pn .pn-place .w-bar > .pn-actions { order: 7; padding: 16px 0 0; }
+  html.wl.nx.pn .w-bar > .pn-actions .pn-act { flex: 1 1 auto; justify-content: center; padding: 0 8px; white-space: nowrap; }
+  html.wl .w-days { --h1: 38px; --h2: 46px; --h3: 46px; --h4: 82px; --h5: 26px; }
+  html.wl .w-rows, html.wl .w-cols { position: relative; z-index: 1; } html.wl .w-rain { gap: 2px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 20px)); } html.wl .w-float { height: 32px; top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 16px); }
   html.wl .w-pair, html.wl .w-gr { grid-template-columns: minmax(0, 1fr); } html.wl.nx.pn .w-why > .pn-group { columns: 1; } html.wl .w-above .wl-conds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; } html.wl.nx .w-inwater { margin-top: 44px; } html.wl .w-why { margin-top: 48px; } html.wl .w-gr { margin-top: 48px; }
 }
 @media (max-width: 767px) {
@@ -254,7 +255,7 @@ html.wl .w-gr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) {
   html.wl .w-stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; column-gap: 24px; } html.wl .w-stage > .w-fig { grid-area: 1 / 1 / 2 / 3; } html.wl .w-fig img { height: 64px; } html.wl .w-fig figcaption { display: none; }
   html.wl .w-stage > .w-head { grid-area: 2 / 1 / 3 / 2; padding: 8px 0 4px; } html.wl.nx .w-head h1, html.wl.nx .w-head h1.long, html.wl.nx .w-head h1.longer { font-size: 26px; line-height: 1; } html.wl .w-stage > .w-sum { grid-area: 3 / 1 / 4 / 2; align-self: start; } html.wl.nx.pn .w-level .level { font-size: 30px; }
-  html.wl.nx.pn .w-stage > .w-days { grid-area: 2 / 2 / 4 / 3; margin: 10px 0 14px; padding: 0 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, .55); overflow: hidden; } html.wl .w-days { --h1: 30px; --h2: 38px; --h3: 40px; --h4: 66px; } html.wl .w-days > .w-line, html.wl .w-days > .w-sea { left: 0; }
+  html.wl.nx.pn .w-stage > .w-days { grid-area: 2 / 2 / 4 / 3; margin: 10px 0 14px; padding: 0 8px 6px; border-radius: 12px; background: rgba(255, 255, 255, .55); } html.wl .w-days { --h1: 30px; --h2: 38px; --h3: 40px; --h4: 66px; }
   html.wl.nx.pn .w-days { grid-template-columns: minmax(0, 1fr); } html.wl .w-rows { display: none; } html.wl .w-col { padding: 0 2px; } html.wl .w-air { display: grid; line-height: 1.05; } html.wl .w-air small { margin: 0; font-size: 12px; } html.wl .w-tmp { font-size: 17px; } html.wl .w-rain small { font-size: 12px; } html.wl .w-date { font-size: 13px; } html.wl .w-depth b { font-size: 12px; } html.wl .w-float { height: 32px; top: calc(var(--h1) + var(--h2) + var(--h3) / 2 - 16px); }
   html.wl.nx.pn .pn-place .w-stage > .official { grid-area: 4 / 1 / 5 / 3; } html.wl .w-stage.has-off > .w-head { grid-area: 2 / 1 / 3 / 3; } html.wl.nx.pn .pn-place .w-stage.has-off > .official { grid-area: 3 / 1 / 4 / 3; } html.wl .w-stage.has-off > .w-sum { grid-area: 4 / 1 / 5 / 2; } html.wl.nx.pn .w-stage.has-off > .w-days { grid-area: 4 / 2 / 5 / 3; }
   html.wl.nx.pn .w-stage > .w-say { grid-area: 5 / 1 / 6 / 3; } html.wl.nx.pn .pn-place .w-bar > .pn-actions { grid-area: 6 / 1 / 7 / 3; }
@@ -314,7 +315,6 @@ html.wl .w-deep .chip.on { background: #f2f9f8; border-color: #f2f9f8; color: #0
 ::view-transition-group(place-photo) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
 
 /* Found by the contrast check (21 December 2026): a second button in the phone's deep, the way back over an area's photo, the plan's marker. */
-@media (max-width: 899px) { html.wl.nx.pn .w-say .act-go .btn:not(.primary):not(:first-child) { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .3); color: #fff; box-shadow: none; } }
 html.wl.nx .nx-pmnum { font-size: 12px; } html.wl .dn-day a:not(.dn-when) { display: inline-block; padding: 4px 0; } html.wl.nx .w-atitle .backline a { padding-right: 10px; text-shadow: 0 1px 3px rgba(5, 28, 36, .7); }
 /* A long name never widens the page. */
 html.wl.nx h1, html.wl.nx h2, html.wl.nx h3, html.wl .w-nm b, html.wl.nx .nx-rmain b, html.wl.nx .kind { overflow-wrap: anywhere; }
@@ -329,12 +329,11 @@ html.wl.nx h1, html.wl.nx h2, html.wl.nx h3, html.wl .w-nm b, html.wl.nx .nx-rma
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) { html.wl.nx .nx-mapwrap .leaflet-bottom.leaflet-right { top: auto; bottom: 0; } html.wl.nx .nx-mapwrap .leaflet-top.leaflet-left { bottom: 28px; } }
 /* A 13 inch MacBook leaves Safari about 720 px: the place page closes up so the five days and their levels are on that screen. */
 @media (min-width: 900px) and (max-height: 790px) {
-  html.wl .w-stage { grid-template-rows: auto auto auto auto auto 92px auto; } html.wl .w-rain { padding-bottom: 18px; }
-  html.wl .w-days { --h2: 58px; --h3: 48px; --h4: 104px; } html.wl .w-head { padding: 10px 0 12px; } html.wl.nx.pn .w-level .level { font-size: 42px; }
+  html.wl .w-days { --h2: 52px; --h3: 48px; --h4: 104px; } html.wl .w-head { padding: 10px 0 12px; } html.wl.nx.pn .w-level .level { font-size: 42px; }
   html.wl.nx.pn .w-say .why { margin-top: 8px; } html.wl.nx.pn .w-say .act { margin-top: 6px; } html.wl .w-say .act-go { margin-top: 8px; } html.wl.nx.pn .w-say .pn-not { margin-top: 6px; } html.wl .w-rain i { height: max(2px, calc(var(--r) * 22px)); }
 }
 @media (min-width: 1200px) and (max-height: 790px) { html.wl .w-hero { --lane: clamp(236px, calc(100svh - 400px), 540px); } }
-html.wl .w-nocast span { color: #cfe4e4; } html.wl .w-atitle .backline a { width: fit-content; min-height: var(--ctl); border-radius: var(--r-ctl); margin-left: -10px; padding: 0 12px 0 8px; font-size: 15px; background: rgba(5, 28, 36, .5); }
+html.wl .w-atitle .backline a { width: fit-content; min-height: var(--ctl); border-radius: var(--r-ctl); margin-left: -10px; padding: 0 12px 0 8px; font-size: 15px; background: rgba(5, 28, 36, .5); }
 /* A search: the results come straight under the box, at every width. */
 html.wl.nx .has-q .w-lanes, html.wl.nx .has-q .w-minehead, html.wl.nx .has-q .w-hero > .w-top { display: none; }
 html.wl .w-depth.none i { height: 100%; align-items: center; }

@@ -10004,7 +10004,7 @@ the live prerender).
 ## Waterline (21 December 2026)
 
 The site's look. Ethan chose it from three treatments for Home and the place page and asked for it on every page. One
-line runs through it: weather above the water, pollution below. `preview/waterline.css` holds the look, over
+line runs through it: what a swimmer reads first above the water, what is behind it below. `preview/waterline.css` holds the look, over
 `next.css`, under the class `wl` on `<html>`. The page code is `preview/app.js` (functions starting `wl` and `pn`).
 `?ui=current` still shows the look before December.
 
@@ -10013,13 +10013,14 @@ line runs through it: weather above the water, pollution below. `preview/waterli
 - **Two surfaces.** The bank is the light page. The deep is dark water. Both use the same token names (`--ink`,
   `--muted`, `--line`), set in two blocks at the top of `waterline.css`, so a part drawn with tokens works on either.
 - **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
-  and spacing without it.
-- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water, and filled ink on
-  the light pages. No risk colour marks a selection.
+  and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
+  the table was harder to read).
+- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water and in a place's five
+  days, and filled ink on the other light pages. No risk colour marks a selection.
 - **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
   is a white label with its date. A level is always a word as well as a colour.
 - **Official advice comes first.** It stands above the forecast, and SwimSignal's level steps back to its size.
-- **No forecast is a state of its own.** The five days show the weather, and the water says "No pollution forecast here".
+- **No forecast is a state of its own.** The five days show the weather, and the level's row says "No pollution forecast here".
 
 ### One scale (22 December 2026)
 
@@ -10050,8 +10051,10 @@ by side, each photo meeting the water at one line, and the search floats on it.
 
 ### A place
 
-The level is the largest thing after the name. The five days are one figure: air, wind and rain above the line, the
-level below it, deeper where the risk is higher. Drag along it, tap a day, or use the arrow keys. A 13 inch MacBook
+The level is the largest thing after the name. The five days are one table on the light page: air, wind and
+rain standing on a hairline, then the day, then the level, longer where the risk is higher. The wave comes under the
+table on a wide screen, and under the answer and its buttons on a phone, so it is always directly above the first thing
+in the water ("Planning a swim here?"). Drag along it, tap a day, or use the arrow keys. A 13 inch MacBook
 leaves Safari about 720 px, and a phone on its side about 330 px; both have their own spacing so the levels stay on the
 first screen.
 

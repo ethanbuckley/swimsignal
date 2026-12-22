@@ -1011,17 +1011,6 @@
 150
 ]
 },
-"geograph-8242017.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-621
-],
-"sm": [
-200,
-121
-]
-},
 "geograph-8242018.jpg": {
 "from": "Geograph",
 "lg": [
@@ -1104,6 +1093,17 @@
 "lg": [
 1024,
 683
+],
+"sm": [
+200,
+133
+]
+},
+"geograph-8375716.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+853
 ],
 "sm": [
 200,
