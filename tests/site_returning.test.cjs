@@ -184,6 +184,15 @@ test('nothing saved: app.js keeps its own heading, and Home says what a first sa
   const h = home([]); assert.equal(h.hello, null); assert.match(h.html, /What has changed/); assert.match(h.html, /data-ret="find"/); assert.doesNotMatch(h.html, /<table/);
 });
 
+test('nothing saved but a swim watched: the greeting names the swim, its day and its level', () => {
+  const p = page(), s = p.spot(HENLEY), V = p.ctx.PVReturn, kept = [{ id: HENLEY, day: SAT, hour: '09', was: p.ctx.outingWatchRecord(s, SAT, p.data.generated_at, NOW) }];
+  p.ctx.localStorage.getItem = k => (k === 'dipcast.watch' ? JSON.stringify(kept) : null);
+  const at = change => { V.init({ P: p.P, data: () => p.data, now: () => NOW, spot: id => (id === HENLEY ? { ...s, ...change } : undefined), saved: () => [], add: () => true, note() {}, link: r => `?${new URLSearchParams(r)}`, route: () => ({}), draw() {}, count() {}, alertsChanged() {} }); return V.hello('2026-11-05'); };
+  assert.match(at({}).html, /^<b>Your next swim, Saturday 7 November at 09:00: <a href="[^"]*hour=09">[^<]+<\/a>, low risk\.<\/b>/);
+  assert.match(at({ official: ADVICE }).html, /official advice against swimming is in place\. Follow it first\./);
+  assert.equal(V.hello(SAT), null, 'another day picked: the page keeps its own heading');
+});
+
 test('one place: its days in rows. More: the places in rows on one day, every figure under its own heading', () => {
   const one = home([HENLEY]), two = home([HENLEY, LAKE]), rows = h => (h.match(/<th scope="row"/g) || []).length;
   assert.equal(rows(one.html), 5); assert.doesNotMatch(one.html, /ret-tabs/);

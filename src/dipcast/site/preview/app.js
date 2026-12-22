@@ -400,8 +400,9 @@ const wlOff = s => { const o = P.official(s); return o ? `<span class="w-off${o.
 // none, places at low risk, in photographs standing in the water.
 function nxHome() {
   const day = homeDay(), q = (route.q || '').trim(), mine = mineOf(), own = mine.length > 0;
-  // With places saved the page is theirs: its own greeting and briefing (returning.js), and only their places.
-  const hi = own && window.PVReturn ? window.PVReturn.hello(day) : null, list = own ? mine.slice(0, 5) : wlCovers(day, 5);
+  // With places saved the page is theirs: its own greeting and briefing (returning.js), and only their places. With a
+  // swim watched and nothing saved, the greeting names that swim.
+  const hi = window.PVReturn ? window.PVReturn.hello(day) : null, list = own ? mine.slice(0, 5) : wlCovers(day, 5);
   // One place saved: on a wide screen the three nearest others stand beside it, with how far they are. A phone shows only theirs.
   const by = own && list.length === 1 ? wlBeside(mine[0], day) : [];
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">

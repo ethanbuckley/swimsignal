@@ -180,7 +180,7 @@ const since = spots => { const seen = watches(), at = today(), swims = swimDays(
 // kept, so none is said. Only today is briefed: another day picked is named, and its levels are under the photos.
 function hello(day) {
   if (!A || !data()) return null; noticeSaves();
-  const all = mine(); if (!all.length) return null;
+  const all = mine(); if (!all.length) return nextSwim(day);
   const issued = P().issuedWords(data(), nowMs()).text.replace(/^Issued /, 'Updated ');
   if (day !== today()) return { title: 'Your places', html: `${esc(P().longDate(day))}. ${esc(issued)}. Not a water test.` };
   const adv = all.filter(advised), got = since(all).filter(x => x.r), moved = got.filter(x => x.r.items.length || x.r.apart), whens = [...new Set(got.map(x => x.r.when))], at = whens.length === 1 ? ` ${whens[0]}` : '';
@@ -189,6 +189,12 @@ function hello(day) {
   else say.push(`Today: ${tallySaid(all, day)}.`);
   if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed since you looked${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed since you looked${at}.`) : `Nothing notable has changed since you looked${at}.`);
   return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
+}
+// Nothing saved but a swim watched: the greeting says that swim, since "Your next swims" is a screen down on a phone.
+function nextSwim(day) {
+  const w = day === today() ? watches().find(x => A.spot(x.id)) : null; if (!w) return null;
+  const s = A.spot(w.id), k = awaySaid(w.day), said = advised(s) ? 'official advice against swimming is in place. Follow it first' : lowerFirst(P().levelWords(levelOn(s, w.day)));
+  return { title: greeting(nowMs()), html: `<b>Your next swim, ${esc(/^In /.test(k) ? P().longDate(w.day) : lowerFirst(k))}${esc(hourSaid(w))}: <a href="${A.link({ id: s.id, day: w.day, ...(w.hour ? { hour: w.hour } : {}) })}">${esc(s.name)}</a>, ${esc(said)}.</b> <span>${esc(P().issuedWords(data(), nowMs()).text.replace(/^Issued /, 'Updated '))}. Not a water test.</span>` };
 }
 const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
 

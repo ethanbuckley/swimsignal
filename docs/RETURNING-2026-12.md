@@ -62,7 +62,8 @@ Written on top of the smaller Waterline scale (`claude/waterline-polish`). It re
 
 By the number of places saved:
 
-- **None.** "Where do you swim?" as before, then three things a save gives. Nothing else changes for a first visitor.
+- **None.** "Where do you swim?" as before, then three things a save gives. Nothing else changes for a first visitor. Someone who
+  watches a swim but has saved nothing is greeted with that swim: its place, day and level.
 - **One.** The table has the five days as its rows. On a wide screen the three nearest other places stand beside it, each with
   its distance, because most photos are 640 px wide and one across the page is blurred.
 - **Two to five.** Only their own places in the photos. Until now a wide screen filled up with others, unmarked.
