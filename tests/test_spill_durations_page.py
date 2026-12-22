@@ -134,7 +134,7 @@ def test_the_viewer_is_written_with_its_script_and_listed(tmp_path, monkeypatch)
     assert not re.search(r"\bsafe\b|\bclean\b", words, re.I)
     assert "<loc>https://example.org/durations.html</loc>" in (tmp_path / "sitemap.xml").read_text()
     data = (tmp_path / "data.html").read_text()
-    assert "how long storm overflow spills lasted in 2024 and 2025" in data   # in the research/ row, which links the first research file (lakes.json)
+    assert "spill durations" in data and "<dt><code>spill_durations.json</code></dt>" in data   # the research/ row, then the file's own entry
     assert '<h2 id="research">research/</h2>' in data and "Not described here yet" not in data
     assert '<h3><a href="durations.html">Spill durations</a></h3>' in (tmp_path / "research.html").read_text()   # under Observations
     assert json.loads((tmp_path / "data" / "research" / "spill_durations.json").read_text())["available"] is True

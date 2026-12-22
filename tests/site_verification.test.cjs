@@ -413,7 +413,7 @@ test('the simple rules sit beside the forecast, and a rule it does not beat is n
     warning_table: SPILL, simple_refs: REFS({p: 'unclear', r: 'beats'}, {p: 'worse', r: 'worse'})}));
   const sec = text(els.live.innerHTML.slice(els.live.innerHTML.indexOf('id="simple-rules"')));
   assert.match(sec, /^[^]*Against two simple rules/);
-  assert.match(sec, /On the same day, SwimSignal is not shown better or worse than persistence and beats the rain rule\. In advance, it does worse than both rules\./);
+  assert.match(sec, /On the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule\. In advance, it does worse than both rules\./);
   assert.match(sec, /Same day Spilling now or in the last 48 h 0\.06 \(-0\.05 to 0\.15\) Not shown either way yet 25,613 0\.0440 0\.0415/);
   assert.match(sec, /Same day Rain over 10 mm in two days 0\.18 \(0\.05 to 0\.23\) SwimSignal beats it/);
   assert.match(sec, /In advance \(1–4 days\) Spilling now or in the last 48 h [^A-Z]* SwimSignal does worse/);
@@ -423,7 +423,7 @@ test('the simple rules sit beside the forecast, and a rule it does not beat is n
   const h = els.live.innerHTML;
   assert.ok(h.indexOf('id="live-scoring"') < h.indexOf('id="simple-rules"'));
   const short = text(els.short.innerHTML);
-  assert.match(short, /Live, against two simple rules \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown better or worse than persistence and beats the rain rule; in advance, it does worse than both rules\./);
+  assert.match(short, /Live, against two simple rules \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule; in advance, it does worse than both rules\./);
 });
 
 test('without simple rules in the data, the page has no such section or line', async () => {
@@ -440,7 +440,7 @@ test('17 Nov 2026: the live figures are read first, the simple rules next, and t
     period_base_rate_brier: 0.045}, warning_table: SPILL, simple_refs: REFS({p: 'unclear', r: 'beats'}, {p: 'unclear', r: 'unclear'})}));
   const h = els.top.innerHTML, t = text(h);
   assert.match(t, /^ Issued forecasts: live results 23,395 spill forecasts for monitored overflows were scored against what the overflows then did, from 29 Sept 2026 to 3 Oct 2026, on 5 days with scores\. It warned of 21% of spills, and 42% of its warnings came true\. These figures describe monitored overflows, not whether the water at a particular spot is safe\. /);
-  assert.match(t, /Against two simple rules anyone could use \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown better or worse than persistence and beats the rain rule; in advance, it is not shown better or worse than either rule\. Details/);
+  assert.match(t, /Against two simple rules anyone could use \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule; in advance, it is not shown to be better or worse than either rule\. Details/);
   assert.match(t, /Error read as a chance, against a flat forecast at this period's own rate A different measure from the warnings above\. Lower error, live 7\.8%/);
   const at = x => h.indexOf(x);
   assert.ok(at('<p>23,395') < at('class="stat"') && at('Spills warned of') < at('Warnings that came true') && at('Warnings that came true') < at('Against two simple rules anyone')
@@ -491,8 +491,16 @@ test('the two simple rules: one clause when the same day and in advance agree', 
   const src = page.match(/function againstRules\(c\) \{[\s\S]*?\n\}/)[0] + page.match(/function rulesSaid\(r0, r1\) \{[\s\S]*?\n\}/)[0];
   const rulesSaid = new Function(`${src}; return rulesSaid;`)();
   const same = { verdict: { persistence: 'unclear', rain: 'beats' } };
-  assert.equal(rulesSaid(same, same), 'on the same day and in advance, SwimSignal is not shown better or worse than persistence and beats the rain rule');
+  assert.equal(rulesSaid(same, same), 'on the same day and in advance, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule');
   assert.equal(rulesSaid(same, { verdict: { persistence: 'worse', rain: 'beats' } }),
-    'on the same day, SwimSignal is not shown better or worse than persistence and beats the rain rule; in advance, it does worse than persistence and beats the rain rule');
+    'on the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule; in advance, it does worse than the spilling-now rule and beats the rain rule');
   assert.match(page, /At none of the \$\{C\.length\} companies did that flat forecast score better than SwimSignal\./);
+});
+
+test('22 Dec 2026: a long list of days not scored is a count, with the dates in a fold', async () => {
+  const days = Array.from({length: 8}, (_, i) => ({day: `2026-10-${String(i + 2).padStart(2, '0')}`, reason: i % 2 ? 'max_gap' : 'min_known_polls', n_candidates: 5000}));
+  const h = (await render({live: {...OCT11, scoring_window: {...OCT11.scoring_window, days_not_scored: days}}})).live.innerHTML, at = h.indexOf('<summary>Which days could not be scored, and why?');
+  assert.match(text(h.slice(0, at)), /8 days could not be scored\./);
+  assert.doesNotMatch(text(h.slice(0, at)), /October are missing/);
+  assert.match(text(h.slice(at)), /October are missing: the gaps between runs/);
 });
