@@ -4682,7 +4682,21 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
     if support:
         add_support_links(site)   # last, so every page written above has its foot
+    lean_assets(site)   # after every script and stylesheet is copied
     return len(ids)
+
+
+def lean_assets(site: Path) -> None:
+    """The published scripts and stylesheets without their comments, as lean_page does the app page's own: the
+    source keeps them. They were 29% of what the redesign's pages' files cost to download (22 December 2026), and
+    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written."""
+    for f in [*site.glob("*.js"), *site.glob("*.css"), *(site / "preview").glob("*.js"), *(site / "preview").glob("*.css")]:
+        if f.name == "sw.js":
+            continue
+        text = f.read_text()
+        lean = re.sub(r"\n\s*\n+", "\n", CSS_COMMENT.sub("", text)) if f.suffix == ".css" else js_without_comment_lines(text)
+        if lean != text:
+            f.write_text(lean)
 
 
 def write_any_point(site: Path, credits: dict, warnings: list[str] | None = None) -> dict | None:
