@@ -10322,6 +10322,8 @@ was read again: 14 listed places have such words. None had an official pollution
   notice. Official advice restricting swimming gets the same words. Where a rating, a sample or the E. coli estimate set the
   level, it reads "Pollution risk: high". A search row drops its five coloured days, and a short list has "Advised against",
   "Not permitted" or "Asked not to swim" in place of the level.
+- **Its five days have no level's colour either** (**reversing** the colours left on its page, Home and Saved). Each bar
+  keeps its length and its word. Green bars under a notice that says not to swim gave two answers at once.
 - **No message is sent for it** (**new**). It stands all year, so it is no news to someone who saved the place. It does lead
   the action in any message sent for another reason, and stops "back to low risk" (alerts.json `official_restricts`).
 - **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted

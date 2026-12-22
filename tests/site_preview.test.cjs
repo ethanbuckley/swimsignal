@@ -1606,3 +1606,9 @@ test("a company's quiet feed counts as reporting only on a current time, and the
   const two = spot('2026-12-20T17:30:00Z'); two.now.quiet_by_feed.push({ company: 'Thames Water', overflows: 0, updated_at: '2026-12-20T18:30:00Z' });
   assert.deepEqual(M.feedTimes(two, N), [Date.parse('2026-12-20T17:30:00Z')]);
 });
+
+test('where swimming is advised against, the five days have no level\'s colour on any page', () => {
+  assert.equal(JS.match(/\$\{isAdvised\(s\) \? ' is-apart' : ''\}/g).length, 3, 'the marks, the cells and the place page');
+  const css = fs.readFileSync(path.join(SITE, 'preview/waterline.css'), 'utf8');
+  assert.match(css, /\.is-apart :is\(\.wl-m, \.wl-lv, \.nx-cell\) \{ --c: var\(--unknown\)/);
+});

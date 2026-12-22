@@ -346,7 +346,7 @@ function nxCells(s) {
   const t = P.dayTabs(s, DATA);
   if (!daily(s)) { const l = t.length ? t[0].level : null;
     return `<p class="nx-cells nx-flat ${P.cls(l)}"><span>${esc(P.levelWords(l))}</span><span class="sr">, the same every day</span></p>`; }
-  return `<ol class="nx-cells" aria-label="Sewage pollution risk, next ${t.length} days">${t.map(d => { const miss = !NX_CELL[d.level];
+  return `<ol class="nx-cells${isAdvised(s) ? ' is-apart' : ''}" aria-label="Sewage pollution risk, next ${t.length} days">${t.map(d => { const miss = !NX_CELL[d.level];
     return `<li><a class="nx-cell ${miss ? 'nx-miss' : d.cls} r${WL_RANK[d.level] || 0}" href="${link({ id: s.id, day: d.date })}" aria-label="${esc(d.said)}"><span aria-hidden="true">${miss ? 'No data' : NX_CELL[d.level]}</span><i aria-hidden="true"></i></a></li>`; }).join('')}</ol>`;
 }
 const nxDayHead = () => `<ol class="nx-dayhead" aria-hidden="true">${dates().map(d => `<li><span>${esc(P.headDay(d) === 'today' ? 'Today' : P.tabName(d))}</span><b>${new Date(d + 'T12:00:00').getDate()}</b></li>`).join('')}</ol>`;
@@ -397,7 +397,7 @@ const wlShort = d => { const w = P.headDay(d) === 'today' ? 'Today' : P.tabName(
 function wlMarks(s) {
   if (!daily(s)) return '';   // its own words, beside this, are the same every day
   const t = P.dayTabs(s, DATA);
-  return `<span class="wl-marks" aria-hidden="true">${t.map(d => `<span class="wl-m r${WL_RANK[d.level] || 0} ${WL_RANK[d.level] ? d.cls : 'none'}"><b>${wlShort(d.date)}</b><i></i></span>`).join('')}</span><span class="sr">${esc(t.map(d => d.said).join('. '))}.</span>`;
+  return `<span class="wl-marks${isAdvised(s) ? ' is-apart' : ''}" aria-hidden="true">${t.map(d => `<span class="wl-m r${WL_RANK[d.level] || 0} ${WL_RANK[d.level] ? d.cls : 'none'}"><b>${wlShort(d.date)}</b><i></i></span>`).join('')}</span><span class="sr">${esc(t.map(d => d.said).join('. '))}.</span>`;
 }
 // The day's weather at a place, over its photo: the air, the wind and the rain. Forecasts, as the place's page says.
 function wlSky(s, day) {
@@ -2942,7 +2942,7 @@ function pnDays(s, day) {
       <span class="w-date">${esc(c.name)} <b>${esc(c.dom)}</b></span>
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
       ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
-  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
+  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
     <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, estimate</span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
