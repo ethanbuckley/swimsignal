@@ -796,7 +796,7 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   // Official advice against swimming first, in the compact form every list uses, then SwimSignal's level, the caveat once.
   const xa = M.chatTextOf(adv, DAYS[0], d, NOW, 'U');
   assert.equal(xa.indexOf('Official: '), 'River Aire, Somewhere, Tue 24 Nov: '.length);
-  assert.ok(xa.includes(`Official: ${EA.eaTodayBrief(adv)}. Follow it first. SwimSignal: Moderate risk from sewage spills (a forecast, not a water test).`), xa);
+  assert.ok(xa.includes(`Official: ${EA.eaTodayBrief(adv)}. Follow it first. SwimSignal's sewage spill risk: moderate (a forecast, not a water test).`), xa);
   assert.equal(xa.match(/not a water test/g).length, 1);
   // Water temperature only where the page shows it: today's estimate, and not on a later day.
   const warm = spot(ALL, {id: 'w', water_temp_est: {temp_c: 6, date: DAYS[0], within_c: 2}}), dw = data([warm]);

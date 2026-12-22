@@ -214,7 +214,7 @@ test('a figure nobody has is a dash that says "Not known"', () => {
 
 test('official advice against swimming leads the briefing and is not counted at a level', () => {
   const two = home([HENLEY, LAKE], s => (s.id === HENLEY ? { ...s, official: ADVICE } : s)), one = home([HENLEY], s => ({ ...s, official: ADVICE }));
-  assert.match(two.hello.html, /Today: 1 under official advice/); assert.doesNotMatch(two.hello.html, /at (low|moderate|high)/);
+  assert.match(two.hello.html, /Today: 1 where swimming is advised against or not permitted/); assert.doesNotMatch(two.hello.html, /at (low|moderate|high)/);
   assert.match(one.hello.html, /^<b>Official advice against swimming is in place here\. Follow it first\./);
   assert.match(two.html, /Official advice:<\/b>/);
 });

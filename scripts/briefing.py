@@ -343,8 +343,8 @@ def official_words(snap: Snapshot, sid: str) -> str:
     """The spot's reviewed official notice in the alerts' compact form (alerts.json `official`, from eatoday.js),
     with what to do about it; '' without one. Follow it only where its reviewer said it restricts swimming."""
     a = (snap.alerts_doc.get("spots") or {}).get(sid) or {}
-    if not a.get("official"):
-        return ""
+    if not a.get("official"):   # else what the council, park authority or owner says (src/dipcast/local_advice.py)
+        return f"{a['local_advice']}. Follow it first; the level is SwimSignal's sewage forecast only." if a.get("local_advice") else ""
     ask = "Follow it first" if a.get("official_restricts") is True else "Read the official notice first"
     return f"Official: {a['official']}. {ask}; the level is SwimSignal's sewage forecast only."
 

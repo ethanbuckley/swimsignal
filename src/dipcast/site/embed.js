@@ -18,6 +18,7 @@ const Embed = (() => {
   // The line in place of the level's, while a notice shows: "Follow" only for one that restricts swimming.
   const act = typeof module === 'object' && module.exports ? require('./eatoday.js').eaTodayAct
     : typeof eaTodayAct === 'function' ? eaTodayAct : () => 'Read the official notice above first.';
+  const lead = typeof module === 'object' && module.exports ? require('./eatoday.js').eaTodayLead : typeof eaTodayLead === 'function' ? eaTodayLead : () => 'Official';   // or "Local advice", for a council's or an owner's own
   const restricts = typeof module === 'object' && module.exports ? require('./eatoday.js').eaTodayRestricts
     : typeof eaTodayRestricts === 'function' ? eaTodayRestricts : () => false;
   // The water temperature's figure and words, as a place's page gives them (preview/model.js, waterTemp), which
@@ -111,7 +112,7 @@ const Embed = (() => {
     const head = R.headline(s);
     // Official advice above the level, never in it: a card on another site must not lead with a clean "Low".
     const o = brief(s);
-    if (o) h += `<p class="o-tag">Official: ${esc(o)}. ${restricts(s) ? 'Follow it first' : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.</p>`;
+    if (o) h += `<p class="o-tag">${lead(s)}: ${esc(o)}. ${restricts(s) ? 'Follow it first' : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.</p>`;
     h += `<p class="hl ${tone(R.level(s))}">${esc(head)}</p>` + (next && !head.includes(next) ? `<p class="next">${esc(next)}</p>` : '');
     // While a reviewed notice shows, it comes first, in place of the level's line (eatoday.js, eaTodayAct).
     h += `<p class="act">${esc(o ? act(s) : R.levelAction(s))}</p>` + gaps(s);   // what to do, as under the spot page's answer

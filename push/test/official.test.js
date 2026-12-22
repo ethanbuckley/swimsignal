@@ -9,7 +9,7 @@ import { alertPayload, runCron, subKey } from '../src/index.js';
 import { datePayload } from '../src/dates.js';
 import { weeklyPayload } from '../src/weekly.js';
 import { alertEmail } from '../src/email.js';
-import { officialMark, officialWords } from '../src/shared.js';
+import { noticeKey, officialMark, officialWords } from '../src/shared.js';
 import { FakeKV, makeUserAgent, makeVapidEnv } from './helpers.js';
 
 const SITE = 'https://swimsignal.co.uk/';
@@ -128,4 +128,12 @@ test('same recipients, runs, tags and state with or without official advice; onl
   for (const p of now.pushes) assert.ok(count(p.body, 'Official:') <= 1);
   assert.equal(count(now.pushes.find((p) => p.to === 'ann').body, 'Official:'), 1);
   assert.ok(!was.pushes.some((p) => p.body.includes('Official')));
+});
+
+test('standing local advice is said where there is no official notice, and is never news', () => {
+  const s = { local_advice: 'Local rule: The park authority does not permit river swimming · checked 22 Dec', official_restricts: true };
+  assert.equal(officialWords(s), `${s.local_advice}. Follow it first; the level is SwimSignal's sewage forecast only.`);
+  assert.equal(officialMark(s), 'Advised against or not permitted');
+  assert.equal(noticeKey(s), '', 'so it starts no message');
+  assert.equal(officialWords({ ...s, official: BRIEF }), OFFICIAL, 'an official notice comes first');
 });

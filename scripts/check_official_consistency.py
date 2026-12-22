@@ -67,7 +67,7 @@ def check(read) -> tuple[list[str], int]:
     lite = {s["id"]: s for s in json.loads(lite)["spots"]} if lite else {}
     for sid, s in advised.items():
         a, restricts = alerts.get(sid) or {}, cards.official_restricts(s)
-        if not a.get("official"):
+        if not a.get("official") and not a.get("local_advice"):
             problems.append(f"data/alerts.json: {sid} has no official notice (alerts would read as a clean level)")
         if bool(a.get("official_restricts")) != restricts:
             problems.append(f"data/alerts.json: {sid} official_restricts is {a.get('official_restricts')}, not {restricts}")
@@ -82,7 +82,7 @@ def check(read) -> tuple[list[str], int]:
                 continue
             for entry in ET.fromstring(text).iter(f"{ATOM}entry"):
                 if f"spot/{sid}/" in entry.findtext(f"{ATOM}id", "") or f":spot/{sid}/" in entry.findtext(f"{ATOM}id", ""):
-                    if "Official:" not in entry.findtext(f"{ATOM}title", ""):
+                    if not any(f"{x}: " in entry.findtext(f"{ATOM}title", "") for x in ("Official", *cards.LOCAL_LEAD.values())):
                         problems.append(f"{path}: {sid}'s entry has no notice in its title")
     index = read("river/index.json")
     for sid, (slug, *_) in (json.loads(index)["places"] if index else {}).items():
