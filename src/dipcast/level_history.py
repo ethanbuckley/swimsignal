@@ -36,7 +36,7 @@ from statistics import median
 log = logging.getLogger(__name__)
 
 STORE_NAME = "gauge_levels.json"
-FAULT_M = 15.0                # further than this from the gauge's own median is a fault, not a level (see merge)
+AGREE = 3                     # readings in a row that must agree before a jump is taken as the river's (see trusted)
 KEEP_DAYS = 8                 # kept in the store; the page shows seven
 SHOW_DAYS = 7
 EA_LIMIT = 2000               # 15-minute readings: about 20 days, more than a week of backfill
@@ -91,10 +91,8 @@ def write_store(path: Path, store: dict) -> None:
 
 def merge(rows: list, readings: list[tuple[str, float]], now: datetime, keep_days: float = KEEP_DAYS) -> list:
     """Kept rows with new (time, metres) readings added: one row a time (a new value replaces a kept one at the same
-    time), oldest first, none older than `keep_days` before `now` and none after it. A reading more than FAULT_M from
-    the median of those kept is the sensor's fault and is left out, so the chart shows a gap: on 21 December 2026 the
-    gauge at Bellever sent 856.7 m among readings near 0.7 m, and the page gave it as the week's highest. The limit is
-    far past any flood, so a real peak is never dropped."""
+    time), oldest first, none older than `keep_days` before `now` and none after it. Kept as
+    sent, suspect or not: `trusted` decides what is shown, so a rule changed later can be run on the same readings."""
     by = {int(t): float(v) for t, v in rows}
     for s, v in readings:
         t = _when(s)
@@ -105,9 +103,68 @@ def merge(rows: list, readings: list[tuple[str, float]], now: datetime, keep_day
         except (TypeError, ValueError):
             continue
     lo, hi = (now - timedelta(days=keep_days)).timestamp(), now.timestamp() + 60
-    kept = [[t, by[t]] for t in sorted(by) if lo <= t <= hi]
-    mid = median(v for _, v in kept) if kept else 0.0
-    return [r for r in kept if abs(r[1] - mid) <= FAULT_M]
+    return [[t, by[t]] for t in sorted(by) if lo <= t <= hi]
+
+
+def _num(x) -> float | None:
+    return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def trusted(rows: list, rs: dict) -> list:
+    """The rows that may be shown as the river's level. A suspect one is left out, never corrected or scaled, so the
+    chart has a gap there. On 21 December 2026 the EA's feed gave 856.7 m for Bellever, once, among readings near 0.8 m;
+    the feed carries no quality flag, and the page gave it as the week's highest. Each gauge is judged by its own
+    figures (`rs`, the spot's river_state), with no one limit for all:
+
+    1. Its record. A reading further outside the lowest and highest the EA holds for the gauge than the whole distance
+       between those two is suspect, however long it lasts. A record flood is inside that. SEPA gives no record here.
+    2. Its neighbours. A reading that jumps from the last trusted one by more than the gauge's usual range (its top
+       less its bottom) waits until AGREE readings in a row, each within that distance of the one before, say the same;
+       then all of them count. A lone wild value never gets there. A real rise that fast shows AGREE readings late."""
+    lo, hi = _num(rs.get("typical_low_m")), _num(rs.get("typical_high_m"))
+    ends = [x for x in (_num(rs.get("record_low_m")), _num(rs.get("record_high_m"))) if x is not None]
+    if len(ends) == 2:
+        a, b = min(ends + [x for x in (lo, hi) if x is not None]), max(ends + [x for x in (lo, hi) if x is not None])
+        rows = [r for r in rows if a - (b - a) <= r[1] <= b + (b - a)]
+    if lo is None or hi is None or hi <= lo or not rows:
+        return rows
+    width, out, wait = hi - lo, [], []
+    # The first reading has none before it: it is set against the usual range and the middle of the first few.
+    last = median([v for _, v in rows[:2 * AGREE - 1]])
+    for row in rows:
+        if abs(row[1] - last) <= width:
+            wait = []
+        else:
+            wait = [*wait, row] if wait and abs(row[1] - wait[-1][1]) <= width else [row]
+            if len(wait) < AGREE:
+                continue
+        out += wait or [row]
+        last, wait = row[1], []
+    return out
+
+
+def screen(results: list[dict], store: dict | Path, now: datetime | None = None) -> int:
+    """Check each spot's latest reading against its gauge's kept ones (trusted). A suspect one gives way to the newest
+    trusted reading while that is current, and otherwise the spot has no river level: nothing is shown as measured that
+    was not believed. Returns how many readings were held back."""
+    now = now or datetime.now(UTC)
+    store = store if isinstance(store, dict) else read_store(store)
+    held = 0
+    for r in results:
+        rs = r.get("river_state")
+        t, v = _when((rs or {}).get("observed_at")), _num((rs or {}).get("level_m"))
+        if t is None or v is None or rs.get("stale"):
+            continue
+        at = int(t.timestamp())
+        rows = [x for x in store.get(gauge_key(rs), []) if x[0] < at]
+        good = trusted([*rows, [at, v]], rs)
+        if good and good[-1][0] == at:
+            continue
+        held += 1
+        log.warning("river level at %s: %s m at %s is suspect and not shown", rs.get("station"), v, rs.get("observed_at"))
+        if not (good and _show(rs, good[-1], now)):
+            r["river_state"] = None
+    return held
 
 
 def since(rows: list, now: datetime, keep_days: float = KEEP_DAYS) -> datetime:
@@ -273,9 +330,14 @@ def update(results: list[dict], store_path: Path, out_dir: Path | None, now: dat
         write_store(store_path, store)
     except OSError as e:
         log.warning("level history not kept for the next build: %s", e)
+    good = {k: trusted(store.get(k, []), rs) for k, rs in gauges.items()}
+    counts["suspect"] = {k: n for k, rs in gauges.items() if (n := len(store.get(k, [])) - len(good[k]))}
+    if counts["suspect"]:
+        log.warning("river level readings left out as suspect: %s", counts["suspect"])
+    counts["latest_held"] = screen(results, store, now)
     files = {}
     for k, rs in gauges.items():
-        doc = page_doc(rs, store.get(k, []), now, sepa_years if rs.get("source") == "SEPA" else None)
+        doc = page_doc(rs, good[k], now, sepa_years if rs.get("source") == "SEPA" else None)
         if doc is None:
             continue
         files[k] = doc
@@ -294,7 +356,7 @@ def update(results: list[dict], store_path: Path, out_dir: Path | None, now: dat
         k = gauge_key(rs)
         if k in files and not rs.get("stale"):
             rs["history"] = f"levels/{k}.json"
-            counts["reading_moved_on"] += newest_reading(rs, store.get(k, []), now)
+            counts["reading_moved_on"] += newest_reading(rs, good[k], now)
     return counts
 
 
@@ -304,12 +366,17 @@ def newest_reading(rs: dict, rows: list, now: datetime) -> bool:
     page's River level row and the chart's last point then show the same reading. The level, index, label, age and
     staleness are worked out again by the rule the lookup used (flows.reading_fields); the rest of the row (station,
     range, rise, links) is kept. Returns whether it moved."""
-    from dipcast.ingest import flows
     t = _when(rs.get("observed_at"))
     if not rows or t is None or rows[-1][0] <= t.timestamp():
         return False
-    at = datetime.fromtimestamp(rows[-1][0], UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    st = flows.RiverState(station=rs.get("station"), river=rs.get("river"), lat=0.0, lon=0.0, level_m=rows[-1][1],
+    return _show(rs, rows[-1], now)
+
+
+def _show(rs: dict, row: list, now: datetime) -> bool:
+    """Make `row` the spot's reading, unless it is too old to be the level now. Returns whether it was."""
+    from dipcast.ingest import flows
+    at = _iso(datetime.fromtimestamp(row[0], UTC))
+    st = flows.RiverState(station=rs.get("station"), river=rs.get("river"), lat=0.0, lon=0.0, level_m=row[1],
                           typical_low=rs.get("typical_low_m"), typical_high=rs.get("typical_high_m"), observed_at=at)
     fresh = flows.reading_fields(st, now)
     if fresh["stale"]:

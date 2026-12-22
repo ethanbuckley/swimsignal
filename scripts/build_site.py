@@ -1914,6 +1914,7 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
         if st is None or st.level_m is None:
             return None
         return {**reading_fields(st, now, MAX_READING_AGE_H), "rloi": st.rloi, "measure": st.measure,
+                "record_low_m": st.record_low, "record_high_m": st.record_high,   # what a reading is checked against (level_history.trusted)
                 "distance_km": round(_km(r["lat"], r["lon"], st.lat, st.lon), 1),
                 # Where the gauge is, from the EA's own station record the lookup matched, for the evidence map.
                 "station_lat": round(st.lat, 5) if st.lat is not None else None, "station_lon": round(st.lon, 5) if st.lon is not None else None,
@@ -2029,6 +2030,7 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
     from concurrent.futures import ThreadPoolExecutor
     from datetime import UTC, datetime
 
+    from dipcast import level_history
     from dipcast.ingest import flows
     trend = trend or flows.recent_levels
     alerts = alerts or flows.flood_alerts
@@ -2041,6 +2043,10 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
         ask = None   # unchecked: asking 89 times more would not help a service that refused once
     if not ask:
         alerts = (lambda lat, lon: []) if ask is False else None
+
+    def believed(readings: list, rs: dict) -> list:   # a faulty reading must not make a rise (level_history.trusted)
+        rows = level_history.trusted(level_history.merge([], readings, now), rs)
+        return [(datetime.fromtimestamp(t, UTC).isoformat(), v) for t, v in rows]
 
     def one(r: dict) -> tuple[str | None, dict | None, list | None]:
         rs, rise = r.get("river_state"), None
@@ -2055,7 +2061,7 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
                 index = (rs["level_m"] - lo) / rng   # unrounded: the published index is rounded to 0.01
             if own and rs.get("measure") and rng and index <= flows.HIGH_INDEX:
                 try:
-                    rise = flows.rise_over_window(trend(rs["measure"]), now)
+                    rise = flows.rise_over_window(believed(trend(rs["measure"]), rs), now)
                 except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
                     log.warning("river trend for %s: %s", r["name"], e)
             # A SEPA gauge's rise came with its reading, under the same rule (fetch_sepa_levels.build_state): no request.
@@ -7277,6 +7283,9 @@ def build(refresh: bool = True) -> dict:
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
+    # A faulty latest reading is held back before anything below compares it (level_history.trusted).
+    from dipcast import level_history
+    level_history.screen(results, config.state_write(level_history.STORE_NAME))
     log.info("lake level for the time of year: %s", water_season.attach_lake(results))   # the lake gauge just read, against its own 2006 to 2025: a frozen file, no request
     # Level, 30-day rain and water temperature against the same gauges' own past (place_past; preview/howtoday.js). The
     # past is a committed file; the days since it are asked for twice a day at most, a few requests for every gauge.
@@ -7291,7 +7300,6 @@ def build(refresh: bool = True) -> dict:
     # over the last week on a place's page"). Readings since the newest kept: one EA request a gauge, one for SEPA's.
     # Before the flow words: a spot whose kept readings run past its latest reading takes the newest one
     # (level_history.newest_reading), so the River level row, the flow word and the chart's last point agree.
-    from dipcast import level_history
     try:
         level_hist = level_history.update(results, config.state_write(level_history.STORE_NAME), SITE / "data" / "levels",
                                           sepa_picks=config.CACHE / "sepa_level_stations.json") if refresh else {"no refresh": True}
