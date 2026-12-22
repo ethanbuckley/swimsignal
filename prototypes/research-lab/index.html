@@ -6,34 +6,48 @@
 <!-- The Research Lab's front page. Built into the site at lab/ by scripts/build_site.py write_lab, which points the data reads at
      lab/data/ and the fonts at the site's own; served from the repository root, it reads data/research/ as committed. -->
 <title>Research Lab · SwimSignal</title>
-<meta name="description" content="SwimSignal's Research Lab: exploratory exhibits on satellite pictures of lakes, the rivers joining sewage overflows to swim spots, how past E. coli estimates did, where lab samples are thin, how many overflows the forecast model counts at each spot in England, two tests of the river estimate on samples no model had seen, the lake tests, whether a warm week tells you when algae will be seen at a lake, and each beach's samples by rain in England, Wales, Northern Ireland and Ireland.">
+<meta name="description" content="The questions SwimSignal's research asks about sewage spills, rain, water samples and algae at swim spots, with what it has found so far and what it cannot say. Nothing in it changes a forecast.">
 <link rel="stylesheet" href="../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="lab.css?v=16">
-<link rel="stylesheet" href="pollution/pollution.css?v=4">
+<link rel="stylesheet" href="lab.css?v=17">
 <style>
-  /* Each exhibit is a tile, as an area is on the home page: its picture, its name, a line on what it holds, and a line
-     with its number and kind. The number stays because the pages cite one another by it ("exhibit 2"). */
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  @media (max-width: 860px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .gallery { grid-template-columns: 1fr; gap: 16px; } }
-  .ex { display: block; color: inherit; text-decoration: none; background: var(--card); border-radius: var(--tile); overflow: hidden; }
-  .ex .cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
-  .ex .cover img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(1.6) contrast(1.05); }
-  .ex .txt { padding: 14px 16px 16px; }
-  .ex h2 { font: 700 var(--fs-head)/1.25 var(--font-display); margin: 0 0 6px; }
-  .ex:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .ex .cover * { pointer-events: none; }   /* the whole card is the link: nothing drawn inside it is a control */
-  .ex p { margin: 0; font-size: var(--fs-note); color: var(--muted); }
-  .ex .kind { margin-top: 10px; font-size: var(--fs-meta); color: var(--muted); }
-  .ex .used { margin-top: 4px; font-size: var(--fs-meta); color: var(--ink); }   /* where its result is used on the site (11 December 2026) */
-  .ex .br-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px 28px 18px; }
-  .ex .br-cover svg { width: 100%; height: 100%; }
-  .ex:focus-visible { outline-offset: 4px; border-radius: var(--tile); }
+  /* Questions, each with its answer, in four groups (22 December 2026; docs/DESIGN.md, "Research where it helps"). A row
+     is one link. The status says what kind of evidence the answer rests on, and the words are explained at the foot. */
   .front.intro { padding: 32px 0 8px; }
   .front.intro .wrap { display: block; }
   .front.intro h1 { margin-bottom: 8px; }
-  .front.intro .say { max-width: 52ch; font-weight: 400; color: var(--muted); }   /* the Lab's description, not an exhibit's answer */
-  .sec.gal { padding-top: 16px; }
+  .front.intro .say { max-width: 52ch; font-weight: 400; }
+  .find { margin: 20px 0 0; max-width: 520px; }
+  .find label { display: block; font-size: var(--fs-note); font-weight: 600; margin-bottom: 6px; }
+  .find div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .find input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: 400 16px/1.2 var(--font-text); }
+  .find button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--ink); color: var(--card); font-weight: 600; cursor: pointer; }
+  #found:not(:empty) { margin-top: 16px; max-width: 62ch; }
+  #found h2 { font: 700 var(--fs-head)/1.25 var(--font-display); margin: 0 0 4px; }
+  #found ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  #found li { border-top: 1px solid var(--line); } #found li a { display: block; padding: 11px 0; font-weight: 600; }
+  .sec.gal { padding-top: 24px; }
+  .grp { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 40px; margin: 0 0 40px; }
+  .grp > h2 { font: 700 22px/1.25 var(--font-display); margin: 0; padding-top: 16px; border-top: 1px solid var(--ink); }
+  .grp ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .grp li { border-bottom: 1px solid var(--line); }
+  .ex { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 4px 32px; padding: 16px 0 18px; color: inherit; text-decoration: none; }
+  .ex > * { grid-column: 1; }
+  .ex h3 { margin: 0; font: 600 18px/1.3 var(--font-text); color: var(--link); }
+  .ex:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ex p { margin: 0; font-size: 16px; line-height: 1.45; max-width: 58ch; }
+  .ex .kind { margin-top: 4px; font-size: var(--fs-meta); font-weight: 600; color: var(--muted); }
+  .ex .figure { grid-column: 2; grid-row: 1 / span 3; font-size: var(--fs-note); line-height: 1.35; color: var(--muted); }
+  .ex .figure b { display: block; font-size: 19px; line-height: 1.25; color: var(--ink); }
+  .ex .bar { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--link) var(--w), var(--line) var(--w)); }
+  .ex .two { display: grid; gap: 8px; } .ex .two .bar { margin: 4px 0; }
+  @media (max-width: 760px) {
+    .grp { grid-template-columns: minmax(0, 1fr); } .grp > h2 { border: 0; padding: 0 0 12px; }
+    .ex { grid-template-columns: minmax(0, 1fr); } .ex .figure { grid-column: 1; grid-row: auto; margin: 6px 0; max-width: 260px; }
+  }
+  .words h2 { font: 700 var(--fs-head)/1.25 var(--font-display); margin: 0 0 8px; }
+  .words dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 20px; margin: 0; font-size: var(--fs-note); max-width: 80ch; }
+  .words dt { font-weight: 600; } .words dd { margin: 0; color: var(--muted); }
+  @media (max-width: 520px) { .words dl { grid-template-columns: minmax(0, 1fr); gap: 0; } .words dd { margin-bottom: 10px; } }
   .gal .status { margin: 24px 0 0; font-size: var(--fs-note); color: var(--muted); }
   .gal details.asof { margin: 24px 0 0; font-size: var(--fs-note); max-width: 90ch; }
   .gal details.asof > summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
@@ -42,18 +56,6 @@
   .gal .asof dd { margin: 0; color: var(--muted); }
   .gal .stale { color: var(--k-moderate); font-size: var(--fs-note); margin: 24px 0 0; }
   .gal .back { margin-top: 16px; }
-  .ex .ledger-cover { position: absolute; inset: 0; padding: 20px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
-  .ex .ledger-cover i { width: 8px; height: 8px; border-radius: 50%; display: block; }
-  .ex .ledger-cover i.hit { background: #a32d2d; } .ex .ledger-cover i.miss { border: 1.5px solid #a32d2d; } .ex .ledger-cover i.fa { background: #b7791f; }
-  .ex .map-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; }
-  .ex .map-cover .drawn-map { width: 58%; }   /* England is taller than wide: 58% fills a 4:3 cover's height */
-  .ex .map-cover .drawn-map svg { border: 0; border-radius: 0; }
-  .ex .map-cover .drawn-map rect:first-child { fill: transparent; }
-  .ex .map-cover .land { fill: #d9e2e6; stroke: #98aab2; }   /* a shade darker than the cover, so England reads */
-  .ex .map-cover .land.other { fill: #edf1f3; stroke: #c3ced4; }
-  .ex .map-cover .ln { stroke-width: .6; opacity: .8; }
-  .ex .map-cover #ws-cover { width: 86%; }   /* the Wharfe above Ilkley: wider than tall */
-  .ex .map-cover #ws-cover .land { fill: none; stroke: none; }   /* all land at this zoom: a filled frame said nothing */
 </style>
 </head>
 <body class="lab">
@@ -61,210 +63,87 @@
 <header class="top"><a class="brand" href="https://swimsignal.co.uk/">SwimSignal</a></header>
 <div class="front intro"><div class="wrap">
   <h1>Research Lab</h1>
-  <p class="say">What SwimSignal is investigating, the evidence so far, and what it does not yet show.</p>
-  <p>Exploratory work on data already read: it changes no forecast. Missing data is drawn as missing.</p>
+  <p class="say">The questions we are working on, and what we have found so far. Nothing here changes a forecast.</p>
+  <form class="find" id="find" hidden>
+    <label for="find-q">Your swim spot</label>
+    <div><input id="find-q" list="find-list" autocomplete="off" placeholder="River or lake name"><button type="submit">Show</button></div>
+    <datalist id="find-list"></datalist>
+  </form>
+  <div id="found" role="status"></div>
 </div></div>
 <main><section class="sec gal"><div class="wrap">
   <div id="yours"></div>
-  <div class="gallery">
-    <a class="ex" href="lake-from-space/">
-      <div class="cover" aria-hidden="true"><img src="assets/wide/wqa-SW-50900003.jpg" alt=""></div>
-      <div class="txt">
-        <h2>The lake from space</h2>
-        <p>Satellite pictures of five lakes each week, an index of how green the water looked, and lab chlorophyll beside it.</p>
-        <p class="kind">Exhibit 1 · Satellite record · 2020 to now</p>
-        <p class="used">On the site: a lake's Research Lab tile gives its last clear pass, beside the sampler's algae checks.</p>
-      </div>
-    </a>
-    <a class="ex" href="pollution/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="map-cover"></div></div></div>
-      <div class="txt">
-        <h2>Where does the pollution go?</h2>
-        <p>Every monitored overflow upstream of a listed swim spot in England, the rivers joining them, and how strongly the model counts each.</p>
-        <p class="kind">Exhibit 2 · Model settings · remade every build</p>
-        <p class="used">On the site: the same trace is the forecast's own, at every river place with an overflow upstream.</p>
-      </div>
-    </a>
-    <a class="ex" href="forecasts/">
-      <div class="cover" aria-hidden="true"><div class="ledger-cover" id="ledger-cover"></div></div>
-      <div class="txt">
-        <h2>How good are the forecasts?</h2>
-        <p>Every E. coli sample against what the estimate, rebuilt afterwards, would have said: catches, misses and false alarms.</p>
-        <p class="kind">Exhibit 3 · Past outcomes · to 30 Sept 2026</p>
-        <p class="used">On the site: it leads a river place's Research Lab tile where a past sample there was over 900, and the Accuracy page links it.</p>
-      </div>
-    </a>
-    <a class="ex" href="workspace/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="ws-cover"></div></div></div>
-      <div class="txt">
-        <h2>Catchment workspace</h2>
-        <p>Rain, spills, samples, temperature and the satellite index on one timeline, for Windermere and the Wharfe at Ilkley.</p>
-        <p class="kind">Exhibit 4 · Two catchments · 2024 to Sept 2026</p>
-        <p class="used">On the site: a link from the places on the Wharfe above Ilkley and at Windermere.</p>
-      </div>
-    </a>
-    <a class="ex" href="sampling/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="sg-cover"></div></div></div>
-      <div class="txt">
-        <h2>Sampling gaps</h2>
-        <p>Where the lab samples behind the forecast are thin, and candidate sampling seasons compared by the gaps they fill and their cost.</p>
-        <p class="kind">Exhibit 5 · Planning aid · samples to Sept 2026</p>
-        <p class="used">On the site: the samples held at a river place lead its Research Lab tile where exhibit 3 has no figure.</p>
-      </div>
-    </a>
-    <a class="ex" href="overflow-ledger/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="lg-cover"></div></div></div>
-      <div class="txt">
-        <h2>The overflow ledger</h2>
-        <p>How many monitored overflows the forecast model counts at each listed spot in England, and how much of a spot's weight rests on one of them.</p>
-        <p class="kind">Exhibit 6 · Model accounting · no test run</p>
-        <p class="used">On the site: the overflows the forecast counts lead a river place's tile where exhibits 3 and 5 have none.</p>
-      </div>
-    </a>
-    <a class="ex" href="rivers/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="rv-cover"></div></div></div>
-      <div class="txt">
-        <h2>A river's bad days</h2>
-        <p>At rivers no model had seen, the estimate put bad days in order in summer and winter, and rain alone nearly matched it.</p>
-        <p class="kind">Exhibit 7 · Tested · two reads, Nov 2026</p>
-        <p class="used">On the site: not on a place's page, since its points are not joined to places. The About page gives the winter result.</p>
-      </div>
-    </a>
-    <a class="ex" href="lakes/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="lk-cover"></div></div></div>
-      <div class="txt">
-        <h2>A lake the model has never seen</h2>
-        <p>At lakes it knew nothing about, the model put the days in order, but a typical lake's level was wrong. Given each lake's own samples, its range held.</p>
-        <p class="kind">Exhibit 8 · Tested · three reads, Nov 2026</p>
-        <p class="used">On the site: a link from the lakes it tested, in the list of exhibits on their page.</p>
-      </div>
-    </a>
-    <a class="ex" href="algae-weather/">
-      <div class="cover" aria-hidden="true"><div class="map-cover"><div class="drawn-map" id="aw-cover"></div></div></div>
-      <div class="txt">
-        <h2>Warm weeks and algae</h2>
-        <p>Whether last week's weather tells you when the sampler will see algae at a lake. A warm week adds a little to the lake's own record, on two summers the model never saw.</p>
-        <p class="kind">Exhibit 9 · Tested · one read, Dec 2026</p>
-        <p class="used">On the site: the sampler's algae checks lead a lake's Research Lab tile. The weather model is not used yet: it has no live weather.</p>
-      </div>
-    </a>
-    <a class="ex" href="beach-rain/">
-      <div class="cover" aria-hidden="true"><div class="br-cover" id="br-cover"></div></div>
-      <div class="txt">
-        <h2>Rain at the beach</h2>
-        <p>Every bathing beach's own samples in England, Wales, Northern Ireland and Ireland, split by the rain in the 2 days before, and the test on seasons the model never saw.</p>
-        <p class="kind">Exhibit 10 · Tested · read once on each set, Nov 2026</p>
-        <p class="used">On the site: a beach's own split leads the Research Lab tile on its page.</p>
-      </div>
-    </a>
-    <a class="ex" href="storm/">
-      <div class="cover" aria-hidden="true"><div class="br-cover" id="st-cover"></div></div>
-      <div class="txt">
-        <h2>A storm on the Wharfe</h2>
-        <p>A replay of 12 to 19 December 2026: rain at the gauges, the river rising gauge by gauge to Tadcaster, overflows reporting, and a forecast made halfway through set against what happened.</p>
-        <p class="kind">Exhibit 11 · Replay · one week, Dec 2026</p>
-        <p class="used">On the site: not on a place's page yet. A replay of records, never a live forecast.</p>
-      </div>
-    </a>
+  <section class="grp"><h2>How have we tested our models?</h2><ul>
+    <li><a class="ex" href="forecasts/"><h3>How often did our experimental E. coli model identify high readings?</h3><p>Worked out again afterwards, it identified 121 of 192 high readings at rivers, and raised 125 false alarms. At lakes it did no better than quoting the usual rate. This does not test the sewage spill forecast.</p><p class="figure"><b>121 of 192</b> high river readings identified<i class="bar" style="--w:63%"></i></p><p class="kind">Exploring</p></a></li>
+    <li><a class="ex" href="rivers/"><h3>Does the E. coli model know more than the rain does?</h3><p>Not by much. At river points it had never seen, it put the days in the right order fairly well, but rain alone did nearly as well.</p><p class="kind">Tested</p></a></li>
+    <li><a class="ex" href="lakes/"><h3>Does our model work at a lake it has never seen?</h3><p>Partly. It put the days in order, but got the level wrong until it was given that lake's own past samples.</p><p class="kind">Tested</p></a></li>
+  </ul></section>
+  <section class="grp"><h2>What happens after rain?</h2><ul>
+    <li><a class="ex" href="beach-rain/"><h3>Are beach samples worse after rain?</h3><p>Yes, more often. At English beaches 5.7% of samples were high after rain, against 0.6% after two dry days.</p><p class="figure"><span class="two"><span>After rain<i class="bar" style="--w:100%"></i>5.7%</span><span>After dry days<i class="bar" style="--w:10.4%"></i>0.6%</span></span></p><p class="kind">Tested</p></a></li>
+    <li><a class="ex" href="workspace/"><h3>Do high readings follow spills?</h3><p>On the Wharfe near Ilkley, more often than low readings do. But low readings often followed a spill too, so a spill alone does not explain a high one.</p><p class="kind">Exploring</p></a></li>
+    <li><a class="ex" href="storm/"><h3>How does a storm move down a river?</h3><p>One week on the Wharfe, hour by hour. The highest water took 10 hours to get from Ilkley to Tadcaster.</p><p class="figure"><b>10 hours</b> Ilkley to Tadcaster</p><p class="kind">Replay</p></a></li>
+  </ul></section>
+  <section class="grp"><h2>Where could sewage come from?</h2><ul>
+    <li><a class="ex" href="pollution/"><h3>How does our model estimate spill travel?</h3><p>It assumes water moves at one steady speed, and that bacteria die off on the way. Nobody has followed a real spill, and a river in flood moves much faster.</p><p class="kind">How the forecast works</p></a></li>
+    <li><a class="ex" href="overflow-ledger/"><h3>How much of a forecast rests on one overflow?</h3><p>At 20 of the 89 spots with an overflow upstream, one overflow has at least half of the model's weighting. That is not its share of the pollution, which is unknown.</p><p class="figure"><b>20 of 89</b> spots<i class="bar" style="--w:22.5%"></i></p><p class="kind">How the forecast works</p></a></li>
+  </ul></section>
+  <section class="grp"><h2>What can we not see yet?</h2><ul>
+    <li><a class="ex" href="lake-from-space/"><h3>What can satellite images tell us about lakes?</h3><p>How green the open water looked on a clear day. They cannot tell harmful algae from harmless, and cloud can hide a lake for weeks.</p><p class="kind">Exploring</p></a></li>
+    <li><a class="ex" href="algae-weather/"><h3>Does warm weather bring algae?</h3><p>A little. In our model, a week 3.5 °C warmer than usual raises the odds of algae being seen by about 26%.</p><p class="kind">Tested</p></a></li>
+    <li><a class="ex" href="sampling/"><h3>Where do we have no water samples?</h3><p>Most places. We hold no lab samples for 70 of the 109 spots we checked, and the Environment Agency took none from October to April.</p><p class="figure"><b>70 of 109</b> spots with no samples<i class="bar" style="--w:64.2%"></i></p><p class="kind">Exploring</p></a></li>
+  </ul></section>
+  <div class="words" id="words">
+    <h2>What the words mean</h2>
+    <dl>
+      <dt>Tested</dt><dd>We wrote down what would count as a pass before we saw the results.</dd>
+      <dt>Exploring</dt><dd>We looked for patterns in results we had already seen, so they may not hold.</dd>
+      <dt>Replay</dt><dd>A record of past days, not a live view.</dd>
+      <dt>How the forecast works</dt><dd>Our own settings, not a measurement.</dd>
+      <dt>High reading</dt><dd>A lab sample over 900 E. coli per 100 ml. For beaches the line is 500.</dd>
+      <dt>Weighting</dt><dd>How strongly the model counts one overflow at one spot. Nearer and less diluted counts for more.</dd>
+    </dl>
   </div>
   <p class="status" data-asof="satellite,paths,forecast-record,workspace,sampling,ledger,river-reads,beach-rain,storm"></p>
   <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a>: every observation, test and record.</p>
 </div></section>
 </main>
 <footer class="foot"><div class="wrap">
-  <p>Covers: Contains modified Copernicus Sentinel data [2026]. <span id="map-credit"></span> Exhibit 2's cover: the mapped rivers joining every English spot's overflows to it (OS Open Rivers). Exhibit 3's cover is one dot per sample over 900 and per false alarm, rivers and lakes, 2024–2026, in date order. Exhibit 5's: every spot in England, filled where it has lab samples, ringed where it has none. Exhibit 6's: every monitored overflow the model traces to a listed spot in England. Exhibit 7's: the river monitoring points of its summer test. Exhibit 8's: the lake bathing waters its tests read, filled where the model had their own level. Exhibit 9's: the lake bathing waters whose algae checks it shows, larger where algae is seen more often. Exhibit 10's: each nation's share of samples over 500 E. coli after rain (dark) and after 2 dry days (light): England, Wales, Northern Ireland, Ireland. Exhibit 11's: the Wharfe's rivers at 1 pm on 16 December 2026, each stretch shaded by its gauge's level against that gauge's own week.</p>
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
-<script src="lab.js?v=9"></script>
+<script src="lab.js?v=10"></script>
 <script>
-  // The places each exhibit holds (places.json, a site build only; 11 December 2026). Each tile's line gains its count,
-  // and a visitor with saved places (the site's own list, kept in this browser: lists.js 'dipcast.lists', or the older
-  // 'dipcast.saved') sees first which of them the exhibits hold, each opened on that place. No saved place: nothing.
+  // The places each page holds (places.json, a site build only; 11 December 2026). A reader finds their own spot and is
+  // given the questions answered for it, each opened on it; one with saved places (the site's own list, kept in this
+  // browser: lists.js 'dipcast.lists', or the older 'dipcast.saved') sees those first. No file: neither is shown.
   LAB.placesDoc(new URL('./', location.href).href).then(doc => {
     const ex = doc && doc.exhibits; if (!ex) return;
-    const NUM = { 'lake-from-space': 1, pollution: 2, forecasts: 3, workspace: 4, sampling: 5, 'overflow-ledger': 6, lakes: 8, 'algae-weather': 9 };
-    const NAME = { 1: 'The lake from space', 2: 'Where the pollution goes', 3: 'How good the forecasts are', 4: 'Catchment workspace', 5: 'Sampling gaps', 6: 'The overflow ledger', 8: 'Lake tests', 9: 'Warm weeks and algae' };
-    for (const [folder, rows] of Object.entries(ex)) {
-      const k = document.querySelector(`a.ex[href="${folder}/"] .kind`);
-      if (k && rows.length) k.textContent += ` · ${rows.length} ${rows.length === 1 ? 'place' : 'places'}`;
-    }
+    const esc = LAB.esc, $ = id => document.getElementById(id);
+    const ASK = { pollution: 'Which overflows influence this forecast most?', forecasts: 'How often did our experimental E. coli model identify high readings here?', sampling: 'What water samples do we have here?',
+      'overflow-ledger': 'How much of this forecast rests on one overflow?', workspace: 'Do high readings follow spills?', 'lake-from-space': 'What can satellite images tell us about this lake?', 'algae-weather': 'How often has algae been seen here?', lakes: 'Does our model work at a lake it has never seen?' };
+    const by = new Map();
+    for (const [folder, q] of Object.entries(ASK)) for (const [id, name, href] of ex[folder] || []) { if (!by.has(id)) by.set(id, { id, name, links: [] }); by.get(id).links.push([q, href]); }
+    const all = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+    const asked = p => `<ul>${p.links.map(([q, h]) => `<li><a href="${esc(h)}">${esc(q)}</a></li>`).join('')}</ul>`;
+    $('find-list').innerHTML = all.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+    $('find').hidden = false;
+    $('find').onsubmit = e => { e.preventDefault();
+      const q = $('find-q').value.trim().toLowerCase(); if (!q) return;
+      const exact = all.filter(p => p.name.toLowerCase() === q), hits = exact.length ? exact : all.filter(p => p.name.toLowerCase().includes(q));
+      $('found').innerHTML = hits.length === 1 ? `<h2>${esc(hits[0].name)}</h2><p><a href="${esc(LAB.spotURL(hits[0].id))}">Its forecast</a></p>${asked(hits[0])}`
+        : hits.length ? `<h2>${hits.length} places match</h2><ul>${hits.slice(0, 12).map(p => `<li><a href="#" data-id="${esc(p.id)}">${esc(p.name)}</a></li>`).join('')}</ul>${hits.length > 12 ? '<p>Type more of the name to see fewer.</p>' : ''}`
+        : '<p>Our research holds nothing about a place with that name yet. That says nothing about its water.</p>'; };
+    $('found').onclick = e => { const a = e.target.closest('[data-id]'); if (!a) return; e.preventDefault(); $('find-q').value = by.get(a.dataset.id).name; $('find').requestSubmit(); };
     let saved = [];
     try {
       const v = JSON.parse(localStorage.getItem('dipcast.lists') || 'null');
       if (v && Array.isArray(v.lists)) saved = v.lists.flatMap(l => Array.isArray(l && l.spots) ? l.spots : []);
       if (!saved.length) { const o = JSON.parse(localStorage.getItem('dipcast.saved') || '[]'); if (Array.isArray(o)) saved = o; }
     } catch { saved = []; }
-    saved = [...new Set(saved.map(String))];
-    if (!saved.length) return;
-    const by = new Map();
-    for (const [folder, rows] of Object.entries(ex)) for (const [id, name, href] of rows)
-      if (saved.includes(id)) { if (!by.has(id)) by.set(id, { name, links: [] }); by.get(id).links.push([NUM[folder], href]); }
-    const n = by.size, esc = LAB.esc;
-    document.getElementById('yours').outerHTML = `<section class="yours" aria-labelledby="yours-h"><h2 id="yours-h">${n ? `${n} of your ${saved.length} saved ${saved.length === 1 ? 'place is' : 'places are'} in the Lab` : `None of your ${saved.length} saved ${saved.length === 1 ? 'place is' : 'places are'} in an exhibit yet`}</h2>`
-      + (n ? `<ul>${[...by.entries()].map(([id, p]) => `<li><b><a href="${esc(LAB.spotURL(id))}">${esc(p.name)}</a></b>${p.links.sort((a, b) => a[0] - b[0]).map(([k, h]) => `<a href="${esc(h)}">${esc(NAME[k])}</a>`).join(' · ')}</li>`).join('')}</ul>`
-        : '<p class="meta">The exhibits hold places with a monitored overflow upstream, and lakes and bathing waters with past samples or satellite readings.</p>')
-      + '</section>';
-  });
-  // Covers from the exhibits' own files: exhibit 3's dot record, and the outline exhibit 2 will draw on.
-  fetch('forecasts/exploration.json').then(r => r.json()).then(ex => {
-    const rows = ex.ecoli.samples.filter(r => (r.y || r.model >= ex.warn_at)).sort((a, b) => a.t.localeCompare(b.t));
-    document.getElementById('ledger-cover').innerHTML = rows.map(r => `<i class="${r.y ? (r.model >= ex.warn_at ? 'hit' : 'miss') : 'fa'}"></i>`).join('');
-  });
-  Promise.all([LAB.loadOutline(''), fetch('assets/paths/overview.json').then(r => r.json())]).then(([, ov]) => {
-    LAB.drawMap(document.getElementById('map-cover'), [], { inert: true, lines: ov.lines.map(c => ({ coords: c })) });
-    document.getElementById('map-credit').textContent = 'Map: ' + LAB.credit() + '.';
-  });
-  // exhibit 4's cover: the Wharfe above Ilkley and its overflows, from the workspace's own file
-  Promise.all([LAB.loadOutline(''), fetch('workspace/data/wharfe-ilkley.json').then(r => r.json())]).then(([, c]) => {
-    LAB.drawMap(document.getElementById('ws-cover'), c.overflows.map(o => ({ id: o.id, lat: o.lat, lon: o.lon, name: o.name, mark: '<circle r="3" fill="#fff" stroke="#a32d2d" stroke-width="1.5"/>' })),
-      { inert: true, box: c.box, maxH: 220, lines: c.lines.map(l => ({ coords: l.coords })) });
-  });
-  // exhibit 5's cover: every spot, filled where it has lab samples and ringed where it has none, from the exhibit's own file
-  Promise.all([LAB.loadOutline(''), fetch('sampling/gaps.json').then(r => r.json())]).then(([, g]) => {
-    LAB.drawMap(document.getElementById('sg-cover'), g.spots.map(s => ({ id: s.id, lat: s.lat, lon: s.lon, name: s.name,
-      mark: s.ea || s.local ? '<circle r="3.2" fill="#0f1c23"/>' : '<circle r="3.2" fill="#fff" stroke="#0f1c23" stroke-width="1.2" stroke-dasharray="2 1.6"/>' })), { inert: true });
-  });
-  // exhibit 6's cover: every overflow the ledger traces to a listed spot, unnamed, from the research file the exhibit reads
-  Promise.all([LAB.loadOutline(''), fetch('../../data/research/overflow_ledger.v1.json').then(r => r.json())]).then(([, d]) => {
-    const o = d.overflows;
-    LAB.drawMap(document.getElementById('lg-cover'), o.site_id.map((id, i) => ({ id, lat: o.lat[i], lon: o.lon[i], name: '',
-      mark: '<circle r="1.6" fill="#a32d2d" fill-opacity=".55"/>' })).filter(p => p.lat != null), { inert: true });
-  });
-  // exhibit 7's cover: the river monitoring points of its summer test, from the exhibit's own file
-  Promise.all([LAB.loadOutline(''), fetch('rivers/reads.json').then(r => r.json())]).then(([, d]) => {
-    LAB.drawMap(document.getElementById('rv-cover'), d.points.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, name: '',
-      mark: '<circle r="3.2" fill="#0b6e78" stroke="#fff" stroke-width="1"/>' })), { inert: true });
-  });
-  // exhibit 8's cover: the lake bathing waters its tests read, filled where the model had their own level
-  Promise.all([LAB.loadOutline(''), fetch('lakes/reads.json').then(r => r.json())]).then(([, d]) => {
-    LAB.drawMap(document.getElementById('lk-cover'), d.lakes.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, name: '',
-      mark: p.had_level ? '<circle r="3.6" fill="#0b6e78" stroke="#fff" stroke-width="1"/>' : '<circle r="3.6" fill="#fff" stroke="#0b6e78" stroke-width="1.5"/>' })), { inert: true });
-  });
-  // exhibit 9's cover: the 18 lake bathing waters its checks come from, sized by how often algae is seen at each
-  Promise.all([LAB.loadOutline(''), fetch('algae-weather/reads.json').then(r => r.json())]).then(([, d]) => {
-    LAB.drawMap(document.getElementById('aw-cover'), d.lakes.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, name: '',
-      mark: `<circle r="${(2.5 + 9 * p.own_rate).toFixed(1)}" fill="#2f9e5f" fill-opacity=".7" stroke="#fff" stroke-width="1"/>` })), { inert: true });
-  });
-  // exhibit 10's cover: each nation's share of samples over 500 after rain and after 2 dry days, from the exhibit's file
-  fetch('../../data/research/coastal_rain_history.v1.json').then(r => r.json()).then(d => {
-    const ks = ['england', 'wales', 'northern_ireland', 'ireland'].filter(k => d.nations[k]), W = 240, H = 150, bw = 18;
-    const max = Math.max(...ks.map(k => d.nations[k].after_rain.share_over_500)), y = v => H - 8 - v / max * (H - 16);
-    document.getElementById('br-cover').innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><line x1="0" x2="${W}" y1="${H - 8}" y2="${H - 8}" stroke="#98aab2"/>`
-      + ks.map((k, i) => { const x = 22 + i * (W - 40) / ks.length, a = d.nations[k].after_rain.share_over_500, b = d.nations[k].dry.share_over_500;
-        return `<rect x="${x}" y="${y(a)}" width="${bw}" height="${H - 8 - y(a)}" fill="#0b6e78"/><rect x="${x + bw + 4}" y="${y(b)}" width="${bw}" height="${H - 8 - y(b)}" fill="#9fc6cb"/>`; }).join('') + '</svg>';
-  });
-  // exhibit 11's cover: the Wharfe's rivers at the hour the second rise reached Tadcaster, shaded as the exhibit shades
-  // them (each gauge's level against its own week), from the exhibit's file
-  fetch('../../data/research/storm_wharfe_2026_12.v1.json').then(r => r.json()).then(d => {
-    const h = d.tour[6].h, pts = p => { let s = ''; for (let k = 0; k < p.length; k += 2) s += `${p[k]},${p[k + 1]} `; return s; };
-    const shade = g => { const v = g.level.filter(x => x != null), lo = Math.min(...v), hi = Math.max(...v), f = (g.level[h] - lo) / (hi - lo || 1);
-      return `rgb(${[205, 226, 232].map((a, k) => Math.round(a + ([9, 61, 74][k] - a) * f)).join(',')})`; };
-    const col = d.gauges.map(shade);
-    document.getElementById('st-cover').innerHTML = `<svg viewBox="0 0 ${d.frame.w} ${d.frame.h}" aria-hidden="true" focusable="false">`
-      + `<polygon points="${pts(d.outline)}" fill="#fff" stroke="#c3ced4" stroke-width="3"/>`
-      + d.links.map(l => `<polyline points="${pts(l.p)}" fill="none" stroke="${l.g == null ? '#c3ced4' : col[l.g]}" stroke-width="${(2 + 9 * l.w).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
-      + '</svg>';
+    const mine = [...new Set(saved.map(String))].map(id => by.get(id)).filter(Boolean);
+    if (!mine.length) return;
+    $('yours').outerHTML = `<section class="yours" aria-labelledby="yours-h"><h2 id="yours-h">Your saved places</h2>`
+      + `<ul>${mine.map(p => `<li><b><a href="${esc(LAB.spotURL(p.id))}">${esc(p.name)}</a></b>${p.links.map(([q, h]) => `<a href="${esc(h)}">${esc(q)}</a>`).join(' · ')}</li>`).join('')}</ul></section>`;
   });
 </script>
 </body>

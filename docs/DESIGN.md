@@ -10229,3 +10229,27 @@ Corrections to what the site said. No layout decision changes.
 - **Upstream gives three counts where they differ** (**new**): traced, counted by the forecast, and reporting live. At
   Armathwaite, 60, 59 and 58. The Lab's tile now gives the forecast's own count. It had counted overflows whose weight is
   too small to count (`forecast.weighted_here`), so 19 places disagreed with their own page.
+
+## Research where it helps (22 December 2026)
+
+The Research Lab was a tile on a place's page, headed by a figure whose question was not given, then a sheet of numbered
+exhibits with cover pictures, then a page that opened on its own introduction. From a place at Armathwaite, the place's own
+result was 1,500 to 3,500 px down a phone's page. This has not been tried with swimmers yet.
+
+- **One finding sits with its subject** (**new**). Upstream's tile ends with "How this forecast works": how few overflows
+  make up half of the model's weighting there, that their actual contribution to pollution is unknown, and a link to the
+  river network. One finding to a section at most. Weighting is never told as pollution.
+- **"What our research found here"** closes History (**reversing** the Research Lab tile of 11 December). Its closed words
+  are the number of questions answered. Its sheet asks and answers each one for this place, says what the answer does not
+  show, and links to the page behind it.
+- **A place the research holds nothing about has no row** (**reversing** 1 November, which told it so).
+- **No exhibit numbers or covers on a card or sheet** (**reversing** 11 December). A number told a reader nothing. The
+  classic page keeps its tile as it was.
+- **No arrival time** (**new**). The model's hours from an overflow to a place assume one steady speed, and a river in
+  flood is much faster. They are left off a place's page. On the Lab's page they are in a fold, called an illustration.
+- **The E. coli model's test is never told as a test of the spill forecast** (already decided, 1 November; now said beside
+  the result). It also shows where the model did badly: at Derwent Water it would have missed all 12 high readings.
+- **The Lab's front page is eleven questions in four groups**, each with its answer and the kind of evidence, and a way to
+  find a swim spot (**reversing** the drawn covers of 8 December). A question heads each page too.
+- **A research page opened from a place leads with it** (**new**): the way back, the place, the question, its answer there
+  and the limit of that answer, then the detail, then every spot together.
