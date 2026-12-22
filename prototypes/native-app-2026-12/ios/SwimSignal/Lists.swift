@@ -106,7 +106,8 @@ struct Plan: View {
                                     open(Target(id: p.id, day: day, hour: Int(hour)))
                                 } label: {
                                     HStack(alignment: .top, spacing: 12) {
-                                        Photo(id: p.id).frame(width: 56, height: 56).clipShape(.rect(cornerRadius: 10))
+                                        Photo(id: p.id).accessibilityHidden(true).frame(width: 56, height: 56)
+                                            .clipShape(.rect(cornerRadius: 10))
                                             .saturation((w?.gust ?? 0) > gust ? 0.2 : 1)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(p.title).font(.fig(16.5, .semibold))

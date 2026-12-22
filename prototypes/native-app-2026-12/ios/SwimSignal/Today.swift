@@ -49,10 +49,10 @@ struct Today: View {
                     .padding(
                         .top, 4
                     ).padding(.bottom, 14).frame(maxWidth: .infinity, alignment: .leading).background {
-                        // Large words reach over the map's own marks. Small ones have to read on a pale sky.
+                        // Large words reach over the map's own marks. Small ones have to read on a pale sky, but must not dull the map's colours.
                         if type.isAccessibilitySize {
                             Color.deeper.opacity(0.88).ignoresSafeArea(edges: .top)
-                        } else {
+                        } else if page != "brief" {
                             LinearGradient(
                                 stops: [
                                     .init(color: .deeper.opacity(0.8), location: 0),

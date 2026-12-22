@@ -428,7 +428,7 @@ struct Explore: View {
                     hour: layer.hourly && hi > 0 ? When.cal.component(.hour, from: t) : nil))
         } label: {
             HStack(spacing: 0) {
-                Photo(id: p.id).frame(width: 104).frame(minHeight: 124)
+                Photo(id: p.id).accessibilityHidden(true).frame(width: 104).frame(minHeight: 124)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(p.title).font(.fig(17.5, .semibold)).multilineTextAlignment(.leading)
                     Text(p.sub ?? p.area ?? "").font(.fig(13)).foregroundStyle(Color.foamDim)

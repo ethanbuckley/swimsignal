@@ -25,6 +25,12 @@ The simulator app takes launch arguments, so a screen can be opened directly: `-
 
 It also has four of the situations, worded as in the web version: `-scene warning`, `missing`, `stale` or `offline`, or the settings button on My Waters. They edit a copy of the feed in memory, and nothing saved while one is on is kept. The slow signal and returning after a day are in the web version only.
 
+The app compares the forecast's issue time with the phone's clock. Once it is a day old, every screen says that this is a saved copy and not for deciding on a swim. `-frozen YES` holds the clock at the time of the reading, which the pictures and most tests use. `-hoursOn 60` moves the clock on. `-kept test` keeps saved places, watched swims and the journal in a separate file, and `-fresh YES` starts by emptying it.
+
+## On your own iPhone
+
+`APP_ID` in the project's build settings is the start of every bundle identifier. Set it to one of your own, choose your team for the app and the widget, and run. No capability is used, so a free personal team should be enough. An app signed that way runs for seven days. This has been compiled for a device but not installed on one.
+
 ## Check it
 
 ```
@@ -34,7 +40,7 @@ NODE_PATH=<playwright> CHROME=<chrome> node test/journey.cjs
 
 The first checks the feed's rules against every place. The second walks the web app with touches.
 
-The iPhone app has UI tests in `ios/UITests`, one for each situation among them. In Xcode, choose Product, then Test.
+The iPhone app has UI tests in `ios/UITests`, one for each situation among them. They also cover the shared link, what is kept after a restart, that no permission is asked for, large text, and Apple's accessibility audit in light and dark. In Xcode, choose Product, then Test.
 
 ## The idea to keep
 
@@ -45,7 +51,7 @@ The **waterline** joins two different clocks. Above it stand hours: wind, gusts,
 - A connection to live data, accounts, push notifications or a server.
 - Health data. The journal stays on the device.
 - A built Apple Watch app. It is a drawing in the web version only.
-- Checks in Safari, on a physical iPhone or with a screen reader.
+- Checks in Safari, on a physical iPhone or by a person using a screen reader.
 
 Experimental briefings from research models can be read from `app/private/`, which git ignores. The switch is in Settings and is off by default. No private output is in this repository.
 
