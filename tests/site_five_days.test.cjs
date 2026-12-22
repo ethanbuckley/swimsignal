@@ -15,6 +15,8 @@ const P = require('../src/dipcast/site/preview/model.js');
 const R_ = require(path.join(SITE, 'levels.js'));
 
 const NOW = Date.parse('2026-12-21T15:00:00Z');
+// The page's "today" reads the clock (levels.js), so the clock stands at NOW: on 22 December 2026 "Tue 22" became "Today 22".
+globalThis.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [NOW])); } static now() { return NOW; } };
 const DATES = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
 const data = (extra = {}) => ({generated_at: '2026-12-21T14:08:00+00:00', ...extra});
 const spot = (extra = {}) => ({id: 'w', name: 'River Wharfe, Burnsall', kind: 'river', river: 'River Wharfe', source: 'curated', lat: 54, lon: -2,
