@@ -1150,7 +1150,8 @@ function briefing(s, data, nowMs) {
 // What changed since this browser last showed a place on an earlier day. The note is the briefing's own facts, kept
 // in this browser's local storage (app.js, MORNING_KEY) and sent nowhere: one from today, replaced at each look, and
 // the last one from an earlier day, which is what today is compared with. A first look, or a browser that keeps
-// nothing, has nothing to compare and says so; this never stands in for a check of the water.
+// nothing, has nothing to compare and says so; this never stands in for a check of the water. wx and measured were
+// added on 22 December 2026: a note kept before then has neither, and is not compared on them.
 function briefNote(s, data, nowMs) {
   const n = s.now || {}, c = liveCover(s), rs = s.river_state, wt = waterTemp(s, today(), nowMs);
   const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
@@ -1160,7 +1161,15 @@ function briefNote(s, data, nowMs) {
     plain: daily(s) ? null : level(s), discharging: known ? k : null,
     river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40) } : null,
     water: wt && !wt.ahead && !wt.dated ? parseFloat(String(wt.value).replace(/^About /, '')) : null,
+    measured: wt && /^Measured/.test(wt.note) ? { c: s.water_temp.temp_c, at: Date.parse(s.water_temp.observed_at), where: String(s.water_temp.where || '').slice(0, 80) } : null,
+    wx: noteWeather(s, data),
     rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.brief.slice(0, 300) : null };
+}
+// Each forecast day's weather, for a note: the warmest air, the wind, and two days' rain where none of it is missing.
+function noteWeather(s, data) {
+  const wx = ((s.weather || {}).days) || [], fc = s.days || [], n = v => (Number.isFinite(v) ? v : null);
+  return dates(data).filter(d => d >= today()).slice(0, 5).map(d => { const x = wx.find(w => w.date === d) || {}, f = fc.find(y => y.date === d) || {};
+    return { date: d, air: n(x.tmax), wind: n(x.wind_kmh), rain: f.rain_missing_share > 0 ? null : n(f.rain_48h_mm) }; });
 }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function briefNoteOK(x) {
@@ -1170,6 +1179,8 @@ function briefNoteOK(x) {
     && (x.plain === null || typeof x.plain === 'string') && (x.discharging === null || (Number.isInteger(x.discharging) && x.discharging >= 0))
     && (x.river === null || (x.river && Number.isFinite(x.river.m) && typeof x.river.station === 'string'))
     && (x.water === null || Number.isFinite(x.water))
+    && (x.measured === undefined || x.measured === null || (Number.isFinite(x.measured.c) && Number.isFinite(x.measured.at) && typeof x.measured.where === 'string'))
+    && (x.wx === undefined || (Array.isArray(x.wx) && x.wx.length <= 5 && x.wx.every(d => d && ISO_DAY.test(d.date || ''))))
     && (x.rating === null || typeof x.rating === 'string') && (x.official === null || typeof x.official === 'string');
 }
 // The kept notes, { id: { prev, cur } }, from the stored text; anything else reads as nothing kept.

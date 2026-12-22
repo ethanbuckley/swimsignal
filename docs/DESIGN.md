@@ -10018,8 +10018,29 @@ line runs through it: weather above the water, pollution below. `preview/waterli
   the light pages. No risk colour marks a selection.
 - **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
   is a white label with its date. A level is always a word as well as a colour.
-- **Official advice comes first.** It stands above the forecast, larger than SwimSignal's level, which steps back.
+- **Official advice comes first.** It stands above the forecast, and SwimSignal's level steps back to its size.
 - **No forecast is a state of its own.** The five days show the weather, and the water says "No pollution forecast here".
+
+### One scale (22 December 2026)
+
+The first version set its names, levels and headings at up to 116 px with every control a pill, and it read as a
+template. Ethan asked for it smaller. Sizes are now five tokens at the top of `waterline.css`, and nothing is set larger.
+
+| Token | Size, phone to laptop | For |
+|---|---|---|
+| `--t-title` | 26 to 36 px | a page's own heading, a place's name |
+| `--t-level` | 34 to 44 px (30 px under 360 px wide) | the level, the largest words on the site |
+| `--t-head` | 20 to 24 px | a section, official advice |
+| `--t-fig` | 22 to 26 px | a reading |
+| `--ctl` | 44 px, or 38 px with a mouse | the height of a button, a list or a tool |
+
+- Headings are 600 to 650 in weight with -.02em of tracking. A row's title is 16 or 17 px.
+- Corners are 10 px on a control, 12 px on a card and 8 px on a photo. The white day marker is the one pill, so it
+  reads as a buoy. (This reverses the pills of 21 December.)
+- The frame is 1,240 px, was 1,320 px, on the prose pages too. The words under Home's five photos stand on it.
+- What a page offers on the way (save this, plan a swim, your weekend) sits on a hairline, not in a box. On Saved the
+  five-day board comes first and Your weekend follows it.
+- A list to pick from keeps 16 px text, or Safari on a phone zooms the page to it.
 
 ### Home
 
@@ -10071,6 +10092,20 @@ and what is counted are in `docs/RETURNING-2026-12.md`.
 
 Each part is one call in `app.js` (`PVReturn.homeSlot`, `placeSlot`, `savedSlot`, `drawn`), returning markup or nothing, so a
 new treatment of Home or the place page can move it.
+
+### Home opens on your places (22 December 2026)
+
+Details and rules: `docs/RETURNING-2026-12.md`, "Home for someone with places saved".
+
+- **A greeting and a one-sentence briefing replace "Where do you swim?"** once a place is saved (**already decided**, "Your places
+  first", 15 December, whose title was "Your places today"; the greeting is **new**).
+- **The photos are the swimmer's own places only** (**reversing** Waterline's wide Home, which filled five with low-risk places).
+  With one place saved the three nearest others stand beside it, each with its distance.
+- **One table, one figure to a column** (**new**), in place of levels with the weather in a line under each. Rain and water join it.
+- **Changes are ordered by what matters** and the time of the look is said once, in the heading (**new**). They now include the
+  weather on the days someone swims, past a set amount, and a new measured water temperature.
+- **"Notify me" on Home, for a watched swim** (**new** place, **already decided** words and consent).
+- **The Home Screen line on Home** (**reversing** "only on Saved and a saved place's page"): folded, and only for a browser that has come back.
 
 ## Sharing and keeping (21 December 2026)
 
