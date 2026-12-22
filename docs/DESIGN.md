@@ -10081,6 +10081,8 @@ them by the launch.
 - **What reviews are not, said first** (**already decided**, 3 October, now in view and not in a fold). On a day at moderate
   risk or higher, or under official advice, it leads with that: "High risk is forecast for today. Good reviews do not
   change that."
+- **No invitation where swimming is advised against or not permitted** (**new**): no "Be the first", no prompts and no stars
+  to press. It says "No reviews yet." with a plain button, so somebody who has been there can still write.
 - **Three reviews before a score** (**already decided**), for the stars as for the share.
 - **"Would you swim here again?" stays** (**already decided**), under the stars, so older reviews still count.
 - **A word that the water was clean, or made someone ill, is answered, not refused** (**new**): the form says what nobody can
@@ -10352,6 +10354,19 @@ walked. No script error, broken picture or dead link was found. What was found i
 - **Research Lab pages are named by the titles they have** (already decided; six pages still used old ones).
 
 Not checked: Safari, a real phone, a screen reader and links to other sites.
+
+## The long pages read in full (22 December 2026)
+
+The data, accuracy and method pages were read from end to end, leaving out figures inside closed folds.
+
+- **What had gone out of date is put right.** The method page said other companies' overflows have no record of their own,
+  while three companies' now do, as its own earlier paragraph says. The data page said SwimSignal makes no Scottish
+  forecast, while Loch Morlich, Dores and Luss Bay are in the Scotland trial.
+- **"The spilling-now rule"** (**reversing** "persistence"). The accuracy page's summary used the forecasters' word before
+  saying what it meant. The word is kept once, where the rule is explained.
+- **A long list of days not scored is a count, with the dates in a fold** (**reversing** the full list, from seven days up).
+  28 dates stood before the scores. The reasons stay with the dates.
+- **A page does not name who decided something** (**new**). The method page gave a name and an issue number.
 
 ## Waves and wind by the hour at beaches (22 December 2026)
 

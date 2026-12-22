@@ -151,3 +151,13 @@ test('a field the keyboard covers is scrolled clear of it, and its top never goe
   assert.equal(r.fieldScroll({ top: 500, bottom: 620 }, { offsetTop: 180, height: 450 }), 6, 'the window already moved');
   assert.equal(r.fieldScroll({ top: 40, bottom: 460 }, view), 0, 'never scrolls back up');
 });
+
+test('where swimming is advised against, nobody is asked for the first review, and one can still be sent', () => {
+  const draw = restricts => { const sec = { setAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
+    try { r.drawReviewsOwn(sec, { id: 'x' }, { on: true, submit: 'https://r.example/', review_stars: true, complete: true, spots: {} }, ''); } finally { delete globalThis.eaTodayRestricts; delete globalThis.localStorage; }
+    return sec.innerHTML; };
+  const advised = draw(true), other = draw(false);
+  assert.match(other, /Yours would be the first review/); assert.match(other, /data-first="5"/);
+  assert.doesNotMatch(advised, /first review|data-first|rv-first/); assert.match(advised, /No reviews yet\./);
+  assert.match(advised, /<button type="button" class="btn" id="rv-open">Write a review<\/button>/); assert.match(advised, /A person reads every review/);
+});

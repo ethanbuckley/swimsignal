@@ -129,7 +129,7 @@ def test_the_build_copies_it_lists_it_and_the_research_page_links_it(tmp_path):
     copied = json.loads((tmp_path / "data" / "research" / "river_rise_history.json").read_text())
     assert copied["available"] is True and copied["gauges"] == _doc()["gauges"]
     data = (tmp_path / "data.html").read_text()
-    assert "how often 44 river gauges rose quickly" in data and "<code>river_rise_history.json</code>" in data
+    assert "past river rises" in data and "<dt><code>river_rise_history.json</code></dt>" in data
     assert "<code>rise_history</code>" in data and "Not described here yet" not in data
     research = (tmp_path / "research.html").read_text()
     assert '<h3 id="river-rises">How often rivers rose quickly</h3>' in research
