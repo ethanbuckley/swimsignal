@@ -34,6 +34,19 @@ median difference was 0 to 1 km/h in the day's strongest wind, 0 to 2 km/h in th
 high. The high here is a little lower, as it is the highest of 24 hourly values. This shows the files are read rightly. It does
 not show that the forecast is right: neither has been compared with weather stations here.
 
+## The gust's hour
+
+Until 22 December 2026 the page showed each hour's gust from the next hour's figure, on the belief that it was the strongest of
+the hour just ended. It is the gust for the wind of the same time. On the 142 live files of that evening, the median match
+(correlation, where 1 is a perfect match) between hourly wind and gust was:
+
+| | Gust of the same time | Gust of an hour later |
+|---|---|---|
+| 2 km model, first two days | 0.997 | 0.86 |
+| 10 km model, after that | 0.997 | 0.957 |
+
+The gust now goes with its own wind. Rain is still the total for the hour after the time shown.
+
 ## Limits and open points
 
 - `omfiles`, which reads the files, is under GPL-2.0-only. The build uses it. The site does not publish it.

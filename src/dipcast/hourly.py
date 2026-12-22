@@ -7,7 +7,8 @@ API calls the rain forecast is rationed on, and costs nothing. The first two day
 model. The hours after it are its 10 km world model, whose rain at that range is one figure for three hours and which
 has no UV index: `coarse_from` is the first such hour. Every figure of an hour comes from one model.
 
-An hour H carries wind, temperature, cloud and UV at H, and rain, its chance and the strongest gust in the hour after H.
+An hour H carries wind, gusts, temperature, cloud and UV at H, and rain and its chance in the hour after H. The files give
+the gust for the wind of the same time (docs/HOURLY-CONDITIONS-2026-12.md, "The gust's hour").
 
 One answer is kept in the rain cache, so it goes with the state, and is used again while under REFRESH_H old. A failed
 read leaves the last one standing until it is KEEP_H old; the page then has its daily figures only.
@@ -41,8 +42,8 @@ BUDGET_S = 150.0       # the whole read. The build has 25 minutes and this is no
 WORKERS = 24
 CACHE_NAME = "hourly.json"
 UKV, MOGREPS, GLOBAL = "ukmo_uk_deterministic_2km", "ukmo_uk_ensemble_2km", "ukmo_global_deterministic_10km"
-NOW_VARS = {"wind": "wind_speed_10m", "from": "wind_direction_10m", "air": "temperature_2m", "cloud": "cloud_cover", "uv": "uv_index"}
-AFTER_VARS = {"gust": "wind_gusts_10m", "rain": "precipitation"}
+NOW_VARS = {"wind": "wind_speed_10m", "gust": "wind_gusts_10m", "from": "wind_direction_10m", "air": "temperature_2m", "cloud": "cloud_cover", "uv": "uv_index"}
+AFTER_VARS = {"rain": "precipitation"}
 KMH = ("wind", "gust")   # metres a second in the files
 DIGITS = {"rain": 1, "uv": 1, "air": 1}
 CREDIT = ("Met Office forecasts © Crown copyright, CC BY-SA 4.0, from the Open-Meteo Weather API Database on AWS Open Data, CC BY 4.0. "
