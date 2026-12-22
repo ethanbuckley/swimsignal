@@ -1,0 +1,17 @@
+/* The lake map on a lake place's page (lakewind.js; docs/LAKE-WIND-MAP-2026-12.md). Buttons, cards and colours are hours.css's .sw.
+   The map's two ramps are its own: no level's colour is used. */
+.lw-open { margin: 0 0 44px; border-top: 2px solid var(--ink, #0f1c23); border-bottom: 1px solid var(--line, #dde4e7); } .lw-open > summary { min-height: 44px; padding: 14px 0; cursor: pointer; } .lw-open > summary b { font-size: 18px; } .lw-open > summary span { display: block; margin-top: 3px; color: var(--muted, #56666f); font-size: 14px; } .lw-open > summary:focus-visible { outline: 3px solid var(--brand, #0b6e78); outline-offset: 2px; }
+.sw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lw-slot { padding: 8px 0 28px; } .w-above .lw-slot.sw { margin-bottom: 0; }
+.sw-lake { display: grid; grid-template-columns: fit-content(62%) minmax(320px, 1fr); gap: 36px; align-items: start; }
+.lw-map { position: relative; overflow: hidden; border-radius: 24px; background: #d5dfd4; cursor: crosshair; width: min(660px, calc(700px * var(--ratio))); max-width: 100%; } .lw-map img, .lw-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .lw-map canvas { pointer-events: none; }
+.sw .lw-pin { position: absolute; width: 44px; min-height: 0; height: 44px; margin: -22px; padding: 0; border: 0; background: none; } .sw .lw-pin::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: #fff; border: 4px solid var(--sw-deep); } .sw .lw-pin[aria-pressed="true"] { background: none; } .sw .lw-pin[aria-pressed="true"]::before { background: #ffb347; }
+.lw-probe { position: absolute; width: 30px; height: 30px; margin: -15px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(10, 48, 58, .8); pointer-events: none; }
+.sw .lw-pause { position: absolute; right: 12px; bottom: 12px; background: rgba(255, 255, 255, .94); }
+.lw-side { display: grid; gap: 18px; max-width: 560px; } .lw-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lw-bar { height: 12px; border-radius: 6px; } .lw-legend p { display: flex; justify-content: space-between; margin-top: 5px; font-size: 13px; color: var(--sw-soft); }
+.lw-wind { display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; } .lw-dial { width: 128px; touch-action: none; cursor: grab; } .lw-dial > circle { fill: var(--sw-card); stroke: #a9bdc1; } .lw-dial text { font-size: 10.5px; font-weight: 700; fill: var(--sw-soft); } .lw-hand path { fill: none; stroke: var(--sw-deep); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .lw-hand circle { fill: var(--sw-deep); }
+.lw-range { display: block; margin-top: 8px; font-size: 13px; color: var(--sw-soft); } .lw-range input { width: 100%; } .lw-back[hidden] { display: none; }
+.lw-said { padding: 14px 16px; border-radius: 14px; background: var(--sw-card); font-size: 16px; line-height: 1.45; } .lw-said p + p { margin-top: 5px; } .sw .lw-name { font-weight: 700; color: var(--sw-ink); } .lw-spots { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 860px) { .sw-lake { grid-template-columns: minmax(0, 1fr); } .lw-map { width: min(100%, calc(560px * var(--ratio))); justify-self: center; } .lw-side { max-width: none; } }
+@media (max-width: 400px) { .lw-wind { grid-template-columns: 104px 1fr; } .lw-dial { width: 104px; } }
+@media (forced-colors: active) { .lw-bar { forced-color-adjust: none; } }

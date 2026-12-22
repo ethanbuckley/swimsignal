@@ -4,7 +4,8 @@
 // day's level, water, thunder and high UV are the page's own answer for that day (model.js), never worked out here. A
 // figure nobody has is said as not known. No score and no verdict. Until the file is read, or where it cannot be or is
 // over KEEP_H old, the page keeps its daily figures.
-//   SwimHours.mount(root, spot, { day, now, dates, answer })   day: the page's; answer(date): model.js's answer
+//   SwimHours.mount(root, spot, { day, now, dates, answer, onWind })   day: the page's; answer(date): model.js's answer;
+//   onWind({ from, kmh, gust, said } or null): the wind at the hour picked, for the lake map (lakewind.js)
 const SwimHours = (() => {
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
   const KEEP_H = 24, MIN_HOURS = 24;
@@ -141,21 +142,24 @@ const SwimHours = (() => {
     return !ds.some(d => d.day === day) || day === ds[0].day ? 0 : sameClock(ds, day, kept ? kept.clock : '08:00');
   }
 
+  // The wind at one hour, or null where its speed or direction is missing.
+  const windAt = (doc, h) => { const H = doc.hourly, i = h.i; return nil(H.wind[i]) || nil(H.from[i]) ? null : { from: H.from[i], kmh: H.wind[i], gust: nil(H.gust[i]) ? null : H.gust[i], said: `${LONG.format(h.t)}, ${h.clock}` }; };
+
   const files = new Map(); let kept = null;   // kept: the hour picked at the place on screen, so drawing the page again keeps it
   const load = id => { if (!files.has(id)) files.set(id, fetch(`data/hourly/${encodeURIComponent(id)}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { if (d.id !== id) throw new Error('shape'); files.set(id, d); return d; }).catch(() => { files.delete(id); return null; })); return files.get(id); };
   // The page's place: #hours-slot takes the hours, and #hours-daily, the daily figures they stand in for, goes.
-  function mount(root, s, { day, now, dates, answer }) {
+  function mount(root, s, { day, now, dates, answer, onWind = () => {} }) {
     const el = root.querySelector('#hours-slot'), daily = root.querySelector('#hours-daily'); if (!el || !daily || !s || s.unlisted) return;
     if (!kept || kept.id !== s.id) kept = null;
     const put = d => {
       const doc = fromNow(d, now); if (!doc || !root.contains(el)) return;
-      const hour = opening(doc, kept, day), pick = h => { kept = { id: s.id, t: h.t, clock: h.clock, pageDay: day }; };
+      const hour = opening(doc, kept, day), pick = h => { kept = { id: s.id, t: h.t, clock: h.clock, pageDay: day }; onWind(windAt(doc, h)); };
       el.hidden = false;
-      try { draw(el, doc, { hour, onHour: pick, dates, answer }); daily.hidden = true; if (kept) pick(hours(doc)[hour]); } catch (e) { el.hidden = true; el.innerHTML = ''; daily.hidden = false; }
+      try { draw(el, doc, { hour, onHour: pick, dates, answer }); daily.hidden = true; if (kept) pick(hours(doc)[hour]); else onWind(windAt(doc, hours(doc)[hour])); } catch (e) { el.hidden = true; el.innerHTML = ''; daily.hidden = false; }
     };
     const got = load(s.id); if (got instanceof Promise) got.then(put); else put(got);
   }
-  return { mount, draw, fromNow, opening, hours, days, light, runsSaid, fromSaid, atHour, allDay, chart, table };
+  return { mount, draw, windAt, fromNow, opening, hours, days, light, runsSaid, fromSaid, atHour, allDay, chart, table };
 })();
 if (typeof window !== 'undefined') window.SwimHours = SwimHours;
 if (typeof module === 'object' && module.exports) module.exports = SwimHours;

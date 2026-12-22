@@ -58,7 +58,7 @@ test('no score, no verdict, no shelter', () => {
 });
 test('the page keeps its daily figures until the hours are drawn, and a picked point has no hours', () => {
   const app = fs.readFileSync(path.join(SITE, 'app.js'), 'utf8');
-  assert.match(app, /pt \? above : `<div id="hours-slot" hidden><\/div><div id="hours-daily">\$\{above\}<\/div>`/);
+  assert.match(app, /pt \? above : `<div id="hours-slot" hidden><\/div><div id="hours-daily">\$\{above\}<\/div>\$\{window\.LakeWind/);
   assert.match(fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'), /preview\/hours\.js/);
   // The page's own day buttons are found by data-day anywhere on it; these are not that.
   assert.doesNotMatch(fs.readFileSync(path.join(SITE, 'hours.js'), 'utf8'), /data-day=/);

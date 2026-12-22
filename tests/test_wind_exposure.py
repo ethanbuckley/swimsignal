@@ -144,3 +144,24 @@ def test_no_part_of_the_prototype_gives_a_verdict_on_a_swim():
             text = text.replace(d, "")
         found = re.findall(r"\b(?:safe\w*|shelter\w*|good to swim|ideal|perfect|calm\w*|rough|dangerous)\b", text, re.I)
         assert not found, (f, found)
+
+
+SITE_LAKES = sorted((ROOT / "src/dipcast/site/preview/lakes").glob("*.json"))
+
+
+@pytest.mark.parametrize("path", SITE_LAKES, ids=lambda p: p.stem)
+def test_a_lake_on_the_site_is_whole_and_its_places_are_listed(path):
+    """The site's own files (docs/LAKE-WIND-MAP-2026-12.md): a figure for every point and direction, every place in the spot lists."""
+    from wind_exposure import build
+    lake = json.loads(path.read_text())
+    n = (len(lake["points"]) + len(lake["spots"])) * 360 // lake["every_deg"]
+    assert len(base64.b64decode(lake["fetch"])) == len(base64.b64decode(lake["hill"])) == n
+    assert path.with_suffix(".webp").stat().st_size < 60_000 and path.stat().st_size < 120_000
+    listed = "".join((ROOT / f).read_text() for f in ("spots.csv", "spots-osm.csv"))
+    assert lake["spots"] and all(f"\n{s['id']}," in listed for s in lake["spots"])
+    assert lake["name"] == build.LAKES[path.stem][0] and "Environment Agency" in lake["credit"] and "OS data" in lake["credit"]
+
+
+def test_every_lake_the_builder_knows_is_on_the_site():
+    from wind_exposure import build
+    assert {p.stem for p in SITE_LAKES} == set(build.LAKES)
