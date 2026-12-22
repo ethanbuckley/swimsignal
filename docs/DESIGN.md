@@ -10015,8 +10015,8 @@ line runs through it: what a swimmer reads first above the water, what is behind
 - **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
   and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
   the table was harder to read).
-- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water and in a place's five
-  days, and filled ink on the other light pages. No risk colour marks a selection.
+- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water, a white
+  column in a place's five days, and filled ink on the other light pages. No risk colour marks a selection.
 - **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
   is a white label with its date. A level is always a word as well as a colour.
 - **Official advice comes first.** It stands above the forecast, and SwimSignal's level steps back to its size.
@@ -10036,8 +10036,8 @@ template. Ethan asked for it smaller. Sizes are now five tokens at the top of `w
 | `--ctl` | 44 px, or 38 px with a mouse | the height of a button, a list or a tool |
 
 - Headings are 600 to 650 in weight with -.02em of tracking. A row's title is 16 or 17 px.
-- Corners are 10 px on a control, 12 px on a card and 8 px on a photo. The white day marker is the one pill, so it
-  reads as a buoy. (This reverses the pills of 21 December.)
+- Corners are 10 px on a control, 12 px on a card and 8 px on a photo. (This reverses the pills
+  of 21 December. The day marker in the five days was the one pill left, until later on 22 December.)
 - The frame is 1,240 px, was 1,320 px, on the prose pages too. The words under Home's five photos stand on it.
 - What a page offers on the way (save this, plan a swim, your weekend) sits on a hairline, not in a box. On Saved the
   five-day board comes first and Your weekend follows it.
@@ -10077,7 +10077,7 @@ caption that says so.
 
 ### Motion
 
-The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day marker follows the finger. A place's photo is
+The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day's white column follows the finger. A place's photo is
 carried from Home to its page where the browser can (view transitions). With reduced motion on, nothing moves.
 
 ## Coming back to a saved place (21 December 2026)
@@ -10171,6 +10171,59 @@ A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, 
 or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
 being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
 The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
+
+## What is near a place, drawn (22 December 2026)
+
+**Reversing** part of the grouped lower half of a place page: Around here, History and Swimmers were two columns of
+like rows. Why: a list of distances does not show where anything is.
+
+- **Around here** takes the full width. A drawing puts the nearest pub, toilets, car park, bus stop, station, ice cream
+  and bath at their true direction and distance, north up, on two rings in metres. The list beside it gives the same in
+  words, so the drawing is hidden from screen readers. A row opens the sheet that held the detail before.
+- Only what the place's file already holds, within 1 km, in a straight line. "As mapped, not checked" stays, and so
+  does "No toilets mapped within 1 km". A kind with no row keeps its tile if it has one.
+- With fewer than two such things there is no drawing, and the page is as it was.
+- **History**: the twelve months are taller, so the difference between them can be read. The figures are unchanged.
+
+## A quick view on Home's dot map (22 December 2026)
+
+Pointing at a place on the dot map showed the browser's own grey tooltip, with a name and a level. Ethan asked for a small
+card with the essentials. `wlQuick` in `preview/app.js` draws it.
+
+- **What it holds** (**new**): the name, any official advice first, the level on the day shown, the five days, and the day's
+  water, air, wind and rain. Each figure is one the place's page gives, and one the forecast does not have is left out.
+- **A mouse** shows it by pointing. A click opens the place, as before. It stands beside the dot, so moving up or down the
+  map does not run into it. It stays while the pointer is on it, and Escape closes it.
+- **A finger** has no hover, so a tap shows it, with Close and "Full forecast" (**reversing** a tap that opened the page at once).
+- **The nearest dot is meant**, within 14 px for a mouse and 24 px for a finger. Many dots overlap, and the last one drawn
+  used to win.
+- No photo: photos belong above the waterline, and each needs its credit beside it.
+- The map is still hidden from a screen reader and the Tab key (**already decided**). The list of areas beside it reaches the
+  same places.
+- The heading beside it says "river and lake spots", the agreed words, in place of "forecast waters".
+
+## Fewer rings and pills (22 December 2026)
+
+- **The ringed pill round the day in a place's five days is gone** (**reversing** "the white day marker is the one pill").
+  Ethan found it unnecessary: the day's column is already white and outlined, and its date is bold. The outline is darker
+  than it was, because it now marks the day alone.
+- **The focus ring is for the keyboard** (**already decided** for headings in `preview.css`; Waterline's own rule had overridden
+  it). The page moves focus to a new screen's heading so that a screen reader starts there, and a teal box was drawn round
+  it for everyone. A heading now draws none. Safari also rings a button the page moves focus to after a click, so
+  a mouse or a finger turns the ring off (`.by-pointer`) until a key is pressed. Text boxes keep their ring.
+
+## The river level in figures (22 December 2026)
+
+Beside the river level chart stood three blocks of sentences. Ethan found them unengaging. The facts are the same, laid out.
+
+- **The chosen span** is three figures: the change, the highest and the lowest, each with its time.
+- **Since the highest reading** is three figures and one line to scale: the usual range as its thick part, the week's highest
+  as a ring and the latest reading as a dot. The four cases of `rcSinceWords` are kept, with missing readings said under them.
+- **The next days** are one dashed box each, with the day and its word (**already decided**: a prediction has a dashed
+  outline). The issue time stays above them, and stays in ink when the readings have moved away from the forecast.
+- **"Not a measure of water quality"** stands apart with a rule beside it, its first sentence in ink. The words are unchanged.
+- A screen reader gets the earlier sentences, and the figures are hidden from it, so nothing is said twice.
+- Low, usual and high here are river levels, so they take none of the pollution level's colours (**already decided**).
 
 ## Dates on satellite pictures, and three overflow counts (22 December 2026)
 
