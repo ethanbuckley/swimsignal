@@ -1,7 +1,7 @@
 # Waves and wind by the hour on beach pages (December 2026)
 
 A section above the tiles on a UK sea water's page: wave height, the gap between waves, long swell, wind and gusts for each
-hour of today and tomorrow, and the tide's shape. Off until `DIPCAST_COAST_HOURS` is "1".
+hour of today and tomorrow, and the tide's shape. On since 22 December 2026 (`DIPCAST_COAST_HOURS`; "" turns it off).
 
 Code: `src/dipcast/coast_hours.py`. Tests: `tests/test_coast_hours.py`. The squares: `data/raw/coast_cells.json`.
 
