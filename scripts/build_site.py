@@ -2628,6 +2628,13 @@ def attach_clarity(doc: dict, rivers: list[dict], got, relate, fetch_usual=None)
              doc["fetch"]["usual_requests"])
 
 
+# The air for a lake's water estimate comes from the 0.1 degree weather cell its place falls in, and that cell's
+# temperature is for the height of the cell's centre. Two Coniston Water places, 44 to 46 m up, fall in a cell centred on
+# the fells at about 730 m (Copernicus DEM, 22 December 2026): its 7-day air read 2.3 C against 6.5 C at the lake's south
+# end, so the page said 4 C there and 7 C at Brown Howe, on one lake. Both take Brown Howe's cell, the same lake's.
+WATER_TEMP_AIR_CELL = {"bw-ukd1230-45750": (54.3, -3.1), "bw-ukd1230-45775": (54.3, -3.1)}
+
+
 def attach_water_temperature_estimate(results: list[dict], forecast=None, model=None, upstream=None, now=None) -> dict:
     """Beside the sensor (attach_water_temperature): a provisional estimate of the water near the surface at every river
     and lake spot today, all year (issue #492; Ethan, 30 October 2026), from the air temperature in the spot cell's
@@ -2670,7 +2677,8 @@ def attach_water_temperature_estimate(results: list[dict], forecast=None, model=
             continue
         why = None
         try:
-            cell = cells_for_sites(pd.Series([r["lat"]], dtype=float), pd.Series([r["lon"]], dtype=float))
+            own = cells_for_sites(pd.Series([r["lat"]], dtype=float), pd.Series([r["lon"]], dtype=float))
+            cell = [WATER_TEMP_AIR_CELL[r["id"]]] if r.get("id") in WATER_TEMP_AIR_CELL else own
             hourly = forecast(cell)
             elev = hourly["elevation_m"].dropna() if "elevation_m" in hourly else pd.Series(dtype=float)
             area = (r.get("location") or {}).get("lake_area_km2")
