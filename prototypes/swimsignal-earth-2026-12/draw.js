@@ -39,7 +39,7 @@ function make(el, hooks) {
   map.setView([54, -2], 10);
   for (const [name, z] of [['base', 200], ['space', 260], ['field', 300], ['water', 320], ['wind', 340], ['marks', 420]]) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = 'none'; }
   L.control.zoom({ position: 'topright', zoomInTitle: 'Zoom in', zoomOutTitle: 'Zoom out' }).addTo(map); L.control.scale({ position: 'topright', imperial: false }).addTo(map);
-  const S = { doc: null, water: null, view: null, hits: [], base: null, pics: [], places: new Map(), labels: [], paths: null };
+  const S = { doc: null, water: null, view: null, hits: [], base: null, pics: [], places: new Map(), labels: [], hidden: new Set(), paths: null };
   const view = () => hooks.view();
 
   // ---------------------------------------------------------------- lakes, rivers, and the water above a place
@@ -97,14 +97,14 @@ function make(el, hooks) {
       taken.push([X - 2, Y - 2, X + w + 2, Y + H + 2]); hit('gauge', o, q, 16); if (chosen('gauge', o)) { g.beginPath(); g.roundRect(X - 6, Y - 6, w + 12, H + 12, 10); g.strokeStyle = C.deep; g.lineWidth = 3; g.stroke(); } }
     const label = (text, q, dashed) => { g.font = '650 13px Figtree, sans-serif'; const w = g.measureText(text).width + 14, X = q.x + 14, Y = q.y - 12, b = [X, Y, X + w, Y + 24]; taken.push(b); g.beginPath(); g.roundRect(X, Y, w, 24, 8); g.fillStyle = dashed ? 'rgba(11, 67, 75, .92)' : '#fff'; g.fill(); g.setLineDash(dashed ? [3, 2.5] : []); g.strokeStyle = dashed ? '#fff' : C.deep; g.lineWidth = 1.4; g.stroke(); g.setLineDash([]); g.fillStyle = dashed ? '#fff' : C.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, X + 7, Y + 12.5); };
     if (v.on.temp) { for (const s of d.temps) { const q = pt(s), x = M.sensor(s, d, v.mode, v.i); if (!seen(q) || x.kind === 'none') continue; ring(q, 4, C.deep, C.paper, 2); label(`${x.c.toFixed(1)}°`, q, false); hit('sensor', s, q, 14); }
-      for (const p of d.places) { const q = pt(p), x = M.waterTemp(p, d, v.mode, v.i); if (!seen(q) || x.kind === 'none') continue; const w = 40, b = [q.x + 14, q.y - 12, q.x + 14 + w, q.y + 12]; if (taken.slice(pins).some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue; label(`~${x.c}°`, q, true); } }
-    if (v.on.wind && v.kind('wind') === 'predicted' && S.field) for (const p of d.places) { const q = pt(p), w = M.weather(p, d, v.h); if (!w || !seen(q)) continue; const b = [q.x - 26, q.y - 40, q.x + 26, q.y - 16]; if (!free(b)) continue; g.beginPath(); g.roundRect(b[0], b[1], 52, 24, 8); g.fillStyle = 'rgba(11, 67, 75, .92)'; g.fill(); g.setLineDash([3, 2.5]); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
+      for (const p of d.places) if (!S.hidden.has(p.id)) { const q = pt(p), x = M.waterTemp(p, d, v.mode, v.i); if (!seen(q) || x.kind === 'none') continue; const w = 40, b = [q.x + 14, q.y - 12, q.x + 14 + w, q.y + 12]; if (taken.slice(pins).some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue; label(`~${x.c}°`, q, true); } }
+    if (v.on.wind && v.kind('wind') === 'predicted' && S.field) for (const p of d.places) if (!S.hidden.has(p.id)) { const q = pt(p), w = M.weather(p, d, v.h); if (!w || !seen(q)) continue; const b = [q.x - 26, q.y - 40, q.x + 26, q.y - 16]; if (!free(b)) continue; g.beginPath(); g.roundRect(b[0], b[1], 52, 24, 8); g.fillStyle = 'rgba(11, 67, 75, .92)'; g.fill(); g.setLineDash([3, 2.5]); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
       g.save(); g.translate(b[0] + 14, q.y - 28); g.rotate((w.from + 180) * Math.PI / 180); g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -6); g.moveTo(-4, -2); g.lineTo(0, -6); g.lineTo(4, -2); g.stroke(); g.restore(); g.fillStyle = '#fff'; g.font = '650 13px Figtree, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(String(Math.round(w.kmh)), b[0] + 26, q.y - 27.5); }
     if (v.on.satellite) for (const x of d.satellite) { const q = m.latLngToLayerPoint([x.box[0], x.box[1]]), t = M.isoSaid(x.date); if (z < 10.5) break; g.font = '650 12px Figtree, sans-serif'; const w = g.measureText(t).width + 12; if (m.latLngToLayerPoint([x.box[0], x.box[3]]).x - q.x < w) continue; const b = [q.x + 3, q.y - 23, q.x + 3 + w, q.y - 3]; taken.push(b); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(b[0], b[1], w, 20, 4); g.fill(); g.fillStyle = C.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, b[0] + 6, b[1] + 10.5); }
     // Names last, where there is room: lakes on their water, then towns in the order Ordnance Survey lists them (cities first).
-    const name = (text, q, font, fill, halo) => { g.font = font; const w = g.measureText(text).width; if (!free([q.x - w / 2 - 4, q.y - 9, q.x + w / 2 + 4, q.y + 9])) return; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = halo; g.lineWidth = 3.5; g.strokeText(text, q.x, q.y); g.fillStyle = fill; g.fillText(text, q.x, q.y); };
+    const name = (text, q, font, fill, halo) => { g.font = font; const w = g.measureText(text).width; if (!free([q.x - w / 2 - 12, q.y - 14, q.x + w / 2 + 12, q.y + 14])) return; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = halo; g.lineWidth = 3.5; g.strokeText(text, q.x, q.y); g.fillStyle = fill; g.fillText(text, q.x, q.y); };
     for (const l of [...S.water.lakes].sort((a, b) => b.km2 - a.km2)) if (l.name && l.km2 * 4 ** (z - 11) > 1.2) { const q = m.latLngToLayerPoint(l.at); if (seen(q)) name(l.name.replace(/ \([NS] Basin\)/, ''), q, 'italic 600 13px Figtree, sans-serif', '#0b434b', 'rgba(255,255,255,.75)'); }
-    const cap = z < 10 ? 60 : z < 11 ? 140 : 9999; S.water.names.slice(0, cap).forEach((n, i) => { const q = m.latLngToLayerPoint([n[1], n[2]]); if (seen(q)) name(n[0].split(',')[0], q, `${i < 12 ? 650 : 500} ${i < 12 ? 14 : 12.5}px Figtree, sans-serif`, '#33474c', 'rgba(240,245,242,.85)'); });
+    const cap = z < 10.5 ? 24 : z < 11.5 ? 90 : z < 12.5 ? 260 : 9999; S.water.names.slice(0, cap).forEach((n, i) => { const q = m.latLngToLayerPoint([n[1], n[2]]); if (seen(q)) name(n[0].split(',')[0], q, `${i < 12 ? 650 : 500} ${i < 12 ? 14 : 12.5}px Figtree, sans-serif`, '#33474c', 'rgba(240,245,242,.85)'); });
   }, { pane: 'marks', padding: .15 });
 
   // ---------------------------------------------------------------- the wind, moving. Each streak follows the forecast hour.
@@ -127,23 +127,29 @@ function make(el, hooks) {
   for (const s of [field, water, marks]) s.addTo(map);
 
   // ---------------------------------------------------------------- the places: buttons, so a keyboard and a screen reader have them
-  function placeMarks() { const d = S.doc, v = view(), names = [], o0 = map.containerPointToLayerPoint([0, 0]); const z = map.getZoom();
-    for (const p of d.places) { const x = M.pollution(p, d, v.mode, v.i), on = v.picked && v.picked.id === p.id, pol = v.on.pollution, off = v.on.notices && v.kind('notices') !== 'none' && (p.official.length || p.poor);
+  function placeMarks() { const d = S.doc, v = view(), names = [], o0 = map.containerPointToLayerPoint([0, 0]); const z = map.getZoom(), at = new Map(d.places.map(p => [p.id, map.latLngToContainerPoint([p.lat, p.lon])]));
+    // Places closer than NEAR pixels share one mark with their number on it, in the colour of the highest level among them. The
+    // place picked is never folded in, and at the closest zoom nothing is.
+    const groups = [], NEAR = 34; for (const p of d.places) { const q = at.get(p.id), alone = z >= 13.5 || (v.picked && v.picked.id === p.id), g = alone ? null : groups.find(o => !o.alone && Math.hypot(at.get(o.p.id).x - q.x, at.get(o.p.id).y - q.y) < NEAR); if (g) g.in.push(p); else groups.push({ p, in: [p], alone }); }
+    S.hidden = new Set(groups.flatMap(g => g.in.slice(1).map(p => p.id))); S.groups = new Map(groups.filter(g => g.in.length > 1).map(g => [g.p.id, g.in]));
+    for (const p of d.places) { const box_ = S.places.get(p.id).getElement(); if (box_) box_.hidden = S.hidden.has(p.id); if (S.hidden.has(p.id)) continue; const many = S.groups.get(p.id);
+      if (many) { const lv = v.on.pollution ? many.map(q => M.pollution(q, d, v.mode, v.i)).filter(x => x.kind === 'predicted').sort((a, b) => b.rank - a.rank)[0] : null, b = box_ && box_.firstChild; if (!b) continue; b.className = `pl many ${lv ? `r${lv.rank}` : 'nolevel'}${v.on.notices && v.kind('notices') !== 'none' && many.some(q => q.poor || q.official.length) ? ' off' : ''}`; b.dataset.n = many.length; b.removeAttribute('aria-pressed'); b.setAttribute('aria-label', `${many.length} places close together: ${many.map(q => q.name).join('; ')}.${lv ? ` Highest level: ${lv.level} risk predicted.` : ''} Zoom in`); box_.style.zIndex = 600; continue; }
+      const x = M.pollution(p, d, v.mode, v.i), on = v.picked && v.picked.id === p.id, pol = v.on.pollution, off = v.on.notices && v.kind('notices') !== 'none' && (p.official.length || p.poor);
       const word = !pol ? '' : x.kind === 'predicted' ? `${x.level} risk predicted` : x.plain ? 'no level: no monitored overflow found upstream' : 'no forecast at this time';
       const el = S.places.get(p.id).getElement(); if (!el) continue; const b = el.firstChild; b.className = `pl ${pol && x.kind === 'predicted' ? `r${x.rank}` : pol && x.plain ? 'plain' : 'nolevel'}${on ? ' on' : ''}${off ? ' off' : ''}`;
       b.setAttribute('aria-label', [p.name, word, off && p.official.length ? 'official notice' : off ? 'rated poor by the Environment Agency' : ''].filter(Boolean).join(', ')); b.setAttribute('aria-pressed', String(!!on));
-      const q = map.latLngToContainerPoint([p.lat, p.lon]), w = b.querySelector('span').textContent.length * 6.6 + 18, box = [q.x + 10, q.y - 12, q.x + 10 + w, q.y + 12];
-      const show = on || (z >= 10.5 && !v.on.temp && !names.some(n => box[0] < n[2] && box[2] > n[0] && box[1] < n[3] && box[3] > n[1]) && !d.places.some(o => { if (o === p) return false; const r = map.latLngToContainerPoint([o.lat, o.lon]); return r.x > box[0] - 8 && r.x < box[2] + 8 && r.y > box[1] - 10 && r.y < box[3] + 8; }));
+      const q = map.latLngToContainerPoint([p.lat, p.lon]), w = Math.min(180, b.querySelector('span').textContent.length * 6.6 + 18), box = [q.x + 10, q.y - 12, q.x + 10 + w, q.y + 12];
+      const show = on || (z >= 10.5 && !v.on.temp && !names.some(n => box[0] < n[2] && box[2] > n[0] && box[1] < n[3] && box[3] > n[1]) && !d.places.some(o => { if (o === p || S.hidden.has(o.id)) return false; const r = map.latLngToContainerPoint([o.lat, o.lon]); return r.x > box[0] - 8 && r.x < box[2] + 8 && r.y > box[1] - 10 && r.y < box[3] + 8; }));
       if (show) names.push(box); b.classList.toggle('named', show); el.style.zIndex = on ? 900 : 500; }
     S.labels = names.map(n => [n[0] + o0.x, n[1] + o0.y, n[2] + o0.x, n[3] + o0.y]); }
   function region(doc, wtr, src) {
     for (const m of S.places.values()) m.remove(); S.places.clear(); for (const m of S.pics) m.remove(); S.pics = []; if (S.base) S.base.remove();
     S.doc = S.paths = null; S.water = wtr; S.field = M.field(doc.field); S.trace = null; bits = [];
     const [s, w, n, e] = doc.box, b = L.latLngBounds([s, w], [n, e]);
-    S.base = L.imageOverlay(src.base(doc.id), b, { pane: 'base', className: 'land' }).addTo(map); map.setMaxBounds(b.pad(.12));
+    S.base = L.imageOverlay(src.base(doc.id), b, { pane: 'base', className: 'land' }).addTo(map); map.setMaxBounds(b.pad(1));
     S.paths = { lakes: path(map, wtr.lakes.flatMap(l => l.p.flat()), true), rivers: [0, 1, 2, 3].map(o => path(map, wtr.rivers.filter(r => r[0] === o).map(r => r[2]))) };
     for (const p of doc.places) { const m = L.marker([p.lat, p.lon], { keyboard: false, icon: L.divIcon({ className: 'plm', iconSize: [28, 28], iconAnchor: [14, 14], html: '<button type="button" class="pl"><i></i><b></b><span></span></button>' }) }).addTo(map);
-      const el = m.getElement(); el.removeAttribute('role'); el.querySelector('span').textContent = p.name.replace(/^River \w+, |^Windermere, |^Ullswater, |^Coniston Water, |^Derwent Water, /, ''); L.DomEvent.disableClickPropagation(el); el.firstChild.addEventListener('click', () => hooks.pick(p.id)); S.places.set(p.id, m); }
+      const el = m.getElement(); el.removeAttribute('role'); el.querySelector('span').textContent = p.name.replace(/^River \w+, |^Windermere, |^Ullswater, |^Coniston Water, |^Derwent Water, /, ''); L.DomEvent.disableClickPropagation(el); el.firstChild.addEventListener('click', () => { const g = S.groups && S.groups.get(p.id); if (g) hooks.near(g); else hooks.pick(p.id); }); S.places.set(p.id, m); }
     for (const x of doc.satellite) { const [a, c, d, f] = x.box, m = L.imageOverlay(src.picture(x.img), [[a, c], [d, f]], { pane: 'space', className: 'pic', alt: `${x.lake} from a satellite on ${M.isoSaid(x.date)}` }); m._d = x; S.pics.push(m); }
     S.doc = doc;   // last: Leaflet redraws while the marks are being put in
   }
@@ -151,6 +157,7 @@ function make(el, hooks) {
     if (v.on.upstream && v.picked && v.picked.trace && (!S.trace || S.trace.id !== v.picked.id)) { const lines = v.picked.trace.lines.map(M.decode); S.trace = { id: v.picked.id, p: path(map, lines.map(l => l.flat())), box: L.latLngBounds(lines.flat()) }; }
     for (const m of S.pics) { const want = v.on.satellite, has = map.hasLayer(m); if (want && !has) m.addTo(map); else if (!want && has) m.remove(); }
     if (what !== 'time') water.redraw(); field.redraw(); placeMarks(); marks.redraw(); wind(); }
+  map.on('dragstart', () => hooks.moved());
   map.on('moveend', () => { if (S.doc) { placeMarks(); marks.redraw(); } });
   // The nearest mark within reach of a tap; the places are buttons and take their own.
   map.on('click', e => { const q = map.mouseEventToLayerPoint(e.originalEvent); let b = null, d = 1e9; for (const h of S.hits) { const r = Math.hypot(h.x - q.x, h.y - q.y); if (r <= Math.max(h.r, matchMedia('(pointer: coarse)').matches ? 20 : 0) && r < d) { d = r; b = h; } } hooks.tap(b ? [b.kind, b.o.id] : null); });
