@@ -10164,3 +10164,16 @@ A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, 
 or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
 being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
 The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
+
+## What is near a place, drawn (proposal, 22 December 2026)
+
+**Reversing** part of the grouped lower half of a place page: Around here, History and Swimmers were two columns of
+like rows. Why: a list of distances does not show where anything is.
+
+- **Around here** takes the full width. A drawing puts the nearest pub, toilets, car park, bus stop, station, ice cream
+  and bath at their true direction and distance, north up, on two rings in metres. The list beside it gives the same in
+  words, so the drawing is hidden from screen readers. A row opens the sheet that held the detail before.
+- Only what the place's file already holds, within 1 km, in a straight line. "As mapped, not checked" stays, and so
+  does "No toilets mapped within 1 km". A kind with no row keeps its tile if it has one.
+- With fewer than two such things there is no drawing, and the page is as it was.
+- **History**: the twelve months are taller, so the difference between them can be read. The figures are unchanged.
