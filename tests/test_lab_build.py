@@ -139,6 +139,28 @@ def test_lab_links_name_only_what_an_exhibit_holds(tmp_path):
     assert "sat" not in by["bw-uke4100-08901"] and "checks" not in by["bw-uke4100-08901"]   # a river: no lake readings
 
 
+def test_the_labs_overflow_count_is_the_forecasts_own():
+    """22 December 2026: at Armathwaite the Lab's tile said the forecast counts 60 overflows, Upstream that it counts 59.
+    The ledger traces 60; one weighs too little there to count (forecast.weighted_here)."""
+    led = json.loads((build_site.ROOT / "data" / "research" / "overflow_ledger.v1.json").read_text())
+    i = next(k for k, s in enumerate(led["spots"]) if s["id"] == "eden-armathwaite")
+    w = [ln[1] for links in led["overflows"]["links"] for ln in links or [] if ln[0] == i]
+    counted = [x for x in w if round(x, 3) >= build_site.COUNT_WEIGHT]
+    assert 0 < len(counted) < len(w)
+    bare, live = {"id": "eden-armathwaite"}, {"id": "eden-armathwaite", "upstream_summary": {"overflows": 57}}
+    build_site.attach_lab_links([bare, live])
+    assert bare["lab"]["lg"][0] == len(counted) and live["lab"]["lg"][0] == 57   # the build's own count wins
+
+
+def test_exhibit_1_keeps_captured_checked_and_why_apart(site):
+    """22 December 2026: the five small pictures were called each lake's newest and were pictures made on 1 November."""
+    js = (site / "lab" / "lake-from-space" / "exhibit.js").read_text()
+    assert "each on its newest picture" not in js
+    assert "const c = newestPicture(id)" in js and "Captured ${fmt(c.datetime)}" in js
+    for label in ("Image captured", "Last checked for a newer one", "Newer images"):
+        assert f"['{label}'," in js, label
+
+
 def test_lab_places_lists_each_exhibits_places(tmp_path):
     (tmp_path / "lab").mkdir()
     spots = [{"id": "bw-ukd1203-45675", "name": "Windermere, Rayrigg Meadow", "upstream_summary": {"overflows": 4}},
