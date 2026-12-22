@@ -90,7 +90,8 @@ def test_the_viewer_is_written_beside_the_app(tmp_path):
     data = (tmp_path / "data.html").read_text()
     row = data.split('<tr data-file="research/">', 1)[1].split("</tr>", 1)[0]
     assert "Not in this build" not in row and 'href="samples.html"' in data
-    assert "E. coli lab sample at the inland bathing waters" in row   # beside the satellite lakes in the one research/ row
+    assert "bacteria samples" in row and 'href="#research"' in row   # the one research/ row, which points to each file below
+    assert "<dt><code>ecoli.json</code></dt>" in data
     assert '<h3><a href="samples.html">E. coli samples</a></h3>' in (tmp_path / "research.html").read_text()   # under Observations
     # The header and foot are the other prose pages' (sites.html's), exactly.
     sites = (bs.TEMPLATE.parent / "sites.html").read_text()
