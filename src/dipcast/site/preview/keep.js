@@ -1,5 +1,6 @@
 // SwimSignal: keeping it to hand (docs/DESIGN.md, "Sharing and keeping").
 //   - Home Screen guidance, only once a place is saved, never over the first visit, and gone for good when put away.
+//     On Home it is one folded line, and only for a browser that has come back to a saved place.
 //   - A plain warning when the device is offline, with the forecast's issue time.
 //   - A fresh load on coming back to a page left open for half an hour, as the earlier pages did.
 //   - The saved places' own files fetched, so the offline copy has them before they are needed.
@@ -73,7 +74,10 @@ function mountInstall(x, main) {
   if (get(DISMISSED)) return;
   const saved = x.saved.filter(id => x.data.spots.some(s => s.id === id));
   const onSaved = x.route.view === 'saved' && !x.spot, onKept = x.spot && saved.includes(x.spot.id);
-  const kind = installKind();
+  const kind = installKind(), home = main.querySelector('.ret-keep');
+  // On Home, only for a browser that has come back to a saved place (returning.js draws .ret-keep then), and folded.
+  if (home) { home.innerHTML = ''; if (kind && saved.length) { const d = document.createElement('details'), c = installCard(kind, saved), h = c.querySelector('h2');
+    d.innerHTML = `<summary>${h.innerHTML}</summary>`; h.className = 'sr'; d.append(c); home.append(d); c.addEventListener('click', () => { if (!c.isConnected) d.remove(); }); } return; }
   if (!kind || !saved.length || !(onSaved || onKept) || (onSaved && location.hash.startsWith('#list='))) return;
   // In the page's flow, above the foot: nothing is fixed to the screen, where the phone's tab bar is.
   const at = main.querySelector('footer'); main.insertBefore(installCard(kind, saved), at && at.parentElement === main ? at : null);

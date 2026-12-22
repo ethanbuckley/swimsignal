@@ -10093,6 +10093,19 @@ and what is counted are in `docs/RETURNING-2026-12.md`.
 Each part is one call in `app.js` (`PVReturn.homeSlot`, `placeSlot`, `savedSlot`, `drawn`), returning markup or nothing, so a
 new treatment of Home or the place page can move it.
 
+### Home opens on your places (22 December 2026)
+
+Details and rules: `docs/RETURNING-2026-12.md`, "Home for someone with places saved".
+
+- **A greeting and a one-sentence briefing replace "Where do you swim?"** once a place is saved (**already decided**, "Your places
+  first", 15 December, whose title was "Your places today"; the greeting is **new**).
+- **The photos are the swimmer's own places only** (**reversing** Waterline's wide Home, which filled five with low-risk places).
+  With one place saved the three nearest others stand beside it, each with its distance.
+- **One table, one figure to a column** (**new**), in place of levels with the weather in a line under each. Rain and water join it.
+- **Changes are ordered by what matters** and the time of the look is said once, in the heading (**new**).
+- **"Notify me" on Home, for a watched swim** (**new** place, **already decided** words and consent).
+- **The Home Screen line on Home** (**reversing** "only on Saved and a saved place's page"): folded, and only for a browser that has come back.
+
 ## Sharing and keeping (21 December 2026)
 
 `preview/share.js` and `preview/keep.js`, with `share.css`, on the redesign's own variables. app.js calls each once, at
