@@ -1102,6 +1102,10 @@ test('where some overflows upstream weigh too little to count, both the answer a
   assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 1, too_far: 1}}), 2), 'The forecast counts one of them. The other is far enough upstream that its model weight here is too small to count.');
   assert.equal(M.countedSaid(s, 9), L.tooFarSaid(s), 'a list that does not add up keeps the old sentence');
   assert.equal(M.countedSaid(spot(ALL), 10), '');
+  // Armathwaite, 22 December 2026: 60 upstream, 59 counted, 58 of those reporting live.
+  assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 59, too_far: 1, with_live_feed: 58}}), 60),
+    'The forecast counts 59 of them. The other is far enough upstream that its model weight here is too small to count. Of those 59, 58 report live.');
+  assert.doesNotMatch(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 5, too_far: 1, with_live_feed: 5}}), 6), /report/, 'all of them report: nothing to add');
 });
 
 test('an overflow discharging now shows no chance of a spill today, and an area counts its places with no overflow upstream', () => {

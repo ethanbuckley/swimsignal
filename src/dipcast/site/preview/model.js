@@ -703,7 +703,13 @@ function countedSaid(s, listed) {
   const n = tooFar(s), k = upstreamCount(s);
   if (!n) return '';
   if (listed !== n + k) return tooFarSaid(s);
-  return `The forecast counts ${k === 1 ? 'one' : k} of them. ${n === 1 ? 'The other is' : `The other ${n} are`} far enough upstream that ${n === 1 ? 'its' : 'their'} model weight here is too small to count.`;
+  return `The forecast counts ${k === 1 ? 'one' : k} of them. ${n === 1 ? 'The other is' : `The other ${n} are`} far enough upstream that ${n === 1 ? 'its' : 'their'} model weight here is too small to count.${reportSaid(s, k)}`;
+}
+// Of the ones the forecast counts, how many report live: a third count beside "60 upstream" and "counts 59" (22 December
+// 2026). Said only where some do not, and by the summary's own figures (upstream_summary: with_live_feed).
+function reportSaid(s, k) {
+  const live = (s.upstream_summary || {}).with_live_feed;
+  return typeof live !== 'number' || live >= k || k < 2 ? '' : live === 0 ? ` None of those ${k} reports live.` : ` Of those ${k}, ${live} ${live === 1 ? 'reports' : 'report'} live.`;
 }
 
 // ------------------------------------------------------------------------------------------------ elsewhere: other places on a day
