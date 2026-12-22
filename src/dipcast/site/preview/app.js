@@ -3599,6 +3599,7 @@ app.addEventListener('click', e => {
   // plan/ and saved/ are these pages' own too, where they are the site's: the live scripts link to Saved by that
   // address (host.js, savedPath), and two of them (journal.js, outing.js) stop the browser following their link
   // because their own page opens Saved itself. Here this handler is what opens it, so it must take the address.
+  if (a && a.closest('.labx, .found')) keepLeft(a);   // to a research page, which is another document
   if (rel === null || !(rel === '' || /^(spot\/[A-Za-z0-9_-]+|plan|saved)\/$/.test(rel))) return;
   if (a.getAttribute('href').startsWith('#')) return;
   if (a.dataset.day) { e.preventDefault(); setDay(a.dataset.day); return; }
@@ -3625,6 +3626,20 @@ document.addEventListener('click', e => {
 // Back returns to where the page was left: the list of places elsewhere, not the top of the page.
 const leftAt = new Map();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// A research page is another document (22 December 2026): Back from one loaded this page afresh, at its top with the sheet
+// shut. The link followed and its sheet are kept with this entry in the browser's history, and found again on the way back,
+// for the few seconds the page is still filling in, or until the reader does something.
+function keepLeft(a) { const sec = a.closest('.sec.open'); try { history.replaceState({ ...history.state, left: { href: a.getAttribute('href'), sec: sec ? sec.dataset.sec : '' } }, ''); } catch (e) { /* Back then opens at the top */ } }
+function returnToLeft() {
+  const left = (history.state || {}).left, nav = typeof performance !== 'undefined' && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  if (!left || !nav || nav.type !== 'back_forward') return;
+  let tries = 0, timer = 0; const stop = () => { clearInterval(timer); for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, stop); };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, stop, { passive: true });
+  timer = setInterval(() => { if (++tries > 12) { stop(); return; }
+    const sec = left.sec && app.querySelector(`section.sec[data-sec="${CSS.escape(left.sec)}"]`); if (sec && !sec.classList.contains('open')) openSec(sec);
+    const a = [...app.querySelectorAll('.labx a[href], .found a[href]')].find(x => x.getAttribute('href') === left.href); if (!a) return;
+    if (tries === 1 || document.activeElement !== a) a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'center' }); }, 250);
+}
 // The fold over a visitor's data, and the tested section's, stay as they were left when the page is drawn again (a
 // details' toggle does not bubble).
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'your-data') dataOpen = e.target.open;
@@ -3676,7 +3691,7 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
       if (m) m.insertAdjacentHTML('afterbegin', '<p class="notice" role="note"><b>The latest forecast could not be read.</b> This page shows the forecast as it was when the page was made. Check the connection and load it again.</p>');
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
-  draw({ first: true }); saveEarly(true); syncSoon();
+  draw({ first: true }); saveEarly(true); syncSoon(); returnToLeft();
   window.setInterval(refreshGauge, 60000);
   document.addEventListener('visibilitychange', refreshGauge);
 })();

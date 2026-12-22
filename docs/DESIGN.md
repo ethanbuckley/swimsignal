@@ -10253,3 +10253,7 @@ result was 1,500 to 3,500 px down a phone's page. This has not been tried with s
   find a swim spot (**reversing** the drawn covers of 8 December). A question heads each page too.
 - **A research page opened from a place leads with it** (**new**): the way back, the place, the question, its answer there
   and the limit of that answer, then the detail, then every spot together.
+- **Back from a research page returns to the link followed**, with its sheet open (**new**, from the check of the live site
+  the same day). The place's page had opened at its top. It stops as soon as the reader touches the page.
+- **The E. coli page names what each part tests** (**new**): "The E. coli model against each sample", then "A separate test:
+  the sewage spill forecast".

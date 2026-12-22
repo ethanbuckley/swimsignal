@@ -184,7 +184,7 @@ function renderLakeHead() {
   $('#lk-link').innerHTML = (isPilot(l) ? `Checked weekly` : 'Historical record only')
     + (l.site_ids && l.site_ids.bathing_water ? `<br><a href="${LAB.spotURL(l.lake_id)}">Today's forecast for ${esc(l.name)}</a>` : '');   // a bathing water is a spot
   const lab = l.lab.map(x => x.value);
-  const latest = l.latest;
+  const latest = l.latest?.date ? l.latest : null;   // it is there, with no date, where no clear reading was ever made
   const age = latest ? daysBetween(latest.date, todayISO) : null;
   $('#lk-facts').innerHTML = [
     ['Latest clear reading', latest ? fmt(latest.date) : 'none', latest ? `${plural(age, 'day')} ago` : small(l) ? 'too small for 20 m pixels' : ''],
@@ -523,7 +523,7 @@ Promise.all([DATA + 'lake_observations.v1.json', DATA + 'lake_imagery.v1.json', 
     selectLake(LAKES[h.lake] ? h.lake : OBS.pilot.sites[0], h.date);
     const at = LAKES[h.lake];
     if (at) LAB.atPlace({ id: at.site_ids?.bathing_water ? at.lake_id : null, name: at.name, title: 'What can satellite images tell us about this lake?', sections: ['s-lake', 's-record'],
-      say: at.latest ? `How green its open water looked on clear days. The last clear reading was on ${fmt(at.latest.date)}.` : 'Nothing yet: we have no clear reading of it.',
+      say: at.latest?.date ? `How green its open water looked on clear days. The last clear reading was on ${fmt(at.latest.date)}.` : 'Nothing yet: we have no clear reading of it.',
       limit: 'It cannot tell harmful algae from harmless, or show the water today. Cloudy days are left blank.' });
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderChart(); renderNotes(); drawAtlasMap(); }, 150); });
     window.addEventListener('hashchange', () => { const k = readHash(); if (k.lake && (k.lake !== S.lake || k.date !== S.date)) selectLake(k.lake, k.date); });

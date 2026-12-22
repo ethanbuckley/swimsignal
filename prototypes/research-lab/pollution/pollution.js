@@ -12,7 +12,7 @@ const num = (v, dp = 1) => (v == null ? '–' : Number(v).toLocaleString('en-GB'
 const plural = (n, one, many = one + 's') => `${Number(n).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 const ABBR = new Set(['STW', 'WWTW', 'WTW', 'CSO', 'SPS', 'PS', 'SSO', 'EO', 'STC', 'TPS', 'SO', 'WRC', 'SWO', 'UV']);
 // "AMBLESIDE WwTW" -> "Ambleside WwTW": capitals only where the source shouted
-const nice = s => String(s || '').split(/\s+/).map(w => (w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !ABBR.has(w.replace(/[^A-Z]/g, ''))) ? w[0] + w.slice(1).toLowerCase() : w).join(' ');
+const nice = s => String(s || 'Unnamed overflow').split(/\s+/).map(w => (w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !ABBR.has(w.replace(/[^A-Z]/g, ''))) ? w[0] + w.slice(1).toLowerCase() : w).join(' ');
 // A weight is a relative factor between 0 and 1, never a percentage: a percentage reads as the share of bacteria arriving
 const fmtW = w => (w >= 0.1 ? w.toFixed(2) : w >= 0.001 ? w.toPrecision(2) : '<0.001');
 const hours = h => (h == null ? '–' : h < 1 ? 'under 1 h' : h < 48 ? `${Math.round(h)} h` : `${(h / 24).toFixed(1)} days`);
