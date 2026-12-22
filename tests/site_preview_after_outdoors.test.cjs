@@ -41,7 +41,10 @@ const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 test('After a swim: the nearest of the three leads, the others counted; the sheet names each with a map link and the credit', () => {
   const html = place(spot(), {amenities: AM});
-  assert.match(words(face(html, 'after')), /^Ice cream 60 m Riverside Ices\. Also pub 120 m\. As mapped, not checked\.$/);
+  assert.match(html, /class="ar-row" data-do="jump" data-to="after"/, 'both are drawn, and a row opens the sheet');
+  // Without positions there is no drawing, so the tile stays.
+  const bare = place(spot(), {amenities: {...AM, icecream: AM.icecream.map(x => ({...x, lat: null}))}});
+  assert.match(words(face(bare, 'after')), /^Ice cream 60 m Riverside Ices\. Also pub 120 m\. As mapped, not checked\.$/);
   const t = words(sheet(html, 'after'));
   assert.match(t, /Pubs The Red Lion, 120 m\. On a map The Devonshire Fell, 840 m\. On a map Ice cream Riverside Ices, 60 m, seasonal\./);
   assert.match(t, /may have closed, or open only in summer/);
