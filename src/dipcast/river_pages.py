@@ -2074,7 +2074,7 @@ def index_page(rows: list[dict], now: pd.Timestamp, foot: str = "") -> str:
                         f'{r["overflows"]} overflow{"s" if r["overflows"] != 1 else ""}</span></li>'
                         for r in sorted(by[g], key=lambda r: r["title"].removeprefix("River ").casefold()))
         said = f'<p class="small">{e(REGION_SAID[g][0].upper() + REGION_SAID[g][1:])}.</p>' if g in REGION_SAID else ""
-        groups.append(f'<h2 id="{slug(g)}">{e(g)}</h2>{said}<ul class="rivers">{items}</ul>')
+        groups.append(f'<section class="rg"><h2 id="{slug(g)}">{e(g)}</h2>{said}<ul class="rivers">{items}</ul></section>')
     n = len(rows)
     desc = (f"{n} rivers in England and on the Welsh border: five-day sewage spill risk and every monitored storm "
             "overflow, by region. A forecast, not a water test.")
@@ -2090,20 +2090,50 @@ def index_page(rows: list[dict], now: pd.Timestamp, foot: str = "") -> str:
 <p class="lead">{n} rivers in England and on the Welsh border, each with its own page: the sewage spill risk along it for the next five days, every
 monitored storm overflow on it and up the streams that feed it, and which of them spilled in the last 48 hours. A river
 is here when it has a listed swim spot or at least {MIN_OVERFLOWS} monitored overflows on it. It is a forecast, not a water test.</p>
-<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">Regions</h2><ol>{toc}</ol></nav>
+<div class="rfind" id="rfind" hidden><label for="rq">Find a river</label><input type="search" id="rq" autocomplete="off" spellcheck="false">
+<p class="small" id="rsaid" role="status"></p></div>
+<nav class="toc" id="rtoc" aria-labelledby="toc-h"><h2 id="toc-h">Regions</h2><ol>{toc}</ol></nav>
 {"".join(groups)}
 <p class="small">Regions are the water companies' areas: a river is under the company with most overflows on it. River network: OS Open Rivers, contains OS data © Crown copyright and database right. Updated {e(now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B"))}.</p>
 </main>
 {foot}
+{INDEX_JS}
 </body></html>
 """
 
 
+# The find box: hides the rivers whose name does not hold what is typed, and the regions left with none. Without the
+# script there is no box and the whole list stays.
+INDEX_JS = """<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.getElementById(s); }, q = $('rq');
+  var plain = function (s) { return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[\\u2018\\u2019']/g, '').toLowerCase().replace(/\\s+/g, ' ').trim(); };
+  var groups = [].map.call(document.querySelectorAll('.rg'), function (el) {
+    return { el: el, li: [].map.call(el.querySelectorAll('li'), function (li) { return { el: li, name: plain(li.querySelector('a').textContent) }; }) }; });
+  function draw() {
+    var t = plain(q.value), n = 0;
+    groups.forEach(function (g) {
+      var k = 0;
+      g.li.forEach(function (x) { var on = x.name.indexOf(t) >= 0; x.el.hidden = !on; if (on) k++; });
+      g.el.hidden = !k; n += k;
+    });
+    $('rtoc').hidden = !!t;
+    $('rsaid').textContent = !t ? '' : n ? n + (n === 1 ? ' river' : ' rivers') : 'No river page has that name. A river is here when it has a listed swim spot or enough monitored overflows.';
+  }
+  q.addEventListener('input', draw); $('rfind').hidden = false; if (q.value) draw();
+})();
+</script>"""
+
+
 INDEX_CSS = """
-.toc ol { columns:2; padding-left:18px; } .toc li { break-inside:avoid; }
+.rfind { max-width:420px; margin:20px 0 8px; } .rfind label { display:block; font-weight:600; margin:0 0 6px; }
+.rfind input { width:100%; min-height:48px; padding:0 14px; font:inherit; font-size:1rem; color:var(--ink); }
+.rfind p { min-height:1.5em; margin:6px 0 0; }
+.toc ol { columns:2; padding-left:0; list-style:none; } .toc li { break-inside:avoid; margin:0; padding:3px 0; }
 ul.rivers { list-style:none; padding:0; margin:8px 0 20px; columns:2; column-gap:28px; }
 @media (max-width: 619px) { ul.rivers, .toc ol { columns:1; } }
-ul.rivers li { break-inside:avoid; padding:6px 0; border-top:1px solid var(--line); }
+ul.rivers li { break-inside:avoid; margin:0; padding:9px 0; border-top:1px solid var(--line); }
 ul.rivers a { font-weight:600; } .n { color:var(--muted); font-size:var(--fs-note); }
 """
 

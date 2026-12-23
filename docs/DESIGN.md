@@ -10409,6 +10409,13 @@ page's are, so no other page changes.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
 
+## Finding a river in the list (23 December 2026)
+
+- **The rivers page has a "Find a river" box** (**new**). It lists 498 rivers, 25,700 px on a phone, by region, and a reader may not
+  know which water company's area a river is under. Typing hides the names that do not match and the regions left with
+  none. Accents and apostrophes are ignored. Without JavaScript there is no box and the list is whole.
+- **The regions are not numbered** (**reversing** the numbered list): "1. North West 92" put two figures round one name.
+
 ## After midnight, and one left edge (23 December 2026)
 
 The site was read just after midnight, on phone and laptop, before the first forecast of the new day.
