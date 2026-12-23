@@ -65,7 +65,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert (tmp_path / "robots.txt").read_text() == "User-agent: *\nAllow: /\nSitemap: https://example.org/swim/sitemap.xml\n"
     assert (tmp_path / "google9a051ccd2b65d2d2.html").read_text() == "google-site-verification: google9a051ccd2b65d2d2.html"   # Search Console fetches it to prove ownership
     sm = (tmp_path / "sitemap.xml").read_text()
-    assert sm.count("<url>") == 30 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and wildlife/, widget.html, sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html and two profiles
+    assert sm.count("<url>") == 31 + len(_build_site().lab_pages()) and "<loc>https://example.org/swim/spot/tarn/</loc>" in sm   # the Research Lab's pages, and wildlife/, widget.html, sites.html, record.html, clubs.html, quality.html, spots.html, research.html, lakes.html, lake-temperatures.html, durations.html (spill durations), samples.html, waterhead.html, wessex-river-samples.html, sampling-planner.html, partners.html, models.html, scorecard.html and two profiles
     for gone, to in (("demo.html", "clubs.html"), ("data-feed.html", "data.html"), ("research-catalogue.html", "research.html")):   # folded in, 8 December 2026
         assert f"/{gone}</loc>" not in sm and f'content="0; url={to}"' in (tmp_path / gone).read_text() and "noindex" in (tmp_path / gone).read_text()
     assert (tmp_path / "quality.html").exists()   # without an overflow table its lists say so (tests/test_quality.py)
@@ -300,7 +300,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
 
 PROSE_PAGES = ["organisers.html", "widget.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
                "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
-               "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
+               "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html", "scorecard.html"]
 
 
 def test_the_home_page_shares_under_its_own_title(tmp_path):

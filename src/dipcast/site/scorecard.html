@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The forecast scorecard: a prose page with the shared head, header and foot. scripts/build_site.py (write_scorecard)
+     fills the marker below from the scores this build publishes (src/dipcast/scorecard.py). No script. -->
+<title>Forecast scorecard · SwimSignal</title>
+<meta name="description" content="What SwimSignal forecast the day before at each river and lake swim place, and what the sewage spills then did. Every miss and false alarm is listed.">
+<meta name="theme-color" content="#edf4f3">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="page.css">
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* The tokens, figures, folds, tables and fields are page.css's. The three marks differ in shape as well as shade, and
+     none is a level's colour: a level colours only a level (docs/DESIGN.md). */
+  .fs-k, .fs-marks i { display:inline-block; width:10px; height:10px; box-sizing:border-box; border-radius:50%; }
+  :is(.fs-k, .fs-marks i).hit { background:var(--link); }
+  :is(.fs-k, .fs-marks i).miss { background:var(--ink); border-radius:0; }
+  :is(.fs-k, .fs-marks i).false { border:2px solid var(--muted); }
+  .fs-k { margin-right:7px; }
+  .fs-key { display:flex; flex-wrap:wrap; gap:4px 20px; font-size:var(--fs-note); color:var(--muted); }
+  .fs-days { border-top:1px solid var(--line); }
+  main.doc .fs-days > :is(details.fold, .fs-quiet) { margin:0; border-top:0; border-bottom:1px solid var(--line); }
+  .fs-day summary > span { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0; }
+  .fs-day summary b, .fs-quiet b { min-width:6em; }
+  .fs-day summary small { flex-basis:100%; font-size:var(--fs-note); font-weight:400; color:var(--muted); }
+  .fs-marks { display:inline-flex; flex-wrap:wrap; gap:3px; }
+  .fs-day table { table-layout:fixed; margin-top:0; }
+  .fs-day thead th:not(:first-child) { width:27%; }
+  .fs-day th[scope="row"] { font-weight:400; }
+  tbody tr:first-child th { border-bottom-color:var(--line); }   /* page.css inks a first row's th, meant for a header row */
+  .fs-day tr:last-child :is(th, td) { border-bottom:0; }
+  .fs-day .fs-group th { padding-top:16px; color:var(--ink); }
+  main.doc th.num { white-space:normal; }
+  .fs-quiet { display:flex; flex-wrap:wrap; gap:2px 12px; padding:12px 0; font-size:var(--fs-note); color:var(--muted); }
+  .fs-quiet b { color:var(--ink); font-size:var(--fs-body); }
+  .fs-others p { margin:0 0 4px; }
+  .fs-due { color:var(--muted); }
+  @media print { .fs-k, .fs-marks i { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+</style>
+</head><body>
+<header class="top"><a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>SwimSignal</a>
+<nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
+<main class="doc">
+<h1>Forecast scorecard</h1>
+<!-- SCORECARD -->
+</main>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
+</body></html>

@@ -10465,3 +10465,19 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+
+## The forecast scorecard (23 December 2026)
+
+Code: `src/dipcast/scorecard.py`, `write_scorecard` in `scripts/build_site.py`, `site/scorecard.html`. Tests: `tests/test_scorecard.py`.
+
+- **A page for swimmers beside Accuracy** (**new**). Accuracy answers how good the forecast is in full. This page shows the
+  forecast made the day before at each place, the level the spills then gave, and names each miss and false alarm of the last 28 days.
+  Accuracy and a place's "How reliable is this forecast?" link to it.
+- **The misses come first** in each day's words, marks and list, and the headline gives them beside the hits.
+- **Nothing new is scored.** Its counts are the published rows and `verification.json`. A forecast whose test has a read date
+  still to come is listed with the date and no score. May to September 2027 is left out of the place figures (already
+  decided for a place's own record).
+- **A place's name on a day is a record, not a share** (already decided: a place gets a share only from 10 High days and 10
+  others, on its own page). No count is added up for a place here.
+- **The three marks differ in shape as well as shade**, in ink, teal and grey. None is a level's colour (already decided).
+- **28 days one by one, then a row a month.** Days that could not be checked are named, so a gap does not read as a quiet day.
