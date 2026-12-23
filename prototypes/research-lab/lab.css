@@ -9,7 +9,7 @@
      exhibits' own files ask for: --paper is white, the stroke that parts a mark from the land under it and the fill
      of a hollow mark; --paper-2 a quiet band (a month not yet in the record); --rule a control's or chart's border;
      --pick the selection and a flagged day, the one colour beside the teal; --gap the hatching for no data. */
-  --paper: #fff; --paper-2: #e8eef0; --rule: #c3ced4; --pick: #c2552a; --gap: #b3bec4;
+  --paper: #fff; --paper-2: #e8eef0; --rule: #c3ced4; --pick: #b04a22; --gap: #b3bec4;
   --tile: 18px;   /* a tile's corner, preview.css's */
   /* Older names a script may still read, so nothing is drawn light on light: the ink and muted text. */
   --deep-ink: var(--ink); --deep-muted: var(--muted);

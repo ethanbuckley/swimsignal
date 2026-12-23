@@ -10372,6 +10372,20 @@ The data, accuracy and method pages were read from end to end, leaving out figur
   28 dates stood before the scores. The reasons stay with the dates.
 - **A page does not name who decided something** (**new**). The method page gave a name and an issue number.
 
+## River pages, wildlife and tables (23 December 2026)
+
+- **The wildlife list shows 40 places at a time, with a button for the next 40** (**reversing** the whole list). All 671
+  matches made a page 88,900 px tall on a phone. The count and the map still take every match.
+- **A river's drawing names the day, "High risk on Wednesday"** (**reversing** "High risk today"; already decided for the page's
+  times). A page is still read after midnight, before the next forecast is made.
+- **An overflow the company gives no name is "Overflow YWS02298"** on a river's page (**new**), not the bare code.
+- **A drawing that holds links is a group, not an image** (**new**), so a screen reader reaches the links: a river's two
+  drawings and the storm map.
+- **A table that scrolls sideways can be reached and scrolled from the keyboard** (already decided; the ratings, models and
+  sampling planner pages and three lab pages were missed).
+- **The Research Lab's orange is a shade darker, #b04a22** (**reversing** #c2552a), so its small words reach a contrast of 4.5 to 1.
+- **The organisers' page says "Put several spots on one page"** (**reversing** "make a sites link", a name nobody else uses).
+
 ## Waves and wind by the hour at beaches (22 December 2026)
 
 On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.

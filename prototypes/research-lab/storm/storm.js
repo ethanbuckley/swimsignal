@@ -51,7 +51,7 @@
   const M = {};
   function drawMap() {
     const { w, h } = D.frame;
-    const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': 'The River Wharfe and its becks above Tadcaster, with river gauges, rain gauges and storm overflows' });
+    const svg = el('svg', { viewBox: `0 0 ${w} ${h}`, role: 'group', 'aria-label': 'The River Wharfe and its becks above Tadcaster, with river gauges, rain gauges and storm overflows' });
     el('polygon', { points: pts(D.outline), fill: 'var(--paper-2)', stroke: 'var(--rule)', 'stroke-width': 2 }, svg);
     const clip = el('clipPath', { id: 'st-clip' }, el('defs', {}, svg));
     el('polygon', { points: pts(D.outline) }, clip);
