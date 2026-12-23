@@ -121,10 +121,10 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
     below = (f'Below is what {escape(n["agency"])} publishes for it, with dates, and any line SwimSignal has worked out '
              'itself, which says so. None of it is a forecast or a test of today\'s water: check the official page and '
              'the signs at the water before you swim.')
-    if sea and not place:
-        return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
-                '<p>SwimSignal makes no pollution forecast for this water. Check the official page and the signs before you '
-                'swim.</p>']
+    if sea and not place:   # short, with the official page's link in it (water_tiles.main leaves out the line for one)
+        return [f'<p class="dateline">{kind} in {escape(n["place"])}</p>',
+                f'<p class="official">SwimSignal makes no pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
+                f'{escape(n["official"])}</a> and the signs before you swim.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']

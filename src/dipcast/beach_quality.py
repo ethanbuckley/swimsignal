@@ -74,7 +74,7 @@ def samples_figure(samples: list[dict] | None, line: int | None) -> str:
     span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
     count = "None" if not over else f"{over:,}"
     return (f'<span class="bq-dots">{svg}</span><span class="say">{count} of {len(pts):,} samples, {span}, {"were" if over != 1 else "was"} over '
-            f'{line:,}, the dashed line. The scale goes up in tens.</span>')
+            f'{line:,}, the dashed line.</span>')
 
 
 def age(day: date, now: datetime) -> str:
@@ -112,7 +112,7 @@ def rain_ahead(water: str, now: datetime) -> str:
     cols = "".join(f'<span><b>{"0" if v < 0.05 else "&lt;1" if v < 1 else f"{v:.0f}"}</b><i style="height:{max(2, v / top * 44):.0f}px"></i>'
                    f'{"Today" if d == today else f"{d:%a}"}</span>' for d, v in got)
     words = ", ".join(f'{d:%A} {v:.0f}' for d, v in got)
-    return (f'<span class="say">Rain to come, mm a day. A forecast of rain, not of the water.</span><span class="bq-ahead" role="img" '
+    return (f'<span class="say">Rain to come, mm a day. Not a forecast of the water.</span><span class="bq-ahead" role="img" '
             f'aria-label="Rain forecast, mm: {words}">{cols}</span>')
 
 
@@ -238,9 +238,17 @@ STYLE = """<style>
   .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#6fa8d6; }
   .bq-deep summary:focus-visible { outline-color:#fff; }
   @media (min-width:960px) { main.doc.wide section.bq:not(.bq-deep) .wt-grid { grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); } main.doc.wide section.bq:not(.bq-deep) + section.co { margin-top:40px; } }
-  .bq-glance:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 24px; margin:4px 0 12px; padding:12px 0; border:solid var(--line); border-width:1px 0; }
+  /* The other groups are lists, not boxes: on a phone a row each, its name on the left and its figure on the right. */
+  .bq:not(.bq-deep) section.wt { background:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 0 16px; } .bq:not(.bq-deep) .wt-grid { gap:0 28px; }
+  .bq:not(.bq-deep) button.wt-h::before { border-radius:4px; }
+  @media (max-width:619px) { .bq:not(.bq-deep) .wt-grid { grid-template-columns:minmax(0, 1fr); }
+    .bq:not(.bq-deep) section.wt { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 12px; align-items:baseline; padding:13px 20px 13px 0; } .bq:not(.bq-deep) .wt-face { display:contents; }
+    main.doc.wide .bq:not(.bq-deep) section.wt > h2.wt-name { color:var(--ink); font-size:var(--fs-body); }
+    .bq:not(.bq-deep) .wt-face .fig { max-width:190px; font-size:var(--fs-body); font-weight:600; letter-spacing:-.01em; line-height:1.3; text-align:right; } .bq:not(.bq-deep) .wt-face .fig small { margin-left:4px; font-weight:400; }
+    .bq:not(.bq-deep) .wt-face .say, .bq:not(.bq-deep) section.wt > .wt-body { grid-column:1 / -1; } .bq:not(.bq-deep) button.wt-h::after { position:absolute; right:2px; top:20px; margin:0; } }
+  .bq-glance:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 24px; margin:12px 0 4px; }
   .bq-glance div { min-width:0; } .bq-glance dt { font-size:var(--fs-meta); color:var(--muted); } .bq-glance dd { margin:0; font-weight:600; font-size:var(--fs-head); letter-spacing:-.015em; font-variant-numeric:tabular-nums; }
-  @media (max-width:619px) { main.doc .bq-glance:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; } main.doc.wide section.bq + section.co { margin-top:32px; } }
+  @media (max-width:619px) { .bq-glance:not([hidden]) { column-gap:14px; } main.doc.wide section.bq + section.co { margin-top:32px; } }
   @media print { html .bq-deep .wt-body { padding:0 !important; } section.bq-deep { color:var(--ink); --on:var(--ink); --soft:var(--muted); --rule:var(--line); margin:16px 0; } section.bq-deep::before, section.bq-deep::after { display:none; } }
 </style>"""
 
@@ -249,19 +257,15 @@ GLANCE_SCRIPT = """<script>(() => { const g = document.querySelector('.bq-glance
   if (new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) !== g.dataset.day) g.hidden = true; })();</script>"""
 
 
-def glance(site: dict, water: str, at: tuple[float, float] | None, now: datetime) -> str:
-    """The page in up to four figures under its name: the official rating or last test, the day's highest wave, the
-    water's temperature, and sunrise and sunset. They leave when the reader's day is no longer the build's. Each is a figure the page gives further down, with its source and how far to trust it."""
-    from dipcast import coast_hours
+def glance(site: dict, at: tuple[float, float] | None, now: datetime) -> str:
+    """The page in up to three figures under its name: the official rating or last test, the water's temperature, and
+    sunrise and sunset. The waves are straight under it. They leave when the reader's day is no longer the build's. Each is a figure the page gives further down, with its source and how far to trust it."""
     rows = []
     r = site.get("rating")
     if r and r.get("value"):
         rows.append((f"Rated in {r['year']}", escape(str(r["value"]))))
     elif (site.get("indicator") or {}).get("code") in ("Excellent", "Good", "Satisfactory", "Poor"):
         rows.append(("Last water test", escape(site["indicator"]["code"])))
-    got = ((coast_hours.daily(now) or {}).get("waters") or {}).get(water)
-    if got:
-        rows.append(("Waves today", "Hardly any" if got[0] < 0.05 else f"Up to {got[0]:.1f}&nbsp;m"))
     st, today = site.get("sea_temp") or {}, now.astimezone(UK).date().isoformat()
     t = next((x[1] for x in st.get("days") or [] if x[0] == today), None)
     e = site.get("water_temp_est")
@@ -271,5 +275,5 @@ def glance(site: dict, water: str, at: tuple[float, float] | None, now: datetime
         rows.append(("Water, estimate", f'{e["temp_c"]}&nbsp;°C'))
     light = daylight.days(*at, now, 1) if at else []
     if light:
-        rows.append(("Sunrise and sunset", f'{light[0]["sunrise"]} and {light[0]["sunset"]}'))
+        rows.append(("Daylight", f'{light[0]["sunrise"]} to {light[0]["sunset"]}'))
     return (f'<dl class="bq-glance" data-day="{today}">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>" + GLANCE_SCRIPT) if len(rows) > 1 else ""

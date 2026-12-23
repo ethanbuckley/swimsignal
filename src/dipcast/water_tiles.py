@@ -438,8 +438,7 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
     wet, dry = h["after_rain"], h.get("dry") or {}
     years = str(h["first_year"]) if h["first_year"] == h["last_year"] else f'{h["first_year"]} to {h["last_year"]}'
     mm, n = f'{rule["after_rain_mm"]:g}', wet.get("over_500") or 0
-    said = (f'Past E. coli samples here after {mm} mm or more of rain in the 2 days before, {years}.'
-            + (f' After 2 dry days, {dry.get("over_500") or 0} of {dry["samples"]:,}.' if dry.get("samples") else ""))
+    said = f'Past E. coli samples here after {mm} mm or more of rain in the 2 days before, {years}.'
     face = (_fig(f'{n:,}', f'of {wet["samples"]:,} over 500') + _say(escape(said))
             + beach_quality.rain_figure((n, wet["samples"]), (dry.get("over_500") or 0, dry["samples"]) if dry.get("samples") else None, mm))
     what = (f'<p>Of {wet["samples"]:,} past samples here taken after {mm} mm or more of rain in the 2 days before, '
@@ -456,8 +455,12 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
 
 def _nearest(site: dict) -> str:
     """The nearest overflow that spilled, on the tile's face: its name, how far, and when."""
-    rows = coastal_spills.facts(site)
-    return _say(f"Nearest: {rows[0]}.") if rows else ""
+    rows = (site.get("spills_nearby") or {}).get("spilled_list") or []
+    if not rows:
+        return ""
+    x = rows[0]
+    when = "still spilling at the last update" if x.get("running") else f'ended {coastal.when(x["end"])}' if x.get("end") else "end not given"
+    return _say(f'Nearest: <b>{escape(x.get("name") or "an overflow with no name on record")}</b>, {x["km"]:g}&nbsp;km, {when}.')
 
 
 def overflows_tile(site: dict, at: tuple[float, float] | None = None) -> str:
@@ -809,8 +812,7 @@ def lead(ids: set[str]) -> str:
     has += ["the sewage overflows near here"] if "overflows" in ids else []
     has += ["rain"] if ids & {"rain", "rain-word", "gauges"} else []
     said = _cap(", ".join(has[:-1]) + " and " + has[-1] if len(has) > 1 else "".join(has) or "What is known of the water")
-    return (said + ". " + ("Most samples are taken from May to September. " if "samples" in ids else "")
-            + "None of it is a test of today's water.")
+    return said + (". Most samples are taken from May to September" if "samples" in ids else "") + ". Not a test of today's water."
 
 
 def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: datetime,
@@ -866,17 +868,17 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
-            f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
-            'today\'s advice, the signs and the full record.</p>',
+            *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
+                                'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, *([beach_quality.glance(site, site["id"], at, now)] if hours else []), '<div class="td-line" id="today-line"></div>']
+            *view, *([beach_quality.glance(site, at, now)] if hours else []), '<div class="td-line" id="today-line"></div>']
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
             '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
-            '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
+            '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid)]
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
                               "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "", today_slot(site, view, place)) if x))
 

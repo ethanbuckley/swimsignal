@@ -112,19 +112,22 @@ def test_the_page_names_which_forecast_is_missing_and_keeps_the_section_out_of_t
     html = beach.page()
     assert html.count('id="by-the-hour"') == 1 and html.index('id="by-the-hour"') < html.index('class="wt-grid"')
     said = words(html[html.index("<main"):html.index("</main>")])
-    assert "SwimSignal makes no pollution forecast for this water." in said and "makes no forecast for this water" not in said
-    assert "Check the official page and the signs before you swim." in said
+    assert "SwimSignal makes no pollution forecast here." in said and "makes no forecast for this water" not in said
+    assert "Check the Environment Agency's bathing water profile and the signs before you swim." in said
+    assert html.count('class="official"') == 1   # the official page, linked once at the top
+    assert c.DOI in html[html.index(">Sources</h2>"):] and "Crown copyright" in said and "https://open-meteo.com/" in html
     assert c.STYLE in html and c.SCRIPT in html and water_tiles.SCRIPT in html
 
 
 def test_the_words_hold_without_the_script_and_say_what_the_figures_are(monkeypatch):
     html = shown(monkeypatch)
     said = words(html)
-    assert "Predicted" in said and "Thu 10 Dec, 23:00" in said and "Waves about 0.7 m" in said
-    assert "Wind 12 mph from the west, gusts to 21 mph." in said
-    assert "In open water, less than 1 km from the beach." in said and "do not say if it is safe to swim" in said
+    assert "Predicted" in said and "Thu 10 Dec, 23:00" in said and "Waves, about 0.7 m" in said
+    assert "Wind 12 mph from the west, gusts to 21" in said
+    assert "Open water, less than 1 km from the beach. Waves can be higher or lower where you get in. Forecast made " in said and "do not say if it is safe to swim" in said
     assert "90 days in 100 for today and 86 for tomorrow" in said and "Weymouth Bay" in said
-    assert c.DOI in html and "Crown copyright" in said and "CC BY-SA 4.0" in said and "https://open-meteo.com/" in html
+    credit = " ".join(c.credits(WATER))   # in the page's Sources, in view
+    assert c.DOI in credit and "Crown copyright" in credit and "CC BY-SA 4.0" in credit and "https://open-meteo.com/" in credit
     assert not beach.LEVEL.search(html) and "safe to swim." not in said.replace("do not say if it is safe to swim.", "")
     elsewhere = words(shown(monkeypatch, nation="wales"))
     assert "All of those buoys are in England. We have not tested the waves here." in elsewhere and "Weymouth" not in elsewhere
@@ -243,8 +246,8 @@ def test_the_picture_says_its_date_and_credit_and_a_water_without_one_is_as_befo
     html = pictured(monkeypatch)
     said = words(html)
     assert f'src="water/pictures/{WATER}.webp"' in html and 'loading="lazy"' in html and "left:50.0%;top:50.0%" in html
-    assert "The picture is from 12 July 2025: it shows the place, not today's sea." in said
-    assert "Contains modified Copernicus Sentinel data 2025." in said and "do not show rip currents" in said
+    assert "Picture from 12 Jul 2025, not today's sea." in said
+    assert "contains modified Copernicus Sentinel data 2025." in " ".join(c.credits(WATER)) and "do not show rip currents" in said
     monkeypatch.undo()
     bare = shown(monkeypatch)
     assert "co-pic" not in bare and "Arrows on the picture" not in bare and data(bare)["pic"] is None

@@ -10543,18 +10543,26 @@ below sixteen other tiles or inside a sheet. Code: `beach_quality.py`, `beach_qu
   full bar is every sample, so a small share looks small.
 - **Overflows name the nearest that spilled** and give the count for the last full year within 2 km, England only, from the
   Environment Agency's annual returns (**new**). A monitor that worked under nine tenths of the year is left out and said to be.
-- **Rain to come** (**new**): "A forecast of rain, not of the water." No beach has a pollution forecast (**already decided**).
+- **Rain to come** (**new**): "Not a forecast of the water." No beach has a pollution forecast (**already decided**).
   A tile now says so, and why.
 - **A sample has its age** (**new**). Where the source did not answer, the newest sample in our copy of the record is
   shown, with those words. It was "Unavailable" at every Irish beach with September results on file.
-- **Up to four figures under the name** (**new**): rating or last test, waves, water, sunrise and sunset. They hide themselves
-  when the reader's day is no longer the build's.
+- **Up to three figures under the name** (**new**): rating or last test, water, daylight. They hide themselves when the
+  reader's day is no longer the build's. The waves come straight after.
 - **"Before you get in"** (**new**): cold water in the RNLI's words, and weever fish and jellyfish in the NHS's and RNLI's.
   They differ on covering a weever wound; we follow the NHS, which says not to. It says we do not know what is in the
   water today.
 - **"Research Lab" on a beach's page is now "Samples after rain"** (**reversing** the name; the link stays).
-- **The opening is a paragraph shorter** (**reversing** its length). It keeps that we make no pollution forecast, the
-  official page and the signs.
+- **The opening is one sentence and a half** (**reversing** its length). It keeps that we make no pollution forecast, the
+  link to the official page, and the signs.
+- **Fewer words and boxes** (later on 23 December, on Ethan's "still a bit text filled, blocky and cumbersome"). "Waves and
+  wind" loses its box, and its sentences are now three figures, waves, wind and the tide's stream, that follow the slider.
+  "Every hour", "Nearby beaches" and "How far to trust it" are small buttons in one row (all **reversing** "By the hour").
+  The other groups are lists with a line between, on a phone the name on the left and the figure on the right
+  (**reversing** the boxed tile, on every bathing water's page).
+  "Predicted", the distance offshore, "can be higher or lower where you get in", the picture's date and "not today's sea"
+  stay in view. The credits moved to Sources, on the same page.
+- **"Forecast made Tue 22 Dec"**, not "Forecast of" (**new**): the old words read as a forecast for a day already gone.
 
 On the map (**new**, after Home's own preview of 22 December):
 

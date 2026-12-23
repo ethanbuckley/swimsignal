@@ -39,7 +39,7 @@ def test_the_bars_after_rain_are_shares_of_every_sample():
 
 def test_rain_ahead_is_whole_days_and_a_missing_hour_drops_its_day(rain):
     fig = q.rain_ahead(beach.SITE["id"], NOW)
-    assert "Thursday 24" in fig and "A forecast of rain, not of the water." in fig
+    assert "Thursday 24" in fig and "Not a forecast of the water." in fig
     rain["r"][30] = None
     assert "Thursday" not in q.rain_ahead(beach.SITE["id"], NOW)
     assert q.rain_ahead("elsewhere", NOW) == ""

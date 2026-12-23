@@ -368,7 +368,7 @@ def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
     html = main_of(page(site))
     t = tiles_of(html)
     assert face(page(site), "lab") == ("3 of 32 over 500 Past E. coli samples here after 10 mm or more of rain in the 2 days "
-                                        "before, 2012 to 2026. After 2 dry days, 2 of 96. After 10 mm or more 3 of 32 After 2 dry days 2 of 96")
+                                        "before, 2012 to 2026. After 10 mm or more 3 of 32 After 2 dry days 2 of 96")
     assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "in the Research Lab" in t["lab"]
     by_rain = "Past samples here by rain, 2012–2026"
     assert text(html).count(by_rain) == 1 and by_rain in text(t["rain"])
