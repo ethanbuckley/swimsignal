@@ -19,6 +19,7 @@
 'use strict';
 const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 const UK = 'Europe/London';
 const hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dayWord = t => new Date(t).toLocaleDateString('en-GB', { timeZone: UK, weekday: 'short', day: 'numeric', month: 'short' });
@@ -74,9 +75,9 @@ function waterOf(s, iso, today) {
 function airOf(s, iso) {
   const w = s.weather && (s.weather.days || []).find(x => x.date === iso);
   if (!w || !isNum(w.tmax)) return { said: 'no figure', wind: null, why: 'No weather forecast for this day.' };
-  const wind = isNum(w.wind_kmh) ? w.wind_kmh : null, gust = isNum(w.gust_kmh) ? w.gust_kmh : null;
+  const wind = isNum(w.wind_kmh) ? mph(w.wind_kmh) : null, gust = isNum(w.gust_kmh) ? mph(w.gust_kmh) : null;
   return { said: `${Math.round(w.tmax)}°`, wind: wind === null ? null : `${Math.round(wind)}`,
-    why: `Air up to ${Math.round(w.tmax)} °C${wind === null ? '' : `, wind ${Math.round(wind)} km/h${gust === null ? '' : ` with gusts to ${Math.round(gust)}`}`}, all forecast.${w.sunrise ? ` Light from ${w.sunrise} to ${w.sunset}.` : ''}` };
+    why: `Air up to ${Math.round(w.tmax)} °C${wind === null ? '' : `, wind ${wind} mph${gust === null ? '' : ` with gusts to ${gust}`}`}, all forecast.${w.sunrise ? ` Light from ${w.sunrise} to ${w.sunset}.` : ''}` };
 }
 
 // Where each input is from and how old it is. Every line is a fact with a time; "older than usual" only where the page's
@@ -129,7 +130,7 @@ function cell(c, key, m) {
   if (key === 'water') return `<span class="fd-v ${c.water.v === null ? 'none' : 'est'}">${esc(c.water.said)}</span>`;
   return `<span class="fd-v${c.air.wind === null ? ' none' : ''}">${esc(c.air.said)}${c.air.wind !== null ? `<small>${esc(c.air.wind)}</small>` : ''}</span>`;
 }
-const rowNote = { level: 'the day strip\'s level', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind km/h' };
+const rowNote = { level: 'the day strip\'s level', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind mph' };
 
 function html(m, pick, linkFor) {
   if (!m) return '';

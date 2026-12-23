@@ -779,7 +779,7 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   const words = ['Low', 'Moderate', 'High', 'Very high'];
   DAYS.slice(0, 4).forEach((day, i) => {
     const x = M.chatTextOf(s, day, d, NOW, U + day);
-    assert.equal(x, `River Aire, Somewhere, ${['Tue 24 Nov', 'Wed 25 Nov', 'Thu 26 Nov', 'Fri 27 Nov'][i]}: ${words[i]} risk from sewage spills (SwimSignal forecast, not a water test). High 7°, wind 15 km/h, light 07:43 to 16:01. ${U + day}`);
+    assert.equal(x, `River Aire, Somewhere, ${['Tue 24 Nov', 'Wed 25 Nov', 'Thu 26 Nov', 'Fri 27 Nov'][i]}: ${words[i]} risk from sewage spills (SwimSignal forecast, not a water test). Air up to 7°, wind 9 mph, light 07:43 to 16:01. ${U + day}`);
     assert.equal(x.match(/not a water test/g).length, 1);
     assert.ok(x.includes(M.answer(s, day, d, NOW).head), "the page's own headline");
   });
