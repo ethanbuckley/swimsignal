@@ -1,0 +1,623 @@
+{
+ "note": "Paid open-water swimming venues, each read on its own website. No SwimSignal forecast. Facts are summaries, not quotations.",
+ "venues": [
+  {
+   "id": "venue-bishopton-lake",
+   "name": "Bishopton Lake (North East Wake Park)",
+   "town": "Bishopton, Stockton",
+   "country": "England",
+   "postcode": "TS21 1EY",
+   "lat": 54.579,
+   "lon": -1.4293,
+   "url": "https://www.northeastwakepark.co.uk/book-online/open-water-swimming",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May to Oct",
+     "Ends early October."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Swimming",
+     "100 m",
+     "You must be able to swim it."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright cap."
+    ]
+   ]
+  },
+  {
+   "id": "venue-bray-lake",
+   "name": "Bray Lake",
+   "town": "Maidenhead",
+   "country": "England",
+   "postcode": "SL6 2EB",
+   "lat": 51.4988,
+   "lon": -0.682,
+   "url": "https://www.braylakeswimming.com/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "Set days. Times change with daylight."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Swimming",
+     "250 m",
+     "If you are new to open water."
+    ],
+    [
+     "Age",
+     "Under 16",
+     "Needs a junior waiver."
+    ]
+   ]
+  },
+  {
+   "id": "venue-allerthorpe-lakeland-park",
+   "name": "Allerthorpe Lakeland Park",
+   "town": "Pocklington",
+   "country": "England",
+   "postcode": "YO42 4RL",
+   "lat": 53.9049,
+   "lon": -0.8114,
+   "url": "https://allerthorpelakelandpark.co.uk/watersports/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Mornings",
+     "Tuesday to Sunday."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Or pay when you arrive."
+    ]
+   ]
+  },
+  {
+   "id": "venue-hatfield-outdoor-activity-centre",
+   "name": "Hatfield Outdoor Activity Centre",
+   "town": "Hatfield, Doncaster",
+   "country": "England",
+   "postcode": "DN7 6EQ",
+   "lat": 53.583,
+   "lon": -0.9881,
+   "url": "https://www.dclt.co.uk/hatfield-outdoor-activity-centre-campsite/activities-watersports/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Tue, Thu, Sat",
+     "Evenings midweek, Saturday mornings."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Through Swim Your Swim."
+    ],
+    [
+     "Swimming",
+     "Test route",
+     "Before the longer course."
+    ],
+    [
+     "Age",
+     "8+",
+     "Children swim with a competent adult."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "Orange, green or yellow."
+    ]
+   ]
+  },
+  {
+   "id": "venue-ellerton-park",
+   "name": "Ellerton Park",
+   "town": "Scorton, Richmond",
+   "country": "England",
+   "postcode": "DL10 6AP",
+   "lat": 54.3742,
+   "lon": -1.606,
+   "url": "http://www.ellertonpark.com/watersports",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Wed to Sun",
+     "Winter hours, 2026."
+    ],
+    [
+     "Age",
+     "Adults",
+     "Children only in coached clubs."
+    ],
+    [
+     "Swimming",
+     "Buddy up",
+     "Swim with a partner. The lake is deep."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "Bright, and compulsory."
+    ]
+   ]
+  },
+  {
+   "id": "venue-foxlake",
+   "name": "Foxlake Adventures",
+   "town": "Dunbar",
+   "country": "Scotland",
+   "postcode": "EH42 1XF",
+   "lat": 55.9986,
+   "lon": -2.575,
+   "url": "https://www.foxlake.co.uk/swim",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May 2027",
+     "Swims return. Thursdays and Saturdays."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Swimming",
+     "300 m",
+     "You must be able to swim it."
+    ],
+    [
+     "Age",
+     "10+",
+     ""
+    ],
+    [
+     "Kit",
+     "Swim cap",
+     "Compulsory."
+    ]
+   ]
+  },
+  {
+   "id": "venue-h2o-rampage",
+   "name": "H2O Rampage, Westmill Farm",
+   "town": "Ware",
+   "country": "England",
+   "postcode": "SG12 0ES",
+   "lat": 51.8261,
+   "lon": -0.0575,
+   "url": "https://www.h2orampage.co.uk/openwaterswimminginformation",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May 2027",
+     "From 30 May. Tue to Thu and weekends."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Swimming",
+     "Deep water",
+     "Very few places to touch the bottom."
+    ]
+   ]
+  },
+  {
+   "id": "venue-kernow-adventure-park",
+   "name": "Kernow Adventure Park, Kessel Quarry",
+   "town": "Penryn",
+   "country": "England",
+   "postcode": "TR10 9BZ",
+   "lat": 50.162,
+   "lon": -5.1663,
+   "url": "https://www.kernowadventurepark.com/open-water-swimming",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Daily",
+     "On the hour. Book first."
+    ],
+    [
+     "Swimming",
+     "200 m",
+     "You must be able to swim it. No lifeguard."
+    ],
+    [
+     "Age",
+     "16+",
+     "Under-18s need an adult in the water."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "If you have no wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-lake-32",
+   "name": "Lake 32 Outdoor Centre",
+   "town": "Shorncote, Cirencester",
+   "country": "England",
+   "postcode": "GL7 6DF",
+   "lat": 51.6614,
+   "lon": -1.9634,
+   "url": "https://lake32.co.uk/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "Booking",
+     "Time slot",
+     "Members or pay-as-you-go."
+    ],
+    [
+     "Swimming",
+     "Induction",
+     "Offered for open water."
+    ]
+   ]
+  },
+  {
+   "id": "venue-aztec-upton-warren",
+   "name": "Aztec Adventure, Upton Warren",
+   "town": "Bromsgrove",
+   "country": "England",
+   "postcode": "B61 7ER",
+   "lat": 52.3023,
+   "lon": -2.1022,
+   "url": "https://www.aztecadventure.co.uk/activities/open-water-swimming",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May to Sep",
+     "Wednesday evenings, 5 May to 8 Sept 2027."
+    ],
+    [
+     "Booking",
+     "Online",
+     "No walk-ins."
+    ],
+    [
+     "Age",
+     "18+",
+     "Competent swimmers."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Wetsuit compulsory below 16 °C."
+    ]
+   ]
+  },
+  {
+   "id": "venue-boundary-water-park",
+   "name": "Boundary Water Park",
+   "town": "Allostock",
+   "country": "England",
+   "postcode": "CW4 8HT",
+   "lat": 53.2318,
+   "lon": -2.383,
+   "url": "https://www.uswimopenwater.com/boundary-water-park",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "April 2027",
+     "Swims return. Summer: Thursdays and Sundays."
+    ],
+    [
+     "Kit",
+     "Wetsuit hire",
+     "No need to book it."
+    ]
+   ]
+  },
+  {
+   "id": "venue-llandegfedd",
+   "name": "Llandegfedd Reservoir",
+   "town": "Pontypool",
+   "country": "Wales",
+   "postcode": "NP4 0SY",
+   "lat": 51.6795,
+   "lon": -2.9668,
+   "url": "https://llandegfedd.co.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "Booking",
+     "Sessions only",
+     "Book before you go."
+    ],
+    [
+     "Swimming",
+     "Lifeguarded",
+     "No swimming outside these sessions."
+    ]
+   ]
+  },
+  {
+   "id": "venue-milton-country-park",
+   "name": "Milton Country Park",
+   "town": "Cambridge",
+   "country": "England",
+   "postcode": "CB24 6AZ",
+   "lat": 52.2371,
+   "lon": 0.158,
+   "url": "https://www.miltoncountrypark.org/ows",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Saturdays",
+     "Winter swims, 10 to 11am, from October 2026."
+    ],
+    [
+     "Booking",
+     "NOWCA",
+     ""
+    ],
+    [
+     "Swimming",
+     "Induction",
+     "Before your first swim."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "Compulsory in winter."
+    ]
+   ]
+  },
+  {
+   "id": "venue-tilgate-park",
+   "name": "Tilgate Park lake",
+   "town": "Crawley",
+   "country": "England",
+   "postcode": "",
+   "lat": 51.0958,
+   "lon": -0.178,
+   "url": "https://tilgateparkwatersports.co.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Apr to Sep",
+     "Saturdays, 8 to 10am, in 2026."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Or pay on the day."
+    ],
+    [
+     "Swimming",
+     "400 m course",
+     "Round four buoys."
+    ]
+   ]
+  },
+  {
+   "id": "venue-swim-heron",
+   "name": "Swim Heron",
+   "town": "Wraysbury",
+   "country": "England",
+   "postcode": "TW19 6HW",
+   "lat": 51.447,
+   "lon": -0.5287,
+   "url": "https://swimheron.co.uk/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "From May",
+     "Mon, Wed and weekends, 2026."
+    ],
+    [
+     "Booking",
+     "ACTiO app",
+     ""
+    ],
+    [
+     "Age",
+     "Under 16",
+     "Must swim 500 m, with an adult."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat."
+    ]
+   ]
+  },
+  {
+   "id": "venue-trifarm-boreham",
+   "name": "Trifarm",
+   "town": "Boreham, Chelmsford",
+   "country": "England",
+   "postcode": "CM3 3EJ",
+   "lat": 51.7574,
+   "lon": 0.5457,
+   "url": "https://trifarm.co.uk/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "Booking",
+     "Online",
+     "Book your swim."
+    ]
+   ]
+  },
+  {
+   "id": "venue-worcester-lakeside",
+   "name": "University of Worcester Lakeside",
+   "town": "Holt Heath",
+   "country": "England",
+   "postcode": "WR6 6NH",
+   "lat": 52.2542,
+   "lon": -2.2506,
+   "url": "https://www.worcester.ac.uk/life/campus-facilities/lakeside-campus/lakeside-outdoor-activities.aspx",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May to Jul",
+     "Saturdays, 8 to 10am."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ]
+   ]
+  },
+  {
+   "id": "venue-stanwick-lakes",
+   "name": "Stanwick Lakes",
+   "town": "Stanwick",
+   "country": "England",
+   "postcode": "NN9 6GY",
+   "lat": 52.3336,
+   "lon": -0.5814,
+   "url": "https://stanwicklakes.org.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May to Sep",
+     "Friday evenings, in 2026."
+    ],
+    [
+     "Booking",
+     "Book first",
+     "No drop-ins."
+    ],
+    [
+     "Age",
+     "12+",
+     "Rules for under-18s."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat."
+    ]
+   ]
+  },
+  {
+   "id": "venue-new-forest-water-park",
+   "name": "New Forest Water Park",
+   "town": "Fordingbridge",
+   "country": "England",
+   "postcode": "SP6 2EY",
+   "lat": 50.8969,
+   "lon": -1.7824,
+   "url": "https://www.newforestwaterpark.co.uk/activities/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Tue to Sun",
+     "2026 sessions."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Age",
+     "10+",
+     ""
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat, both compulsory."
+    ]
+   ]
+  },
+  {
+   "id": "venue-horseshoe-lake",
+   "name": "Horseshoe Lake Activity Centre",
+   "town": "Sandhurst",
+   "country": "England",
+   "postcode": "GU47 8JW",
+   "lat": 51.3525,
+   "lon": -0.8233,
+   "url": "https://horseshoelakeactivitycentre.co.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Weekends",
+     "Mornings, plus some summer evenings. 2026."
+    ],
+    [
+     "Booking",
+     "Book first",
+     "Sign the waiver."
+    ],
+    [
+     "Age",
+     "8+",
+     "Under-16s need an adult in the water and must swim 50 m."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "Children also need a tow float."
+    ]
+   ]
+  },
+  {
+   "id": "venue-activities-away-lincoln",
+   "name": "Activities Away",
+   "town": "South Hykeham, Lincoln",
+   "country": "England",
+   "postcode": "LN6 9NW",
+   "lat": 53.1817,
+   "lon": -0.6223,
+   "url": "https://www.owswim.uk/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "Booking",
+     "Members",
+     "After an induction."
+    ],
+    [
+     "When",
+     "Winter closed",
+     "To new inductions, 2026."
+    ]
+   ]
+  }
+ ]
+}

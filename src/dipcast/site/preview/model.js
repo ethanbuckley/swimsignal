@@ -955,7 +955,7 @@ function findWaters(waters, q, max = 6) {
   if (f.length < 3 || !Array.isArray(waters)) return [];
   const hit = waters.filter(w => wordsMatch(words, wordsOf(w[0]), false));
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
-    .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
+    .slice(0, max).map(w => ({ name: w[0], id: w[1], where: waterWhere(w) }));
 }
 // water/index.json less any water that is a forecast place under its own id, or 'bw-' and it (water_pages.forecast_place):
 // the Scotland trial's Dores, Loch Morlich and Luss Bay (11 December 2026). The map and the search show each as that
@@ -966,9 +966,13 @@ function outsideWaters(waters, spots) {
 }
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
+// A paid venue says so wherever it is listed among the official waters.
+const waterWhere = w => w[5] === 'venue' ? `Paid venue, ${w[2]}` : w[2];
+// Rows that name a venue in `where`: the headings and notes over them then say venues too.
+const hasVenue = rows => rows.some(w => String(w.where).startsWith('Paid venue'));
 function watersNear(waters, at, maxMiles = 15, n = 4) {
   if (!Array.isArray(waters) || !at) return [];
-  return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+  return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km).slice(0, n);
 }
 // A beach's waves on a day (water/index.json's "waves", coast_hours.daily): the highest from 07:00 to 19:00 in open water
@@ -1008,10 +1012,10 @@ function seaNear(waters, at, maxMiles = 20, n = 8) {
 // nearest first. kind: the plan's choice of water; a lake or a river plan takes that kind alone, and a plan for the
 // sea or for designated bathing waters takes none. `count` is how many there are before the cut.
 function inlandNear(waters, at, maxMiles = 20, n = 6, kind = 'all') {
-  const takes = { all: ['lake', 'river', 'inland'], lake: ['lake'], river: ['river'] }[kind];
+  const takes = { all: ['lake', 'river', 'inland', 'venue'], lake: ['lake', 'venue'], river: ['river'] }[kind];
   if (!takes || !Array.isArray(waters) || !at) return { rows: [], count: 0 };
   const all = waters.filter(w => takes.includes(w[5]) && Number.isFinite(w[3]) && Number.isFinite(w[4]))
-    .map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+    .map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
@@ -1022,7 +1026,7 @@ function watersByPlaces(waters, places, maxMiles = 10, n = 8) {
   const all = [];
   for (const w of waters) { if (!Number.isFinite(w[3]) || !Number.isFinite(w[4])) continue;
     let best = null; for (const p of places) { const km = kmBetween(p, { lat: w[3], lon: w[4] }); if (!best || km < best.km) best = { km, p }; }
-    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: w[2], km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
+    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: waterWhere(w), km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
   all.sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
@@ -1329,7 +1333,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, hasVenue, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
