@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, RIVERS = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
@@ -520,6 +520,49 @@ function wlQuick(s, day) {
     ${figs.length ? `<dl class="w-qfigs" aria-label="${esc(when)}">${figs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     <a class="w-qgo" href="${link({ id: s.id, day })}">Full forecast</a>`;
 }
+// The same for a beach or other official water (water/quick.json, src/dipcast/beach_quick.py, and the waves of
+// water/index.json). It leads with what is known there on the day shown: any official advice, the waves, wind, high
+// water and sea. Then the official rating or last test, and the overflows near it. Every figure is one its own page
+// gives; one it does not have is left out, and no colour or word here says a beach is good or bad to swim at.
+const beachRow = id => (BEACHES && BEACHES.waters && BEACHES.waters[id]) || {};
+function beachFigs(id, day) {
+  const b = beachRow(id), m = WATERS ? P.seaWaves(WATERS.waves, id, day) : null, high = b.g ? P.nextHigh(BEACHES.tides[b.g], day, now()) : null, figs = [];
+  if (m !== null) figs.push(['Waves, up to', m < 0.05 ? 'Hardly any' : `${m.toFixed(1)} m`]);
+  if (b.w && isNum(b.w[day])) figs.push(['Wind, up to', `${b.w[day]} mph`]);
+  if (high) figs.push([`High water, ${b.g}`, high]);
+  if (b.t && isNum(b.t[day])) figs.push(['Sea, modelled', `${b.t[day]}°`]); else if (b.e && isNum(b.e[day])) figs.push(['Water, estimate', `${b.e[day]}°`]);
+  return figs.length ? `<dl class="w-qfigs" aria-label="${esc(capFirst(dayWord(day)))}">${figs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+}
+function beachFacts(id, day) {
+  const b = beachRow(id), said = day === today() ? P.spillsNear(b.s, now()) : null;
+  const rows = [b.r ? [`Official rating${b.r[1] ? `, ${b.r[1]}` : ''}`, b.r[0]] : b.i ? [`Last official test, ${P.shortDate(b.i[1])}`, b.i[0]] : null, said].filter(Boolean);
+  return rows.length ? `<dl class="w-qrows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+}
+const beachAdvice = id => { const a = beachRow(id).a; return a ? `<p class="w-qadvice">${esc(a)}</p>` : ''; };
+function beachQuick(w, day) {
+  return `<div class="w-qhead"><div><b class="w-qname">${esc(w[0])}</b><span class="meta">${w[5] === 'sea' ? 'Beach' : 'Bathing water'} in ${w[2].startsWith('Republic') ? 'the ' : ''}${esc(w[2])}, ${esc(dayWord(day))}</span></div></div>
+    ${beachAdvice(w[1])}${beachFigs(w[1], day)}${beachFacts(w[1], day)}<a class="w-qgo" href="water/${encodeURIComponent(w[1])}/">Open its page</a>`;
+}
+// The map's preview under the mouse, beside its dot on the side with room. It stays while the mouse is on it, and Escape
+// shuts it. Not drawn for a finger, whose tap opens the place's card.
+let mapQuickOff = 0;
+function mapQuickShut() { clearTimeout(mapQuickOff); mapQuickOff = 0; const box = document.getElementById('map-quick'); if (box) { box.hidden = true; box.innerHTML = ''; } }
+function mapQuick(id, at, now_) {
+  const box = document.getElementById('map-quick'); if (!box) return;
+  if (!id) { if (now_) mapQuickShut(); else if (!mapQuickOff) mapQuickOff = setTimeout(() => { mapQuickOff = 0; if (!box.matches(':hover')) mapQuickShut(); }, 250); return; }
+  if (quickBy !== 'mouse' || id === mapPick) return;
+  const w = id.startsWith('water:') ? WATERS && WATERS.waters.find(x => 'water:' + x[1] === id) : null, s = w ? null : spotOf(id); if (!w && !s) return;
+  clearTimeout(mapQuickOff); mapQuickOff = 0;
+  box.innerHTML = w ? beachQuick(w, homeDay()) : wlQuick(s, homeDay()); box.hidden = false;
+  const map = box.parentNode.getBoundingClientRect(), wide = box.offsetWidth, tall = box.offsetHeight, right = at.x + at.r + 12, left = at.x - at.r - 12 - wide;
+  const beside = right + wide <= map.right - 12 ? right : left >= map.left + 12 ? left : null, over = at.y - at.r - 12 - tall, under = at.y + at.r + 12;
+  // In a narrow window it goes over or under the dot, never on it: the dot has to stay free to press.
+  const y = beside !== null ? Math.max(map.top + 12, Math.min(map.bottom - tall - 12, at.y - tall / 2)) : over >= map.top + 12 ? over : under + tall <= map.bottom - 12 ? under : null;
+  if (y === null) { mapQuickShut(); return; }
+  box.style.left = `${(beside !== null ? beside : Math.max(map.left + 12, Math.min(map.right - wide - 12, at.x - wide / 2))) - map.left}px`; box.style.top = `${y - map.top}px`;
+}
+document.addEventListener('pointerout', e => { const box = e.target.closest && e.target.closest('#map-quick'); if (box && !(e.relatedTarget && box.contains(e.relatedTarget))) mapQuick(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') mapQuickShut(); });
 // The places' photos are Geograph's and others', under licences that ask for the photographer's name: every photo on
 // the page is credited in one fold, as the earlier home page did.
 const nxCredits = ids => { const used = [...new Set(ids)].map(id => [id, photoOf(id)]).filter(([id, p]) => p && spotOf(id));
@@ -762,7 +805,8 @@ function nxMap() {
           <button type="button" class="nx-fab" data-do="jump" data-to="nx-filter" aria-label="Filter places${hidden ? `: ${hidden} hidden` : ''}">${NX_IC.filter}${hidden ? '<span class="nx-badge" aria-hidden="true"></span>' : ''}</button></div>
         <nav class="nx-mdays daytabs" aria-label="Day shown"><ol>${dates().map(d => `<li><a class="daytab${d === day ? ' on' : ''}" href="${link({ view: 'map', day: d })}" data-day="${d}"${d === day ? ' aria-current="true"' : ''} aria-label="${esc(daySaid(d))}">${P.headDay(d) === 'today' ? 'Today' : `${esc(P.tabName(d))} ${new Date(d + 'T12:00:00').getDate()}`}</a></li>`).join('')}</ol></nav>
         ${stale()}</div>
-      <div id="map-card" class="nx-msheet" aria-live="polite">${nxMapCard(day, t)}</div></div>
+      <div id="map-card" class="nx-msheet" aria-live="polite">${nxMapCard(day, t)}</div>
+      <div id="map-quick" class="w-quickview" hidden></div></div>
     ${nxSheet('nx-layers', 'Layers', nxLayersBody(day))}
     ${nxSheet('nx-filter', 'Filter', `<fieldset class="nx-checks"><legend>Show places at</legend>${NX_LEVELS.map(([c, w]) => `<label><input type="checkbox" id="nxf-${c}" data-nxf="${c}"${NX_HIDE.has(c) ? '' : ' checked'}><i class="nx-dot ${c}" aria-hidden="true"></i>${esc(w)}</label>`).join('')}</fieldset>
       <p class="meta">Hidden places are only off the map. Each level is the forecast for sewage pollution ${esc(dayWord(day))}, not a safety check.</p>`)}
@@ -793,9 +837,12 @@ const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return 
     : `<li class="meta nx-moffer-none">No listed place matches “${esc(v)}”.</li>`; };
 function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
-  if (w) return `<div class="nx-card"><div class="nx-chead"><div class="nx-ctext"><h2><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a></h2><p class="meta">Bathing water in ${esc(w[2])}</p></div><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></div>
-    ${seaLine(w[1], day)}<p class="meta">No SwimSignal pollution forecast, so no level. Its page shows what the official source publishes, with dates.</p>${seaNote([w[1]], day)}
-    <div class="nx-cacts"><a class="nx-cta" href="water/${encodeURIComponent(w[1])}/">Open its page</a><button type="button" class="nx-ghost" data-do="water-save" data-id="${esc(w[1])}" data-name="${esc(w[0])}" aria-pressed="${savedWaters().some(x => x[0] === w[1])}">${IC.save}${savedWaters().some(x => x[0] === w[1]) ? 'Saved' : 'Save'}</button></div></div>`;
+  if (w) { const url = `water/${encodeURIComponent(w[1])}/`, pic = beachRow(w[1]).p, kept = savedWaters().some(x => x[0] === w[1]);
+    return `<div class="nx-card nx-beach${nxMapOpen ? ' open' : ''}">${pic ? `<a class="nx-cphoto" href="${url}" tabindex="-1" aria-hidden="true"><img class="nx-photo" src="water/pictures/${encodeURIComponent(w[1])}.webp" width="900" height="640" alt="" decoding="async"></a>` : ''}
+    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${url}">${esc(w[0])}</a></h2><p class="meta">${w[5] === 'sea' ? 'Beach' : 'Bathing water'} in ${w[2].startsWith('Republic') ? 'the ' : ''}${esc(w[2])}, ${esc(dayWord(day))}</p></div><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></div>
+    ${beachAdvice(w[1])}${beachFigs(w[1], day)}${beachFacts(w[1], day)}
+    <div class="nx-cacts"><a class="nx-cta" href="${url}">Open its page</a><button type="button" class="nx-ghost" data-do="water-save" data-id="${esc(w[1])}" data-name="${esc(w[0])}" aria-pressed="${kept}">${IC.save}${kept ? 'Saved' : 'Save'}</button></div>
+    <details class="w-qabout"><summary>About these figures</summary><p class="meta">Not advice on whether to swim. SwimSignal makes no pollution forecast here. Waves and wind are forecasts for open water off the beach, at their highest between 07:00 and 19:00. High water is the time at the gauge named, not at the beach.</p>${seaNote([w[1]], day)}${pic ? `<p class="meta">The picture is from ${esc(P.longDate(pic))} ${pic.slice(0, 4)}: it shows the place, not today's sea. Contains modified Copernicus Sentinel data ${pic.slice(0, 4)}.</p>` : ''}</details></div>`; }
   const s = mapPick && spotOf(mapPick);
   if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> forecast places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, a beach, or any river or lake.`)}</p>
     <button type="button" class="nx-mini" data-do="jump" data-to="nx-layers">${NX_IC.key}Key</button></div>`;
@@ -829,9 +876,10 @@ function nxMountMap() {
   const points = () => P.mapPoints(DATA.spots, day).filter(p => !NX_HIDE.has(p.cls) || p.id === mapPick);
   const card = () => { const c = document.getElementById('map-card'); if (c) c.innerHTML = nxMapCard(day); };
   const show = () => window.PVMap.home(slot, points(), mapPick, pick, here, tapWater, NX_LAYERS.waters ? waters() : [], ov);
-  const pick = id => { mapPick = id; mapSaid = ''; nxMapOpen = false; card(); show().catch(() => {}); if (id) { const g = document.querySelector('#map-card .nx-grab, #map-card h2 a'); if (g && !TOUCH) g.focus({ preventScroll: true }); } };
+  const pick = id => { mapPick = id; mapSaid = ''; nxMapOpen = false; mapQuickShut(); card(); show().catch(() => {}); if (id) { const g = document.querySelector('#map-card .nx-grab, #map-card h2 a'); if (g && !TOUCH) g.focus({ preventScroll: true }); } };
   nxShow = { show, card, pick };
-  window.PVMap.layers(NX_LAYERS);
+  window.PVMap.layers(NX_LAYERS); window.PVMap.hover(mapQuick);
+  if (!BEACHES) loadJson('water/quick.json').then(d => { BEACHES = d; if (mapPick) card(); }).catch(() => {});   // without it a beach says its name and waves
   show().then(() => { const w = slot.querySelector('.map-wait'); if (w) w.remove(); if (route.at && mapAt !== route.at.join()) { mapAt = route.at.join(); window.PVMap.homeTo({ lat: route.at[0], lon: route.at[1] }, 12); }
     window.PVMap.size();
     wantWaters(() => { if (route.view === 'map' && slot.isConnected) draw(); }); })

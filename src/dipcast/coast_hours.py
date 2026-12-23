@@ -493,7 +493,7 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
 {high}
 <p class="co-where">In open water, {where} from the beach. Waves can be higher or lower where you get in.</p>
 </div></div>
-<div class="co-near" hidden></div>
+<details class="co-near" hidden></details>
 <details class="co-all" hidden><summary>Every hour in a table</summary><div class="co-hours" tabindex="0" role="region" aria-label="Every hour in a table, scrolls sideways"></div></details>
 <details class="co-more"><summary>What this means and how far to trust it</summary>
 <h3>Waves</h3>
@@ -541,7 +541,7 @@ STYLE = """<style>
   .co-axis { display:flex; justify-content:space-between; margin:0 14px; color:var(--muted); font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   .co-axis span { width:0; display:flex; justify-content:center; }
   .co-near { border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
-  main.doc.wide .co-near h3 { margin:0 0 4px; } .co-near ul { list-style:none; margin:0; padding:0; } .co-near p { margin:8px 0 4px; }
+  .co-near ul { list-style:none; margin:0; padding:0; } .co-near p { margin:8px 0 4px; }
   .co-near li { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
   .co-plot:not(:has(.co-turn)) { height:104px; } .co-plot:not(:has(.co-turn)) svg { top:0; }
   .co-near li span { grid-column:1; color:var(--muted); font-size:var(--fs-note); } .co-near li b { grid-column:2; grid-row:1 / 3; align-self:center; font-variant-numeric:tabular-nums; }
@@ -637,7 +637,7 @@ SCRIPT = r"""<script>(() => {
       + (f.w ? row('Wind, mph', k => num(f.w[k])) + row('Gusts, mph', k => num(f.g[k])) + row('Wind from', k => f.f[k] === null ? '\u2013' : point(f.f[k])) : '')
       + (f.c ? row('Stream, mph', k => f.c[k].toFixed(1)) + row('Stream moves', k => f.b[k] === null ? 'hardly' : point(f.b[k])) : '') + '</tbody></table>';
     const near = f.near.filter(w => w[3][day] != null), box = $('.co-near'); box.hidden = !near.length; box.textContent = '';
-    if (near.length) { const h = document.createElement('h3'), ul = document.createElement('ul'), p = document.createElement('p');
+    if (near.length) { const h = document.createElement('summary'), ul = document.createElement('ul'), p = document.createElement('p');
       h.textContent = 'Waves at other beaches nearby ' + (day === today ? 'today' : 'tomorrow'); p.className = 'small'; p.textContent = 'Nearest first. Each is the highest from 07:00 to 19:00 in open water off that beach.';
       for (const w of near) { const li = document.createElement('li'), a = document.createElement('a'), m = document.createElement('span'), v = document.createElement('b');
         a.href = 'water/' + encodeURIComponent(w[1]) + '/'; a.textContent = w[0]; m.textContent = w[2]; v.textContent = w[3][day] < 0.05 ? 'Hardly any' : 'About ' + w[3][day].toFixed(1) + ' m'; li.append(a, m, v); ul.append(li); }

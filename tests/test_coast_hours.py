@@ -113,7 +113,7 @@ def test_the_page_names_which_forecast_is_missing_and_keeps_the_section_out_of_t
     assert html.count('id="by-the-hour"') == 1 and html.index('id="by-the-hour"') < html.index('class="wt-grid"')
     said = words(html[html.index("<main"):html.index("</main>")])
     assert "SwimSignal makes no pollution forecast for this water." in said and "makes no forecast for this water" not in said
-    assert "check the official page and the signs at the water before you swim" in said
+    assert "Check the official page and the signs before you swim." in said
     assert c.STYLE in html and c.SCRIPT in html and water_tiles.SCRIPT in html
 
 

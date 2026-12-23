@@ -123,8 +123,8 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
              'the signs at the water before you swim.')
     if sea and not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
-                '<p>SwimSignal makes no pollution forecast for this water. Nothing here tests today\'s water: check the '
-                'official page and the signs at the water before you swim.</p>']
+                '<p>SwimSignal makes no pollution forecast for this water. Check the official page and the signs before you '
+                'swim.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
