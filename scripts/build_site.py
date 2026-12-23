@@ -4730,7 +4730,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
-                                              + (["wildlife/"] if wildlife_page else []) + (["water/"] if water_ids else [])
+                                              + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
                                               + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
@@ -6999,6 +6999,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if ids:   # water/, every one of these pages as a plain link: without it some had no link from any page
         hub = water_pages.hub_page(directories, set(ids), MARK, root)
         (site / water_pages.FOLDER / "index.html").write_text(with_counter(with_phone_nav(hub), token))
+        from dipcast import beaches_page   # beaches/, where Home's Beaches button goes
+        (site / beaches_page.FOLDER).mkdir(parents=True, exist_ok=True)
+        (site / beaches_page.FOLDER / "index.html").write_text(with_counter(with_phone_nav(beaches_page.page(directories, set(ids), where, MARK, root)), token))
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
                                                                          ensure_ascii=False, separators=(",", ":")))

@@ -774,11 +774,16 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
     hours = "" if place else coast_hours.section(site["id"], at, now, nation, (near or {}).get("waters"), site["name"])   # above the tiles, not one of them
-    head = [f'<h1>{escape(site["name"])}</h1>',
+    sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
+    if hours and near:   # listed above with their waves, so not a second time under Nearby
+        near = {**near, "waters": [w for w in near["waters"] if w["id"] not in coast_hours.listed(near["waters"], now)]}
+    save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
+    head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
+            f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
-            *([] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]),
+            *([] if sea else save),
             *view, '<div class="td-line" id="today-line"></div>']
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',

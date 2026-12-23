@@ -188,7 +188,9 @@ def test_every_directorys_page_is_tiles_with_its_own_opening_and_every_line_kept
             main, prose = main_of(html), water_pages.body(nation, site, d[nation], None, None, NOW, None)
             assert water_tiles.HEAD in html and '<div class="wt-grid">' in main, site["id"]
             # The opening is the prose page's, word for word: each directory's framing as official information stays.
-            assert prose.split("\n<h2>")[0].split("\n")[:4] == main.split("</div></div>")[0].split('<div class="opening"><div>')[1].split("\n")[:4]
+            # A beach has one row over it: the way back to the list of beaches, and Save.
+            top = re.sub(r'^<div class="wt-top">.*?</div>\n', "", main.split('<div class="opening"><div>')[1], flags=re.S)
+            assert prose.split("\n<h2>")[0].split("\n")[:4] == top.split("</div></div>")[0].split("\n")[:4]
             new = text(main)
             for piece in pieces(prose):
                 heading = piece in {"On record for this water", "What these lines are", "Lifeguards",

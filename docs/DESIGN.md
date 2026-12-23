@@ -10493,6 +10493,26 @@ Ethan asked for a satellite view on every beach page, and for beach pages as com
 - **The direction of the waves and the stream are in the words too** (**new**), since the marks are hidden from a screen reader.
 - **Six days of weather below the tiles** (**new** here), in the same form as on a place's page. It has no pollution card.
 
+## A page for beaches (23 December 2026)
+
+Ethan: Home's Beaches button "takes you to plan a swim", beaches "should show on the map too", and the beach page "needs more
+refinement". Code: `src/dipcast/beaches_page.py`. Tests: `tests/test_beaches_page.py`.
+
+- **Home's Beaches button opens `beaches/`** (**reversing** "It opens Plan on its own 'Beaches and sea' filter", earlier the same
+  day). Plan showed nothing until a place was typed. The filter stays on Plan.
+- **Every sea water by country, then by stretch of coast, in folds** (**new**), each with its satellite picture and its highest wave
+  today and tomorrow. All five countries show in the first screen, since a reader took Wales, Scotland and Ireland to be missing.
+- **A box that finds a beach by name or coast, and Near me** (**new** here). A name that is not found links to Home's search,
+  which knows towns. The location stays in the browser.
+- **A to Z or nearest first, never by waves** (already decided). No colour or word says which is better. The page says there is no
+  pollution forecast.
+- **Beaches are on the map from the start** (**reversing** "Bathing waters start off", 19 December). Overflows still start off. The rings
+  keep no level and no level's colour, stay under the places' dots, and can be turned off in Layers.
+- **The map's search finds beaches** (**new**).
+- **On a beach's page, the way back to its country's list and Save share one row over the name** (**new**). The picture is about 30 px
+  nearer the top of a phone, with one more link than before.
+- **Beaches already listed with their waves are not listed again under Nearby** (**new**).
+
 ## Samples near the date (23 December 2026)
 
 Code: `src/dipcast/water_dates.py`, `waterDates` in `preview/model.js`, the Water row of `pnConds` in `preview/app.js`.
