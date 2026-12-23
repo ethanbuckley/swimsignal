@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-19T15:08:24+00:00",
+ "fetched_at": "2026-12-23T10:55:57+00:00",
  "gauges": {
   "006403": {
    "lat": 55.23791,
@@ -740,6 +740,10 @@
    "E24632",
    3.55
   ],
+  "high-dam": [
+   "587552",
+   3.46
+  ],
   "lark-mildenhall": [
    "E24591",
    2.0
@@ -931,6 +935,10 @@
   "wharfe-linton-falls": [
    "062046",
    5.65
+  ],
+  "windermere-beech-hill": [
+   "587552",
+   0.86
   ],
   "windrush-minster-lovell": [
    "253861TP",

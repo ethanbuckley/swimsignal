@@ -1,0 +1,39 @@
+# High Dam, Finsthwaite. Desk check of the publishers' pages, 23 December 2026 (docs/SPOT-ADDITIONS-2026-12-23.md).
+# "checked" is the day the oldest copy read was taken from the publisher (19 December, the car parks page). No photo yet.
+checked = 2026-12-19
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "High Dam has a pay and display car park north of Finsthwaite village, with 28 spaces. The listing does not mention swimming."
+status = "confirmed"
+source = "https://www.visitlakedistrict.com/explore/travel/high-dam-car-park-near-windermere-p1402781"
+source_name = "Visit Lake District"
+
+[[fact]]
+topic = "parking"
+text = "You can pay by coins, card or RingGo (car park 37301). Farmers and emergency vehicles need the lane at all hours, so do not block it."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "path"
+text = "It is a short walk up from the car park to the tarns."
+status = "confirmed"
+source = "https://www.visitlakedistrict.com/explore/travel/high-dam-car-park-near-windermere-p1402781"
+source_name = "Visit Lake District"
+
+[[fact]]
+topic = "rules"
+text = "The National Park Authority says you can swim in most of the lakes, tarns and rivers in the Lake District. It does not name High Dam, and that is not a check of access at this spot."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "rules"
+text = "The Authority warns that tarns are generally cooler than lakes and can be very cold even on a hot summer's day."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
