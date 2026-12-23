@@ -65,10 +65,12 @@ def test_times_move_by_the_gauges_own_offset_and_round_to_five_minutes():
 
 def test_the_small_rise_in_weymouths_low_water_is_not_a_high_water():
     """23 Dec 2026, Kimmeridge Bay: "high water about 05:45, 12:15 and 18:20". 12:15 was the small rise between
-    Weymouth's two dips, an eighth of the way up. Both dips stay."""
-    day, found = tg.times(_gauge("Weymouth"), ("high", "low"), date(2026, 12, 23))[0]
-    assert [f"{t:%H:%M}" for t in found["high"]] == ["05:35", "18:15"]   # 05:45 and 18:20 before tide-v3
-    assert [f"{t:%H:%M}" for t in found["low"]] == ["10:45", "13:55", "23:00"]
+    Weymouth's two dips, an eighth of the way up. Both dips stay. Read on the 24th since tide-v3, which makes the 23rd's
+    rise under 10 cm, a stand and not a turn (tide_times.STAND)."""
+    first, second = (d for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), date(2026, 12, 23))[:2])
+    assert [f"{t:%H:%M}" for t in first["high"]] == ["05:35", "18:15"]   # 05:45 and 18:20 before tide-v3
+    assert [f"{t:%H:%M}" for t in second["high"]] == ["06:35", "19:15"]
+    assert [f"{t:%H:%M}" for t in second["low"]] == ["11:35", "14:40", "23:45"]
     for start in (date(2026, 12, 23), date(2027, 1, 1), date(2027, 6, 10)):      # springs and neaps, six days each
         highs = [t for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), start) for t in d["high"]]
         assert all(10 < (b - a).total_seconds() / 3600 < 15 for a, b in zip(highs, highs[1:], strict=False))
