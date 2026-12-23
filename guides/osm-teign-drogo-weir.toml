@@ -1,5 +1,6 @@
-# River Teign, Drogo Weir. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
-checked = 2026-12-23
+# River Teign, Drogo Weir. Desk check of the publishers' own pages, 22 October 2026; none was checked on site.
+# Added on 23 December 2026. That day is the oldest of the copies read, so it is the day given here.
+checked = 2026-10-22
 how = "desk"
 
 [[fact]]
@@ -11,7 +12,7 @@ source_name = "National Trust"
 
 [[fact]]
 topic = "path"
-text = "The walk has steep descents and moderate climbs, with some muddy or slippery ground. Very steep steps go up and down over the base of Sharp Tor."
+text = "The walk has steep descents and moderate climbs, with some muddy or slippery ground. The Fishermans Path side of the river has very steep steps up and down over the base of Sharp Tor. The Trust describes an easier way back that avoids them."
 status = "confirmed"
 source = "https://www.nationaltrust.org.uk/visit/devon/castle-drogo/teign-gorge-classic-circuit"
 source_name = "National Trust"
