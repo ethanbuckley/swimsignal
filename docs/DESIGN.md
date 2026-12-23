@@ -10331,6 +10331,10 @@ was read again: 14 listed places have such words. None had an official pollution
 - **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted
   or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
 
+- **Hatchmere added** (23 December 2026). Cheshire Wildlife Trust, which runs the reserve, says "No swimming in Hatch Mere
+  lake". The page listed it with a forecast and no word of that. Its heading is "Swimming is not allowed here", because the
+  Peak District's "without a sign that allows it" is not the Trust's rule (`title` in `local_advice.py`).
+
 Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
 
 ## Every page read and used (22 December 2026)

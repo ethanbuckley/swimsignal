@@ -80,7 +80,7 @@ const EA_TODAY_LOCAL = { advice: ['local advice', 'Swimming is advised against h
 function eaTodayLocal(d) {
   const a = d && d.local_advice;
   return a && EA_TODAY_LOCAL[a.kind] && [a.line, a.brief, a.by].every(x => typeof x === 'string' && x) && eaTodayDay(a.checked)
-    ? { line: a.line, brief: a.brief, publisher: a.by, link: a.link, checked: a.checked, state: 'checked', restricts: true, local: a.kind } : null;
+    ? { line: a.line, brief: a.brief, publisher: a.by, link: a.link, checked: a.checked, state: 'checked', restricts: true, local: a.kind, title: typeof a.title === 'string' ? a.title : '' } : null;
 }
 const eaTodayAdvice = d => { const a = eaTodayLocal(d); return a ? [...eaTodayNotices(d), a] : eaTodayNotices(d); };
 function eaTodayChecked(o) {
@@ -139,7 +139,7 @@ const eaTodayFirst = d => eaTodayRestricts(d) ? 'Follow it first' : 'Read the of
 const eaTodayNoun = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d);
   return a ? EA_TODAY_LOCAL[a.local][0] : eaTodayRestricts(d) ? 'official advice' : 'official notice'; };
 const eaTodayLabel = d => { const n = eaTodayNoun(d); return n[0].toUpperCase() + n.slice(1); };
-const eaTodayTitle = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d); return a ? EA_TODAY_LOCAL[a.local][1] : eaTodayLabel(d); };
+const eaTodayTitle = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d); return a ? a.title || EA_TODAY_LOCAL[a.local][1] : eaTodayLabel(d); };
 // Two or three words for a narrow list, in place of a level.
 const eaTodayMark = d => { const a = !eaTodayNotices(d).length && eaTodayLocal(d); return a ? EA_TODAY_LOCAL[a.local][2] : eaTodayLabel(d); };
 const eaTodayWhat = d => eaTodayNoun(d).split(' ').pop();   // "advice", "rule", "request" or "notice"

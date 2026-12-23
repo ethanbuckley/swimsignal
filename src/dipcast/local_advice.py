@@ -2,12 +2,13 @@
 the owner.
 
 Apart from official_advice.py, whose notices are an authority's dated pollution notices, with a start, a reviewer and a
-daily re-check. These stand all year, and each is read by a person on the day in CHECKED. The site puts them before the
+daily re-check. These stand all year, and each was read on the day in CHECKED, or in its own `checked`. The site puts them before the
 forecast and never suggests these places (site/eatoday.js, eaTodayRestricts). They never change a level.
 
 kind: what it is, never run together:
   advice      the council or estate advises against swimming; it is not a ban
-  restricted  the authority says swimming is not permitted
+  restricted  the authority or owner says swimming is not permitted; `title` replaces the page's heading for this kind
+              ("... without a sign that allows it"), which is the Peak District's rule
   request     the owner has asked people not to swim; reported, with its date, and access today is not confirmed
 
 A place whose guide or access note says swimming is advised against or not permitted must be here, or in EXEMPT with the
@@ -57,6 +58,13 @@ LOCAL_ADVICE: dict[str, dict] = {
         "link": "https://boltonabbey.com/your-visit/faqs/"},
     **{sid: _PEAK for sid in ("dove-dovedale", "derwent-slippery-stones", "osm-burbage-padley-gorge", "osm-wye-chee-dale",
                               "osm-dane-three-shires-head", "osm-lathkill-dale", "osm-bradford-youlgrave")},
+    "hatchmere": {
+        "kind": "restricted", "by": "Cheshire Wildlife Trust", "checked": "2026-12-23",
+        "title": "Swimming is not allowed here",
+        "brief": "Cheshire Wildlife Trust does not allow swimming here",
+        "line": "Hatch Mere is a Cheshire Wildlife Trust nature reserve, and the Trust's rules say no swimming in the lake. It "
+                "ended access for swimmers in November 2019, to protect public health and wildlife.",
+        "link": "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"},
     "frome-tellisford-weir": {
         "kind": "request", "by": "ITV News",
         "brief": "A co-owner of the weir said in June 2022 that people should not swim here",
@@ -82,6 +90,6 @@ def attach_local_advice(spots: list[dict]) -> int:
     n = 0
     for spot in spots:
         if (a := LOCAL_ADVICE.get(spot.get("id"))) and not spot.get("unlisted"):
-            spot["local_advice"] = {**a, "checked": CHECKED}
+            spot["local_advice"] = {"checked": CHECKED, **a}   # an entry read on a later day carries its own
             n += 1
     return n
