@@ -71,6 +71,15 @@ def test_water_past_the_mouth_is_not_drawn_but_said():
     assert rp.water_said([w], stem()) == "Its water is modelled to have run past the end of the river (model estimate)."
 
 
+def test_the_rivers_list_can_be_searched_and_is_whole_without_the_script():
+    rows = [dict(region="Yorkshire", slug="river-wharfe", title="River Wharfe", km=122.0, overflows=75, places=[]),
+            dict(region="North West", slug="river-lune", title="River Lune", km=93.0, overflows=54, places=[])]
+    page = rp.index_page(rows, NOW)
+    assert '<div class="rfind" id="rfind" hidden><label for="rq">Find a river</label>' in page   # shown by the script
+    assert page.count('<section class="rg">') == 2 and "River Wharfe" in page and "River Lune" in page
+    assert "[\\u0300-\\u036f]" in rp.INDEX_JS and "\\\\s" not in rp.INDEX_JS   # the patterns reach the page as written
+
+
 def test_times_never_say_today_or_yesterday():
     said = rp.when(NOW - pd.Timedelta(hours=1), NOW)
     assert said == "22:00 on Sunday"

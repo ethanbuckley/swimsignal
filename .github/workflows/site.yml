@@ -66,11 +66,11 @@ jobs:
           echo "host=$host" >> "$GITHUB_OUTPUT"
           echo "started=$(date -u +%s)" >> "$GITHUB_OUTPUT"   # next-build paces the next run from this
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false   # the heartbeat step pushes with GH_TOKEN instead
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7
         with:
           enable-cache: true
 
@@ -159,7 +159,7 @@ jobs:
 
       - name: Restore mutable state (live history, forecast log)
         id: state-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: state
           key: dipcast-state-${{ github.run_id }}
@@ -284,7 +284,7 @@ jobs:
           uv run python scripts/build_site.py
 
       - name: Save mutable state
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         # Not after a page-only build, which polls nothing and logs no forecast: the last full build's copy stands.
         if: always() && steps.build.outputs.pages_only != 'true'
         with:
@@ -395,7 +395,7 @@ jobs:
           fi
 
       # Both hosts take this artifact: GitHub Pages directly, Cloudflare Pages unpacked (deploy-cloudflare).
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5
         with:
           path: site
           include-hidden-files: true   # since v4 dotfiles are left out by default; the build writes site/.nojekyll
@@ -412,7 +412,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
 
   # Cloudflare Pages (docs/HOSTING-MOVE-2026-10.md), once the secret CLOUDFLARE_API_TOKEN is set. GitHub's
   # terms do not allow an online business on GitHub Pages. Its own job, so the token is never in a job
@@ -427,7 +427,7 @@ jobs:
       name: cloudflare-pages
       url: https://swimsignal.co.uk/
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact
@@ -450,7 +450,7 @@ jobs:
           HEADERS
           echo "$(find site -type f | wc -l) files, $(du -sh site | cut -f1)"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
         with:
           node-version: 22    # wrangler 4 needs Node 22 or later
 

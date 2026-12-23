@@ -21,6 +21,13 @@ licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."
 
 [[fact]]
+topic = "toilets"
+text = "The council's public toilets on Burford Street, Lechlade (GL7 3AJ) cost 50p. They open from 8am to 7pm in summer and 8am to 6pm in winter. They have facilities for disabled people and for baby changing."
+status = "confirmed"
+source = "https://cotswold.gov.uk/parking-travel-and-visitors/public-toilets"
+source_name = "Cotswold District Council"
+
+[[fact]]
 topic = "rules"
 text = "The Environment Agency's Thames safety advice says not to go in near weirs, locks, pipes and sluices, which are often linked with strong currents, and not to jump or dive in."
 status = "confirmed"

@@ -4715,15 +4715,33 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     return len(ids)
 
 
+# A comment, or a block whose text is kept as written. Whichever opens first wins, so "<!--" inside a script is not
+# read as a comment, nor "<script>" inside a comment as a script.
+HTML_COMMENT_OR_KEPT = re.compile(r"(<(script|style|textarea|pre)\b.*?</\2\s*>)|<!--.*?-->", re.S | re.I)
+
+
+def html_without_comments(html: str) -> str:
+    """html less its comments. They are notes to whoever writes the pages and no part of what a visitor reads."""
+    return HTML_COMMENT_OR_KEPT.sub(lambda m: m.group(1) or "", html)
+
+
 def lean_assets(site: Path) -> None:
     """The published scripts and stylesheets without their comments, as lean_page does the app page's own: the
     source keeps them. They were 29% of what the redesign's pages' files cost to download (22 December 2026), and
-    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written."""
-    for f in [*site.glob("*.js"), *site.glob("*.css"), *(site / "preview").glob("*.js"), *(site / "preview").glob("*.css")]:
-        if f.name == "sw.js":
+    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written. Every
+    published page also goes out without its HTML comments."""
+    for f in [*site.rglob("*.js"), *site.rglob("*.css")]:
+        if f.name == "sw.js" or f.relative_to(site).parts[0] == "vendor":
             continue
         text = f.read_text()
         lean = re.sub(r"\n\s*\n+", "\n", CSS_COMMENT.sub("", text)) if f.suffix == ".css" else js_without_comment_lines(text)
+        if lean != text:
+            f.write_text(lean)
+    for f in site.rglob("*.html"):
+        if f.relative_to(site).parts[0] == "vendor":
+            continue
+        text = f.read_text()
+        lean = html_without_comments(text)
         if lean != text:
             f.write_text(lean)
 
@@ -5000,7 +5018,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "how_today")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "water_dates", "how_today")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -7354,6 +7372,8 @@ def build(refresh: bool = True) -> dict:
     n_water_temp = attach_water_temperature(results) if refresh else 0
     from dipcast import water_season   # the reading just attached, against the same sensor's earlier years: a frozen file, no request
     log.info("water temperature for the time of year: %s", water_season.attach(results))
+    from dipcast import water_dates   # where samples near the date fell: a frozen file, no request
+    log.info("water sample ranges for the date: %s", water_dates.attach(results))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1

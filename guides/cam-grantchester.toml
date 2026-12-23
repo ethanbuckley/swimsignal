@@ -3,6 +3,13 @@ checked = 2026-12-23
 how = "desk"
 
 [[fact]]
+topic = "parking"
+text = "Grantchester Parish Council runs a car park in a field by the mill pond (CB3 9NB). It opens on dry days only, at weekends from Good Friday to the end of September and on bank holiday Mondays. The suggested donation is £5 a car."
+status = "confirmed"
+source = "https://grantchester.org.uk/visiting/car-park/"
+source_name = "Grantchester village website"
+
+[[fact]]
 topic = "rules"
 text = "The Cam Conservancy has designated the river between Byron's Pool and King's Mill Weir, about 4 km, as suitable for swimming. Punts, canoes and kayaks share this stretch, and motor boats and rowing craft do not use it."
 status = "confirmed"
