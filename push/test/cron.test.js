@@ -172,11 +172,25 @@ test('404 and 410 delete the subscription; temporary failures remain queued', as
   assert.equal((await t.kv.get('state', 'json')).generated_at, T2);
 });
 
+test('a spot going from high to very high alerts, as a water rated poor can rise no other way; once in 20 hours', async () => {
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 } }, users: { ann: ['a'] } });
+  assert.deepEqual((await t.run(alertsJson(T2, [spot('a', 3)]))).risen, ['a']);
+  assert.equal(t.pushes.length, 1);
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  await t.run(alertsJson(T4, [spot('a', 3)]));
+  assert.equal(t.pushes.length, 1, 'back to very high the same day');
+  // Told of high this morning: very high within 20 hours is not told again, at most once a day for each.
+  const u = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
+  await u.run(alertsJson(T2, [spot('a', 2)]));
+  await u.run(alertsJson(T3, [spot('a', 3)]));
+  assert.equal(u.pushes.length, 1);
+});
+
 test('a spot falling from 3 to 1, or staying high, sends nothing', async () => {
   const t = await setup({ state: { generated_at: T1, ranks: { a: 3, b: 2 } }, users: { ann: ['a', 'b'] } });
-  await t.run(alertsJson(T2, [spot('a', 1), spot('b', 3)]));
+  await t.run(alertsJson(T2, [spot('a', 1), spot('b', 2)]));
   assert.equal(t.pushes.length, 0);
-  assert.deepEqual(await t.kv.get('state', 'json'), { generated_at: T2, ranks: { a: 1, b: 3 } });
+  assert.deepEqual(await t.kv.get('state', 'json'), { generated_at: T2, ranks: { a: 1, b: 2 } });
 });
 
 test('a missing rank counts as no level, and a broken record does not stop the run', async () => {
