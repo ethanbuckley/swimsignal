@@ -1454,6 +1454,13 @@ LIVE_STATUS_REWORDS = (
      "<p>The first spill model was fitted on United Utilities' overflows"),
 )
 
+# The spill model's "not known" line in the research catalogue, while the switch covers any company (figures_doc: the
+# method page's table and each place's page).
+FIGURES_LIVE_STATUS_REWORD = (
+    "it learned from United Utilities only, and theirs get the same model.",
+    "the first model learned from United Utilities only. Since 15 December, where live readings are complete, "
+    "forecasts for today and the next four days use a model that learned from all nine English water companies.")
+
 
 def with_live_status(html: str) -> str:
     """methods.html with the live-status paragraph while the switch covers any company, and without its marker either
@@ -6410,8 +6417,13 @@ def figures_doc(path: Path | None = None) -> dict | None:
     if doc.get("schema") != CATALOGUE_SCHEMA or str(doc.get("version", "")).split(".")[0] != CATALOGUE_MAJOR or not doc.get("figures"):
         return None
     keep = ("id", "figure", "kinds", "label", "basis", "tested_on", "result", "not_known", "links", "shown_on")
+    figures = [{k: f[k] for k in keep if k in f} for f in doc["figures"]]
+    if live_status.switch_doc():   # the catalogue's line is true of the one-company model alone
+        old, new = FIGURES_LIVE_STATUS_REWORD
+        for f in figures:
+            f["not_known"] = f["not_known"].replace(old, new)
     return {"schema": FIGURES_SCHEMA, "version": "1.0.0", "from": f"data/research/research_catalogue.v1.json {doc['version']}",
-            "bases": doc["bases"], "figures": [{k: f[k] for k in keep if k in f} for f in doc["figures"]]}
+            "bases": doc["bases"], "figures": figures}
 
 
 def write_figures(site: Path, path: Path | None = None) -> dict:

@@ -448,3 +448,16 @@ def test_coverage_counts_live_overflows_of_the_switched_companies_whose_status_i
     ov = pd.DataFrame({"site_id": list("ABCD"), "company": ["Wessex Water"] * 3 + ["Scottish Water"],
                        "status": 0, "data_state": ["live", "live", "stale", "live"]})
     assert ls.coverage(ov, now) == {"live": 2, "known": 1}   # B had a 12 h gap; C is not live; D is not switched
+
+
+def test_the_spill_figures_not_known_line_is_reworded_only_while_the_switch_is_on(monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_site_figures", config.ROOT / "scripts" / "build_site.py")
+    bs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bs)
+    line = lambda: next(f for f in bs.figures_doc()["figures"] if f["id"] == "spill-risk")["not_known"]
+    monkeypatch.setattr(config, "LIVE_STATUS", False)
+    assert bs.FIGURES_LIVE_STATUS_REWORD[0] in line()   # fails if the catalogue's sentence changes
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    assert bs.FIGURES_LIVE_STATUS_REWORD[1] in line()
