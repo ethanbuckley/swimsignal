@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from datetime import UTC, date, datetime
 from html import unescape
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -175,9 +176,9 @@ def test_a_failed_read_keeps_the_last_figures_and_never_raises(tmp_path, monkeyp
     assert c.current(tmp_path / "none.json", NOW, store=down, wind=down)["waves"] is None
 
 
-def test_the_squares_are_uk_waters_within_three_km():
+def test_the_squares_are_uk_and_irish_waters_within_three_km():
     got = c.cells()
-    assert len(got) == 637 and all(0 <= km <= 3 and 49 < lat < 61.5 and -9 < lon < 2.5 for lat, lon, km in got.values())
+    assert len(got) == 850 and all(0 <= km <= 3 and 49 < lat < 61.5 and -11 < lon < 2.5 for lat, lon, km in got.values())
 
 
 def test_the_script_parses():
@@ -185,3 +186,40 @@ def test_the_script_parses():
     if node:
         js = c.SCRIPT.removeprefix("<script>").removesuffix("</script>")
         subprocess.run([node, "-e", f"new Function({json.dumps(js)})"], check=True)
+
+
+def test_the_sites_lists_get_each_days_highest_wave_by_date_and_only_while_on(monkeypatch):
+    monkeypatch.setattr(c, "cells", lambda: PLACES)
+    c.use(doc())
+    assert c.daily(NOW) is None                                    # off
+    monkeypatch.setenv(c.ENV, "1")
+    got = c.daily(NOW)
+    assert got["days"] == ["2026-12-10", "2026-12-11"] and set(got["waters"]) == set(PLACES)
+    # The store's height is the hour of the run / 100 m, from 8 December at 00:00: 19:00 today is hour 67, tomorrow 91.
+    assert got["waters"][WATER] == [0.7, 0.9]
+    c.use(None)
+    assert c.daily(NOW) is None
+
+
+def test_the_days_highest_is_from_seven_to_seven_and_a_day_with_a_gap_has_none():
+    begin = c.midnight(NOW)
+    h = [9.0] * 7 + [0.5] * 12 + [0.8] + [9.0] * 4 + [1.0] * 24
+    assert c.day_highest(h, begin) == [0.8, 1.0]
+    h[30] = None
+    assert c.day_highest(h, begin) == [0.8, None]
+
+
+def test_nearby_beaches_keep_their_order_and_one_without_waves_is_left_out(monkeypatch):
+    monkeypatch.setenv(c.ENV, "1")
+    monkeypatch.setattr(c, "cells", lambda: PLACES)
+    c.use(doc())
+    near = [{"name": "Dry & Co", "id": "none", "said": "1 mile east"}, {"name": "Other", "id": "other", "said": "2 miles east"}]
+    f = data(c.section(WATER, beach.AT, NOW, "england", near))
+    assert f["near"] == [["Other", "other", "2 miles east", [0.7, 0.9]]] and f["high"] == [0.7, 0.9]
+
+
+def test_the_page_and_the_app_keep_saved_waters_in_the_same_place():
+    from dipcast import water_pages
+    assert water_pages.SAVED_KEY in water_pages.SAVE_SCRIPT
+    app = (Path(__file__).parents[1] / "src/dipcast/site/preview/app.js").read_text()
+    assert f"const WATERS_KEY = '{water_pages.SAVED_KEY}';" in app

@@ -449,3 +449,13 @@ html.wl .rv-sort { margin: 22px 0 0; font-size: 15px; } html.wl .rv-sort label {
 html.wl .w-rev .rv { padding: 18px 0 14px; } html.wl .w-rev .rv-v { display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; } html.wl .w-rev .rv-text { font-size: 16px; } html.wl .w-rev .rv-pic img { width: 112px; height: 84px; border-radius: 8px; }
 @media (min-width: 900px) { html.wl .rv-sum.has-stars { grid-template-columns: auto minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; } html.wl .w-rev .rv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; } html.wl .rv-first { padding: 24px; max-width: 620px; } }
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) { html.wl .w-stage > .w-rate { grid-area: 7 / 1 / 8 / 3; } }
+
+/* Beaches and other bathing waters with no pollution forecast (docs/DESIGN.md, "Beaches through the site"): the waves on the
+   day shown under a name, in ink. No colour says better or worse. */
+.sea-w { display: block; margin-top: 2px; font-size: var(--fs-note); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.your-waters li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.your-waters .sea-n { min-width: 0; }
+html.nx .nx-nearby .outside-list, html.nx .your-waters .outside-list { margin-bottom: 10px; }
+html.nx .outside-list ~ .meta + .meta { margin-top: 8px; }
+html.nx .w-bank > .your-waters { margin-bottom: 28px; }
+@media (max-width: 619px) { html.wl.nx .w-quick .nx-pill { flex: 1 1 40%; } }

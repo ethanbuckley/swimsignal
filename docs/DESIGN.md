@@ -10404,3 +10404,18 @@ page's are, so no other page changes.
   upstream takes their place.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
+
+## Beaches through the site (23 December 2026)
+
+Ethan asked for coasts to be part of SwimSignal and not a separate set of pages. Record: [COAST-HOURS](COAST-HOURS-2026-12.md).
+
+- **A beach's highest wave of the day under its name** (**new**), in Near me, search, Plan, the map's card and Saved. It is in
+  ink with no colour, and only for today and tomorrow. One note under each list says what the figure is and whose.
+- **Near me lists beaches too** (**reversing** "forecast places only"). They come first when one is nearer than any river or lake.
+- **A Beaches link beside Plan and Map on Home** (**new**). It opens Plan on its own "Beaches and sea" filter, which the first
+  place typed keeps.
+- **Save on a bathing water's page and on its map card** (**new**). They are a separate list on Saved and Home, which says they
+  have no level and no alerts.
+- **"No pollution forecast" in place of "no forecast"** (**reversing**) where these waters are listed, since they now have waves.
+- **Waves at other beaches nearby** (**new**) on a beach's page: the nearest first, never sorted by waves.
+- **No colour, score or word on whether to swim** (already decided).

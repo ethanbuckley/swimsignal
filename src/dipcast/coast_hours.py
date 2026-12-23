@@ -1,4 +1,4 @@
-"""Waves and wind by the hour at UK sea waters, today and tomorrow (docs/COAST-HOURS-2026-12.md).
+"""Waves and wind by the hour at UK and Irish sea waters, today and tomorrow (docs/COAST-HOURS-2026-12.md).
 
 Off unless DIPCAST_COAST_HOURS=1. Nothing here is a pollution forecast, a score or a word on whether to swim.
 
@@ -273,6 +273,35 @@ def _from(part: dict | None, water: str, keys, begin: int) -> dict | None:
     return {x: [*row[x][k:], *[None] * k] for x in keys}
 
 
+DAY_HOURS = range(7, 20)   # 07:00 to 19:00: the hours whose highest wave the check compared (docs/WAVES-AHEAD-2026-12.md)
+
+
+def day_highest(h: list, begin: int) -> list[float | None]:
+    """The highest wave from 07:00 to 19:00 today and tomorrow, for hours that start at `begin`, a local midnight; None
+    for a day that is not whole."""
+    out, a = [], 0
+    for b in day_ends(begin):
+        day = [v for k, v in enumerate(h[:b]) if k >= a and datetime.fromtimestamp(begin + 3600 * k, UK).hour in DAY_HOURS]
+        out.append(max(day) if len(h) >= b and None not in h[a:b] else None)
+        a = b
+    return out
+
+
+def daily(now: datetime) -> dict | None:
+    """{"days": [today, tomorrow], "waters": {id: [m, m]}} for the site's lists and its map: each water's highest wave
+    from 07:00 to 19:00, as its own page says it. None while the switch is off or there are no waves."""
+    part = _doc.get("waves") if on() else None
+    if not part:
+        return None
+    begin, waters = midnight(now), {}
+    for water in part["waters"]:
+        f = _from(part, water, ("h",), begin)
+        if f and (got := day_highest(f["h"], begin))[0] is not None:
+            waters[water] = got if got[1] is not None else got[:1]
+    first = datetime.fromtimestamp(begin, UK).date()
+    return {"days": [first.isoformat(), (first + timedelta(days=1)).isoformat()], "waters": waters} if waters else None
+
+
 def tide(water: str, at: tuple[float, float] | None, begin: int) -> dict | None:
     """High (and low) water at the nearest gauge that passed its check, and the tide's shape between: 0 at the lowest of
     the days shown and 100 at the highest, every half hour. The shape is moved by the gauge's own offsets, high and low
@@ -322,13 +351,18 @@ WIND_CREDIT = ('Wind: contains Met Office data © Crown copyright, from <a href=
                '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.')
 
 
-def section(water: str, at: tuple[float, float] | None, now: datetime, nation: str = "england") -> str:
+def section(water: str, at: tuple[float, float] | None, now: datetime, nation: str = "england", near: list[dict] | None = None) -> str:
     """The section above a water's tiles, or "" while the switch is off or there is nothing for it. The words for the
     hour the page was built are in the HTML, with that hour named; the page's script draws the rest and moves it to the
-    reader's hour."""
+    reader's hour. near: the other waters near it (water_pages.nearby), nearest first; those with waves are listed."""
     f = figures(water, at, now) if on() else None
     if f is None:
         return ""
+    begin, waves = f["start"], _doc["waves"]
+    f["high"] = day_highest(f["h"], begin)
+    f["near"] = [[w["name"], w["id"], w["said"], got] for w in near or []
+                 if (g := _from(waves, w["id"], ("h",), begin)) and (got := day_highest(g["h"], begin))[0] is not None]
+    high = '<p class="co-where" data-high hidden></p>' if f["high"][0] is None else f'<p class="co-where" data-high>Highest today from 07:00 to 19:00: about {f["high"][0]:.1f} m.</p>'
     k = int((now.timestamp() - f["start"]) // 3600)
     hour, run, t = datetime.fromtimestamp(f["start"] + 3600 * k, UK), date.fromisoformat(f["run"]), f["tide"]
     where = "less than 1 km" if f["km"] < 1 else f"about {f['km']:.0f} km"
@@ -349,7 +383,9 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
 <div class="co-days" role="group" aria-label="Day" hidden></div>
 <div class="co-say"><p class="co-when">{hour:%a} {hour.day} {hour:%b}, {hour:%H:%M}</p><p class="co-big">{big}</p><p class="co-line">{blow}</p></div>
 <p class="co-where">In open water, {where} from the beach. Waves can be higher or lower where you get in.</p>
+{high}
 <div class="co-strip" hidden></div>
+<div class="co-near" hidden></div>
 <details class="co-all" hidden><summary>Every hour in a table</summary><div class="co-hours" tabindex="0" role="region" aria-label="Every hour in a table, scrolls sideways"></div></details>
 <details class="co-more"><summary>What this means and how far to trust it</summary>
 <h3>Waves</h3>
@@ -394,9 +430,14 @@ STYLE = """<style>
   .co-slide::-moz-range-thumb { box-sizing:border-box; width:28px; height:28px; border:3px solid var(--card); border-radius:50%; background:var(--ink); box-shadow:0 0 0 1px var(--ink); }
   .co-axis { display:flex; justify-content:space-between; margin:0 14px; color:var(--muted); font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   .co-axis span { width:0; display:flex; justify-content:center; }
+  .co-near { border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
+  main.doc.wide .co-near h3 { margin:0 0 4px; } .co-near ul { list-style:none; margin:0; padding:0; } .co-near p { margin:8px 0 4px; }
+  .co-near li { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .co-near li span { grid-column:1; color:var(--muted); font-size:var(--fs-note); } .co-near li b { grid-column:2; grid-row:1 / 3; align-self:center; font-variant-numeric:tabular-nums; }
   section.co details { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
   section.co summary { min-height:44px; display:list-item; line-height:44px; font-weight:600; cursor:pointer; }
   section.co details h3 { margin:16px 0 6px; } section.co details p { max-width:720px; }
+  .co-near[hidden] { display:none; }
   .co-hours { position:relative; overflow-x:auto; }
   .co-hours table { border-collapse:collapse; font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   .co-hours th, .co-hours td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:center; white-space:nowrap; }
@@ -404,7 +445,7 @@ STYLE = """<style>
   p.co-credit { margin:12px 0 0; }
   @media (max-width: 619px) { section.co { padding:16px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
     .co-plot { height:148px; } .co-plot svg { top:44px; } section.co summary { line-height:1.4; padding:12px 0; } }
-  @media print { .co-days, .co-strip, .co-all { display:none; } }
+  @media print { .co-days, .co-strip, .co-all, .co-near { display:none; } }
 </style>"""
 
 
@@ -440,9 +481,10 @@ SCRIPT = r"""<script>(() => {
     const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), end = pts[pts.length - 1][0].toFixed(1);
     const sun = f.light[day], mins = h => (h.slice(0, 2) * 60 + +h.slice(3)) / 1440 * 240;
     const night = sun ? '<rect class="co-night" y="0" height="100" x="0" width="' + mins(sun[0]) + '"/><rect class="co-night" y="0" height="100" x="' + mins(sun[1]) + '" width="' + (240 - mins(sun[1])) + '"/>' : '';
+    const high = f.high[day];
+    $('[data-high]').hidden = high == null; if (high != null) $('[data-high]').textContent = 'Highest ' + (day === today ? 'today' : 'tomorrow') + ' from 07:00 to 19:00: about ' + high.toFixed(1) + ' m.';
     const turns = f.tide ? f.tide.times.filter(t => t[0] >= at(a) && t[0] < at(b + 1)).map(t => { const x = X(t[0]) / 2.4;
-      return '<span class="co-turn' + (x < 12 ? ' first' : x > 88 ? ' last' : '') + '" style="left:' + x.toFixed(1) + '%"><b>' + (t[1] === 'high' ? 'High' : 'Low') + '</b> ' + clock(t[0]) + '</span>'; }).join('')
-      : '<span class="co-turn first" style="left:0">Highest that day: ' + Math.max(...f.h.slice(a, b + 1)).toFixed(1) + ' m</span>';
+      return '<span class="co-turn' + (x < 12 ? ' first' : x > 88 ? ' last' : '') + '" style="left:' + x.toFixed(1) + '%"><b>' + (t[1] === 'high' ? 'High' : 'Low') + '</b> ' + clock(t[0]) + '</span>'; }).join('') : '';
     const name = curve ? 'Tide at the ' + f.tide.gauge + ' gauge' : 'Wave height through the day' + (f.tide ? ', and high water at the ' + f.tide.gauge + ' gauge' : '');
     $('.co-strip').innerHTML = '<p class="co-name"></p><div class="co-plot"><svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">' + night
       + '<path class="co-fill" d="' + line + 'L' + end + ' 100L0 100Z"/><path class="co-curve" d="' + line + '"/><line class="co-mark" y1="0" y2="100"/></svg>' + turns + '</div>'
@@ -456,6 +498,12 @@ SCRIPT = r"""<script>(() => {
     $('.co-hours').innerHTML = '<table><thead><tr><th scope="row">Time</th>' + ks.map(k => '<th scope="col">' + clock(at(k)) + '</th>').join('') + '</tr></thead><tbody>'
       + row('Waves, m', k => f.h[k].toFixed(1)) + row('Gap, seconds', k => num(f.p[k])) + row('Waves from', k => f.d[k] === null ? '\u2013' : point(f.d[k]))
       + (f.w ? row('Wind, mph', k => num(f.w[k])) + row('Gusts, mph', k => num(f.g[k])) + row('Wind from', k => f.f[k] === null ? '\u2013' : point(f.f[k])) : '') + '</tbody></table>';
+    const near = f.near.filter(w => w[3][day] != null), box = $('.co-near'); box.hidden = !near.length; box.textContent = '';
+    if (near.length) { const h = document.createElement('h3'), ul = document.createElement('ul'), p = document.createElement('p');
+      h.textContent = 'Waves at other beaches nearby ' + (day === today ? 'today' : 'tomorrow'); p.className = 'small'; p.textContent = 'Nearest first. Each is the highest from 07:00 to 19:00 in open water off that beach.';
+      for (const w of near) { const li = document.createElement('li'), a = document.createElement('a'), m = document.createElement('span'), v = document.createElement('b');
+        a.href = 'water/' + encodeURIComponent(w[1]) + '/'; a.textContent = w[0]; m.textContent = w[2]; v.textContent = w[3][day] < 0.05 ? 'Hardly any' : 'About ' + w[3][day].toFixed(1) + ' m'; li.append(a, m, v); ul.append(li); }
+      box.append(h, ul, p); }
     for (const [i, x] of [...$('.co-days').children].entries()) x.setAttribute('aria-pressed', i === day);
     say();
   };
