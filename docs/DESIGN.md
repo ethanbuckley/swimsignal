@@ -10526,6 +10526,33 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   samples it was made from fall inside it.
 
 
+## Every drawing gives its figures (23 December 2026)
+
+A visitor who points at a graph expects its figure. Every large drawing was pointed at, tapped and stepped through on the live
+site. Home's map, the river level chart and the past months answered. The rest did not. Code: `preview/marks.js`, `preview/marks.css`.
+
+- **One label for every drawing** (**new**; the river level chart keeps its own line above it, **already decided**). Pointing, touching
+  or, where the drawing takes focus, the arrow keys show the nearest mark's figure: a year in How today compares, a day's rain,
+  a month's spill days, an hour's weather, a gauge's reading, a stretch or an overflow on a river's page, a beach's yearly
+  rating and its samples. The label is hidden from a screen reader, which already has the drawing's own words or its table.
+- **A line's label is a real reading.** A river page carries one reading an hour and the week's highest. It gives nothing in a gap
+  of over 90 minutes, and never a figure between two readings.
+- **An overflow's label is as at the update** and says so, because the slider moves the water and not the feed.
+- **The hours can be picked on the beach plot**, as on the weather chart, and an hour gone by cannot. A tap there shows no label:
+  the figures above it change instead. Where the curve is a tide gauge's, the label gives waves and wind and never a tide.
+- **A tile that opens its sheet still does.** A mouse reads the drawing under the tile's button. A tap opens the sheet.
+
+### The whole photo
+
+A place's page crops its photo to fit, to a strip on a phone. A press on the photo, or the button on it, now shows all of it with
+its caption and credit (**new**). Escape, the close button or a press beside it shuts it.
+
+### Search by keyboard
+
+Enter had stopped opening the first result when the rows changed their class. It opens the first result whose name holds the words
+typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
+a place they did not name (**new**). The down and up arrows walk the results.
+
 ## Water quality first on a beach's page (23 December 2026)
 
 Ethan, 23 December 2026: the beach pages feel "a little empty / a shell"; they asked for more water quality, for cold water

@@ -62,7 +62,7 @@ function strip(t, opts) {
     // In the sheet a column is a button (inspect): a tap or Enter gives its day's figures under the columns.
     const tag = o.inspect ? 'button' : 'span', today = 'fallen' in d && 'ahead' in d;
     const attrs = o.inspect ? ` type="button" data-rd="${esc(dayRead(d, t))}" aria-pressed="false" aria-label="${esc(dayRead(d, t))}"` : '';
-    return `<${tag} class="rd-col${kind}${none ? ' none' : ''}"${attrs}>`
+    return `<${tag} class="rd-col${kind}${none ? ' none' : ''}"${attrs}${o.inspect ? '' : ` data-say="${esc(dayRead(d, t))}"`}>`
       + (o.values ? `<b class="rd-v">${none ? '–' : mm(tot(d))}</b>` : '')
       + `<span class="rd-bar">${'ahead' in d ? `<i class="rd-ahead" style="height:${h(d.ahead)}"></i>` : ''}${'fallen' in d ? `<i class="rd-fallen" style="height:${h(d.fallen)}"></i>` : ''}`
       + (i === split ? `<i class="rd-now" style="left:${Math.round(share * 100)}%"></i>` : '') + '</span>'
@@ -74,7 +74,7 @@ function strip(t, opts) {
   const cap = o.cap && cut !== null ? `<span class="rd-cap" aria-hidden="true"><span style="width:${cut}%">Estimated</span><span>Forecast</span></span>` : '';
   if (o.inspect) return `<div class="rd-inspect"><div class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="group" aria-label="Rain each day: pick a day for its figures">${days.map(col).join('')}</div>`
     + `<p class="rd-read" aria-live="polite">Tap a day for its figures.</p></div>`;
-  return `<span class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="img" aria-label="${esc(`Rain each day. ${said}.`)}">${days.map(col).join('')}</span>${cap}`;
+  return `<span class="rd-strip${o.cls ? ' ' + o.cls : ''}" role="img" data-marks="x" aria-label="${esc(`Rain each day. ${said}.`)}">${days.map(col).join('')}</span>${cap}`;
 }
 
 // The last 7 days against the same weeks in 2023 to 2025 (rain_week.py), one word, at places whose square has all

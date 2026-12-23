@@ -298,3 +298,11 @@ def test_the_script_says_and_draws_what_the_build_does_at_every_step():
             assert {k: a[k] for k in ("o", "sure", "stream")} == {k: b[k] for k in ("o", "sure", "stream")}, t
             for k in ("age_h", "from_km", "to_km"):
                 assert (a[k] is None) == (b[k] is None) and (a[k] is None or a[k] == pytest.approx(b[k], abs=1e-9)), (t, k)
+
+
+def test_each_overflow_s_mark_says_its_name_place_and_state_at_the_update():
+    joins, places, s = river()
+    p = html.unescape(page(joins, places, s))
+    assert "5.0 km from the top: discharging at the update" in p and "20 km from the top: spilled in the 48 hours before the update" in p
+    assert "30 km from the top: no spill in the 48 hours before the update" in p and "35 km from the top: no current reading" in p
+    assert 'data-say="Mill Lane, 12 km from the top"' in p and '<script src="preview/marks.js" defer></script>' in p

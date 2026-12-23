@@ -541,7 +541,7 @@ STYLE = """<style>
   p.co-where { color:var(--muted); font-size:var(--fs-note); }
   p.co-where { margin:6px 0 0; text-wrap:pretty; }
   .co-strip { margin:20px 0 4px; } .co-name { margin:0 0 4px; font-size:var(--fs-note); font-weight:600; }
-  .co-plot { position:relative; height:128px; margin:0 14px; }
+  .co-plot { position:relative; height:128px; margin:0 14px; cursor:pointer; }
   .co-plot svg { position:absolute; inset:24px 0 0; width:100%; height:104px; overflow:visible; }
   .co-night { fill:var(--ink); opacity:.07; } .co-fill { fill:var(--brand); opacity:.16; }
   .co-curve { fill:none; stroke:var(--brand); stroke-width:2; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; }
@@ -654,6 +654,10 @@ SCRIPT = r"""<script>(() => {
     $('.co-name').textContent = name;
     slide = $('.co-slide');
     slide.addEventListener('input', () => { hour = Math.max(first, a + +slide.value); say(); });
+    // Pointing at an hour reads it and a click or a tap picks it, as the slider does. Hours gone by are neither.
+    const plot = $('.co-plot'), under = e => { const r = plot.getBoundingClientRect(), k = a + Math.floor((e.clientX - r.left) / r.width * n); return k < first || k > b ? null : { k, x: r.left + (k - a) / n * r.width, y: r.top }; };
+    plot.addEventListener('click', e => { const p = under(e); if (p) { slide.value = p.k - a; slide.dispatchEvent(new Event('input')); } });
+    if (window.Marks && Marks.over) Marks.over(plot, e => { const p = under(e); return p && { ...p, words: [clock(at(p.k)), waves(p.k), wind(p.k).replace(/( mph)?\.$/, '')].join('\n') }; }, { tap: false });
     const ks = []; for (let k = Math.max(a, first); k <= b; k++) ks.push(k);
     const row = (t, v) => '<tr><th scope="row">' + t + '</th>' + ks.map(k => '<td>' + v(k) + '</td>').join('') + '</tr>';
     $('.co-hours').innerHTML = '<table><thead><tr><th scope="row">Time</th>' + ks.map(k => '<th scope="col">' + clock(at(k)) + '</th>').join('') + '</tr></thead><tbody>'

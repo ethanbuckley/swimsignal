@@ -63,7 +63,7 @@ const SwimHours = (() => {
     hs.forEach((h, i) => { if (+h.clock.slice(0, 2) % 3 === 0) out.push(`<text class="sw-tick" x="${i ? mid(i) : 1}" y="${foot + 14}" text-anchor="${i ? 'middle' : 'start'}">${h.clock}</text>`); if (h.clock === '00:00' && i) out.push(`<line class="sw-midnight" x1="${X(i)}" x2="${X(i)}" y1="0" y2="${foot}"/>`); });
     const dark = hs.map((h, i) => { const sun = sunOf(place, h.day), v = light(h.clock, sun); if (!sun || v === 'light') return ''; const m = c => +c.slice(0, 2) + +c.slice(3) / 60, c = m(h.clock), up = m(sun.sunrise), dn = m(sun.sunset), [a, b] = v === 'dark' ? [0, 1] : c < up ? [0, up - c] : [dn - c, 1]; return `<rect class="sw-dark" x="${X(i) + a * PX}" y="0" width="${(b - a) * PX}" height="${foot}"/>`; }).join('');
     const box = (vw, inner, more) => `<svg viewBox="0 0 ${vw} ${foot + 20}" width="${vw}" height="${foot + 20}" xmlns="${NS}" aria-hidden="true"${more}>${inner}</svg>`;
-    return { side: box(72, side.join(''), ''), svg: box(w, `${dark}${out.join('')}<rect class="sw-at" y="0" height="${foot}" width="${PX}" x="0"/>`, ''), width: w };
+    return { side: box(72, side.join(''), ''), svg: box(w, `${dark}${out.join('')}<rect class="sw-at" y="0" height="${foot}" width="${PX}" x="0"/><rect class="sw-over" y="0" height="${foot}" width="${PX}" x="${-PX}"/>`, ''), width: w };
   }
 
   const card = (k, v, tag, note) => `<div class="sw-card"><p class="sw-k">${k}${tag ? `<span class="sw-tag" data-t="${tag}">${tag}</span>` : ''}</p><p class="sw-v">${v}</p>${note ? `<p class="sw-note">${note}</p>` : ''}</div>`;
@@ -75,6 +75,14 @@ const SwimHours = (() => {
     c.push(card('Air', nil(H.air[i]) ? 'Not known' : `${Math.round(H.air[i])}°`, 'Forecast', nil(H.cloud[i]) ? '' : `Cloud ${H.cloud[i]}%`));
     c.push(card('UV index', nil(H.uv[i]) ? 'Not known' : `${Math.round(H.uv[i])}`, 'Forecast', nil(H.uv[i]) ? 'The later forecast has no UV by the hour' : 'At this hour'));
     return c.join('');
+  }
+  // One hour in short lines, for the label over the chart: the day and hour, then a line each for rain, wind and air.
+  function hourSaid(doc, h) {
+    const H = doc.hourly, i = h.i, out = [`${DAY.format(h.t)}, ${h.clock}`];
+    if (!nil(H.rain[i])) out.push(H.rain[i] < 0.05 ? 'No rain' : `Rain ${H.rain[i].toFixed(1)} mm`);
+    if (!nil(H.wind[i])) out.push(`Wind ${mph(H.wind[i])} mph${nil(H.from[i]) ? '' : ` from the ${fromSaid(H.from[i])}`}${nil(H.gust[i]) ? '' : `, gusts to ${mph(H.gust[i])}`}`);
+    if (!nil(H.air[i])) out.push(`Air ${Math.round(H.air[i])}°`);
+    return out.join('\n');
   }
   // The whole of its day, in the page's own words for that date.
   const plain = h => esc(String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim());
@@ -137,6 +145,9 @@ const SwimHours = (() => {
     el.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => set(st.i + +b.dataset.step)));
     range.addEventListener('input', () => set(+range.value, false, true)); range.addEventListener('change', settle);
     svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); set(Math.floor((e.clientX - r.left) / PX)); });
+    // Pointing at an hour reads it; a click or a tap picks it.
+    if (window.Marks && window.Marks.over) window.Marks.over(svg, e => { const r = svg.getBoundingClientRect(), h = all[Math.floor((e.clientX - r.left) / PX)]; q('.sw-over').setAttribute('x', h ? h.i * PX : -PX); return h ? { words: hourSaid(doc, h), x: r.left + (h.i + .5) * PX, y: r.top } : null; });
+    svg.addEventListener('pointerleave', () => q('.sw-over').setAttribute('x', -PX));
     show(true);
   }
   // The hour of another day at the same clock time, so "08:00" stays 08:00; the nearest one that day has.
