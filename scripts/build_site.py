@@ -4313,7 +4313,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html", f"{root}scorecard.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 
@@ -4696,6 +4696,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_research_catalogue(site, token, root)   # every research record, its verdict and stage: before the data page lists data/research/
     write_sampling_planner(site, token, root)   # where samples are thin, and the sampling simulation's results (Research)
     write_model_scorecard(site, token, root)   # each model's test record and stage: before the data page lists data/research/
+    write_scorecard(site, token, root, results)   # what the forecast said the day before and what the spills gave, place by place
     write_lake_temperatures(site)   # data/research/lake-temperatures/, before the data page lists data/
     write_rise_history(site)   # data/research/river_rise_history.json, before the data page lists data/research/
     write_data_page(site, token, root)   # lists what is in data/, so build() writes the data files first
@@ -6622,6 +6623,25 @@ def write_model_scorecard(site: Path, token: str | None = None, root: str | None
     (site / "models.html").write_text(with_counter(with_share_meta(page, "models.html", root or site_url()), token))
     return {"available": False, "why": why} if why else {"available": True, "models": len(doc["models"]),
                                                           "version": doc["version"]}
+
+
+# The forecast scorecard (src/dipcast/scorecard.py): what the forecast said the day before at each place and what the spills
+# then gave, from the rows and scores already in the site's data/, so a page-only build writes the same page.
+REWRITES += [('href="/scorecard"', 'href="scorecard.html"')]   # Accuracy links the page
+
+
+def write_scorecard(site: Path, token: str | None = None, root: str | None = None, results: list[dict] | None = None,
+                    today: date | None = None) -> None:
+    from dipcast import scorecard
+    from dipcast.forecast_log import SPOTS_CSV
+    page = (TEMPLATE.parent / "scorecard.html").read_text()
+    if "<!-- SCORECARD -->" not in page:
+        raise ValueError("scorecard.html has lost <!-- SCORECARD -->, which write_scorecard fills")
+    names = {str(r["id"]): r["name"] for r in results or []}
+    body = scorecard.body(site / "data" / SPOTS_CSV, site / "data" / "verification.json", names,
+                          {i for i in names if SPOT_ID.fullmatch(i)}, today or pd.Timestamp.now(tz="Europe/London").date())
+    page = page.replace("<!-- SCORECARD -->", body, 1)
+    (site / "scorecard.html").write_text(with_counter(with_share_meta(page, "scorecard.html", root or site_url()), token))
 
 
 # A spot's overflow history, spot/<id>/profile/ (docs/MARKETS-2026-10.md): every monitored overflow

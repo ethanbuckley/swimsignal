@@ -47,7 +47,7 @@ function reliabilityBody(d, data) {
   if (data === undefined) return '<p class="meta">Reading past forecasts…</p>';
   const w = reliabilityWords(d, data);
   return `<p><b>${reliabilityEsc(w.head)}</b></p>${w.say.map(p => `<p>${reliabilityEsc(p)}</p>`).join('')}`
-    + '<p><a href="verification.html#spot-level">The record across all spots, not this one</a></p>';
+    + '<p><a href="verification.html#spot-level">The record across all spots, not this one</a> · <a href="scorecard.html">Every place, day by day</a></p>';
 }
 // The section as the page draws it; '' where it is not wanted.
 const reliabilityHtml = d => !reliabilityWanted(d) ? ''
