@@ -11,7 +11,7 @@ const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '&c
 const FILL = { 'lv-low': '#2f9e5f', 'lv-moderate': '#d8980a', 'lv-high': '#e2622b', 'lv-veryhigh': '#c2302f', 'lv-clear': '#2c9f9a', 'lv-none': '#98a2aa' };
 const PAPER = '#f2f5f6', RING = '#0b6e78', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#c2302f', INK = '#0f1c23';
 const TOUCH = matchMedia('(pointer: coarse)').matches, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ready = null, CONF = OSM, tint = null;
+let ready = null, CONF = OSM, tint = null, SAT = null;
 
 // The tiles' colours, worked out once per colour from the build's filter and drawn into a canvas as each tile
 // loads (the live map's way: as a CSS filter, iOS Safari recomputed it on every frame of a pan).
@@ -48,7 +48,11 @@ function load() {
     document.head.appendChild(js);
   }).then(() => fetch('preview/map.json').then(r => r.ok ? r.json() : null).catch(() => null)).then(c => {
     if (c && /^https:\/\/[^\s"'<>]+$/.test(c.url || '') && typeof c.credit === 'string') CONF = { url: c.url, credit: c.credit, filter: typeof c.filter === 'string' ? c.filter : '' };
+    CONF.sat = c && c.sat && typeof c.sat.url === 'string' ? c.sat : null;
     tint = CONF.filter ? tinter(CONF.filter) : null;
+    // The satellite pictures' index and the towns named over them. Without either the maps are the street map alone.
+    const read = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject(new Error(u)));
+    return CONF.sat ? Promise.all([read(CONF.sat.index), read(CONF.sat.towns)]).then(([i, t]) => { SAT = { index: i, towns: t }; }).catch(() => { SAT = null; }) : null;
   });
   ready.catch(() => { ready = null; });
   return ready;
@@ -70,16 +74,60 @@ function tiles() {
     img.onerror = e => done(e, c); img.src = this.getTileUrl(coords); return c; } });
   return new Tinted(CONF.url, opts);
 }
+// ------------------------------------------------------------------------------------------------ satellite or street
+// docs/DESIGN.md, "A satellite map" (23 December 2026). The pictures are the site's own files (scripts/make_satellite_tiles.py),
+// 512 pixels to a 256-pixel square. Zoom 12 is there only near a swimming place or a beach, and open sea has no file, so a square
+// not in the index is drawn from the nearest zoom out that has one. From SHARP + 1 the 10 m pictures are too soft to help and
+// the street map takes over by itself.
+const SHARP = 14;
+function held(index, z, x, y) { const runs = (index[z] || {})[x] || []; for (let i = 0; i < runs.length; i += 2) if (y >= runs[i] && y < runs[i] + runs[i + 1]) return true; return false; }
+function satAt(index, z, x, y) { for (let up = 0; z - up >= 3; up++) if (held(index, z - up, x >> up, y >> up)) return { z: z - up, x: x >> up, y: y >> up, up }; return null; }
+function satellite() {
+  const Sat = L.GridLayer.extend({ createTile(at, done) {
+    const box = document.createElement('div'), from = satAt(SAT.index, at.z, at.x, at.y); box.style.cssText = 'overflow:hidden';
+    if (!from) { setTimeout(() => done(null, box), 0); return box; }
+    const img = new Image(), n = 2 ** from.up; img.alt = ''; img.decoding = 'async';
+    img.style.cssText = `position:absolute;width:${n * 256 + 1}px;height:${n * 256 + 1}px;max-width:none;left:${-(at.x - from.x * n) * 256}px;top:${-(at.y - from.y * n) * 256}px`;
+    img.onload = () => done(null, box); img.onerror = e => { img.remove(); done(e, box); };
+    img.src = CONF.sat.url.replace('{z}', from.z).replace('{x}', from.x).replace('{y}', from.y); box.appendChild(img); return box; } });
+  // The names are drawn on each square whole or in part, so one that crosses an edge meets itself. Each town has the first zoom it fits at.
+  const Names = L.GridLayer.extend({ createTile(at) {
+    const c = document.createElement('canvas'), d = Math.min(3, Math.ceil(devicePixelRatio || 1)), g = c.getContext('2d'), n = 2 ** at.z * 256; c.width = c.height = 256 * d; g.scale(d, d);
+    g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(6, 26, 36, .8)'; g.fillStyle = '#fff';
+    for (const [name, lat, lon, from] of SAT.towns) { if (from > at.z) continue;
+      const s = Math.sin(lat * Math.PI / 180), x = (lon + 180) / 360 * n - at.x * 256, y = (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n - at.y * 256;
+      if (x < -110 || x > 366 || y < -28 || y > 256) continue;
+      g.font = `600 ${from <= 7 || at.z - from > 3 ? 13.5 : 12}px Figtree, system-ui, sans-serif`; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); }   // under the town, so its beaches' rings stay clear
+    return c; } });
+  return L.layerGroup([new Sat({ maxZoom: SHARP, attribution: CONF.sat.credit, className: 'pv-sat' }), new Names({ maxZoom: SHARP, zIndex: 2 })]);
+}
+// The one choice for every map on the page, for as long as the page is open: nothing is kept in the browser for it.
+let LOOK = 'sat';
+const MAPS = [];
+function dress(m) {
+  if (m.back) m.map.removeLayer(m.back);
+  const sat = !!SAT && LOOK === 'sat' && m.map.getZoom() <= SHARP; m.sat = sat; m.back = sat ? satellite() : tiles(); m.back.addTo(m.map); m.el.classList.toggle('on-sat', sat);
+  if (m.look) for (const b of m.look.querySelectorAll('button')) b.setAttribute('aria-pressed', (b.dataset.look === 'sat') === sat);
+}
+function looks(m) {
+  if (!SAT) return;
+  const box = document.createElement('div'); box.className = 'pv-look'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Map background');
+  for (const [k, w] of [['sat', 'Satellite'], ['street', 'Street']]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.look = k; b.textContent = w;
+    b.addEventListener('click', () => { LOOK = k; if (k === 'sat' && m.map.getZoom() > SHARP) m.map.setZoom(SHARP); MAPS.forEach(dress); }); box.appendChild(b); }
+  L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box); m.look = box; m.el.appendChild(box);
+  m.map.on('zoomend', () => { if (m.sat !== (LOOK === 'sat' && m.map.getZoom() <= SHARP)) dress(m); });
+}
 // A map in an element of its own, which is moved into each new drawing of the page: the page is drawn again on
 // every change, and a map made again each time would lose its place and its tiles.
 function make(label, drag) {
   const el = document.createElement('div'); el.className = 'pv-map'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', label);
   const map = L.map(el, { zoomControl: true, dragging: drag, zoomAnimation: !still(), fadeAnimation: !still(), markerZoomAnimation: !still(), inertia: !still() }).setView([53.6, -2.0], 6);
-  map.attributionControl.setPrefix(false); tiles().addTo(map);
+  map.attributionControl.setPrefix(false); 
   if (!drag) { const hint = document.createElement('div'); let t = null; hint.className = 'pv-map-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Use two fingers to move the map';
     el.appendChild(hint);
     el.addEventListener('touchmove', e => { if (e.touches.length !== 1) { hint.classList.remove('show'); return; } hint.classList.add('show'); clearTimeout(t); t = setTimeout(() => hint.classList.remove('show'), 1400); }, { passive: true }); }
-  return { el, map, layer: L.layerGroup().addTo(map) };
+  const m = { el, map, layer: L.layerGroup().addTo(map) }; looks(m); dress(m); MAPS.push(m);
+  return m;
 }
 const move = () => still() ? { animate: false } : {};
 const tip = text => { const s = document.createElement('span'); s.textContent = text; return s; };
@@ -323,5 +371,5 @@ async function plan(slot, start, pins, km, onPick, all = {}) {
 }
 function planHi(id) { if (!PLAN || !PLAN.marks) return;
   for (const [k, m] of PLAN.marks) { const el = m.getElement(); if (el) el.classList.toggle('hi', k === id); if (k === id) m.setZIndexOffset(5000); else m.setZIndexOffset(1000); } }
-window.PVMap = { hover, home, homeTo, place, plan, planHi, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
+window.PVMap = { hover, home, homeTo, place, plan, planHi, load, tiles, layers, satAt, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
 })();

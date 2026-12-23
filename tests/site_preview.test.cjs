@@ -728,7 +728,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ hover, home, homeTo, place, plan, planHi, load, tiles, layers, size: /);
+  assert.match(MAP, /window\.PVMap = \{ hover, home, homeTo, place, plan, planHi, load, tiles, layers, satAt, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is

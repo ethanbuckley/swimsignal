@@ -10553,6 +10553,23 @@ Enter had stopped opening the first result when the rows changed their class. It
 typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
 a place they did not name (**new**). The down and up arrows walk the results.
 
+## A satellite map (23 December 2026)
+
+Ethan, 23 December 2026: the maps look "a bit sad"; they asked for high quality or satellite maps like the beach pages'
+pictures, and chose satellite with a street map button over a drawn map of hills and coast. Code: `preview/map.js`
+(`satellite`, `dress`, `looks`), `satellite_tiles.py`, `scripts/make_satellite_tiles.py`, `scripts/make_town_names.cjs`.
+
+- **Every map opens on satellite pictures, with Satellite and Street side by side on it** (**reversing**: the maps opened on
+  streets). The choice holds for every map while the page is open and is not kept in the browser.
+- **The pictures are the site's own files** (**new**), made once from ESA WorldCover's cloud-free Sentinel-2 pictures of 2021
+  (10 m, CC BY 4.0). No other company sees a visitor for them. They are not live: they say nothing of today's water, and
+  the credit on the map gives their year.
+- **Past zoom 14 the street map takes over** (**new**), as 10 m pictures are too soft there. Choosing Satellite there zooms out
+  to where it is sharp. Zoom 12 is held near swimming places and beaches only; elsewhere the zoom before it is enlarged.
+- **Town names are drawn over the pictures** (**new**), white with a dark edge, each from the first zoom where no two overlap.
+- **Levels keep their colours and their light ring** (**already decided**); today's button on the Map page gains a white edge,
+  as its dark face was lost on the dark sea (**new**).
+
 ## The empty half of a laptop's screen (23 December 2026)
 
 - **Plan has its street map from the start** (**new**), from 1,100 px. Before a start is chosen it draws every place by its level and
