@@ -89,7 +89,7 @@ const seat = (m, slot) => { if (m.el.parentElement !== slot) slot.appendChild(m.
 // told the place's id and where its dot is in the window, and null when the mouse leaves it or the map moves.
 let HOVER = null;
 const hover = fn => { HOVER = fn; };
-const glance = (id, at, r) => ({ mouseover: () => { const q = HOME.map.latLngToContainerPoint([at.lat, at.lon]), b = HOME.el.getBoundingClientRect(); HOVER(id, { x: b.left + q.x, y: b.top + q.y, r }); }, mouseout: () => HOVER(null) });
+const glance = (id, at, r, on = HOME) => ({ mouseover: () => { const q = on.map.latLngToContainerPoint([at.lat, at.lon]), b = on.el.getBoundingClientRect(); HOVER(id, { x: b.left + q.x, y: b.top + q.y, r }); }, mouseout: () => HOVER(null) });
 
 // ------------------------------------------------------------------------------------------------ every place
 let HOME = null;
@@ -287,10 +287,20 @@ async function place(slot, s, points, lines) {
 // ring, and the places offered, each a numbered pin in its level's colour, as numbered in the list beside it. A place
 // under official advice is a small dot ringed in amber with no number: drawn so it is not missing, never offered.
 let PLAN = null;
-async function plan(slot, start, pins, km, onPick) {
+// all: { places, waters } drawn under the pins: before a start is chosen, every place and beach, each a way to begin; after
+// it, the beaches round the start that the list does not number. A press picks the nearest within a finger's width.
+async function plan(slot, start, pins, km, onPick, all = {}) {
   await load(); if (!slot.isConnected) return;
-  if (!PLAN) PLAN = make('Map of the places Plan suggests, numbered as in the list. The same places are in the list.', true);
-  seat(PLAN, slot); PLAN.layer.clearLayers(); PLAN.marks = new Map();
+  const { places = [], waters = [] } = all;
+  if (!PLAN) { PLAN = make('Map of the places and beaches Plan offers. The same places are in the list.', true);
+    PLAN.map.createPane('begin').style.zIndex = 390; PLAN.canvas = L.canvas({ pane: 'begin' });
+    PLAN.map.on('movestart zoomstart', () => { if (HOVER) HOVER(null, null, true); });
+    PLAN.map.on('zoomend', () => { const r = PLAN.map.getZoom() < 8 ? 2.5 : 4.5; for (const w of PLAN.rings || []) w.setRadius(r); });
+    PLAN.map.on('click', e => { const at = PLAN.map.latLngToContainerPoint(e.latlng), near = (list, d) => { let best = null; for (const p of list) { const q = PLAN.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } } return best; };
+      const p = near(PLAN.places, 22), w = p ? null : near(PLAN.waters, 18); if (p) PLAN.onPick(p.id); else if (w) PLAN.onPick('water:' + w.id); }); }
+  seat(PLAN, slot); PLAN.layer.clearLayers(); PLAN.marks = new Map(); PLAN.places = places; PLAN.waters = waters; PLAN.onPick = onPick;
+  PLAN.rings = waters.map(w => { const m = L.circleMarker([w.lat, w.lon], { renderer: PLAN.canvas, pane: 'begin', radius: 2.5, color: RING, weight: 1.5, fillColor: PAPER, fillOpacity: 1 }).addTo(PLAN.layer); if (HOVER) m.on(glance('water:' + w.id, w, 5, PLAN)); return m; });
+  for (const p of places) { const m = L.circleMarker([p.lat, p.lon], { radius: 7, color: p.advised ? ADVICE : '#fff', weight: 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 }).addTo(PLAN.layer); if (HOVER) m.on(glance(p.id, p, 8, PLAN)); }
   if (start && km > 0) L.circle([start.lat, start.lon], { radius: km * 1000, color: RING, weight: 1.5, opacity: .5, fill: false, dashArray: '4 6', interactive: false }).addTo(PLAN.layer);
   if (start) L.circleMarker([start.lat, start.lon], { radius: 7, color: '#fff', weight: 3, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Your start').addTo(PLAN.layer);
   for (const p of [...pins].reverse()) {
@@ -302,10 +312,14 @@ async function plan(slot, start, pins, km, onPick) {
         el.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); onPick(p.id); } }); } })
       .bindTooltip(tip(say), { direction: 'top', offset: [0, -14] }).addTo(PLAN.layer);
     PLAN.marks.set(p.id, m); }
-  const key = `${start ? `${start.lat},${start.lon}` : '-'}|${km}|${pins.map(p => p.id).join()}`;
+  const key = `${start ? `${start.lat},${start.lon}` : places.length ? 'places' : waters.length ? 'waters' : '-'}|${start ? km : ''}|${pins.map(p => p.id).join()}`;
   if (PLAN.key !== key) { PLAN.key = key;
-    const pts = [...(start ? [[start.lat, start.lon]] : []), ...pins.filter(p => !p.advised).map(p => [p.lat, p.lon])];
-    PLAN.map.options.zoomSnap = 0.25; PLAN.map.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 13, animate: false }); PLAN.map.options.zoomSnap = 1; }
+    const pts = [...(start ? [[start.lat, start.lon]] : []), ...pins.filter(p => !p.advised).map(p => [p.lat, p.lon]), ...(start ? [] : (places.length ? places : waters).map(p => [p.lat, p.lon]))];
+    // Nothing suggested within the reach: the whole reach, so the beaches in it show.
+    if (start && km > 0 && pts.length < 2) { const b = L.latLng(start.lat, start.lon).toBounds(km * 2000); pts.push(b.getSouthWest(), b.getNorthEast()); }
+    if (!pts.length) { PLAN.key = null; return; }
+    PLAN.map.options.zoomSnap = 0.25; PLAN.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [56, start ? 56 : 24], paddingBottomRight: [56, start ? 56 : 92], maxZoom: 13, animate: false }); PLAN.map.options.zoomSnap = 1; }
+  const r = PLAN.map.getZoom() < 8 ? 2.5 : 4.5; for (const w of PLAN.rings) w.setRadius(r);
 }
 function planHi(id) { if (!PLAN || !PLAN.marks) return;
   for (const [k, m] of PLAN.marks) { const el = m.getElement(); if (el) el.classList.toggle('hi', k === id); if (k === id) m.setZIndexOffset(5000); else m.setZIndexOffset(1000); } }

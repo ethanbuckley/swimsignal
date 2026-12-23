@@ -555,10 +555,10 @@ function mapQuickShut() { clearTimeout(mapQuickOff); mapQuickOff = 0; const box 
 function mapQuick(id, at, now_) {
   const box = document.getElementById('map-quick'); if (!box) return;
   if (!id) { if (now_) mapQuickShut(); else if (!mapQuickOff) mapQuickOff = setTimeout(() => { mapQuickOff = 0; if (!box.matches(':hover')) mapQuickShut(); }, 250); return; }
-  if (quickBy !== 'mouse' || id === mapPick) return;
+  if (quickBy !== 'mouse' || (id === mapPick && route.view === 'map')) return;
   const w = id.startsWith('water:') ? WATERS && WATERS.waters.find(x => 'water:' + x[1] === id) : null, s = w ? null : spotOf(id); if (!w && !s) return;
   clearTimeout(mapQuickOff); mapQuickOff = 0;
-  box.innerHTML = w ? beachQuick(w, homeDay()) : wlQuick(s, homeDay()); box.hidden = false;
+  const day = route.view === 'plan' ? PLAN.day : homeDay(); box.innerHTML = (w ? beachQuick(w, day) : wlQuick(s, day)) + (route.view === 'plan' && !PLAN.from ? '<p class="nx-qplan">Click the dot to plan from here</p>' : ''); box.hidden = false;
   const map = box.parentNode.getBoundingClientRect(), wide = box.offsetWidth, tall = box.offsetHeight, right = at.x + at.r + 12, left = at.x - at.r - 12 - wide;
   const beside = right + wide <= map.right - 12 ? right : left >= map.left + 12 ? left : null, over = at.y - at.r - 12 - tall, under = at.y + at.r + 12;
   // In a narrow window it goes over or under the dot, never on it: the dot has to stay free to press.
@@ -630,16 +630,17 @@ function nxPlan() {
   return `${nxBar()}<main id="main" class="home nx-main nx-plan view-plan">
     <div class="nx-planl">
     <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
-      <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river or a place</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or place" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+      <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river, a place or a beach</label>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or beach" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
-      ${f ? '' : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}</section>
+      ${f ? `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-nostart">Clear this start</button></p>` : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}</section>
     ${stale()}
     <div class="nx-body">
+      <div class="nx-kinds" role="group" aria-label="Kind of water">${[['all', 'All'], ['river', 'Rivers'], ['lake', 'Lakes'], ['sea', 'Beaches']].map(([k, w]) => `<button type="button" data-do="plan-kind" data-kind="${k}" aria-pressed="${k === PLAN.kind}">${w}</button>`).join('')}</div>
       <nav class="daytabs nx-days" aria-label="Day of the swim"><ol>${dates().map(dayBox).join('')}</ol></nav>
       <div class="nx-controls">${J ? `<label class="nx-select jw-when" for="plan-when"><span class="sr">What time</span><select id="plan-when">${J.options(PLAN.when, PLAN.day)}</select>${IC.down}</label>` : ''}<label class="nx-select" for="plan-within"><span class="sr">How far</span><select id="plan-within">${[...RADII, 0].map(m => `<option value="${m}"${PLAN.within === m ? ' selected' : ''}>${m ? `${m} miles` : 'Any distance'}</option>`).join('')}</select>${IC.down}</label>
         <button type="button" class="nx-ctl" data-do="jump" data-to="nx-filters" aria-label="Filters${act ? ': 1 on' : ''}">${NX_IC.filter}Filters${act ? '<span class="nx-badge" aria-hidden="true">1</span>' : ''}</button></div>
-      ${PLAN.kind !== 'all' ? `<p class="kind-on"><span>Only ${esc(({ river: 'rivers', lake: 'lakes', sea: 'beaches and sea', designated: 'designated bathing waters' })[PLAN.kind] || PLAN.kind)}</span><button type="button" class="textbtn" data-do="plan-all">Show all waters</button></p>` : ''}
+      ${PLAN.kind === 'designated' ? '<p class="kind-on"><span>Only designated bathing waters</span><button type="button" class="textbtn" data-do="plan-all">Show all waters</button></p>' : ''}
       <div id="answer">${nxPlanAnswer()}</div>
       <div id="outing-box" class="outing-box"></div>
       ${start && PLAN.kind !== 'sea' ? `<details class="nx-all"${nxAllOpen ? ' open' : ''} id="nx-all"><summary>Every place within reach, and which day</summary><div id="results">${planResultsHtml()}</div></details>`
@@ -647,8 +648,9 @@ function nxPlan() {
       <p class="meta nx-issued">${nxIssued()}. A forecast of sewage pollution, not a safety check.</p>
     </div>
     </div>
-    ${start && PLAN.kind !== 'sea' ? `<aside class="nx-planmap" aria-label="Map of the places suggested"><div class="map-slot" id="plan-map"></div><p class="nx-pmkey meta" aria-hidden="true"><span><i class="nx-pmstart"></i>Your start</span><span><i class="nx-pmnum">1</i>Numbered as in the list</span></p></aside>`
-      : PLAN.kind !== 'sea' ? `<aside class="nx-planmap nx-plandots w-deep" aria-hidden="true"><div class="w-map"><div id="w-dots">${wlDots(PLAN.day)}</div><div class="w-quickview" id="w-quickview" hidden></div>${wlKey(PLAN.day)}</div></aside>` : ''}
+    <aside class="nx-planmap" aria-label="${start ? 'Map of the places within reach' : 'Map of every place and beach to plan from'}"><div class="map-slot" id="plan-map"></div>
+      <p class="nx-pmkey meta" aria-hidden="true">${start ? `<span><i class="nx-pmstart"></i>Your start</span>${PLAN.kind === 'sea' ? '<span><i class="nx-pmnum sea">1</i>Beaches, as in the list</span>' : '<span><i class="nx-pmnum">1</i>Numbered as in the list</span>'}` : `<b>Pick ${PLAN.kind === 'sea' ? 'a beach' : 'a place'} on the map to plan from it</b>${PLAN.kind === 'sea' ? '' : [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['veryhigh', 'Very high'], ['clear', 'No monitored overflow found upstream'], ['adv', 'Advised against or not permitted']].map(([k, w]) => `<span><i class="nx-pmdot ${k}"></i>${w}</span>`).join('')}`}${PLAN.kind === 'all' || (PLAN.kind === 'sea' && !start) ? '<span><i class="nx-pmdot ring"></i>Beach, no pollution forecast</span>' : ''}</p>
+      <div id="map-quick" class="w-quickview" hidden></div></aside>
     ${nxSheet('nx-filters', 'Filters', `<fieldset class="nx-seg"><legend>What are you doing?</legend>${acts.map(([k, w]) => `<button type="button" class="nx-segbtn" data-do="nx-act" data-act="${k}" aria-pressed="${k === act}">${w}</button>`).join('')}</fieldset>
       <p class="meta">With a kayak, canoe or paddleboard the best bet also names a finish downstream where SwimSignal can trace the river.</p>
       <p class="meta">Beaches and sea bathing waters near your start are listed after the rivers and lakes, under "Every place within reach".</p>
@@ -662,11 +664,23 @@ let nxAllOpen = false, nxPlanPins = null;
 // card lifts its pin, and a pin picked scrolls to its card. A phone has the Map button instead.
 const WIDE = typeof matchMedia === 'function' ? matchMedia('(min-width: 1100px)') : { matches: false, addEventListener() {} };
 function nxMountPlanMap() {
-  const slot = document.getElementById('plan-map'); if (!slot || !WIDE.matches || !nxPlanPins || !window.PVMap.plan) return;
+  const slot = document.getElementById('plan-map'); if (!slot || !WIDE.matches || !window.PVMap.plan) return;
+  if (!WATERS) wantWaters(() => { if (route.view === 'plan') nxMountPlanMap(); });
   const pick = id => { const el = app.querySelector(`[data-pin="${CSS.escape(id)}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     el.classList.add('nx-flash'); setTimeout(() => el.classList.remove('nx-flash'), 1200); };
-  window.PVMap.plan(slot, nxPlanPins.start, nxPlanPins.pins, nxPlanPins.within * MILE_KM, pick).catch(() => { slot.innerHTML = '<p class="meta map-wait">The map could not be read just now.</p>'; });
-  for (const el of app.querySelectorAll('[data-pin]')) { el.addEventListener('mouseenter', () => window.PVMap.planHi(el.dataset.pin)); el.addEventListener('mouseleave', () => window.PVMap.planHi(null));
+  const start = planPoint(), sea = PLAN.kind === 'sea', beaches = !WATERS || !['all', 'sea'].includes(PLAN.kind) ? [] : WATERS.waters.filter(w => w[5] === 'sea' && isNum(w[3]) && isNum(w[4]));
+  // With a start: the places offered, or the beaches listed, by number, and round them the beaches that are not in the list.
+  // With none: every place and beach, and picking one plans from it.
+  const pins = !start ? [] : sea ? (WATERS ? P.seaNear(WATERS.waters, start, PLAN.within, 12).rows : []).map((w, i) => { const at = beaches.find(x => x[1] === w.id); return { id: `water:${w.id}`, n: i + 1, name: w.name, words: 'beach', cls: 'sea', lat: at[3], lon: at[4] }; }) : (nxPlanPins || { pins: [] }).pins;
+  const had = new Set(pins.map(p => p.id)), open = id => {
+    if (had.has(id)) { pick(id); return; }
+    const w = id.startsWith('water:') ? id.slice(6) : '';
+    if (start) { if (w) location.href = `water/${encodeURIComponent(w)}/`; return; }
+    if (w) planBeach(w); else { const s = spotOf(id); if (s) { planFreshFrom({ name: s.name.slice(0, 80), lat: s.lat, lon: s.lon }, { spot: s.id }); planFocus(); } } };
+  window.PVMap.hover(mapQuick);
+  window.PVMap.plan(slot, start, pins, PLAN.within * MILE_KM, open, { places: start || sea ? [] : P.mapPoints(DATA.spots.filter(s => kindMatch(s, PLAN.kind)), PLAN.day),
+    waters: beaches.filter(w => !had.has(`water:${w[1]}`)).map(w => ({ id: w[1], name: w[0], lat: w[3], lon: w[4] })) }).catch(() => { slot.innerHTML = '<p class="meta map-wait">The map could not be read just now.</p>'; });
+  for (const el of app.querySelectorAll('[data-pin]')) { if (el.pinned) continue; el.pinned = true; el.addEventListener('mouseenter', () => window.PVMap.planHi(el.dataset.pin)); el.addEventListener('mouseleave', () => window.PVMap.planHi(null));
     el.addEventListener('focusin', () => window.PVMap.planHi(el.dataset.pin)); el.addEventListener('focusout', () => window.PVMap.planHi(null)); }
 }
 if (WIDE.addEventListener) WIDE.addEventListener('change', () => { if (route && route.view === 'plan') draw(); });
@@ -1671,12 +1685,14 @@ function offersHtml(v) {
   v = String(v || '').trim(); if (planTyped === null || v.length < 2) return '';
   // One search for everything a plan can start from (17 Dec 2026): a river, a listed place, a town or a postcode.
   const rivers = looksLikePostcode(v) ? [] : planRivers(DATA.spots, v, 3), places = looksLikePostcode(v) ? [] : planPlaces(DATA.spots, v, 4);
+  const sea = looksLikePostcode(v) || !WATERS ? [] : P.findWaters(WATERS.waters.filter(w => w[5] === 'sea' && isNum(w[3]) && isNum(w[4])), v, 4);
   const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES;
   const group = (head, items) => items.length ? `<li class="offer-head" aria-hidden="true">${esc(head)}</li>${items.join('')}` : '';
   const html = group('Rivers', rivers.map(r => `<li><button type="button" data-do="plan-river" data-name="${esc(r.name)}" data-lat="${r.lat}" data-lon="${r.lon}">${IC.pin}<span><b>${esc(r.name)}</b> <span class="meta">${r.n === 1 ? 'one place' : `${r.n} places`} SwimSignal forecasts</span></span></button></li>`))
     + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${isAdvised(s) ? '' : P.cls(dayLevel(s, PLAN.day))}">${esc(isAdvised(s) ? P.official(s).mark : P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
+    + group('Beaches', sea.map(w => `<li><button type="button" data-do="plan-beach" data-id="${esc(w.id)}">${IC.pin}<span>${esc(w.name)}</span> <span class="meta">${esc(w.where)}</span></button></li>`))
     + group(looksLikePostcode(v) ? 'Postcode' : 'Towns and villages', offers.map(o => `<li><button type="button" data-do="plan-from" data-name="${esc(o.name)}" data-lat="${o.lat}" data-lon="${o.lon}">${IC.pin}<span>${esc(o.name)}</span></button></li>`));
-  return html ? `<ul class="offers" aria-label="Rivers, places and towns that match">${html}</ul>`
+  return html ? `<ul class="offers" aria-label="Rivers, places, beaches and towns that match">${html}</ul>`
     : `<p class="none">${!ready ? 'Looking…' : `Nothing found for “${esc(v)}”. Try a town, a postcode, a river or a place.`}</p>`;
 }
 // ------------------------------------------------------------------------------------------------ the answer
@@ -1729,9 +1745,14 @@ function planAnswerHtml() {
     ${advisedHtml}
     <p class="meta">Low risk is the forecast for sewage pollution, not a safety check. Miles in a straight line.</p></section>`;
 }
+// Six towns round the coast to begin a beach plan from, placed as data/places.json has them.
+const SEA_TOWNS = [['Bournemouth', 50.72, -1.88], ['Brighton', 50.82, -.14], ['Cromer', 52.93, 1.3], ['Newquay', 50.41, -5.08], ['Tenby', 51.67, -4.7], ['Whitby', 54.49, -.62]];
 function planResultsHtml() {
   const day = PLAN.day, f = PLAN.from, when = dayWord(day);
-  if (!f && PLAN.kind === 'sea') return '<section class="block"><p class="meta">Start from a town, a postcode or where you are, and the beaches and sea bathing waters near it are listed here, nearest first.</p></section>';
+  if (!f && PLAN.kind === 'sea') {
+    if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') box.innerHTML = planResultsHtml(); }); return ''; }
+    const towns = SEA_TOWNS.map(([name, lat, lon]) => ({ name, lat, lon, n: P.seaNear(WATERS.waters, { lat, lon }, 20, 1).count })).filter(t => t.n);
+    return !towns.length ? '' : `<section class="block"><h2>Or start from a seaside town</h2><p class="meta">Beaches and sea bathing waters within 20 miles.</p><ul class="starts nx-towns">${towns.map(t => `<li><a href="${HOME}?view=plan${planHash({ day: PLAN.day, kind: 'sea', within: 20, from: { name: t.name, lat: t.lat, lon: t.lon } })}"><span class="fig-k">${esc(t.name)}</span><span class="fig">${t.n} <small>beaches</small></span></a></li>`).join('')}</ul></section>`; }
   if (!f) { const as = planAreas(DATA.spots, PLAN, (a, b) => P.kmBetween({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / MILE_KM, 3);
     // No start yet: the areas with places at low risk, each with its count (docs/DESIGN.md, "Every tile leads with a
     // figure", 9 December 2026). The search box above says what to type; a sentence here repeated it.
@@ -1778,7 +1799,7 @@ function planResultsHtml() {
 // beach (water_pages.index; lifeguards.py), with the RNLI's licence words. The file is read once, when first needed.
 const RNLI_LICENCE = 'https://data-rnli.opendata.arcgis.com/datasets/5575e661eb8d40e9aff0f93f4e8d4c79';
 function planInlandHtml(start, name) {
-  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') box.innerHTML = planResultsHtml(); }); return ''; }
+  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') { box.innerHTML = planResultsHtml(); if (NEXT) nxMountPlanMap(); } }); return ''; }
   const { rows, count } = P.inlandNear(WATERS.waters, start, PLAN.within, 6, PLAN.kind);
   if (!count) return '';
   const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from';
@@ -1789,7 +1810,7 @@ function planInlandHtml(start, name) {
 function planSeaHtml(start, name, n) {
   const within = PLAN.within ? `within ${PLAN.within} miles of` : 'at any distance from', only = PLAN.kind === 'sea';
   const head = `<h2>Beaches and sea ${esc(within)} ${esc(name)}</h2>`;
-  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') box.innerHTML = planResultsHtml(); });
+  if (!WATERS) { wantWaters(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') { box.innerHTML = planResultsHtml(); if (NEXT) nxMountPlanMap(); } });
     return `<section class="block sea">${head}<p class="meta">Looking for beaches…</p></section>`; }
   const { rows, count } = P.seaNear(WATERS.waters, start, PLAN.within, n);
   if (!count) { if (!only) return '';
@@ -1798,7 +1819,7 @@ function planSeaHtml(start, name, n) {
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : ''}</section>`; }
   const guards = rows.some(w => w.lifeguards);
   return `<section class="block sea">${head}<p class="sec-lede">${count === 1 ? 'One official bathing water' : `${count} official bathing waters`}${count > rows.length ? `, the nearest ${rows.length} here` : ''}, nearest first. Miles in a straight line.</p>
-    <ul class="outside-list">${rows.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day)}${w.lifeguards ? '<span class="guards">RNLI lifeguards in season</span>' : ''}</li>`).join('')}</ul>
+    <ul class="outside-list${PLAN.kind === 'sea' ? ' nx-seapins' : ''}">${rows.map((w, i) => `<li${PLAN.kind === 'sea' ? ` data-pin="water:${esc(w.id)}"` : ''}>${PLAN.kind === 'sea' ? `<i class="nx-seanum" aria-hidden="true">${i + 1}</i>` : ''}<a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${w.km < .1 ? 'your start' : esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day)}${w.lifeguards ? '<span class="guards">RNLI lifeguards in season</span>' : ''}</li>`).join('')}</ul>
     ${seaNote(rows.map(w => w.id), PLAN.day) || (WATERS.waves ? '<p class="meta">Wave heights are given for today and tomorrow only: forecasts further ahead did not pass our check.</p>' : '')}
     <p class="meta">SwimSignal makes no pollution forecast for the sea, so these have no level. Each page shows what the official source publishes, with dates, and any pollution warning it gives.${guards ? ` Lifeguards are not on duty all year: a beach's page links the RNLI's dates. From the RNLI's list of its lifeguard units; a council's or a club's are not on it. Contains Open Data licensed under the <a href="${RNLI_LICENCE}">GIS Open Data Licence</a>.` : ''}</p></section>`;
 }
@@ -1975,9 +1996,12 @@ function planSet(over) {
   planAddress(); draw();
 }
 // A new start from the search: the outing's spots, its time, finish, meeting point and any shared stamp go, and so
-// does a filter kept from an earlier plan ("Beaches" hid every river, 17 Dec 2026); the day, distance and activity stay.
+// does designated waters alone. The day, distance, activity and kind of water stay: until 23 Dec 2026 the kind went too, as it
+// had no control on the page ("Beaches" hid every river, 17 Dec 2026); its buttons now stand over the days.
 const PLAN_FRESH = ['spot', 'backup', 'finish', 'when', 'meet', 'sent', 'lv', 'blv', 'flv', 'river', 'compare'];
-function planFreshFrom(from, over = {}) { planPick = null; for (const k of PLAN_FRESH) if (!(NEXT && k === 'when')) delete PLAN[k]; planSet({ from, kind: PLAN.kind === 'sea' && !PLAN.from ? 'sea' : 'all', ...over }); }
+function planFreshFrom(from, over = {}) { planPick = null; for (const k of PLAN_FRESH) if (!(NEXT && k === 'when')) delete PLAN[k]; planSet({ from, kind: PLAN.kind === 'designated' ? 'all' : PLAN.kind, ...over }); }
+// A beach as the start: the beaches round it, itself first.
+function planBeach(id) { const w = WATERS && WATERS.waters.find(x => x[1] === id); if (!w) return; planFreshFrom({ name: w[0].slice(0, 80), lat: w[3], lon: w[4] }, { kind: 'sea' }); planFocus(); }
 function planFocus() { const h = document.getElementById('ans-h') || app.querySelector('#results h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); } }
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
@@ -3351,7 +3375,6 @@ function wlMount(fresh, s) {
   const img = app.querySelector('.w-fig img');
   if (img && wlWas.id === id && wlWas.img && wlWas.img.src === img.src) img.replaceWith(wlWas.img);
   wlWas = { id, at, img: app.querySelector('.w-fig img') };
-  if (route.view === 'plan' && !WATERS) wantWaters(() => { const el = document.getElementById('w-dots'); if (el) el.innerHTML = wlDots(PLAN.day); });
   if (!s && !route.view && !route.area && !WATERS) wantWaters(() => { const el = document.getElementById('w-dots'); if (el) el.innerHTML = wlDots(homeDay()); });
 }
 // A photo that does not arrive leaves the drawn water in its place, not a broken picture.
@@ -3402,7 +3425,7 @@ function quickShow(a) {
   const s = spotOf(a.dataset.id), box = document.getElementById('w-quickview'); if (!s || !box) return;
   quick = a; const dot = a.querySelector('.dot'), ring = document.querySelector('.w-dots .pick');   // drawn last, so never under its neighbours
   if (ring) { ring.setAttribute('cx', dot.getAttribute('cx')); ring.setAttribute('cy', dot.getAttribute('cy')); ring.setAttribute('class', `${dot.getAttribute('class')} pick on`); }
-  box.innerHTML = wlQuick(s, route.view === 'plan' ? PLAN.day : homeDay()); box.classList.toggle('by-touch', quickBy !== 'mouse'); box.hidden = false;
+  box.innerHTML = wlQuick(s, homeDay()); box.classList.toggle('by-touch', quickBy !== 'mouse'); box.hidden = false;
   // With a mouse it stands beside the dot, on the side with room: Britain is taller than it is wide, so moving up or down
   // to the next dot does not run into it. With no room beside, or for a finger, it goes over the dot, or under it where the
   // top of the window is too near.
@@ -3749,10 +3772,13 @@ app.addEventListener('click', e => {
     if (act === 'plan-here') { const go = () => planSet({ from: { here: true } }); if (here) go(); else locate(go); return; }
     // Every pick in the search starts a fresh plan there (17 Dec 2026): nothing of an earlier outing is carried over.
     if (act === 'plan-from' || act === 'plan-river') { const lat = Number(b.dataset.lat), lon = Number(b.dataset.lon);
-      if (Number.isFinite(lat) && Number.isFinite(lon)) planFreshFrom({ name: String(b.dataset.name).slice(0, 80), lat, lon }, act === 'plan-river' ? { river: String(b.dataset.name).slice(0, 80) } : {});
+      if (Number.isFinite(lat) && Number.isFinite(lon)) planFreshFrom({ name: String(b.dataset.name).slice(0, 80), lat, lon }, act === 'plan-river' ? { river: String(b.dataset.name).slice(0, 80), ...(PLAN.kind === 'river' ? {} : { kind: 'all' }) } : {});
       planFocus(); return; }
-    if (act === 'plan-place') { const s = spotOf(b.dataset.id); if (s) planFreshFrom({ name: s.name.slice(0, 80), lat: s.lat, lon: s.lon }, { spot: s.id }); planFocus(); return; }
+    if (act === 'plan-place') { const s = spotOf(b.dataset.id); if (s) planFreshFrom({ name: s.name.slice(0, 80), lat: s.lat, lon: s.lon }, { spot: s.id, ...(kindMatch(s, PLAN.kind) ? {} : { kind: 'all' }) }); planFocus(); return; }
     if (act === 'plan-b') { planSet({ backup: b.dataset.id }); planFocus(); return; }
+    if (act === 'plan-kind') { const k = b.dataset.kind; for (const x of ['spot', 'backup', 'finish', 'river']) delete PLAN[x]; planSet({ kind: k }); const on = app.querySelector(`[data-do="plan-kind"][data-kind="${k}"]`); if (on) on.focus({ preventScroll: true }); return; }
+    if (act === 'plan-nostart') { planFreshFrom(null); const at = document.getElementById('from'); if (at) at.focus({ preventScroll: true }); return; }
+    if (act === 'plan-beach') { planBeach(b.dataset.id); return; }
     if (act === 'plan-all') { planSet({ kind: 'all' }); return; }
     if (act === 'plan-pick') { const id = b.dataset.id, rest = planPicked().slice(1), on = rest.includes(id), s = spotOf(id);
       if (on && rest.length === 1) { say('A comparison needs two places. Pick another first.'); return; }

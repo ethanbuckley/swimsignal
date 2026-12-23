@@ -34,7 +34,8 @@ const OUTING_FINISH_ACTS = ['paddle', 'sup'];
 // one who opens it can be told what has changed since; a paddle's finish has its own (flv). Only the levels a spot can have (levels.js).
 const PLAN_SENT = /^\d{8}T\d{4}Z$/;
 const PLAN_LEVELS = ['low', 'moderate', 'high', 'very high', 'no forecast', 'no overflows', 'not covered', 'no river connection'];
-const inGB = (lat, lon) => lat > 49.8 && lat < 61 && lon > -8.7 && lon < 2;
+// To -10.7 since 23 December 2026: a plan can start from a beach, and Ireland's go as far west as 10.41.
+const inGB = (lat, lon) => lat > 49.8 && lat < 61 && lon > -10.7 && lon < 2;
 const COMPARE_MAX = 3;
 function readPlan(hash, dates, was = PLAN_DEFAULT) {
   const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));

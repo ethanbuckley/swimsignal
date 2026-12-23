@@ -10555,8 +10555,14 @@ a place they did not name (**new**). The down and up arrows walk the results.
 
 ## The empty half of a laptop's screen (23 December 2026)
 
-- **Plan, before a start is chosen, shows Home's dot map** beside the form, for the day picked, with its key and quick view (**new**).
-  Once a start is chosen the map of the places suggested takes its side, as before (**already decided**).
+- **Plan has its street map from the start** (**new**), from 1,100 px. Before a start is chosen it draws every place by its level and
+  every beach as a ring, as the Map page does; pointing at one shows its preview, and a click plans from it. Once a start is
+  chosen it draws the places suggested by number (**already decided**) and the other beaches round them.
+- **All, Rivers, Lakes, Beaches stand over the days on Plan** (**new**). The kind could be set only by a link before. It now
+  stays when the start changes, which **reverses** 17 December's rule: that rule was there because a kind kept from an earlier plan had
+  no control on the page.
+- **Beaches can be planned from**: the search on Plan offers them by name, and a beaches plan numbers its list and its map alike
+  (**new**). No start yet: six seaside towns with a count of the beaches within 20 miles (**new**). A beach still has no level.
 - **A search on Home answers in two columns** from 1,100 px: places on the left, the days round the town or the second list on
   the right (**new**). Below that width nothing changes.
 - **The lake wind map answers a pointer**: the open water upwind of the point under it, and a pin's name (**new**).
