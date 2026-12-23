@@ -1,7 +1,41 @@
-# Loch Morlich. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Loch Morlich. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The Loch Morlich Beach car park is 6 miles from Aviemore, at the sign for Loch Morlich Watersports (PH22 1QU). It has Blue Badge spaces. Parking is not allowed from 11pm to 6am."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "transport"
+text = "Buses between Aviemore and the Cairngorm Mountain ski centre pass the beach. You can cycle from Aviemore on the Old Logging Way."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "toilets"
+text = "Toilets at the beach car park are open 24 hours from 1 April to 31 October. Those in Glenmore village are open all year."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "fees"
+text = "Parking is charged. The page sends visitors to The Highland Council for prices, and says Forestry and Land Scotland's passes and tickets are not valid there."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "rules"
+text = "Camping is not allowed on the main beach or in the car park, and fires and barbecues are not allowed anywhere on the site."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"
+source_name = "Forestry and Land Scotland"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 23 m from the spot's pin, its camera 113 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

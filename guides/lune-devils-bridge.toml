@@ -1,7 +1,30 @@
-# River Lune, Devil's Bridge, Kirkby Lonsdale. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Lune, Devil's Bridge. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The National Park Authority's June 2020 walk leaflet gave plenty of parking on both sides of Devil's Bridge (postcode LA6 2SE). This is a June 2020 listing, not a current check."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/wp-content/uploads/sites/13/2020/06/Devils-Bridge-wander.pdf"
+source_name = "Yorkshire Dales National Park Authority"
+source_date = "2020-06"
+
+[[fact]]
+topic = "path"
+text = "The same leaflet describes large grassy areas by the river at the bridge, and a well-surfaced, signed riverside footpath to Radical Steps. This is a June 2020 listing, not a current check."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/wp-content/uploads/sites/13/2020/06/Devils-Bridge-wander.pdf"
+source_name = "Yorkshire Dales National Park Authority"
+source_date = "2020-06"
+
+[[fact]]
+topic = "toilets"
+text = "The same leaflet listed toilets at Devil's Bridge. This is a June 2020 listing, not a current check."
+status = "confirmed"
+source = "https://www.yorkshiredales.org.uk/wp-content/uploads/sites/13/2020/06/Devils-Bridge-wander.pdf"
+source_name = "Yorkshire Dales National Park Authority"
+source_date = "2020-06"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 9 m from the spot's pin, its camera 89 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

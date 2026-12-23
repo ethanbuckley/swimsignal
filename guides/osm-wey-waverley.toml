@@ -1,0 +1,24 @@
+# River Wey, Waverley, near Farnham. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "There is a small car park at Waverley Abbey. The page is about the abbey, not the swim spot."
+status = "confirmed"
+source = "https://www.english-heritage.org.uk/visit/places/waverley-abbey/"
+source_name = "English Heritage"
+
+[[fact]]
+topic = "path"
+text = "The abbey ruins are about 350 metres from the car park, across a field with uneven turf and through a kissing gate."
+status = "confirmed"
+source = "https://www.english-heritage.org.uk/visit/places/waverley-abbey/"
+source_name = "English Heritage"
+
+[[fact]]
+topic = "hours"
+text = "The abbey is open at any reasonable time in daylight. English Heritage's page carries a deep water warning sign."
+status = "confirmed"
+source = "https://www.english-heritage.org.uk/visit/places/waverley-abbey/"
+source_name = "English Heritage"

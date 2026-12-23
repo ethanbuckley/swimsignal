@@ -1,7 +1,27 @@
-# River Plym, Cadover Bridge. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# River Plym, Cadover Bridge. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "Parking at Cadover Bridge is free. Overnight parking is not allowed."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/devon/cadover-bridge"
+source_name = "National Trust"
+
+[[fact]]
+topic = "path"
+text = "The ground is rough and uneven, and no routes are waymarked."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/devon/cadover-bridge"
+source_name = "National Trust"
+
+[[fact]]
+topic = "toilets"
+text = "There are no toilets here."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/devon/cadover-bridge"
+source_name = "National Trust"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 325 m from the spot's pin, its camera 298 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

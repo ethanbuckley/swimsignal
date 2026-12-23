@@ -1,7 +1,48 @@
-# River Wye, Symonds Yat. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Wye, Symonds Yat. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "All parking at Symonds Yat East is private pay and display, reserved for customers of the Saracens Head Inn."
+status = "confirmed"
+source = "https://paddleuk.org.uk/symonds-yat/"
+source_name = "Paddle UK"
+
+[[fact]]
+topic = "parking"
+text = "Forestry England's car park is at Symonds Yat Rock, above the river. It opens at 8am every day except Christmas Day, and closes at 5pm from November to February, later in other months."
+status = "confirmed"
+source = "https://www.forestryengland.uk/symonds-yat-rock"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "path"
+text = "Waymarked trails lead down from Symonds Yat Rock to the River Wye and Biblins Bridge."
+status = "confirmed"
+source = "https://www.forestryengland.uk/symonds-yat-rock"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "toilets"
+text = "There are toilets, including an accessible one, beside the main car park at Symonds Yat Rock."
+status = "confirmed"
+source = "https://www.forestryengland.uk/symonds-yat-rock"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "fees"
+text = "Parking at Symonds Yat Rock is £4 for up to 2 hours, £6 for 4 and £8 all day, or £2.50 if you leave before 10.30am."
+status = "confirmed"
+source = "https://www.forestryengland.uk/symonds-yat-rock"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "entry"
+text = "There is a short rapid at Symonds Yat, used by canoeists. Tourist boats turn by the Royal Hotel steps."
+status = "confirmed"
+source = "https://paddleuk.org.uk/symonds-yat/"
+source_name = "Paddle UK"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 165 m from the spot's pin, its camera 159 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

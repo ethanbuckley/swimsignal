@@ -1,7 +1,34 @@
-# Balloch Castle Country Park, Loch Lomond. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Balloch Castle Country Park. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The main car park is in Balloch, at the Moss o' Balloch. A smaller one by the castle has a few disabled bays. Both get very busy in summer."
+status = "confirmed"
+source = "https://www.west-dunbarton.gov.uk/leisure-parks-events/parks-and-greenspaces/parks/balloch-castle-country-park/balloch-castle-visits"
+source_name = "West Dunbartonshire Council"
+
+[[fact]]
+topic = "transport"
+text = "Balloch station, with regular trains to Glasgow Queen Street, is a short walk from the park. The bus station is opposite the park's main southern entrance."
+status = "confirmed"
+source = "https://www.west-dunbarton.gov.uk/leisure-parks-events/parks-and-greenspaces/parks/balloch-castle-country-park/balloch-castle-visits"
+source_name = "West Dunbartonshire Council"
+
+[[fact]]
+topic = "toilets"
+text = "The toilets at the castle are open from 9am to 2.30pm in winter, and longer in summer. There are others at Balloch bus station."
+status = "confirmed"
+source = "https://www.west-dunbarton.gov.uk/leisure-parks-events/parks-and-greenspaces/parks/balloch-castle-country-park/balloch-castle-visits"
+source_name = "West Dunbartonshire Council"
+
+[[fact]]
+topic = "hours"
+text = "The park is open 24 hours. Its byelaws do not allow camping, overnight parking or drinking alcohol."
+status = "confirmed"
+source = "https://www.west-dunbarton.gov.uk/leisure-parks-events/parks-and-greenspaces/parks/balloch-castle-country-park/balloch-castle-visits"
+source_name = "West Dunbartonshire Council"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 164 m from the spot's pin, its camera 403 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

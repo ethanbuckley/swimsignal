@@ -1,7 +1,34 @@
-# River Almond, Almondell. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Almond, Almondell. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The country park has several car parks. The North car park, off the A89, is near the visitor centre: open from 9am to dusk in summer and 10am to 4pm in winter. Overnight parking is not allowed."
+status = "confirmed"
+source = "https://www.westlothian.gov.uk/article/34232/How-to-Find-Almondell-Calderwood"
+source_name = "West Lothian Council"
+
+[[fact]]
+topic = "transport"
+text = "No buses or trains go to the park's car parks. Buses run to East Calder and Broxburn, a short walk away, and the nearest station is Uphall."
+status = "confirmed"
+source = "https://www.westlothian.gov.uk/article/34232/How-to-Find-Almondell-Calderwood"
+source_name = "West Lothian Council"
+
+[[fact]]
+topic = "toilets"
+text = "There are public toilets at the visitor centre and in the garden. They are closed on 25 and 26 December, and 1 and 2 January."
+status = "confirmed"
+source = "https://www.westlothian.gov.uk/article/34233/Visitor-Centre-and-Opening-Times"
+source_name = "West Lothian Council"
+
+[[fact]]
+topic = "hours"
+text = "The park is open all year and is free. The visitor centre opens from 10am to 4pm in winter and 9am to 5pm in summer, with a break from 12.30pm to 1pm."
+status = "confirmed"
+source = "https://www.westlothian.gov.uk/article/34233/Visitor-Centre-and-Opening-Times"
+source_name = "West Lothian Council"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 42 m from the spot's pin, its camera 11 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

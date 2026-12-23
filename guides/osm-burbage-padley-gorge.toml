@@ -1,7 +1,41 @@
-# Burbage Brook, Padley Gorge. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Burbage Brook, Padley Gorge. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The National Trust's walk here lists pay and display car parks at Haywood, Wooden Pole and Woodcroft. Members park free."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/peak-district-derbyshire/longshaw-burbage-and-the-eastern-moors/padley-gorge-and-burbage-brook"
+source_name = "National Trust"
+
+[[fact]]
+topic = "transport"
+text = "Grindleford station is 1 mile from the walk's start. Buses between Sheffield and Matlock, Buxton or Castleton stop by the Longshaw estate."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/peak-district-derbyshire/longshaw-burbage-and-the-eastern-moors/padley-gorge-and-burbage-brook"
+source_name = "National Trust"
+
+[[fact]]
+topic = "path"
+text = "The walk crosses and follows Burbage Brook on good paths, with several gates and a short set of steep steps."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/peak-district-derbyshire/longshaw-burbage-and-the-eastern-moors/padley-gorge-and-burbage-brook"
+source_name = "National Trust"
+
+[[fact]]
+topic = "toilets"
+text = "There are toilets at the Longshaw café."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/peak-district-derbyshire/longshaw-burbage-and-the-eastern-moors/padley-gorge-and-burbage-brook"
+source_name = "National Trust"
+
+[[fact]]
+topic = "toilets"
+text = "The Longshaw Woodcroft public toilets are open 24 hours, all year."
+status = "confirmed"
+source = "https://www.peakdistrict.gov.uk/visiting/places-to-visit/public-toilets"
+source_name = "Peak District National Park Authority"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 221 m from the spot's pin, its camera 229 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]
