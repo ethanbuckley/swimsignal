@@ -78,6 +78,7 @@ function seenInputs(s) {
 function seenOfficial(s) {
   const R = sinceRules();
   if (typeof R.eaTodayAdvice !== 'function') return undefined;
+  s = { official: s.official };   // official notices only: local advice stands all year, so its first showing is no change
   const o = R.eaTodayAdvice(s)[0];
   return o ? { key: `${o.publisher}|${o.line}|${o.since || ''}`.slice(0, 300), brief: R.eaTodayBrief(s).slice(0, 300), publisher: o.publisher.slice(0, 100),
     restricts: typeof R.eaTodayRestricts === 'function' && R.eaTodayRestricts(s) } : null;

@@ -3,6 +3,7 @@ confirmed fact always names its page or the day it was seen, and a swimmer's sug
 who and when; the build publishes only the photos the guides use."""
 
 import csv
+import re
 import sys
 import tomllib
 from datetime import date
@@ -282,3 +283,11 @@ changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata r
     assert g["facts"] == [] and g["photos"][0]["status"] == "historical"
     with pytest.raises(gd.GuideError, match="at least one"):
         parse('checked = 2026-10-03\nhow = "desk"\n')
+
+
+def test_a_news_report_is_a_dated_source_for_who_can_swim_only():
+    """guides/README.md: a news report may carry an owner's warning, never a current check or a practical fact."""
+    for path in sorted((ROOT / "guides").glob("*.toml")):
+        for f in tomllib.loads(path.read_text(encoding="utf-8")).get("fact", []):
+            if re.search(r"//(www\.)?(itv\.com|bbc\.co\.uk|[a-z]+-today\.co\.uk)/", f.get("source", "")):
+                assert f["topic"] == "rules" and "source_date" in f, (path.name, f["text"])

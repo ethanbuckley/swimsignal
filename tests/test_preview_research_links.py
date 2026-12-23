@@ -27,11 +27,11 @@ def test_the_foot_no_longer_has_its_own_short_list():
     assert '<p class="foot-links">${footLinks()}</p>' in APP
 
 
-def test_the_lab_section_keeps_the_earlier_tiles_words():
+def test_the_earlier_pages_tile_keeps_its_words():
     live = (ROOT / "src/dipcast/site/index.html").read_text()
     for words in ("Its satellite pictures and readings, cloudy days left blank. Not a toxin measurement.",
                   "Its E. coli samples against what the estimate, rebuilt afterwards, would have said.",
                   "Rain, spills and samples around it on one timeline, January 2024 to September 2026.",
                   "No Research Lab exhibit holds a record for this spot yet.",
                   "Research Lab: exploratory, on data already read. It changes nothing in this forecast."):
-        assert words in live and words in APP, words
+        assert words in live, words

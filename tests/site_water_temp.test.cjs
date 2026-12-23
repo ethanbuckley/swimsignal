@@ -255,3 +255,12 @@ test('a clicked point in winter takes the winter curve and its tested error; wit
   assert.match(t2.more, /fitted on the Environment Agency's October to April samples\. Tested on 634 samples at 94 lakes/);
   setToday(null);
 });
+
+test('a square centred on a fell top gives no estimate, and is never the nearest one either', () => {
+  const od = { water_air: { ...WA, cells: { '54.4,-3.1': 2.3, '54.3,-3.1': 6.5 }, hills: ['54.4,-3.1'] } };
+  assert.deepEqual(A.waterAt(od, 54.37, -3.06, 'lake'), { miss: { why: 'height', date: WA.date } });   // Monk Coniston
+  assert.equal(A.waterAt(od, 54.42, -3.21, 'lake').est.air_7d_c, 6.5);   // beside it: the lower square, though farther
+  setToday(WA.date);
+  assert.match(waterTile(null, null, 'lake', { why: 'height', date: WA.date }).say, /for a hilltop far above this water/);
+  setToday(null);
+});

@@ -12,7 +12,7 @@ const num = (v, dp = 1) => (v == null ? '–' : Number(v).toLocaleString('en-GB'
 const plural = (n, one, many = one + 's') => `${Number(n).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 const ABBR = new Set(['STW', 'WWTW', 'WTW', 'CSO', 'SPS', 'PS', 'SSO', 'EO', 'STC', 'TPS', 'SO', 'WRC', 'SWO', 'UV']);
 // "AMBLESIDE WwTW" -> "Ambleside WwTW": capitals only where the source shouted
-const nice = s => String(s || '').split(/\s+/).map(w => (w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !ABBR.has(w.replace(/[^A-Z]/g, ''))) ? w[0] + w.slice(1).toLowerCase() : w).join(' ');
+const nice = s => String(s || 'Unnamed overflow').split(/\s+/).map(w => (w === w.toUpperCase() && /[A-Z]{2}/.test(w) && !ABBR.has(w.replace(/[^A-Z]/g, ''))) ? w[0] + w.slice(1).toLowerCase() : w).join(' ');
 // A weight is a relative factor between 0 and 1, never a percentage: a percentage reads as the share of bacteria arriving
 const fmtW = w => (w >= 0.1 ? w.toFixed(2) : w >= 0.001 ? w.toPrecision(2) : '<0.001');
 const hours = h => (h == null ? '–' : h < 1 ? 'under 1 h' : h < 48 ? `${Math.round(h)} h` : `${(h / 24).toFixed(1)} days`);
@@ -64,14 +64,27 @@ function renderHead() {
   $('#sp-link').innerHTML = `<a href="${LAB.spotURL(m.id)}">Today's forecast for ${esc(s.name)}</a>`;   // back to the live forecast
   $('#sp-meta').innerHTML = `${m.kind === 'lake' ? 'Lake' : 'River'} spot${s.area ? ' · ' + esc(s.area) : ''} · ${s.pin ? (s.pin.mode === 'lake' ? 'traced from the lake\'s outlet, through the lake' : 'placed on the mapped river') : 'not on the mapped river network'}`;
   const strongest = o[0];
-  const nearest = [...o].sort((a, b) => (a.travel_h ?? 1e9) - (b.travel_h ?? 1e9))[0];
+  const nearest = [...o].sort((a, b) => a.distance_km - b.distance_km)[0];
   const spills = o.reduce((a, x) => a + (x.spills_a_year || 0), 0);
   $('#sp-facts').innerHTML = [
     ['Overflows upstream', String(o.length), `within ${IDX.settings.max_upstream_km} km along the rivers`],
-    ['Nearest, by model time', nearest ? hours(nearest.travel_h) : '–', nearest ? `${nice(nearest.name)}, ${num(nearest.distance_km)} km` : ''],
+    ['Nearest', nearest ? `${num(nearest.distance_km)} km` : '–', nearest ? nice(nearest.name) : ''],   // a distance, not a time: an hours figure this large read as time left before the water arrives (22 December 2026)
     ['Highest model weight', strongest ? fmtW(strongest.weight) : '–', strongest ? `${nice(strongest.name)}: survival times dilution, 0 to 1` : ''],
     ['Spills a year, all of them', o.length ? Math.round(spills).toLocaleString('en-GB') : '–', 'sum of each overflow\'s yearly average (EDM)'],
   ].map(([t, v, n]) => `<div><dt>${t}</dt><dd>${v}<small>${esc(n) || '&nbsp;'}</small></dd></div>`).join('');
+}
+
+// Opened from a place's page: which overflows the forecast weighs most here. Counted as the forecast counts them, those
+// whose weight rounds to 0.005 or more (forecast.py, weighted_here; the live page's own count can differ as it is newer).
+function atPlace() {
+  const o = SPOT.overflows, over = o.filter(x => Math.round((x.weight || 0) * 1000) / 1000 >= 0.005), c = over.length ? over : o;
+  const w = c.map(x => x.weight || 0).sort((a, b) => b - a), sum = w.reduce((a, b) => a + b, 0);
+  let k = 0, t = 0; while (k < w.length && t < sum / 2) t += w[k++];
+  LAB.atPlace({ id: SPOT.id, name: SPOT.name, title: 'Which overflows influence this forecast most?', sections: ['s-net', 's-list'],
+    say: !o.length ? 'No monitored overflow is traced upstream of here. That does not make the water clean.'
+      : c.length === 1 ? 'One overflow upstream carries all of the forecast\'s weighting here.'
+      : `${LAB.words(k)} of the ${c.length} overflows the forecast counts here make${k === 1 ? 's' : ''} up at least half of its weighting.`,
+    limit: !o.length ? '' : 'It gives more weight to overflows that are nearer and less diluted on the way. What each one actually adds to pollution here is unknown.' });
 }
 
 // ------------------------------------------------------------------ the network map
@@ -195,7 +208,7 @@ function renderQuestions() {
   const qs = [
     ['How fast does a spill really travel?', `Every river uses one speed, ${IDX.settings.river_velocity_ms} m/s, fitted to samples. A flow-based speed and dilution was tried and failed, partly because archived gauge data lagged.`, 'Compare the model\'s arrival times with measured ones: the Environment Agency\'s time-of-travel surveys where they exist (an outside data request), or samples taken in the hours after a spill the live feed reports at a few frequently sampled spots.', 'Agreement only on the reaches the speed was fitted on, or timing errors no smaller than the gap between samples.'],
     ['Why do some overflows have no drawn path?', `${total - drawn} of ${total.toLocaleString('en-GB')} overflow links reached their spot in the forecast's own tracing, but the line walk here found no unbroken mapped route (a gap the network mends with a short repair, or a braided channel).`, 'List them with their repair links, draw the repairs, and check each against the map. A deterministic data fix, not a model change.', 'Any fix that changes a forecast without its own regression example.'],
-    ['Does the chain from overflow to spot matter at rivers at all?', 'These weights are added up spot by spot in <a href="../overflow-ledger/">exhibit 6, the overflow ledger</a>: model accounting, with no national ranking of overflows. At 59 river points no model had seen, the production estimate put a point\'s days in order at 0.376, and rain alone at 0.355, so the chain added little to the order there.', 'Samples taken on days fixed before the forecast, at river spots that are not bathing waters, scored against the forecast and against rain alone.', 'More model accounting, or samples already read.'],
+    ['Does the chain from overflow to spot matter at rivers at all?', 'These weights are added up spot by spot in <a href="../overflow-ledger/">the overflow ledger</a>: model accounting, with no national ranking of overflows. At 59 river points no model had seen, the production estimate put a point\'s days in order at 0.376, and rain alone at 0.355, so the chain added little to the order there.', 'Samples taken on days fixed before the forecast, at river spots that are not bathing waters, scored against the forecast and against rain alone.', 'More model accounting, or samples already read.'],
     ['Does the 60 km cut-off leave anything out?', 'Overflows beyond 60 km are dropped because the model gives them very little weight.', 'Trace to 100 km for every spot and add up the weight beyond 60 km. Cheap and offline.', 'If the weight beyond 60 km is a sizeable share at large rivers, the cut-off needs its own test.'],
   ];
   $('#qs').innerHTML = qs.map(([q, what, how, bad]) => `<li><div><h3>${q}</h3><p><span class="k">Where it stands.</span> ${what}</p><p><span class="k">What would settle it.</span> ${how}</p><p style="margin:0"><span class="k">Unconvincing if.</span> ${bad}</p></div></li>`).join('');
@@ -212,6 +225,7 @@ Promise.all([PATHS + 'index.json', PATHS + 'overview.json', DATA + 'research_cat
     // a spot added to the site after this export has no paths here: say so, rather than quietly showing another
     if (h && !known) $('#pick-note').textContent = `That spot is not in this export, made ${new Date(IDX.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Showing Ilkley instead; choose another below.`;
     await selectSpot(known ? h : 'bw-uke4100-08901');
+    if (known) atPlace();
     window.addEventListener('hashchange', () => { const k = new URLSearchParams(location.hash.slice(1)).get('spot'); if (k && k !== SPOT?.id) selectSpot(k); });
     let rz, w = innerWidth;
     window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === w) return; w = innerWidth; drawNet(); }, 200); });

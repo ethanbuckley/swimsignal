@@ -32,9 +32,14 @@ the last of them. A guide with more than five topics shows the first four, and "
 rest.
 
 Things that are not a source: a wild-swimming directory, a blog, a review site, a map tag, a news
-story. A mapped footpath or a swim tag does not establish permission to swim (see `src/dipcast/access.py`).
+story (with one exception, below). A mapped footpath or a swim tag does not establish permission to swim (see `src/dipcast/access.py`).
 When a suggestion is checked, change it to `confirmed` with its `source` or `seen`, and drop `from`
 and `on`.
+
+**An owner's warning in the news** (22 December 2026) is the exception. Where an owner has no page of their
+own, a news report that quotes them may be the source of a warning or a request not to swim. It is never a
+source for permission. Give `source_date`, so the page says "Source" with the month and not "Verified". Say in the
+text when it was said and by whom, whether it was a ban or a request, and that it has not been checked since.
 
 `checked` at the top is the day every `confirmed` fact in the file was last checked against its page.
 Recheck the whole file when you change any fact; prices and hours change every season. The page

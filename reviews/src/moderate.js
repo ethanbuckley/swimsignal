@@ -33,6 +33,9 @@ export function moderatePage(site) {
 <li>Delete one about something else, or one that is abusive, advertises, or names or identifies another person.</li>
 <li>Delete one that accuses a named person or business of something, a crime or a pollution incident say: that is for the Environment Agency or the police, not a review.</li>
 <li>Delete one with a photo in which someone can be recognised, unless it is plainly the sender, and any in which a child can be.</li>
+<li>Stars rate the place, never the water. Delete a review that tells people the water is clean or safe, or that it made someone ill: one swimmer cannot know either. The ones that may say so are marked.</li>
+<li>Never turn a review down for being critical or for giving few stars. The site says it does not.</li>
+<li>Delete one you have good reason to think is fake, paid for, or written by someone with an interest in the place. Several alike in a day for one spot is a sign.</li>
 <li>A review is published or deleted whole: there is no editing.</li>
 </ul></details>
 <details class="fold"><summary>Notes on a visit</summary>
@@ -221,11 +224,12 @@ function card(r, kind) {
   const head = el('p', 'mq-head'), a = el('a', null, names[r.spot] || r.spot);
   a.href = SITE + 'spot/' + encodeURIComponent(r.spot) + '/'; a.target = '_blank'; a.rel = 'noopener';
   head.append(a); li.append(head);
-  li.append(el('p', 'mq-v', r.again ? 'Would swim here again' : 'Would not swim here again'));
+  li.append(el('p', 'mq-v', (r.stars ? r.stars + ' of 5 stars for the place · ' : '') + (r.again ? 'Would swim here again' : 'Would not swim here again')));
   li.append(el('p', 'mq-meta', (r.name ? 'Shown as ' + r.name : 'No name given') + ' · swam ' + day(r.swam_on) + ' · sent ' + day(r.created_at)
     + (r.published_at ? ' · published ' + day(r.published_at) : '')));
-  li.append(r.text ? el('p', 'mq-text', r.text) : el('p', 'mq-meta', 'No words: only the yes or no.'));
+  li.append(r.text ? el('p', 'mq-text', r.text) : el('p', 'mq-meta', 'No words.'));
   if (r.photos.length) { const box = el('div', 'mq-pics'); li.append(box); r.photos.forEach((_, n) => photo(r, n, box)); }
+  if (r.check) li.append(el('p', 'mq-reports', 'May say the water was clean or safe, or made someone ill: read it for that before publishing.'));
   if (kind === 'reported') li.append(el('p', 'mq-reports', 'Reported as ' + r.reasons.map((x) => REASONS[x] || x).join(', ')));
   const acts = el('div', 'actions');
   const button = (label, action, primary) => {

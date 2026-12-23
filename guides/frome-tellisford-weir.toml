@@ -1,7 +1,23 @@
-# River Frome, Tellisford Weir. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Frome, Tellisford Weir. Desk check, 22 December 2026. Both facts are from dated news reports (guides/README.md,
+# "An owner's warning in the news"): no page of the owners' own was found.
+checked = 2026-12-22
 how = "desk"
+
+[[fact]]
+topic = "rules"
+text = "In June 2022, a co-owner of Tellisford Weir said people should not swim here. The reason they gave ITV News was that the water is dirty and people get sick. The report does not mention a ban. We found no later statement."
+status = "confirmed"
+source = "https://www.itv.com/news/westcountry/2022-06-18/owner-warns-of-somerset-beauty-spot-that-is-too-polluted-to-swim-in"
+source_name = "ITV News, quoting the co-owner"
+source_date = "2022-06"
+
+[[fact]]
+topic = "rules"
+text = "The weir is private property and belongs to Tellisford Mill, ITV News reported in May 2020. The report does not say whether swimming is allowed."
+status = "confirmed"
+source = "https://www.itv.com/news/westcountry/2020-05-22/people-warned-not-to-use-private-somerset-weir-after-hundreds-ignored-social-distancing-rules"
+source_name = "ITV News"
+source_date = "2020-05"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 7 m from the spot's pin, its camera 38 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

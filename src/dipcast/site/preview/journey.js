@@ -23,9 +23,12 @@ const HOURS = Array.from({ length: 17 }, (_, i) => String(i + 5).padStart(2, '0'
 const hourOf = when => (/^(?:[01]\d|2[0-3])$/.test(when || '') ? when : PART_HOUR[when] || null);
 const clock = hour => `${hour}:00`;
 // The choices for a select: any time, each hour, and the time already chosen where it is not one of them.
-function options(when) {
-  const own = when && !HOURS.includes(when) ? `<option value="${esc(when)}" selected>${esc(PART_HOUR[when] ? when.replace(/^./, c => c.toUpperCase()) : clock(when))}</option>` : '';
-  return `<option value="">Any time</option>${own}${HOURS.map(h => `<option value="${h}"${h === when ? ' selected' : ''}>${clock(h)}</option>`).join('')}`;
+// iso: the day it is for. Today's hours that have passed are left out; one already chosen stays, as it is in the address.
+function options(when, iso = null, nowMs = Date.now()) {
+  const uk = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(nowMs)).reduce((o, p) => ({ ...o, [p.type]: p.value }), {});
+  const hours = iso === `${uk.year}-${uk.month}-${uk.day}` ? HOURS.filter(h => h >= uk.hour) : HOURS;
+  const own = when && !hours.includes(when) ? `<option value="${esc(when)}" selected>${esc(PART_HOUR[when] ? when.replace(/^./, c => c.toUpperCase()) : clock(when))}</option>` : '';
+  return `<option value="">Any time</option>${own}${hours.map(h => `<option value="${h}"${h === when ? ' selected' : ''}>${clock(h)}</option>`).join('')}`;
 }
 
 // ------------------------------------------------------------------------------------------------ the weather at an hour
@@ -94,7 +97,7 @@ function compareHtml(ctx) {
   const { P, day, hour, spots, dayName } = ctx, n = spots.length, hd = (r, j) => ` headers="${r} pc-s${j}"`;
   const row = (id, label, note, cells) => `<tr class="lab"><th colspan="${n}" id="${id}"><span>${esc(label)}<span class="lab-note">${esc(note)}</span></span></th></tr>`
     + `<tr>${cells.map((c, j) => `<td${hd(id, j)}>${c}</td>`).join('')}</tr>`;
-  const notice = s => { const o = P.official(s); return o ? `<b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}`
+  const notice = s => { const o = P.official(s); return o ? `<b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}`
     : typeof eaUnchecked === 'function' && eaUnchecked(s) ? `Not read by SwimSignal${/^https:\/\//.test((s.classification || {}).url || '') ? `. <a href="${esc(s.classification.url)}">Check the Environment Agency's page</a>` : ''}` : 'None held by SwimSignal'; };
   const level = s => { const l = ctx.level(s); return `<span class="lvl ${P.cls(l)}">${esc(P.levelWords(l))}</span>`; };
   const sky = s => { const x = (((s.weather || {}).days) || []).find(d => d.date === day) || {};
@@ -110,7 +113,7 @@ function compareHtml(ctx) {
     ${row('pc-off', 'Official notice', 'From its publisher. It comes first', spots.map(notice))}
     ${row('pc-lv', 'Sewage pollution risk', `Predicted for the whole of ${dayName}, never for one hour`, spots.map(level))}
     ${hour ? row('pc-wx', `Weather at ${clock(hour)}`, 'Forecast for that hour', spots.map(s => slot(s, 'cell'))) : row('pc-wx', 'Weather', `Forecast, the most on ${dayName}. Pick a time for one hour's`, spots.map(sky))}
-    ${ctx.prefs ? row('pc-fit', 'What suits you', hour ? `Your choices, with the wind and air at ${clock(hour)}` : 'Your choices, for the whole day', spots.map(s => (hour ? slot(s, 'fit') : esc(ctx.fit(s) || 'Official advice comes first')))) : ''}
+    ${ctx.prefs ? row('pc-fit', 'What suits you', hour ? `Your choices, with the wind and air at ${clock(hour)}` : 'Your choices, for the whole day', spots.map(s => (hour ? slot(s, 'fit') : esc(ctx.fit(s) || 'The advice comes first')))) : ''}
     ${row('pc-wt', 'Water temperature', 'Today, not on the day of the swim', water.map(w => w[0]))}
     ${row('pc-rl', 'Water level', 'At the gauge now. Not part of the risk', water.map(w => w[1]))}
     <tr class="jw-acts">${spots.map((s, j) => `<td headers="pc-s${j}">${acts(s)}</td>`).join('')}</tr>
@@ -127,7 +130,7 @@ function mount(root) {
   if (!A || !root) return;
   for (const el of root.querySelectorAll('[data-jwx]')) { const { id, day, hour, jwx } = el.dataset, s = A.spot(id);
     withDoc(id, doc => { if (!el.isConnected || !s) return; const w = atHour(doc, day, hour, A.now());
-      if (jwx === 'fit') { el.textContent = A.fit(s, day, w) || 'Official advice comes first'; return; }
+      if (jwx === 'fit') { el.textContent = A.fit(s, day, w) || 'The advice comes first'; return; }
       if (jwx === 'cell') { const p = w.state === 'ok' ? parts(w) : null; el.innerHTML = p ? [p.wind, p.rain, p.air, p.light].filter(Boolean).map(t => esc(t.replace(/^./, c => c.toUpperCase()))).join('<br>') : esc(wxSaid(w)); return; }
       const fit = A.fit(s, day, w); el.innerHTML = `<b>${clock(hour)}</b> ${esc(jwx === 'short' ? wxShort(w) : wxSaid(w))}${fit ? `<span class="jw-fit">${esc(fit)}</span>` : ''}`; }); }
   for (const el of root.querySelectorAll('[data-jwatch]')) { const w = A.watch(el.dataset.id, el.dataset.day); if (!w || !w.hour) { el.hidden = true; continue; }

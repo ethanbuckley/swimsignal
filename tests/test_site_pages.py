@@ -43,7 +43,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     head = page.split("</head>")[0]
     assert '<base href="../../">' in head   # relative: the site works at any address
     assert '<link rel="canonical" href="https://example.org/swim/spot/wharfe-ilkley/">' in head
-    assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in head
+    assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in head
     assert "<title>Wharfe at &quot;Cromwheel&quot; &amp; Ilkley: sewage spill risk for swimming · SwimSignal</title>" in head   # the words people search with
     assert "from the 15 monitored storm overflows upstream" in head
     assert "very high" not in head.lower().replace("veryhigh", "")
@@ -54,7 +54,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert '<link rel="canonical" href="https://example.org/swim/">' in home
     assert '<base href="./">' in home.split("</head>")[0]   # pushState to spot/<id>/ must not move its links
     assert "Loading forecasts…" in home
-    for f in ["sw.js", "manifest.webmanifest", "icons/og.png", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
+    for f in ["sw.js", "manifest.webmanifest", "icons/share.jpg", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
               "fonts/Figtree-latin.woff2", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # Figtree for the pages; the Source pair for the older app
         assert (tmp_path / f).exists(), f
     # GitHub Pages serves 404.html at any depth, so its links must be absolute; search engines may not keep it.
@@ -295,12 +295,21 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
     assert f'<meta property="og:image:alt" content="{alt}">' in head and '<meta property="og:image:width" content="1200">' in head
     assert "very high" not in re.search(r'<meta name="description" content="([^"]*)"', head)[1].lower()
     for page in ["spot/tarn/index.html", "index.html", "plan/index.html"]:
-        assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in (tmp_path / page).read_text(), page
+        assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in (tmp_path / page).read_text(), page
 
 
 PROSE_PAGES = ["organisers.html", "widget.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
                "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
                "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
+
+
+def test_the_home_page_shares_under_its_own_title(tmp_path):
+    """The words under the picture when the home page is shared differ from its browser and search title."""
+    bs = _build_site()
+    bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/", support="https://ko-fi.com/example")
+    head = (tmp_path / "index.html").read_text().split("</head>")[0]
+    assert f'<meta property="og:title" content="{bs.HOME_SHARE_TITLE}">' in head
+    assert f"<title>{bs.HOME_TITLE}</title>" in head
 
 
 def test_every_prose_page_has_its_own_share_preview(tmp_path):
@@ -317,7 +326,7 @@ def test_every_prose_page_has_its_own_share_preview(tmp_path):
         assert f'<meta property="og:title" content="{title}">' in head, name
         assert f'<meta property="og:description" content="{description}">' in head, name
         assert f'<meta property="og:url" content="{url}">' in head and f'<link rel="canonical" href="{url}">' in head, name
-        assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in head, name
+        assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in head, name
         assert '<meta property="og:image:width" content="1200">' in head and '<meta property="og:image:height" content="630">' in head, name
         assert '<meta property="og:type" content="website">' in head and '<meta name="twitter:card" content="summary_large_image">' in head, name
         assert "<base" not in head and "{{" not in head, name

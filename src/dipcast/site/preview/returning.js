@@ -172,7 +172,7 @@ const advised = s => { const o = P().official(s); return !!(o && o.restricts); }
 function tallySaid(spots, d) {
   const n = {}; for (const s of spots) { const l = levelOn(s, d), k = advised(s) ? 'advice' : RANK[l] !== undefined ? l : daily(s) ? 'none' : 'plain'; n[k] = (n[k] || 0) + 1; }
   const lv = Object.keys(RANK).filter(k => n[k]).map((k, i) => `${n[k]} at ${k}${i ? '' : ' risk'}`);
-  return names([n.advice ? `${n.advice} under official advice` : '', ...lv, n.none ? `${n.none} with no forecast` : '', n.plain ? `${n.plain} with no daily level` : ''].filter(Boolean));
+  return names([n.advice ? `${n.advice} where swimming is advised against or not permitted` : '', ...lv, n.none ? `${n.none} with no forecast` : '', n.plain ? `${n.plain} with no daily level` : ''].filter(Boolean));
 }
 const greeting = ms => { const h = new Date(ms).getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
 // The weather is compared for today, the swimmer's days and a watched day, unless the watch keeps its own weather (wx).
@@ -193,7 +193,7 @@ function hello(day) {
   if (day !== today()) return { title: 'Your places', html: `${esc(P().longDate(day))}. ${esc(issued)}. Not a water test.` };
   const adv = all.filter(advised), got = since(all).filter(x => x.r), moved = got.filter(x => x.r.items.length || x.r.apart), at = sinceWords(got.map(x => x.r));
   const one = all[0], lv = levelOn(one, day), say = [];
-  if (all.length === 1) say.push(adv.length ? 'Official advice against swimming is in place here. Follow it first.' : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
+  if (all.length === 1) say.push(adv.length ? P().official(one).notice ? 'Official advice against swimming is in place here. Follow it first.' : `${P().official(one).brief}. Follow it first.` : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
   else say.push(`Today: ${tallySaid(all, day)}.`);
   if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed${at}.`) : `Nothing notable has changed${at}.`);
   return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
@@ -201,7 +201,7 @@ function hello(day) {
 // Nothing saved but a swim watched: the greeting says that swim, since "Your next swims" is a screen down on a phone.
 function nextSwim(day) {
   const w = day === today() ? watches().find(x => A.spot(x.id)) : null; if (!w) return null;
-  const s = A.spot(w.id), k = awaySaid(w.day), said = advised(s) ? 'official advice against swimming is in place. Follow it first' : lowerFirst(P().levelWords(levelOn(s, w.day)));
+  const s = A.spot(w.id), k = awaySaid(w.day), said = advised(s) ? P().official(s).notice ? 'official advice against swimming is in place. Follow it first' : `${P().official(s).noun}: ${P().official(s).brief}` : lowerFirst(P().levelWords(levelOn(s, w.day)));
   return { title: greeting(nowMs()), html: `<b>Your next swim, ${esc(/^In /.test(k) ? P().longDate(w.day) : lowerFirst(k))}${esc(hourSaid(w))}: <a href="${A.link({ id: s.id, day: w.day, ...(w.hour ? { hour: w.hour } : {}) })}">${esc(s.name)}</a>, ${esc(said)}.</b> <span>${esc(P().issuedWords(data(), nowMs()).text.replace(/^Issued /, 'Updated '))}. Not a water test.</span>` };
 }
 const lowerFirst = t => t.charAt(0).toLowerCase() + t.slice(1);
@@ -240,14 +240,14 @@ function figures(s, d) {
 // notice: false where the place's official notice is already over the table.
 function dayRow(s, d, head, p, notice = true) {
   const lv = levelOn(s, d), o = P().official(s), r = p ? suits(P(), s, d, p, data(), nowMs()) : null, fit = r ? suitsSaid(r) : '', plain = RANK[lv] === undefined && !daily(s);
-  const notes = [o && notice ? `<b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}` : '', plain ? `${esc(P().levelWords(lv))}, so no daily level.` : '', fit ? `<span class="ret-fit${r.state === 'match' ? ' is-match' : ''}">${esc(fit)}</span>` : ''].filter(Boolean);
+  const notes = [o && notice ? `<b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}` : '', plain ? `${esc(P().levelWords(lv))}, so no daily level.` : '', fit ? `<span class="ret-fit${r.state === 'match' ? ' is-match' : ''}">${esc(fit)}</span>` : ''].filter(Boolean);
   const cell = (v, i) => `<td role="cell">${v ? v : '<span class="ret-na"><span aria-hidden="true">–</span><span class="sr">Not known</span></span>'}<span class="sr"> ${COLS[i + 1].join(' ')}</span></td>`;
-  return `<tr role="row"${o && o.restricts ? ' class="is-advised"' : ''}><th scope="row" role="rowheader" class="ret-place">${head}</th><td role="cell"><span class="ret-lv ${RANK[lv] !== undefined || plain ? P().cls(lv) : 'lv-none'}">${esc(plain ? 'No level' : P().shortLevel(lv))}</span></td>${figures(s, d).map(cell).join('')}</tr>
+  return `<tr role="row"${o && o.restricts ? ' class="is-advised"' : ''}><th scope="row" role="rowheader" class="ret-place">${head}</th><td role="cell"><span class="ret-lv ${o && o.restricts ? 'lv-none' : RANK[lv] !== undefined || plain ? P().cls(lv) : 'lv-none'}">${esc(plain ? 'No level' : o && o.restricts ? P().apartWords(s, d) : P().shortLevel(lv))}</span></td>${figures(s, d).map(cell).join('')}</tr>
     ${notes.length ? `<tr role="row" class="ret-official"><td role="cell" colspan="6">${notes.map(n => `<div>${n}</div>`).join('')}</td></tr>` : ''}`;
 }
 // The swimming days in a sentence each, and when the next one not yet forecast arrives.
 function outlook(spots, days, all, p) {
-  const say = days.map(d => `<b>${d === today() ? 'Today' : esc(dayName(d))}:</b> ${esc(spots.length > 1 ? tallySaid(spots, d) : advised(spots[0]) ? 'under official advice against swimming' : RANK[levelOn(spots[0], d)] !== undefined ? `${levelOn(spots[0], d)} risk` : lowerFirst(P().levelWords(levelOn(spots[0], d))))}.`);
+  const say = days.map(d => `<b>${d === today() ? 'Today' : esc(dayName(d))}:</b> ${esc(spots.length > 1 ? tallySaid(spots, d) : advised(spots[0]) ? 'swimming is advised against or not permitted' : RANK[levelOn(spots[0], d)] !== undefined ? `${levelOn(spots[0], d)} risk` : lowerFirst(P().levelWords(levelOn(spots[0], d))))}.`);
   return [...say, comingSaid(all, p)].filter(Boolean).join(' ');
 }
 // "Sunday enters the forecast tomorrow.": the next of the swimmer's days after the last one forecast, within the week.
@@ -267,7 +267,7 @@ function daysHtml(spots) {
   const o = solo ? P().official(spots[0]) : null;
   return `<section class="ret ret-days" aria-labelledby="ret-days-h"><div class="ret-head"><h2 id="ret-days-h">${title}</h2>${prefsOpen ? '' : act('prefs', p ? 'Change what suits you' : 'Set what suits you', 'textbtn')}</div>${prefsOpen ? prefsHtml() : ''}
     <p class="ret-outlook">${outlook(spots, days, all, p)}</p>
-    ${o ? `<p class="ret-solo"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+    ${o ? `<p class="ret-solo"><b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}</p>` : ''}
     ${solo || all.length < 2 ? '' : `<div class="ret-tabs" role="group" aria-label="Day to compare">${all.map(tab).join('')}</div>`}
     <table role="table"${solo ? ' class="is-solo"' : ''}><caption class="sr">${solo ? `${esc(spots[0].name)}, day by day` : `Your places on ${esc(P().longDate(at))}`}</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr">${solo ? 'Day' : 'Place'}</span></th>${cols}</tr></thead><tbody role="rowgroup">${rows.join('')}</tbody></table>
     ${spots.length > PLACES_SHOWN ? `<p class="ret-do">${act('all', allPlaces ? 'Show fewer' : `Show all ${spots.length} places`, 'textbtn')}</p>` : ''}
@@ -304,7 +304,7 @@ function watchedHtml() {
     const lv = levelOn(r.s, w.day), moved = r.changed ? r.lines.filter(t => /Changed: /.test(t)) : [], o = P().official(r.s), [water, air, wind, rain] = figures(r.s, w.day);
     const sky = [water ? `water ${/measured/.test(water) ? 'measured at' : 'about'} ${parseFloat(water)} °C` : '', air ? `air ${air} °C` : '', wind ? `wind ${wind} km/h` : '', rain ? `${lowerFirst(rain)} mm of rain in 2 days` : ''].filter(Boolean).join(', ');
     return `<li><span class="ret-when">${esc(awaySaid(w.day))}, ${esc(P().longDate(w.day))}${esc(hourSaid(w))}</span><b><a href="${A.link({ id: w.id, day: w.day, ...(w.hour ? { hour: w.hour } : {}) })}">${esc(r.s.name)}</a></b>
-      ${o ? `<p class="ret-solo"><b>${o.restricts ? 'Official advice' : 'Official notice'}:</b> ${esc(o.brief)}. ${o.restricts ? 'Follow it first.' : 'Read it first.'}</p>` : ''}
+      ${o ? `<p class="ret-solo"><b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}</p>` : ''}
       <p class="ret-now"><span class="ret-lv ${RANK[lv] !== undefined ? P().cls(lv) : 'lv-none'}">${esc(P().levelWords(lv))}</span>${sky ? `<span>${esc(P().capFirst(sky))}</span>` : ''}</p>
       ${[...moved, r.live].filter(Boolean).length ? `<ul>${[...moved, r.live].filter(Boolean).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${w.hour ? `<p class="jw-wx" data-jwatch data-id="${esc(w.id)}" data-day="${w.day}"></p>` : ''}<p class="meta">${esc(watchLead(r))}</p><div class="ret-notify" data-quiet data-id="${esc(w.id)}" data-day="${w.day}"></div></li>`; }).join('')}</ul><p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></section>`;
 }
@@ -325,7 +325,7 @@ function watchHtml(s, day, hour = null) {
   if (typeof outingWatchRecord !== 'function') return '';
   const dates = P().dates(data()).filter(d => d >= today()), on = watches().filter(w => w.id === s.id), cur = on.find(w => w.day === day), rest = on.filter(w => w !== cur);
   const when = `<div class="ret-add"><label class="ret-sel">Going on<select id="ret-day">${dates.map(d => `<option value="${d}"${d === day ? ' selected' : ''}>${d === today() ? 'Today' : esc(P().longDate(d))}</option>`).join('')}</select></label>
-    ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
+    ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour, day)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
     ${hour && J() ? `<p class="jw-wx" data-jwx="line" data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour}"><b>${J().clock(hour)}</b> Reading the weather…</p>` : ''}`;
   const more = cur ? '' : watches().length >= MAX_WATCH ? `<p class="meta">You are watching ${MAX_WATCH} swims, the most there can be.</p>`
     : '<p class="meta">Watching it keeps the day and time in this browser. Home, this page and Plan then say what has changed, up to the day.</p>';

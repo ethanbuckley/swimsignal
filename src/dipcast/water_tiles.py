@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -399,7 +399,7 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
             'it never saw, a model with rain put past samples in order better than the same model without. That supports '
             'reading past samples by rain. It is not a chance for today, and not a water test.</p>')
     href = escape(f'{LAB_EXHIBIT}#bw={site["id"]}', quote=True)
-    route = (f'<p><a href="{href}">Rain at the beach, Research Lab exhibit 10</a>: this beach\'s samples by rain beside '
+    route = (f'<p><a href="{href}">Rain at the beach, in the Research Lab</a>: this beach\'s samples by rain beside '
              'every other beach\'s, and the test. Exploratory, on data already read.</p>')
     return tile("lab", "Research Lab", face, [what, route,
                                               f'<p class="small">The full line, with today\'s rain beside it, is in the '
@@ -773,8 +773,9 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     n = water_pages.NATIONS[nation]
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
+    hours = "" if place else coast_hours.section(site["id"], at, now, nation)   # above the tiles, not one of them
     head = [f'<h1>{escape(site["name"])}</h1>',
-            *water_pages.opening(nation, site, place),
+            *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
             *view]
@@ -785,7 +786,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
-    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), grid)
+    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), hours + "\n" + grid if hours else grid)
 
 
 def credits_seen(grid: str) -> list[str]:
@@ -836,6 +837,9 @@ SCRIPT = """<script>(() => {
     b.textContent = h.textContent; h.textContent = ''; h.append(b);
   }
   let open = null;
+  // What was last used, for the focus ring (page.css, .by-pointer).
+  document.addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
+  document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Shift') document.documentElement.classList.remove('by-pointer'); }, true);
   const shut = () => { const s = open; if (!s) return null; open = null; s.classList.remove('open');
     const b = s.querySelector('.wt-h'); b.setAttribute('aria-expanded', 'false'); return b; };
   const show = s => { shut(); open = s; s.classList.add('open'); s.querySelector('.wt-h').setAttribute('aria-expanded', 'true');

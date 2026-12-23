@@ -293,6 +293,11 @@ Promise.all([DATA + 'ecoli_evidence.v1.json', 'exploration.json'].map(u => fetch
       selectSite(SITES[bw] ? bw : fallback, t);
     };
     open(h.get('bw'), h.get('t'), first);
+    const s = SITES[h.get('bw')], x = s && EX.ecoli.sites[h.get('bw')];
+    if (s) LAB.atPlace({ id: 'bw-' + h.get('bw'), name: s.name, title: 'How often did our experimental E. coli model identify high readings here?', sections: ['s-site'],
+      say: !x ? 'We have no worked-out estimate to check here.' : !x.over_900 ? `None of the ${x.samples} samples checked here was over 900, so there was nothing to find. It would have raised ${plural(x.false_alarms, 'false alarm')}.`
+        : `It would have identified ${x.hits} of ${x.over_900} high readings here and missed ${x.misses}. It would also have raised ${plural(x.false_alarms, 'false alarm')}.`,
+      limit: 'Worked out again afterwards, on past days. This checks the E. coli model, not the sewage spill forecast, and says nothing about the water today. A high reading is over 900 E. coli per 100 ml.' });
     window.addEventListener('hashchange', () => {
       const k = new URLSearchParams(location.hash.slice(1));
       if (k.get('bw') !== S.bw || (k.get('t') && k.get('t') !== S.t)) open(k.get('bw'), k.get('t'), S.bw);

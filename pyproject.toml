@@ -18,6 +18,7 @@ dependencies = [
     "segno>=1.6",
     "pillow>=11",   # the social cards (src/dipcast/cards.py); reads the site's WOFF2 fonts
     "omfiles>=1.2",   # reads the hourly weather's files (src/dipcast/hourly.py); GPL-2.0-only, used by the build and never published with the site
+    "numcodecs>=0.13",
 ]
 
 [project.optional-dependencies]

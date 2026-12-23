@@ -757,6 +757,8 @@ temperature is never estimated.
 
 ### Swimmers' reviews (3 October 2026)
 
+On a place's page this is replaced by "Reviews with stars" (22 December 2026), under Waterline.
+
 Reviews (`reviews.js`; the service is `reviews/`) are one more tile with the same anatomy, the last of
 the part about the water, after the guide and the notes (see "A swimmer's order"). Its figure
 is the share who would swim there again, "75% would swim here again", shown from three reviews
@@ -9250,8 +9252,10 @@ same day. The overflow-dot meaning is dropped; the mark now says "a swimmer in o
   with the mark so it reads at 16 and 32 px. `icon-192.png`, `icon-512.png` (also the maskable icon) and
   `apple-touch-icon.png` keep the mark inside the central circle of radius 205 that Android keeps.
   No separate 16 px drawing (Ethan, 19 December): at 16 px arm and wave merge, the orange head still shows.
-- **Share card.** `icons/og.png` is redrawn by `build.py --site` in Figtree on the paper: the icon, the
-  name in teal, the tagline and line. The river line under the name goes with the river mark.
+- **Share card.** `icons/share.jpg` is drawn by `build.py --site` in Figtree over our own lake photograph
+  (`share-photo.jpg`): the lockup, "Your wild swimming companion" and one line on the forecast (Ethan,
+  22 December, replacing the paper card and its "five-day pollution risk forecasts" line). The home
+  page's share title matches; its browser and search title do not change.
   `scripts/make_share_image.py` no longer draws the current card.
 - **Headers not yet swapped.** The inline mark in every header (`MARK` in `preview/app.js` and
   `scripts/build_site.py`, `BRAND_SVG` in `river_pages.py`, 28 static pages) is still the river until
@@ -10012,11 +10016,11 @@ line runs through it: what a swimmer reads first above the water, what is behind
 
 - **Two surfaces.** The bank is the light page. The deep is dark water. Both use the same token names (`--ink`,
   `--muted`, `--line`), set in two blocks at the top of `waterline.css`, so a part drawn with tokens works on either.
-- **Where the wave goes.** Home, a place, an area. Plan, Map, Saved, search and the prose pages use the colours, type
-  and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
+- **Where the wave goes.** Home, a place, an area and About. Plan, Map, Saved, search and the other prose pages use the
+  colours, type and spacing without it. It never runs behind text, a table or a photo (22 December 2026: it crossed the five days, and
   the table was harder to read).
-- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water and in a place's five
-  days, and filled ink on the other light pages. No risk colour marks a selection.
+- **Orange is the search button only.** The day shown is a white buoy with an ink edge on the water, a white
+  column in a place's five days, and filled ink on the other light pages. No risk colour marks a selection.
 - **Prediction and measurement look different.** A forecast sits in a dashed outline and says "Predicted". A water test
   is a white label with its date. A level is always a word as well as a colour.
 - **Official advice comes first.** It stands above the forecast, and SwimSignal's level steps back to its size.
@@ -10036,8 +10040,8 @@ template. Ethan asked for it smaller. Sizes are now five tokens at the top of `w
 | `--ctl` | 44 px, or 38 px with a mouse | the height of a button, a list or a tool |
 
 - Headings are 600 to 650 in weight with -.02em of tracking. A row's title is 16 or 17 px.
-- Corners are 10 px on a control, 12 px on a card and 8 px on a photo. The white day marker is the one pill, so it
-  reads as a buoy. (This reverses the pills of 21 December.)
+- Corners are 10 px on a control, 12 px on a card and 8 px on a photo. (This reverses the pills
+  of 21 December. The day marker in the five days was the one pill left, until later on 22 December.)
 - The frame is 1,240 px, was 1,320 px, on the prose pages too. The words under Home's five photos stand on it.
 - What a page offers on the way (save this, plan a swim, your weekend) sits on a hairline, not in a box. On Saved the
   five-day board comes first and Your weekend follows it.
@@ -10058,6 +10062,38 @@ in the water ("Planning a swim here?"). Drag along it, tap a day, or use the arr
 leaves Safari about 720 px, and a phone on its side about 330 px; both have their own spacing so the levels stay on the
 first screen.
 
+### Reviews with stars (22 December 2026)
+
+Nobody was finding the reviews. On a phone, "From swimmers" was a folded tile about 7,200 px down a 7,700 px page, and no
+review had been published since October. Ethan asked for something like Google Maps' reviews, chose stars, and asked for
+them by the launch.
+
+- **Stars, one to five, for the place** (**reversing** "no tomato, star or thumb stands in for the words", 3 October). The old
+  reason was that a score is not a level. It still holds, so: the stars are the brand's teal, never a level's colour or
+  search's orange; the form asks for stars "for access, facilities and your overall experience. Not for how clean the
+  water was"; and the line after the forecast says "visitor reviews" and "Access, facilities and overall experience".
+- **A line after the official advice, the level and the five days** (**new**; under the name until later the same day, moved
+  so that five stars never stand between a place's name and a warning): the score and the count from three starred reviews, the count below that, "No visitor
+  reviews yet. Be the first" with none. It is a link to the reviews. No empty stars are drawn there: five hollow stars beside a
+  level read as nought out of five.
+- **The part stands open, after the conditions and before "Around here"** (**reversing** the fold and the place at the foot).
+  Level, advice, days, water and weather still come first. Notes on a visit follow the reviews. "Your swims" closes the page.
+- **What reviews are not, said first** (**already decided**, 3 October, now in view and not in a fold). On a day at moderate
+  risk or higher, or under official advice, it leads with that: "High risk is forecast for today. Good reviews do not
+  change that."
+- **No invitation where swimming is advised against or not permitted** (**new**): no "Be the first", no prompts and no stars
+  to press. It says "No reviews yet." with a plain button, so somebody who has been there can still write.
+- **Three reviews before a score** (**already decided**), for the stars as for the share.
+- **"Would you swim here again?" stays** (**already decided**), under the stars, so older reviews still count.
+- **A word that the water was clean, or made someone ill, is answered, not refused** (**new**): the form says what nobody can
+  tell from a swim, or gives 111, and `/moderate` marks the review. The rule is `WATER_CLAIM` (`reviews/src/rules.js`).
+- **A tick that the swim was real and unpaid, and a published policy on fake reviews** (**new**), in the terms.
+- **One switch** (**new**): `REVIEW_STARS` in `reviews/wrangler.toml`. Off, the page has the same layout with the share who
+  would swim there again, and no stars in the form, the page or the terms.
+- Left out of this version: marks for getting in or parking, topic filters, "Helpful", replies, a strip of all the photos.
+
+Test it with five swimmers. If any of them reads the stars as "the water is fine", turn the switch off.
+
 ### Photos
 
 `guides/photos/sizes/` holds other sizes of each opening photo, made by `scripts/photo_sizes.py`: 200 px for a row and,
@@ -10070,7 +10106,7 @@ caption that says so.
 
 ### Motion
 
-The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day marker follows the finger. A place's photo is
+The waterline drifts, slowly. The levels sink into place once, on the first visit to a page. The day's white column follows the finger. A place's photo is
 carried from Home to its page where the browser can (view transitions). With reduced motion on, nothing moves.
 
 ## Coming back to a saved place (21 December 2026)
@@ -10164,3 +10200,207 @@ A link to a place shows `cards/spot/<id>.png`. It now carries the place's name, 
 or weeks, and launch posts stay up that long, so "Very high risk right now" reads as current long after it stopped
 being so. A water's card already followed this rule. A place with no monitored overflow upstream keeps its words.
 The pictures a swimmer makes from "Share this forecast" still give the level, with its date.
+
+## What is near a place, drawn (22 December 2026)
+
+**Reversing** part of the grouped lower half of a place page: Around here, History and Swimmers were two columns of
+like rows. Why: a list of distances does not show where anything is.
+
+- **Around here** takes the full width. A drawing puts the nearest pub, toilets, car park, bus stop, station, ice cream
+  and bath at their true direction and distance, north up, on two rings in metres. The list beside it gives the same in
+  words, so the drawing is hidden from screen readers. A row opens the sheet that held the detail before.
+- Only what the place's file already holds, within 1 km, in a straight line. "As mapped, not checked" stays, and so
+  does "No toilets mapped within 1 km". A kind with no row keeps its tile if it has one.
+- With fewer than two such things there is no drawing, and the page is as it was.
+- **History**: the twelve months are taller, so the difference between them can be read. The figures are unchanged.
+
+## A quick view on Home's dot map (22 December 2026)
+
+Pointing at a place on the dot map showed the browser's own grey tooltip, with a name and a level. Ethan asked for a small
+card with the essentials. `wlQuick` in `preview/app.js` draws it.
+
+- **What it holds** (**new**): the name, any official advice first, the level on the day shown, the five days, and the day's
+  water, air, wind and rain. Each figure is one the place's page gives, and one the forecast does not have is left out.
+- **A mouse** shows it by pointing. A click opens the place, as before. It stands beside the dot, so moving up or down the
+  map does not run into it. It stays while the pointer is on it, and Escape closes it.
+- **A finger** has no hover, so a tap shows it, with Close and "Full forecast" (**reversing** a tap that opened the page at once).
+- **The nearest dot is meant**, within 14 px for a mouse and 24 px for a finger. Many dots overlap, and the last one drawn
+  used to win.
+- No photo: photos belong above the waterline, and each needs its credit beside it.
+- The map is still hidden from a screen reader and the Tab key (**already decided**). The list of areas beside it reaches the
+  same places.
+- The heading beside it says "river and lake spots", the agreed words, in place of "forecast waters".
+
+## Fewer rings and pills (22 December 2026)
+
+- **The ringed pill round the day in a place's five days is gone** (**reversing** "the white day marker is the one pill").
+  Ethan found it unnecessary: the day's column is already white and outlined, and its date is bold. The outline is darker
+  than it was, because it now marks the day alone.
+- **The focus ring is for the keyboard** (**already decided** for headings in `preview.css`; Waterline's own rule had overridden
+  it). The page moves focus to a new screen's heading so that a screen reader starts there, and a teal box was drawn round
+  it for everyone. A heading now draws none. Safari also rings a button the page moves focus to after a click, so
+  a mouse or a finger turns the ring off (`.by-pointer`) until a key is pressed. Text boxes keep their ring.
+
+## The river level in figures (22 December 2026)
+
+Beside the river level chart stood three blocks of sentences. Ethan found them unengaging. The facts are the same, laid out.
+
+- **The chosen span** is three figures: the change, the highest and the lowest, each with its time.
+- **Since the highest reading** is three figures and one line to scale: the usual range as its thick part, the week's highest
+  as a ring and the latest reading as a dot. The four cases of `rcSinceWords` are kept, with missing readings said under them.
+- **The next days** are one dashed box each, with the day and its word (**already decided**: a prediction has a dashed
+  outline). The issue time stays above them, and stays in ink when the readings have moved away from the forecast.
+- **"Not a measure of water quality"** stands apart with a rule beside it, its first sentence in ink. The words are unchanged.
+- A screen reader gets the earlier sentences, and the figures are hidden from it, so nothing is said twice.
+- Low, usual and high here are river levels, so they take none of the pollution level's colours (**already decided**).
+
+## Dates on satellite pictures, and three overflow counts (22 December 2026)
+
+Corrections to what the site said. No layout decision changes.
+
+- **Exhibit 1 keeps three dates apart** (**new**): when the satellite took the picture ("Image captured"), when SwimSignal
+  last looked for a newer one ("Last checked"), and why the passes in between gave none (cloud, low sun, faulty values).
+  The five small pictures said "each on its newest picture" but were wide pictures made on 1 November. They are now each
+  lake's newest usable picture from the imagery file. The large one stays the wide picture, with the date it was captured.
+- **Upstream gives three counts where they differ** (**new**): traced, counted by the forecast, and reporting live. At
+  Armathwaite, 60, 59 and 58. The Lab's tile now gives the forecast's own count. It had counted overflows whose weight is
+  too small to count (`forecast.weighted_here`), so 19 places disagreed with their own page.
+
+## Research where it helps (22 December 2026)
+
+The Research Lab was a tile on a place's page, headed by a figure whose question was not given, then a sheet of numbered
+exhibits with cover pictures, then a page that opened on its own introduction. From a place at Armathwaite, the place's own
+result was 1,500 to 3,500 px down a phone's page. This has not been tried with swimmers yet.
+
+- **One finding sits with its subject** (**new**). Upstream's tile ends with "How this forecast works": how few overflows
+  make up half of the model's weighting there, that their actual contribution to pollution is unknown, and a link to the
+  river network. One finding to a section at most. Weighting is never told as pollution.
+- **"What our research found here"** closes History (**reversing** the Research Lab tile of 11 December). Its closed words
+  are the number of questions answered. Its sheet asks and answers each one for this place, says what the answer does not
+  show, and links to the page behind it.
+- **A place the research holds nothing about has no row** (**reversing** 1 November, which told it so).
+- **No exhibit numbers or covers on a card or sheet** (**reversing** 11 December). A number told a reader nothing. The
+  classic page keeps its tile as it was.
+- **No arrival time** (**new**). The model's hours from an overflow to a place assume one steady speed, and a river in
+  flood is much faster. They are left off a place's page. On the Lab's page they are in a fold, called an illustration.
+- **The E. coli model's test is never told as a test of the spill forecast** (already decided, 1 November; now said beside
+  the result). It also shows where the model did badly: at Derwent Water it would have missed all 12 high readings.
+- **The Lab's front page is eleven questions in four groups**, each with its answer and the kind of evidence, and a way to
+  find a swim spot (**reversing** the drawn covers of 8 December). A question heads each page too.
+- **A research page opened from a place leads with it** (**new**): the way back, the place, the question, its answer there
+  and the limit of that answer, then the detail, then every spot together.
+- **Back from a research page returns to the link followed**, with its sheet open (**new**, from the check of the live site
+  the same day). The place's page had opened at its top. It stops as soon as the reader touches the page.
+- **The E. coli page names what each part tests** (**new**): "The E. coli model against each sample", then "A separate test:
+  the sewage spill forecast".
+
+## No water estimate from a fell-top weather square (22 December 2026)
+
+The water estimate uses a weather model's air temperature for a square about 7 by 11 km, given for the height of the square's centre. Two
+Coniston places took the air of a fell top at 734 m and read 4 °C, while the same lake read 7 °C at Brown Howe. They now
+take Brown Howe's square. A click on the map there still gave 4 °C, and a click at Grasmere 4 °C against 6 °C on its page.
+
+- **No estimate from three Lake District squares** (**new**, `hill_squares.HILL_SQUARES`, centres at 588 to 734 m). A click on
+  a lake or river there, and Blea Tarn (187 m), get no figure. The older page says why. No other air is borrowed for them:
+  nothing measured shows which would be right.
+- **Not a survey.** Other hill squares, such as north Dartmoor's at 520 m, have the same doubt and are left as they were.
+
+## Where someone says not to swim (22 December 2026)
+
+A review found Port Meadow, Oxford, at "Low risk" in search, on the map and in Plan, while Oxford City Council advises
+against swimming there. The council's words were in the place's guide, folded under Your visit. Every rule in every guide
+was read again: 14 listed places have such words. None had an official pollution notice, so nothing kept them back.
+
+- **One notice above the forecast** (**new**, `src/dipcast/local_advice.py`, spots.json `local_advice`). It takes the
+  official notice's place and look: who says it, a link and the day it was last checked. Its words are ours, not a quote.
+- **Advice, a rule and a request are kept apart** (**new**). "Local advice" (a council or an estate advises against
+  swimming, which is not a ban), "Local rule" (the Peak District authority does not permit it without a sign on site) and
+  "Owner's request" (Tellisford Weir, 2022, and Spitchwick, 2023: dated news reports, with today's position not confirmed).
+  None is called official.
+- **Never a suggestion** (already decided, 19 December, for official advice; now these too): Home's photos, Plan's
+  suggestions, "at low risk nearby", Saved's first three, every count of low places, and posts. Plan and Elsewhere list
+  them apart, under "Swimming advised against or not permitted" (**reversing** "Under official advice").
+- **Never "Low risk" on its own there** (**new**). The level reads "Sewage spill risk: low", in no level's colour, after the
+  notice. Official advice restricting swimming gets the same words. Where a rating, a sample or the E. coli estimate set the
+  level, it reads "Pollution risk: high". A search row drops its five coloured days, and a short list has "Advised against",
+  "Not permitted" or "Asked not to swim" in place of the level.
+- **Its five days have no level's colour either** (**reversing** the colours left on its page, Home and Saved). Each bar
+  keeps its length and its word. Green bars under a notice that says not to swim gave two answers at once.
+- **No message is sent for it** (**new**). It stands all year, so it is no news to someone who saved the place. It does lead
+  the action in any message sent for another reason, and stops "back to low risk" (alerts.json `official_restricts`).
+- **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted
+  or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
+
+Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
+
+## Every page read and used (22 December 2026)
+
+About 80 pages were opened at 375 and 1,366 px, 1,752 links inside the site were followed, and the main journeys were
+walked. No script error, broken picture or dead link was found. What was found is below.
+
+- **Near me goes to its list** (**reversing** its place under the save section). The list sat well below the opening, so a
+  tap on Near me left a phone's screen as it was. The list is now first below the opening, under the heading "Near you",
+  and the page moves to it.
+- **The level's line names what set it** (**new**, `setFrom`). Every place said the level was "worked out from the rain
+  and the storm overflows upstream", even where a poor rating held it at high. It now names the rating, the E. coli
+  estimate, the sample, the algae or the live readings, and keeps the old words where they are true.
+- **A day's figures in named rows** (**reversing** one paragraph): Rain, River, Water, Air. The date and the level are in
+  the heading above, so they are not said again.
+- **Hours that have passed are not offered for today** (**new**, UK time). An hour already chosen stays.
+- **The gap below the highest reading comes from the two figures shown** (**new**). Cromwheel showed 1.12 m, 0.37 m and
+  "0.76 m below the highest".
+- **"A spill today is possible but not expected"** (**reversing** "is possible today, not expected", which read as two answers).
+- **A comma never starts a line** in a list of places, and **a distance on Around here is never under a sign** (**new**).
+- **Research Lab pages are named by the titles they have** (already decided; six pages still used old ones).
+
+Not checked: Safari, a real phone, a screen reader and links to other sites.
+
+## The long pages read in full (22 December 2026)
+
+The data, accuracy and method pages were read from end to end, leaving out figures inside closed folds.
+
+- **What had gone out of date is put right.** The method page said other companies' overflows have no record of their own,
+  while three companies' now do, as its own earlier paragraph says. The data page said SwimSignal makes no Scottish
+  forecast, while Loch Morlich, Dores and Luss Bay are in the Scotland trial.
+- **"The spilling-now rule"** (**reversing** "persistence"). The accuracy page's summary used the forecasters' word before
+  saying what it meant. The word is kept once, where the rule is explained.
+- **A long list of days not scored is a count, with the dates in a fold** (**reversing** the full list, from seven days up).
+  28 dates stood before the scores. The reasons stay with the dates.
+- **A page does not name who decided something** (**new**). The method page gave a name and an issue number.
+
+## Waves and wind by the hour at beaches (22 December 2026)
+
+On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.
+
+- **One section above the tiles** (**new**). It has the day, the hour, one large wave height, and one line for the gap, the
+  swell and the wind. A reader moves the hour with a slider under the tide's curve. The tiles are as they were.
+- **"Predicted" in a dashed outline, and dashed curves** (already decided for forecasts).
+- **Wave height in metres, wind in mph** (already decided for beach pages).
+- **Tomorrow's waves** (**reversing** "days 1 to 5 wait for Part 2", 15 December). A separate check of past forecasts passed for
+  tomorrow. Part 2 stays unread.
+- **The opening says "no pollution forecast"** (**reversing** "no forecast", only where the section shows). It says whose
+  forecast the waves and wind are. "Not forecast by SwimSignal" and the share card stay, since the forecasts are the Met Office's.
+- **What was tested is under the figures, in a fold** (**new**), with its limits, how to read an offshore wind, and 999.
+- **No colour, score or word on whether to swim** (already decided).
+
+## About, redrawn (22 December 2026)
+
+Ethan said the About page looked dated and lacking. It was 4,815 px tall on a laptop and 7,841 px on a phone, in one
+narrow column, and nothing on it looked like Home or a place's page. Its styles are in the page itself, as the coverage
+page's are, so no other page changes.
+
+- **The wave and the dark water** (**reversing** "no wave on the prose pages", 21 December, for About alone). The wave means the
+  same as elsewhere: above it, what a reader sees first; below it, how the forecast is made.
+- **The four steps sit on a drawn river** (**new**), from its tributaries to the place. On a phone the river runs down the
+  side. The words carry the meaning, so the drawing is hidden from screen readers.
+- **"Low does not mean clean, or safe to swim" is a white panel beside the levels** (**reversing** its place as the larger last
+  line of "What it cannot see"). The list keeps its line, at the size of the rest.
+- **"What it cannot see" keeps every word** (already decided: the forecast record prints it). The first words of each line are bold.
+- **A bar under each of the two scores** (**new**). The build sets its length from the same figure (`--share`).
+- **No contents rail and no dotted row of links** (**reversing** "About on the wide frame", 5 December, for About). Each heading
+  stands beside its text, and the pages the menu does not carry are a list with a line on each. Every address other
+  pages link to (`#ecoli`, `#embed` and the rest) still lands.
+- **"5 days" and "Free" are no longer figures** (**reversing**, 5 December). The first sentence says both. The distance traced
+  upstream takes their place.
+- **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
+  hourly beach conditions off or on.
