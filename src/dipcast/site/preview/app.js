@@ -1351,12 +1351,13 @@ function alertsFig(push) {
 }
 function pushAlertsHtml(push, email) {
   const A = window.PVAlerts, w = A.where, can = A.can(), orEmail = email ? ' Or have them by email.' : '';
-  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
+  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + (push.watch === true ? 'Turning on Watch my swims adds only what you choose there and, if you pick a wave height, the list of your saved beaches. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
     + 'You can turn them off here at any time, which deletes what the alert service holds. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html">Privacy notice</a>.';
   const body = can === 'offline' ? '<p class="meta">Alerts need the offline copy, which is turned off in this browser. <a href="' + (PREVIEW ? classic('#your-data') : '#your-data') + '" data-do="to-data">Turn it back on</a> to use them.</p>'
     : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}${orEmail}</p>`
     : can === 'yes' ? `<p class="alerts-go"><button type="button" class="btn" data-do="alerts"${alertsOn === null ? ' disabled' : ''}>${alertsOn ? 'Turn off alerts' : 'Turn on alerts'}</button></p>`
       + `<label class="tick"${alertsOn ? '' : ' hidden'}><input type="checkbox" id="alerts-week"${alertsOn && A.weeklyOn() ? ' checked' : ''}><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>`
+      + (alertsOn && push.watch === true ? myWatchHtml({ pick: A.watching(), beaches: A.waters().length, rivers: push.watch_rivers === true }) : '')
     : can === 'inapp' ? `<p class="meta">Alerts cannot be turned on in the ${esc(w.inApp)} app's browser. Open this page in ${esc(w.own)} (the ${esc(w.inApp)} app's menu has an option for it) and save your places there.${orEmail}</p>`
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
@@ -1397,6 +1398,15 @@ const redrawAlerts = () => { const sec = document.getElementById('alerts'); if (
   const typed = (document.getElementById('alert-email') || {}).value || ''; sec.outerHTML = NEXT ? nxSheetOf(alertsHtml(), 'alerts') : alertsHtml();
   document.querySelectorAll('#alerts details').forEach((d, i) => { d.open = !!open[i]; });
   const box = document.getElementById('alert-email'); if (box) box.value = typed; };
+// Watch my swims (lists.js, myWatchHtml): a tick or the wave height changed. Sent at once, as the weekly note's tick is.
+async function watchChanged(el) {
+  const A = window.PVAlerts, key = el.dataset.watch, was = A.watching() || WATCH_START, value = key === 'waves' ? Number(el.value) : el.checked;
+  const pick = key === 'on' ? (value ? { ...WATCH_START } : null) : { river: was.river, ease: was.ease, waves: was.waves, [key]: value };
+  document.querySelectorAll('[data-watch]').forEach(x => { x.disabled = true; });
+  try { await A.setWatch(DATA.push, pick); alertsSaid = key !== 'on' ? 'Saved.' : value ? 'Watch my swims is on.' : 'Watch my swims is off. The alerts are as they were before it.'; }
+  catch (err) { alertsSaid = `Could not change Watch my swims: ${err.message}.`; }
+  redrawAlerts(); const again = document.querySelector(`[data-watch="${key}"]`); if (again) again.focus({ preventScroll: true });
+}
 async function alertsToggle() {
   const A = window.PVAlerts, on = !alertsOn; alertsOn = null; alertsSaid = ''; redrawAlerts();
   try { if (on) await A.turnOn(DATA.push, knownSaved()); else await A.turnOff(DATA.push);
@@ -3532,6 +3542,7 @@ app.addEventListener('change', async e => {
   if (e.target.id === 'plan-act') { const a = e.target.value; if (a) planSet({ act: a }); else { delete PLAN.act; planSet({}); } return; }
   if (e.target.dataset.cmp) { cmpIds = comparisonIds([...app.querySelectorAll('[data-cmp]')].map(x => x.value), shownList(LISTS).spots.map(spotOf).filter(Boolean)); redrawCompare();
     const n = cmpIds.length; say(n < 2 ? 'Choose at least two different places.' : `${n} places side by side.`); return; }
+  if (e.target.dataset.watch) { watchChanged(e.target); return; }
   if (e.target.id !== 'alerts-week') return;
   const box = e.target, want = box.checked; box.disabled = true;
   try { await window.PVAlerts.setWeekly(DATA.push, knownSaved(), want); alertsSaid = want ? 'The weekly note is on: Thursday evenings.' : 'The weekly note is off.'; }

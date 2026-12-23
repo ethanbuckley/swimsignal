@@ -81,6 +81,10 @@ DIPCAST_NI_PREDICTIONS = ""
 # Days-that-suit-you alerts (push Worker, PR #974). "1".
 DIPCAST_PUSH_SUITS = ""
 
+# Watch my swims: one message when a saved place changes (push/README.md). "1", or "river" to send the river's level
+# words too, at the gauges looked at (src/dipcast/watch.py).
+DIPCAST_PUSH_WATCH = ""
+
 # Club widget's view count (actions Worker, PR #975). "1".
 DIPCAST_EMBED_COUNT = ""
 
