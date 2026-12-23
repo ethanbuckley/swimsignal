@@ -6855,8 +6855,8 @@ def waters_outside(directories: dict, results: list[dict]) -> int:
 
 def water_page_ids(site: Path) -> list[str]:
     """The bathing waters this build wrote a page for: swimmers can leave a note at each (visits.js)."""
-    from dipcast import water_pages
-    return sorted(p.parent.name for p in (site / water_pages.FOLDER).glob("*/index.html"))
+    # The folder's name as written here, not water_pages.FOLDER: the forecast half must import no page source (test_page_only.py).
+    return sorted(p.parent.name for p in (site / "water").glob("*/index.html"))
 
 
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,

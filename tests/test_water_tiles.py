@@ -431,3 +431,14 @@ def test_a_beach_has_places_for_swimmers_notes_and_knows_when_not_to_ask_for_goo
     place = {"id": "bw-" + SITE["id"], "name": "Porthmeor"}
     assert f'data-spot="{place["id"]}"' in water_tiles.today_slot(SITE, [], place)   # one water, one list
     assert "data-advised" in water_tiles.today_slot(SITE, ['<p class="wt-advice"><b>Rated Poor</b></p>'], None)
+
+
+def test_the_build_names_every_beach_page_it_wrote_so_its_notes_are_kept(tmp_path):
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_site
+    for name in ("b-2", "a-1"):
+        (tmp_path / water_pages.FOLDER / name).mkdir(parents=True)
+        (tmp_path / water_pages.FOLDER / name / "index.html").write_text("x")
+    (tmp_path / water_pages.FOLDER / "index.html").write_text("the list of them")
+    assert build_site.water_page_ids(tmp_path) == ["a-1", "b-2"]
