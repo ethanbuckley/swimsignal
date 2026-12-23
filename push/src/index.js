@@ -266,7 +266,8 @@ async function runPush(env, { fetch, log, now }, seen) {
     // A first run has nothing to compare with; alerting now would alert everyone.
     log(`cron: first run, saved ranks for ${Object.keys(ranks).length} spots, sent nothing`);
   } else {
-    risen = Object.keys(ranks).filter((id) => ranks[id] >= HIGH && (prev.ranks?.[id] ?? -1) < HIGH && !alerted[id]);
+    // Reaching high, or very high from high: a water rated poor is never below high, so that step is its only rise.
+    risen = Object.keys(ranks).filter((id) => ranks[id] >= HIGH && ranks[id] > (prev.ranks?.[id] ?? -1) && !alerted[id]);
     for (const id of risen) alerted[id] = new Date(t).toISOString();
     // Official advice that has just appeared at a spot that did not rise: its own alert. A spot that rose
     // with it has one alert already, which leads with the notice's marker and gives the notice as what to do.
