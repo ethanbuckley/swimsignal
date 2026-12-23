@@ -4715,15 +4715,33 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     return len(ids)
 
 
+# A comment, or a block whose text is kept as written. Whichever opens first wins, so "<!--" inside a script is not
+# read as a comment, nor "<script>" inside a comment as a script.
+HTML_COMMENT_OR_KEPT = re.compile(r"(<(script|style|textarea|pre)\b.*?</\2\s*>)|<!--.*?-->", re.S | re.I)
+
+
+def html_without_comments(html: str) -> str:
+    """html less its comments. They are notes to whoever writes the pages and no part of what a visitor reads."""
+    return HTML_COMMENT_OR_KEPT.sub(lambda m: m.group(1) or "", html)
+
+
 def lean_assets(site: Path) -> None:
     """The published scripts and stylesheets without their comments, as lean_page does the app page's own: the
     source keeps them. They were 29% of what the redesign's pages' files cost to download (22 December 2026), and
-    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written."""
-    for f in [*site.glob("*.js"), *site.glob("*.css"), *(site / "preview").glob("*.js"), *(site / "preview").glob("*.css")]:
-        if f.name == "sw.js":
+    on a slow phone the pages' largest paint waited behind them. sw.js and vendor/ are left as written. Every
+    published page also goes out without its HTML comments."""
+    for f in [*site.rglob("*.js"), *site.rglob("*.css")]:
+        if f.name == "sw.js" or f.relative_to(site).parts[0] == "vendor":
             continue
         text = f.read_text()
         lean = re.sub(r"\n\s*\n+", "\n", CSS_COMMENT.sub("", text)) if f.suffix == ".css" else js_without_comment_lines(text)
+        if lean != text:
+            f.write_text(lean)
+    for f in site.rglob("*.html"):
+        if f.relative_to(site).parts[0] == "vendor":
+            continue
+        text = f.read_text()
+        lean = html_without_comments(text)
         if lean != text:
             f.write_text(lean)
 
