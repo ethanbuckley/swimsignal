@@ -28,6 +28,10 @@ FILE = Path(__file__).resolve().parents[2] / "data" / "raw" / "tide_gauges.json"
 REACH_KM = 20 * 1.609344      # 20 miles, the reach Plan a swim and Nearby already use
 WITHHOLD_KM = 15.0            # tide-v1: a failing gauge withholds the item from beaches within 15 km
 ROUND_MIN = 5
+# A turn both of whose sides are under this share of the tide around it is a ripple, not a tide of its own. Weymouth's
+# low water has two dips, and until 23 Dec 2026 the page named the small rise between them high water (12:15 on a day
+# whose high waters were 05:45 and 18:20). Over a year Weymouth is the only one of the 47 gauges with any.
+RIPPLE = 0.25
 SHOWN = 5   # days on the page: the build's day and the four after it (days 3 to 5 checked 11 Dec 2026, TIDE-TIMES)
 # One day more than is shown, hidden: after midnight, until the next build, the page's script (water_pages.DAY_SCRIPT)
 # drops the build's day, which has passed, and shows this one, so the reader still sees two days from their own.
@@ -85,14 +89,22 @@ def _rounded(t: datetime) -> datetime:
     return t.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(minutes=m)
 
 
+def _main(found: list[tuple[float, float, str]]) -> list[tuple[float, float, str]]:
+    """High and low waters without the small rise between two dips of one low water, or the small dip between two peaks
+    of one high water (RIPPLE). Both dips, or both peaks, stay. The first two and last two turns are never judged."""
+    rise = [abs(a[1] - b[1]) for a, b in zip(found, found[1:], strict=False)]
+    return [t for i, t in enumerate(found)
+            if not 2 <= i < len(found) - 2 or max(rise[i - 1], rise[i]) >= RIPPLE * min(rise[i - 2], rise[i + 1])]
+
+
 def times(gauge: dict, items: tuple[str, ...], first: date, zone: ZoneInfo = UK) -> list[tuple[date, dict]]:
     """[(day, {"high": [datetime, ...], "low": [...]})] for DAYS local days from `first`: tide-v1's high and low
     waters at the gauge, each moved by the gauge's own offset for its kind, rounded to ROUND_MIN minutes, local time."""
     start = datetime(first.year, first.month, first.day, tzinfo=zone).astimezone(UTC)
     last = first + timedelta(days=DAYS)
     end = datetime(last.year, last.month, last.day, tzinfo=zone).astimezone(UTC)
-    pad = 3 * 3600   # an offset can move a turning point across a day's edge
-    found = tide_times.events(gauge["coef"], start.timestamp() - pad, (end - start).total_seconds() / 3600 + 2 * pad / 3600)
+    pad = 15 * 3600   # an offset can move a turning point across a day's edge, and _main needs the tides either side
+    found = _main(tide_times.events(gauge["coef"], start.timestamp() - pad, (end - start).total_seconds() / 3600 + 2 * pad / 3600))
     days = [(first + timedelta(days=i), {item: [] for item in items}) for i in range(DAYS)]
     for unix_s, _, kind in found:
         if kind not in items:

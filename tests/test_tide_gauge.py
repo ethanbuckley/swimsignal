@@ -63,6 +63,24 @@ def test_times_move_by_the_gauges_own_offset_and_round_to_five_minutes():
     assert abs(days[0][1]["high"][0].timestamp() - moved) <= 150     # within the rounding
 
 
+def test_the_small_rise_in_weymouths_low_water_is_not_a_high_water():
+    """23 Dec 2026, Kimmeridge Bay: "high water about 05:45, 12:15 and 18:20". 12:15 was the small rise between
+    Weymouth's two dips, an eighth of the way up. Both dips stay."""
+    day, found = tg.times(_gauge("Weymouth"), ("high", "low"), date(2026, 12, 23))[0]
+    assert [f"{t:%H:%M}" for t in found["high"]] == ["05:45", "18:20"]
+    assert [f"{t:%H:%M}" for t in found["low"]] == ["10:45", "13:55", "23:00"]
+    for start in (date(2026, 12, 23), date(2027, 1, 1), date(2027, 6, 10)):      # springs and neaps, six days each
+        highs = [t for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), start) for t in d["high"]]
+        assert all(10 < (b - a).total_seconds() / 3600 < 15 for a, b in zip(highs, highs[1:], strict=False))
+
+
+def test_every_other_gauge_keeps_all_its_tides():
+    start = datetime(2026, 12, 1, tzinfo=UTC).timestamp()
+    for g in tg.read()["gauges"].values():
+        found = tide_times.events(g["coef"], start, 24 * 30)
+        assert (tg._main(found) == found) == (g["name"] != "Weymouth"), g["name"]
+
+
 def test_the_section_says_the_gauge_not_the_beach_and_never_safe():
     c = tg.pick((51.12, 1.33))
     html = "\n".join(tg.section(c, "under a mile north", "england", NOW))
