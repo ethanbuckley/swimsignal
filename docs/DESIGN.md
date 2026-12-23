@@ -10433,6 +10433,14 @@ page's are, so no other page changes.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
 
+## Spoken names match the words shown (23 December 2026)
+
+- **A day link's spoken name starts with the words on it**, "Thu 24 December" (**reversing** "Thursday 24 December" and "Show the
+  list for Thursday 24 December"), on Plan, the map, a search's days and a place's five days. Someone using voice control says
+  what they see. A place's day still goes on to read its level, rain, water and air.
+- **"Comparing" is said as "Comparing"** (**new**), with the place's name after it.
+- **The reviews have one named region, not two of the same name** (**new**).
+
 ## Finding a river in the list (23 December 2026)
 
 - **The rivers page has a "Find a river" box** (**new**). It lists 498 rivers, 25,700 px on a phone, by region, and a reader may not
