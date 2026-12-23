@@ -2338,8 +2338,10 @@ def own_water(r: dict, lake_at=None):
 
 WEATHER_CREDIT = "Weather data by Open-Meteo.com"
 # The weather's refresh floor. Asked for in every build, it would be 105 calls a build, 5,040 a day at a
-# build every 30 minutes. A daily high, sunrise and sunset change little in 3 hours.
-WEATHER_REFRESH_H = 3.0
+# build every 30 minutes. 6 hours since 23 Dec 2026 (3 before). Over 42 Met Office runs from Nov to Dec 2026, tomorrow's
+# rounded high from a run 6 hours older differed by 2 degrees or more 1% of the time, and its strongest gust by
+# 10 km/h or more 4%. The thunderstorm code was not tested.
+WEATHER_REFRESH_H = 6.0
 WEATHER_CACHE = "weather.json"
 # Daily figures only: the day's high, its daylight, and its strongest wind and gust at 10 m (km/h), each a figure for
 # the whole day, never an hour's. Adding the wind (2 Nov 2026) kept the weight at one call a location (attach_weather).
