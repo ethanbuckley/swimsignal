@@ -66,7 +66,9 @@ spot with its own rain cells would probably not fit on days this busy. The 9,000
 
 - `rnags.json`, `designations.json`, `getting_there.json`: the two spots' entries added with each script's own functions. Other entries, and the files' dates, are unchanged. `place_rain_gauges.v1.json` was remade in full; no other place's gauge changed.
 - **Not made:** `amenities.json` (Geofabrik's extract could not be downloaded), so no mapped toilets or parking tile yet, and `wildlife.json`. A missing entry leaves its tile out.
-- **No photo:** Geograph refuses automated page downloads. A photo needs a person to choose and save it.
+- **Photos (added later on 23 December):** both are Geograph photos under CC BY-SA 2.0, taken from Wikimedia Commons' copies, because Geograph refuses automated page downloads. Photographer, date and licence are from each file's Commons record.
+  - Beech Hill: "Windermere lake shore" by Gareth James (4527293). The subject is about 200 m south of the pin and the caption says so. No official page was matched to it.
+  - High Dam: "High Dam Tarn" by Peter S (7623072). The title names the tarn, and the subject is 140 m from the pin.
 - The overflow ledger stays the 17 November account, as for the Lark.
 
 ## 6. Windows
