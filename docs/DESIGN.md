@@ -10453,3 +10453,15 @@ The site was read just after midnight, on phone and laptop, before the first for
 - **A page of one column starts under the mark** (**reversing** the centred column; already decided for the 404 page, 11 December).
   The text of Every spot, the ratings, the organisers' page and a dozen others stood 323 px in on a laptop.
 - **The wind map's fold looks like the page's other folds** (already decided, Waterline).
+
+## Samples near the date (23 December 2026)
+
+Code: `src/dipcast/water_dates.py`, `waterDates` in `preview/model.js`, the Water row of `pnConds` in `preview/app.js`.
+Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
+
+- **A line under today's water figure, not a tile** (**new**). The page is already long.
+- **Where samples fell** (**new**): "Water samples near here around this date, 2005 to 2025: 8 in 10 read 6 to 8 °C."
+  Names the years, never "usual" (**already decided**). At the 98 places with enough samples of their own; no line from
+  an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
+  working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
+  samples it was made from fall inside it.
