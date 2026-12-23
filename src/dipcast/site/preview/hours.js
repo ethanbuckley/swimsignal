@@ -8,6 +8,7 @@
 //   (hour "09", or none); answer(date): model.js's answer; onPick({ day, hour }): an hour picked here, on one of `dates`;
 //   onWind({ from, kmh, gust, said } or null): the wind at the hour picked, for the lake map (lakewind.js)
 const SwimHours = (() => {
+  const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
   const KEEP_H = 24, MIN_HOURS = 24;
   const nil = v => v === null || v === undefined || Number.isNaN(v);
@@ -39,7 +40,7 @@ const SwimHours = (() => {
 
   // Every hour in one long strip, and its scales apart so that they stay put while it moves.
   function chart(doc, place) {
-    const hs = hours(doc), n = hs.length, w = n * PX, H = place.hourly, X = i => i * PX, mid = i => X(i) + PX / 2, at = k => hs.map((_, i) => (nil(H[k][i]) ? null : H[k][i])), top = a => Math.max(0, ...a.map(v => v ?? 0)), coarse = doc.coarse_from ?? n;
+    const hs = hours(doc), n = hs.length, w = n * PX, H = place.hourly, X = i => i * PX, mid = i => X(i) + PX / 2, at = k => hs.map((_, i) => (nil(H[k][i]) ? null : H[k][i])), mphs = k => at(k).map(v => (v === null ? null : mph(v))), top = a => Math.max(0, ...a.map(v => v ?? 0)), coarse = doc.coarse_from ?? n;
     let y = 10; const out = [], side = [];
     const lane = (name, unit, h) => { const l = { top: y, bot: y + h, h }; side.push(`<text class="sw-lane" x="0" y="${y + 11}">${name}</text><text class="sw-unit" x="0" y="${y + 26}">${unit}</text>`); y += h + 20; return l; };
     const rule = (l, v, yy) => { out.push(`<line class="sw-grid" x1="0" x2="${w}" y1="${yy}" y2="${yy}"/>`); side.push(`<text class="sw-tick" x="66" y="${yy + 4}" text-anchor="end">${v}</text>`); };
@@ -48,7 +49,7 @@ const SwimHours = (() => {
     const rain = at('rain'), rm = nice(top(rain), [1, 2, 4, 8, 16]), rl = lane('Rain', 'mm', 48); rule(rl, 0, rl.bot); rule(rl, rm, rl.top);
     rain.forEach((v, i) => { if (v === null || v < 0.05) return; const h = Math.max(2, v / rm * rl.h), b = i >= coarse ? PX : 18; out.push(`<rect class="sw-rain${i >= coarse ? ' is-coarse' : ''}" x="${mid(i) - b / 2}" y="${rl.bot - h}" width="${b}" height="${h}"/>`); }); gaps(rl, rain);
     // Wind and gusts on one scale. The arrows point the way the wind blows.
-    const wind = at('wind'), gust = at('gust'), from = at('from'), wm = nice(Math.max(top(wind), top(gust)), [20, 40, 60, 80, 100, 120, 160]), wl = lane('Wind', 'km/h', 88), Y = v => (v === null ? null : wl.bot - v / wm * wl.h), pts = a => a.map((v, i) => [mid(i), Y(v)]);
+    const wind = mphs('wind'), gust = mphs('gust'), from = at('from'), wm = nice(Math.max(top(wind), top(gust)), [10, 20, 30, 40, 50, 60, 80, 100]), wl = lane('Wind', 'mph', 88), Y = v => (v === null ? null : wl.bot - v / wm * wl.h), pts = a => a.map((v, i) => [mid(i), Y(v)]);
     [0, wm / 2, wm].forEach(v => rule(wl, v, Y(v))); gaps(wl, wind);
     if (![...wind, ...gust].includes(null)) out.push(`<path class="sw-band" d="${line(pts(gust))}${line(pts(wind).reverse()).replace('M', 'L')}Z"/>`);
     out.push(`<path class="sw-gust" d="${line(pts(gust))}"/><path class="sw-wind" d="${line(pts(wind))}"/>`);
@@ -59,7 +60,7 @@ const SwimHours = (() => {
     // Cloud, as a strip of tones
     const cloud = at('cloud'), cl = lane('Cloud', '', 14); cloud.forEach((v, i) => { if (v !== null) out.push(`<rect class="sw-cloud" x="${X(i) + 1}" y="${cl.top}" width="${PX - 2}" height="${cl.h}" rx="3" style="opacity:${(0.1 + v / 100 * 0.8).toFixed(2)}"/>`); }); gaps(cl, cloud);
     const foot = y - 6;
-    hs.forEach((h, i) => { if (+h.clock.slice(0, 2) % 3 === 0) out.push(`<text class="sw-tick" x="${mid(i)}" y="${foot + 14}" text-anchor="middle">${h.clock}</text>`); if (h.clock === '00:00' && i) out.push(`<line class="sw-midnight" x1="${X(i)}" x2="${X(i)}" y1="0" y2="${foot}"/>`); });
+    hs.forEach((h, i) => { if (+h.clock.slice(0, 2) % 3 === 0) out.push(`<text class="sw-tick" x="${i ? mid(i) : 1}" y="${foot + 14}" text-anchor="${i ? 'middle' : 'start'}">${h.clock}</text>`); if (h.clock === '00:00' && i) out.push(`<line class="sw-midnight" x1="${X(i)}" x2="${X(i)}" y1="0" y2="${foot}"/>`); });
     const dark = hs.map((h, i) => { const sun = sunOf(place, h.day), v = light(h.clock, sun); if (!sun || v === 'light') return ''; const m = c => +c.slice(0, 2) + +c.slice(3) / 60, c = m(h.clock), up = m(sun.sunrise), dn = m(sun.sunset), [a, b] = v === 'dark' ? [0, 1] : c < up ? [0, up - c] : [dn - c, 1]; return `<rect class="sw-dark" x="${X(i) + a * PX}" y="0" width="${(b - a) * PX}" height="${foot}"/>`; }).join('');
     const box = (vw, inner, more) => `<svg viewBox="0 0 ${vw} ${foot + 20}" width="${vw}" height="${foot + 20}" xmlns="${NS}" aria-hidden="true"${more}>${inner}</svg>`;
     return { side: box(72, side.join(''), ''), svg: box(w, `${dark}${out.join('')}<rect class="sw-at" y="0" height="${foot}" width="${PX}" x="0"/>`, ''), width: w };
@@ -69,7 +70,7 @@ const SwimHours = (() => {
   // The figures at one hour.
   function atHour(doc, place, h) {
     const H = place.hourly, i = h.i, coarse = i >= (doc.coarse_from ?? Infinity), c = [], runs = runsSaid(H.chance[i]);
-    c.push(card('Wind', nil(H.wind[i]) ? 'Not known' : `${H.wind[i]} km/h`, 'Forecast', nil(H.from[i]) ? '' : `From the ${fromSaid(H.from[i])}${nil(H.gust[i]) ? '' : `, gusts to ${H.gust[i]}`}`));
+    c.push(card('Wind', nil(H.wind[i]) ? 'Not known' : `${mph(H.wind[i])} mph`, 'Forecast', nil(H.from[i]) ? '' : `From the ${fromSaid(H.from[i])}${nil(H.gust[i]) ? '' : `, gusts to ${mph(H.gust[i])}`}`));
     c.push(card('Rain', nil(H.rain[i]) ? 'Not known' : H.rain[i] < 0.05 ? 'None' : `${H.rain[i].toFixed(1)} mm`, 'Forecast', `${coarse ? 'An hour, averaged over three hours' : 'In the hour'}. ${runs ? `${runs[0].toUpperCase()}${runs.slice(1)} other forecast runs have rain` : 'No other forecast runs reach this hour'}`));
     c.push(card('Air', nil(H.air[i]) ? 'Not known' : `${Math.round(H.air[i])}°`, 'Forecast', nil(H.cloud[i]) ? '' : `Cloud ${H.cloud[i]}%`));
     c.push(card('UV index', nil(H.uv[i]) ? 'Not known' : `${Math.round(H.uv[i])}`, 'Forecast', nil(H.uv[i]) ? 'The later forecast has no UV by the hour' : 'At this hour'));
@@ -87,8 +88,8 @@ const SwimHours = (() => {
   }
 
   function table(doc, place, ds) {
-    const H = place.hourly, c = (v, f = x => x) => (nil(v) ? 'not known' : f(v)), cols = ['Hour', 'Rain, mm', 'Runs with rain', 'Wind, km/h', 'Gust, km/h', 'From', 'Air, °C', 'Cloud, %', 'UV index'];
-    const row = h => { const i = h.i; return `<tr><th scope="row">${h.clock}</th>${[c(H.rain[i]), runsSaid(H.chance[i]) || 'not known', c(H.wind[i]), c(H.gust[i]), c(H.from[i], fromSaid), c(H.air[i]), c(H.cloud[i]), c(H.uv[i], Math.round)].map(v => `<td>${v}</td>`).join('')}</tr>`; };
+    const H = place.hourly, c = (v, f = x => x) => (nil(v) ? 'not known' : f(v)), cols = ['Hour', 'Rain, mm', 'Runs with rain', 'Wind, mph', 'Gust, mph', 'From', 'Air, °C', 'Cloud, %', 'UV index'];
+    const row = h => { const i = h.i; return `<tr><th scope="row">${h.clock}</th>${[c(H.rain[i]), runsSaid(H.chance[i]) || 'not known', c(H.wind[i], mph), c(H.gust[i], mph), c(H.from[i], fromSaid), c(H.air[i]), c(H.cloud[i]), c(H.uv[i], Math.round)].map(v => `<td>${v}</td>`).join('')}</tr>`; };
     return `<details class="sw-table"><summary>Every hour as a table</summary><div class="sw-scroll" tabindex="0" role="region" aria-label="Hourly forecast table"><table><thead><tr>${cols.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead>${ds.map(d => `<tbody><tr><th scope="rowgroup" colspan="${cols.length}">${d.long}</th></tr>${d.hours.map(row).join('')}</tbody>`).join('')}</table></div></details>`;
   }
 

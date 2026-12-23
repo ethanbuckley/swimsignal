@@ -10401,6 +10401,16 @@ On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.m
 - **What was tested is under the figures, in a fold** (**new**), with its limits, how to read an offshore wind, and 999.
 - **No colour, score or word on whether to swim** (already decided).
 
+## One unit for wind (23 December 2026)
+
+- **Wind is in mph on every page** (**reversing** km/h for rivers and lakes; already decided for beach pages). A beach, the swim
+  summary and the day plan said mph while Home, Plan, a place's five days, its hours and the lake map said km/h. The files keep
+  km/h, and the page turns it into whole miles an hour. The same wind now gives the same figure wherever it is read.
+- **"Suits you" offers up to 10, 15 or 25 mph** (**reversing** 15, 25 or 40 km/h). A kept 15 becomes 10 mph (16 km/h), and a kept 25
+  becomes 15 mph (24 km/h). What counts as a large change in the wind is as it was.
+- **"Air up to 13°", not "High 13°"** (**reversing** "High 8°"), in a list of days and in shared text. Beside "low risk", "High" can be
+  read as a risk level.
+
 ## About, redrawn (22 December 2026)
 
 Ethan said the About page looked dated and lacking. It was 4,815 px tall on a laptop and 7,841 px on a phone, in one

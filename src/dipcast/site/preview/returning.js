@@ -34,22 +34,24 @@ const dow = iso => noon(iso).getDay();   // 0 Sunday to 6 Saturday
 const dayName = iso => noon(iso).toLocaleDateString('en-GB', { weekday: 'long' });
 const clock = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const localDay = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 const RANK = { low: 0, moderate: 1, high: 2, 'very high': 3 };
 
 // ------------------------------------------------------------------------------------------------ what suits you
 // days: the days of the week someone swims (0 Sunday to 6 Saturday). max: the highest pollution risk they would look at.
-// water, air: the least temperature, °C. wind: the most, km/h. 0 is "no preference" for the last three.
+// water, air: the least temperature, °C. wind: the most, kept in km/h and said in mph. 0 is "no preference" for the last three.
 const PREFS = { days: [6, 0], max: 'low', water: 0, air: 0, wind: 0 };
 const CHOICES = {
   max: [['low', 'Low risk only'], ['moderate', 'Low or moderate risk']],
   water: [[0, 'Any'], [6, 'At least 6 °C'], [8, 'At least 8 °C'], [10, 'At least 10 °C'], [12, 'At least 12 °C'], [14, 'At least 14 °C'], [16, 'At least 16 °C']],
   air: [[0, 'Any'], [5, 'At least 5 °C'], [10, 'At least 10 °C'], [15, 'At least 15 °C'], [20, 'At least 20 °C']],
-  wind: [[0, 'Any'], [15, 'Up to 15 km/h'], [25, 'Up to 25 km/h'], [40, 'Up to 40 km/h']],
+  wind: [[0, 'Any'], [16, 'Up to 10 mph'], [24, 'Up to 15 mph'], [40, 'Up to 25 mph']],
 };
 // As stored; null when nothing (or nothing readable) is kept, which is "not set", not the defaults.
 function readPrefs(text) {
   const v = parsed(text); if (!v || typeof v !== 'object' || !Array.isArray(v.days)) return null;
   const days = [...new Set(v.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+  if (v.wind === 15 || v.wind === 25) v.wind = v.wind === 15 ? 16 : 24;   // choices kept before 23 December, in km/h
   const pick = k => (CHOICES[k].some(c => c[0] === v[k]) ? v[k] : PREFS[k]);
   return { days: days.length ? days : PREFS.days.slice(), max: pick('max'), water: pick('water'), air: pick('air'), wind: pick('wind') };
 }
@@ -65,7 +67,7 @@ function suits(P, s, iso, p, data, nowMs) {
     if (!Number.isFinite(c)) gap.push('water temperature'); else if (c < p.water) no.push(`water under ${p.water} °C`); }
   const x = (((s.weather || {}).days) || []).find(d => d.date === iso) || {};
   if (p.air) { if (!Number.isFinite(x.tmax)) gap.push('air temperature'); else if (x.tmax < p.air) no.push(`air under ${p.air} °C`); }
-  if (p.wind) { if (!Number.isFinite(x.wind_kmh)) gap.push('wind forecast'); else if (x.wind_kmh > p.wind) no.push(`wind over ${p.wind} km/h`); }
+  if (p.wind) { if (!Number.isFinite(x.wind_kmh)) gap.push('wind forecast'); else if (mph(x.wind_kmh) > mph(p.wind)) no.push(`wind over ${mph(p.wind)} mph`); }
   return no.length ? { state: 'no', why: no } : gap.length ? { state: 'unknown', why: gap } : { state: 'match', why: [] };
 }
 const suitsSaid = r => r.state === 'match' ? 'Matches what you chose' : r.state === 'no' ? `Not a match: ${names(r.why)}` : r.state === 'unknown' ? `Cannot say: no ${names(r.why)}` : '';
@@ -83,10 +85,10 @@ function movedSaid(d, was, now, day) {
 }
 // The weather is compared on the days in wxDays only (today and the days someone swims), and said only where the forecast
 // has moved by this much. The three amounts are a judgement about what would change a swimmer's plan, not a finding.
-const WX = [['wind', 'wind', 'km/h', 15], ['air', 'air', '°C', 4], ['rain', '2-day rain', 'mm', 10]];
+const WX = [['wind', 'wind', 'mph', 15, mph], ['air', 'air', '°C', 4, Math.round], ['rain', '2-day rain', 'mm', 10, Math.round]];   // the least change said, in the stored unit
 function weatherSaid(d, was, now, day) {
   const say = WX.filter(([k, , , least]) => Number.isFinite(was[k]) && Number.isFinite(now[k]) && Math.abs(now[k] - was[k]) >= least)
-    .map(([k, word, unit]) => `${word} ${now[k] > was[k] ? 'up' : 'down'} from ${Math.round(was[k])} to ${Math.round(now[k])}\u00a0${unit}`);
+    .map(([k, word, unit, , said]) => `${word} ${now[k] > was[k] ? 'up' : 'down'} from ${said(was[k])} to ${said(now[k])}\u00a0${unit}`);
   return say.length ? `${d === day ? 'Today' : dayName(d)}'s weather: ${names(say)}.` : '';
 }
 // A gauge's reading where the last look had only an estimate, or nothing. Said once: the next look has it to compare with.
@@ -231,11 +233,11 @@ function changedHtml(spots) {
 
 // The days ahead. One table: a place on the day picked, or, with one place saved, that place on each day. Every figure is
 // the page's own (dayTabs, waterTemp, the day's weather); one nobody has is "Not known", never a blank or a guess.
-const COLS = [['Risk', ''], ['Water', '°C'], ['Air', '°C'], ['Wind', 'km/h'], ['Rain', 'mm, 2 days']];
+const COLS = [['Risk', ''], ['Water', '°C'], ['Air', '°C'], ['Wind', 'mph'], ['Rain', 'mm, 2 days']];
 function figures(s, d) {
   const x = (((s.weather || {}).days) || []).find(w => w.date === d) || {}, f = (s.days || []).find(y => y.date === d) || {}, w = P().waterTemp(s, d, nowMs());
   const r = f.rain_48h_mm, known = Number.isFinite(r) && !(f.rain_missing_share > 0);
-  return [w && !w.dated ? `${esc(String(w.value).replace(/^About | °C$/g, ''))}${/^About/.test(w.value) ? '' : ' <small>measured</small>'}` : '', Number.isFinite(x.tmax) ? `${Math.round(x.tmax)}` : '', Number.isFinite(x.wind_kmh) ? `${Math.round(x.wind_kmh)}` : '', known ? (r > 0 && r < 1 ? 'Under 1' : `${Math.round(r)}`) : ''];
+  return [w && !w.dated ? `${esc(String(w.value).replace(/^About | °C$/g, ''))}${/^About/.test(w.value) ? '' : ' <small>measured</small>'}` : '', Number.isFinite(x.tmax) ? `${Math.round(x.tmax)}` : '', Number.isFinite(x.wind_kmh) ? `${mph(x.wind_kmh)}` : '', known ? (r > 0 && r < 1 ? 'Under 1' : `${Math.round(r)}`) : ''];
 }
 // notice: false where the place's official notice is already over the table.
 function dayRow(s, d, head, p, notice = true) {
@@ -302,7 +304,7 @@ function watchedHtml() {
   const rows = watches().map(w => ({ w, r: watchState(w) })).filter(x => x.r); if (!rows.length) return '';
   return `<section class="ret ret-watched" aria-labelledby="ret-watched-h"><h2 id="ret-watched-h">${rows.length === 1 ? 'Your next swim' : 'Your next swims'}</h2><ul class="ret-list">${rows.map(({ w, r }) => {
     const lv = levelOn(r.s, w.day), moved = r.changed ? r.lines.filter(t => /Changed: /.test(t)) : [], o = P().official(r.s), [water, air, wind, rain] = figures(r.s, w.day);
-    const sky = [water ? `water ${/measured/.test(water) ? 'measured at' : 'about'} ${parseFloat(water)} °C` : '', air ? `air ${air} °C` : '', wind ? `wind ${wind} km/h` : '', rain ? `${lowerFirst(rain)} mm of rain in 2 days` : ''].filter(Boolean).join(', ');
+    const sky = [water ? `water ${/measured/.test(water) ? 'measured at' : 'about'} ${parseFloat(water)} °C` : '', air ? `air ${air} °C` : '', wind ? `wind ${wind} mph` : '', rain ? `${lowerFirst(rain)} mm of rain in 2 days` : ''].filter(Boolean).join(', ');
     return `<li><span class="ret-when">${esc(awaySaid(w.day))}, ${esc(P().longDate(w.day))}${esc(hourSaid(w))}</span><b><a href="${A.link({ id: w.id, day: w.day, ...(w.hour ? { hour: w.hour } : {}) })}">${esc(r.s.name)}</a></b>
       ${o ? `<p class="ret-solo"><b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}</p>` : ''}
       <p class="ret-now"><span class="ret-lv ${RANK[lv] !== undefined ? P().cls(lv) : 'lv-none'}">${esc(P().levelWords(lv))}</span>${sky ? `<span>${esc(P().capFirst(sky))}</span>` : ''}</p>

@@ -39,6 +39,7 @@ const ratedPoor = s => !!(s.classification && s.classification.class) && String(
 
 // ------------------------------------------------------------------------------------------------ distance
 const KM_PER_MILE = 1.609344;
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 function kmBetween(a, b) {
   const R = 6371, rad = x => x * Math.PI / 180, dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
@@ -338,7 +339,7 @@ function answer(s, iso, data, nowMs) {
   }
   const x = (s.days || []).find(d => d.date === iso), w = ((s.weather || {}).days || []).find(d => d.date === iso);
   if (x && !isNil(x.rain_48h_mm)) out.conditions.push({ k: 'Rain', v: rainSaid(x.rain_48h_mm), note: 'in the 2 days to midday' });
-  if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: `high; wind ${w.wind_kmh} km/h` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
+  if (w) out.conditions.push({ k: 'Air', v: `${w.tmax}°`, note: isNil(w.wind_kmh) ? 'high' : `high; wind ${mph(w.wind_kmh)} mph` }, { k: 'Daylight', v: `${w.sunrise} to ${w.sunset}`, note: '' });
   // Thunder and a high UV from the same daily figures, and at a lake which shore the day's wind falls on (levels.js).
   for (const c of [thunderSaid(w), uvSaid(w)]) if (c) out.conditions.push(c);
   out.shore = s.kind === 'lake' ? shoreSaid(w, s.lake_shore) : '';
@@ -420,7 +421,7 @@ function chatTextOf(s, iso, data, nowMs, url, hour = null) {
   if (o && o.brief) parts.push(`${o.lead}: ${o.brief}. ${eaTodayFirst(s)}. ${o.restricts && !a.lead ? "SwimSignal's" : 'SwimSignal:'}`);
   parts.push(`${a.lead ? `${a.lead.replace(/\.$/, '')}. ` : ''}${o && o.restricts && !a.lead ? lower(head) : head} (${o && o.brief ? 'a forecast, not a water test' : CHAT_NOT}).`);
   const w = ((s.weather || {}).days || []).find(d => d.date === iso);
-  if (w && !isNil(w.tmax) && !isNil(w.wind_kmh) && w.sunrise && w.sunset) parts.push(`High ${w.tmax}°, wind ${w.wind_kmh} km/h, light ${w.sunrise} to ${w.sunset}.`);
+  if (w && !isNil(w.tmax) && !isNil(w.wind_kmh) && w.sunrise && w.sunset) parts.push(`Air up to ${w.tmax}°, wind ${mph(w.wind_kmh)} mph, light ${w.sunrise} to ${w.sunset}.`);
   const wt = waterTemp(s, iso, nowMs);
   if (wt) parts.push(`Water ${lower(wt.value)}.`);
   if (hour) parts.push(`Swim at ${hour}:00.`);
@@ -807,8 +808,8 @@ function dayWeather(p, iso) {
   const w = ((p && p.weather) || {}).days, d = Array.isArray(w) ? w.find(x => x.date === iso) : null;
   if (!d) return '';
   const parts = [];
-  if (!isNil(d.tmax)) parts.push(`High ${d.tmax}°`);
-  if (!isNil(d.wind_kmh)) parts.push(`wind ${d.wind_kmh} km/h`);
+  if (!isNil(d.tmax)) parts.push(`Air up to ${d.tmax}°`);
+  if (!isNil(d.wind_kmh)) parts.push(`wind ${mph(d.wind_kmh)} mph`);
   if (d.sunrise && d.sunset) parts.push(`light ${d.sunrise} to ${d.sunset}`);
   return parts.join(', ');
 }
@@ -1296,7 +1297,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
