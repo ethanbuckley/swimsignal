@@ -5,7 +5,7 @@ forecast, no water result: SwimSignal does not test or forecast these lakes. Pri
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime
+from datetime import date
 from html import escape
 from pathlib import Path
 
