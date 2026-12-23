@@ -485,17 +485,22 @@ function wlCovers(day, n) {
 const homeResults = () => NEXT && !route.area ? nxResults(homeDay()) : resultsHtml(homeDay());
 function nxResults(day) {
   if ((route.q || '').trim().length >= 2) return `<div class="nx-found">${resultsHtml(day)}</div>`;
-  const mine = mineOf(), shown = (mine.length ? [...mine.slice(0, 5), ...(mine.length === 1 ? wlBeside(mine[0], day) : [])] : wlCovers(day, 9)).map(s => s.id), t = P.tally(DATA.spots, day), n = {};
-  for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
-  const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Advised against or not permitted'], ['other', 'No daily level']].filter(([k]) => n[k]);
+  const mine = mineOf(), shown = (mine.length ? [...mine.slice(0, 5), ...(mine.length === 1 ? wlBeside(mine[0], day) : [])] : wlCovers(day, 9)).map(s => s.id), t = P.tally(DATA.spots, day);
   return `<div class="w-deep"><div class="w-in">${here ? nxNearby(day) : ''}${window.PVReturn ? window.PVReturn.homeSlot() : ''}${mine.length ? nxSince(mine) : '<p class="w-note">Check the signs at the water before you swim.</p>'}
       <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} river and lake spots at low risk ${esc(dayWord(day))}</h2>
         <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
         <div class="w-map"><div id="w-dots">${wlDots(day)}</div><div class="w-quickview" id="w-quickview" hidden></div>
-          <p class="w-key">${key.map(([k, w]) => `<span><i class="dot ${k === 'other' ? 'lv-clear' : k === 'advice' ? 'adv' : P.cls(k)}"></i>${w} <b>${n[k]}</b></span>`).join('')}<span><i class="coast"></i>Official bathing water, no SwimSignal forecast</span></p></div></section></div></div>
+          ${wlKey(day)}</div></section></div></div>
     ${wlWave('w-foot')}<div class="w-bank">${savedWatersHtml(day, false)}${mine.length ? nxBrief() : ''}
       <p class="meta nx-issued">${nxIssued()}. <a href="${link({ view: 'map', day })}">See every place on the map</a>.</p>
       <p class="meta nx-outside" id="outside-n">${nxOutside()}</p>${nxCredits(shown)}${supportHtml()}</div>`;
+}
+// The dot map's key: each colour's word and how many places have it on the day.
+function wlKey(day) {
+  const n = {};
+  for (const s of DATA.spots) { const l = dayLevel(s, day), o = P.official(s), k = o && o.restricts ? 'advice' : WL_RANK[l] ? l : 'other'; n[k] = (n[k] || 0) + 1; }
+  const key = [['low', 'Low'], ['moderate', 'Moderate'], ['high', 'High'], ['very high', 'Very high'], ['advice', 'Advised against or not permitted'], ['other', 'No daily level']].filter(([k]) => n[k]);
+  return `<p class="w-key">${key.map(([k, w]) => `<span><i class="dot ${k === 'other' ? 'lv-clear' : k === 'advice' ? 'adv' : P.cls(k)}"></i>${w} <b>${n[k]}</b></span>`).join('')}<span><i class="coast"></i>Official bathing water, no SwimSignal forecast</span></p>`;
 }
 // Every place on the forecast, and round them the official bathing waters, which draw the coast. Positions are the data's
 // own; no coastline is drawn that the data does not hold. A colour is never alone: the list beside it says each count.
@@ -642,7 +647,8 @@ function nxPlan() {
       <p class="meta nx-issued">${nxIssued()}. A forecast of sewage pollution, not a safety check.</p>
     </div>
     </div>
-    ${start && PLAN.kind !== 'sea' ? `<aside class="nx-planmap" aria-label="Map of the places suggested"><div class="map-slot" id="plan-map"></div><p class="nx-pmkey meta" aria-hidden="true"><span><i class="nx-pmstart"></i>Your start</span><span><i class="nx-pmnum">1</i>Numbered as in the list</span></p></aside>` : ''}
+    ${start && PLAN.kind !== 'sea' ? `<aside class="nx-planmap" aria-label="Map of the places suggested"><div class="map-slot" id="plan-map"></div><p class="nx-pmkey meta" aria-hidden="true"><span><i class="nx-pmstart"></i>Your start</span><span><i class="nx-pmnum">1</i>Numbered as in the list</span></p></aside>`
+      : PLAN.kind !== 'sea' ? `<aside class="nx-planmap nx-plandots w-deep" aria-hidden="true"><div class="w-map"><div id="w-dots">${wlDots(PLAN.day)}</div><div class="w-quickview" id="w-quickview" hidden></div>${wlKey(PLAN.day)}</div></aside>` : ''}
     ${nxSheet('nx-filters', 'Filters', `<fieldset class="nx-seg"><legend>What are you doing?</legend>${acts.map(([k, w]) => `<button type="button" class="nx-segbtn" data-do="nx-act" data-act="${k}" aria-pressed="${k === act}">${w}</button>`).join('')}</fieldset>
       <p class="meta">With a kayak, canoe or paddleboard the best bet also names a finish downstream where SwimSignal can trace the river.</p>
       <p class="meta">Beaches and sea bathing waters near your start are listed after the rivers and lakes, under "Every place within reach".</p>
@@ -3345,6 +3351,7 @@ function wlMount(fresh, s) {
   const img = app.querySelector('.w-fig img');
   if (img && wlWas.id === id && wlWas.img && wlWas.img.src === img.src) img.replaceWith(wlWas.img);
   wlWas = { id, at, img: app.querySelector('.w-fig img') };
+  if (route.view === 'plan' && !WATERS) wantWaters(() => { const el = document.getElementById('w-dots'); if (el) el.innerHTML = wlDots(PLAN.day); });
   if (!s && !route.view && !route.area && !WATERS) wantWaters(() => { const el = document.getElementById('w-dots'); if (el) el.innerHTML = wlDots(homeDay()); });
 }
 // A photo that does not arrive leaves the drawn water in its place, not a broken picture.
@@ -3395,7 +3402,7 @@ function quickShow(a) {
   const s = spotOf(a.dataset.id), box = document.getElementById('w-quickview'); if (!s || !box) return;
   quick = a; const dot = a.querySelector('.dot'), ring = document.querySelector('.w-dots .pick');   // drawn last, so never under its neighbours
   if (ring) { ring.setAttribute('cx', dot.getAttribute('cx')); ring.setAttribute('cy', dot.getAttribute('cy')); ring.setAttribute('class', `${dot.getAttribute('class')} pick on`); }
-  box.innerHTML = wlQuick(s, homeDay()); box.classList.toggle('by-touch', quickBy !== 'mouse'); box.hidden = false;
+  box.innerHTML = wlQuick(s, route.view === 'plan' ? PLAN.day : homeDay()); box.classList.toggle('by-touch', quickBy !== 'mouse'); box.hidden = false;
   // With a mouse it stands beside the dot, on the side with room: Britain is taller than it is wide, so moving up or down
   // to the next dot does not run into it. With no room beside, or for a finger, it goes over the dot, or under it where the
   // top of the window is too near.

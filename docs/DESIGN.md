@@ -10553,6 +10553,14 @@ Enter had stopped opening the first result when the rows changed their class. It
 typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
 a place they did not name (**new**). The down and up arrows walk the results.
 
+## The empty half of a laptop's screen (23 December 2026)
+
+- **Plan, before a start is chosen, shows Home's dot map** beside the form, for the day picked, with its key and quick view (**new**).
+  Once a start is chosen the map of the places suggested takes its side, as before (**already decided**).
+- **A search on Home answers in two columns** from 1,100 px: places on the left, the days round the town or the second list on
+  the right (**new**). Below that width nothing changes.
+- **The lake wind map answers a pointer**: the open water upwind of the point under it, and a pin's name (**new**).
+
 ## Water quality first on a beach's page (23 December 2026)
 
 Ethan, 23 December 2026: the beach pages feel "a little empty / a shell"; they asked for more water quality, for cold water

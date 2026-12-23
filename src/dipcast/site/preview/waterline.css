@@ -478,3 +478,12 @@ html.wl .w-more svg { width: 34px; height: 34px; padding: 8px; box-sizing: borde
 .w-whole img { flex: 0 1 auto; width: auto; height: auto; min-height: 0; max-width: 100%; border-radius: 6px; object-fit: contain; }
 .w-whole figcaption { flex: none; max-width: 60em; font-size: 14px; line-height: 1.45; text-align: center; } .w-whole b { display: block; font-weight: 600; } .w-whole a { color: inherit; }
 .w-whole-x { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(242, 249, 248, .16); color: inherit; cursor: pointer; } .w-whole-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* On a wide screen the search's answers stand in two columns, places on the left and the days round the town on the right;
+   Plan shows Home's dot map until a start is chosen, when the map of the places suggested takes its side. */
+html.nx .nx-planmap.nx-plandots { display: none; }
+@media (min-width: 1100px) {
+  html.wl.nx .has-q .w-body > .nx-found:has(> .daysnear) { max-width: none; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; align-items: start; }
+  html.wl.nx .has-q .w-body > .nx-found:not(:has(> .daysnear)):has(> .block + .block) { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; }
+  html.wl.nx .nx-found:has(> .daysnear) > * { grid-column: 1; } html.wl.nx .nx-found > .daysnear { grid-column: 2; grid-row: 1 / span 30; margin-top: 24px; }
+  html.nx .nx-planmap.nx-plandots { display: grid; place-items: center; background: var(--deep); border: 0; padding: 28px; box-sizing: border-box; } .nx-plandots .w-map { width: min(100%, 520px); } html.wl .nx-plandots .w-dots { max-height: calc(100dvh - 240px); }
+}
