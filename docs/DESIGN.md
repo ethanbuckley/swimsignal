@@ -10404,3 +10404,17 @@ page's are, so no other page changes.
   upstream takes their place.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
+
+## After midnight, and one left edge (23 December 2026)
+
+The site was read just after midnight, on phone and laptop, before the first forecast of the new day.
+
+- **"Today" is the reader's today** (already decided; two parts broke it). The river forecast said "issued 07:11 today" about the
+  day before. "Since yesterday" called Tuesday's level today's on Wednesday, so it is not shown until the new day's
+  first forecast.
+- **The strip beside "9 of 14 at low risk" draws those 14** (**reversing** the teal for places with no daily forecast, 11 December).
+  It drew 23. A place under advice against swimming is counted and never low, so it is grey, not green.
+- **A column a day** (**new**). Saved's empty board kept five columns for four days.
+- **A page of one column starts under the mark** (**reversing** the centred column; already decided for the 404 page, 11 December).
+  The text of Every spot, the ratings, the organisers' page and a dozen others stood 323 px in on a laptop.
+- **The wind map's fold looks like the page's other folds** (already decided, Waterline).

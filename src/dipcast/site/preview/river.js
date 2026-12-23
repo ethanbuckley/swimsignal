@@ -79,7 +79,7 @@ const rcPV = () => (typeof window !== 'undefined' && window.PV) || (typeof globa
 function rcIssued(rs, readingMs, nowMs) {
   const t = Math.min(...rcAhead(rs, nowMs).map(a => Date.parse(a.issued_at)).filter(Number.isFinite));
   if (!Number.isFinite(t)) return null;
-  const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(readingMs, { dateStyle: 'short' });
+  const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(nowMs, { dateStyle: 'short' });
   const when = `${rcTime(t)}${sameDay ? ' today' : ` on ${rcUk(t, { weekday: 'short', day: 'numeric', month: 'short' })}`}`;
   const before = Number.isFinite(readingMs) && t < readingMs;
   return { t, short: rcTime(t), said: `Forecast issued ${when}${before ? ', before the latest readings' : ''}.` };
