@@ -10465,6 +10465,34 @@ The site was read just after midnight, on phone and laptop, before the first for
   The text of Every spot, the ratings, the organisers' page and a dozen others stood 323 px in on a laptop.
 - **The wind map's fold looks like the page's other folds** (already decided, Waterline).
 
+## Beaches through the site (23 December 2026)
+
+Ethan asked for coasts to be part of SwimSignal and not a separate set of pages. Record: [COAST-HOURS](COAST-HOURS-2026-12.md).
+
+- **A beach's highest wave of the day under its name** (**new**), in Near me, search, Plan, the map's card and Saved. It is in
+  ink with no colour, and only for today and tomorrow. One note under each list says what the figure is and whose.
+- **Near me lists beaches too** (**reversing** "forecast places only"). They come first when one is nearer than any river or lake.
+- **A Beaches link beside Plan and Map on Home** (**new**). It opens Plan on its own "Beaches and sea" filter, which the first
+  place typed keeps.
+- **Save on a bathing water's page and on its map card** (**new**). They are a separate list on Saved and Home, which says they
+  have no level and no alerts.
+- **"No pollution forecast" in place of "no forecast"** (**reversing**) where these waters are listed, since they now have waves.
+- **Waves at other beaches nearby** (**new**) on a beach's page: the nearest first, never sorted by waves.
+- **No colour, score or word on whether to swim** (already decided).
+- **A shorter opening on beach pages** (**reversing** 22 December). It ran to nine lines on a phone before the waves. Who
+  forecasts what is now in the fold under the figures. "Check the official page and the signs" stays at the top.
+- **"Now" with no clock time** (**reversing**). "Now, 00:00" at 00:20 read as a wrong clock.
+
+## The picture and the weather on beach pages (23 December 2026)
+
+Ethan asked for a satellite view on every beach page, and for beach pages as complete as river and lake pages.
+
+- **A satellite picture above the hour's words** (**new**), beside them on a laptop. White marks for waves, wind and the tide's
+  stream turn with the hour slider. No colour says good or bad.
+- **The slider comes before the small print** (**reversing** 22 December), so the marks and the slider are on a phone's screen together.
+- **The direction of the waves and the stream are in the words too** (**new**), since the marks are hidden from a screen reader.
+- **Six days of weather below the tiles** (**new** here), in the same form as on a place's page. It has no pollution card.
+
 ## Samples near the date (23 December 2026)
 
 Code: `src/dipcast/water_dates.py`, `waterDates` in `preview/model.js`, the Water row of `pnConds` in `preview/app.js`.
@@ -10516,3 +10544,17 @@ What could go wrong, and what is done about it:
 **Not done:** a map of today's reports, alerts from them, points or names for reporters. Notes never change the forecast.
 **Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
 summer, take the line under the five days off, because an empty invitation on every page is worse than none.
+
+## Watch my swims, under Alerts (23 December 2026, off until Ethan switches it on)
+
+Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWatchHtml` in `lists.js`, `watchChanged` in
+`preview/app.js`. With the switch unset no page, file or message changes.
+
+- **One tick under the weekly note, and its choices once it is on** (**new**, in the weekly note's form). A tick is sent at
+  once, with no Save button. The tick says what it changes: hours, and the step from high to very high.
+- **It replaces the saved-spot alerts for that browser** (**new**), so one change is one message.
+- **Good news is off to start with, and says it brings more messages** (**new**).
+- **The wave height shows only with a saved beach** (**new**): 0.5 m or 1 m. Under it: open water off the beach, not breaking
+  waves or rip currents. The message repeats it. No height is called safe.
+- **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
+- **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.

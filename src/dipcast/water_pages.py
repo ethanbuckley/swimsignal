@@ -115,7 +115,7 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
     """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
     this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
     no level is given, since a level changes by the day and this page is written once a build. sea: the page shows waves
-    and wind ahead (coast_hours.py), which are the Met Office's forecasts, so the words say which forecast is missing."""
+    and wind ahead (coast_hours.py), so the words say which forecast is missing, and its fold says whose each part is."""
     n = NATIONS[nation]
     kind = "Bathing water" if designated(nation, site) else "Monitored water"
     below = (f'Below is what {escape(n["agency"])} publishes for it, with dates, and any line SwimSignal has worked out '
@@ -123,10 +123,8 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
              'the signs at the water before you swim.')
     if sea and not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
-                '<p>SwimSignal makes no pollution forecast for this water. The waves and wind by the hour are forecast by the '
-                f'Met Office. The rest is what {escape(n["agency"])} publishes, with dates, and any line SwimSignal has worked '
-                'out itself, which says so. Nothing here tests today\'s water: check the official page and the signs at the '
-                'water before you swim.</p>']
+                '<p>SwimSignal makes no pollution forecast for this water. Nothing here tests today\'s water: check the '
+                'official page and the signs at the water before you swim.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
@@ -664,13 +662,16 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     main = (water_tiles.main(nation, site, snapshot, near, history, now, at, place) if tiled
             else framed(body(nation, site, snapshot, near, history, now, at, place), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
-             "head": (water_tiles.HEAD if tiled else "") + (coast_hours.STYLE if 'id="by-the-hour"' in main else ""),
+             "head": (water_tiles.HEAD if tiled else "") + (coast_hours.STYLE if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_HEAD if "data-weather=" in main else ""),
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
+             + (SAVE_SCRIPT if "data-save-water=" in main else "")
              + (coast_hours.SCRIPT if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_SCRIPT if "data-weather=" in main else "")
              + (wildlife_script() if 'class="wl-map"' in main else "")
              + (water_tiles.TODAY_SCRIPT if 'id="today-slot"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
@@ -694,6 +695,7 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
     and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
     and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
+    from dipcast import coast_hours
     out = []
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
@@ -705,7 +707,28 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
             row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
                     1 if guard and guard["here"] else 0]
         out.append(row)
-    return {"waters": out}
+    waves = coast_hours.daily(datetime.now(UTC))   # with its days' dates, so a kept copy never passes for today's
+    return {"waters": out, **({"waves": waves} if waves else {})}
+
+
+# Saving a water (22 December 2026): the page's own button, kept in this browser under SAVED_KEY as [[id, name], ...],
+# the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
+# alert service when alerts are on: these waters have no forecast, so no alert.
+SAVED_KEY = "swimsignal.waters"
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+               '<span class="small" role="status"></span></p>')
+SAVE_SCRIPT = """<script>(() => {
+  const b = document.querySelector('[data-save-water]'); if (!b) return;
+  const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  try { localStorage.getItem(KEY); } catch (e) { return; }
+  b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    catch (e) { said.textContent = 'This browser is not keeping site data.'; }
+    show(); });
+  addEventListener('storage', show); show(); b.parentNode.hidden = false;
+})();</script>"""
 
 
 HUB_TITLE = "Bathing waters in the UK and Ireland"

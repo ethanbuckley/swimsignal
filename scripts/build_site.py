@@ -358,6 +358,12 @@ PUSH_CLEARS_ENV = "DIPCAST_PUSH_CLEARS"
 # daylight and water figures) in alerts.json, which is what lets the Worker send them. An older Worker would refuse the
 # request, so the Worker goes first. The workflow must pass the variable to the build (.github/workflows/site.yml).
 PUSH_SUITS_ENV = "DIPCAST_PUSH_SUITS"
+# Watch my swims (push/README.md, "Watch my swims"): "1" once the Worker that takes the choices is deployed, or "river" to
+# send the river's level words too. It adds "watch": true (and "watch_rivers": true) to the push settings in spots.json,
+# which shows the choices under Alerts on the Saved page and changes the consent's and the privacy notice's words, writes
+# data/watch.json, and makes scripts/alerts.js put "watch_alerts": true in alerts.json, which is what lets the Worker send
+# them. An older Worker would refuse the request, so the Worker goes first. The switch is in switches.toml.
+PUSH_WATCH_ENV = "DIPCAST_PUSH_WATCH"
 # With alerts on, the privacy notice's sentences that say nothing leaves the device, and that
 # SwimSignal holds no personal data, would be untrue: each is swapped for one that is not. A test
 # checks that every one is still in the notice, so a rewrite cannot leave one behind unswapped.
@@ -399,9 +405,13 @@ def push_config() -> dict | None:
     suits = os.environ.get(PUSH_SUITS_ENV, "").strip().lower()
     if suits not in ("", "0", "1", "true"):
         log.warning("%s must be 1 or unset: days that suit you left off", PUSH_SUITS_ENV)
+    watch = os.environ.get(PUSH_WATCH_ENV, "").strip().lower()
+    if watch not in ("", "0", "1", "true", "river"):
+        log.warning("%s must be 1, river or unset: Watch my swims left off", PUSH_WATCH_ENV)
     return {"url": url, "key": key, **({"dates": True} if dates in ("1", "true") else {}),
             **({"advice": True} if advice in ("1", "true") else {}), **({"clears": True} if clears in ("1", "true") else {}),
-            **({"suits": True} if suits in ("1", "true") else {})}
+            **({"suits": True} if suits in ("1", "true") else {}), **({"watch": True} if watch in ("1", "true", "river") else {}),
+            **({"watch_rivers": True} if watch == "river" else {})}
 
 
 def email_config() -> dict | None:
@@ -556,12 +566,12 @@ def with_ask(html: str) -> str:
 
 
 def with_push(html: str, on: bool, email: bool = False, dates: bool = False, advice: bool = False, clears: bool = False,
-              suits: bool = False) -> str:
+              suits: bool = False, watch: bool = False, watch_rivers: bool = False) -> str:
     """The privacy page: the alerts section when alerts are on (in the browser, by email or both),
     else the planned-feature note. dates: alerts for a date are on too (DIPCAST_PUSH_DATES). advice:
     saved-spot alerts for official advice are on too (DIPCAST_PUSH_ADVICE). clears: a spot's "back to low
     risk" message can be asked for too (DIPCAST_PUSH_CLEARS). suits: days that suit you can be set too
-    (DIPCAST_PUSH_SUITS)."""
+    (DIPCAST_PUSH_SUITS). watch, watch_rivers: Watch my swims can be turned on too (DIPCAST_PUSH_WATCH)."""
     if not (on or email):
         return html
     # An email sign-up sends the saved spots too, and its record is described under Alerts, so the
@@ -579,13 +589,16 @@ def with_push(html: str, on: bool, email: bool = False, dates: bool = False, adv
         html = html.replace(a, b)
     for a, b in PUSH_CLEARS_SWAPS if on and clears else []:   # after the dates': one of them ends where a dates swap ends
         push_section = push_section.replace(a, b)
-    for a, b in PUSH_SUITS_SWAPS if on and suits else []:   # last: its "befores" are untouched by the swaps above
+    for a, b in PUSH_SUITS_SWAPS if on and suits else []:   # its "befores" are untouched by the swaps above
         push_section = push_section.replace(a, b)
+    for a, b in PUSH_WATCH_SWAPS if on and watch else []:   # last, in the same way
+        push_section = push_section.replace(a, b.replace(WATCH_FLOODS, WATCH_RIVERS) if watch_rivers else b)
     section = (push_section + "\n" if on else "<h2>Alerts</h2>\n") + (EMAIL_PRIVACY if email else "")
     html = re.sub(r"<h2>If alerts are added</h2>\s*<p>.*?</p>", lambda _: section.rstrip("\n"), html, count=1, flags=re.DOTALL)
     # A section a switch adds is named after the notice's date, as the counter, tips and map images are, so a reader
     # does not find new text under an old date (docs/OPPORTUNITIES-2026-12.md, item 1).
-    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts"), (on and suits, "alerts for days that suit you")):
+    for named, said in ((email, "email alerts"), (on and clears, "back to low risk alerts"), (on and suits, "alerts for days that suit you"),
+                        (on and watch, "Watch my swims")):
         if named:
             html = privacy_updated(html, said)
     return html
@@ -650,6 +663,24 @@ PUSH_SUITS_SWAPS = [
      "them, at most one a day for each place and only between 7 am and 9 pm. It gives the forecast, not a test of the "
      "water. The choices are deleted when you stop them on the place's page. "
      "Each notification passes through your browser maker's push "),
+]
+
+# Watch my swims (push/README.md, "Watch my swims"), once DIPCAST_PUSH_WATCH is set: the record can also hold the choices
+# made on the Saved page and, only for waves, the saved beaches. A draft for Ethan to read before he sets the switch. Each
+# "before" is in PUSH_PRIVACY and there once after every other swap (a test checks).
+WATCH_FLOODS = "whether you want to hear of flood alerts"
+WATCH_RIVERS = "whether you want to hear of flood alerts and a high or fast-rising river"
+PUSH_WATCH_SWAPS = [
+    ("alert service stores that address, with the ",
+     "alert service stores that address, with your choices for Watch my swims if you turn it on (described below), the "),
+    ("The basis is your consent: you turn alerts on",
+     f"If you turn on Watch my swims on the Saved page, the record holds {WATCH_FLOODS}, whether you want to hear when "
+     "things ease, the wave height you picked and, only if you picked one, the identifiers of your saved beaches. The "
+     "alert service then sends its notifications about your saved places between 7 am and 9 pm only, and sends one too when a "
+     "saved spot goes from high to very high risk or something you chose changes. Your browser keeps a note of these "
+     "choices, so that the page can show them. They are deleted when you turn off Watch my swims or alerts. While "
+     "beaches are watched, the record is kept even if you remove all your saved spots. "
+     "The basis is your consent: you turn alerts on"),
 ]
 
 # Alerts for a date (push/README.md, "Alerts for a date"), once DIPCAST_PUSH_DATES is set: the record
@@ -752,6 +783,25 @@ def write_alerts(site: Path, root: str, push_on: bool) -> bool:
         else:
             log.warning("%s", msg)
         return False
+
+
+def write_watch(site: Path, results: list[dict], snapshots: list[dict], generated_at: str, push: dict | None) -> int:
+    """data/watch.json for Watch my swims (src/dipcast/watch.py), only while it is on. Returns how many beaches it has;
+    a failure leaves no file, and the Worker then sends none of these messages. After the pages, which wait for the
+    hourly waves (coast_hours.collect)."""
+    out = site / "data" / "watch.json"
+    out.unlink(missing_ok=True)
+    if not (push and push.get("watch")):
+        return 0
+    from dipcast import watch
+    try:
+        names = {s["id"]: s["name"] for doc in snapshots for s in (doc or {}).get("sites") or [] if s.get("id") and s.get("name")}
+        doc = watch.document(results, names, generated_at, levels=bool(push.get("watch_rivers")))
+        out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
+        return len(doc["beaches"])
+    except Exception as e:  # noqa: BLE001 - a file for the alert service must not stop the site
+        announce(f"watch.json not written ({type(e).__name__}: {e}): Watch my swims sends nothing on this forecast")
+        return 0
 
 
 def with_counter(html: str, token: str | None) -> str:
@@ -4564,7 +4614,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
                 push_advice: bool = False, actions: str | None = None, push_clears: bool = False, rivers: bool = False,
-                push_suits: bool = False) -> int:
+                push_suits: bool = False, push_watch: bool = False, push_watch_rivers: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
     support is the Ko-fi page tips go to (support_url), or None for no tips; tiles the map tile
@@ -4606,7 +4656,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
-        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits) if name == "privacy.html" else s, token)
+        s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits, push_watch, push_watch_rivers) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
         (site / name).write_text(with_support(s, name) if support else s)
@@ -6897,6 +6947,15 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     log.info("coast hours: %s", sea_hours)
     if sea_hours["state"] in ("unavailable", "late") or sea_hours.get("note"):
         announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
+    n = coast_hours.write_weather(site / coast_hours.WEATHER_FOLDER)
+    log.info("beach weather: %d files", n)
+    # The satellite picture under that section's arrows (beach_pictures.py); none held: the section without it.
+    from dipcast import beach_pictures
+    if coast_hours.on():
+        n = beach_pictures.place(site)
+        log.info("beach pictures: %d", n)
+        if not n:
+            announce("Beach pictures: none on beach pages")
     from dipcast import sample_history as sh
     histories = {}
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():
@@ -7178,7 +7237,8 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        ireland=ireland, northern_ireland=northern_ireland, support=support_url(), tiles=tile_config(),
                        push_dates=bool(push and push.get("dates")), ask=ask is not None,
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
-                       push_suits=bool(push and push.get("suits")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
+                       push_suits=bool(push and push.get("suits")),
+                       push_watch=bool(push and push.get("watch")), push_watch_rivers=bool(push and push.get("watch_rivers")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True)
     lean_assets(site)   # after every script and stylesheet is copied
     return n
@@ -7192,7 +7252,7 @@ BUILT_FILE = "site_build.json"
 NATIONS = ("wales", "scotland", "ireland", "northern_ireland")
 # Settings that are paths on the machine, not choices about the site. The Open-Meteo key is a secret: only whether
 # it is set goes into the hash.
-WRITTEN_AFTER_PAGES = ("since-last.json", "since-yesterday.json")   # issue_history.record_and_publish, the last thing build() writes
+WRITTEN_AFTER_PAGES = ("since-last.json", "since-yesterday.json", "watch.json")   # issue_history.record_and_publish, the last thing build() writes, and write_watch
 SETTINGS_NOT_HASHED = ("DIPCAST_ROOT", "DIPCAST_STATE", "DIPCAST_CACHE")
 SETTINGS_SET_ONLY = ("DIPCAST_OPEN_METEO_KEY",)
 
@@ -7750,6 +7810,7 @@ def build(refresh: bool = True) -> dict:
     from dipcast import spot_record
     health["spot_record"] = spot_record.write(SITE, generated, credits)
     health["spot_pages"] = write_site_pages(SITE, results, generated, spot_cards, coastal=coastal, **nations)
+    write_watch(SITE, results, [coastal, *nations.values()], doc["generated_at"], push)
     # Swimmers' reviews: the published ones into site/reviews/, and their sections into the pages just written.
     from dipcast.reviews import write_reviews
     try:

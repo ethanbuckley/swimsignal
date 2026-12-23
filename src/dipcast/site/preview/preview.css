@@ -435,6 +435,9 @@ button { font: inherit; color: inherit; }
 .tick { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-note); max-width: 40em; }
 .tick[hidden] { display: none; }
 .tick input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.watch-more { margin-left: 32px; }
+.watch-waves { margin-top: 12px; max-width: 20em; }
+.watch-more .meta { margin-top: 6px; }
 .alerts > .meta { margin-top: 10px; }
 #alerts-msg:not(:empty), #list-said:not(:empty) { color: var(--ink); font-size: var(--fs-note); }
 #alerts-blocked:focus { outline: none; }

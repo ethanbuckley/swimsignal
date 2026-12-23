@@ -1,6 +1,6 @@
 # SwimSignal push alerts
 
-This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high or very high, it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours: the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
+This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high, or gone from high to very high (the only rise a water rated poor can have, since its level is never below high), it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours: the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
 
 ## What it stores
 
@@ -12,6 +12,7 @@ One Workers KV entry per browser, holding:
 - `dates`, only if the visitor asked on the organisers' page about a date: up to 10 pairs of a spot id and a date, each forgotten after its date ([Alerts for a date](#alerts-for-a-date));
 - `clears`, only if the visitor asked on a spot's page to hear when it is back to low risk ([Back to low risk](#back-to-low-risk));
 - `suits`, only if the visitor set days that suit them on a saved place's page: the choices, the day the place was last told about and the days named ([Days that suit you](#days-that-suit-you));
+- `watch`, only if the visitor turned on Watch my swims: the choices and, if they picked a wave height, their saved beaches ([Watch my swims](#watch-my-swims));
 - the time of the last change.
 
 No personal names, email addresses or IP addresses. (Email alerts, below, keep an address once its owner confirms it.) Cloudflare sees each request's IP address, as any host does, but the Worker does not store it. A second entry, `state`, holds the rank of every spot at the last run, and each spot's level on each of the forecast's five days, so the next run can tell what has changed. While alerts are pending, `queue` holds subscription key hashes, the affected spots' public forecast details, the comparison state needed to recover an interrupted run, and bounded retry counters/times. `weekq` holds the weekly note's Thursday date and the key hashes still to send to.
@@ -363,6 +364,63 @@ How you will know it worked:
 The mistake to avoid: setting the variable before deploying the Worker, or before the `site.yml` line. Before the deploy, the button would show and pressing it would say "Could not change this alert: spots must be an array" (the old Worker does not know `suits`). Without the `site.yml` line the variable never reaches the build, so nothing changes and it looks as though the switch is broken.
 
 To turn it off: delete the variable `DIPCAST_PUSH_SUITS`. The next build removes the choices from the page and drops `suit_alerts`, so the Worker sends none. Choices already stored stay in their records, unused, until the browser turns alerts off. To roll the Worker back as well: `npx wrangler rollback 5ed30815` from `push/` (or pick that version under Workers, swimsignal-push, Deployments, in the Cloudflare dashboard). Roll back only after deleting the variable: the old Worker refuses `suits`, so a page still offering the choices would show an error.
+
+## Watch my swims
+
+One message when something at a saved place changes enough to alter a plan (`src/watch.js`). A browser with alerts on ticks "Watch my swims" under Alerts on the Saved page. Off until Ethan deploys the Worker and sets `DIPCAST_PUSH_WATCH` in `switches.toml`.
+
+### What it sends
+
+For a browser that turned it on, it takes the place of the saved-spot alerts (a rise to high risk, new official advice), so nothing is told twice. It differs from them in two ways:
+
+- **7 am to 9 pm only.** A change in the night is judged by the first run after 07:00 UK time, on the newest forecast. If it has gone by then, nothing is sent.
+- **A step from high to very high is told too.** A water rated poor is never below high, so the saved-spot alert, which waits for a rise to high, can never fire there.
+
+And it adds what the browser chose:
+
+| Choice | Message when | Not when |
+| --- | --- | --- |
+| Flood alerts (on to start with) | an Environment Agency flood alert or warning for the place's water is new | the EA did not answer: the last known alerts stand |
+| When it eases (off to start with) | a place told as high is back to low risk; waves are back under the picked height by 0.2 m | official advice restricts swimming there |
+| Waves, 0.5 m or 1 m (off to start with) | the highest forecast between 07:00 and 19:00, today or tomorrow, reaches the height at a saved UK sea beach. From 18:00 only tomorrow counts | the build has no hourly waves for the beach |
+| River levels, only with `DIPCAST_PUSH_WATCH = "river"` | the river at the place's own gauge goes above its usual range or is rising fast | the gauge is not in `GAUGES` (`src/dipcast/watch.py`): tides move some gauges, and there the words come and go twice a day |
+
+One message a place in 20 hours for each kind of change, except that a worse level is always told. Several changes in one build are one message. Before sending, each is checked again against the newest forecast and the browser's list, and what no longer holds is left out. A message never says a place is safe and never says to swim (a test checks).
+
+Not covered: pollution at beaches, which have no SwimSignal forecast; wind; and the tide.
+
+### The files
+
+`scripts/build_site.py` writes `data/watch.json` (`src/dipcast/watch.py`) after the pages: flood alerts, river words and each beach's highest wave today and tomorrow, about 40 KB. It must be of the same forecast as `alerts.json` (`generated_at`). If it is missing, the Worker waits until 45 minutes after the forecast was issued, then sends the pollution messages without it. The page keeps the choices in `swimsignal.watch` and reads the saved beaches from `swimsignal.waters`, which the beach pages write.
+
+### The API
+
+`POST /subscribe` takes `"watch": {"river": true, "ease": false, "waves": 0, "beaches": []}`, or `null` to turn it off. Left out, it stays as it was.
+
+### Free-plan budget
+
+Limits from Cloudflare's [KV](https://developers.cloudflare.com/kv/platform/limits/) and [Workers](https://developers.cloudflare.com/workers/platform/limits/) limits pages, read 23 Dec 2026. The other alerts share them.
+
+| | Free plan | Watch my swims adds |
+| --- | --- | --- |
+| KV reads a day | 100,000 | 2 a run between 07:00 and 21:00 (840), and 1 for each message |
+| KV writes a day | 1,000 | 1 for each new forecast in those hours, 1 when messages are queued, 1 for every 15 sent, and 1 when a swimmer changes a choice |
+| Outgoing requests a run | 50 | 1, and the 15 messages every kind of alert shares |
+| CPU time a run | 10 ms | about 2 ms on a new forecast in Node; not measured on Cloudflare |
+
+So it costs nothing at today's size. Speed is the first limit: 15 messages a run is at most 450 an hour, so 1,000 messages from one forecast take over two hours. The paid plan (about $5 a month) allows more in a run.
+
+### Deploying it (Ethan)
+
+The Worker goes first: an older one refuses the request.
+
+1. Merge the pull request, then in a terminal: `git switch main && git pull`, `cd push`, `npm test`. The last lines say `fail 0`.
+2. `npx wrangler deploy`. Note the version it replaces (`npx wrangler deployments list`).
+3. In `switches.toml`, set `DIPCAST_PUSH_WATCH = "1"` (or `"river"`), in a pull request of its own. The next build turns it on. No workflow line is needed.
+
+It worked if `data/alerts.json` has `"watch_alerts":true`, `data/watch.json` exists, and `npx wrangler tail` shows a line starting `watch:`.
+
+To turn it off, set the switch back to `""`. The next build removes the choices, and those browsers get the ordinary saved-spot alerts again. Roll the Worker back only after that.
 
 ## Setup
 
