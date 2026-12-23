@@ -458,19 +458,31 @@ function reviewOpenForm(sec, d, data, first = 0) {
 
 // How far to scroll so that a field stands clear of a phone's keyboard: its foot 16 px above it, but its top never under
 // the bar. In Safari on an iPhone the keyboard covered "What was it like?" until something was typed (22 December 2026).
-// `rect` and `view` (visualViewport) are both measured from the top of the window. 0 where it is in view already.
+// `rect` and `view` are both measured from the same top. 0 where it is in view already.
 function fieldScroll(rect, view, bar = 72) {
   const over = rect.bottom + 16 - (view.offsetTop + view.height);
   return over > 0 ? Math.round(Math.max(0, Math.min(over, rect.top - view.offsetTop - bar))) : 0;
 }
+// Safari jumps the page about while its keyboard opens, and slides the site's tabs above it late or not at all. So this waits
+// until the page has been still for a moment, always leaves room for the tabs, and stops once a finger moves the page.
 function keepFieldsSeen(form) {
   const view = window.visualViewport; if (!view) return;
+  let wait = 0, left = 3, tall = view.height;
   const see = () => { const el = document.activeElement;
-    if (!form.isConnected) { view.removeEventListener('resize', see); return; }
-    if (!form.contains(el) || !el.matches('textarea, input[type=text]')) return;
-    const by = fieldScroll(el.getBoundingClientRect(), view); if (by) window.scrollBy(0, by); };
-  // Moving on with the keyboard already up changes no size, so the focus asks too, once the browser has done its own.
-  view.addEventListener('resize', see); form.addEventListener('focusin', () => setTimeout(see, 400));
+    if (!left || !form.contains(el) || !el.matches('textarea, input[type=text]')) return;
+    const tabs = document.querySelector('.tabbar, .phone-nav');
+    // Where the visible part starts in a rect's own measure: 0 in Safari, which measures from it already.
+    const by = fieldScroll(el.getBoundingClientRect(), { offsetTop: view.pageTop - window.scrollY, height: view.height - (tabs ? tabs.offsetHeight : 0) });
+    if (by) { left--; window.scrollBy(0, by); } };
+  const soon = () => { clearTimeout(wait); if (left) wait = setTimeout(see, 250); };
+  const leave = () => { left = 0; clearTimeout(wait); };
+  const on = () => {
+    if (!form.isConnected) { clearTimeout(wait); ['resize', 'scroll'].forEach(k => view.removeEventListener(k, on)); removeEventListener('touchmove', leave); return; }
+    if (Math.abs(view.height - tall) > 100) { tall = view.height; left = 3; }   // a keyboard, not the browser's own bar
+    soon(); };
+  ['resize', 'scroll'].forEach(k => view.addEventListener(k, on));
+  form.addEventListener('focusin', () => { left = 3; soon(); });
+  addEventListener('touchmove', leave, { passive: true });
 }
 
 // A photo made ready on the device: decoded the right way up, shrunk to 1280 px on its long side and
@@ -511,5 +523,5 @@ function reviewCanvas(src, w, h) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
+  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, keepFieldsSeen, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
 }

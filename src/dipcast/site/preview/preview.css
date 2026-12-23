@@ -804,7 +804,7 @@ ul.rv-pics, ul.rv-previews { display: flex; flex-wrap: wrap; gap: 6px; margin-to
 .linkbtn:not(.small) { display: inline-flex; align-items: center; min-height: 44px; }
 .linkbtn.small { font-size: inherit; padding: 10px 0; margin: -10px 0; }
 .rv-acts .linkbtn { padding: 12px 0; margin: -12px 0; font-size: var(--fs-meta); color: var(--muted); }
-.rv-sure { color: var(--ink); }
+.rv-sure { color: var(--ink); } .rv-sure ~ .linkbtn { margin-left: 16px; }
 .rv-write { margin-top: 12px; }
 .rv-said { margin-bottom: 10px; font-size: var(--fs-note); font-weight: 600; line-height: 1.4; }
 .rv-said:focus { outline: none; }

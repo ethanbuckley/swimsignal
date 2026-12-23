@@ -128,6 +128,7 @@ const REASONS = { 'not-about-spot': 'not about this spot', rude: 'rude or hatefu
 // The ticks, as the site words them (src/dipcast/site/visits.js).
 const KINDS = { pollution: 'Suspected pollution', algae: 'Suspected algae', steps: 'Entry steps or path damaged', access: 'Way in closed or blocked',
   rough: 'Rough or fast water', sign: 'New warning sign', 'parking-closed': 'Car park closed', 'parking-full': 'Car park full', busy: 'Very busy',
+  jellyfish: 'Jellyfish', shallow: 'Too shallow to swim', temp: 'Temperature measured',
   quiet: 'Quiet', clear: 'Water looked clear', good: 'Good swim, no problems', wildlife: 'Wildlife seen' };
 // The kinds of symptom, short (src/dipcast/site/illness.js has the form's words).
 const SYMPTOMS = { gut: 'stomach or gut', ear: 'ear', eye: 'eye', skin: 'skin', other: 'other' };
@@ -185,8 +186,8 @@ function vcard(v, kind) {
   const head = el('p', 'mq-head'), a = el('a', null, names[v.spot] || v.spot);
   a.href = SITE + 'spot/' + encodeURIComponent(v.spot) + '/'; a.target = '_blank'; a.rel = 'noopener';
   head.append(a); li.append(head);
-  li.append(el('p', 'mq-v', v.kinds.map((k) => KINDS[k] || k).join(' · ')));
-  li.append(el('p', 'mq-meta', 'Seen ' + day(v.seen_on) + ' · sent ' + day(v.created_at) + ' · shown until ' + day(v.until)
+  li.append(el('p', 'mq-v', v.kinds.map((k) => k === 'temp' ? v.temp + ' °C measured' : KINDS[k] || k).join(' · ')));
+  li.append(el('p', 'mq-meta', 'Seen ' + day(v.seen_on) + (v.part ? ' (' + v.part + ')' : '') + ' · sent ' + day(v.created_at) + ' · shown until ' + day(v.until)
     + (v.confirmations ? ' · confirmed ' + v.confirmations + (v.confirmations === 1 ? ' time' : ' times') + ', last ' + day(v.confirmed_on) : '')
     + (v.verified ? ' · verified: ' + v.verified : '')));
   if (v.text) li.append(el('p', 'mq-text', v.text));

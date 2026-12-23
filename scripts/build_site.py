@@ -3386,6 +3386,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
     (site / "sw.js").write_text(sw.replace(SW_BUILD, f"const BUILD = '{stamp}';"))   # the offline copy; see the file
     shutil.copy(TEMPLATE.parent / "experience.js", site / "experience.js")
     shutil.copy(TEMPLATE.parent / "reviews.js", site / "reviews.js")   # swimmers' reviews (src/dipcast/reviews.py)
+    shutil.copy(TEMPLATE.parent / "visits.css", site / "visits.css")   # their look on a bathing water's page
     shutil.copy(TEMPLATE.parent / "visits.js", site / "visits.js")   # quick notes on a visit, beside them
     shutil.copy(TEMPLATE.parent / "illness.js", site / "illness.js")   # reports of illness after a swim, as counts
     shutil.copy(TEMPLATE.parent / "guide.js", site / "guide.js")   # practical guides (src/dipcast/guides.py)
@@ -6902,6 +6903,12 @@ def waters_outside(directories: dict, results: list[dict]) -> int:
     return sum(i not in spots and f"bw-{i}" not in spots for i in ids)
 
 
+def water_page_ids(site: Path) -> list[str]:
+    """The bathing waters this build wrote a page for: swimmers can leave a note at each (visits.js)."""
+    # The folder's name as written here, not water_pages.FOLDER: the forecast half must import no page source (test_page_only.py).
+    return sorted(p.parent.name for p in (site / "water").glob("*/index.html"))
+
+
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
                       spots: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
@@ -7315,7 +7322,7 @@ def rebuild_pages(site: Path = SITE, built: Path | None = None) -> dict:
             aside.replace(f)
     from dipcast.reviews import write_reviews
     try:
-        health["reviews"] = write_reviews(site, spot_ids=[r["id"] for r in results], fetch=True)
+        health["reviews"] = write_reviews(site, spot_ids=[*(r["id"] for r in results), *water_page_ids(site)], fetch=True)
     except Exception as e:  # noqa: BLE001 - as in build(): reviews must never stop the site publishing
         health["reviews"] = {"warning": f"reviews not written, so the site shows none this time: {e}"}
     if health["reviews"].get("warning"):
@@ -7807,7 +7814,7 @@ def build(refresh: bool = True) -> dict:
     # Swimmers' reviews: the published ones into site/reviews/, and their sections into the pages just written.
     from dipcast.reviews import write_reviews
     try:
-        health["reviews"] = write_reviews(SITE, spot_ids=[r["id"] for r in results], fetch=refresh)
+        health["reviews"] = write_reviews(SITE, spot_ids=[*(r["id"] for r in results), *water_page_ids(SITE)], fetch=refresh)
     except Exception as e:  # noqa: BLE001 - reviews beside the forecast must never stop the site publishing
         health["reviews"] = {"warning": f"reviews not written, so the site shows none this time: {e}"}
     if health["reviews"].get("warning"):
