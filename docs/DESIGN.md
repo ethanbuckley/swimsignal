@@ -10569,6 +10569,8 @@ pictures, and chose satellite with a street map button over a drawn map of hills
 - **Town names are drawn over the pictures** (**new**), white with a dark edge, each from the first zoom where no two overlap.
 - **Levels keep their colours and their light ring** (**already decided**); today's button on the Map page gains a white edge,
   as its dark face was lost on the dark sea (**new**).
+- **The traced water on a place's upstream map gains a white edge on satellite** (**new**), as teal on fields was hard to follow.
+  On the street map it looks as before. The map of where spill water goes stays on streets (**already decided**).
 
 ## The empty half of a laptop's screen (23 December 2026)
 

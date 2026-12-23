@@ -495,7 +495,7 @@ html.wl .nx-seanum { display: none; } html.wl .nx-wideonly { display: none; } ht
 html.wl.nx .nx-plan #results .nx-towns .fig { color: var(--ink); }
 html.wl .nx-pmdot.clear { background: #2c9f9a; } html.wl .nx-pmdot.adv { box-sizing: border-box; border: 2.5px solid #e5a53a; background: #2c9f9a; }
 /* The map's background: satellite or street (docs/DESIGN.md, "A satellite map"). */
-.pv-map.on-sat { background: #09283a; }
+.pv-map.on-sat { background: #09283a; } .pv-map .pv-edge { display: none; } .pv-map.on-sat .pv-edge { display: inline; stroke-opacity: .85; } .pv-map.on-sat .pv-flow { stroke-opacity: 1; }
 .pv-look { position: absolute; z-index: 700; top: 12px; right: 12px; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, .95); box-shadow: 0 1px 4px rgba(4, 34, 42, .3); }
 .pv-look button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 600 14px/1 var(--font-text); cursor: pointer; } .pv-look button:hover { background: var(--hover); } .pv-look button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 @media (pointer: coarse) { .pv-look button { min-height: 44px; } }

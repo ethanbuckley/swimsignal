@@ -314,7 +314,10 @@ async function place(slot, s, points, lines) {
   if (!PLACE) { PLACE = make('Map of the water upstream of this place and its monitored overflows. The same overflows are listed under As a line.', !TOUCH);
     PLACE.map.createPane('trace').style.zIndex = 350; }
   seat(PLACE, slot); PLACE.layer.clearLayers();
-  if (lines && lines.length) L.polyline(lines, { pane: 'trace', color: RING, weight: 2.5, opacity: .6, interactive: false }).addTo(PLACE.layer);
+  if (lines && lines.length) {      // a white edge under the line, shown on satellite only (waterline.css), where teal on fields is hard to follow
+    L.polyline(lines, { pane: 'trace', color: '#fff', weight: 5, className: 'pv-edge', interactive: false }).addTo(PLACE.layer);
+    L.polyline(lines, { pane: 'trace', color: RING, weight: 2.5, opacity: .6, className: 'pv-flow', interactive: false }).addTo(PLACE.layer);
+  }
   const mark = p => p.mark === 'spilling' ? { radius: 8, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }
     : p.mark === 'quiet' ? { radius: 6, color: QUIET, weight: 2, fillColor: '#fff', fillOpacity: 1 } : { radius: 6, color: NONE, weight: 2, dashArray: '3 3', fillColor: PAPER, fillOpacity: 1 };
   // Spilling ones last, so they sit on top of the rest.
