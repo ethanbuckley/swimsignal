@@ -1,9 +1,10 @@
-"""Launch-week checks on the live site (docs/LAUNCH-MONITORING-2026-12.md). Standard library only.
+"""Checks on the live site, in launch week and after it (docs/LAUNCH-MONITORING-2026-12.md). Standard library only.
 
 Plain GET requests: no page script runs, so nothing is added to the action counter.
 
     python monitoring/launch_monitor.py --once            # one round, prints results, raises no alert
-    python monitoring/launch_monitor.py --loop 330        # in GitHub Actions: a round every 15 minutes
+    python monitoring/launch_monitor.py --loop 330        # in GitHub Actions: a round every 15 minutes in launch
+                                                          # week, one round at any other time
     python monitoring/launch_monitor.py --drill           # in GitHub Actions: a test alert and its recovery
 
 An alert is a GitHub issue that names ALERT_USER. One open issue per failing check, so a fault that
@@ -148,10 +149,17 @@ def check_feeds(site, at):
     h = age_h(feeds["polled_at"], at)
     if h > MAX_AGE_H:
         out.append(f"overflow feeds were last read {h:.1f} hours ago (limit {MAX_AGE_H})")
-    if feeds.get("down"):
-        out.append(f"overflow feeds down: {', '.join(map(str, feeds['down']))}")
-    if feeds.get("short"):
-        out.append(f"overflow feeds returned too few rows: {', '.join(feeds['short'])}")
+    down, short = feeds.get("down") or [], feeds.get("short") or {}
+    if not in_launch_week(at):
+        # About 1 build in 15 has one company's feed empty or short, and the next build is usually whole again.
+        # The pages say so meanwhile, so outside launch week it is an alert only when the build before had it too.
+        before = feeds.get("previous_rows") or {}
+        down = [c for c in down if before.get(c) == 0]
+        short = {c: v for c, v in short.items() if c in before and before[c] < 0.9 * v["usual"]}
+    if down:
+        out.append(f"overflow feeds down: {', '.join(map(str, down))}")
+    if short:
+        out.append(f"overflow feeds returned too few rows: {', '.join(short)}")
     if build.get("river_levels_stale", 0) > 20:
         out.append(f"{build['river_levels_stale']} river gauges are stale")
     return out
@@ -304,11 +312,26 @@ def window() -> tuple[dt.datetime, dt.datetime]:
     return read("MONITOR_FROM", "2026-12-24T00:00"), read("MONITOR_UNTIL", "2026-12-29T00:00")
 
 
-def loop(minutes: float, every: float = 15) -> bool:
-    """Rounds until `minutes` have passed or the window ends. True if another run should follow."""
+def in_launch_week(at: dt.datetime) -> bool:
     start, end = window()
-    if not start <= now() < end:
-        print(f"Outside the monitoring window ({start:%d %b} to {end:%d %b}): nothing to do.")
+    return start <= at < end
+
+
+def try_round(names) -> None:
+    """One round. A failure of GitHub's API waits for the next round: URLError is an OSError, and so are a read that
+    times out and a dropped connection, which would otherwise end the job, and in launch week the chain of jobs."""
+    try:
+        round_(names)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        print(f"could not raise or read alerts: {type(e).__name__}: {e}", flush=True)
+
+
+def loop(minutes: float, every: float = 15) -> bool:
+    """In launch week, rounds until `minutes` have passed or the week ends: True if another run should follow.
+    At any other time, one round of every check: the next site build or the schedule starts the next run."""
+    end = window()[1]
+    if not in_launch_week(now()):
+        try_round(list(CHECKS))
         return False
     stop = time.monotonic() + minutes * 60
     linked_on = None
@@ -318,12 +341,7 @@ def loop(minutes: float, every: float = 15) -> bool:
         if linked_on != now().date() and now().hour >= 7:
             names.append("links and assets")
             linked_on = now().date()
-        try:
-            round_(names)
-        except (OSError, ValueError, http.client.HTTPException) as e:
-            # GitHub's API failed. URLError is an OSError, and so are a read that times out and a dropped connection,
-            # which would otherwise end the job, and with it the chain of jobs. Try again next round.
-            print(f"could not raise or read alerts: {type(e).__name__}: {e}", flush=True)
+        try_round(names)
         rest = every * 60 - (time.monotonic() - began)
         if time.monotonic() + max(rest, 0) >= stop:
             break

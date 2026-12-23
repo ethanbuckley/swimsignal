@@ -1,11 +1,16 @@
 name: Launch monitor
 
-# Launch-week checks on the live site, 24 to 28 December 2026 (docs/LAUNCH-MONITORING-2026-12.md).
-# GitHub starts schedules hours late, so one job runs a round every 15 minutes itself and then asks for
-# the next job. The schedule is only the restart. Outside the window a run ends at once. Delete after launch.
+# Checks on the live site (docs/LAUNCH-MONITORING-2026-12.md).
+# Launch week, 24 to 28 December 2026: GitHub starts schedules hours late, so one job runs a round every
+# 15 minutes itself and then asks for the next job. At any other time a run is one round, after each site
+# build, passed or failed, with the schedule as the fallback when no build starts.
+# No `if` on the job: a skipped run would still push launch week's waiting next job out of the queue.
 on:
+  workflow_run:
+    workflows: ["Build and publish site"]
+    types: [completed]
   schedule:
-    - cron: "7,22,37,52 * 24-28 12 *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       drill:
@@ -42,7 +47,7 @@ jobs:
         if: github.event_name == 'push' || inputs.drill
         run: python3 monitoring/launch_monitor.py --drill
 
-      - name: Checks, every 15 minutes
+      - name: Checks, every 15 minutes in launch week, else once
         id: loop
         run: python3 monitoring/launch_monitor.py --loop 330
 

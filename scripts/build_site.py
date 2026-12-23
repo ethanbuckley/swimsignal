@@ -623,7 +623,9 @@ PUSH_PRIVACY = (
     "Cloudflare Workers, which may handle the record outside the UK under its own safeguards, and which sees your "
     "IP address when you turn alerts on or off or change your saved spots, and about once a week when you open the "
     "site, as any web server would; "
-    '<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare\'s privacy policy</a> applies to that.</p>')
+    '<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare\'s privacy policy</a> applies to that. '
+    "To limit how many of these requests one connection can send in a day, the service counts them under a keyed hash "
+    "of your IP address and the day, never the address itself, and deletes the count within two days.</p>")
 
 # Saved-spot alerts for official advice, once DIPCAST_PUSH_ADVICE is set: one more use of the same record,
 # nothing more stored. Each "before" is in PUSH_PRIVACY (a test checks), and none is in a date swap's.
