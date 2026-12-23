@@ -29,6 +29,7 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | place pages | Cromwheel, Rydal Water, Frensham Great Pond or Rowardennan missing or without its name |
 | forecast age | the forecast or the alerts file over 6 hours old, over 5 failed forecasts, or a past first day |
 | overflow feeds | last read over 6 hours ago, a company feed down or short (outside launch week, only when the build before had it too), or over 20 stale river gauges |
+| live status | the forecast uses live readings at under 60% of the overflows that report them: after a pause of over 8 hours in site builds this lasts up to seven days |
 | official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
 | beach waves | Hove's page has no waves by the hour, or they have all passed |
 | links and assets | in launch week once a day after 07:00 UTC, else every round: a link or file on the main and example pages that does not load |

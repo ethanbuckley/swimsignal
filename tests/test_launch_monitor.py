@@ -119,3 +119,16 @@ def test_a_failed_call_to_github_does_not_end_the_loop(monkeypatch):
     monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(m.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
     assert m.loop(60) is True and len(rounds) == 4
+
+
+def test_live_status_switching_itself_off_is_a_problem():
+    def got(doc):
+        return m.check_live_status(m.Site(lambda url, tries=3, headers=None: m.json.dumps(doc).encode()), AT)
+
+    on = {"live_status": {"model": "live-status-v1"}}
+    assert got({"build": {}}) == []                                  # switch off
+    assert got({**on, "build": {}}) is None                          # a build from before the figure
+    assert got({**on, "build": {"live_status": {"live": 13000, "known": 11500}}}) == []
+    assert got({**on, "build": {"live_status": {"live": 13000, "known": 0}}}) == [
+        "the forecast uses live readings at only 0 of 13000 overflows that report them"]
+    assert "could not measure" in got({**on, "build": {"live_status": {"error": "boom"}}})[0]
