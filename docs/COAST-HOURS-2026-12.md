@@ -40,6 +40,40 @@ What the check does not cover, and the page says: waves breaking on the beach, r
 Wave gap and direction were tested only at open-sea buoys: the gap was 0.6 to 0.8 seconds short, and the direction was within 30
 degrees on 89 days in 100. Neither has a claim on the page.
 
+## The picture (23 December 2026)
+
+Above the hour's words, a satellite picture of the beach with a mark for the waves, the wind and the tide's stream. Each points
+the way that thing moves at the hour on the slider. Code: `src/dipcast/beach_pictures.py`. Made by hand with
+`scripts/make_beach_pictures.py`, about once a year.
+
+- **Source:** Sentinel-2 L2A true colour, from the open `sentinel-cogs` bucket. The data are free for any use, with the credit
+  "Contains modified Copernicus Sentinel data [year]", which is under every picture with its date.
+- **Choice:** the frame is 9 by 6.4 km. Of the clearest nine scenes from April to September, 2024 to 2026, the one with the least
+  cloud in the frame, then the darkest and most even sea. 847 of 850 waters have one. All were looked at. One or two have thin cloud.
+- **Storage:** one 27 MB archive in the `beach-pictures` release. The build checks it against the checksum in
+  `data/raw/beach_pictures.json`. Without it the pages have no picture and nothing else changes.
+- **The ring** is the water's edge nearest the official sampling point, on the picture's day. The tide moves that edge.
+- **The angle** of a mark is the true bearing less the picture's own tilt from true north. A test covers it.
+- **The stream** is the stream tile's own figure, for the same waters: the tide alone, from a model. No mark is drawn where the
+  tile has none, or where it moves at under 0.2 mph. We have no measurements to test it.
+
+## Weather, six days ahead (23 December 2026)
+
+`water/hours/<id>.json`, drawn below the tiles by the same script as a place's own page (`preview/hours.js`): wind, gusts, rain,
+air temperature, cloud and UV. The wind is over the sea, at the waves' square, so it agrees with the section above. The rest is
+at the beach. Nothing here was tested at beaches, and the page says so. The chance of rain is not read.
+
+Waves stay at two days. Measured in a cloud container: waves and all the weather in 126 seconds for 850 waters, in the thread
+beside the forecast, and again every six hours.
+
+## What river and lake pages have that these do not
+
+| Missing | Why |
+|---|---|
+| A pollution level for five days | Rain ahead did not pass at any lead (COASTAL-C1-LEADS-STATEMENT-2026-12). Spills, currents and plumes failed too. The next test is the 2027 bathing season |
+| Water temperature for five days | The sea temperature tile gives the days its own check allows |
+| Alerts | Nothing tested to alert on |
+
 ## What the page leaves out
 
 - Whether to swim. No score, no level and no colour that says good or bad.

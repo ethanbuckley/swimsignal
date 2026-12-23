@@ -1,9 +1,12 @@
 """Waves and wind by the hour on UK sea waters' pages (src/dipcast/coast_hours.py, docs/COAST-HOURS-2026-12.md)."""
 
+import hashlib
+import io
 import json
 import re
 import shutil
 import subprocess
+import tarfile
 from datetime import UTC, date, datetime
 from html import unescape
 from pathlib import Path
@@ -12,6 +15,7 @@ import numpy as np
 import pytest
 
 import test_water_tiles as beach
+from dipcast import beach_pictures as pics
 from dipcast import coast_hours as c
 from dipcast import tide_gauge, tide_stream, water_tiles
 
@@ -178,7 +182,8 @@ def test_a_failed_read_keeps_the_last_figures_and_never_raises(tmp_path, monkeyp
 
 def test_the_squares_are_uk_and_irish_waters_within_three_km():
     got = c.cells()
-    assert len(got) == 850 and all(0 <= km <= 3 and 49 < lat < 61.5 and -11 < lon < 2.5 for lat, lon, km in got.values())
+    assert len(got) == 850 and all(0 <= km <= 3 and 49 < lat < 61.5 and -11 < lon < 2.5 for lat, lon, km, *_ in got.values())
+    assert all(len(v) == 5 and abs(v[3] - v[0]) < 0.04 and abs(v[4] - v[1]) < 0.07 for v in got.values())   # the beach, beside its square
 
 
 def test_the_script_parses():
@@ -223,3 +228,126 @@ def test_the_page_and_the_app_keep_saved_waters_in_the_same_place():
     assert water_pages.SAVED_KEY in water_pages.SAVE_SCRIPT
     app = (Path(__file__).parents[1] / "src/dipcast/site/preview/app.js").read_text()
     assert f"const WATERS_KEY = '{water_pages.SAVED_KEY}';" in app
+
+
+# --- the picture and its arrows (beach_pictures.py)
+PIC = {"date": "2025-07-12", "scene": "S2", "tilt": 3.0, "at": [450, 320], "spots": [[200, 200], [430, 200], [660, 200]]}
+
+
+def pictured(monkeypatch, **kw) -> str:
+    monkeypatch.setattr(pics, "of", lambda water: PIC if water == WATER else None)
+    return shown(monkeypatch, **kw)
+
+
+def test_the_picture_says_its_date_and_credit_and_a_water_without_one_is_as_before(monkeypatch):
+    html = pictured(monkeypatch)
+    said = words(html)
+    assert f'src="water/pictures/{WATER}.webp"' in html and 'loading="lazy"' in html and "left:50.0%;top:50.0%" in html
+    assert "The picture is from 12 July 2025: it shows the place, not today's sea." in said
+    assert "Contains modified Copernicus Sentinel data 2025." in said and "do not show rip currents" in said
+    monkeypatch.undo()
+    bare = shown(monkeypatch)
+    assert "co-pic" not in bare and "Arrows on the picture" not in bare and data(bare)["pic"] is None
+
+
+def test_the_marks_point_the_way_things_move(monkeypatch, tmp_path):
+    """Wind and waves are given by where they come from, so their marks are turned round; the stream's is not. All are
+    less the picture's tilt. Run in node with the page's own script."""
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    f = data(pictured(monkeypatch))
+    f.update(f=[270] * 48, d=[180] * 48, h=[1.0] * 48, c=[0.8] * 48, b=[45] * 48)
+    code = re.search(r"  const stream = .*?(?=\n  const gap)", c.SCRIPT, re.S).group(0)
+    js = tmp_path / "a.js"
+    js.write_text(f"const f = {json.dumps(f)}, box = {{}}, $ = () => box; let hour = 3; const from = [];\n{code}\npaint(); console.log(box.innerHTML);")
+    out = subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout
+    assert re.findall(r"rotate\((-?\d+)\)", out) == ["357", "447", "42"]   # north; east; north-east
+    assert re.findall(r'co-tag[^"]*"[^>]*>([^<]+)<span>([^<]+)', out) == [("Waves", "1.0 m"), ("Wind", "12 mph"), ("Tide's stream", "0.8 mph")]
+    js.write_text(js.read_text().replace("let hour = 3;", "let hour = 3; f.h[3] = 0; f.b[3] = null; f.w[3] = null;"))
+    assert "rotate" not in subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout   # nothing known, nothing drawn
+
+
+def test_the_stream_is_the_tiles_own_and_absent_where_the_tile_gives_none():
+    doc, begin = tide_stream.read(), c.midnight(NOW)
+    good = next(k for k, v in doc["sites"].items() if v["r2"] >= tide_stream.MIN_R2 and v["p95"] >= tide_stream.QUIET)
+    got, (ms, to) = c.stream(good, begin, 48), tide_stream.stream(doc, doc["sites"][good], datetime.fromtimestamp(begin + 5 * 3600, UTC))
+    assert got["c"][5] == round(ms * tide_stream.MPH, 1) and got["b"][5] == (None if ms < tide_stream.STILL else round(to))
+    assert all(c.stream(k, begin, 48) is None for k, v in doc["sites"].items() if v["r2"] < tide_stream.MIN_R2 or v["p95"] < tide_stream.QUIET)
+    assert c.stream("nowhere", begin, 48) is None
+
+
+def archive(path: Path, files: dict[str, bytes]) -> str:
+    with tarfile.open(path, "w") as tar:
+        for name, raw in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(raw)
+            tar.addfile(info, io.BytesIO(raw))
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_only_the_named_archive_of_pictures_is_unpacked_and_placed(tmp_path, monkeypatch):
+    tar, out = tmp_path / "a.tar", tmp_path / "held"
+    sha = archive(tar, {"a.webp": b"x", "b.webp": b"y"})
+    with pytest.raises(ValueError, match="not the one"):
+        pics.unpack(tar, out, "0" * 64)
+    assert not out.exists() and pics.unpack(tar, out, sha) == 2
+    for bad in ("../a.webp", "/a.webp", "a.html"):
+        with pytest.raises(ValueError, match="not a picture"):
+            pics.unpack(tar, out, archive(tar, {bad: b"x"}))
+    monkeypatch.setattr(pics, "held", lambda: out)
+    monkeypatch.setattr(pics, "table", lambda: {"sha256": sha, "waters": {"a": PIC, "gone": PIC}})
+    assert pics.place(tmp_path / "site") == 1 and pics.of("a") == PIC and pics.of("gone") is None
+    assert (tmp_path / "site" / "water" / "pictures" / "a.webp").read_bytes() == b"x"
+    monkeypatch.setattr(pics, "table", lambda: {"sha256": "newer", "waters": {"a": PIC}})
+    assert pics.place(tmp_path / "site") == 0 and pics.of("a") is None
+
+
+def test_every_picture_on_file_is_a_sea_waters_and_its_marks_are_inside_it():
+    doc, squares = pics.table(), c.cells()
+    assert len(doc["waters"]) > 800 and set(doc["waters"]) <= set(squares) and re.fullmatch("[0-9a-f]{64}", doc["sha256"])
+    for k, p in doc["waters"].items():
+        assert 1 <= len(p["spots"]) <= 3 and abs(p["tilt"]) < 6 and date.fromisoformat(p["date"]).month in range(4, 10), k
+        assert all(0 <= x <= pics.W and 0 <= y <= pics.H for x, y in [p["at"], *p["spots"]]), k
+
+
+# --- the weather by the hour, six days ahead
+def weather_doc() -> dict:
+    d, n = doc(), c.WEATHER_HOURS
+    d["wind"]["run"] = "2026-12-10T18:00Z"
+    for v in d["wind"]["waters"].values():
+        v.update(w=[12] * n, f=[268] * n, g=[21] * n, a=[8.4] * n, c=[60] * n, u=[0.2] * 40 + [None] * (n - 40), r=[0.1] * n)
+    return d
+
+
+def test_the_weather_file_is_what_hours_js_reads_and_its_wind_is_the_sections(monkeypatch, tmp_path):
+    assert c.weather(WATER) == "" and c.write_weather(tmp_path / "w", NOW) == 0   # off
+    html = shown(monkeypatch, weather_doc())
+    assert c.write_weather(tmp_path / "w", NOW) == 2
+    f = json.loads((tmp_path / "w" / f"{WATER}.json").read_text())
+    assert f["schema"] == "swimsignal.hourly-weather" and f["hours"] == 144 and f["start"] == "2026-12-10T00:00Z"
+    assert round(f["hourly"]["wind"][5] * 0.621371) == data(html)["w"][5] == 12 and f["hourly"]["uv"][60] is None
+    assert len(f["light"]) == 7 and "Crown copyright" in f["credit"]
+    assert f'data-weather="{WATER}"' in c.weather(WATER) and c.weather("nowhere") == ""
+    c.use(doc())   # a kept answer from before the weather was read
+    assert c.weather(WATER) == "" and c.write_weather(tmp_path / "w", NOW) == 0 and not (tmp_path / "w").exists()
+
+
+def test_the_wind_is_at_the_sea_and_the_air_at_the_beach(monkeypatch):
+    asked = {}
+
+    class Bucket:
+        def meta(self, model):
+            return {"chunk_time_length": 79, "last_run_initialisation_time": 0}
+
+    def read(bucket, jobs, workers, hours):
+        asked.update(jobs)
+        out = {k: np.full((len(j[2]), hours), 5.0) for k, j in jobs.items()}
+        for k in ("w", "f", "g", "a", "c", "u", "r"):
+            out[k][:, 60:] = np.nan
+        return out
+    monkeypatch.setattr(c.hourly, "read", read)
+    d = c.read_wind({"x": (50.0, -5.5, 50.2, -5.3)}, NOW, c.midnight(NOW), Bucket())
+    assert asked["w"][2] == [c.hourly.grid_cell(50.0, -5.5)] and asked["a"][2] == [c.hourly.grid_cell(50.2, -5.3)]
+    assert asked["r"][3] == asked["a"][3] + 1 and "g_u" not in asked   # rain is the hour after
+    v = d["waters"]["x"]
+    assert d["coarse_from"] == 60 and v["w"][0] == v["w"][100] == 11 and v["a"][100] == 5.0 and v["u"][59] == 5.0 and v["u"][60] is None

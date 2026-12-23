@@ -662,7 +662,8 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     main = (water_tiles.main(nation, site, snapshot, near, history, now, at, place) if tiled
             else framed(body(nation, site, snapshot, near, history, now, at, place), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
-             "head": (water_tiles.HEAD if tiled else "") + (coast_hours.STYLE if 'id="by-the-hour"' in main else ""),
+             "head": (water_tiles.HEAD if tiled else "") + (coast_hours.STYLE if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_HEAD if "data-weather=" in main else ""),
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
              "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
@@ -670,6 +671,7 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
              + (SAVE_SCRIPT if "data-save-water=" in main else "")
              + (coast_hours.SCRIPT if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_SCRIPT if "data-weather=" in main else "")
              + (wildlife_script() if 'class="wl-map"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()

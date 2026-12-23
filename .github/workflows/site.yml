@@ -189,6 +189,16 @@ jobs:
         run: |
           test -f data/processed/river_network.pkl || gh release download data-v1 -p river_network.pkl -D data/processed
 
+      - name: Fetch the beach pictures (about 30 MB, too large for git)
+        continue-on-error: true   # beside the forecast: without them a beach page has no picture
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r release file < <(uv run python -m dipcast.beach_pictures)
+          gh release download "$release" -p "$file" -D "$RUNNER_TEMP/beach-pictures" --clobber
+          uv run python -m dipcast.beach_pictures "$RUNNER_TEMP/beach-pictures/$file"
+
       - name: Fetch the last build's published site (page-only build)
         id: published
         if: steps.plan.outputs.run != ''

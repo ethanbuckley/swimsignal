@@ -68,28 +68,30 @@ const SwimHours = (() => {
 
   const card = (k, v, tag, note) => `<div class="sw-card"><p class="sw-k">${k}${tag ? `<span class="sw-tag" data-t="${tag}">${tag}</span>` : ''}</p><p class="sw-v">${v}</p>${note ? `<p class="sw-note">${note}</p>` : ''}</div>`;
   // The figures at one hour.
-  function atHour(doc, place, h) {
+  function atHour(doc, place, h, sea) {
     const H = place.hourly, i = h.i, coarse = i >= (doc.coarse_from ?? Infinity), c = [], runs = runsSaid(H.chance[i]);
     c.push(card('Wind', nil(H.wind[i]) ? 'Not known' : `${mph(H.wind[i])} mph`, 'Forecast', nil(H.from[i]) ? '' : `From the ${fromSaid(H.from[i])}${nil(H.gust[i]) ? '' : `, gusts to ${mph(H.gust[i])}`}`));
-    c.push(card('Rain', nil(H.rain[i]) ? 'Not known' : H.rain[i] < 0.05 ? 'None' : `${H.rain[i].toFixed(1)} mm`, 'Forecast', `${coarse ? 'An hour, averaged over three hours' : 'In the hour'}. ${runs ? `${runs[0].toUpperCase()}${runs.slice(1)} other forecast runs have rain` : 'No other forecast runs reach this hour'}`));
+    c.push(card('Rain', nil(H.rain[i]) ? 'Not known' : H.rain[i] < 0.05 ? 'None' : `${H.rain[i].toFixed(1)} mm`, 'Forecast', `${coarse ? 'An hour, averaged over three hours' : 'In the hour'}${sea ? '' : `. ${runs ? `${runs[0].toUpperCase()}${runs.slice(1)} other forecast runs have rain` : 'No other forecast runs reach this hour'}`}`));
     c.push(card('Air', nil(H.air[i]) ? 'Not known' : `${Math.round(H.air[i])}°`, 'Forecast', nil(H.cloud[i]) ? '' : `Cloud ${H.cloud[i]}%`));
     c.push(card('UV index', nil(H.uv[i]) ? 'Not known' : `${Math.round(H.uv[i])}`, 'Forecast', nil(H.uv[i]) ? 'The later forecast has no UV by the hour' : 'At this hour'));
     return c.join('');
   }
   // The whole of its day, in the page's own words for that date.
   const plain = h => esc(String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim());
-  function allDay(place, h, dates, answer) {
+  function allDay(place, h, dates, answer, sea) {
     const a = dates.includes(h.day) ? answer(h.day) : null, of = re => a && a.conditions.find(c => re.test(c.k)), w = of(/^Water$/), sun = sunOf(place, h.day), more = a ? a.conditions.filter(c => /^(Thunder|UV)/.test(c.k)) : [];
     const every = a && a.everyDay;
+    const known = sea ? place.hourly.uv.filter((v, i) => !nil(v) && hours(place)[i].day === h.day) : [];
+    if (sea) return (sun ? card('Daylight', `${sun.sunrise} to ${sun.sunset}`, '', { dark: `Dark at ${h.clock}`, light: `Light at ${h.clock}`, part: `The sun rises or sets in the hour from ${h.clock}` }[light(h.clock, sun)]) : '') + (known.length ? card('Highest UV', `${Math.round(Math.max(...known))}`, 'Forecast', '') : '');
     return card('Sewage pollution risk', a ? plain(a.head) : 'Not made yet', a && !every ? 'Predicted' : '', !a ? 'The pollution forecast covers five days' : every ? 'The same for every day here' : 'For the whole day, never for one hour')
       + card('Water', w ? plain(w.v) : 'Not known', w ? (/^Measured/.test(w.note || '') ? 'Reading' : 'Estimate') : '', w ? plain(w.note) : 'No water temperature for this day')
       + (sun ? card('Daylight', `${sun.sunrise} to ${sun.sunset}`, '', { dark: `Dark at ${h.clock}`, light: `Light at ${h.clock}`, part: `The sun rises or sets in the hour from ${h.clock}` }[light(h.clock, sun)]) : '')
       + more.map(c => card(/^UV/.test(c.k) ? 'Highest UV' : esc(c.k), plain(c.v), 'Forecast', plain(c.note))).join('');
   }
 
-  function table(doc, place, ds) {
-    const H = place.hourly, c = (v, f = x => x) => (nil(v) ? 'not known' : f(v)), cols = ['Hour', 'Rain, mm', 'Runs with rain', 'Wind, mph', 'Gust, mph', 'From', 'Air, °C', 'Cloud, %', 'UV index'];
-    const row = h => { const i = h.i; return `<tr><th scope="row">${h.clock}</th>${[c(H.rain[i]), runsSaid(H.chance[i]) || 'not known', c(H.wind[i], mph), c(H.gust[i], mph), c(H.from[i], fromSaid), c(H.air[i]), c(H.cloud[i]), c(H.uv[i], Math.round)].map(v => `<td>${v}</td>`).join('')}</tr>`; };
+  function table(doc, place, ds, sea) {
+    const H = place.hourly, c = (v, f = x => x) => (nil(v) ? 'not known' : f(v)), cols = ['Hour', 'Rain, mm', ...(sea ? [] : ['Runs with rain']), 'Wind, mph', 'Gust, mph', 'From', 'Air, °C', 'Cloud, %', 'UV index'];
+    const row = h => { const i = h.i; return `<tr><th scope="row">${h.clock}</th>${[c(H.rain[i]), ...(sea ? [] : [runsSaid(H.chance[i]) || 'not known']), c(H.wind[i], mph), c(H.gust[i], mph), c(H.from[i], fromSaid), c(H.air[i]), c(H.cloud[i]), c(H.uv[i], Math.round)].map(v => `<td>${v}</td>`).join('')}</tr>`; };
     return `<details class="sw-table"><summary>Every hour as a table</summary><div class="sw-scroll" tabindex="0" role="region" aria-label="Hourly forecast table"><table><thead><tr>${cols.map(t => `<th scope="col">${t}</th>`).join('')}</tr></thead>${ds.map(d => `<tbody><tr><th scope="rowgroup" colspan="${cols.length}">${d.long}</th></tr>${d.hours.map(row).join('')}</tbody>`).join('')}</table></div></details>`;
   }
 
@@ -100,7 +102,8 @@ const SwimHours = (() => {
     return { ...d, start: new Date(Date.parse(d.start) + k * HOUR).toISOString(), hours: n, coarse_from: Math.max(0, d.coarse_from - k), hourly: Object.fromEntries(Object.entries(d.hourly).map(([q, a]) => [q, a.slice(k)])) };
   }
 
-  // Draws in `el` and keeps the hour picked. opt: { hour, onHour, onSettle, dates, answer }. onSettle: once a pick is made,
+  // Draws in `el` and keeps the hour picked. opt: { sea (a beach's page: no pollution forecast, no water estimate and no
+  // other forecast runs, so none is named), hour, onHour, onSettle, dates, answer }. onSettle: once a pick is made,
   // which for the slider is when it is let go, so that dragging it does not redraw the page.
   function draw(el, doc, opt) {
     const all = hours(doc), ds = days(doc), n = all.length, st = { i: Math.min(Math.max(opt.hour || 0, 0), n - 1) }, c = chart(doc, doc), coarse = Math.min(doc.coarse_from, n);
@@ -115,15 +118,15 @@ const SwimHours = (() => {
         ${coarse < n ? `<div class="sw-bands sw-source">${coarse ? `<div style="width:${coarse * PX}px"><p>Met Office 2 km forecast</p></div>` : ''}<div class="is-later" style="width:${(n - coarse) * PX}px"><p>Met Office 10 km forecast: less certain by the hour</p></div></div>` : ''}</div></div></div>
       <input type="range" min="0" max="${n - 1}" step="1" aria-label="Hour">
       <p class="sw-key"><span class="k-wind"></span>Wind <span class="k-gust"></span>Gusts <span class="k-dark"></span>Dark. Arrows point the way the wind blows.</p>
-      ${table(doc, doc, ds)}
-      <p class="sw-foot">Weather only: it does not set the pollution level. Forecast of ${whenSaid(doc.runs.near)}. Contains Met Office data © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://open-meteo.com/">Open-Meteo</a>, joined and rounded by SwimSignal.</p>`;
+      ${table(doc, doc, ds, opt.sea)}
+      <p class="sw-foot">${opt.sea ? 'Wind is over the open water off the beach, and the rest is at the beach. Not tested at beaches. SwimSignal makes no pollution forecast here.' : 'Weather only: it does not set the pollution level.'} Forecast of ${whenSaid(doc.runs.near)}. Contains Met Office data © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://open-meteo.com/">Open-Meteo</a>, joined and rounded by SwimSignal.</p>`;
     const q = s => el.querySelector(s), range = q('input'), strip = q('.sw-strip'), svg = q('.sw-long svg');
     // Move the strip only when the picked hour is out of sight or near its edge.
     function follow(jump) { const x = st.i * PX, a = strip.scrollLeft, w = strip.clientWidth; if (jump || x < a + PX || x > a + w - 2 * PX) strip.scrollLeft = Math.max(0, x - w * 0.35); }
     function show(jump) {
       const h = all[st.i], d = dayOf(st.i);
       range.value = st.i; range.setAttribute('aria-valuetext', `${d.long}, ${h.clock}`); q('.sw-at').setAttribute('x', st.i * PX); q('.sw-when').innerHTML = `${d.long}<span>, </span><b>${h.clock}</b>`;
-      q('[data-g="hour"]').innerHTML = atHour(doc, doc, h); q('[data-g="day"]').innerHTML = allDay(doc, h, opt.dates, opt.answer); q('[data-h="day"]').textContent = `All of ${d.long.split(',')[0].split(' ')[0]}`;
+      q('[data-g="hour"]').innerHTML = atHour(doc, doc, h, opt.sea); q('[data-g="day"]').innerHTML = allDay(doc, h, opt.dates, opt.answer, opt.sea); q('[data-h="day"]').textContent = `All of ${d.long.split(',')[0].split(' ')[0]}`;
       el.querySelectorAll('[data-hd]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hd === d.day)));
       const tab = q(`[data-hd="${d.day}"]`), row = q('.sw-days'); row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
       q('[data-step="-1"]').disabled = st.i === 0; q('[data-step="1"]').disabled = st.i === n - 1; follow(jump);

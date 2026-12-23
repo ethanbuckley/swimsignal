@@ -6872,6 +6872,15 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     log.info("coast hours: %s", sea_hours)
     if sea_hours["state"] in ("unavailable", "late") or sea_hours.get("note"):
         announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
+    n = coast_hours.write_weather(site / coast_hours.WEATHER_FOLDER)
+    log.info("beach weather: %d files", n)
+    # The satellite picture under that section's arrows (beach_pictures.py); none held: the section without it.
+    from dipcast import beach_pictures
+    if coast_hours.on():
+        n = beach_pictures.place(site)
+        log.info("beach pictures: %d", n)
+        if not n:
+            announce("Beach pictures: none on beach pages")
     from dipcast import sample_history as sh
     histories = {}
     for nation, (key, _) in water_pages.HISTORY_KEYS.items():

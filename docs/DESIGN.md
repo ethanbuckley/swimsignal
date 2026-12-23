@@ -10464,3 +10464,13 @@ Ethan asked for coasts to be part of SwimSignal and not a separate set of pages.
 - **A shorter opening on beach pages** (**reversing** 22 December). It ran to nine lines on a phone before the waves. Who
   forecasts what is now in the fold under the figures. "Check the official page and the signs" stays at the top.
 - **"Now" with no clock time** (**reversing**). "Now, 00:00" at 00:20 read as a wrong clock.
+
+## The picture and the weather on beach pages (23 December 2026)
+
+Ethan asked for a satellite view on every beach page, and for beach pages as complete as river and lake pages.
+
+- **A satellite picture above the hour's words** (**new**), beside them on a laptop. White marks for waves, wind and the tide's
+  stream turn with the hour slider. No colour says good or bad.
+- **The slider comes before the small print** (**reversing** 22 December), so the marks and the slider are on a phone's screen together.
+- **The direction of the waves and the stream are in the words too** (**new**), since the marks are hidden from a screen reader.
+- **Six days of weather below the tiles** (**new** here), in the same form as on a place's page. It has no pollution card.
