@@ -94,6 +94,9 @@ test('the level, the modelled score and the missing coverage are three things', 
   assert.deepEqual(a.why, ['Rated poor, so every day here is at least high risk.']);
   assert.equal(a.act, L.POOR_ACTION);
   assert.equal(by('level').value, 'High risk');
+  assert.equal(M.setApart(led), "The level shown is high, set by the Environment Agency's rating: poor for 2025.", 'the tile says why its score and the level differ');
+  const plain = spot(ALL);
+  assert.equal(M.setApart(M.ledger(plain, SAT, data([plain]), NOW)), '', 'nothing to say where the score sets the level');
   assert.match(by('level').lines[0], /^Set by the Environment Agency's rating: poor for 2025/);
   assert.equal(by('spill').value, '20 of 100'); assert.equal(by('spill').word, 'moderate');
   assert.match(by('spill').lines[0], /^On its own: moderate risk\. The poor rating raises the level to high risk\./);
