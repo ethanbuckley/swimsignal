@@ -6543,7 +6543,7 @@ def scorecard_section(m: dict, doc: dict, today: date) -> str:
             f'<td>{n(x["reference"]) + " " if x["reference"] is not None else ""}<small>{escape(x["reference_name"])}</small></td>'
             f'<td class="num">{n(x.get("difference"))}{" " if x.get("difference") is not None and x.get("interval") else ""}'
             f'{f"[{n(x["interval"][0])}, {n(x["interval"][1])}]" if x.get("interval") else ""}</td></tr>' for x in results)
-        table = ('<div class="tw"><table class="sc-results"><thead><tr><th scope="col">Result</th>'
+        table = (f'<div class="tw" tabindex="0" role="region" aria-label="{escape(m["name"])}, results, scrolls sideways"><table class="sc-results"><thead><tr><th scope="col">Result</th>'
                  '<th scope="col" class="num">This model</th><th scope="col">Reference</th>'
                  f'<th scope="col" class="num">Difference [95% interval]</th></tr></thead><tbody>{rows}</tbody></table></div>')
     else:

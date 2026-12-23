@@ -39,3 +39,11 @@ def test_the_page_counts_places_not_read_apart_and_offers_no_blurred_species():
     assert "Otters and beavers are not offered" in page and '<option value="otter"' not in page
     assert "safe to swim" in page and "says nothing about water quality" in page
     assert "</script><" not in page.split('id="wl-data">')[1].split("</script>")[0]
+
+
+def test_the_list_is_shown_forty_places_at_a_time():
+    # All 671 matches at once made a page 88,900 px tall on a phone. The count and the map still take every match.
+    assert "STEP = 40" in wp.SCRIPT and "p.out.slice(0, shown)" in wp.SCRIPT
+    assert "plural(p.out.length, 'place')" in wp.SCRIPT and "p.out.forEach" in wp.SCRIPT
+    page = wp.body([], 0, "20 Dec 2026")
+    assert '<button type="button" class="btn" id="wl-more" hidden></button>' in page   # without the script, the whole list

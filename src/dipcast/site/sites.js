@@ -13,7 +13,7 @@
 // sites.html#spots=wharfe-burnsall,grasmere&name=Club%20launches (lists.js, sitesHash, makes it). An id
 // that is not in the forecast, renamed or removed, is listed as not found; the page never fails on one.
 //
-// The same file draws "Make a sites link" on the organisers' page (maker), from the spots that page has
+// The same file runs "Put several spots on one page" on the organisers' page (maker), from the spots that page has
 // already loaded into its spot list.
 //
 // A plain script, as organisers.js: the page loads levels.js, lists.js, organisers.js and printed.js first, and
@@ -261,7 +261,7 @@ const Sites = (() => {
     draw();
   }
 
-  // ------------------------------------------------------------------ "Make a sites link", on the organisers' page
+  // ------------------------------------------------------------------ "Put several spots on one page", on the organisers' page
   // The spots come from the page's own spot list (#spot), once organisers.js has filled it. Picked spots
   // keep the order they were picked in, which is the order of the rows.
   function maker() {
