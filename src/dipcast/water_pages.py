@@ -35,6 +35,7 @@ TAG = re.compile(r"<[^>]+>")
 
 # Official advice past its expiry says so, as on the coverage page (its script, the same two lines): a page can be
 # read long after the build that wrote it.
+MARKS = '<link rel="stylesheet" href="preview/marks.css"><script src="preview/marks.js"></script>'
 EXPIRY_SCRIPT = ("<script>for (const a of document.querySelectorAll('[data-advice-expires]')) "
                  "if (Date.now() >= Date.parse(a.dataset.adviceExpires)) "
                  "a.textContent = 'This EA advice has expired; check the official profile';</script>")
@@ -474,6 +475,12 @@ HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales
 IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
 
 
+def _dot_said(x: dict, key: str, qkey: str) -> str:
+    """A sample's dot in words, for the label over it (preview/marks.js): "14 Jul 2025: under 10 per 100 ml"."""
+    limit = {"<": "under ", ">": "over "}.get(x.get(qkey), "")
+    return f'{date.fromisoformat(x["t"][:10]):%-d %b %Y}: {limit}{x[key]:,.0f} per 100 ml'
+
+
 def _chart(pts: list[dict], years: list[int], line: int | None, key: str, qkey: str, name: str) -> tuple[str, int]:
     """One bacterium's panels as an svg, and how many of its dots are limits. pts: samples with a number under `key`."""
     w, left, right, top, scale, band, gap = 340, 30, 2, 6, 75, 12, 6
@@ -503,14 +510,14 @@ def _chart(pts: list[dict], years: list[int], line: int | None, key: str, qkey: 
                  f'<text x="{left - 4}" y="{yv(v) + 4:.1f}" class="{tcls}">{label}</text>')
     for x in pts:
         px, py = xy(x)
-        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get(qkey) else "wf-dot"}"/>')
+        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get(qkey) else "wf-dot"}" data-say="{_dot_said(x, key, qkey)}"/>')
     over = sum(1 for x in pts if isinstance(line, int) and x.get(qkey) != "<" and (x[key] >= line if x.get(qkey) == ">" else x[key] > line))
     lim = sum(1 for x in pts if x.get(qkey))
     span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
     count = f"{len(pts):,} sample{'s' if len(pts) != 1 else ''}"
     label = (f"{name} samples, {span}: {count}" + (f", {over:,} over {line:,} per 100 ml" if isinstance(line, int) else "")
              + (f", {lim:,} given only as a limit" if lim else "") + ".")
-    return f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>', lim
+    return f'<svg viewBox="0 0 {w} {h}" role="img" data-marks="xy" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>', lim
 
 
 def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:
@@ -666,7 +673,9 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              + (coast_hours.WEATHER_HEAD if "data-weather=" in main else ""),
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
-             "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
+             # The figures on its drawings under a pointer (preview/marks.js): before the scripts that draw.
+             "script": (MARKS if any(k in main for k in ("data-marks=", 'id="by-the-hour"', "data-weather=")) else "")
+             + (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
              + (SAVE_SCRIPT if "data-save-water=" in main else "")
@@ -734,7 +743,7 @@ SAVE_SCRIPT = """<script>(() => {
 HUB_TITLE = "Bathing waters in the UK and Ireland"
 
 
-def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
+def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: str = "") -> str:
     """water/index.html: every water with a page, by nation and A-Z, as plain links. Names only: no rating and no
     level, which would go stale in a search result. Where two waters share a name the county, if any, is added."""
     by: dict[str, list[dict]] = {}
@@ -772,6 +781,7 @@ def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
 notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
 <nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
 {"".join(groups)}
+{extra}
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>

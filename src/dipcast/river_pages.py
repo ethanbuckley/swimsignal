@@ -1064,6 +1064,15 @@ class _Column:
         return y
 
 
+def mark_said(j: Join) -> str:
+    """An overflow's mark in words, for the label over it (preview/marks.js). As at the update, whatever time the
+    slider shows, so it says so."""
+    st = live_state(j)
+    was = {"discharging": "discharging at the update", "recent": "spilled in the 48 hours before the update",
+           "quiet": "no spill in the 48 hours before the update"}.get(st, "no current reading")
+    return f'{said_name(j.row.get("site_name"), j.site_id)}, {km_said(j.km)} from the top: {was}'
+
+
 def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs: list[tuple[float, str]],
                    now: pd.Timestamp, narrow: bool = False, place_states: list[str | None] | None = None) -> str:
     """The river drawn as one line from the top down, to scale in km. Wide: streams and the overflows that spilled on the
@@ -1079,7 +1088,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     W, X = (340, 16) if narrow else (720, 340)
     y = lambda km: top + (km / L) * H if L else top
     e = html.escape
-    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="group" aria-labelledby="rl-t{int(narrow)}" '
+    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="group" data-marks="xy" aria-labelledby="rl-t{int(narrow)}" '
              f'data-y0="{top}" data-y1="{top + H:.1f}" data-x="{X}">',
              f'<title id="rl-t{int(narrow)}">{e(stem.title or stem.name)} from the top down, {km_said(L)}, with its overflows and places</title>']
     step = 10 if L <= 120 else 25
@@ -1110,13 +1119,13 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     for j in joins:
         st = live_state(j)
         if st not in ("discharging", "recent"):
-            parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="2.6" class="{"ov-q" if st == "quiet" else "ov-u"}"/>')
+            parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="2.6" class="{"ov-q" if st == "quiet" else "ov-u"}" data-say="{e(mark_said(j))}"/>')
     spilled = spilled_joins(joins)
     for i, j in enumerate(spilled):
-        parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="5" class="ov-{"dis" if live_state(j) == "discharging" else "rec"}" data-o="{i}"/>')
+        parts.append(f'<circle cx="{side(j)}" cy="{y(j.km):.1f}" r="5" class="ov-{"dis" if live_state(j) == "discharging" else "rec"}" data-o="{i}" data-say="{e(mark_said(j))}"/>')
     for i, p in enumerate(places):
         s = (place_states or [None] * len(places))[i]
-        parts.append(f'<g class="plg{" " + s if s in ("at", "past") else ""}" data-p="{i}"><circle cx="{X}" cy="{y(p["km"]):.1f}" r="11" class="pl-halo"/>'
+        parts.append(f'<g class="plg{" " + s if s in ("at", "past") else ""}" data-p="{i}" data-say="{e(p["name"])}, {km_said(p["km"])} from the top"><circle cx="{X}" cy="{y(p["km"]):.1f}" r="11" class="pl-halo"/>'
                      f'<circle cx="{X}" cy="{y(p["km"]):.1f}" r="6.5" class="place"/></g>')
     left, right = _Column(), _Column()
     ovcol, tx_ov, anchor = (right, X + 40, "start") if narrow else (left, X - 50, "end")
@@ -1246,7 +1255,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="../../"><title>{e(title)} · SwimSignal</title><meta name="description" content="{e(desc)}">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css"><link rel="stylesheet" href="preview/marks.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}{PASSPORT_CSS if passport[0] or passport[1] else ""}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
@@ -1267,6 +1276,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
 </main>
 {foot}
+<script src="preview/marks.js" defer></script>
 </body></html>
 """
 
@@ -1469,7 +1479,7 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
     xs = lambda km: x0 + (km / L) * (x1 - x0) if L else x0
     e = html.escape
     top = 6
-    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="group" aria-labelledby="fa-t{int(narrow)}">',
+    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="group" data-marks="xy" aria-labelledby="fa-t{int(narrow)}">',
              f'<title id="fa-t{int(narrow)}">Sewage spill risk along the {e(stem.name)} for {len(dates)} days, from the top on the left to its end on the right</title>']
     for d, iso in enumerate(dates):
         y = top + d * (rh + gap)
@@ -1478,7 +1488,8 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
             a, b = xs(s["from_km"]), xs(s["to_km"])
             lv = s["key"][0]
             cls = ' class="fa-nc"' if lv == "not covered" else ""
-            parts.append(f'<rect x="{a:.1f}" y="{y}" width="{max(b - a, 0.5):.1f}" height="{rh}" fill="{colour(lv)}"{cls}/>')
+            say = f'{day_name(iso)}, {along_where(stem, s)}: {CELL_WORD.get(lv, f"{lv} risk").lower()}'
+            parts.append(f'<rect x="{a:.1f}" y="{y}" width="{max(b - a, 0.5):.1f}" height="{rh}" fill="{colour(lv)}"{cls} data-say="{e(say)}"/>')
     y = top + len(dates) * (rh + gap) - gap
     # the places: a mark across the rows and the name under them, where there is room
     taken: list[tuple[float, float]] = []
@@ -1496,10 +1507,17 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
             parts.append(f'<a href="spot/{e(p["id"])}/">{hit}<text x="{x:.1f}" y="{names_y}" class="fa-pl" text-anchor="{anchor}">{e(p["name"])}</text></a>')
     step = 10 if L <= 60 else 25 if L <= 200 else 50
     for k in range(0, int(L) + 1, step):
-        parts.append(f'<text x="{xs(k):.1f}" y="{y + 17}" class="km" text-anchor="{"start" if k == 0 else "middle"}">{"Top" if k == 0 else f"{k} km"}</text>')
+        parts.append(f'<text x="{xs(k):.1f}" y="{y + 17}" class="km" text-anchor="{"start" if k == 0 else "end" if xs(k) > x1 - 14 else "middle"}">{"Top" if k == 0 else f"{k} km"}</text>')
     H = names_y + 8 if places else y + 24
     parts.append("</svg>")
     return "".join(parts).replace("{H}", str(int(H)), 1)
+
+
+def along_where(stem: Stem, s: dict) -> str:
+    """A stretch in words: "top to 4.1 km", "12 to 18 km", "31 km to the end"."""
+    a, b = s["from_km"], s["to_km"]
+    end = "the end" if b >= stem.length_km - 0.05 else km_said(b)
+    return f'{"top" if a < 0.05 else km_said(a)} to {end}'
 
 
 def along_table(stem: Stem, rows: list[dict], places: list[dict]) -> str:
@@ -1570,7 +1588,7 @@ PASSPORT_CSS = river_passport.CSS
 ALONG_CSS = """
 /* The forecast along the river: one row a day, the level colours of the places' bars (LEVEL_COLOUR) and the map's
    for no overflow upstream and not covered. */
-.fa { width:100%; max-width:720px; height:auto; display:block; margin:4px auto 0; font-family:var(--font-text); }
+.fa { width:100%; max-width:920px; height:auto; display:block; margin:4px auto 0; font-family:var(--font-text); }
 .fa.fa-n { display:none; } @media (max-width: 619px) { .fa.fa-w { display:none; } .fa.fa-n { display:block; } }
 .fa .fa-d { font-size:13px; font-weight:600; fill:var(--ink); } .fa .km { font-size:12px; fill:var(--muted); }
 .fa .fa-p { stroke:var(--ink); stroke-width:1.5; } .fa .fa-pl { font-size:12.5px; font-weight:600; fill:var(--ink); }

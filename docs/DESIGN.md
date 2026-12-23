@@ -10526,6 +10526,66 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   samples it was made from fall inside it.
 
 
+## Every drawing gives its figures (23 December 2026)
+
+A visitor who points at a graph expects its figure. Every large drawing was pointed at, tapped and stepped through on the live
+site. Home's map, the river level chart and the past months answered. The rest did not. Code: `preview/marks.js`, `preview/marks.css`.
+
+- **One label for every drawing** (**new**; the river level chart keeps its own line above it, **already decided**). Pointing, touching
+  or, where the drawing takes focus, the arrow keys show the nearest mark's figure: a year in How today compares, a day's rain,
+  a month's spill days, an hour's weather, a gauge's reading, a stretch or an overflow on a river's page, a beach's yearly
+  rating and its samples. The label is hidden from a screen reader, which already has the drawing's own words or its table.
+- **A line's label is a real reading.** A river page carries one reading an hour and the week's highest. It gives nothing in a gap
+  of over 90 minutes, and never a figure between two readings.
+- **An overflow's label is as at the update** and says so, because the slider moves the water and not the feed.
+- **The hours can be picked on the beach plot**, as on the weather chart, and an hour gone by cannot. A tap there shows no label:
+  the figures above it change instead. Where the curve is a tide gauge's, the label gives waves and wind and never a tide.
+- **A tile that opens its sheet still does.** A mouse reads the drawing under the tile's button. A tap opens the sheet.
+
+### The whole photo
+
+A place's page crops its photo to fit, to a strip on a phone. A press on the photo, or the button on it, now shows all of it with
+its caption and credit (**new**). Escape, the close button or a press beside it shuts it.
+
+### Search by keyboard
+
+Enter had stopped opening the first result when the rows changed their class. It opens the first result whose name holds the words
+typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
+a place they did not name (**new**). The down and up arrows walk the results.
+
+## A satellite map (23 December 2026)
+
+Ethan, 23 December 2026: the maps look "a bit sad"; they asked for high quality or satellite maps like the beach pages'
+pictures, and chose satellite with a street map button over a drawn map of hills and coast. Code: `preview/map.js`
+(`satellite`, `dress`, `looks`), `satellite_tiles.py`, `scripts/make_satellite_tiles.py`, `scripts/make_town_names.cjs`.
+
+- **Every map opens on satellite pictures, with Satellite and Street side by side on it** (**reversing**: the maps opened on
+  streets). The choice holds for every map while the page is open and is not kept in the browser.
+- **The pictures are the site's own files** (**new**), made once from ESA WorldCover's cloud-free Sentinel-2 pictures of 2021
+  (10 m, CC BY 4.0). No other company sees a visitor for them. They are not live: they say nothing of today's water, and
+  the credit on the map gives their year.
+- **Past zoom 14 the street map takes over** (**new**), as 10 m pictures are too soft there. Choosing Satellite there zooms out
+  to where it is sharp. Zoom 12 is held near swimming places and beaches only; elsewhere the zoom before it is enlarged.
+- **Town names are drawn over the pictures** (**new**), white with a dark edge, each from the first zoom where no two overlap.
+- **Levels keep their colours and their light ring** (**already decided**); today's button on the Map page gains a white edge,
+  as its dark face was lost on the dark sea (**new**).
+- **The traced water on a place's upstream map gains a white edge on satellite** (**new**), as teal on fields was hard to follow.
+  On the street map it looks as before. The map of where spill water goes stays on streets (**already decided**).
+
+## The empty half of a laptop's screen (23 December 2026)
+
+- **Plan has its street map from the start** (**new**), from 1,100 px. Before a start is chosen it draws every place by its level and
+  every beach as a ring, as the Map page does; pointing at one shows its preview, and a click plans from it. Once a start is
+  chosen it draws the places suggested by number (**already decided**) and the other beaches round them.
+- **All, Rivers, Lakes, Beaches stand over the days on Plan** (**new**). The kind could be set only by a link before. It now
+  stays when the start changes, which **reverses** 17 December's rule: that rule was there because a kind kept from an earlier plan had
+  no control on the page.
+- **Beaches can be planned from**: the search on Plan offers them by name, and a beaches plan numbers its list and its map alike
+  (**new**). No start yet: six seaside towns with a count of the beaches within 20 miles (**new**). A beach still has no level.
+- **A search on Home answers in two columns** from 1,100 px: places on the left, the days round the town or the second list on
+  the right (**new**). Below that width nothing changes.
+- **The lake wind map answers a pointer**: the open water upwind of the point under it, and a pin's name (**new**).
+
 ## Water quality first on a beach's page (23 December 2026)
 
 Ethan, 23 December 2026: the beach pages feel "a little empty / a shell"; they asked for more water quality, for cold water
@@ -10615,6 +10675,19 @@ What could go wrong, and what is done about it:
 **Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
 summer, take the line under the five days off, because an empty invitation on every page is worse than none.
 
+## Reviews on beach pages (23 December 2026)
+
+Ethan, 23 December 2026: "can we have beach reviews too". Every bathing water's page gets the reviews a river or lake
+place has: the same stars, form, rules and moderation (`reviews.js`, `water_tiles.py`, `visits.css`). A water that is
+also a forecast place shares that place's reviews.
+
+- **The score comes after the official advice** and the three figures, with "Access, facilities and overall experience"
+  under it (**already decided** for places). It stands near the bathing water rating, so those words matter more here.
+- **Where swimming is advised against, or the water is rated Poor**, nobody is asked for the first review and the section
+  opens with the advice. A review can still be sent.
+- **No boxes but the one that asks for the first review.** "Today at the water" loses its box too (**reversing** 23
+  December), and its line near the top has one only when it carries a warning.
+
 ## Watch my swims, under Alerts (23 December 2026, off until Ethan switches it on)
 
 Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWatchHtml` in `lists.js`, `watchChanged` in
@@ -10628,3 +10701,16 @@ Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWat
   waves or rip currents. The message repeats it. No height is called safe.
 - **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
 - **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
+
+## Paid swimming venues (23 December 2026)
+
+Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `src/dipcast/venue_pages.py`, facts in
+`data/raw/venues.json`, each read on the venue's own site. A venue sits beside the official waters: the same
+`water/<id>/` address, the same ring on the map, the same search.
+
+- **Tiles, with no sheets** (**new**). The first pages were prose and Ethan found them blocky (23 December). Each fact
+  is a tile: a figure and one line. A tile shows only when the venue's site states it. A booking button comes first.
+- **"Water quality: Not checked"** (**new**) on every venue page. SwimSignal has no forecast or test for these waters,
+  and no level or colour is shown.
+- **No prices.** They change. No photos: none is held that may be used.
+- Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.

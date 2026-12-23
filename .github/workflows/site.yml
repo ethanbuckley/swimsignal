@@ -199,6 +199,16 @@ jobs:
           gh release download "$release" -p "$file" -D "$RUNNER_TEMP/beach-pictures" --clobber
           uv run python -m dipcast.beach_pictures "$RUNNER_TEMP/beach-pictures/$file"
 
+      - name: Fetch the satellite map's pictures (too large for git)
+        continue-on-error: true   # beside the forecast: without them the maps show streets alone
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r release file < <(uv run python -m dipcast.satellite_tiles)
+          gh release download "$release" -p "$file" -D "$RUNNER_TEMP/satellite" --clobber
+          uv run python -m dipcast.satellite_tiles "$RUNNER_TEMP/satellite/$file"
+
       - name: Fetch the last build's published site (page-only build)
         id: published
         if: steps.plan.outputs.run != ''

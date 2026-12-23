@@ -177,19 +177,20 @@ async function mountReviews(d) {
   if (!reviewable(d)) return;
   const data = await reviewsLoad();
   if (turn !== reviewTurn || !data || !data.on) return;
-  const after = document.querySelector('#result .stack #guide')
+  const slot = document.getElementById('reviews-slot');   // a bathing water's page (water_tiles.py), which has none of the rest
+  const after = slot || document.querySelector('#result .stack #guide')
     || document.querySelector('#result .stack .tiles');   // after the practical guide (guide.js), or at the end of a phone's "At the water" (index.html, phoneFolds)
   if (!after || document.getElementById('reviews')) return;
   const mine = reviewsNow(), tidy = reviewsTidy(mine, data);
   if (tidy.length < mine.length) reviewsKeep(tidy);
   // No reviews: a line in the shared "Know this spot?" tile (guide.js), whose button opens this tile's form.
   // Not where the page gives reviews a part of their own (data-reviews, preview/app.js), which asks for the first itself.
-  const own = reviewsOwn();
+  const own = Boolean(slot) || reviewsOwn();
   if (!own && reviewsEmpty(data, d.id, reviewsNow()) && typeof knowAdd === 'function' && knowAdd('reviews', d, () => {
     const s = reviewSection(); if (!document.getElementById('reviews') && knowOpen('reviews', s)) { drawReviews(s, d, data); reviewOpenForm(s, d, data); } })) return;
   const sec = reviewSection();
   if (own) sec.classList.add('rv-own');
-  (!own && document.getElementById('visits') || after).after(sec);   // after the notes on a visit (visits.js), if they are up
+  if (slot) reviewsBeach(slot, sec, d, data); else (!own && document.getElementById('visits') || after).after(sec);   // after the notes on a visit (visits.js), if they are up
   drawReviews(sec, d, data);
   // A review of yours that is not on the site yet: ask the service whether it is still waiting. One
   // turned down or removed is forgotten here, once, with a line to say so.
@@ -201,6 +202,25 @@ async function mountReviews(d) {
   if (gone.size) reviewsKeep(reviewsNow().map(x => (gone.has(x.id) ? { id: x.id, spot: x.spot, gone: true } : x)));
   if (gone.size || states.some(([, st]) => st === 'published')) drawReviews(sec, d, data, !gone.size ? ''
     : gone.size === 1 ? 'A review you sent was not published, or has since been removed.' : 'Reviews you sent were not published, or have since been removed.');
+}
+
+// On a bathing water's page: the heading and what a review cannot say, then the reviews; and the score after the advice.
+function reviewsBeach(slot, sec, d, data) {
+  slot.innerHTML = `<h2 id="reviews-h">Reviews</h2><p class="rv-limit">${reviewAdvised(d) ? '<b>Read the official advice at the top of this page first. Good reviews do not change it.</b> ' : ''}`
+    + 'Reviews say what a place is like. They are not a test of the water.</p>';
+  slot.append(sec);
+  const line = document.getElementById('rate-line'); if (!line) return;
+  const said = reviewHeadline(reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).filter(r => !r.waiting), Boolean(data.submit) && !reviewAdvised(d));
+  line.innerHTML = said ? `<a href="#reviews-slot">${said}</a>` : '';
+  // The page has a <base>, so a bare # would leave it.
+  line.onclick = e => { if (!e.target.closest('a')) return; e.preventDefault(); slot.scrollIntoView({ block: 'start' }); sec.focus({ preventScroll: true }); };
+}
+const reviewAdvised = d => d.restricted === true || (typeof eaTodayRestricts === 'function' && eaTodayRestricts(d));
+// "Show all": the page's own (guide.js, preview/host.js), or the same here where it has none.
+function reviewRest(rows, button) {
+  if (typeof showRest === 'function') return showRest(rows, button);
+  rows.forEach(x => { x.hidden = false; }); button.remove();
+  if (rows[0]) { rows[0].tabIndex = -1; rows[0].focus(); }
 }
 
 function reviewSection() {
@@ -258,7 +278,7 @@ function drawReviewsOwn(sec, d, data, say) {
   const rows = reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).map(r => (r.waiting ? { ...r, state: reviewAsked.get(r.id) } : r));
   const published = rows.filter(r => !r.waiting), score = reviewScore(published), st = reviewStars(published), late = data.complete === false;
   sec.removeAttribute('aria-labelledby');   // the part of the page round it has the heading's name; two regions of one name read as a repeat
-  const said = say ? `<p class="rv-said" id="rv-said" tabindex="-1">${say}</p>` : '', advised = typeof eaTodayRestricts === 'function' && eaTodayRestricts(d);
+  const said = say ? `<p class="rv-said" id="rv-said" tabindex="-1">${say}</p>` : '', advised = reviewAdvised(d);
   // Where swimming is advised against or not permitted, a review can still be sent, but nobody is asked for the first.
   const open = `<button type="button" class="btn${advised ? '' : ' primary'}" id="rv-open">Write a review</button>`;
   const checked = '<p class="t-key">A person reads every review before it appears. <a href="terms.html#reviews">The review rules</a></p>';
@@ -299,7 +319,7 @@ function reviewKind(score) {
 
 function reviewClick(e, sec, d, data) {
   const t = e.target.closest('button'); if (!t || !sec.contains(t)) return;
-  if (t.id === 'rv-all') { showRest(sec.querySelectorAll('.rv[hidden]'), t); return; }
+  if (t.id === 'rv-all') { reviewRest(sec.querySelectorAll('.rv[hidden]'), t); return; }
   if (t.id === 'rv-open') return reviewOpenForm(sec, d, data);
   if (t.dataset.first) return reviewOpenForm(sec, d, data, Number(t.dataset.first));
   if (t.classList.contains('rv-pic')) return reviewShow(t);
@@ -523,5 +543,5 @@ function reviewCanvas(src, w, h) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, keepFieldsSeen, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
+  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, keepFieldsSeen, reviewRest, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
 }

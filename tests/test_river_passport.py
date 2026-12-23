@@ -105,3 +105,11 @@ def test_explore_links_storm_replay_on_the_wharfe_only():
 def test_short_name():
     assert pp.short_name("River Wharfe, Burnsall", "River Wharfe") == "Burnsall"
     assert pp.short_name("Wharfe at Cromwheel, Ilkley", "River Wharfe") == "Cromwheel, Ilkley"
+
+
+def test_the_week_s_line_carries_real_readings_for_its_label():
+    doc = {"station": "Gaugeham", "t0": "2026-12-20T00:00:00Z", "step_min": 15, "mm": [500 + i for i in range(9)] + [None, 900, 510]}
+    h = pp.spark(doc, None)
+    line = dict(p.split(":") for p in re.search(r'data-line="([^"]+)"', h).group(1).split(","))
+    assert line == {"0": "500", "60": "504", "120": "508", "150": "900", "165": "510"}, "one an hour, the highest and the last"
+    assert 'data-start="1797724800000"' in h and 'role="img"' in h and "<svg" in h
