@@ -618,6 +618,364 @@
      "To new inductions, 2026."
     ]
    ]
+  },
+  {
+   "id": "venue-cliff-lakes",
+   "name": "Cliff Lakes",
+   "town": "Kingsbury, Tamworth",
+   "country": "England",
+   "postcode": "B78 2DL",
+   "lat": 52.581,
+   "lon": -1.69,
+   "url": "https://clifflakes.co.uk/swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Two seasons",
+     "From May 2026, and 7 Nov to 27 Mar in winter."
+    ],
+    [
+     "Booking",
+     "Turn up",
+     "Scan your NOWCA band."
+    ],
+    [
+     "Age",
+     "10+",
+     "15 and under swim with an adult."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Tow float too, if you have no wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-cleveland-lakes",
+   "name": "Cleveland Lakes",
+   "town": "Ashton Keynes, Wiltshire",
+   "country": "England",
+   "postcode": "SN6 6QW",
+   "lat": 51.6463,
+   "lon": -1.9176,
+   "url": "https://cotswoldlakestrust.org/?p=15231",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Mon, Wed, Sat",
+     "July 2026 times. Check for new dates."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Or turn up in opening hours."
+    ],
+    [
+     "Swimming",
+     "150 or 500 m",
+     "Marked courses."
+    ],
+    [
+     "Age",
+     "Under 16",
+     "Must be with an adult."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Tow float too, if you have no wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-waterbeach-lake",
+   "name": "Waterbeach Lake",
+   "town": "Waterbeach, Cambridge",
+   "country": "England",
+   "postcode": "CB25 9PA",
+   "lat": 52.2826,
+   "lon": 0.1707,
+   "url": "https://miltoncountrypark.org/waterbeach-lake",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "May 2027",
+     "Swims return. Wednesdays and Sundays."
+    ],
+    [
+     "Booking",
+     "ACTiO app",
+     "Book before you go."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "Strongly advised."
+    ]
+   ]
+  },
+  {
+   "id": "venue-st-andrews-lakes",
+   "name": "St Andrews Lakes",
+   "town": "Halling, Kent",
+   "country": "England",
+   "postcode": "ME2 1BA",
+   "lat": 51.3563,
+   "lon": 0.444,
+   "url": "https://www.standrewslakes.co.uk/activities/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Wed to Sun",
+     "Winter hours, December 2026."
+    ],
+    [
+     "Booking",
+     "Induction",
+     "Before your first swim. Then book."
+    ],
+    [
+     "Age",
+     "10+",
+     "10 to 16 only in water of 14 °C or more."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat, both compulsory."
+    ]
+   ]
+  },
+  {
+   "id": "venue-ellingham-lake",
+   "name": "Ellingham Lake",
+   "town": "Ellingham, Ringwood",
+   "country": "England",
+   "postcode": "BH24 3PJ",
+   "lat": 50.873,
+   "lon": -1.7944,
+   "url": "https://www.ellinghamwaterski.co.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "2027",
+     "The 2026 season has ended."
+    ],
+    [
+     "Booking",
+     "ACTiO app",
+     "Book before you go."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Tow float asked for without a wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-lake-ashmore",
+   "name": "Lake Ashmore",
+   "town": "Hemingford Grey, Cambridgeshire",
+   "country": "England",
+   "postcode": "PE28 9BP",
+   "lat": 52.3148,
+   "lon": -0.1076,
+   "url": "https://lakeashmore.co.uk/swim",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Apr to Sep",
+     "26 April to 27 September in 2026."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Book before you go."
+    ],
+    [
+     "Age",
+     "Under 14",
+     "Must swim with an adult."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Tow float too, if you have no wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-hi5-reading-lake",
+   "name": "Hi5 Reading Lake",
+   "town": "Pingewood, Reading",
+   "country": "England",
+   "postcode": "RG30 3UN",
+   "lat": 51.4229,
+   "lon": -1.0073,
+   "url": "https://hi5ski.co.uk/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "2027",
+     "Closed for winter."
+    ],
+    [
+     "Booking",
+     "ACTiO app",
+     "Book before you go."
+    ],
+    [
+     "Swimming",
+     "500 m",
+     "Or 750 m. Advertised times only."
+    ]
+   ]
+  },
+  {
+   "id": "venue-vobster-quay",
+   "name": "Vobster Quay",
+   "town": "Radstock, Somerset",
+   "country": "England",
+   "postcode": "",
+   "lat": 51.2458,
+   "lon": -2.4249,
+   "url": "https://www.vobster.com/swim.php",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "Winter 2026 to 27 runs to 4 April."
+    ],
+    [
+     "Booking",
+     "Members",
+     "Others: Tuesdays. Book first."
+    ],
+    [
+     "Swimming",
+     "400 m",
+     "Non-stop, and you have swum in open water before."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "Compulsory."
+    ]
+   ]
+  },
+  {
+   "id": "venue-stretham-wild-swim",
+   "name": "Stretham Wild Swim",
+   "town": "Stretham, Ely",
+   "country": "England",
+   "postcode": "CB6 3LU",
+   "lat": 52.334,
+   "lon": 0.2014,
+   "url": "https://strethamwildswim.com/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Wed, Fri, Sun",
+     "Times from July 2026."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Sign the waiver first."
+    ],
+    [
+     "Age",
+     "14+",
+     "14 and 15 with an adult in the water."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "Swim buoy too, if you have no wetsuit."
+    ]
+   ]
+  },
+  {
+   "id": "venue-manley-mere",
+   "name": "Manley Mere",
+   "town": "Manley, Cheshire",
+   "country": "England",
+   "postcode": "WA6 0PE",
+   "lat": 53.2441,
+   "lon": -2.7725,
+   "url": "https://www.manleymere.co.uk/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "When",
+     "Feb 2027",
+     "Back from 27 February."
+    ],
+    [
+     "Booking",
+     "Turn up",
+     "NOWCA members. Others pay on the day."
+    ],
+    [
+     "Swimming",
+     "250 to 750 m",
+     "Marked courses, shorter in winter."
+    ],
+    [
+     "Age",
+     "8+",
+     "With an adult."
+    ],
+    [
+     "Kit",
+     "Cap or float",
+     "A bright cap or a tow float."
+    ]
+   ]
+  },
+  {
+   "id": "venue-stoney-cove",
+   "name": "Stoney Cove",
+   "town": "Stoney Stanton, Leicestershire",
+   "country": "England",
+   "postcode": "LE9 4DW",
+   "lat": 52.5454,
+   "lon": -1.276,
+   "url": "https://www.stoneycove.com/open-water-swimming/",
+   "checked": "2026-12-23",
+   "tiles": [
+    [
+     "Booking",
+     "Online",
+     "A ticket for a set date."
+    ],
+    [
+     "Swimming",
+     "Deep, cold",
+     "Competent swimmers. No paddling."
+    ],
+    [
+     "Age",
+     "12+",
+     "Under-18s with an adult."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "Compulsory."
+    ]
+   ]
   }
  ]
 }
