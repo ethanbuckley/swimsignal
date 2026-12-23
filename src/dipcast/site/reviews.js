@@ -465,12 +465,22 @@ function fieldScroll(rect, view, bar = 72) {
 }
 function keepFieldsSeen(form) {
   const view = window.visualViewport; if (!view) return;
+  let until = 0;   // Safari can put a field in view and then jump the page back, which it tells of by a scroll alone
   const see = () => { const el = document.activeElement;
-    if (!form.isConnected) { view.removeEventListener('resize', see); return; }
     if (!form.contains(el) || !el.matches('textarea, input[type=text]')) return;
-    const by = fieldScroll(el.getBoundingClientRect(), view); if (by) window.scrollBy(0, by); };
-  // Moving on with the keyboard already up changes no size, so the focus asks too, once the browser has done its own.
-  view.addEventListener('resize', see); form.addEventListener('focusin', () => setTimeout(see, 400));
+    // The site's own tabs can stand above the keyboard: the field has to clear them too.
+    const tabs = document.querySelector('.tabbar'), top = tabs ? tabs.getBoundingClientRect().top : Infinity, foot = view.offsetTop + view.height;
+    const by = fieldScroll(el.getBoundingClientRect(), top > view.offsetTop + view.height / 2 && top < foot ? { offsetTop: view.offsetTop, height: top - view.offsetTop } : view);
+    if (by) window.scrollBy(0, by); };
+  const start = () => { until = Date.now() + 1200; }, leave = () => { until = 0; };
+  const on = e => {
+    if (!form.isConnected) { ['resize', 'scroll'].forEach(k => view.removeEventListener(k, on)); removeEventListener('touchmove', leave); return; }
+    if (e.type === 'resize') start();
+    if (Date.now() < until) see(); };
+  // Only while the keyboard settles, and never once a finger is on the page: a swimmer scrolling away is left to it.
+  ['resize', 'scroll'].forEach(k => view.addEventListener(k, on));
+  form.addEventListener('focusin', () => { start(); setTimeout(() => { if (until) see(); }, 400); });
+  addEventListener('touchmove', leave, { passive: true });
 }
 
 // A photo made ready on the device: decoded the right way up, shrunk to 1280 px on its long side and
@@ -511,5 +521,5 @@ function reviewCanvas(src, w, h) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
+  module.exports = { REVIEW_MIN, REVIEW_LIMITS, REVIEW_CLAIM, reviewStars, starsHtml, reviewHeadline, reviewSorted, reviewCare, fieldScroll, keepFieldsSeen, reviewScore, reviewSentence, reviewLine, reviewFit, reviewThumb, reviewProblem, reviewsMine, reviewRows, drawReviewsOwn, reviewsTidy, reviewsEmpty, reviewItem, reviewable, rvToday };
 }

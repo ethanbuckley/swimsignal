@@ -19,7 +19,7 @@ main.doc .td-slot h2 { margin: 0 0 6px; padding: 0; border: 0; }
 .td-slot .rv-v { font-weight: 700; font-size: var(--fs-note); line-height: 1.3; }
 .td-slot .vn-flag { margin-top: 2px; font-size: var(--fs-meta); font-weight: 600; }
 .td-slot .rv-meta, .td-slot .rv-acts { margin-top: 2px; font-size: var(--fs-meta); color: var(--muted); }
-.td-slot .rv-acts .linkbtn { font-size: var(--fs-meta); color: var(--muted); } .td-slot .rv-sure { color: var(--ink); }
+.td-slot .rv-acts .linkbtn { font-size: var(--fs-meta); color: var(--muted); } .td-slot .rv-sure { color: var(--ink); } .td-slot .rv-sure ~ .linkbtn { margin-left: 16px; }
 .td-slot .rv-text { margin-top: 6px; font-size: var(--fs-note); overflow-wrap: anywhere; white-space: pre-line; }
 .td-slot .rv-pics, .td-slot .rv-previews { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
 .td-slot .rv-pic { padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--line); cursor: zoom-in; }

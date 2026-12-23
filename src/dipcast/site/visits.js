@@ -299,7 +299,7 @@ function drawVisits(sec, d, data, say = '') {
   if (now) drawTodayLine(d, data, rows);
   const [caveatAt, caveat] = visitCaveat(rows, visitSpotWarns(d));
   let h = now ? '<h2 id="vn-h">Today at the water</h2>' : `<h2 class="t-lab" id="vn-h">${VISIT_ICON}<span>Recent visits</span></h2>`;
-  h += `<p class="t-say">${rows.length ? 'What swimmers found here in the last few days, the warnings first.' : `No notes from the last few days.${now ? ' That does not mean there is nothing to look out for.' : ''}`}`
+  h += `<p class="t-say">${advised ? 'Swimming is advised against here. Read the official advice first. ' : ''}${rows.length ? 'What swimmers found here in the last few days, the warnings first.' : `No notes from the last few days.${now ? ' That does not mean there is nothing to look out for.' : ''}`}`
     + `${data.late ? ` Newer notes could not be read just now. These are from ${new Date(data.generated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : ''}${data.complete === false ? ' The notes could not be updated this time, so the newest may be missing.' : ''}</p>`;
   if (rows.length) {
     h += '<ol class="rv-list">' + rows.map((v, i) => (i === caveatAt ? `<li class="vn-caveat"${i >= VISIT_SHOW ? ' hidden' : ''}>${caveat}</li>` : '')
@@ -440,6 +440,7 @@ function visitOpenForm(sec, d, data) {
     f.querySelector('#vn-consent').hidden = !photo;
     f.querySelector('#vn-add').hidden = Boolean(photo);
   };
+  f.addEventListener('input', () => { if (msg.classList.contains('bad')) say(''); });   // it was about what has just been changed
   f.addEventListener('change', e => {
     if (e.target.name === 'kind') { const t = f.querySelector('#vn-temp'), hid = t && t.hidden;
       if (t) { t.hidden = !ticked().includes('temp'); if (hid && !t.hidden) t.querySelector('input').focus(); }

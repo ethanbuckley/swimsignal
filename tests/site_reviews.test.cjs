@@ -152,6 +152,26 @@ test('a field the keyboard covers is scrolled clear of it, and its top never goe
   assert.equal(r.fieldScroll({ top: 40, bottom: 460 }, view), 0, 'never scrolls back up');
 });
 
+test('a field Safari jumps away from is brought back, until a finger moves the page', () => {
+  const heard = {}, real = { window: globalThis.window, document: globalThis.document, add: globalThis.addEventListener, off: globalThis.removeEventListener };
+  const view = { offsetTop: 0, height: 410, addEventListener: (k, f) => { heard[k] = f; }, removeEventListener: k => { delete heard[k]; } };
+  const field = { top: 640, matches: () => true, getBoundingClientRect() { return { top: this.top, bottom: this.top + 46 }; } };
+  let tabs = null;
+  const form = { isConnected: true, contains: el => el === field, addEventListener() {} };
+  globalThis.window = { visualViewport: view, scrollBy: (x, y) => { field.top -= y; } };
+  globalThis.document = { activeElement: field, querySelector: () => tabs };
+  globalThis.addEventListener = (k, f) => { heard[k] = f; }; globalThis.removeEventListener = k => { delete heard[k]; };
+  try {
+    r.keepFieldsSeen(form);
+    heard.scroll({ type: 'scroll' }); assert.equal(field.top, 640, 'a scroll with no keyboard on its way is the reader\'s own');
+    heard.resize({ type: 'resize' }); assert.equal(field.top, 410 - 16 - 46);
+    field.top = 640; heard.scroll({ type: 'scroll' }); assert.equal(field.top, 348, 'the jump back is undone');
+    tabs = { getBoundingClientRect: () => ({ top: 350 }) }; heard.scroll({ type: 'scroll' }); assert.equal(field.top, 350 - 16 - 46, 'clear of the tabs too');
+    heard.touchmove(); field.top = 640; heard.scroll({ type: 'scroll' }); assert.equal(field.top, 640, 'a swimmer scrolling away is left to it');
+    form.isConnected = false; heard.scroll({ type: 'scroll' }); assert.deepEqual(Object.keys(heard), [], 'a closed form leaves nothing listening');
+  } finally { globalThis.window = real.window; globalThis.document = real.document; globalThis.addEventListener = real.add; globalThis.removeEventListener = real.off; }
+});
+
 test('where swimming is advised against, nobody is asked for the first review, and one can still be sent', () => {
   const draw = restricts => { const sec = { setAttribute() {}, removeAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
     try { r.drawReviewsOwn(sec, { id: 'x' }, { on: true, submit: 'https://r.example/', review_stars: true, complete: true, spots: {} }, ''); } finally { delete globalThis.eaTodayRestricts; delete globalThis.localStorage; }
