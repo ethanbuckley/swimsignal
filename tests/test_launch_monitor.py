@@ -82,6 +82,29 @@ def test_a_beach_page_without_current_waves_is_a_problem():
     assert "no waves by the hour" in m.check_beach(page(""), AT)[0]
 
 
+FEEDS = {"polled_at": "2026-12-25T11:00:00+00:00", "previous_rows": {"A": 100, "B": 0, "C": 1000, "D": 1342},
+         "down": ["A", "B"], "short": {"C": {"rows": 1000, "usual": 1342}, "D": {"rows": 1000, "usual": 1342}}}
+
+
+def test_after_launch_week_a_feed_must_fail_twice_running():
+    def feeds(at):
+        polled = {**FEEDS, "polled_at": at.isoformat()}
+        site = m.Site(lambda url, tries=3, headers=None: m.json.dumps({"build": {"live_feeds": polled}}).encode())
+        return m.check_feeds(site, at)
+
+    assert feeds(AT) == ["overflow feeds down: A, B", "overflow feeds returned too few rows: C, D"]
+    assert feeds(AT + dt.timedelta(days=30)) == ["overflow feeds down: B", "overflow feeds returned too few rows: C"]
+
+
+def test_outside_launch_week_a_run_is_one_round_of_every_check(monkeypatch):
+    rounds = []
+    monkeypatch.setattr(m, "round_", rounds.append)
+    for at in (dt.datetime(2026, 12, 23, 12, tzinfo=dt.timezone.utc), dt.datetime(2026, 12, 29, tzinfo=dt.timezone.utc)):
+        monkeypatch.setattr(m, "now", lambda at=at: at)
+        assert m.loop(330) is False
+    assert rounds == [list(m.CHECKS)] * 2
+
+
 def test_a_failed_call_to_github_does_not_end_the_loop(monkeypatch):
     """A read that times out or a dropped connection is not a URLError; it ended the job until 23 December."""
     errors = [TimeoutError("read"), ConnectionResetError(), m.http.client.IncompleteRead(b""), ValueError("not JSON")]
