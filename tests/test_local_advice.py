@@ -62,6 +62,14 @@ def test_attached_beside_the_level_and_never_to_an_unlisted_point():
     assert spots[0]["local_advice"]["checked"] == CHECKED and "local_advice" not in spots[1] and "local_advice" not in spots[2]
 
 
+def test_hatchmere_carries_its_own_day_and_heading():
+    s = {"id": "hatchmere"}
+    attach_local_advice([s])
+    a = s["local_advice"]
+    assert a["kind"] == "restricted" and a["checked"] == "2026-12-23" and a["title"] == "Swimming is not allowed here"
+    assert cards.official_restricts(s) and autopost.held({"days": []}, "hatchmere")
+
+
 def test_cards_and_posts():
     s = {"id": "dove-dovedale"}
     attach_local_advice([s])

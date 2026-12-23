@@ -23,6 +23,7 @@ test('each kind keeps its own name, and none is called official', () => {
     assert.doesNotMatch(JSON.stringify([o.title, o.first, o.act]), /official/i);
   }
   assert.match(M.official({local_advice: local('restricted')}).title, /not permitted/); assert.match(M.official(NO).title, /advised against/);
+  assert.equal(M.official({local_advice: {...local('restricted'), title: 'Swimming is not allowed here'}}).title, 'Swimming is not allowed here', 'an entry may give its own heading');
   assert.equal(EA.eaTodayLocal({local_advice: {...local('advice'), kind: 'ban'}}), null, 'an unknown kind is dropped, not guessed at');
 });
 
