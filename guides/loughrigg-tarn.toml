@@ -21,6 +21,34 @@ licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."
 
 [[fact]]
+topic = "parking"
+text = "The National Park's Loughrigg Tarn circuit starts at a small lay-by car park near Tarn Foot (LA22 9HF). There is another small parking area nearby, with a 100 metre climb from it. No space can be reserved for disabled parking."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/route/loughrigg-tarn-circuit/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "path"
+text = "From the lay-by, a signed bridleway climbs a short steep section through the houses at Tarn Foot to a gate, then runs on a wide surfaced track. The way back is by road, with no pavement and some short 1 in 7 slopes."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/route/loughrigg-tarn-circuit/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "transport"
+text = "No public transport goes to the start of the National Park's Loughrigg Tarn walk."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/route/loughrigg-tarn-circuit/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "toilets"
+text = "There are no toilets at the start of the walk. The café and pub at Skelwith Bridge, 0.5 km away, have toilets for customers."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/route/loughrigg-tarn-circuit/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
 topic = "rules"
 text = "The National Park Authority says you can swim in most of the lakes, tarns and rivers in the Lake District. It does not name this water, and that is not a check of access at this spot."
 status = "confirmed"

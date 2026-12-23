@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, designations, beach_gauges, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
                      tide_stream, typical, water_pages, waves_ahead, wavenet)
 
 UK = ZoneInfo("Europe/London")
@@ -399,7 +399,7 @@ def lab_tile(site: dict, snapshot: dict, where: str = "Rain") -> str:
             'it never saw, a model with rain put past samples in order better than the same model without. That supports '
             'reading past samples by rain. It is not a chance for today, and not a water test.</p>')
     href = escape(f'{LAB_EXHIBIT}#bw={site["id"]}', quote=True)
-    route = (f'<p><a href="{href}">Rain at the beach, Research Lab exhibit 10</a>: this beach\'s samples by rain beside '
+    route = (f'<p><a href="{href}">Rain at the beach, in the Research Lab</a>: this beach\'s samples by rain beside '
              'every other beach\'s, and the test. Exploratory, on data already read.</p>')
     return tile("lab", "Research Lab", face, [what, route,
                                               f'<p class="small">The full line, with today\'s rain beside it, is in the '
@@ -773,11 +773,13 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     n = water_pages.NATIONS[nation]
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
+    hours = "" if place else coast_hours.section(site["id"], at, now, nation, (near or {}).get("waters"), site["name"])   # above the tiles, not one of them
     head = [f'<h1>{escape(site["name"])}</h1>',
-            *water_pages.opening(nation, site, place),
+            *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
-            *view]
+            *([] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]),
+            *view, '<div class="td-line" id="today-line"></div>']
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -785,7 +787,31 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
-    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), grid)
+    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
+                              "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "", today_slot(site, view, place)) if x))
+
+
+# Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
+# lines that open in bold (a Poor rating's meaning, the EPA's restrictions, DAERA's advice).
+ADVISED = ("<b>", "<strong>")
+
+
+def today_slot(site: dict, view: list[str], place: dict | None) -> str:
+    """Where visits.js draws "Today at the water" (docs/DESIGN.md), empty until the service has it on. A water that is a
+    forecast place takes that place's notes, so one beach never has two lists. data-advised: no "good swim" is asked for
+    or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
+    the next build."""
+    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
+    advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+    sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
+    return (f'<div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
+            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>')
+
+
+# reviews.js reads the list and shrinks a photo; visits.js draws. Both are the site's own, and wait for the page.
+TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.js" defer></script><script src="visits.js" defer></script>
+<script>addEventListener('DOMContentLoaded', () => { const s = document.getElementById('today-slot').dataset;
+  if (typeof mountVisits === 'function') mountVisits({ id: s.spot, sea: 'bySea' in s, restricted: 'advised' in s }); });</script>"""
 
 
 def credits_seen(grid: str) -> list[str]:
@@ -836,6 +862,9 @@ SCRIPT = """<script>(() => {
     b.textContent = h.textContent; h.textContent = ''; h.append(b);
   }
   let open = null;
+  // What was last used, for the focus ring (page.css, .by-pointer).
+  document.addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
+  document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Shift') document.documentElement.classList.remove('by-pointer'); }, true);
   const shut = () => { const s = open; if (!s) return null; open = null; s.classList.remove('open');
     const b = s.querySelector('.wt-h'); b.setAttribute('aria-expanded', 'false'); return b; };
   const show = s => { shut(); open = s; s.classList.add('open'); s.querySelector('.wt-h').setAttribute('aria-expanded', 'true');

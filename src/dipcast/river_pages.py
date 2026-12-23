@@ -158,7 +158,7 @@ def possible_section(stem_slug: str, stem_name: str, rows: dict[str, dict], now:
     items = []
     for p in got:
         row = rows.get(p.site_id)
-        plain, _ = overflow_names((row or {}).get("site_name"), p.site_id)
+        plain = said_name((row or {}).get("site_name"), p.site_id)
         name = f'<a href="overflow/{e(p.site_id)}/">{e(plain)}</a>' if p.site_id in overflow_pages else e(plain)
         co = f" ({e(row['company'])})" if row and row.get("company") else ""
         items.append(f"<li><b>{name}</b>{co}. The company's live feed gives where it discharges as \"{e(p.feed)}\"; the annual "
@@ -914,6 +914,12 @@ def when(ts, now: pd.Timestamp) -> str:
     return f"{t.strftime('%H:%M')} on {day}"
 
 
+def said_name(site_name, site_id) -> str:
+    """An overflow's plain name; one the company gives no name is "Overflow" and its id, as a bare code says nothing."""
+    plain, _ = overflow_names(site_name, site_id)
+    return f"Overflow {plain}" if plain and plain == str(site_id) else plain
+
+
 def hours(h: float) -> str:
     if h < 1:
         return "less than an hour"
@@ -927,7 +933,7 @@ def km_said(km: float) -> str:
 
 def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
     """(name, sentence) for an overflow in the river's list."""
-    plain, _ = overflow_names(j.row.get("site_name"), j.site_id)
+    plain = said_name(j.row.get("site_name"), j.site_id)
     st = live_state(j)
     top = j.km < 0.5
     if j.via:
@@ -1073,7 +1079,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     W, X = (340, 16) if narrow else (720, 340)
     y = lambda km: top + (km / L) * H if L else top
     e = html.escape
-    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="img" aria-labelledby="rl-t{int(narrow)}" '
+    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="group" aria-labelledby="rl-t{int(narrow)}" '
              f'data-y0="{top}" data-y1="{top + H:.1f}" data-x="{X}">',
              f'<title id="rl-t{int(narrow)}">{e(stem.title or stem.name)} from the top down, {km_said(L)}, with its overflows and places</title>']
     step = 10 if L <= 120 else 25
@@ -1129,8 +1135,11 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         if ly is None:
             continue
         lvl = p.get("level")
-        word = (f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR
-                else ALONG_WORD["no overflows"] if lvl == "no overflows" else "No level today")
+        # The day by name, never "today": the page is read after midnight too, before the next forecast is made.
+        first = (p.get("days") or [{}])[0].get("date")
+        on = f' on {pd.Timestamp(first).strftime("%A")}' if first else ""
+        word = (f'{lvl.capitalize()} risk{on}' if lvl in LEVEL_COLOUR
+                else ALONG_WORD["no overflows"] if lvl == "no overflows" else f"No level{on}")
         # The link's hit area is the label's whole slot, to the drawing's right edge: the name alone was 14-16 px tall.
         # The slot is the column's own, so it never covers another label. Unpainted, so nothing is seen.
         hit = f'<rect x="{tx - 4}" y="{ly - slot / 2:.1f}" width="{W - tx + 4}" height="{slot}" class="hit"/>'
@@ -1150,7 +1159,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{X + (8 if narrow else -8)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="trib" text-anchor="{anchor}">{e(item)}</text>')
         else:
-            plain, _ = overflow_names(item.row.get("site_name"), item.site_id)
+            plain = said_name(item.row.get("site_name"), item.site_id)
             cx = side(item)
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{cx + (6 if narrow else -6)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="ovl" text-anchor="{anchor}">{e(short_label(plain, 34 if narrow else 40))}</text>')
@@ -1460,7 +1469,7 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
     xs = lambda km: x0 + (km / L) * (x1 - x0) if L else x0
     e = html.escape
     top = 6
-    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="img" aria-labelledby="fa-t{int(narrow)}">',
+    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="group" aria-labelledby="fa-t{int(narrow)}">',
              f'<title id="fa-t{int(narrow)}">Sewage spill risk along the {e(stem.name)} for {len(dates)} days, from the top on the left to its end on the right</title>']
     for d, iso in enumerate(dates):
         y = top + d * (rh + gap)
@@ -2074,7 +2083,7 @@ def index_page(rows: list[dict], now: pd.Timestamp, foot: str = "") -> str:
                         f'{r["overflows"]} overflow{"s" if r["overflows"] != 1 else ""}</span></li>'
                         for r in sorted(by[g], key=lambda r: r["title"].removeprefix("River ").casefold()))
         said = f'<p class="small">{e(REGION_SAID[g][0].upper() + REGION_SAID[g][1:])}.</p>' if g in REGION_SAID else ""
-        groups.append(f'<h2 id="{slug(g)}">{e(g)}</h2>{said}<ul class="rivers">{items}</ul>')
+        groups.append(f'<section class="rg"><h2 id="{slug(g)}">{e(g)}</h2>{said}<ul class="rivers">{items}</ul></section>')
     n = len(rows)
     desc = (f"{n} rivers in England and on the Welsh border: five-day sewage spill risk and every monitored storm "
             "overflow, by region. A forecast, not a water test.")
@@ -2090,20 +2099,50 @@ def index_page(rows: list[dict], now: pd.Timestamp, foot: str = "") -> str:
 <p class="lead">{n} rivers in England and on the Welsh border, each with its own page: the sewage spill risk along it for the next five days, every
 monitored storm overflow on it and up the streams that feed it, and which of them spilled in the last 48 hours. A river
 is here when it has a listed swim spot or at least {MIN_OVERFLOWS} monitored overflows on it. It is a forecast, not a water test.</p>
-<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">Regions</h2><ol>{toc}</ol></nav>
+<div class="rfind" id="rfind" hidden><label for="rq">Find a river</label><input type="search" id="rq" autocomplete="off" spellcheck="false">
+<p class="small" id="rsaid" role="status"></p></div>
+<nav class="toc" id="rtoc" aria-labelledby="toc-h"><h2 id="toc-h">Regions</h2><ol>{toc}</ol></nav>
 {"".join(groups)}
 <p class="small">Regions are the water companies' areas: a river is under the company with most overflows on it. River network: OS Open Rivers, contains OS data © Crown copyright and database right. Updated {e(now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B"))}.</p>
 </main>
 {foot}
+{INDEX_JS}
 </body></html>
 """
 
 
+# The find box: hides the rivers whose name does not hold what is typed, and the regions left with none. Without the
+# script there is no box and the whole list stays.
+INDEX_JS = """<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.getElementById(s); }, q = $('rq');
+  var plain = function (s) { return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[\\u2018\\u2019']/g, '').toLowerCase().replace(/\\s+/g, ' ').trim(); };
+  var groups = [].map.call(document.querySelectorAll('.rg'), function (el) {
+    return { el: el, li: [].map.call(el.querySelectorAll('li'), function (li) { return { el: li, name: plain(li.querySelector('a').textContent) }; }) }; });
+  function draw() {
+    var t = plain(q.value), n = 0;
+    groups.forEach(function (g) {
+      var k = 0;
+      g.li.forEach(function (x) { var on = x.name.indexOf(t) >= 0; x.el.hidden = !on; if (on) k++; });
+      g.el.hidden = !k; n += k;
+    });
+    $('rtoc').hidden = !!t;
+    $('rsaid').textContent = !t ? '' : n ? n + (n === 1 ? ' river' : ' rivers') : 'No river page has that name. A river is here when it has a listed swim spot or enough monitored overflows.';
+  }
+  q.addEventListener('input', draw); $('rfind').hidden = false; if (q.value) draw();
+})();
+</script>"""
+
+
 INDEX_CSS = """
-.toc ol { columns:2; padding-left:18px; } .toc li { break-inside:avoid; }
+.rfind { max-width:420px; margin:20px 0 8px; } .rfind label { display:block; font-weight:600; margin:0 0 6px; }
+.rfind input { width:100%; min-height:48px; padding:0 14px; font:inherit; font-size:1rem; color:var(--ink); }
+.rfind p { min-height:1.5em; margin:6px 0 0; }
+.toc ol { columns:2; padding-left:0; list-style:none; } .toc li { break-inside:avoid; margin:0; padding:3px 0; }
 ul.rivers { list-style:none; padding:0; margin:8px 0 20px; columns:2; column-gap:28px; }
 @media (max-width: 619px) { ul.rivers, .toc ol { columns:1; } }
-ul.rivers li { break-inside:avoid; padding:6px 0; border-top:1px solid var(--line); }
+ul.rivers li { break-inside:avoid; margin:0; padding:9px 0; border-top:1px solid var(--line); }
 ul.rivers a { font-weight:600; } .n { color:var(--muted); font-size:var(--fs-note); }
 """
 

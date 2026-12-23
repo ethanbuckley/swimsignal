@@ -1,7 +1,27 @@
-# River Stour, Dedham. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Stour, Dedham. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The National Trust car park at Flatford, 1½ miles from Dedham, is open from dawn to dusk."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/suffolk/flatford"
+source_name = "National Trust"
+
+[[fact]]
+topic = "transport"
+text = "Manningtree is the nearest station to Flatford: 1¾ miles by footpath. Dedham is another 1½ miles from Flatford."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/suffolk/flatford"
+source_name = "National Trust"
+
+[[fact]]
+topic = "fees"
+text = "Parking at Flatford is £6 a car and £2 a motorbike. National Trust members park free."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/suffolk/flatford"
+source_name = "National Trust"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 279 m from the spot's pin, its camera 310 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

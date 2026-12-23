@@ -123,7 +123,7 @@ test('the page, its links from the Saved page and the organisers\' page, and its
   assert.ok(page.includes('@page { size:A4 portrait') && page.includes('break-inside:avoid'));
   assert.ok(/<script src="levels\.js"><\/script>\s*<script src="lists\.js"><\/script>\s*<script src="organisers\.js"><\/script>\s*<script src="printed\.js"><\/script>\s*<script src="eatoday\.js"><\/script>\s*<script src="sites\.js"><\/script>/.test(page));
   const org = fs.readFileSync(path.join(SITE, 'organisers.html'), 'utf8');
-  assert.ok(org.includes('id="sites-maker"') && org.includes('Make a sites link') && org.includes('<script src="sites.js"></script>'));
+  assert.ok(org.includes('id="sites-maker"') && org.includes('Put several spots on one page') && org.includes('<script src="sites.js"></script>'));
   const app = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   assert.ok(app.includes("new URL('sites.html', SITE_ROOT).href + sitesHash(l.name") && app.includes('id="sites-link">Make a sites link</button>'));
 });

@@ -8,6 +8,7 @@
 (function () {
 'use strict';
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 const SIZES = { post: { w: 1080, h: 1350, top: 0, foot: 60 }, story: { w: 1080, h: 1920, top: 0, foot: 250 } };   // a story app lays its own buttons over the top and bottom
 const stamp = ms => new Date(ms).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 // What CC BY-SA 2.0 asks of a picture that travels on its own: who took the photo, its title, where it was published, the
@@ -71,7 +72,7 @@ const picture = src => new Promise(res => { const i = new Image(); i.onload = ()
 async function draw(s, day, data, photo, format, nowMs = Date.now()) {
   const P = window.PV, size = SIZES[format] || SIZES.post, p = P.pictureOf(s, day, data, nowMs);
   const w = ((s.weather || {}).days || []).find(d => d.date === day), wt = P.waterTemp(s, day, nowMs);
-  p.extra = [wt ? `Water: ${wt.value}.` : '', w && w.tmax != null ? `Air up to ${w.tmax}°.` : '', w && w.wind_kmh != null ? `Wind ${w.wind_kmh} km/h.` : ''].filter(Boolean);
+  p.extra = [wt ? `Water: ${wt.value}.` : '', w && w.tmax != null ? `Air up to ${w.tmax}°.` : '', w && w.wind_kmh != null ? `Wind ${mph(w.wind_kmh)} mph.` : ''].filter(Boolean);
   p.made = stamp(nowMs); p.url = placeUrl(s, day).replace(/^https?:\/\//, '').replace(/[?&]via=share/, '');
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`700 62px ${v('--font-display')}`), document.fonts.load(`500 30px ${v('--font-text')}`)]).catch(() => {});

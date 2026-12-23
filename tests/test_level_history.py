@@ -42,6 +42,65 @@ def test_merge_keeps_one_row_a_time_and_the_window():
     assert rows == [[int((NOW - timedelta(hours=1)).timestamp()), 0.6]]   # a new value replaces; the future is dropped
 
 
+BELLEVER = {"typical_low_m": 0.451, "typical_high_m": 1.5, "record_low_m": 0.35, "record_high_m": 2.243}
+NO_RECORD = {"typical_low_m": 0.451, "typical_high_m": 1.5}
+
+
+def series(*levels: float, end: datetime = NOW) -> list:
+    n = len(levels)
+    return [[int((end - timedelta(minutes=15 * (n - 1 - i))).timestamp()), v] for i, v in enumerate(levels)]
+
+
+@pytest.mark.parametrize("rs", [BELLEVER, NO_RECORD])
+def test_a_lone_fault_is_a_gap(rs):
+    rows = series(0.84, 0.843, 0.848, 856.7, 0.826, 0.833, 0.838)   # as the EA sent Bellever's, 21 December 2026
+    good = lh.trusted(rows, rs)
+    assert [v for _, v in good] == [0.84, 0.843, 0.848, 0.826, 0.833, 0.838]
+    assert lh.page_series(good, NOW)["mm"][3] is None
+    for i in (0, 6):   # first or last in the window, with a neighbour on one side only
+        edge = [list(r) for r in rows if r[1] < 5]
+        edge[i if i == 0 else -1][1] = 856.7
+        assert max(v for _, v in lh.trusted(edge, rs)) < 1
+
+
+def test_a_fault_well_under_the_record_limit_is_a_gap_too():
+    assert max(v for _, v in lh.trusted(series(0.8, 0.8, 2.6, 0.8, 0.8, 0.8, 0.8), BELLEVER)) == 0.8
+    assert min(v for _, v in lh.trusted(series(1.4, 1.4, 1.4, 0.0, 1.4, 1.4, 1.4), BELLEVER)) == 1.4
+
+
+def test_a_fault_that_lasts_is_left_out_where_the_gauge_has_a_record():
+    assert max(v for _, v in lh.trusted(series(0.8, 0.8, 0.8, *[856.7] * 8, 0.8), BELLEVER)) == 0.8
+
+
+def test_a_record_flood_is_kept_whole():
+    flood = series(0.8, 0.9, 1.2, 1.7, 2.3, 2.9, 3.2, 3.1, 2.6, 2.0)   # a metre past the gauge's highest
+    assert lh.trusted(flood, BELLEVER) == flood
+    jump = series(0.8, 0.8, 0.8, 0.8, 0.8, 2.2, 2.3, 2.4, 2.4)   # over the usual range's width in one step
+    assert lh.trusted(jump, BELLEVER) == jump
+    assert lh.trusted(jump[:7], BELLEVER) == jump[:5]   # not yet confirmed
+
+
+def test_with_nothing_to_judge_by_the_readings_are_as_sent():
+    rows = series(0.8, 5.0, 0.8)
+    assert lh.trusted(rows, {}) == rows and lh.trusted([], BELLEVER) == []
+
+
+def test_a_suspect_latest_reading_gives_way_or_nothing_is_shown():
+    def spot():
+        return {"river_state": {"station": "Bellever", "measure": "46123-m", "level_m": 856.7, "observed_at": iso(NOW),
+                                "stale": False, "label": "very high", "index": 816.0, **BELLEVER}}
+    r = spot()
+    kept = {"46123-m": series(0.7, 0.7, 0.7, 0.71, end=NOW - timedelta(minutes=15))}
+    assert lh.screen([r], kept, NOW) == 1
+    assert (r["river_state"]["level_m"], r["river_state"]["label"]) == (0.71, "normal")
+    assert r["river_state"]["observed_at"] == iso(NOW - timedelta(minutes=15))
+    r = spot()
+    assert lh.screen([r], {}, NOW) == 1 and r["river_state"] is None   # no other reading: no level, not a wrong one
+    r = spot()
+    r["river_state"]["level_m"] = 0.72
+    assert lh.screen([r], kept, NOW) == 0 and r["river_state"]["level_m"] == 0.72
+
+
 def test_asks_only_since_the_newest_kept():
     assert lh.since([], NOW) == NOW - timedelta(days=lh.KEEP_DAYS)
     t = int((NOW - timedelta(minutes=30)).timestamp())

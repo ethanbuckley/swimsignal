@@ -71,6 +71,15 @@ def test_water_past_the_mouth_is_not_drawn_but_said():
     assert rp.water_said([w], stem()) == "Its water is modelled to have run past the end of the river (model estimate)."
 
 
+def test_the_rivers_list_can_be_searched_and_is_whole_without_the_script():
+    rows = [dict(region="Yorkshire", slug="river-wharfe", title="River Wharfe", km=122.0, overflows=75, places=[]),
+            dict(region="North West", slug="river-lune", title="River Lune", km=93.0, overflows=54, places=[])]
+    page = rp.index_page(rows, NOW)
+    assert '<div class="rfind" id="rfind" hidden><label for="rq">Find a river</label>' in page   # shown by the script
+    assert page.count('<section class="rg">') == 2 and "River Wharfe" in page and "River Lune" in page
+    assert "[\\u0300-\\u036f]" in rp.INDEX_JS and "\\\\s" not in rp.INDEX_JS   # the patterns reach the page as written
+
+
 def test_times_never_say_today_or_yesterday():
     said = rp.when(NOW - pd.Timedelta(hours=1), NOW)
     assert said == "22:00 on Sunday"
@@ -386,3 +395,19 @@ def test_water_that_only_reaches_the_mouth_down_another_river_is_not_counted():
     assert (joins["armbeck"].km, joins["armbeck"].to_stem_m, joins["armbeck"].via) == (122.0, 5_500.0, "Arm Beck")
     assert "cawood" not in rp.up_to_stem(net, s, 50_000)
     assert rp.tributaries(net, eidx, names, s, min_km=15) == [(60.0, "Burn Beck")]   # not Cawood Dike, nor the Ouse
+
+
+def test_the_drawing_names_the_day_and_never_says_today():
+    # A page made on Tuesday is still the page at 00:30 on Wednesday. Its links are reachable too: the drawing is a
+    # group, as an image's contents are hidden from a screen reader.
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    for narrow in (True, False):
+        svg = rp.river_line_svg(s, [], [], _tap_places(), [], NOW, narrow=narrow)
+        assert "High risk on Tuesday" in svg and "today" not in svg
+        assert 'role="group"' in svg and 'role="img"' not in svg
+
+
+def test_an_overflow_with_no_name_is_said_to_be_one():
+    assert rp.said_name(None, "YWS02298") == "Overflow YWS02298"
+    assert rp.said_name("BURNSALL/CSO", "YWS00001") == rp.overflow_names("BURNSALL/CSO", "YWS00001")[0]
+    assert rp.said_name(None, None) == ""

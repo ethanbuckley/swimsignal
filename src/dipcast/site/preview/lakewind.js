@@ -5,6 +5,7 @@
 //   LakeWind.slot(spot) -> html, or '' where there is no map   LakeWind.mount(root, spot)   LakeWind.setWind(id, wind)
 //   wind: { from, kmh, gust, said }, or null where the hour has none
 const LakeWind = (() => {
+  const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
   // The listed places on a mapped lake. tests/test_lake_wind.py holds this to the files.
   const LAKES = { windermere: ['Windermere', 'bw-ukd1203-45625', 'bw-ukd1203-45650', 'bw-ukd1203-45675', 'bw-ukd1203-45700', 'osm-windermere-waterhead'],
@@ -92,7 +93,7 @@ const LakeWind = (() => {
       el.querySelectorAll('[data-spot]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.spot === st.p - lake.count)));
       q('.lw-bar').style.background = `linear-gradient(90deg, ${l.ramp.map(c => `rgb(${c})`).join(', ')})`; const e = el.querySelectorAll('.lw-legend span'); e[0].textContent = 'None'; e[1].textContent = `Up to ${l.end(lake)}`;
       q('.lw-hand').setAttribute('transform', `rotate(${st.from})`); q('.lw-from').textContent = `From the ${fromSaid(st.from)}`;
-      q('.lw-what').textContent = !st.wind ? 'No wind forecast to show for this hour. Turn the wind to try a direction.' : st.free ? 'A direction you chose, not a forecast.' : `Forecast for ${st.wind.said}: ${st.wind.kmh} km/h${st.wind.gust == null ? '' : `, gusts to ${st.wind.gust}`}. One figure for the whole lake.`;
+      q('.lw-what').textContent = !st.wind ? 'No wind forecast to show for this hour. Turn the wind to try a direction.' : st.free ? 'A direction you chose, not a forecast.' : `Forecast for ${st.wind.said}: ${mph(st.wind.kmh)} mph${st.wind.gust == null ? '' : `, gusts to ${mph(st.wind.gust)}`}. One figure for the whole lake.`;
       const r = q('.lw-range input'); r.value = Math.round(st.from / 5) * 5 % 360; r.setAttribute('aria-valuetext', `Wind from the ${fromSaid(st.from)}, ${Math.round(st.from)} degrees`);
       q('.lw-back').hidden = !st.free || !st.wind; q('.lw-name').textContent = s ? s.name : 'The point you chose'; q('.lw-water').textContent = t.water; q('.lw-land').textContent = t.land;
       const pr = q('.lw-probe'); pr.style.left = `${x / BW * 100}%`; pr.style.top = `${(1 - y / BH) * 100}%`;

@@ -4,6 +4,13 @@ checked = 2026-11-28
 how = "desk"
 
 [[fact]]
+topic = "parking"
+text = "The council's Mayfield car park in Kelso has 39 spaces and is free. It lists no disabled spaces. The page does not name the Cobby."
+status = "confirmed"
+source = "https://www.scotborders.gov.uk/directory-record/12895/mayfield"
+source_name = "Scottish Borders Council"
+
+[[fact]]
 topic = "entry"
 text = "Tay FM reported in July 2021 a campaign for lifebelts at the Cobby, where the Tweed meets the Teviot, after someone drowned there in 2009."
 status = "confirmed"

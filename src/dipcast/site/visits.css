@@ -1,0 +1,47 @@
+/* "Today at the water" on a bathing water's page (visits.js, water_tiles.py): the notes, their form and the line that
+   sums them up, in the prose pages' own type and colours (page.css). The places SwimSignal forecasts have the same
+   parts in preview/preview.css and preview/waterline.css. */
+.td-line:empty, .td-slot:empty { display: none; }
+.td-line { margin: 14px 0 16px; padding: 12px 14px 4px; border-radius: var(--radius); background: var(--card); }
+.td-line p, .td-slot p { margin: 0; }
+.td-k { display: block; font-size: var(--fs-meta); color: var(--muted); } .td-one { display: block; } .td-one b { font-weight: 650; } .td-not { font-size: var(--fs-meta); color: var(--muted); }
+.td-acts { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.td-slot { margin: 28px 0 12px; padding: 18px 16px 16px; border-radius: var(--radius); background: var(--card); }
+main.doc .td-slot h2 { margin: 0 0 6px; padding: 0; border: 0; }
+.td-slot > section { scroll-margin-top: 72px; } .td-slot > section:focus { outline: none; }
+.td-slot .t-say { max-width: 44em; margin-bottom: 14px; font-size: var(--fs-note); color: var(--muted); }
+.td-slot .t-key { margin-top: 10px; font-size: var(--fs-meta); color: var(--muted); }
+.td-slot .t-more { margin-top: 10px; font-size: var(--fs-note); } .td-slot .t-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); } .td-slot .t-more p { max-width: 44em; } .td-slot .t-more summary::after { content: "What this means"; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.td-slot .rv-list { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.td-slot .rv, .td-slot .vn-caveat { margin: 0; padding: 12px 0 6px; border-top: 1px solid var(--hair); }
+.td-slot .vn-caveat { padding-bottom: 12px; font-size: var(--fs-note); color: var(--muted); }
+.td-slot .rv-v { font-weight: 700; font-size: var(--fs-note); line-height: 1.3; }
+.td-slot .vn-flag { margin-top: 2px; font-size: var(--fs-meta); font-weight: 600; }
+.td-slot .rv-meta, .td-slot .rv-acts { margin-top: 2px; font-size: var(--fs-meta); color: var(--muted); }
+.td-slot .rv-acts .linkbtn { font-size: var(--fs-meta); color: var(--muted); } .td-slot .rv-sure { color: var(--ink); } .td-slot .rv-sure ~ .linkbtn { margin-left: 16px; }
+.td-slot .rv-text { margin-top: 6px; font-size: var(--fs-note); overflow-wrap: anywhere; white-space: pre-line; }
+.td-slot .rv-pics, .td-slot .rv-previews { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+.td-slot .rv-pic { padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--line); cursor: zoom-in; }
+.td-slot .rv-pic img, .td-slot .rv-previews img { display: block; width: 72px; height: 72px; object-fit: cover; }
+.td-slot .rv-write { margin-top: 12px; } .td-slot .rv-said { margin-bottom: 10px; font-size: var(--fs-note); font-weight: 600; } .td-slot .rv-said:focus { outline: none; }
+.td-slot .vn-more summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-size: var(--fs-note); font-weight: 600; cursor: pointer; }
+/* The form. Fields at 16 px or more, or an iPhone zooms the page to them. */
+.td-slot .rv-form { max-width: 560px; scroll-margin-top: 72px; } .td-slot fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.td-slot .rv-q { display: block; margin: 0 0 6px; padding: 0; font-size: var(--fs-note); font-weight: 600; } .td-slot .rv-opt { font-weight: 400; color: var(--muted); }
+.td-slot .rv-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.td-slot .rv-choice label { margin: 0; position: relative; display: block; } .td-slot .rv-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.td-slot .rv-choice span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-mark); font-size: var(--fs-note); font-weight: 600; line-height: 1.25; text-align: center; }
+.td-slot .rv-choice input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-fill); }
+.td-slot .rv-choice input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.td-slot textarea, .td-slot input[type=text], .td-slot select { display: block; width: 100%; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-mark); background: var(--field); color: var(--ink); font: inherit; font-size: var(--fs-body); }
+.td-slot #vn-temp input { max-width: 120px; } .td-slot #vn-temp { margin-bottom: 16px; } .td-slot #vn-ph { margin-top: 16px; }
+.td-slot .rv-hint { margin: 10px 0 0; font-size: var(--fs-meta); color: var(--muted); } .td-slot .vn-pol { margin-bottom: 14px; }
+.td-slot [hidden] { display: none; } .td-slot .rv-add { position: relative; } .td-slot .rv-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.td-slot .rv-add:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.td-slot .rv-consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: var(--fs-note); } .td-slot .rv-consent[hidden] { display: none; } .td-slot .rv-consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+.td-slot .rv-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.td-slot .rv-send { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .td-slot .rv-msg { margin-top: 8px; font-size: var(--fs-note); } .td-slot .rv-msg:empty { display: none; } .td-slot .rv-msg.bad { font-weight: 600; }
+dialog.rv-view { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; }
+dialog.rv-view::backdrop { background: var(--scrim, rgba(12, 42, 48, .55)); } dialog.rv-view img { display: block; max-width: 100%; max-height: 80dvh; }
+@media print { .td-slot, .td-line { display: none; } }

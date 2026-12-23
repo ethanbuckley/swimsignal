@@ -364,7 +364,7 @@ def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
     t = tiles_of(html)
     assert face(page(site), "lab") == ("3 of 32 over 500 Past E. coli samples here after 10 mm or more of rain in the 2 days "
                                         "before, 2012 to 2026. After 2 dry days, 2 of 96.")
-    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "Research Lab exhibit 10" in t["lab"]
+    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "in the Research Lab" in t["lab"]
     by_rain = "Past samples here by rain, 2012–2026"
     assert text(html).count(by_rain) == 1 and by_rain in text(t["rain"])
     assert "Of 32 past samples here taken after 10 mm or more of rain in the 2 days before, 3 were over 500" in text(t["lab"])
@@ -419,3 +419,26 @@ def test_daylight_is_a_tile_led_by_sunset_with_five_days_in_its_sheet():
 def test_no_position_no_daylight_tile():
     assert "daylight" not in tiles_of(main_of(page(at=None)))
     assert water_tiles.daylight_tile(None, NOW) == ""
+
+
+def test_a_beach_has_places_for_swimmers_notes_and_knows_when_not_to_ask_for_good_news():
+    html = page()
+    assert html.count('id="today-line"') == html.count('id="today-slot"') == 1
+    assert html.index("wt-advice" if '<p class="wt-advice">' in html else "on the Environment") < html.index('id="today-line"') < html.index('class="wt-grid"') < html.index('id="today-slot"')
+    assert f'data-spot="{SITE["id"]}" data-by-sea></div>' in html and " data-sea>" not in html   # data-sea is the sea temperature's
+    raised = {**SITE, "advice": {"state": "increased", "published_at": "2026-12-10T08:00:00+00:00", "expires_at": "2026-12-11T08:00:00+00:00"}}
+    assert "data-advised></div>" in page(raised)
+    place = {"id": "bw-" + SITE["id"], "name": "Porthmeor"}
+    assert f'data-spot="{place["id"]}"' in water_tiles.today_slot(SITE, [], place)   # one water, one list
+    assert "data-advised" in water_tiles.today_slot(SITE, ['<p class="wt-advice"><b>Rated Poor</b></p>'], None)
+
+
+def test_the_build_names_every_beach_page_it_wrote_so_its_notes_are_kept(tmp_path):
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_site
+    for name in ("b-2", "a-1"):
+        (tmp_path / water_pages.FOLDER / name).mkdir(parents=True)
+        (tmp_path / water_pages.FOLDER / name / "index.html").write_text("x")
+    (tmp_path / water_pages.FOLDER / "index.html").write_text("the list of them")
+    assert build_site.water_page_ids(tmp_path) == ["a-1", "b-2"]

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""A stand-in for the `gh` commands scripts/sea_temp_upload.sh uses, for tests/test_release_publish.py.
+"""A stand-in for the `gh` commands scripts/sea_temp_upload.sh and scripts/state_polls_upload.sh use,
+for tests/test_release_publish.py and tests/test_state_polls.py.
 
 The release is a JSON file (FAKE_GH_STATE): {"assets": [{"id", "name", "data"}], "next_id", "log": [names after each
-call]}. FAKE_GH_PLAN maps an operation (list, upload, rename, delete) to outcomes taken one per call: "fail" (nothing
+call]}. FAKE_GH_PLAN maps an operation (list, upload, download, rename, delete) to outcomes taken one per call: "fail" (nothing
 done, exit 1), "reset" (done on the server, then exit 1, as a dropped connection after GitHub acted), "ok"."""
 
 import json
@@ -45,6 +46,12 @@ if args[:2] == ["release", "upload"]:
             sys.exit(1)
         st["assets"].append({"id": st["next_id"], "name": path.name, "data": path.read_text()})
         st["next_id"] += 1
+    finish(r)
+elif args[:2] == ["release", "download"]:
+    name, folder = args[args.index("-p") + 1], Path(args[args.index("-D") + 1])
+    r = outcome("download")
+    if r == "ok":
+        (folder / name).write_text(next(a["data"] for a in st["assets"] if a["name"] == name))
     finish(r)
 elif args[0] == "api" and "-X" not in args:
     r = outcome("list")

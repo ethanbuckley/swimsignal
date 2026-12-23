@@ -319,6 +319,12 @@ Promise.all([fetch(DATA + 'sampling_planner.v1.json').then(r => r.json()), fetch
     for (const r of G.calendar) (CAL[r.spot_id] = CAL[r.spot_id] || []).push(r);
     const asked = readHash();
     front(); where(asked); calendar(); rain(); costs(); simulation(); plans(); pick(SPOT);
+    const s = asked === SPOT && G.spots.find(x => x.id === SPOT);
+    if (s) LAB.atPlace({ id: s.id, name: s.name, title: 'What water samples do we have here?', sections: ['s-where'],
+      say: s.ea ? `${num(s.ea)} Environment Agency samples, ${P.coverage.years[0]} to ${P.coverage.years.at(-1)}${s.local ? `, and ${num(s.local)} from a local group` : ''}.`
+        : s.local ? `${num(s.local)} samples from a local group, and none from the Environment Agency.` : 'None that we hold.',
+      limit: s.ea ? 'None were taken from October to April, so they say nothing about winter.'
+        : s.local ? 'Our model does not use them.' : 'So we cannot check the forecast against the water here. It does not mean the water is clean, or that it is not.' });
     $('#attrib').textContent = `${G.attribution.map(a => a.replace(/\.$/, '')).join('. ')}. Map: ${LAB.credit()}.`;
     $('#copy').onclick = () => {
       writeHash();

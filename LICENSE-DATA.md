@@ -93,6 +93,14 @@ database right, Open Government Licence v3.0) and, before 2024, from Northumbria
 United Utilities' own event layers (each CC BY 4.0). The file's `sources` field carries the credits, as does the
 terms page.
 
+## data/processed/water_temp_dates.v1.json is EA and UKCEH data (OGL v3.0)
+
+`data/processed/water_temp_dates.v1.json` holds, for places with enough samples of their own, the range of water
+temperature 8 samples in 10 fell in by week of the year. It is made from Environment Agency water quality samples (©
+Environment Agency copyright and/or database right) and, at places on Windermere, Bassenthwaite Lake, Derwent Water and
+Grasmere, UK Centre for Ecology & Hydrology lake data (© UK Centre for Ecology & Hydrology), all under the Open
+Government Licence v3.0.
+
 ## Other data
 
 The other data sources, their licences and the credits they ask for are listed on the site's terms

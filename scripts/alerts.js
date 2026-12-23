@@ -12,7 +12,7 @@ const L = require(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'levels.j
 // `official` holds the compact form for whoever reads the file.
 const EA = require(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'eatoday.js'));
 const officialAction = s => { const b = EA.eaTodayBrief(s);
-  return b ? `Official: ${b}. ${EA.eaTodayFirst(s)}; the level is SwimSignal's sewage forecast only.` : ''; };   // follow only a restricting notice
+  return b ? `${EA.eaTodayLead(s)}: ${b}. ${EA.eaTodayFirst(s)}; the level is SwimSignal's sewage forecast only.` : ''; };   // follow only a restricting notice
 
 const [src, out, root] = process.argv.slice(2);
 if (!src || !out || !root || !root.endsWith('/')) {
@@ -68,9 +68,11 @@ const spots = {};
 for (const s of data.spots) {
   const level = L.level(s), b = best(s);
   const clears = L.clearWords(s);   // "The spills upstream should have passed and died off by Saturday 22:47."
-  const official = EA.eaTodayBrief(s);
+  // `official` is an official notice only: a change in it sends a message (push/src/index.js, newAdvice), and local advice,
+  // which stands all year, is no news. It still leads `action`, and still stops a "back to low" message.
+  const official = EA.eaTodayBrief({ official: s.official }), la = { local_advice: s.local_advice }, local = EA.eaTodayBrief(la) && `${EA.eaTodayLead(la)}: ${EA.eaTodayBrief(la)}`;
   spots[s.id] = { name: s.name, rank: L.rank(level), level, headline: L.headline(s), action: officialAction(s) || L.levelAction(s), ...(clears ? { clears } : {}),
-    ...(official ? { official } : {}), ...(official && EA.eaTodayRestricts(s) ? { official_restricts: true } : {}),
+    ...(official ? { official } : {}), ...(local ? { local_advice: local } : {}), ...(EA.eaTodayRestricts(s) ? { official_restricts: true } : {}),
     url: PAGE_ID.test(s.id) ? `${root}spot/${s.id}/` : `${root}?spot=${encodeURIComponent(s.id)}`, ...(b ? { best: b } : {}),
     ...(L.daily(s) ? { days: daysOf(s) } : {}) };
   if (suitsOn && L.daily(s)) { const light = lightOf(s), water = waterOf(s);
@@ -86,4 +88,6 @@ fs.writeFileSync(out, JSON.stringify({ generated_at: data.generated_at, ...(data
   // sends one only in the same build that offers it on the page and says it in the privacy notice (push/src/clears.js).
   ...(data.push && data.push.clears === true ? { clear_alerts: true } : {}),
   // suit_alerts: the build turned on days that suit you (spots.json push.suits, DIPCAST_PUSH_SUITS), with the same rule.
-  ...(suitsOn ? { suit_alerts: true } : {}), dates, words, spots }));
+  ...(suitsOn ? { suit_alerts: true } : {}),
+  // watch_alerts: the build turned on Watch my swims (spots.json push.watch, DIPCAST_PUSH_WATCH), with the same rule.
+  ...(data.push && data.push.watch === true ? { watch_alerts: true } : {}), dates, words, spots }));

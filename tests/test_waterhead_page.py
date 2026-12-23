@@ -82,3 +82,17 @@ def test_other_spots_on_the_samples_water_body_link_them_as_elsewhere(tmp_path):
     assert far["elsewhere"] is True and 4 < far["km"] < 6 and "data" not in far   # its timeline shows no samples as its own
     assert "elsewhere" not in spots["osm-windermere-waterhead"] and spots["osm-windermere-waterhead"]["data"]
     assert far["samples"] == spots["osm-windermere-waterhead"]["samples"] == 59
+
+
+def test_a_place_with_published_samples_carries_them_in_its_own_file(tmp_path):
+    """22 Dec 2026: Waterhead's page said "SwimSignal holds no laboratory sample for this place" beside 59 published ones."""
+    bs = _mod("build_site")
+    results = [{"id": "osm-windermere-waterhead"}, {"id": "avon-warleigh-weir"}, {"id": "bw-ukd1203-45650"}]
+    assert bs.attach_local_samples(results) == 2
+    here, along, other = (r.get("local_samples") for r in results)
+    assert here["samples"] == 59 and here["last"] == "2026-10-12" and "data" not in here
+    assert along["direction"] == "downstream" and along["along_m"] == 51 and along["by"] == "Wessex Water"
+    assert other is None   # Millerground: Waterhead's samples are another place's
+    assert "local_samples" in bs.DETAIL_FIELDS
+    none = [{"id": "osm-windermere-waterhead"}]
+    assert bs.attach_local_samples(none, wet=tmp_path / "x.json", wessex=tmp_path / "y.json") == 0 and "local_samples" not in none[0]

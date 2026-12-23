@@ -1,0 +1,98 @@
+"""monitoring/launch_monitor.py: one alert per fault, one recovery notice, and no network."""
+
+import datetime as dt
+import importlib.util
+import pathlib
+
+spec = importlib.util.spec_from_file_location(
+    "launch_monitor", pathlib.Path(__file__).resolve().parents[1] / "monitoring" / "launch_monitor.py")
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+AT = dt.datetime(2026, 12, 25, 12, tzinfo=dt.timezone.utc)
+
+
+class Issues:
+    def __init__(self):
+        self.open, self.calls = {}, []
+
+    def __call__(self, method, path, body=None):
+        if method == "GET":
+            return [{"title": t, "number": n} for t, n in self.open.items()]
+        self.calls.append((method, path))
+        if path == "issues":
+            self.open[body["title"]] = len(self.calls)
+        elif method == "PATCH":
+            self.open = {t: n for t, n in self.open.items() if n != int(path.split("/")[1])}
+
+
+def test_a_lasting_fault_alerts_once_then_reports_recovery():
+    api = Issues()
+    for _ in range(3):
+        m.notify({"homepage": ["down"]}, api, AT)
+    assert api.calls == [("POST", "issues")]
+    m.notify({"homepage": []}, api, AT)
+    m.notify({"homepage": []}, api, AT)
+    assert api.calls[1:] == [("POST", "issues/1/comments"), ("PATCH", "issues/1")]
+
+
+def test_not_checked_leaves_an_alert_open():
+    api = Issues()
+    m.notify({"homepage": ["down"]}, api, AT)
+    m.notify({"homepage": None}, api, AT)
+    assert api.open
+
+
+def test_links_follow_base_href():
+    pages = {"spot/a/": '<base href="../../"><a href="about.html">x</a>'}
+    asked = []
+
+    def get(url, tries=3, headers=None):
+        asked.append(url)
+        return pages.get(url.removeprefix(m.SITE), "").encode()
+
+    m.check_links(m.Site(get), AT)
+    assert m.SITE + "about.html" in asked and m.SITE + "spot/a/about.html" not in asked
+
+
+def test_a_lost_notice_is_a_problem():
+    approval = {"spot_id": "a", "line": "Advice against bathing"}
+
+    def get(url, tries=3, headers=None):
+        return b'{"spots": [{"id": "a"}]}'
+
+    assert "lost the notice" in m.check_warnings(m.Site(get), AT, [approval])[0]
+
+
+def test_a_check_that_cannot_run_is_a_problem():
+    def get(url, tries=3, headers=None):
+        raise RuntimeError("HTTP 500")
+
+    assert "could not run" in m.run(["homepage"], m.Site(get), AT)["homepage"][0]
+
+
+def test_a_beach_page_without_current_waves_is_a_problem():
+    def page(attr):
+        return m.Site(lambda url, tries=3, headers=None: f"<section {attr}></section>".encode())
+
+    begin = int(dt.datetime(2026, 12, 25, tzinfo=dt.timezone.utc).timestamp())
+    data = 'data-co="{&quot;start&quot;:%d,&quot;hours&quot;:%d}"'
+    assert m.check_beach(page(data % (begin, 48)), AT) == []
+    assert "only until 25 Dec 00:00" in m.check_beach(page(data % (begin - 172800, 48)), AT)[0]
+    assert "no waves by the hour" in m.check_beach(page(""), AT)[0]
+
+
+def test_a_failed_call_to_github_does_not_end_the_loop(monkeypatch):
+    """A read that times out or a dropped connection is not a URLError; it ended the job until 23 December."""
+    errors = [TimeoutError("read"), ConnectionResetError(), m.http.client.IncompleteRead(b""), ValueError("not JSON")]
+    clock, rounds = [0.0], []
+
+    def one_round(names):
+        rounds.append(names)
+        raise errors[len(rounds) - 1]
+
+    monkeypatch.setattr(m, "round_", one_round)
+    monkeypatch.setattr(m, "now", lambda: AT)
+    monkeypatch.setattr(m.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(m.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    assert m.loop(60) is True and len(rounds) == 4

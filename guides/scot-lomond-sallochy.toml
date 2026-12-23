@@ -1,7 +1,20 @@
-# Sallochy, Loch Lomond. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Sallochy, Loch Lomond. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The Sallochy car park is on the left, 9 miles from Drymen on the Rowardennan road (G63 0AW)."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/sallochy/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "toilets"
+text = "There are public toilets. They were closed for the winter when this was checked."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/sallochy/visitor-information"
+source_name = "Forestry and Land Scotland"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 89 m from the spot's pin, its camera 92 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

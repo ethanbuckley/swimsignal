@@ -384,9 +384,9 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const ans = document.querySelector('.nx-answer'), best = ans.querySelector('.nx-best h3').textContent, tag = ans.querySelector('.nx-tag').textContent;
         if (/Henley/.test(best)) return 'a place under advice against bathing is the first suggestion';
         if (!/^(Nearest|Lowest)/.test(tag)) return 'the first suggestion does not say what it was ranked on: ' + tag;
-        const offered = [...ans.querySelectorAll('.nx-list')].filter(l => !/Under official advice/.test((l.previousElementSibling || {}).textContent || ''));
+        const offered = [...ans.querySelectorAll('.nx-list')].filter(l => !/Swimming advised against or not permitted/.test((l.previousElementSibling || {}).textContent || ''));
         if (offered.some(l => /Henley/.test(l.textContent))) return 'a place under advice against bathing is offered as plan B or within reach';
-        const apart = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
+        const apart = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Swimming advised against or not permitted');
         const row = apart && apart.nextElementSibling;
         if (!row || !/Henley/.test(row.textContent) || !row.querySelector('.nx-notice.restricts')) return 'the place under advice is not listed with its advice';
         const map = document.querySelector('.nx-tabs a[href*="view=map"]'), go = ans.querySelector('[data-do=plan-map]');
@@ -414,8 +414,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         if (!ans) return 'no answer drawn';
         const offered = [...ans.querySelectorAll('.bet .bet-h a, h3 + ul.also:not(.advised) li > a')].map(a => a.getAttribute('href'));
         if (offered.some(h => h.includes('thames-henley'))) return 'Henley, under advice, is suggested: ' + offered.join();
-        const h3 = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
-        if (!h3) return 'no "Under official advice" list';
+        const h3 = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Swimming advised against or not permitted');
+        if (!h3) return 'no "Swimming advised against or not permitted" list';
         const li = [...h3.nextElementSibling.querySelectorAll('li')].find(l => l.querySelector('a[href*="thames-henley"]'));
         return (li && /Official advice:/.test(li.textContent)) || 'Henley is not listed with its advice'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));

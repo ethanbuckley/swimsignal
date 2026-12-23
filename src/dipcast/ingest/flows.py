@@ -66,6 +66,8 @@ class RiverState:
     observed_at: str | None
     rloi: str | None = None   # the station's id on check-for-flooding.service.gov.uk, for a link
     measure: str | None = None   # the level measure's id ("F1903-level-stage-i-15_min-m"), for its recent readings
+    record_low: float | None = None   # the lowest and highest the EA holds for the gauge (level_history.trusted)
+    record_high: float | None = None
 
     @property
     def index(self) -> float | None:
@@ -250,6 +252,7 @@ def station_pick(lat: float, lon: float, dist_km: int = 15, river: str | None = 
     return {"ref": ref, "station": s.get("label", ref), "river": s.get("riverName"),
             "lat": float(s["lat"]), "lon": float(s["long"]),
             "typical_low": _num(scale.get("typicalRangeLow")), "typical_high": _num(scale.get("typicalRangeHigh")),
+            "record_low": _num(scale.get("minOnRecord")), "record_high": _num(scale.get("maxOnRecord")),
             "rloi": str(rloi) if rloi not in (None, "") else None, "measures": _level_measures(s), "complete": complete}
 
 
@@ -275,7 +278,8 @@ def river_state(pick: dict, readings: dict[str, tuple[str | None, float]]) -> Ri
     observed, level = readings[measure] if measure else (None, None)
     return RiverState(station=pick["station"], river=pick["river"], lat=pick["lat"], lon=pick["lon"],
                       level_m=level, typical_low=pick["typical_low"], typical_high=pick["typical_high"],
-                      observed_at=observed, rloi=pick["rloi"], measure=measure)
+                      observed_at=observed, rloi=pick["rloi"], measure=measure,
+                      record_low=pick.get("record_low"), record_high=pick.get("record_high"))
 
 
 LATEST_TIMEOUT_S = 30.0   # one answer for every level gauge in England: 1.3 MB in about 3 s on 3 Oct 2026

@@ -118,6 +118,7 @@ def export(folder: Path, spots, net, ov, inputs: dict[str, str], say=print) -> d
         ovs = []
         for o in up.sort_values("weight", ascending=False).itertuples(index=False):
             d = {v: getattr(o, k, None) for k, v in cols.items()}
+            d = {k: None if v is None or v != v else v for k, v in d.items()}   # an unnamed overflow is NaN, which JSON does not have
             d["distance_km"] = round(float(o.distance_m + getattr(o, "lake_distance_m", 0.0)) / 1000, 2)
             d["lake_km"] = round(float(getattr(o, "lake_distance_m", 0.0)) / 1000, 2)
             for k in ("travel_h", "weight", "decay", "dilution", "spills_a_year"):
@@ -130,7 +131,7 @@ def export(folder: Path, spots, net, ov, inputs: dict[str, str], say=print) -> d
         px, py = bng_to_lonlat(pin.x, pin.y)
         out = {**rec, "pin": {"mode": pin.mode, "lon": round(px, ROUND), "lat": round(py, ROUND)},
                "overflows": ovs, "lines": lines}
-        (folder / f"{r.id}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
+        (folder / f"{r.id}.json").write_text(json.dumps(out, separators=(",", ":"), allow_nan=False) + "\n")
         rec.update({"mode": pin.mode, "overflows": len(ovs), "with_path": sum(1 for o in up.get("link_id", []) if o in links),
                     "nearest_h": min((o["travel_h"] for o in ovs if o["travel_h"] is not None), default=None),
                     "total_weight": round(sum(o["weight"] or 0 for o in ovs), 4)})
@@ -144,7 +145,7 @@ def export(folder: Path, spots, net, ov, inputs: dict[str, str], say=print) -> d
             "credit": ["Contains OS data © Crown copyright and database right 2026 (OS Open Rivers, OGL v3.0)",
                        "Overflow positions and annual spill counts: Environment Agency Event Duration Monitoring returns, OGL v3.0"],
             "simplify_m": SIMPLIFY_M, "seconds": round(time.time() - t0), "spots": index}
-    (folder / "index.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (folder / "index.json").write_text(json.dumps(meta, indent=1, allow_nan=False) + "\n")
     say(f"done: {len(index)} spots, {sum(1 for x in index if 'error' in x)} errors, {time.time() - t0:.0f}s")
     return meta
 

@@ -104,9 +104,15 @@
     let li = D.lakes.findIndex(l => l.id === want || l.spot === want), note = '';
     if (li < 0) {
       li = Math.max(0, D.lakes.reduce((b, l, i) => (D.read.by_water_body[l.water_body] ?? -1) > (D.read.by_water_body[D.lakes[b].water_body] ?? -1) ? i : b, 0));
-      if (want) note = `This exhibit has no lake "${want}", so ${D.lakes[li].name} is shown.`;
+      if (want) note = `This page has no lake "${want}", so ${D.lakes[li].name} is shown.`;
     }
     show(li, +h.get('season') || null, note);
+    if (want && !note) {
+      const mine = D.checks.lake.map((l, i) => (l === li ? i : -1)).filter(i => i >= 0), seen = mine.filter(i => D.checks.level[i] >= 1).length;
+      LAB.atPlace({ id: D.lakes[li].spot, name: D.lakes[li].name, title: 'How often has algae been seen here?', sections: ['s-lake'],
+        say: `The Environment Agency's sampler saw algae on ${seen} of ${mine.length} visits since 2020.`,
+        limit: 'What the sampler saw on the day, not a test for toxins. Our weather model for algae is not used in any forecast.' });
+    }
     let t;
     addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => chart(rowsOf(cur.lake, cur.season), cur.season), 150); });
   }

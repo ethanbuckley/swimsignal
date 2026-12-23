@@ -1,7 +1,42 @@
-# River Fowey, Golitha Falls. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# River Fowey, Golitha Falls. Desk check of the publishers' own pages, 8 December 2026; none was checked on site.
+# Added on 23 December 2026. That day is the oldest of the copies read, so it is the day given here.
+checked = 2026-12-08
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "There is a car park opposite the reserve's entrance."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+source_name = "Natural England"
+
+[[fact]]
+topic = "transport"
+text = "The nearest station is Liskeard. Buses run from Liskeard to St Cleer."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+source_name = "Natural England"
+
+[[fact]]
+topic = "path"
+text = "A flat path of about 0.6 km leads to the viewing area for the falls. Other paths are steeper and rougher."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+source_name = "Natural England"
+
+[[fact]]
+topic = "fees"
+text = "Entry is free. There is a voluntary suggested charge for parking, through the RingGo app."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+source_name = "Natural England"
+
+[[fact]]
+topic = "hours"
+text = "The reserve is open at all hours. Natural England asks for extra care after heavy rain, and says phone signal can be patchy."
+status = "confirmed"
+source = "https://www.gov.uk/government/publications/cornwalls-national-nature-reserves/cornwalls-nature-reserves"
+source_name = "Natural England"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 42 m from the spot's pin, its camera 19 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

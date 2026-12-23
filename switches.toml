@@ -40,6 +40,11 @@ DIPCAST_SEA_TEMP_AHEAD = "1"
 # pull, in that record). "1".
 DIPCAST_WAVES_AHEAD = ""
 
+# Waves, wind and the tide's shape by the hour on UK beach pages, today and tomorrow
+# (docs/COAST-HOURS-2026-12.md). Reads about 200 MB a day from Copernicus Marine's open store. "1".
+# On since 22 Dec 2026 (Ethan: "yes" to going live once checks pass).
+DIPCAST_COAST_HOURS = "1"
+
 # --- Observations: allowed as honest observation features, dated, never part of a forecast --------------------------
 
 # A dated Landsat surface-temperature reading on lake places (docs/LAKE-SAT-READING-2026-12.md, PR #980). "1".
@@ -75,6 +80,10 @@ DIPCAST_NI_PREDICTIONS = ""
 
 # Days-that-suit-you alerts (push Worker, PR #974). "1".
 DIPCAST_PUSH_SUITS = ""
+
+# Watch my swims: one message when a saved place changes (push/README.md). "1", or "river" to send the river's level
+# words too, at the gauges looked at (src/dipcast/watch.py).
+DIPCAST_PUSH_WATCH = "1"
 
 # Club widget's view count (actions Worker, PR #975). "1".
 DIPCAST_EMBED_COUNT = ""

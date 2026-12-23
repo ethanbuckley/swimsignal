@@ -133,6 +133,25 @@ def _short_day(iso) -> str:
 
 def _shown_items(spot: dict) -> list[dict]:
     """The notices a page shows (eatoday.js eaTodayAdvice): a line, a publisher, a known state and a real day."""
+    return _notices(spot) + _local(spot)
+
+
+# What a place's own council, park authority or owner says, by kind (src/dipcast/local_advice.py; eatoday.js EA_TODAY_LOCAL).
+LOCAL_LEAD = {"advice": "Local advice", "restricted": "Local rule", "request": "Owner's request"}
+
+
+def _local(spot: dict) -> list[dict]:
+    a = spot.get("local_advice")
+    ok = isinstance(a, dict) and a.get("kind") in LOCAL_LEAD and all(a.get(k) for k in ("line", "brief", "by")) and _short_day(a.get("checked"))
+    return [{**a, "publisher": a["by"], "state": "checked", "restricts": True, "local": True}] if ok else []
+
+
+def official_lead(spot: dict) -> str:
+    """The word before official_brief: "Official", or for local advice alone its own name (eatoday.js eaTodayLead)."""
+    return LOCAL_LEAD[spot["local_advice"]["kind"]] if _local(spot) and not _notices(spot) else "Official"
+
+
+def _notices(spot: dict) -> list[dict]:
     return [o for o in (spot.get("official") or []) if isinstance(o, dict) and isinstance(o.get("line"), str) and o["line"]
             and isinstance(o.get("publisher"), str) and o["publisher"] and o.get("state") in OFFICIAL_STATES
             and _short_day(o.get("checked"))]
@@ -150,6 +169,8 @@ def official_brief(spot: dict) -> str:
     if not items:
         return ""
     o = items[0]
+    if o.get("local"):
+        return f"{o['brief']} · checked {_short_day(o['checked'])}"
     said = re.sub(r"\s+since\s.*$", "", re.sub(r"^[^:]*:\s*", "", o["line"], count=1), count=1)   # the cause stays
     who = "EA" if o["publisher"] == "Environment Agency" else o["publisher"]
     since, checked = _short_day(o.get("since")), _short_day(o["checked"])
@@ -159,11 +180,22 @@ def official_brief(spot: dict) -> str:
     return " · ".join(p for p in parts if p)
 
 
+def official_card(spot: dict) -> str:
+    """official_brief as a card takes it: local advice carries its own name in front, so `led` leaves out "Official"."""
+    o = official_brief(spot)
+    return o if official_lead(spot) == "Official" else f"{official_lead(spot)}: {o}"
+
+
+def led(brief: str) -> str:
+    """"Official: EA advice against bathing" or "Local advice: Oxford City Council advises against swimming here"."""
+    return brief if brief.startswith(tuple(f"{x}: " for x in LOCAL_LEAD.values())) else f"Official: {brief}"
+
+
 def official_words(brief: str, restricts: bool) -> str:
     """The notice as a card or caption says it, apart from the level: "Follow it first" only where it restricts
     swimming (official_restricts), else "Read the official notice first", as eatoday.js eaTodayFirst."""
     ask = "Follow it first" if restricts else "Read the official notice first"
-    return f"Official: {brief}. {ask}; the level is SwimSignal's sewage forecast only."
+    return f"{led(brief)}. {ask}; the level is SwimSignal's sewage forecast only."
 
 
 def and_list(words: list[str]) -> str:
@@ -691,7 +723,7 @@ def draw_spot(name: str, where: str, level: str | None, headline: str, generated
     short = official.split(" · checked")[0].split(" · not re-checked")[0] if official else ""
     tries = [(s, True, official) for s in (60, 52, 44)] + ([(44, True, short), (44, False, short)] if official else [])
     for size, show_where, o in tries:
-        said = f"Official: {o}." if o else ""
+        said = f"{led(o)}." if o else ""
         said_h = len(wrap(draw, said, said_f, width - 44)) * lh(said_f) + 10 if said else 0
         name_f = font("serif", size)
         lines = wrap(draw, name, name_f, width)
@@ -727,13 +759,13 @@ def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generate
         if not a or not re.fullmatch(r"[A-Za-z0-9_-]+", str(s["id"])):
             continue
         try:
-            o = official_brief(s)
+            o = official_card(s)
             draw_spot(s["name"], spot_where(s), a.get("level"), a.get("headline") or "", generated_at, o).save(
                 out / f"{s['id']}.png", "PNG", optimize=True)
             first = "Follow it first" if official_restricts(s) else "Read the official notice first"
             says = (f"{a.get('headline')}. {issued(generated_at)}." if a.get("level") in PLAIN
                     else f"{SHARE_FORECAST}. {SHARE_OPEN}")
-            made[s["id"]] = f"{s['name']}: {f'Official: {o}. {first}. ' if o else ''}{says}"
+            made[s["id"]] = f"{s['name']}: {f'{led(o)}. {first}. ' if o else ''}{says}"
         except Exception as e:  # noqa: BLE001 - one card must not stop the others, or the site
             log.warning("share card for %s not made: %s", s["id"], e)
     return made
@@ -811,7 +843,7 @@ def write_cards(out: Path, spots: list[dict], alerts: dict | None, generated_at:
     else:
         for area in areas:
             try:
-                card = weekend_card(area, levels, days, {s["id"]: (official_brief(s), official_restricts(s)) for s in spots})
+                card = weekend_card(area, levels, days, {s["id"]: (official_card(s), official_restricts(s)) for s in spots})
                 if card is None:
                     warnings.append(f"card {area.slug}: none of its spots is in the forecast")
                     continue

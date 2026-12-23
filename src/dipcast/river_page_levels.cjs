@@ -16,6 +16,6 @@ for (const s of lite.spots) {
   out[s.id] = { name: s.name, river: s.river || null, kind: s.kind, trial: s.trial || null, lat: s.lat, lon: s.lon,
                 level: days.length ? days[0].level : null, days };
   const official = EA.eaTodayBrief(s);
-  if (official) out[s.id].official = `Official: ${official}. ${EA.eaTodayFirst(s)}.`;
+  if (official) out[s.id].official = `${EA.eaTodayLead(s)}: ${official}. ${EA.eaTodayFirst(s)}.`;
 }
 process.stdout.write(JSON.stringify(out));

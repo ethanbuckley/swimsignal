@@ -1,7 +1,20 @@
-# Loch Lubnaig, south end. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Loch Lubnaig, south end. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "There is a National Park car park at Loch Lubnaig (South)."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/car-parks-visitor-facilities/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
+
+[[fact]]
+topic = "toilets"
+text = "The National Park Authority lists toilets at the Loch Lubnaig (South) car park, and gives no hours for them."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/car-parks-visitor-facilities/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 78 m from the spot's pin, its camera 53 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

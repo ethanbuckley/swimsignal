@@ -16,6 +16,8 @@ const env = {
   SITE_URL: site, ALLOWED_ORIGIN: process.env.ALLOWED_ORIGIN || new URL(site).origin,
   ADMIN_TOKEN: process.env.ADMIN_TOKEN || 'local-admin-token',
   ILLNESS_REPORTS: process.env.ILLNESS_REPORTS || 'off',
+  REVIEW_STARS: process.env.REVIEW_STARS || 'on',
+  TODAY_REPORTS: process.env.TODAY_REPORTS || 'on',
   PARTNER_SAMPLES: process.env.PARTNER_SAMPLES || 'off',
 };
 

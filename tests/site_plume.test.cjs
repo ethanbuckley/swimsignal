@@ -127,3 +127,13 @@ test('the page asks for plume.js only near the screen, and has no motion under r
   assert.match(src, /if \(still\) play\.hidden = true/);
   for (const bad of ['box-shadow', 'linear-gradient', 'text-transform', 'letter-spacing']) assert.ok(!P.PLUME_CSS.includes(bad), bad);
 });
+
+test('the foot counts an overflow drawn for an earlier spill whose feed has since gone quiet', () => {
+  // Ilkley, 22 December 2026: the slider's line said one overflow had no current reading, the foot that every one had.
+  const doc = { pin: [54, -2], overflows: [], gaps: [] }, live = { live: { n: 7 } };
+  const one = P.plumeTile({ id: 'x' }, doc, { overflows: [row([ended], { state: 'stale' }), row([ended], { site_id: 'B', state: 'live' })], quiet: live }, GEN, GEN);
+  assert.doesNotMatch(one, /Every counted overflow/);
+  assert.match(one, /1 counted overflow has no current reading/);
+  // A state the file does not list does not wipe out the ones before it.
+  assert.equal(P.plumeDark({ overflows: [], quiet: { ...live, stale: { n: 2 } } }), 2);
+});

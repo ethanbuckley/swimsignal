@@ -156,8 +156,8 @@ def test_a_profile_page_has_the_same_link_preview_tags_as_the_other_pages(tmp_pa
     assert tags["og:title"] == title == "Overflow history: Wharfe & Ilkley · SwimSignal"   # escaped once in the HTML
     assert tags["og:description"] == description and "2021 to 2025" in description
     assert tags["og:url"] == canonical == "https://example.org/spot/wharfe-ilkley/profile/"
-    assert tags["og:image"] == "https://example.org/icons/og.png" and tags["og:image"] == other["og:image"]
-    assert (bs.TEMPLATE.parent / "icons" / "og.png").exists()
+    assert tags["og:image"] == "https://example.org/icons/share.jpg" and tags["og:image"] == other["og:image"]
+    assert (bs.TEMPLATE.parent / "icons" / "share.jpg").exists()
     assert "cards/spot/" not in page   # never the spot's card with today's level
     for words in (tags["og:title"], tags["og:description"]):
         assert not re.search(r"\b(risk|safe|today|right now|forecast)\b", words, re.I), words
@@ -260,8 +260,8 @@ def test_the_clubs_page_fills_its_warning_figures_from_the_live_scores(tmp_path)
     # The About page's "How good it is" gives the same figures (5 Nov 2026: it gave none), since 5 Dec 2026 as two
     # figures over its words, which then leave the two shares out so each is said once.
     about = (tmp_path / "about.html").read_text()
-    assert ('<dl class="figs two"><div><dt>17%</dt><dd>of spills warned of, at the high risk line</dd></div>'
-            '<div><dt>40%</dt><dd>of its warnings followed by a spill</dd></div></dl>') in about
+    assert ('<dl class="figs two"><div style="--share:17%"><dt>17%</dt><dd>of spills warned of, at the high risk line</dd></div>'
+            '<div style="--share:40%"><dt>40%</dt><dd>of its warnings followed by a spill</dd></div></dl>') in about
     assert ("It misses most spills. Its live scores cover 10 days between 29 September and 10 October 2026. 208 of the 223 "
             "warnings that came true were at United Utilities") in text(about)
     assert "about one in six" not in text(about) and "WARN_FIGS" not in about

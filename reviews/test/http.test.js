@@ -7,7 +7,7 @@ import { FakeD1, FakeKV, hasBytes, jpeg } from './helpers.js';
 const ORIGIN = 'https://swimsignal.co.uk';
 const BASE = 'https://swimsignal-reviews.example.workers.dev';
 const ADMIN = 'an-admin-token-long-enough-to-guess-never';
-const makeEnv = (extra = {}) => ({ DB: new FakeD1(), PHOTOS: new FakeKV(), ALLOWED_ORIGIN: ORIGIN, SITE_URL: 'https://swimsignal.co.uk/', ADMIN_TOKEN: ADMIN, ...extra });
+const makeEnv = (extra = {}) => ({ DB: new FakeD1(), PHOTOS: new FakeKV(), ALLOWED_ORIGIN: ORIGIN, SITE_URL: 'https://swimsignal.co.uk/', ADMIN_TOKEN: ADMIN, REVIEW_STARS: 'on', ...extra });
 const today = new Date().toISOString().slice(0, 10);
 
 // A review as the page sends it: a multipart form, with its length, as a browser sends one.
@@ -147,8 +147,9 @@ test('the queue needs the admin token, and publishing makes a review public', as
   const pub = await (await get(env, '/published')).json();
   assert.equal(pub.reviews.length, 1);
   const r = pub.reviews[0];
-  assert.deepEqual(Object.keys(r).sort(), ['again', 'id', 'name', 'photos', 'published_at', 'spot', 'swam_on', 'text']);
+  assert.deepEqual(Object.keys(r).sort(), ['again', 'id', 'name', 'photos', 'published_at', 'spot', 'stars', 'swam_on', 'text']);
   assert.equal(r.again, true);
+  assert.equal(r.stars, null, 'a review sent without stars has none');
   assert.deepEqual(r.photos, [{ w: 1280, h: 960, tw: 320, th: 240 }]);
   const photo = await get(env, `/photos/${id}-0.jpg`);
   assert.equal(photo.status, 200);
@@ -375,4 +376,41 @@ test('abandoned uploads are cleaned after an hour, while active uploads and live
   await cleanAbandonedPhotos(env);
   assert.deepEqual(env.DB.rows('SELECT id FROM photo_storage ORDER BY id').map(r => r.id).sort(), [id, active].sort());
   assert.equal(env.PHOTOS.map.size, 2);
+});
+
+test('stars are kept from one to five, may be left out, and are public only once published', async () => {
+  const env = makeEnv();
+  for (const stars of ['0', '6', '4.5', 'five', '-1']) assert.equal((await send(env, { ...REVIEW, stars })).status, 400, stars);
+  assert.equal(env.DB.rows('SELECT count(*) AS n FROM reviews')[0].n, 0);
+  const { id } = await (await send(env, { ...REVIEW, stars: '4' })).json();
+  assert.equal(env.DB.rows('SELECT stars FROM reviews')[0].stars, 4);
+  await publish(env, id);
+  const pub = await (await get(env, '/published')).json();
+  assert.equal(pub.review_stars, true);
+  assert.equal(pub.reviews[0].stars, 4);
+});
+
+test('deployed before its migration, reviews are still taken, and the site is not told to ask for stars', async () => {
+  const env = makeEnv();
+  env.DB.db.exec('ALTER TABLE reviews DROP COLUMN stars');
+  const res = await send(env, { ...REVIEW, stars: '4' });
+  assert.equal(res.status, 201);
+  await publish(env, (await res.json()).id);
+  const pub = await (await get(env, '/published')).json();
+  assert.equal(pub.review_stars, false);
+  assert.equal(pub.reviews[0].stars, null);
+});
+
+test('the operator sees which waiting reviews may say the water was clean or safe', async () => {
+  const env = makeEnv();
+  for (const text of ['The water is perfectly safe.', 'I got ill the day after.', 'Shingle, then it drops off. Busy by ten.']) await send(env, { ...REVIEW, text });
+  const q = await (await get(env, '/admin/queue', ADMIN)).json();
+  assert.deepEqual(q.pending.map((r) => r.check === true), [true, true, false]);
+});
+
+test('with stars off, reviews are taken as before and none is kept', async () => {
+  const env = makeEnv({ REVIEW_STARS: 'off' });
+  await send(env, { ...REVIEW, stars: '4' });
+  assert.equal(env.DB.rows('SELECT stars FROM reviews')[0].stars, null);
+  assert.equal((await (await get(env, '/published')).json()).review_stars, false);
 });

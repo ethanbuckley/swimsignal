@@ -138,7 +138,7 @@ const LAB = (() => {
   // A file that would not load: said in the opening, in place of the answer, never a blank page. From the repository the
   // usual cause is a server started in the wrong folder (README.md beside this page).
   function failed(el, err) {
-    el.innerHTML = `<p class="say">This exhibit's data could not be loaded${err && err.message ? ` (${esc(err.message)})` : ''}.</p><p>Reload the page to try again. The parts below that need it stay empty.</p>`;
+    el.innerHTML = `<p class="say">This page's data could not be loaded${err && err.message ? ` (${esc(err.message)})` : ''}.</p><p>Reload the page to try again. The parts below that need it stay empty.</p>`;
     ready();
   }
 
@@ -166,14 +166,43 @@ const LAB = (() => {
     const sec = document.createElement('section');
     sec.className = 'places-in';
     sec.setAttribute('aria-labelledby', 'places-in-h');
-    sec.innerHTML = `<h2 id="places-in-h">${rows.length} ${rows.length === 1 ? 'place' : 'places'} in this exhibit</h2>`
-      + `<p class="meta">Each name opens that place's forecast for today. "Here" shows the place in this exhibit.</p>`
-      + `<ul>${rows.map(([id, name, href]) => `<li><a href="${esc(spotURL(id))}">${esc(name)}</a>${href.includes('#') ? ` <a class="here" href="${esc(new URL(href, root).href)}" aria-label="${esc(name)} in this exhibit">Here</a>` : ''}</li>`).join('')}</ul>`;
+    sec.innerHTML = `<h2 id="places-in-h">${rows.length} ${rows.length === 1 ? 'place' : 'places'} on this page</h2>`
+      + `<p class="meta">Each name opens that place's forecast for today. "Here" shows what this page has on it.</p>`
+      + `<ul>${rows.map(([id, name, href]) => `<li><a href="${esc(spotURL(id))}">${esc(name)}</a>${href.includes('#') ? ` <a class="here" href="${esc(new URL(href, root).href)}" aria-label="${esc(name)} on this page">Here</a>` : ''}</li>`).join('')}</ul>`;
     pager.before(sec);
     // a link to this page with another place's hash: the exhibit reads its hash once, so load it afresh
     sec.addEventListener('click', e => { const a = e.target.closest('a.here'); if (a) { e.preventDefault(); location.href = a.href; location.reload(); } });
   }
   places();
 
-  return { esc, day, noteW, dots, loadOutline, drawMap, answer, failed, spotURL, placesDoc, credit: () => OUTLINE && OUTLINE.credit };
+  // ---------------------------------------------------------------- opened from a place's page (22 December 2026)
+  // A reader who followed a link about their own spot met its name 1,500 to 3,500 px down a phone's page. Now the way
+  // back to it is over the title, then the question about it, its answer and what that answer cannot say, then the
+  // sections about it. What the page says of every spot follows, under its own heading. Only when the address names a
+  // place the page holds. `sections`: ids, in order; none, and only the way back and the name are added.
+  const NUMBER = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+  const words = n => NUMBER[n] || String(n);
+  function atPlace({ id, name, title, say, limit, sections = [] }) {
+    const front = document.querySelector('.front'), h1 = front && front.querySelector('h1'), main = document.querySelector('main'), crumb = document.querySelector('.crumb .wrap');
+    if (!h1 || !main || document.body.classList.contains('at-place')) return;
+    document.body.classList.add('at-place');
+    if (id && crumb) crumb.insertAdjacentHTML('afterbegin', `<a class="to-spot" href="${esc(spotURL(id))}">${crumb.querySelector('svg').outerHTML}${esc(name)}</a>`);
+    h1.insertAdjacentHTML('beforebegin', `<p class="at-name">${esc(name)}</p>`);
+    if (!sections.length) return;
+    const general = h1.textContent;
+    h1.textContent = title;
+    const rest = document.createElement('section');
+    rest.className = 'sec every'; rest.setAttribute('aria-labelledby', 'every-h');
+    rest.innerHTML = `<div class="wrap"><h2 id="every-h">Across every spot: ${esc(general.charAt(0).toLowerCase() + general.slice(1))}</h2><div class="front every-in"></div></div>`;
+    const box = rest.querySelector('.every-in'), col = h1.parentElement;
+    for (const el of [...col.children]) if (el !== h1 && !el.classList.contains('at-name')) box.append(el);
+    for (const el of [...col.parentElement.children]) if (el !== col) box.append(el);
+    h1.insertAdjacentHTML('afterend', `<p class="at-say">${esc(say)}</p>${limit ? `<p class="at-limit">${esc(limit)}</p>` : ''}`);
+    main.prepend(...sections.map(k => document.getElementById(k)).filter(Boolean), rest);
+    // Another place chosen on the page: opened afresh, so the title never speaks of one place over another's figures.
+    const held = () => { const h = new URLSearchParams(location.hash.slice(1)); return ['spot', 'bw', 'lake'].map(k => h.get(k)).join('|'); }, was = held();
+    for (const ev of ['change', 'click']) document.addEventListener(ev, () => setTimeout(() => { if (held() !== was) location.reload(); }, 0));
+  }
+
+  return { atPlace, words, esc, day, noteW, dots, loadOutline, drawMap, answer, failed, spotURL, placesDoc, credit: () => OUTLINE && OUTLINE.credit };
 })();

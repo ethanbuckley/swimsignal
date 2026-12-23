@@ -22,6 +22,6 @@ test('no other river, and no lake, gets it', () => {
 
 test('the Research page lists it with the other exhibits, with its own cover', () => {
   const page = fs.readFileSync(path.join(ROOT, 'src/dipcast/pages/research.html'), 'utf8');
-  assert.match(page, /<li><a href="\/lab\/storm\/"><img src="lab\/assets\/covers\/storm\.jpg"[^>]*><span><small>Exhibit 11<\/small><b>A storm on the Wharfe<\/b>[^<]*Not a live forecast\.<\/span><\/a><\/li>/);
+  assert.match(page, /<li><a href="\/lab\/storm\/"><img src="lab\/assets\/covers\/storm\.jpg"[^>]*><span><b>How does a storm move down a river\?<\/b>[^<]*Not a live forecast\.<\/span><\/a><\/li>/);
   assert.ok(fs.existsSync(path.join(ROOT, 'prototypes/research-lab/assets/covers/storm.jpg')));
 });

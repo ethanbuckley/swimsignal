@@ -1,5 +1,5 @@
 """A water's share card (src/dipcast/water_cards.py; docs/DESIGN.md, "A share picture for each water's page",
-11 December 2026): what the page's tiles say, drawn once for the same words, swapped in for the shared og.png."""
+11 December 2026): what the page's tiles say, drawn once for the same words, swapped in for the shared share.jpg."""
 
 import copy
 import re
@@ -64,10 +64,10 @@ def test_a_card_is_drawn_once_for_the_same_words_and_again_when_they_change(tmp_
 
 def test_the_page_names_its_own_card_in_place_of_the_shared_picture(tmp_path):
     html = page(root=ROOT)
-    assert f'content="{ROOT}icons/og.png"' in html and water_cards.OG_ALT in profile.share_tags("t", "d", ROOT, ROOT)
+    assert f'content="{ROOT}icons/share.jpg"' in html and water_cards.OG_ALT in profile.share_tags("t", "d", ROOT, ROOT)
     src, alt, _ = water_cards.write(tmp_path, "england", SITE, html, None)
     out = water_cards.with_card(html, ROOT, src, alt)
-    assert f'<meta property="og:image" content="{ROOT}{src}">' in out and "icons/og.png" not in out
+    assert f'<meta property="og:image" content="{ROOT}{src}">' in out and "icons/share.jpg" not in out
     assert 'og:image:alt" content="Porthmeor. Bathing water in England.' in out
     assert water_cards.with_card("<html></html>", ROOT, src, alt) == "<html></html>"
 

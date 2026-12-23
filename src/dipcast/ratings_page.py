@@ -85,7 +85,7 @@ def _years(by_year: dict) -> list[str]:
            + (" England has no 2020 row: no ratings were made that year, when the pandemic cut sampling short."
               if "England" in by_year and 2020 not in by_year["England"] and first < 2020 else "") + "</p>"]
     for nation, rows_ in by_year.items():
-        out.append(f'<div class="tw"><table><thead><tr><th scope="col">{nation}</th><th scope="col">Rated</th>'
+        out.append(f'<div class="tw" tabindex="0" role="region" aria-label="{nation}, ratings each year, scrolls sideways"><table><thead><tr><th scope="col">{nation}</th><th scope="col">Rated</th>'
                    + "".join(f'<th scope="col">{v}</th>' for v in ORDER) + '<th scope="col">Poor, share</th></tr></thead><tbody>')
         for y in sorted(rows_, reverse=True):
             c = rows_[y]
@@ -124,7 +124,7 @@ def body(all_rows: list[dict], by_year: dict | None = None) -> str:
     down = [x for x in all_rows if x["before"] and rank[x["now"]] > rank[x["before"]]]
     up = [x for x in all_rows if x["before"] and rank[x["now"]] < rank[x["before"]]]
     first = [x for x in all_rows if not x["before"]]
-    table = ['<div class="tw"><table><thead><tr><th scope="col">Rated waters</th>'
+    table = ['<div class="tw" tabindex="0" role="region" aria-label="Rated waters, scrolls sideways"><table><thead><tr><th scope="col">Rated waters</th>'
              + "".join(f'<th scope="col">{v}</th>' for v in ORDER) + "</tr></thead><tbody>"]
     for key, label in GROUPS:
         part = [x for x in all_rows if x["group"] == key]

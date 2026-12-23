@@ -2,7 +2,7 @@
 // day) the account's other Workers share, and the Origin check can be forged outside a browser. The counts
 // are kept in D1, not KV, so that counting does not spend the allowance it protects: the reviews service's
 // database and its `hits` table (reviews/migrations/0001_reviews.sql), whose daily cron deletes old days.
-export const PER_CONNECTION = 20;   // subscribes a day from one connection
+export const PER_CONNECTION = 60;   // subscribes a day from one connection; phones on one mobile network can share it
 export const FOR_EVERYONE = 300;    // and from all of them together, which leaves the rest of the KV writes
 
 // An IPv4 address whole, an IPv6 one by its first 64 bits (the block one home or phone is given).

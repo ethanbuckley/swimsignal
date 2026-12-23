@@ -12,9 +12,9 @@
 <meta name="description" content="Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a trial, from live sewage-overflow data, rainfall forecasts and the river network. Each bathing water on England's coast and in Wales, Scotland, Northern Ireland and Ireland has its own page too, with its official records.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SwimSignal">
-<meta property="og:title" content="SwimSignal">
+<meta property="og:title" content="SwimSignal · your wild swimming companion">
 <meta property="og:description" content="Will sewage from upstream storm overflows reach this swim spot? Forecasts for river and lake swim spots in England, and some in Scotland as a trial.">
-<meta property="og:image" content="icons/og.png">
+<meta property="og:image" content="icons/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /page-meta -->
 <!-- Add to Home Screen: an icon, a name, and a full-screen window without the browser bars. -->
@@ -2269,7 +2269,7 @@ function alertsCard() {
     + (DATA.push && DATA.push.advice ? ` ${DATA.email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
   let h = `<section class="sec tile" aria-labelledby="alerts-h" id="alerts" data-perm="${alertPerm()}"><h2 class="sec-h" id="alerts-h">Alerts</h2><p class="sub">${what}</p>`;
   if (DATA.push) {
-    const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (DATA.push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (DATA.push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
+    const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (DATA.push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (DATA.push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + (DATA.push.watch === true ? 'Turning on Watch my swims adds only what you choose there and, if you pick a wave height, the list of your saved beaches. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
       + 'You can turn them off here at any time, which deletes what the alert service holds. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html">Privacy notice</a>.';
     const body = canPush() && offlineOff() ? `<p class="small tight">Alerts need the offline copy, which is turned off in this browser. <a href="#your-data">Turn it back on</a> to use them.</p>`
       // Blocked: no button, since the browser refuses without asking; where to allow them instead. The tile is
@@ -2693,7 +2693,8 @@ function waterTile(w, e = null, kind = null, miss = null) {
       // No estimate today because its inputs did not arrive: said, rather than an empty space read as "none needed".
       if (miss && miss.date === today() && (kind === 'river' || kind === 'lake'))
         return { icon: wtIcon(), label: 'Water temperature', fig: '–', unit: 'not estimated today',
-          say: 'No estimate in this update: the air temperatures it is worked out from did not all arrive.', more: 'The next update will try again. An older estimate is not shown as today\'s.' };
+          ...(miss.why === 'height' ? { say: 'No estimate here: the air temperature it would be worked out from is for a hilltop far above this water.', more: 'There is no water sensor here either.' } : {
+          say: 'No estimate in this update: the air temperatures it is worked out from did not all arrive.', more: 'The next update will try again. An older estimate is not shown as today\'s.' }) };
       return null;
     }
     return { icon: wtIcon(), label: 'Water temperature', fig: `${est.temp_c}°`, unit: est.route && est.route !== 'river_model' ? 'C, provisional estimate' : 'C, estimated',
@@ -3493,7 +3494,7 @@ function wrapText(g, text, x, y, maxW, lh) {
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 // The share picture's notice line: '' without one.
 const shareNotice = d => { const o = typeof eaTodayBrief === 'function' ? eaTodayBrief(d) : '';
-  return o ? `Official: ${o}. ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.` : ''; };
+  return o ? `${typeof eaTodayLead === 'function' ? eaTodayLead(d) : 'Official'}: ${o}. ${typeof eaTodayFirst === 'function' ? eaTodayFirst(d) : 'Read the official notice first'}; the level is SwimSignal's sewage forecast only.` : ''; };
 async function shareImage(d) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), F = '"Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', FD = '"Source Serif 4", Georgia, serif';
