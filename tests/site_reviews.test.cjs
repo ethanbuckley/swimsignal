@@ -185,3 +185,27 @@ test('where swimming is advised against, nobody is asked for the first review, a
   assert.doesNotMatch(advised, /first review|data-first|rv-first/); assert.match(advised, /No reviews yet\./);
   assert.match(advised, /<button type="button" class="btn" id="rv-open">Write a review<\/button>/); assert.match(advised, /A person reads every review/);
 });
+
+test('a bathing water\'s page takes reviews: the score after the advice, and no invitation where swimming is advised against', async () => {
+  const src = require('node:fs').readFileSync(require.resolve('../src/dipcast/site/reviews.js'), 'utf8');
+  const draw = async (restricted, spots) => {
+    const el = () => ({ innerHTML: '', kids: [], append(x) { this.kids.push(x); }, setAttribute() {}, removeAttribute() {}, querySelector: () => null, classList: { add() {}, contains: () => true }, isConnected: true });
+    const by = { 'reviews-slot': el(), 'rate-line': el() };
+    const doc = { getElementById: id => by[id] || null, querySelector: () => null, createElement: el };
+    const index = { on: true, submit: 'https://x/', complete: true, review_stars: true, spots };
+    const mount = new Function('document', 'localStorage', 'fetch', 'module', `${src}; return mountReviews;`)(doc, { getItem: () => null, setItem() {} }, async () => ({ ok: true, json: async () => index }), undefined);
+    await mount({ id: 'ukk4305-25700', sea: true, restricted });
+    return { line: by['rate-line'].innerHTML, head: by['reviews-slot'].innerHTML, body: by['reviews-slot'].kids[0].innerHTML };
+  };
+  const none = await draw(false, {});
+  assert.match(none.line, /Be the first/); assert.match(none.body, /Yours would be the first review/); assert.match(none.head, /not a test of the water/);
+  const advised = await draw(true, {});
+  assert.equal(advised.line, ''); assert.match(advised.head, /Read the official advice/); assert.doesNotMatch(advised.body, /first review|primary/);
+  assert.match((await draw(false, { 'ukk4305-25700': [star(1, 4), star(2, 5), star(3, 3)] })).line, /<b>4\.0<\/b>.*3 visitor reviews/);
+});
+
+test('"Show all" works on a page that has no showRest of its own', () => {
+  const rows = [{ hidden: true, focus() { this.on = true; } }, { hidden: true }]; let gone = false;
+  r.reviewRest(rows, { remove() { gone = true; } });
+  assert.deepEqual([rows.map(x => x.hidden), rows[0].on, gone], [[false, false], true, true]);
+});

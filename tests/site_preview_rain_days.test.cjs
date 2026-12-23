@@ -46,9 +46,9 @@ test('the columns: past dark, forecast lighter, today both, and the fetch as a l
   assert.equal((f.match(/class="rd-col /g) || []).length, 12);
   assert.equal((f.match(/rd-col past/g) || []).length, 7);
   assert.equal((f.match(/rd-col ahead/g) || []).length, 4);
-  assert.match(f, /rd-col today"><span class="rd-bar"><i class="rd-ahead"[^>]*><\/i><i class="rd-fallen"[^>]*><\/i><i class="rd-now" style="left:44%">/);
+  assert.match(f, /rd-col today" data-say="Saturday 19 December: [^"]+"><span class="rd-bar"><i class="rd-ahead"[^>]*><\/i><i class="rd-fallen"[^>]*><\/i><i class="rd-now" style="left:44%">/);
   assert.match(f, /<span class="rd-cap" aria-hidden="true"><span style="width:62%">Estimated<\/span><span>Forecast<\/span><\/span>/);   // (7 + 10.5 \/ 24) of 12 days
-  assert.match(f, /role="img" aria-label="Rain each day\. Saturday 12: 4 mm estimated; Sunday 13: 0 mm estimated; Monday 14: 0\.4 mm estimated; /);
+  assert.match(f, /role="img" data-marks="x" aria-label="Rain each day\. Saturday 12: 4 mm estimated; Sunday 13: 0 mm estimated; Monday 14: 0\.4 mm estimated; /);
   assert.match(f, /Saturday 19: 1 mm estimated, then 3 mm forecast; Sunday 20: 9 mm forecast;/);
 });
 

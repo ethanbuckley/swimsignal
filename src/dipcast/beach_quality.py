@@ -37,10 +37,10 @@ def rating_figure(value: str | None, year: int | None, history: list | None) -> 
         return out
     years = list(range(max(min(rows), year - 11), year + 1))
     w, h = 26, 11
-    marks = "".join(f'<rect x="{i * w + 2}" y="{(3 - CLASSES.index(rows[y])) * h}" width="{w - 4}" height="{h * (CLASSES.index(rows[y]) + 1) - 1}" rx="2" class="bq-step"/>'
+    marks = "".join(f'<rect x="{i * w + 2}" y="{(3 - CLASSES.index(rows[y])) * h}" width="{w - 4}" height="{h * (CLASSES.index(rows[y]) + 1) - 1}" rx="2" class="bq-step" data-say="{y}: {rows[y]}"/>'
                     for i, y in enumerate(years) if y in rows)
     said = ", ".join(f"{y} {rows[y].lower()}" if y in rows else f"{y} none" for y in years)
-    return (f'{out}<svg class="bq-years" viewBox="0 0 {w * len(years)} {4 * h + 16}" role="img" aria-label="Rating by year: {escape(said, quote=True)}">'
+    return (f'{out}<svg class="bq-years" viewBox="0 0 {w * len(years)} {4 * h + 16}" role="img" data-marks="x" aria-label="Rating by year: {escape(said, quote=True)}">'
             f'<path class="bq-base" d="M0 {4 * h}H{w * len(years)}"/>{marks}'
             f'<text x="2" y="{4 * h + 13}">{years[0]}</text><text x="{w * len(years) - 2}" y="{4 * h + 13}" text-anchor="end">{years[-1]}</text></svg>')
 

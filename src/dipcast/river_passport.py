@@ -210,8 +210,12 @@ def spark(doc: dict, f: dict | None, w: int = 240, h: int = 44) -> str:
             peak = f'<circle class="pp-peak" cx="{x(pt.timestamp() * 1000):.1f}" cy="{y(f["peak_mm"]):.1f}" r="3"/>'
     label = (f"River level at {doc.get('station') or 'the gauge'} over the last seven days, from {m(got[0][1])} to {m(got[-1][1])}."
              f" {recovery_said(f)}").strip()
-    return (f'<svg class="pp-spark" viewBox="0 0 {w} {h}" preserveAspectRatio="none" role="img" aria-label="{e(label)}">'
-            f'{band}<path class="pp-line" d="{path}"/>{dots}{peak}</svg>')
+    # The readings the label under a pointer gives (preview/marks.js): one an hour, and the highest, each a real one.
+    keep = {i for i, (t, _) in enumerate(got) if (t - t0) % 3600000 == 0} | {0, len(got) - 1, max(range(len(got)), key=lambda i: got[i][1])}
+    line = ",".join(f"{(got[i][0] - t0) / 60000:.0f}:{got[i][1]}" for i in sorted(keep))
+    return (f'<div class="pp-draw" role="img" tabindex="0" aria-label="{e(label)}" data-line="{line}" data-start="{t0:.0f}" '
+            f'data-scale="3" data-dp="2" data-unit="m" data-gap="90"><svg class="pp-spark" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true">'
+            f'{band}<path class="pp-line" d="{path}"/>{dots}{peak}</svg></div>')
 
 
 def gauges(stem, net, eidx, inp: Inputs, now: datetime, place_km) -> list[dict]:

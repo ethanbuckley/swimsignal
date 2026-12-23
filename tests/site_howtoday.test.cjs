@@ -42,7 +42,8 @@ test('the season tiles are left out only where this says the same', () => {
 test('the chart says its figures in words, stays in its box, and leaves a gap for a missing year', () => {
   const h = H.htChart(H.htRows({ rain: { ...rain, by_year: [[2006, 40], [2008, 80]], wetter: 2, drier: 0 } }, NOW)[0]);
   assert.match(h, /aria-label="Now 141 mm\. By year, the same 30 days: lowest 2006, 40 mm; highest 2008, 80 mm\."/);
-  assert.deepEqual([...h.matchAll(/<i style="left:([\d.]+)%/g)].map(m => m[1]), ['16.67', '83.33']);
+  assert.deepEqual([...h.matchAll(/<i data-say="[^"]+" style="left:([\d.]+)%/g)].map(m => m[1]), ['16.67', '83.33']);
+  assert.deepEqual([...h.matchAll(/data-say="([^"]+)"/g)].map(m => m[1]), ['2006: 40 mm', '2008: 80 mm', 'Now: 141 mm']);
   for (const m of h.matchAll(/(?:bottom|height):([\d.-]+)%/g)) assert.ok(+m[1] >= 0 && +m[1] <= 100, m[0]);
 });
 test('names from a file are escaped', () => assert.doesNotMatch(H.slot(detail({ level: { ...level, gauge: '<img src=x>' } }), NOW), /<img/));

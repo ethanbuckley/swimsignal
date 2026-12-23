@@ -871,7 +871,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, *([beach_quality.glance(site, at, now)] if hours else []), '<div class="td-line" id="today-line"></div>']
+            *view, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -889,21 +889,22 @@ ADVISED = ("<b>", "<strong>")
 
 
 def today_slot(site: dict, view: list[str], place: dict | None) -> str:
-    """Where visits.js draws "Today at the water" (docs/DESIGN.md), empty until the service has it on. A water that is a
-    forecast place takes that place's notes, so one beach never has two lists. data-advised: no "good swim" is asked for
+    """Where visits.js draws "Today at the water" (docs/DESIGN.md) and reviews.js the reviews after it, each empty until
+    the service has it on. A water that is a forecast place takes that place's notes and reviews, so one beach never has two lists. data-advised: no "good swim" is asked for
     or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
     the next build."""
     said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
     advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
     return (f'<div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
-            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>')
+            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div>')
 
 
 # reviews.js reads the list and shrinks a photo; visits.js draws. Both are the site's own, and wait for the page.
 TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.js" defer></script><script src="visits.js" defer></script>
 <script>addEventListener('DOMContentLoaded', () => { const s = document.getElementById('today-slot').dataset;
-  if (typeof mountVisits === 'function') mountVisits({ id: s.spot, sea: 'bySea' in s, restricted: 'advised' in s }); });</script>"""
+  const d = { id: s.spot, sea: 'bySea' in s, restricted: 'advised' in s };
+  if (typeof mountVisits === 'function') mountVisits(d); if (typeof mountReviews === 'function') mountReviews(d); });</script>"""
 
 
 def credits_seen(grid: str) -> list[str]:

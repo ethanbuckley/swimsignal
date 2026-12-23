@@ -3457,7 +3457,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "host.js", "model.js", "alerts.js", "map.js", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "journey.css", "journey.js", "returning.css", "returning.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "journey.css", "journey.js", "returning.css", "returning.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -3616,7 +3616,12 @@ def write_preview(site: Path, results: list[dict], tiles: dict | None = None, ro
     shutil.copytree(PREVIEW / "lakes", out / "lakes", dirs_exist_ok=True)   # the lake map's shapes, read when it is opened
     photos = hero_photos.index(results)
     (out / "hero-photos.json").write_text(json.dumps(photos, separators=(",", ":")))
-    (out / "map.json").write_text(json.dumps(preview_map(tiles), separators=(",", ":")))
+    from dipcast import satellite_tiles
+    satellite_tiles.place(site)      # the pictures behind the maps; without them the street map alone
+    sat = satellite_tiles.for_map(site)
+    if not sat:
+        announce("Satellite map: no pictures, so the maps show streets alone")
+    (out / "map.json").write_text(json.dumps(preview_map(tiles) | ({"sat": sat} if sat else {}), separators=(",", ":")))
     shutil.rmtree(out / "spot", ignore_errors=True)   # a spot dropped from spots.csv loses its page
     if redesign_on():
         # The redesign has the site's addresses: an address under preview/ opens the same page there.
