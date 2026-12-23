@@ -7007,6 +7007,12 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if ids:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(water_pages.index(directories, set(ids), points),
                                                                          ensure_ascii=False, separators=(",", ":")))
+        from dipcast import beach_quick   # the map's previews and cards of beaches
+        try:
+            (site / water_pages.FOLDER / "quick.json").write_text(json.dumps(beach_quick.quick(directories, set(ids), points),
+                                                                             ensure_ascii=False, separators=(",", ":")))
+        except Exception as e:  # noqa: BLE001 - the map then says less of a beach; its page has it all
+            announce(f"The map's beach previews not written: {e}")
     return ids
 
 

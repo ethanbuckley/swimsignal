@@ -85,6 +85,12 @@ const move = () => still() ? { animate: false } : {};
 const tip = text => { const s = document.createElement('span'); s.textContent = text; return s; };
 const seat = (m, slot) => { if (m.el.parentElement !== slot) slot.appendChild(m.el); m.map.invalidateSize(); };
 
+// The page's own preview of a place under the mouse (app.js, mapQuick), in place of the map library's one-line label:
+// told the place's id and where its dot is in the window, and null when the mouse leaves it or the map moves.
+let HOVER = null;
+const hover = fn => { HOVER = fn; };
+const glance = (id, at, r) => ({ mouseover: () => { const q = HOME.map.latLngToContainerPoint([at.lat, at.lon]), b = HOME.el.getBoundingClientRect(); HOVER(id, { x: b.left + q.x, y: b.top + q.y, r }); }, mouseout: () => HOVER(null) });
+
 // ------------------------------------------------------------------------------------------------ every place
 let HOME = null;
 // points: model.js mapPoints. picked: the place whose card is open. onPick(id or null). here: { lat, lon } or null.
@@ -104,6 +110,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
       if (!best && ovOn()) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
+    HOME.map.on('movestart zoomstart', () => { if (HOVER) HOVER(null, null, true); });
     HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (ovOn()) HOME.olayer.addTo(HOME.map);
     HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
     HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup(); if (SHOW.waters) HOME.wlayer.addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
@@ -115,8 +122,8 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   const wkey = `${waters ? waters.length : 0}|${String(picked).startsWith('water:') ? picked : ''}`;
   if (HOME.wkey !== wkey) { HOME.wkey = wkey; HOME.waters = waters || []; HOME.wlayer.clearLayers();
     for (const w of HOME.waters) { const on = picked === 'water:' + w.id;
-      L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on })
-        .bindTooltip(tip(`${w.name}: no pollution forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
+      const m = L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on }).addTo(HOME.wlayer);
+      if (HOVER) m.on(glance('water:' + w.id, w, 4)); else m.bindTooltip(tip(w.name), { direction: 'top', offset: [0, -6] }); } }
   HOME.ov = ov || null;
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
   HOME.picked = picked; HOME.here = here; placeDots();
@@ -137,8 +144,9 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
 const CLUSTER_ZOOM = 10, CLUSTER_PX = 46;
 function placeDots() {
   const { points, picked, here } = HOME, z = HOME.map.getZoom(); HOME.layer.clearLayers();
-  const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
-    .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] }).addTo(HOME.layer);
+  const draw = (p, on) => { const m = L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 });
+    if (HOVER) m.on(glance(p.id, p, 9)); else m.bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] });
+    return m.addTo(HOME.layer); };
   let shown = points;
   if (SHOW.cluster && z < CLUSTER_ZOOM) {
     const cells = new Map(); shown = [];
@@ -301,5 +309,5 @@ async function plan(slot, start, pins, km, onPick) {
 }
 function planHi(id) { if (!PLAN || !PLAN.marks) return;
   for (const [k, m] of PLAN.marks) { const el = m.getElement(); if (el) el.classList.toggle('hi', k === id); if (k === id) m.setZIndexOffset(5000); else m.setZIndexOffset(1000); } }
-window.PVMap = { home, homeTo, place, plan, planHi, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
+window.PVMap = { hover, home, homeTo, place, plan, planHi, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
 })();
