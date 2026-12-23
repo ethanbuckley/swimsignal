@@ -92,3 +92,14 @@ last 10 polls) is the same. The count goes to the run log, not to the build's he
 - The other seven companies' layers. They share the same code path, so the tests cover their paging, but their
   `maxRecordCount` was not read today.
 - No build was run.
+
+## 23 December 2026: read again in smaller pages
+
+The 01:00 UTC build got 1,000 rows from South West Water in three reads over 30 seconds. The layer's count, asked within
+the same second as the third read, was 1,342. A layer still being filled does not fit that. Either the answer to the
+same query was a stored copy, or the page was cut at 1,000 without `exceededTransferLimit`. Which is not known.
+
+So when a feed stays short and its layer counts more rows than came, `_read_feed` makes one more read in pages of 1,000,
+and keeps it if it has more overflows. It costs up to three requests, only then. In 1,084 polls since 16 September,
+South West Water came back with 1,000 rows four times. **Not checked:** the live layer, which this change has
+been tested against only as a fake.

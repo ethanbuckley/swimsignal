@@ -88,6 +88,7 @@ def _layer_edited_at(company: str, url: str) -> pd.Timestamp:
 SHORT_READ_SHARE = 0.9
 SHORT_READ_ATTEMPTS = 3      # reads in all, the first one included
 SHORT_READ_WAIT_S = 10.0     # pause before the second read; twice as long before the third
+SHORT_READ_PAGE = 1000       # rows a request in one last read, made only when the layer counts more rows than came
 EXPECTED_FROM_POLLS = 10     # expected_rows: the median over this many recent polls that returned rows
 
 
@@ -117,8 +118,9 @@ def _n_ids(rows: list[dict]) -> int:
 
 def _read_feed(company: str, url: str, expected: dict[str, float] | None) -> list[dict]:
     """One company's rows (fetch_all, which re-reads a torn multi-page read). A short read is
-    read again after a pause, up to SHORT_READ_ATTEMPTS reads in all, and the read with the most
-    overflows is kept. Overflows still missing are carried as feed down (carry_forward)."""
+    read again after a pause, up to SHORT_READ_ATTEMPTS reads in all, then once in smaller pages
+    if the layer counts more rows than came, and the read with the most overflows is kept. Overflows still
+    missing are carried as feed down (carry_forward)."""
     rows = fetch_all(url, geometry=True, key="Id")
     for attempt in range(2, SHORT_READ_ATTEMPTS + 1):
         if not is_short(_n_ids(rows), company, expected):
@@ -133,29 +135,47 @@ def _read_feed(company: str, url: str, expected: dict[str, float] | None) -> lis
             continue
         if _n_ids(again) > _n_ids(rows):
             rows = again
+    reads, more, said = SHORT_READ_ATTEMPTS, False, ""
+    if is_short(_n_ids(rows), company, expected):
+        more, said = _layer_count_says(url, len(rows))
+    if more:
+        # One more read in pages of SHORT_READ_PAGE, a different request. On 23 Dec 2026 South West Water's layer
+        # answered 1,000 rows three times and counted 1,342 within the same second as the third, so asking the same
+        # thing again did not help. Whether the answer was a stored copy or a page cut short without
+        # exceededTransferLimit is not known; a smaller page should get past either.
+        reads += 1
+        try:
+            paged = fetch_all(url, geometry=True, key="Id", page=SHORT_READ_PAGE)
+        except Exception as e:  # noqa: BLE001 - the short read is still better than none
+            log.warning("%s: the read in pages of %d failed: %s", company, SHORT_READ_PAGE, e)
+            paged = []
+        if _n_ids(paged) > _n_ids(rows):
+            log.warning("%s: %d overflows in pages of %d, where one request gave %d. %s",
+                        company, _n_ids(paged), SHORT_READ_PAGE, _n_ids(rows), said)
+            rows = paged
     if is_short(_n_ids(rows), company, expected):
         log.warning("%s: still short after %d reads (%d of about %d); the missing overflows keep their last "
-                    "snapshot, marked feed down. %s", company, SHORT_READ_ATTEMPTS, _n_ids(rows), expected[company],
-                    _layer_count_says(url, len(rows)))
+                    "snapshot, marked feed down. %s", company, reads, _n_ids(rows), expected[company],
+                    said)
     return rows
 
 
-def _layer_count_says(url: str, n_read: int) -> str:
+def _layer_count_says(url: str, n_read: int) -> tuple[bool, str]:
     """For the still-short warning: the layer's own row count (arcgis.count, one small request) against
     the rows read. The same number means the layer itself held that few rows; more means the read
     missed rows or the layer filled up between the two requests. Without it a short read cannot be
     told apart afterwards: South West Water's read of 29 Nov 2026 21:50 UTC kept 1,000 of its usual
     1,342 rows, and 54 minutes later the layer counted 1,342 and one query returned them all
-    (docs/LIVE-FEED-PAGING-2026-11.md). Changes nothing else: the missing overflows are carried as
-    feed down either way."""
+    (docs/LIVE-FEED-PAGING-2026-11.md). Whether it counts more comes first: then the feed
+    is read once more in smaller pages (_read_feed)."""
     try:
         n = count(url)
     except Exception as e:  # noqa: BLE001 - a diagnostic only
-        return f"The layer's own count could not be read ({e})."
+        return False, f"The layer's own count could not be read ({e})."
     if n > n_read:
-        return (f"Asked just after the last read, the layer counts {n} rows, {n - n_read} more than were read: "
+        return True, (f"Asked just after the last read, the layer counts {n} rows, {n - n_read} more than were read: "
                 "the read missed rows, or the layer filled up in between.")
-    return f"Asked just after the last read, the layer counts {n} rows itself: the feed held that few."
+    return False, f"Asked just after the last read, the layer counts {n} rows itself: the feed held that few."
 
 
 def fetch_live(companies: dict[str, str] | None = None, expected: dict[str, float] | None = None) -> pd.DataFrame:
