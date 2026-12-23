@@ -458,28 +458,30 @@ function reviewOpenForm(sec, d, data, first = 0) {
 
 // How far to scroll so that a field stands clear of a phone's keyboard: its foot 16 px above it, but its top never under
 // the bar. In Safari on an iPhone the keyboard covered "What was it like?" until something was typed (22 December 2026).
-// `rect` and `view` (visualViewport) are both measured from the top of the window. 0 where it is in view already.
+// `rect` and `view` are both measured from the same top. 0 where it is in view already.
 function fieldScroll(rect, view, bar = 72) {
   const over = rect.bottom + 16 - (view.offsetTop + view.height);
   return over > 0 ? Math.round(Math.max(0, Math.min(over, rect.top - view.offsetTop - bar))) : 0;
 }
+// Safari jumps the page about while its keyboard opens, and slides the site's tabs above it late or not at all. So this waits
+// until the page has been still for a moment, always leaves room for the tabs, and stops once a finger moves the page.
 function keepFieldsSeen(form) {
   const view = window.visualViewport; if (!view) return;
-  let until = 0;   // Safari can put a field in view and then jump the page back, which it tells of by a scroll alone
+  let wait = 0, left = 3, tall = view.height;
   const see = () => { const el = document.activeElement;
-    if (!form.contains(el) || !el.matches('textarea, input[type=text]')) return;
-    // The site's own tabs can stand above the keyboard: the field has to clear them too.
-    const tabs = document.querySelector('.tabbar'), top = tabs ? tabs.getBoundingClientRect().top : Infinity, foot = view.offsetTop + view.height;
-    const by = fieldScroll(el.getBoundingClientRect(), top > view.offsetTop + view.height / 2 && top < foot ? { offsetTop: view.offsetTop, height: top - view.offsetTop } : view);
-    if (by) window.scrollBy(0, by); };
-  const start = () => { until = Date.now() + 1200; }, leave = () => { until = 0; };
-  const on = e => {
-    if (!form.isConnected) { ['resize', 'scroll'].forEach(k => view.removeEventListener(k, on)); removeEventListener('touchmove', leave); return; }
-    if (e.type === 'resize') start();
-    if (Date.now() < until) see(); };
-  // Only while the keyboard settles, and never once a finger is on the page: a swimmer scrolling away is left to it.
+    if (!left || !form.contains(el) || !el.matches('textarea, input[type=text]')) return;
+    const tabs = document.querySelector('.tabbar, .phone-nav');
+    // Where the visible part starts in a rect's own measure: 0 in Safari, which measures from it already.
+    const by = fieldScroll(el.getBoundingClientRect(), { offsetTop: view.pageTop - window.scrollY, height: view.height - (tabs ? tabs.offsetHeight : 0) });
+    if (by) { left--; window.scrollBy(0, by); } };
+  const soon = () => { clearTimeout(wait); if (left) wait = setTimeout(see, 250); };
+  const leave = () => { left = 0; clearTimeout(wait); };
+  const on = () => {
+    if (!form.isConnected) { clearTimeout(wait); ['resize', 'scroll'].forEach(k => view.removeEventListener(k, on)); removeEventListener('touchmove', leave); return; }
+    if (Math.abs(view.height - tall) > 100) { tall = view.height; left = 3; }   // a keyboard, not the browser's own bar
+    soon(); };
   ['resize', 'scroll'].forEach(k => view.addEventListener(k, on));
-  form.addEventListener('focusin', () => { start(); setTimeout(() => { if (until) see(); }, 400); });
+  form.addEventListener('focusin', () => { left = 3; soon(); });
   addEventListener('touchmove', leave, { passive: true });
 }
 
