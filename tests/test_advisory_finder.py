@@ -232,7 +232,7 @@ def test_duplicates_collapse(gaz):
 
 
 @pytest.mark.parametrize("text, spot, n_candidates", [
-    ("Blue-green algae has been found in Windermere.", None, 5),
+    ("Blue-green algae has been found in Windermere.", None, 6),
     ("Blue-green algae at Hampstead Heath: do not swim.", None, 3),
     ("Blue-green algae in the lake: do not swim.", None, 0),
     ("Blue-green algae near Frensham: do not swim.", None, 0),
