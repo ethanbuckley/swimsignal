@@ -1,7 +1,27 @@
-# River Avon, Barton Farm Country Park, Bradford on Avon. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# River Avon, Barton Farm Country Park. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The country park has no car park of its own. Wiltshire Council says there is plenty of parking nearby, and that the park is a short walk from the town centre."
+status = "confirmed"
+source = "https://www.wiltshire.gov.uk/article/1619/Country-parks-and-open-spaces"
+source_name = "Wiltshire Council"
+
+[[fact]]
+topic = "toilets"
+text = "The nearest public toilets are at the railway station car park. They are open every day from 8am to 5pm, and include a disabled toilet and baby changing."
+status = "confirmed"
+source = "https://bradfordonavontowncouncil.gov.uk/your-community/places-and-spaces/public-toilets/"
+source_name = "Bradford-on-Avon Town Council"
+
+[[fact]]
+topic = "hours"
+text = "The country park is open all year and is free."
+status = "confirmed"
+source = "https://www.wiltshire.gov.uk/article/1619/Country-parks-and-open-spaces"
+source_name = "Wiltshire Council"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 12 m from the spot's pin, its camera 53 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

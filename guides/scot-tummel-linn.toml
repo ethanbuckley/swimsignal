@@ -1,7 +1,27 @@
-# Linn of Tummel, River Tummel. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# Linn of Tummel. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "There is a car park at Garry Bridge. You can also park at the nearby Killiecrankie Visitor Centre."
+status = "confirmed"
+source = "https://www.nts.org.uk/visit/places/linn-of-tummel/planning-your-visit"
+source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "path"
+text = "Steps lead from the Garry Bridge car park to the Trust's path. It is uneven in parts, with slopes, steps and narrow sections, and steep riverbanks beside it in several places."
+status = "confirmed"
+source = "https://www.nts.org.uk/visit/places/linn-of-tummel/planning-your-visit"
+source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "hours"
+text = "The site is open every day, all year."
+status = "confirmed"
+source = "https://www.nts.org.uk/visit/places/linn-of-tummel/planning-your-visit"
+source_name = "National Trust for Scotland"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): Commons gives one position for it, 100 m from the spot's pin; checked against its title, its words, its grid reference and the picture.
 [[photo]]
