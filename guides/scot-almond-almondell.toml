@@ -18,14 +18,14 @@ source_name = "West Lothian Council"
 
 [[fact]]
 topic = "toilets"
-text = "There are public toilets at the visitor centre and in the garden. They are closed on 25 and 26 December, and 1 and 2 January."
+text = "The park has public toilets, including some in the garden. They are closed on 25 and 26 December, and 1 and 2 January."
 status = "confirmed"
 source = "https://www.westlothian.gov.uk/article/34233/Visitor-Centre-and-Opening-Times"
 source_name = "West Lothian Council"
 
 [[fact]]
 topic = "hours"
-text = "The park is open all year and is free. The visitor centre opens from 10am to 4pm in winter and 9am to 5pm in summer, with a break from 12.30pm to 1pm."
+text = "The park is open all year and is free. The visitor centre opens from 10am to 4pm in winter and 9am to 5pm in summer, with a break from 12.30pm to 1pm. It is closed on some days for lack of staff: the page lists them."
 status = "confirmed"
 source = "https://www.westlothian.gov.uk/article/34233/Visitor-Centre-and-Opening-Times"
 source_name = "West Lothian Council"

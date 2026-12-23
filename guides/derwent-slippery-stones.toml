@@ -4,14 +4,14 @@ how = "desk"
 
 [[fact]]
 topic = "parking"
-text = "The pay and display car park at Fairholmes is run by Severn Trent. Its machines take coins or cards, and disabled parking is charged too. The page does not name Slippery Stones, which is farther up the valley."
+text = "The pay and display car park at Fairholmes is run by Severn Trent. Most machines take coins or cards, one takes coins only, and disabled parking is charged too. The page does not name Slippery Stones, which is farther up the valley."
 status = "confirmed"
 source = "https://www.peakdistrict.gov.uk/visiting/visitor-centres/derwent"
 source_name = "Peak District National Park Authority"
 
 [[fact]]
 topic = "path"
-text = "The road north of Fairholmes is closed to motor vehicles at weekends and on bank holidays, from Easter Saturday to October."
+text = "The road north of Fairholmes is closed to motor vehicles at weekends and on bank holidays from Easter Saturday to October, and on Sundays for the rest of the year. Residents and Blue Badge holders may still drive it."
 status = "confirmed"
 source = "https://www.peakdistrict.gov.uk/visiting/visitor-centres/derwent"
 source_name = "Peak District National Park Authority"
