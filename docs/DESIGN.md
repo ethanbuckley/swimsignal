@@ -10465,3 +10465,16 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+
+## Where should I swim this weekend (23 December 2026)
+
+Waiting for Ethan to see it. [WEEKEND](WEEKEND-2026-12.md) has the rules and what was not checked.
+
+- **A page of its own, `?view=weekend`**, linked from Home and from Plan's heading (**new**). The navigation keeps its
+  four tabs (already decided, 19 December).
+- **The swimmer sets the limits** (**new**): the risk level shown for the day, wind, gusts, rain, air and, for beaches,
+  wave height. Each place says which figures are within them and which are not.
+- **No best bet** (**new** here; Plan keeps its best bet and plan B, 17 December). Places are in order of distance.
+- **A place under advice against swimming is listed apart and never offered** (already decided, 19 December).
+- **A missing figure, unread official advice or a forecast over eight hours old reads "Cannot say"** (**new**).
+- **Beaches are listed apart** (**new**), with no level and no verdict on their warnings.

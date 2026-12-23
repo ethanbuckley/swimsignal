@@ -1067,7 +1067,7 @@ function decodeLine(str) {
 // "?spot=<id>" still opens a place: the links made before places had addresses. A link someone shares keeps its day, so the
 // person who opens it sees the day that was meant; a day that has passed is said. A plan's own choices (where it
 // starts, how far, which waters) sit after the #, as on the live site (plan.js), so they never reach a server.
-const VIEWS = ['map', 'plan', 'saved'];
+const VIEWS = ['map', 'plan', 'saved', 'weekend'];
 // "#point=<lat>,<lon>" is a point tapped on the map that is not a listed place: its forecast is worked out in the
 // browser (anypoint.js). Where someone tapped is theirs, so it sits after the #, which never reaches a server (the
 // live page keeps it out of the address altogether; here a link to it can be kept or sent). To five places, within
