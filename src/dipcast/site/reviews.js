@@ -257,7 +257,7 @@ let reviewBy = 'new';
 function drawReviewsOwn(sec, d, data, say) {
   const rows = reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).map(r => (r.waiting ? { ...r, state: reviewAsked.get(r.id) } : r));
   const published = rows.filter(r => !r.waiting), score = reviewScore(published), st = reviewStars(published), late = data.complete === false;
-  sec.setAttribute('aria-labelledby', 'swimmers-h');
+  sec.removeAttribute('aria-labelledby');   // the part of the page round it has the heading's name; two regions of one name read as a repeat
   const said = say ? `<p class="rv-said" id="rv-said" tabindex="-1">${say}</p>` : '', advised = typeof eaTodayRestricts === 'function' && eaTodayRestricts(d);
   // Where swimming is advised against or not permitted, a review can still be sent, but nobody is asked for the first.
   const open = `<button type="button" class="btn${advised ? '' : ' primary'}" id="rv-open">Write a review</button>`;
