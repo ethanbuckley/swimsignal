@@ -1,6 +1,6 @@
 /* The label a drawing's mark gives when it is pointed at, touched or stepped to (marks.js). Its colours are fixed, not
    the section's, so it reads the same over the bank, the deep water and a sheet. */
-.mk-tip { position: fixed; z-index: 4000; max-width: min(280px, calc(100vw - 16px)); padding: 7px 10px; border-radius: 8px; background: #0c2a30; color: #f2f9f8; box-shadow: 0 0 0 1px rgba(242, 249, 248, .35), 0 6px 18px rgba(4, 20, 24, .28); font-size: 14px; font-weight: 500; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: none; white-space: pre-line; }
+.mk-tip { position: fixed; z-index: 4000; max-width: min(330px, calc(100vw - 16px)); padding: 7px 10px; border-radius: 8px; background: #0c2a30; color: #f2f9f8; box-shadow: 0 0 0 1px rgba(242, 249, 248, .35), 0 6px 18px rgba(4, 20, 24, .28); font-size: 14px; font-weight: 500; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: none; white-space: pre-line; }
 .mk-tip[hidden] { display: none; }
 [data-marks], [data-line] { cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 [data-marks] a, [data-marks] [data-do] { cursor: pointer; }
