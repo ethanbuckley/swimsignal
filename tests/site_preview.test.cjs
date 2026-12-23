@@ -1160,7 +1160,7 @@ test('Conditions gives the river level for today while the gauge reading is fres
 test('Places near me and a place page list the bathing waters outside the forecast nearby, as links with no level', () => {
   const APP = read('app.js');
   const list = APP.match(/const outsideList = [\s\S]*?<\/p>`;/)[0];
-  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No level for these/);
+  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No pollution level for these/);
   assert.doesNotMatch(list, /placeRow|rowLink|lv-/);
   // Near me: within 15 miles, above the forecast places only when one is the nearer.
   assert.match(APP, /P\.watersNear\(WATERS\.waters, here, 15, 5\)/); assert.match(APP, /near\[0\]\.km < first\.km \? sec \+ out : out \+ sec/);
@@ -1173,7 +1173,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal forecast: search by name or town\.`;/);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {

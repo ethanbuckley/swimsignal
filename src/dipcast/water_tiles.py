@@ -773,11 +773,12 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     n = water_pages.NATIONS[nation]
     href = escape(water_pages.official_href(nation, site), quote=True)
     view, grid = tiles(nation, site, snapshot, history, now, at)
-    hours = "" if place else coast_hours.section(site["id"], at, now, nation)   # above the tiles, not one of them
+    hours = "" if place else coast_hours.section(site["id"], at, now, nation, (near or {}).get("waters"), site["name"])   # above the tiles, not one of them
     head = [f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
+            *([] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]),
             *view]
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
@@ -786,7 +787,8 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
-    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), hours + "\n" + grid if hours else grid)
+    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
+                             "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "") if x))
 
 
 def credits_seen(grid: str) -> list[str]:
