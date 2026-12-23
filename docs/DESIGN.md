@@ -10641,3 +10641,16 @@ Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWat
   waves or rip currents. The message repeats it. No height is called safe.
 - **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
 - **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
+
+## Paid swimming venues (23 December 2026)
+
+Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `src/dipcast/venue_pages.py`, facts in
+`data/raw/venues.json`, each read on the venue's own site. A venue sits beside the official waters: the same
+`water/<id>/` address, the same ring on the map, the same search.
+
+- **Tiles, with no sheets** (**new**). The first pages were prose and Ethan found them blocky (23 December). Each fact
+  is a tile: a figure and one line. A tile shows only when the venue's site states it. A booking button comes first.
+- **"Water quality: Not checked"** (**new**) on every venue page. SwimSignal has no forecast or test for these waters,
+  and no level or colour is shown.
+- **No prices.** They change. No photos: none is held that may be used.
+- Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
