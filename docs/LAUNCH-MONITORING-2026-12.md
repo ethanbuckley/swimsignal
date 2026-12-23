@@ -22,6 +22,7 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | forecast age | the forecast or the alerts file over 6 hours old, over 5 failed forecasts, or a past first day |
 | overflow feeds | last read over 6 hours ago, a company feed down or short, or over 20 stale river gauges |
 | official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
+| beach waves | Hove's page has no waves by the hour, or they have all passed |
 | links and assets | once a day after 07:00 UTC: a link or file on the main and example pages that does not load |
 
 Six hours is the limit for the forecast because builds are asked for about every three hours. The checks read

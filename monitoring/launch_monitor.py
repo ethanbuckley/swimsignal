@@ -17,6 +17,7 @@ import concurrent.futures
 import datetime as dt
 import gzip
 import html
+import http.client
 import json
 import os
 import pathlib
@@ -32,6 +33,7 @@ ALERT_USER = os.environ.get("ALERT_USER", "ethanbuckley")
 PREFIX = "Launch monitor: "
 BOT = "github-actions[bot]"
 PLACES = ["bw-uke4100-08901", "rydal-water", "bw-ukj2310-11945", "scot-lomond-rowardennan"]
+BEACH = "ukj2100-15000"  # Hove
 MIN_LISTED = 140       # places with a forecast: 142 on 22 December
 MAX_AGE_H = 6          # forecast, overflow poll and alerts file: builds normally run at least every 3 hours
 APPROVED = pathlib.Path(__file__).resolve().parents[1] / "data" / "advisories" / "approved.json"
@@ -172,6 +174,16 @@ def check_warnings(site, at, approved=None):
     return out
 
 
+def check_beach(site, at):
+    """The waves by the hour, on since 22 December, are on a beach's page and reach the present hour."""
+    m = re.search(r'data-co="([^"]*)"', site.text(f"water/{BEACH}/"))
+    if not m:
+        return [f"water/{BEACH}/ has no waves by the hour"]
+    f = json.loads(html.unescape(m[1]))
+    return [] if f["start"] <= at.timestamp() < f["start"] + 3600 * f["hours"] else [
+        f"water/{BEACH}/ has waves only until {dt.datetime.fromtimestamp(f['start'] + 3600 * f['hours'], dt.timezone.utc):%d %b %H:%M} UTC"]
+
+
 def check_counter(site, at):
     url, token = os.environ.get("ACTIONS_URL"), os.environ.get("ACTIONS_READ_TOKEN")
     if not url or not token:
@@ -221,7 +233,7 @@ def check_links(site, at):
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
           "forecast age": check_forecast, "overflow feeds": check_feeds, "official warnings": check_warnings,
-          "visit counter": check_counter, "links and assets": check_links}
+          "beach waves": check_beach, "visit counter": check_counter, "links and assets": check_links}
 
 
 def run(names, site=None, at=None) -> dict:
@@ -308,8 +320,10 @@ def loop(minutes: float, every: float = 15) -> bool:
             linked_on = now().date()
         try:
             round_(names)
-        except urllib.error.URLError as e:    # GitHub's API: try again next round
-            print(f"could not raise or read alerts: {e}", flush=True)
+        except (OSError, ValueError, http.client.HTTPException) as e:
+            # GitHub's API failed. URLError is an OSError, and so are a read that times out and a dropped connection,
+            # which would otherwise end the job, and with it the chain of jobs. Try again next round.
+            print(f"could not raise or read alerts: {type(e).__name__}: {e}", flush=True)
         rest = every * 60 - (time.monotonic() - began)
         if time.monotonic() + max(rest, 0) >= stop:
             break
