@@ -6367,6 +6367,9 @@ the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midn
 Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
 tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
 scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
+- **A small rise in low water is not named high water** (**new**, 23 December 2026). Weymouth's low water has two dips,
+  and the pages of the seven beaches that use its gauge named the small rise between them "high water about 12:15". Both
+  dips stay in the list; the rise goes (`tide_gauge.RIPPLE`). No other gauge has one. The curve still shows it.
 
 ## The Research Lab on a river place's page, and why not on a beach's (11 December 2026)
 
@@ -10432,6 +10435,14 @@ page's are, so no other page changes.
   upstream takes their place.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
+
+## Spoken names match the words shown (23 December 2026)
+
+- **A day link's spoken name starts with the words on it**, "Thu 24 December" (**reversing** "Thursday 24 December" and "Show the
+  list for Thursday 24 December"), on Plan, the map, a search's days and a place's five days. Someone using voice control says
+  what they see. A place's day still goes on to read its level, rain, water and air.
+- **"Comparing" is said as "Comparing"** (**new**), with the place's name after it.
+- **The reviews have one named region, not two of the same name** (**new**).
 
 ## Finding a river in the list (23 December 2026)
 
