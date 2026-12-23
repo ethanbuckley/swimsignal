@@ -203,6 +203,14 @@ test('11 Oct 2026: the climatology row has its own AUC, and the error is said ag
   assert.match(s, /which ran high: 9\.7% a day against 2\.8% observed\. It is 7\.6% lower than a flat forecast at this period's own rate\./);
 });
 
+test('with two models in use, the Accuracy page says so wherever it named the one company', async () => {
+  const els = await render({live: {...OCT11, warning_table: {...OCT11.warning_table, live_status: true}}});
+  const all = [els.answer, els.short, els.top].map(e => text(e.innerHTML)).join(' ');
+  assert.ok(!/the one company|where the spill model was trained/.test(all), all);
+  assert.match(text(els.answer.innerHTML), /The first spill model learned from United Utilities' spills alone\. Since 15 December/);
+  assert.match(text(els.top.innerHTML), /By company, it warned of 30% of spills at United Utilities and 2% at the other 8 companies/);
+});
+
 test('5 Nov 2026: overflows with no company are not counted as a company against the flat forecast', async () => {
   const unk = {company: 'unknown', brier_cal: 0.78, flat_brier: 0.11, sites: 1, n: 7, base_rate: 0.03, mean_forecast: 0.03, skill: -1, auc: 0.5};
   const a = text((await render({live: {...OCT11, by_company: [...OCT11.by_company, unk]}})).answer.innerHTML);

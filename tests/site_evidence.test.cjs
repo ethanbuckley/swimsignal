@@ -301,3 +301,8 @@ test('the evidence line in its two parts', () => {
     assert.equal(f(yorkshire({ upstream_summary: { overflows: 0 } }), W, true), '');
   }
 });
+
+test('with the live-status switch on, the evidence line says which model learned from whom', () => {
+  assert.match(ev.evidenceCoverage(yorkshire(), {...W, live_status: true}),
+    /Where live readings are complete, the spill model learned from all nine English companies' spills; elsewhere, from United Utilities'\.$/);
+});

@@ -265,7 +265,7 @@ async function main() {
     if (L.by_lead) { let t = `<p class="small muted">"Today" is the same-day forecast as of 08:00; the other rows are forecasts made in advance${L.in_advance ? ` (all advance leads pooled: n = ${L.in_advance.n.toLocaleString()}, Brier ${f(L.in_advance.brier_cal)}, climatology ${f(L.in_advance.climatology_brier)}, skill ${f(1 - L.in_advance.brier_cal / L.in_advance.climatology_brier, 2)}${L.in_advance.auc ? ', AUC ' + f(L.in_advance.auc, 3) : ''})` : ''}.</p><table><tr><th>Lead (days)</th><th class="num">n</th><th class="num">Spill rate</th><th class="num">Brier</th><th class="num">Climatology</th><th class="num">Skill</th></tr>`;
       for (const r of L.by_lead) t += `<tr><td>${r.lead === 0 ? 'Today (same day, as of 08:00)' : r.lead === 1 ? 'Tomorrow' : r.lead}</td><td class="num">${r.n.toLocaleString()}</td><td class="num">${pct(r.base_rate)}</td><td class="num">${f(r.brier_cal)}</td><td class="num">${f(r.climatology_brier)}</td><td class="num">${r.climatology_brier ? f(1 - r.brier_cal / r.climatology_brier, 2) : '–'}</td></tr>`;
       h += section('by-lead', 'By lead time', t + '</table>'); }
-    if (L.by_company) { let t = `<p class="small muted">The spill model was trained on United Utilities overflows only. This is the check that it transfers: each company's live-feed overflows scored with the same forecasts. Climatology is each overflow's long-run spill-day rate from the annual returns. AUC needs at least 30 scored days and both outcomes. Over the first weeks these figures are noisy: a dry spell has few spills to rank, and a wet one many. "Flat" is the Brier score of a constant forecast at that company's own spill rate for the period (hindsight); where SwimSignal's Brier is higher, its level is wrong for that company.</p><table><tr><th>Company</th><th class="num">Overflows</th><th class="num">n</th><th class="num">Spill rate</th><th class="num">Mean forecast</th><th class="num">Brier</th><th class="num">Flat</th><th class="num">Skill</th><th class="num">AUC</th></tr>`;
+    if (L.by_company) { let t = `<p class="small muted">${(L.warning_table || {}).live_status ? `${TWO_MODELS} Below, each company's` : "The spill model was trained on United Utilities overflows only. This is the check that it transfers: each company's"} live-feed overflows scored with the same forecasts. Climatology is each overflow's long-run spill-day rate from the annual returns. AUC needs at least 30 scored days and both outcomes. Over the first weeks these figures are noisy: a dry spell has few spills to rank, and a wet one many. "Flat" is the Brier score of a constant forecast at that company's own spill rate for the period (hindsight); where SwimSignal's Brier is higher, its level is wrong for that company.</p><table><tr><th>Company</th><th class="num">Overflows</th><th class="num">n</th><th class="num">Spill rate</th><th class="num">Mean forecast</th><th class="num">Brier</th><th class="num">Flat</th><th class="num">Skill</th><th class="num">AUC</th></tr>`;
       for (const r of L.by_company) t += `<tr><td>${r.company}</td><td class="num">${r.sites}</td><td class="num">${r.n.toLocaleString()}</td><td class="num">${pct(r.base_rate)}</td><td class="num">${pct(r.mean_forecast)}</td><td class="num">${f(r.brier_cal)}</td><td class="num">${f(r.flat_brier)}</td><td class="num">${f(r.skill, 2)}</td><td class="num">${f(r.auc,3)}</td></tr>`;
       h += section('by-company', 'By water company', t + '</table>'); }
     if (L.coverage_sensitivity && L.coverage_sensitivity.strict) { const cd = L.coverage_sensitivity.default, st = L.coverage_sensitivity.strict;
@@ -339,7 +339,7 @@ async function main() {
   // The test's own counts (verification_2025.csv). The model the site runs is the refit that followed it
   // (spots.json, assumptions.model: "United Utilities 2023-2025 (refit on all years; verified on 2025 before refit)").
   const ho0 = (d.holdout || [])[0];
-  let hold = `<p class="small muted">Trained on United Utilities overflows 2023–2024, tested on 2025${ho0 ? ` (${n0(ho0.n)} overflow-days, ${(100 * ho0.base_rate).toFixed(2)}% with a discharge)` : ''}. Rainfall from reanalysis, so this excludes weather-forecast error. The model the site runs was refit on all three years, 2023 to 2025, after this test.</p>`;
+  let hold = `<p class="small muted">Trained on United Utilities overflows 2023–2024, tested on 2025${ho0 ? ` (${n0(ho0.n)} overflow-days, ${(100 * ho0.base_rate).toFixed(2)}% with a discharge)` : ''}. Rainfall from reanalysis, so this excludes weather-forecast error. The model the site runs was refit on all three years, 2023 to 2025, after this test.${(((d.live || {}).warning_table || {}).live_status) ? ' Where live readings are complete, the site now uses a second model, which this test does not cover.' : ''}</p>`;
   if (d.holdout) { hold += `<table><tr><th>Model</th><th class="num">Brier</th><th class="num">Log loss</th><th class="num">AUC</th><th class="num">Skill</th></tr>`;
     for (const r of d.holdout) hold += `<tr><td>${model(r.model)}</td><td class="num">${f(r.brier)}</td><td class="num">${f(r.log_loss,3)}</td><td class="num">${f(r.auc,3)}</td><td class="num">${f(r.brier_skill_vs_clim,2)}</td></tr>`; hold += '</table>'; }
   o += section('holdout', 'Offline test: held-out year', hold);
@@ -483,6 +483,9 @@ function leadWarnings(W) {
 // spill model learned from. Said in a sentence, with the table under it.
 // The scorer's row for overflows it could not tie to a company: counted in the table, never as one of the companies.
 const NO_COMPANY = 'unknown';
+// With the live-status switch on (warning_table.live_status), a second model, fitted on all nine companies, is used too.
+const learnedFrom = W => W.live_status ? '' : ', the one company the spill model learned from';
+const TWO_MODELS = "The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's live readings are complete, forecasts for today and the next four days use a model that learned from all nine English water companies.";
 function companyWarnings(W) {
   const C = W.by_company;
   if (!C || !C.length) return '';
@@ -490,12 +493,13 @@ function companyWarnings(W) {
   const sum = k => rest.reduce((a, r) => a + r[k], 0), spills = sum('hits') + sum('misses'), hits = sum('hits');
   const allFalse = rest.filter(r => r.false_alarms && !r.hits).length;
   let s = '';
-  if (own && W.hits) s += `${n0(own.hits)} of the ${n0(W.hits)} warnings that came true were at ${own.company}, the one company the spill model learned from.`;
+  if (own && W.hits) s += `${n0(own.hits)} of the ${n0(W.hits)} warnings that came true were at ${own.company}${learnedFrom(W)}.`;
   if (own && rest.length && spills) {
     s += ` At the other ${rest.length} companies, ${n0(spills)} forecasts were for a day with a spill, and ${n0(hits)} of them ${hits === 1 ? 'was a warning' : 'were warnings'}.`;
     if (hits / spills < 0.1) s += ` So outside ${own.company}, the High risk line has caught few spills so far.`;
     if (allFalse) s += ` At ${allFalse} of them, every warning it gave was a false alarm.`;
   }
+  if (s && W.live_status) s += ` ${TWO_MODELS}`;
   let t = s ? `<p>${s.trim()}</p>` : '';
   // The share of each company's spill days warned of, as a figure over a bar (5 Dec 2026), from the same two counts.
   const shareBar = (k, n) => !n ? '<td>–</td>' : `<td class="bars"><b>${p0(k / n)}</b><span class="bar f" style="--w:${(100 * k / n).toFixed(1)}%"></span></td>`;
@@ -709,7 +713,7 @@ function companyLine(W) {
   if (!own || !spills(own) || !rs) return '';
   const big = rest.filter(r => spills(r) >= 100).map(r => ({...r, rate: r.hits / spills(r)})).sort((a, b) => a.rate - b.rate);
   const range = big.length >= 2 ? `, from ${p0(big[0].rate)} at ${big[0].company} to ${p0(big[big.length - 1].rate)} at ${big[big.length - 1].company}` : '';
-  return `<p>By company, it warned of ${p0(own.hits / spills(own))} of spills at ${own.company}, the one company the spill model learned from, and ${p0(rh / rs)} at the other ${rest.length} compan${rest.length === 1 ? 'y' : 'ies'}${range}. <a href="#warnings">Warnings by company</a></p>`;
+  return `<p>By company, it warned of ${p0(own.hits / spills(own))} of spills at ${own.company}${W.live_status ? '' : ', the one company the spill model learned from,'} and ${p0(rh / rs)} at the other ${rest.length} compan${rest.length === 1 ? 'y' : 'ies'}${range}. <a href="#warnings">Warnings by company</a></p>`;
 }
 // A few plain lines under the tiles, the live results first, from the same data as the tables below.
 function inShort(d) {
@@ -742,7 +746,7 @@ function inShort(d) {
     if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a>`);
     // Whose spills the warnings caught (11 Oct 2026): the headline figures are mostly the training company's.
     if (own && WT.hits) { const rest = WT.by_company.filter(r => r !== own && r.company !== NO_COMPANY), sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), h = rest.reduce((a, r) => a + r.hits, 0);
-      pts.push(`<b>Live warnings${own.hits > WT.hits / 2 ? ', mostly at one company' : ', by company'}:</b> ${n0(own.hits)} of the ${n0(WT.hits)} warnings that came true were at ${own.company}, where the spill model was trained.${sp ? ` At the other companies, ${n0(h)} of ${n0(sp)} forecasts for a day with a spill were warnings.` : ''} <a href="#warnings">Warnings by company</a>`); }
+      pts.push(`<b>Live warnings${own.hits > WT.hits / 2 ? ', mostly at one company' : ', by company'}:</b> ${n0(own.hits)} of the ${n0(WT.hits)} warnings that came true were at ${own.company}${WT.live_status ? '' : ', where the spill model was trained'}.${sp ? ` At the other companies, ${n0(h)} of ${n0(sp)} forecasts for a day with a spill were warnings.` : ''} <a href="#warnings">Warnings by company</a>`); }
     const flat = `a flat forecast at this period's own spill rate scored better (Brier ${f(L.overall.period_base_rate_brier)} against ${f(L.overall.calibrated.brier)})`;
     if (runsHigh) pts.push(`<b>Live, the forecast runs high:</b> days forecast at ${Math.round(100 * runsHigh.lo)}–${Math.round(100 * runsHigh.hi)}% had a spill ${Math.round(100 * runsHigh.observed)}% of the time${flatWins ? `, and ${flat}` : ''}. <a href="#reliability">Reliability</a>`);
     else if (flatWins) pts.push(`<b>Live, the forecast is pitched at the wrong level:</b> ${flat}. <a href="#live-scoring">Details</a>`);

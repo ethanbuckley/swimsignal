@@ -106,8 +106,9 @@ const Record = (() => {
     // model learned from (forecast_log: warning_table.by_company).
     const C = W.by_company || [], own = C.find(r => r.company === W.trained_on), rest = C.filter(r => r !== own);
     const sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), hits = rest.reduce((a, r) => a + r.hits, 0);
-    if (own && W.hits) t += ` ${own.hits} of the ${W.hits} warnings that came true were at ${esc(own.company)}, the one company the spill model learned from.`
-      + (sp ? ` At the other companies it warned of ${pct(hits / sp)} of the spills.` : '');
+    if (own && W.hits) t += ` ${own.hits} of the ${W.hits} warnings that came true were at ${esc(own.company)}${W.live_status ? '' : ', the one company the spill model learned from'}.`
+      + (sp ? ` At the other companies it warned of ${pct(hits / sp)} of the spills.` : '')
+      + (W.live_status ? " The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's live readings are complete, forecasts for today and the next four days use a model that learned from all nine English water companies." : '');
     if (W.n_days < 14) t += ` That is too few days to judge across different weather.`;
     return t;
   }

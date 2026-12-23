@@ -10721,3 +10721,10 @@ Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `sr
   and no level or colour is shown.
 - **No prices.** They change. No photos: none is held that may be used.
 - Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
+
+## Which companies the spill model learned from (23 December 2026)
+
+Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
+nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
+21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
+(`warning_table.live_status`); with it off the pages read as before.
