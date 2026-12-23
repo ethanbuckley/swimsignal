@@ -472,6 +472,11 @@ function laterFrom(s, iso, data) {
   const where = cos.length < all.length ? `for ${list(cos)}'s overflows whose readings have been current all week` : "where an overflow's readings have been current all week";
   return `These are readings from now. ${day}'s level comes from the rain forecast, each overflow's past spills and, ${where}, these readings too. A spill running now can raise ${day} as well as today.`;
 }
+// One line for the tile, where the level is not the score's own band: "21 of 100", moderate, on a page that says very high.
+const setApart = rows => { const lv = rows.find(r => r.key === 'level'), sp = rows.find(r => r.key === 'spill');
+  if (!lv || !sp || !sp.word || lv.cls === 'lv-ink' || !lv.lines.length || lv.value.toLowerCase() === `${sp.word} risk`) return '';
+  const by = lv.lines[0].split('. ')[0].replace(/\.$/, '').replace(' below', '');      // the rows it points down to are in the sheet
+  return /^Set by /.test(by) ? `The level shown is ${lv.value.toLowerCase().replace(/ risk$/, '')}, ${by.replace('Set by', 'set by')}.` : ''; };
 function ledger(s, iso, data, nowMs) {
   const rows = [], isToday = iso === today(), when = dayWord(iso), o = official(s);
   if (!daily(s)) {
@@ -1332,7 +1337,7 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
   mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, hasVenue, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
