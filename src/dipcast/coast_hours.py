@@ -355,6 +355,7 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
     """The section above a water's tiles, or "" while the switch is off or there is nothing for it. The words for the
     hour the page was built are in the HTML, with that hour named; the page's script draws the rest and moves it to the
     reader's hour. near: the other waters near it (water_pages.nearby), nearest first; those with waves are listed."""
+    from dipcast.water_pages import NATIONS   # it imports this module
     f = figures(water, at, now) if on() else None
     if f is None:
         return ""
@@ -396,6 +397,8 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
 <p>Wind blowing from the land out to sea can make the water look calm, and can push swimmers, boards and inflatables away from the beach. Check which way it blows when you arrive. We have not tested these wind figures at beaches.</p>
 <h3>Tide</h3>
 {tide_words}
+<h3>Who says what</h3>
+<p>The Met Office forecasts the waves and wind. The rest of this page is what {escape(NATIONS[nation]["agency"])} publishes, with dates, and any line SwimSignal has worked out itself, which says so.</p>
 <h3>Before you go in</h3>
 <p>These figures do not say if it is safe to swim. Read the signs and look at the sea. <a href="https://rnli.org/safety/choose-your-activity/swimming-at-the-beach">The RNLI's advice on swimming at the beach</a>. If someone is in trouble, call 999 and ask for the Coastguard.</p>
 </details>
@@ -468,7 +471,7 @@ SCRIPT = r"""<script>(() => {
   const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + '. ';
   let hour = first, day = days.findIndex(d => hour <= d.b), slide;
   const say = () => {
-    $('.co-when').textContent = (hour === now ? 'Now, ' : days[day].d.replace(',', '') + ', ') + clock(at(hour));
+    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-big').textContent = waves(hour); $('.co-line').textContent = gap(hour) + wind(hour);
     const x = (hour - days[day].a) / (days[day].b - days[day].a + 1) * 240, m = $('.co-mark'); m.setAttribute('x1', x); m.setAttribute('x2', x);
     slide.value = hour - days[day].a; slide.setAttribute('aria-valuetext', clock(at(hour)) + ', ' + waves(hour) + '. ' + gap(hour) + wind(hour));

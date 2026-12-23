@@ -115,7 +115,7 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
     """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
     this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
     no level is given, since a level changes by the day and this page is written once a build. sea: the page shows waves
-    and wind ahead (coast_hours.py), which are the Met Office's forecasts, so the words say which forecast is missing."""
+    and wind ahead (coast_hours.py), so the words say which forecast is missing, and its fold says whose each part is."""
     n = NATIONS[nation]
     kind = "Bathing water" if designated(nation, site) else "Monitored water"
     below = (f'Below is what {escape(n["agency"])} publishes for it, with dates, and any line SwimSignal has worked out '
@@ -123,10 +123,8 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
              'the signs at the water before you swim.')
     if sea and not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
-                '<p>SwimSignal makes no pollution forecast for this water. The waves and wind by the hour are forecast by the '
-                f'Met Office. The rest is what {escape(n["agency"])} publishes, with dates, and any line SwimSignal has worked '
-                'out itself, which says so. Nothing here tests today\'s water: check the official page and the signs at the '
-                'water before you swim.</p>']
+                '<p>SwimSignal makes no pollution forecast for this water. Nothing here tests today\'s water: check the '
+                'official page and the signs at the water before you swim.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']

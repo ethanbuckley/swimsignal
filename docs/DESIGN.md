@@ -10419,3 +10419,6 @@ Ethan asked for coasts to be part of SwimSignal and not a separate set of pages.
 - **"No pollution forecast" in place of "no forecast"** (**reversing**) where these waters are listed, since they now have waves.
 - **Waves at other beaches nearby** (**new**) on a beach's page: the nearest first, never sorted by waves.
 - **No colour, score or word on whether to swim** (already decided).
+- **A shorter opening on beach pages** (**reversing** 22 December). It ran to nine lines on a phone before the waves. Who
+  forecasts what is now in the fold under the figures. "Check the official page and the signs" stays at the top.
+- **"Now" with no clock time** (**reversing**). "Now, 00:00" at 00:20 read as a wrong clock.
