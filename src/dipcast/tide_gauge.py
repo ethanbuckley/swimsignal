@@ -10,7 +10,8 @@ times are the gauge's, and gives that gauge's own error on the unseen days. Etha
 Which beaches: those with a tide-stream fit (a sea square within 3 km, tide_stream.py), with a gauge that passed
 within REACH_KM, and no scored gauge of any network that failed within WITHHOLD_KM (tide-v1's rule). Low water only
 where the named gauge passed it and no gauge within WITHHOLD_KM failed it. The numbers are data/raw/tide_gauges.json
-(scripts/make_tide_gauges.py); the sums are tide_times.py, the code TIDE-TIMES froze. No request.
+(scripts/make_tide_gauges.py). Since 23 Dec 2026 they hold six small tides the sea model leaves out, without which
+times ran up to 20 minutes early, then late, in some weeks (tide-v3 in the same record); the sums are tide_times.py, the code TIDE-TIMES froze. No request.
 """
 
 from __future__ import annotations
@@ -145,8 +146,8 @@ def section(chosen: dict | None, distance: str, nation: str, now: datetime) -> l
            f"and 9 times in 10 within {round(hi['p90_min'])}")
     if "low" in items:
         err += f"; low water typically within {round(lo['median_min'])}, and 9 times in 10 within {round(lo['p90_min'])}"
-    note = (f"SwimSignal worked these out from the tide in the Copernicus Marine sea model at the gauge, moved by the "
-            "gauge's own average difference from its readings over a year. On days that work had not used, "
+    note = (f"SwimSignal worked these out from the tide in the Copernicus Marine sea model at the gauge, with six small "
+            "tides the model leaves out added, moved by the gauge's own average difference from its readings over a year. On days that work had not used, "
             f"{err}. Moved to another gauge about 10 km away, a correction like this held at only half of them, so the "
             "tide at this beach can turn earlier or later. Tide only: wind and air pressure move the sea too. It says "
             "nothing about whether to swim.")

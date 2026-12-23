@@ -67,7 +67,7 @@ def test_the_small_rise_in_weymouths_low_water_is_not_a_high_water():
     """23 Dec 2026, Kimmeridge Bay: "high water about 05:45, 12:15 and 18:20". 12:15 was the small rise between
     Weymouth's two dips, an eighth of the way up. Both dips stay."""
     day, found = tg.times(_gauge("Weymouth"), ("high", "low"), date(2026, 12, 23))[0]
-    assert [f"{t:%H:%M}" for t in found["high"]] == ["05:45", "18:20"]
+    assert [f"{t:%H:%M}" for t in found["high"]] == ["05:35", "18:15"]   # 05:45 and 18:20 before tide-v3
     assert [f"{t:%H:%M}" for t in found["low"]] == ["10:45", "13:55", "23:00"]
     for start in (date(2026, 12, 23), date(2027, 1, 1), date(2027, 6, 10)):      # springs and neaps, six days each
         highs = [t for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), start) for t in d["high"]]
@@ -135,3 +135,18 @@ def test_days_3_to_5_met_the_same_bar_as_days_1_and_2():
         assert r["high"]["median_abs_min"] <= 15 and r["high"]["p90_abs_min"] <= 30, lead
         f = doc["fresh_days"][lead]
         assert f["high"]["median_abs_min"] <= 15 and f["high"]["p90_abs_min"] <= 30, lead
+
+
+def test_the_tides_the_sea_model_leaves_out_are_added_and_the_others_kept():
+    """tide-v3 (docs/TIDE-TIMES-2026-12.md): six small waves worked out from the large ones, with no gauge reading."""
+    import sys
+    sys.path.insert(0, str(REPO / "scripts" / "tide_times"))
+    from missing import FROM, with_missing
+    frozen = json.loads((REPO / "data/research/tide_times/frozen.v1.json").read_text())["sites"]
+    names = list(tide_times.WAVES)
+    for gid, g in tg.read()["gauges"].items():
+        before, after = frozen[gid]["coef"], g["coef"]
+        assert after == with_missing(before)
+        assert all(before[k] == after[k] for k in range(len(before)) if k == 0 or names[(k - 1) // 2] not in FROM)
+        # The moon's NU2 is about a fifth of its N2 all round these coasts; the model has a tenth of that.
+        assert 0.1 < tide_times.amplitude(after, "NU2") / tide_times.amplitude(after, "N2") < 0.3, g["name"]

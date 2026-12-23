@@ -1,0 +1,1991 @@
+{
+ "method": "tide-v3",
+ "statement": "docs/TIDE-TIMES-2026-12.md",
+ "days": [
+  "2025-12-23",
+  "2026-12-21"
+ ],
+ "summary": {
+  "national_high": {
+   "gauges": 35,
+   "live": {
+    "median_of_medians": 5.9,
+    "median_of_p90": 18.0,
+    "pass": 31,
+    "daily_median_p5_p95": [
+     -14.8,
+     14.1
+    ],
+    "days": 196
+   },
+   "v3": {
+    "median_of_medians": 4.4,
+    "median_of_p90": 12.2,
+    "pass": 33,
+    "daily_median_p5_p95": [
+     -5.9,
+     7.1
+    ],
+    "days": 196
+   },
+   "passed_live_fails_v3": [],
+   "fails_live_passed_v3": [
+    "Millport",
+    "Lowestoft"
+   ]
+  },
+  "national_low": {
+   "gauges": 35,
+   "live": {
+    "median_of_medians": 5.9,
+    "median_of_p90": 20.1,
+    "pass": 33,
+    "daily_median_p5_p95": [
+     -18.4,
+     13.4
+    ],
+    "days": 197
+   },
+   "v3": {
+    "median_of_medians": 4.7,
+    "median_of_p90": 14.4,
+    "pass": 33,
+    "daily_median_p5_p95": [
+     -6.9,
+     6.1
+    ],
+    "days": 197
+   },
+   "passed_live_fails_v3": [
+    "Bournemouth"
+   ],
+   "fails_live_passed_v3": [
+    "Avonmouth Portbury"
+   ]
+  },
+  "ie_high": {
+   "gauges": 17,
+   "live": {
+    "median_of_medians": 6.2,
+    "median_of_p90": 18.7,
+    "pass": 16,
+    "daily_median_p5_p95": [
+     -16.1,
+     10.5
+    ],
+    "days": 199
+   },
+   "v3": {
+    "median_of_medians": 4.5,
+    "median_of_p90": 12.4,
+    "pass": 16,
+    "daily_median_p5_p95": [
+     -4.6,
+     4.1
+    ],
+    "days": 199
+   },
+   "passed_live_fails_v3": [],
+   "fails_live_passed_v3": []
+  },
+  "ie_low": {
+   "gauges": 17,
+   "live": {
+    "median_of_medians": 5.7,
+    "median_of_p90": 19.0,
+    "pass": 16,
+    "daily_median_p5_p95": [
+     -16.9,
+     11.6
+    ],
+    "days": 199
+   },
+   "v3": {
+    "median_of_medians": 4.3,
+    "median_of_p90": 12.2,
+    "pass": 16,
+    "daily_median_p5_p95": [
+     -3.9,
+     5.0
+    ],
+    "days": 199
+   },
+   "passed_live_fails_v3": [],
+   "fails_live_passed_v3": []
+  }
+ },
+ "sites": {
+  "Aranmore Island - Leabgarrow": {
+   "label": "Aranmore Island - Leabgarrow",
+   "network": "ie",
+   "live_high": {
+    "offset": -6.38,
+    "n": 383,
+    "median_min": 6.9,
+    "p90_min": 18.2,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -2.33,
+    "n": 381,
+    "median_min": 5.7,
+    "p90_min": 20.6,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -7.28,
+    "n": 383,
+    "median_min": 4.6,
+    "p90_min": 12.5,
+    "signed_min": -0.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -4.17,
+    "n": 381,
+    "median_min": 3.8,
+    "p90_min": 12.2,
+    "signed_min": 0.7,
+    "pass": true
+   }
+  },
+  "Ballycotton Harbour": {
+   "label": "Ballycotton Harbour",
+   "network": "ie",
+   "live_high": {
+    "offset": -9.08,
+    "n": 384,
+    "median_min": 5.1,
+    "p90_min": 14.5,
+    "signed_min": -0.9,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -5.82,
+    "n": 380,
+    "median_min": 5.7,
+    "p90_min": 17.9,
+    "signed_min": -1.7,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -9.12,
+    "n": 384,
+    "median_min": 3.4,
+    "p90_min": 9.8,
+    "signed_min": 0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -6.37,
+    "n": 380,
+    "median_min": 3.5,
+    "p90_min": 10.6,
+    "signed_min": -0.2,
+    "pass": true
+   }
+  },
+  "Ballyglass Harbour": {
+   "label": "Ballyglass Harbour",
+   "network": "ie",
+   "live_high": {
+    "offset": -6.41,
+    "n": 371,
+    "median_min": 4.9,
+    "p90_min": 16.4,
+    "signed_min": -1.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -3.65,
+    "n": 365,
+    "median_min": 4.4,
+    "p90_min": 18.4,
+    "signed_min": -1.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -7.03,
+    "n": 371,
+    "median_min": 3.0,
+    "p90_min": 7.4,
+    "signed_min": -0.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -5.28,
+    "n": 365,
+    "median_min": 2.7,
+    "p90_min": 8.3,
+    "signed_min": 0.2,
+    "pass": true
+   }
+  },
+  "Buncranna": {
+   "label": "Buncranna",
+   "network": "ie",
+   "live_high": {
+    "offset": -5.15,
+    "n": 385,
+    "median_min": 6.0,
+    "p90_min": 21.8,
+    "signed_min": -3.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 0.66,
+    "n": 382,
+    "median_min": 6.4,
+    "p90_min": 23.5,
+    "signed_min": 0.9,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -6.43,
+    "n": 385,
+    "median_min": 4.1,
+    "p90_min": 13.2,
+    "signed_min": -0.9,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -0.54,
+    "n": 382,
+    "median_min": 5.9,
+    "p90_min": 16.4,
+    "signed_min": 1.9,
+    "pass": true
+   }
+  },
+  "Dublin Port": {
+   "label": "Dublin Port",
+   "network": "ie",
+   "live_high": {
+    "offset": -3.61,
+    "n": 375,
+    "median_min": 6.1,
+    "p90_min": 19.0,
+    "signed_min": -2.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -7.53,
+    "n": 377,
+    "median_min": 5.6,
+    "p90_min": 17.1,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -5.19,
+    "n": 375,
+    "median_min": 4.5,
+    "p90_min": 11.9,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -8.34,
+    "n": 377,
+    "median_min": 4.3,
+    "p90_min": 10.5,
+    "signed_min": -0.1,
+    "pass": true
+   }
+  },
+  "Dunmore East Harbour": {
+   "label": "Dunmore East Harbour",
+   "network": "ie",
+   "live_high": {
+    "offset": -12.94,
+    "n": 383,
+    "median_min": 7.1,
+    "p90_min": 16.9,
+    "signed_min": -1.5,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -4.75,
+    "n": 382,
+    "median_min": 6.3,
+    "p90_min": 18.2,
+    "signed_min": -0.7,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -12.59,
+    "n": 383,
+    "median_min": 4.6,
+    "p90_min": 11.2,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -5.39,
+    "n": 382,
+    "median_min": 4.3,
+    "p90_min": 12.2,
+    "signed_min": 0.7,
+    "pass": true
+   }
+  },
+  "E70039": {
+   "label": "Lowestoft",
+   "network": "national",
+   "live_high": {
+    "offset": -19.43,
+    "n": 376,
+    "median_min": 12.0,
+    "p90_min": 33.1,
+    "signed_min": -0.7,
+    "pass": false
+   },
+   "live_low": {
+    "offset": -10.63,
+    "n": 376,
+    "median_min": 9.9,
+    "p90_min": 28.5,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -20.35,
+    "n": 376,
+    "median_min": 11.0,
+    "p90_min": 29.7,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -11.99,
+    "n": 376,
+    "median_min": 8.4,
+    "p90_min": 26.5,
+    "signed_min": 3.0,
+    "pass": true
+   }
+  },
+  "E70339": {
+   "label": "Kinlochbervie",
+   "network": "national",
+   "live_high": {
+    "offset": -10.3,
+    "n": 376,
+    "median_min": 4.7,
+    "p90_min": 14.7,
+    "signed_min": -2.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -1.74,
+    "n": 376,
+    "median_min": 5.0,
+    "p90_min": 17.0,
+    "signed_min": 0.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -11.17,
+    "n": 376,
+    "median_min": 3.5,
+    "p90_min": 10.0,
+    "signed_min": -0.6,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -3.09,
+    "n": 376,
+    "median_min": 3.2,
+    "p90_min": 8.0,
+    "signed_min": 1.6,
+    "pass": true
+   }
+  },
+  "E70539": {
+   "label": "Holyhead",
+   "network": "national",
+   "live_high": {
+    "offset": -5.35,
+    "n": 373,
+    "median_min": 4.6,
+    "p90_min": 16.4,
+    "signed_min": -1.4,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -4.67,
+    "n": 373,
+    "median_min": 4.9,
+    "p90_min": 16.1,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -7.4,
+    "n": 373,
+    "median_min": 3.1,
+    "p90_min": 7.2,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -5.45,
+    "n": 373,
+    "median_min": 3.9,
+    "p90_min": 9.3,
+    "signed_min": 0.7,
+    "pass": true
+   }
+  },
+  "E70639": {
+   "label": "Wick",
+   "network": "national",
+   "live_high": {
+    "offset": -30.24,
+    "n": 377,
+    "median_min": 5.3,
+    "p90_min": 16.8,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -13.8,
+    "n": 377,
+    "median_min": 6.4,
+    "p90_min": 24.2,
+    "signed_min": -1.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -29.57,
+    "n": 377,
+    "median_min": 4.1,
+    "p90_min": 12.2,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -15.18,
+    "n": 377,
+    "median_min": 5.7,
+    "p90_min": 17.8,
+    "signed_min": 0.8,
+    "pass": true
+   }
+  },
+  "E70739": {
+   "label": "Aberdeen",
+   "network": "national",
+   "live_high": {
+    "offset": -18.97,
+    "n": 376,
+    "median_min": 5.3,
+    "p90_min": 16.1,
+    "signed_min": -2.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -16.03,
+    "n": 376,
+    "median_min": 5.3,
+    "p90_min": 18.2,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -20.41,
+    "n": 377,
+    "median_min": 3.6,
+    "p90_min": 9.6,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -16.55,
+    "n": 376,
+    "median_min": 3.3,
+    "p90_min": 9.5,
+    "signed_min": 0.7,
+    "pass": true
+   }
+  },
+  "E70839": {
+   "label": "Leith",
+   "network": "national",
+   "live_high": {
+    "offset": -20.59,
+    "n": 377,
+    "median_min": 8.2,
+    "p90_min": 22.2,
+    "signed_min": -2.5,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -0.67,
+    "n": 376,
+    "median_min": 10.5,
+    "p90_min": 28.8,
+    "signed_min": -3.8,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -21.81,
+    "n": 377,
+    "median_min": 7.0,
+    "p90_min": 17.5,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -3.14,
+    "n": 376,
+    "median_min": 7.8,
+    "p90_min": 21.9,
+    "signed_min": -0.8,
+    "pass": true
+   }
+  },
+  "E70939": {
+   "label": "North Shields",
+   "network": "national",
+   "live_high": {
+    "offset": -22.12,
+    "n": 378,
+    "median_min": 5.0,
+    "p90_min": 16.1,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -12.87,
+    "n": 378,
+    "median_min": 5.0,
+    "p90_min": 19.5,
+    "signed_min": -0.0,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -22.96,
+    "n": 378,
+    "median_min": 3.3,
+    "p90_min": 9.7,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -13.89,
+    "n": 378,
+    "median_min": 3.6,
+    "p90_min": 10.5,
+    "signed_min": 0.9,
+    "pass": true
+   }
+  },
+  "E71039": {
+   "label": "Whitby",
+   "network": "national",
+   "live_high": {
+    "offset": -19.36,
+    "n": 377,
+    "median_min": 5.5,
+    "p90_min": 17.0,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -8.13,
+    "n": 374,
+    "median_min": 5.5,
+    "p90_min": 20.1,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -19.7,
+    "n": 378,
+    "median_min": 4.0,
+    "p90_min": 9.7,
+    "signed_min": -0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -9.24,
+    "n": 374,
+    "median_min": 4.0,
+    "p90_min": 11.1,
+    "signed_min": 0.8,
+    "pass": true
+   }
+  },
+  "E71139": {
+   "label": "Immingham",
+   "network": "national",
+   "live_high": {
+    "offset": -40.13,
+    "n": 363,
+    "median_min": 7.4,
+    "p90_min": 21.0,
+    "signed_min": -1.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -11.07,
+    "n": 366,
+    "median_min": 7.4,
+    "p90_min": 24.4,
+    "signed_min": -0.8,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -40.54,
+    "n": 363,
+    "median_min": 5.8,
+    "p90_min": 16.8,
+    "signed_min": -0.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -12.29,
+    "n": 366,
+    "median_min": 5.5,
+    "p90_min": 17.3,
+    "signed_min": 1.5,
+    "pass": true
+   }
+  },
+  "E71239": {
+   "label": "Cromer",
+   "network": "national",
+   "live_high": {
+    "offset": -6.14,
+    "n": 377,
+    "median_min": 6.2,
+    "p90_min": 18.3,
+    "signed_min": -1.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 4.15,
+    "n": 377,
+    "median_min": 6.7,
+    "p90_min": 24.8,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -7.44,
+    "n": 377,
+    "median_min": 4.4,
+    "p90_min": 13.1,
+    "signed_min": 0.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 3.0,
+    "n": 377,
+    "median_min": 5.1,
+    "p90_min": 15.8,
+    "signed_min": 1.1,
+    "pass": true
+   }
+  },
+  "E71439": {
+   "label": "Harwich",
+   "network": "national",
+   "live_high": {
+    "offset": -15.35,
+    "n": 376,
+    "median_min": 9.6,
+    "p90_min": 25.4,
+    "signed_min": 0.5,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -18.13,
+    "n": 377,
+    "median_min": 7.2,
+    "p90_min": 24.5,
+    "signed_min": -0.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -16.36,
+    "n": 377,
+    "median_min": 8.0,
+    "p90_min": 20.1,
+    "signed_min": 1.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -17.96,
+    "n": 377,
+    "median_min": 6.9,
+    "p90_min": 21.4,
+    "signed_min": 0.5,
+    "pass": true
+   }
+  },
+  "E71539": {
+   "label": "Sheerness",
+   "network": "national",
+   "live_high": {
+    "offset": -19.74,
+    "n": 377,
+    "median_min": 9.8,
+    "p90_min": 25.4,
+    "signed_min": 0.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 1.24,
+    "n": 375,
+    "median_min": 9.4,
+    "p90_min": 28.1,
+    "signed_min": -0.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -19.56,
+    "n": 377,
+    "median_min": 8.8,
+    "p90_min": 22.5,
+    "signed_min": 0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 1.46,
+    "n": 375,
+    "median_min": 8.4,
+    "p90_min": 22.8,
+    "signed_min": 1.2,
+    "pass": true
+   }
+  },
+  "E71639": {
+   "label": "Dover",
+   "network": "national",
+   "live_high": {
+    "offset": -1.13,
+    "n": 310,
+    "median_min": 7.4,
+    "p90_min": 18.9,
+    "signed_min": -0.9,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -2.2,
+    "n": 306,
+    "median_min": 8.2,
+    "p90_min": 25.3,
+    "signed_min": 2.0,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -1.35,
+    "n": 310,
+    "median_min": 5.3,
+    "p90_min": 13.2,
+    "signed_min": -0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -2.54,
+    "n": 306,
+    "median_min": 6.3,
+    "p90_min": 17.1,
+    "signed_min": 2.6,
+    "pass": true
+   }
+  },
+  "E71739": {
+   "label": "Newhaven",
+   "network": "national",
+   "live_high": {
+    "offset": -2.94,
+    "n": 285,
+    "median_min": 4.8,
+    "p90_min": 16.0,
+    "signed_min": 1.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -5.55,
+    "n": 289,
+    "median_min": 4.2,
+    "p90_min": 18.8,
+    "signed_min": -0.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -3.01,
+    "n": 285,
+    "median_min": 3.2,
+    "p90_min": 9.5,
+    "signed_min": 1.6,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -6.05,
+    "n": 289,
+    "median_min": 3.3,
+    "p90_min": 10.8,
+    "signed_min": 0.4,
+    "pass": true
+   }
+  },
+  "E71839": {
+   "label": "Portsmouth",
+   "network": "national",
+   "live_high": {
+    "offset": 20.57,
+    "n": 376,
+    "median_min": 11.8,
+    "p90_min": 27.1,
+    "signed_min": -8.4,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 9.39,
+    "n": 379,
+    "median_min": 5.6,
+    "p90_min": 19.8,
+    "signed_min": 0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 16.39,
+    "n": 376,
+    "median_min": 8.3,
+    "p90_min": 21.5,
+    "signed_min": -2.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 9.6,
+    "n": 379,
+    "median_min": 4.4,
+    "p90_min": 17.5,
+    "signed_min": 0.3,
+    "pass": true
+   }
+  },
+  "E71939": {
+   "label": "Bournemouth",
+   "network": "national",
+   "live_high": {
+    "offset": -14.93,
+    "n": 415,
+    "median_min": 20.5,
+    "p90_min": 55.1,
+    "signed_min": 3.6,
+    "pass": false
+   },
+   "live_low": {
+    "offset": -5.18,
+    "n": 404,
+    "median_min": 9.1,
+    "p90_min": 28.5,
+    "signed_min": 1.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -15.44,
+    "n": 413,
+    "median_min": 19.7,
+    "p90_min": 50.7,
+    "signed_min": 4.1,
+    "pass": false
+   },
+   "v3_low": {
+    "offset": -5.37,
+    "n": 409,
+    "median_min": 9.1,
+    "p90_min": 32.6,
+    "signed_min": 2.4,
+    "pass": false
+   }
+  },
+  "E72039": {
+   "label": "Weymouth",
+   "network": "national",
+   "live_high": {
+    "offset": -1.76,
+    "n": 368,
+    "median_min": 9.6,
+    "p90_min": 29.8,
+    "signed_min": -2.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -8.17,
+    "n": 370,
+    "median_min": 8.9,
+    "p90_min": 26.9,
+    "signed_min": -1.0,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -0.93,
+    "n": 373,
+    "median_min": 9.0,
+    "p90_min": 27.1,
+    "signed_min": -1.5,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -7.35,
+    "n": 378,
+    "median_min": 9.0,
+    "p90_min": 28.1,
+    "signed_min": -1.8,
+    "pass": true
+   }
+  },
+  "E72239": {
+   "label": "Newlyn",
+   "network": "national",
+   "live_high": {
+    "offset": -5.66,
+    "n": 368,
+    "median_min": 4.7,
+    "p90_min": 14.4,
+    "signed_min": 0.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -4.98,
+    "n": 367,
+    "median_min": 4.7,
+    "p90_min": 17.3,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -5.17,
+    "n": 368,
+    "median_min": 2.7,
+    "p90_min": 8.1,
+    "signed_min": 0.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -5.36,
+    "n": 367,
+    "median_min": 2.6,
+    "p90_min": 8.2,
+    "signed_min": 1.1,
+    "pass": true
+   }
+  },
+  "E72339": {
+   "label": "St Marys",
+   "network": "national",
+   "live_high": {
+    "offset": -3.29,
+    "n": 378,
+    "median_min": 4.6,
+    "p90_min": 14.4,
+    "signed_min": 0.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -4.46,
+    "n": 377,
+    "median_min": 4.5,
+    "p90_min": 16.2,
+    "signed_min": 0.9,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -3.04,
+    "n": 378,
+    "median_min": 2.5,
+    "p90_min": 7.3,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -4.31,
+    "n": 377,
+    "median_min": 2.4,
+    "p90_min": 6.2,
+    "signed_min": 1.0,
+    "pass": true
+   }
+  },
+  "E72439": {
+   "label": "Ilfracombe",
+   "network": "national",
+   "live_high": {
+    "offset": -9.07,
+    "n": 375,
+    "median_min": 4.5,
+    "p90_min": 15.2,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -7.73,
+    "n": 376,
+    "median_min": 5.5,
+    "p90_min": 15.8,
+    "signed_min": -1.0,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -8.84,
+    "n": 375,
+    "median_min": 2.9,
+    "p90_min": 8.6,
+    "signed_min": -0.1,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -7.43,
+    "n": 376,
+    "median_min": 3.9,
+    "p90_min": 11.0,
+    "signed_min": -0.2,
+    "pass": true
+   }
+  },
+  "E72539": {
+   "label": "Hinkley Point",
+   "network": "national",
+   "live_high": {
+    "offset": 4.4,
+    "n": 368,
+    "median_min": 5.9,
+    "p90_min": 19.9,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 6.86,
+    "n": 366,
+    "median_min": 7.1,
+    "p90_min": 19.8,
+    "signed_min": -0.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 4.03,
+    "n": 368,
+    "median_min": 4.3,
+    "p90_min": 13.6,
+    "signed_min": 0.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 6.63,
+    "n": 366,
+    "median_min": 5.3,
+    "p90_min": 16.5,
+    "signed_min": 0.6,
+    "pass": true
+   }
+  },
+  "E72639": {
+   "label": "Avonmouth Portbury",
+   "network": "national",
+   "live_high": {
+    "offset": 6.01,
+    "n": 354,
+    "median_min": 7.2,
+    "p90_min": 21.8,
+    "signed_min": 1.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 28.68,
+    "n": 308,
+    "median_min": 9.0,
+    "p90_min": 33.3,
+    "signed_min": -0.6,
+    "pass": false
+   },
+   "v3_high": {
+    "offset": 6.67,
+    "n": 354,
+    "median_min": 6.2,
+    "p90_min": 20.0,
+    "signed_min": 1.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 29.07,
+    "n": 307,
+    "median_min": 7.6,
+    "p90_min": 23.7,
+    "signed_min": -0.4,
+    "pass": true
+   }
+  },
+  "E72839": {
+   "label": "Newport",
+   "network": "national",
+   "live_high": {
+    "offset": 4.89,
+    "n": 373,
+    "median_min": 7.5,
+    "p90_min": 20.5,
+    "signed_min": 1.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 14.77,
+    "n": 374,
+    "median_min": 9.0,
+    "p90_min": 24.4,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 5.24,
+    "n": 373,
+    "median_min": 6.3,
+    "p90_min": 16.9,
+    "signed_min": 1.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 14.35,
+    "n": 376,
+    "median_min": 6.8,
+    "p90_min": 22.9,
+    "signed_min": 1.4,
+    "pass": true
+   }
+  },
+  "E73039": {
+   "label": "Milford Haven",
+   "network": "national",
+   "live_high": {
+    "offset": -9.55,
+    "n": 377,
+    "median_min": 4.7,
+    "p90_min": 14.2,
+    "signed_min": 0.7,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -8.63,
+    "n": 377,
+    "median_min": 4.2,
+    "p90_min": 15.3,
+    "signed_min": 0.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -9.33,
+    "n": 377,
+    "median_min": 2.7,
+    "p90_min": 7.6,
+    "signed_min": 1.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -8.37,
+    "n": 377,
+    "median_min": 2.3,
+    "p90_min": 6.6,
+    "signed_min": 0.8,
+    "pass": true
+   }
+  },
+  "E73139": {
+   "label": "Fishguard",
+   "network": "national",
+   "live_high": {
+    "offset": -5.29,
+    "n": 361,
+    "median_min": 5.1,
+    "p90_min": 15.5,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -5.76,
+    "n": 359,
+    "median_min": 5.9,
+    "p90_min": 20.3,
+    "signed_min": -0.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -5.02,
+    "n": 361,
+    "median_min": 3.6,
+    "p90_min": 9.0,
+    "signed_min": 1.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -6.58,
+    "n": 360,
+    "median_min": 4.1,
+    "p90_min": 13.8,
+    "signed_min": 1.1,
+    "pass": true
+   }
+  },
+  "E73339": {
+   "label": "Llandudno",
+   "network": "national",
+   "live_high": {
+    "offset": 2.44,
+    "n": 376,
+    "median_min": 5.9,
+    "p90_min": 16.5,
+    "signed_min": -1.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -1.55,
+    "n": 378,
+    "median_min": 5.1,
+    "p90_min": 18.2,
+    "signed_min": 0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 1.23,
+    "n": 376,
+    "median_min": 3.7,
+    "p90_min": 9.8,
+    "signed_min": -0.6,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -2.14,
+    "n": 378,
+    "median_min": 4.0,
+    "p90_min": 10.6,
+    "signed_min": 0.2,
+    "pass": true
+   }
+  },
+  "E73424": {
+   "label": "Heysham",
+   "network": "national",
+   "live_high": {
+    "offset": 0.24,
+    "n": 374,
+    "median_min": 6.8,
+    "p90_min": 16.7,
+    "signed_min": 0.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 40.28,
+    "n": 375,
+    "median_min": 10.4,
+    "p90_min": 28.4,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 0.32,
+    "n": 376,
+    "median_min": 5.6,
+    "p90_min": 13.7,
+    "signed_min": 1.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 38.14,
+    "n": 376,
+    "median_min": 9.4,
+    "p90_min": 19.9,
+    "signed_min": 0.5,
+    "pass": true
+   }
+  },
+  "E73539": {
+   "label": "Port Erin",
+   "network": "national",
+   "live_high": {
+    "offset": -1.68,
+    "n": 375,
+    "median_min": 4.4,
+    "p90_min": 15.9,
+    "signed_min": -1.8,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -8.64,
+    "n": 377,
+    "median_min": 4.2,
+    "p90_min": 15.5,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -2.95,
+    "n": 375,
+    "median_min": 2.5,
+    "p90_min": 7.2,
+    "signed_min": 0.4,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -8.79,
+    "n": 376,
+    "median_min": 2.6,
+    "p90_min": 7.1,
+    "signed_min": -0.1,
+    "pass": true
+   }
+  },
+  "E73624": {
+   "label": "Workington",
+   "network": "national",
+   "live_high": {
+    "offset": 5.64,
+    "n": 376,
+    "median_min": 5.4,
+    "p90_min": 16.0,
+    "signed_min": 0.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 4.37,
+    "n": 376,
+    "median_min": 5.4,
+    "p90_min": 17.8,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": 4.96,
+    "n": 376,
+    "median_min": 4.4,
+    "p90_min": 9.9,
+    "signed_min": 1.3,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 3.84,
+    "n": 377,
+    "median_min": 3.7,
+    "p90_min": 9.4,
+    "signed_min": 1.2,
+    "pass": true
+   }
+  },
+  "E73739": {
+   "label": "Portpatrick",
+   "network": "national",
+   "live_high": {
+    "offset": -2.03,
+    "n": 376,
+    "median_min": 5.9,
+    "p90_min": 20.1,
+    "signed_min": -1.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -14.87,
+    "n": 378,
+    "median_min": 5.9,
+    "p90_min": 16.8,
+    "signed_min": -2.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -3.41,
+    "n": 377,
+    "median_min": 4.1,
+    "p90_min": 11.7,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -16.29,
+    "n": 378,
+    "median_min": 4.0,
+    "p90_min": 12.4,
+    "signed_min": -0.2,
+    "pass": true
+   }
+  },
+  "E73839": {
+   "label": "Bangor",
+   "network": "national",
+   "live_high": {
+    "offset": -14.08,
+    "n": 377,
+    "median_min": 6.7,
+    "p90_min": 18.0,
+    "signed_min": -3.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -13.68,
+    "n": 377,
+    "median_min": 6.6,
+    "p90_min": 18.9,
+    "signed_min": -1.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -16.45,
+    "n": 377,
+    "median_min": 4.6,
+    "p90_min": 12.1,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -15.02,
+    "n": 377,
+    "median_min": 5.7,
+    "p90_min": 14.4,
+    "signed_min": 0.5,
+    "pass": true
+   }
+  },
+  "E73939": {
+   "label": "Portrush",
+   "network": "national",
+   "live_high": {
+    "offset": 11.05,
+    "n": 360,
+    "median_min": 9.9,
+    "p90_min": 35.5,
+    "signed_min": -2.0,
+    "pass": false
+   },
+   "live_low": {
+    "offset": -1.45,
+    "n": 360,
+    "median_min": 10.1,
+    "p90_min": 43.0,
+    "signed_min": -1.7,
+    "pass": false
+   },
+   "v3_high": {
+    "offset": 10.24,
+    "n": 360,
+    "median_min": 9.0,
+    "p90_min": 32.7,
+    "signed_min": 0.3,
+    "pass": false
+   },
+   "v3_low": {
+    "offset": -2.32,
+    "n": 360,
+    "median_min": 11.4,
+    "p90_min": 36.0,
+    "signed_min": -0.8,
+    "pass": false
+   }
+  },
+  "E74039": {
+   "label": "Millport",
+   "network": "national",
+   "live_high": {
+    "offset": -7.62,
+    "n": 376,
+    "median_min": 11.1,
+    "p90_min": 35.9,
+    "signed_min": 1.2,
+    "pass": false
+   },
+   "live_low": {
+    "offset": -14.8,
+    "n": 376,
+    "median_min": 9.1,
+    "p90_min": 20.7,
+    "signed_min": -0.8,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -9.03,
+    "n": 376,
+    "median_min": 9.6,
+    "p90_min": 26.9,
+    "signed_min": 3.3,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -15.35,
+    "n": 376,
+    "median_min": 8.1,
+    "p90_min": 18.3,
+    "signed_min": -0.6,
+    "pass": true
+   }
+  },
+  "E74239": {
+   "label": "Tobermory",
+   "network": "national",
+   "live_high": {
+    "offset": -10.17,
+    "n": 375,
+    "median_min": 6.4,
+    "p90_min": 21.8,
+    "signed_min": -2.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 1.13,
+    "n": 376,
+    "median_min": 5.6,
+    "p90_min": 18.9,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -10.22,
+    "n": 375,
+    "median_min": 5.6,
+    "p90_min": 15.5,
+    "signed_min": -1.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -0.06,
+    "n": 376,
+    "median_min": 4.7,
+    "p90_min": 11.8,
+    "signed_min": 1.0,
+    "pass": true
+   }
+  },
+  "E74439": {
+   "label": "Lerwick",
+   "network": "national",
+   "live_high": {
+    "offset": -9.9,
+    "n": 373,
+    "median_min": 5.2,
+    "p90_min": 17.0,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -9.46,
+    "n": 372,
+    "median_min": 5.5,
+    "p90_min": 20.4,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -10.55,
+    "n": 373,
+    "median_min": 3.9,
+    "p90_min": 10.6,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -9.93,
+    "n": 372,
+    "median_min": 4.7,
+    "p90_min": 13.8,
+    "signed_min": 1.0,
+    "pass": true
+   }
+  },
+  "Galway Port": {
+   "label": "Galway Port",
+   "network": "ie",
+   "live_high": {
+    "offset": -3.46,
+    "n": 384,
+    "median_min": 6.1,
+    "p90_min": 16.0,
+    "signed_min": -1.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 3.44,
+    "n": 382,
+    "median_min": 5.6,
+    "p90_min": 17.9,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -3.89,
+    "n": 384,
+    "median_min": 4.5,
+    "p90_min": 12.4,
+    "signed_min": 0.7,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": 2.79,
+    "n": 382,
+    "median_min": 4.4,
+    "p90_min": 13.3,
+    "signed_min": 1.3,
+    "pass": true
+   }
+  },
+  "Howth Water Level 1": {
+   "label": "Howth Water Level 1",
+   "network": "ie",
+   "live_high": {
+    "offset": -3.75,
+    "n": 379,
+    "median_min": 6.2,
+    "p90_min": 18.7,
+    "signed_min": -2.6,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -7.84,
+    "n": 384,
+    "median_min": 5.1,
+    "p90_min": 16.6,
+    "signed_min": -0.9,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -5.52,
+    "n": 380,
+    "median_min": 3.8,
+    "p90_min": 10.9,
+    "signed_min": 0.2,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -8.94,
+    "n": 384,
+    "median_min": 3.4,
+    "p90_min": 9.6,
+    "signed_min": 0.1,
+    "pass": true
+   }
+  },
+  "Inishmore": {
+   "label": "Inishmore",
+   "network": "ie",
+   "live_high": {
+    "offset": -1.29,
+    "n": 384,
+    "median_min": 4.8,
+    "p90_min": 14.8,
+    "signed_min": -1.2,
+    "pass": true
+   },
+   "live_low": {
+    "offset": 0.76,
+    "n": 382,
+    "median_min": 4.6,
+    "p90_min": 16.5,
+    "signed_min": -1.0,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -2.32,
+    "n": 384,
+    "median_min": 2.9,
+    "p90_min": 8.1,
+    "signed_min": 0.8,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -0.15,
+    "n": 382,
+    "median_min": 2.8,
+    "p90_min": 8.3,
+    "signed_min": 1.1,
+    "pass": true
+   }
+  },
+  "Killybegs Port": {
+   "label": "Killybegs Port",
+   "network": "ie",
+   "live_high": {
+    "offset": -9.78,
+    "n": 383,
+    "median_min": 6.5,
+    "p90_min": 19.9,
+    "signed_min": -2.1,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -8.24,
+    "n": 381,
+    "median_min": 5.9,
+    "p90_min": 19.4,
+    "signed_min": -1.7,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -11.74,
+    "n": 383,
+    "median_min": 4.9,
+    "p90_min": 12.8,
+    "signed_min": -0.6,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -8.67,
+    "n": 382,
+    "median_min": 4.3,
+    "p90_min": 11.0,
+    "signed_min": -0.4,
+    "pass": true
+   }
+  },
+  "Kilrush Lough": {
+   "label": "Kilrush Lough",
+   "network": "ie",
+   "live_high": {
+    "offset": -23.1,
+    "n": 385,
+    "median_min": 4.6,
+    "p90_min": 14.2,
+    "signed_min": -1.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -24.57,
+    "n": 382,
+    "median_min": 5.3,
+    "p90_min": 19.0,
+    "signed_min": 0.7,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -23.09,
+    "n": 385,
+    "median_min": 2.9,
+    "p90_min": 7.8,
+    "signed_min": 0.7,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -24.25,
+    "n": 382,
+    "median_min": 3.9,
+    "p90_min": 13.1,
+    "signed_min": 1.5,
+    "pass": true
+   }
+  },
+  "Malin Head - Portmore Pier": {
+   "label": "Malin Head - Portmore Pier",
+   "network": "ie",
+   "live_high": {
+    "offset": -4.49,
+    "n": 384,
+    "median_min": 7.0,
+    "p90_min": 21.1,
+    "signed_min": -2.7,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -1.06,
+    "n": 380,
+    "median_min": 6.5,
+    "p90_min": 28.8,
+    "signed_min": -0.2,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -6.02,
+    "n": 384,
+    "median_min": 5.6,
+    "p90_min": 15.0,
+    "signed_min": -0.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -2.74,
+    "n": 380,
+    "median_min": 6.2,
+    "p90_min": 19.8,
+    "signed_min": 0.9,
+    "pass": true
+   }
+  },
+  "Roonagh Pier": {
+   "label": "Roonagh Pier",
+   "network": "ie",
+   "live_high": {
+    "offset": 0.71,
+    "n": 209,
+    "median_min": 8.7,
+    "p90_min": 23.2,
+    "signed_min": -3.0,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -0.49,
+    "n": 212,
+    "median_min": 7.0,
+    "p90_min": 22.5,
+    "signed_min": -1.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -1.41,
+    "n": 209,
+    "median_min": 6.0,
+    "p90_min": 18.7,
+    "signed_min": -0.0,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -1.46,
+    "n": 212,
+    "median_min": 4.2,
+    "p90_min": 16.0,
+    "signed_min": 0.8,
+    "pass": true
+   }
+  },
+  "Rosslare": {
+   "label": "Rosslare",
+   "network": "ie",
+   "live_high": {
+    "offset": -10.92,
+    "n": 378,
+    "median_min": 10.5,
+    "p90_min": 29.7,
+    "signed_min": -2.4,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -6.04,
+    "n": 382,
+    "median_min": 9.5,
+    "p90_min": 29.0,
+    "signed_min": 1.4,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -11.53,
+    "n": 378,
+    "median_min": 9.9,
+    "p90_min": 28.0,
+    "signed_min": -0.7,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -5.47,
+    "n": 382,
+    "median_min": 9.2,
+    "p90_min": 24.7,
+    "signed_min": 1.6,
+    "pass": true
+   }
+  },
+  "Skerries Harbour": {
+   "label": "Skerries Harbour",
+   "network": "ie",
+   "live_high": {
+    "offset": -4.26,
+    "n": 381,
+    "median_min": 5.9,
+    "p90_min": 17.9,
+    "signed_min": -3.4,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -9.66,
+    "n": 385,
+    "median_min": 5.0,
+    "p90_min": 16.1,
+    "signed_min": -0.5,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -5.52,
+    "n": 382,
+    "median_min": 3.9,
+    "p90_min": 10.0,
+    "signed_min": -0.7,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -10.31,
+    "n": 385,
+    "median_min": 3.5,
+    "p90_min": 9.6,
+    "signed_min": 0.2,
+    "pass": true
+   }
+  },
+  "Sligo": {
+   "label": "Sligo",
+   "network": "ie",
+   "live_high": {
+    "offset": -16.33,
+    "n": 363,
+    "median_min": 6.3,
+    "p90_min": 20.3,
+    "signed_min": -1.4,
+    "pass": true
+   },
+   "live_low": {
+    "offset": -11.92,
+    "n": 355,
+    "median_min": 5.6,
+    "p90_min": 19.2,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_high": {
+    "offset": -17.75,
+    "n": 363,
+    "median_min": 4.5,
+    "p90_min": 12.8,
+    "signed_min": -0.3,
+    "pass": true
+   },
+   "v3_low": {
+    "offset": -12.09,
+    "n": 356,
+    "median_min": 4.8,
+    "p90_min": 11.8,
+    "signed_min": -0.3,
+    "pass": true
+   }
+  },
+  "Wexford Harbour": {
+   "label": "Wexford Harbour",
+   "network": "ie",
+   "live_high": {
+    "offset": -34.49,
+    "n": 384,
+    "median_min": 11.5,
+    "p90_min": 39.2,
+    "signed_min": 1.9,
+    "pass": false
+   },
+   "live_low": {
+    "offset": -81.88,
+    "n": 374,
+    "median_min": 17.5,
+    "p90_min": 43.5,
+    "signed_min": -2.2,
+    "pass": false
+   },
+   "v3_high": {
+    "offset": -34.79,
+    "n": 384,
+    "median_min": 11.1,
+    "p90_min": 37.4,
+    "signed_min": 2.8,
+    "pass": false
+   },
+   "v3_low": {
+    "offset": -84.07,
+    "n": 375,
+    "median_min": 17.4,
+    "p90_min": 44.5,
+    "signed_min": 1.6,
+    "pass": false
+   }
+  }
+ }
+}

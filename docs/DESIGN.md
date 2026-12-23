@@ -10506,7 +10506,7 @@ refinement". Code: `src/dipcast/beaches_page.py`. Tests: `tests/test_beaches_pag
   which knows towns. The location stays in the browser.
 - **A to Z or nearest first, never by waves** (already decided). No colour or word says which is better. The page says there is no
   pollution forecast.
-- **Beaches are on the map from the start** (**reversing** "Bathing waters start off", 19 December). Overflows still start off. The rings
+- **Beaches are on the map from the start** (**reversing** "Default to swimming places", 19 December, for beaches). Overflows still start off. The rings
   keep no level and no level's colour, stay under the places' dots, and can be turned off in Layers.
 - **The map's search finds beaches** (**new**).
 - **On a beach's page, the way back to its country's list and Save share one row over the name** (**new**). The picture is about 30 px

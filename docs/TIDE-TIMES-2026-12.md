@@ -550,3 +550,27 @@ own offsets learned from the same blocks. Those days have been scored before, bu
 high water and at low water; no gauge now shown stops meeting tide-v1's bars (median 15 minutes, 90th percentile 30);
 and the spread of the national daily median error falls. A gauge that fails today and passes with tide-v3 is reported
 and not added.
+
+### tide-v3 read, 23 December 2026: it passes, and replaces the live method
+
+`scripts/tide_times/missing.py`, run once, on 361 of 364 days (25 July, 16 August and 20 August 2026 were not in the
+archive). Offsets learned on January to November's blocks, then scored on the days between and 5 to 21 December.
+`docs/tide-times/read_v3.json`. Medians over the gauges, minutes:
+
+| | Gauges | Typical error, live | tide-v3 | 9 in 10 within, live | tide-v3 | Meet the bars, live | tide-v3 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| High water, national | 35 | 5.9 | 4.4 | 18.0 | 12.2 | 31 | 33 |
+| Low water, national | 35 | 5.9 | 4.7 | 20.1 | 14.4 | 33 | 33 |
+| High water, Irish | 17 | 6.2 | 4.5 | 18.7 | 12.4 | 16 | 16 |
+| Low water, Irish | 17 | 5.7 | 4.3 | 19.0 | 12.2 | 16 | 16 |
+
+- **The swing shrinks.** The middle 90% of days' national medians ran from 14.8 minutes early to 14.1 late at high water, and
+  now from 5.9 to 7.1. On 19 December, the worst day the check found, it goes from 20 late to 8.
+- **All three conditions are met.** No gauge the site shows stops meeting the bars. Bournemouth's low water does (it is not
+  shown, since its high water fails). Millport, Lowestoft and Avonmouth's low water now pass. They are not added here.
+- **Irish figures lean on Irish data**: the way to read the sea's response was chosen on those gauges, in the year before these days.
+- **What is left** is about 5 to 8 minutes in the worst weeks, with weather. Some is likely the L2 and MU2 waves, which are
+  the least well recovered. Times are still rounded to 5 minutes and still belong to the gauge, not the beach.
+- **The local EA gauges were not read again**, so which beaches get no times stays as tide-v2 left it.
+- **The tide's stream** comes from the same model's currents and probably lacks the same waves. Not checked: no current
+  measurement has been read. **Next:** the same sum on the stream's fits, tested against measured currents if any are open.
