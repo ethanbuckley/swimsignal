@@ -10628,3 +10628,10 @@ Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWat
   waves or rip currents. The message repeats it. No height is called safe.
 - **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
 - **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
+
+## Which companies the spill model learned from (23 December 2026)
+
+Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
+nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
+21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
+(`warning_table.live_status`); with it off the pages read as before.

@@ -421,3 +421,18 @@ def test_the_switch_can_name_its_companies_and_a_typo_publishes_nothing_new(monk
     shadow = {"p": np.array([[0.9], [0.8], [0.7]]), "known": np.array([True, True, True]), "inputs": np.zeros((3, 3))}
     assert ls.adopted(p_cal, shadow, ov, ("Northumbrian Water", "Wessex Water"))[:, 0].tolist() == [0.9, 0.3, 0.4]
     assert ls.adopted(p_cal, shadow, ov, ()) is p_cal
+
+
+def test_the_method_page_rewords_the_one_company_sentences_only_while_the_switch_is_on(monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_site_words", config.ROOT / "scripts" / "build_site.py")
+    bs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bs)
+    page = (config.ROOT / "src" / "dipcast" / "pages" / "methods.html").read_text()
+    assert bs.with_live_status(page) == page.replace(bs.LIVE_STATUS_MARK, "")
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    on = bs.with_live_status(page)   # raises if a sentence it rewords has gone
+    for old, new in bs.LIVE_STATUS_REWORDS:
+        assert new in on
+    assert "only United Utilities publishes" not in on and "learned from all nine English water companies" in on

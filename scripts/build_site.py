@@ -1436,13 +1436,38 @@ def live_status_method(companies: list[str]) -> str:
             f'<a href="{_DOCS}UNSEEN-2020-22-BACKTEST-PROTOCOL.md">the 2022 test</a>.</p>\n')
 
 
+# Sentences of methods.html that are true only while one model is in use.
+LIVE_STATUS_REWORDS = (
+    ("The model learned from United Utilities' overflows, because only United Utilities publishes its past spills one "
+     "by one, with their start and end. It was fitted",
+     "The first version of the model learned from United Utilities' overflows. It was fitted"),
+    ("and that refit is the model the site runs.",
+     "and that refit is the model the site runs where live readings are not complete. The version that uses live "
+     "readings learned from all nine English water companies' spills in 2024, from the Environment Agency's record of "
+     "each one."),
+    ("<li><b>Trained on one company.</b> The spill model learned from United Utilities only.",
+     "<li><b>Partly trained on one company.</b> The first spill model learned from United Utilities only, and is used "
+     "wherever live readings are not complete."),
+    ("The rest get the same model, with only their yearly spill count and their latest live readings.",
+     "The rest get the same model, with only their yearly spill count."),
+    ("<p>The spill model was fitted on United Utilities' overflows",
+     "<p>The first spill model was fitted on United Utilities' overflows"),
+)
+
+
 def with_live_status(html: str) -> str:
     """methods.html with the live-status paragraph while the switch covers any company, and without its marker either
     way."""
     if html.count(LIVE_STATUS_MARK) != 1:
         raise ValueError("methods.html has lost its LIVE_STATUS_INPUTS marker")
     doc = live_status.switch_doc()
-    return html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
+    html = html.replace(LIVE_STATUS_MARK, live_status_method(doc["companies"]) if doc else "")
+    if doc:
+        for old, new in LIVE_STATUS_REWORDS:
+            if html.count(old) != 1:
+                raise ValueError(f"methods.html has lost a sentence the live-status switch rewords: {old[:50]}")
+            html = html.replace(old, new)
+    return html
 
 
 # The regional routing switch's paragraph (shadow_regional.switch_on; DIPCAST_REGIONAL_ROUTING), after the live-status
@@ -4276,6 +4301,13 @@ def percent(p: float) -> str:
     return f"{int(p * 100 + 0.5)}%"
 
 
+# Said beside the live scores while DIPCAST_LIVE_STATUS is on (forecast_log: warning_table.live_status). The scores
+# run from 29 September, so they mix the first model, fitted on one company, with the one used since 15 December.
+TWO_MODELS = ("The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's "
+              "live readings are complete, forecasts for today and the next four days use a model that learned from all "
+              "nine English water companies.")
+
+
 def with_warning_words(html: str, verification: Path) -> str:
     try:
         w = json.loads(verification.read_text())["live"]["warning_table"]
@@ -4303,9 +4335,12 @@ def with_warning_words(html: str, verification: Path) -> str:
     spills = sum(r["hits"] + r["misses"] for r in rest)
     if own and own.get("hits") and w.get("hits") and spills:
         # Counts with thousands commas: "990 of the 2990 warnings" on About and Clubs (5 Nov 2026).
-        said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}, the one company "
-                 f"the spill model learned from. At the other companies, so far, it warned of "
+        two = bool(w.get("live_status"))   # a second model, from all nine companies, is in use too
+        said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}"
+                 f"{'' if two else ', the one company the spill model learned from'}. At the other companies, so far, it warned of "
                  f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
+        if two:
+            said += " " + TWO_MODELS
     if figures:
         html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div style="--share:{percent(hit)}"><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
                                         f'<div style="--share:{percent(true)}"><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
