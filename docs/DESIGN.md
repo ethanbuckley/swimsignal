@@ -10506,7 +10506,7 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   samples it was made from fall inside it.
 
 
-## Today at the water (23 December 2026, built, off until Ethan switches it on)
+## Today at the water (23 December 2026)
 
 Idea 5 of Ethan's six of 23 December: quick swimmer reports of today's water and access, beaches included. The site
 already took them ("Notes on a visit", 3 October 2026) but they reached other swimmers at the next build, up to a few

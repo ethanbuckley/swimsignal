@@ -33,7 +33,7 @@ REVIEW_STARS = "on"
 # Reports of today's water and access: notes on a visit read as they come, with the part of the day and a thermometer
 # reading, on river, lake and beach pages. "on" turns them on at the next site build; anything else leaves the notes as
 # they were. Apply migration 0007 first; README.md, "Today at the water".
-TODAY_REPORTS = "off"
+TODAY_REPORTS = "on"
 # Partners' files of water-sample results (docs/PARTNER-SAMPLES-CONTRACT-v1.md): held for you on /moderate, never
 # published by the Worker. "on" lets the partner page send files. Apply migration 0005 first; README.md, "Partner files".
 PARTNER_SAMPLES = "off"

@@ -71,8 +71,8 @@ key. With `REVIEWS_ADMIN_TOKEN` already set in your shell it checks the flag its
 ### Today at the water
 
 Turns the notes into reports a swimmer can use the same day (docs/DESIGN.md, "Today at the water"): readable within a
-minute (`GET /visits/now`), a line under the five days, three new ticks, a thermometer reading, and beach pages. Off until
-you switch it on. From this folder, in this order:
+minute (`GET /visits/now`), a line under the five days, three new ticks, a thermometer reading, and beach pages. Until this is done, the service behaves as before. The setting in
+`wrangler.toml` is "on" since 23 December 2026 and takes effect at a deploy. From this folder, in this order:
 
 ```
 npx wrangler d1 migrations apply swimsignal-reviews --remote
