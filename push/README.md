@@ -22,6 +22,7 @@ The endpoint and keys are enough to send that browser a notification, so treat t
 ## Free-tier limits that matter
 
 - Workers: 100,000 requests a day. Each subscribe, unsubscribe or CORS preflight is one request.
+- Sign-up limits (`src/limit.js`): `/subscribe` takes 60 requests a day from one connection and 300 from everyone together, counted in the reviews service's D1 database (`hits` table). Past that it answers 429. `/unsubscribe` is never limited. Many addresses together can still use up the 300.
 - KV (Cloudflare's KV limits page, read 29 Sep 2026): 100,000 reads and 1,000 writes a day, and 1,000 operations in one run. Each subscribe or change of saved spots is one write, so about 1,000 subscribes or changes a day. Finding affected subscribers lists metadata; subscriptions too large for metadata also need individual reads. Sending a batch reads its subscription records. Include queue/state writes and retries in the daily budget.
 - Cron triggers: free.
 
