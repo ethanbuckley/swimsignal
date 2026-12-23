@@ -10615,6 +10615,19 @@ What could go wrong, and what is done about it:
 **Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
 summer, take the line under the five days off, because an empty invitation on every page is worse than none.
 
+## Reviews on beach pages (23 December 2026)
+
+Ethan, 23 December 2026: "can we have beach reviews too". Every bathing water's page gets the reviews a river or lake
+place has: the same stars, form, rules and moderation (`reviews.js`, `water_tiles.py`, `visits.css`). A water that is
+also a forecast place shares that place's reviews.
+
+- **The score comes after the official advice** and the three figures, with "Access, facilities and overall experience"
+  under it (**already decided** for places). It stands near the bathing water rating, so those words matter more here.
+- **Where swimming is advised against, or the water is rated Poor**, nobody is asked for the first review and the section
+  opens with the advice. A review can still be sent.
+- **No boxes but the one that asks for the first review.** "Today at the water" loses its box too (**reversing** 23
+  December), and its line near the top has one only when it carries a warning.
+
 ## Watch my swims, under Alerts (23 December 2026, off until Ethan switches it on)
 
 Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWatchHtml` in `lists.js`, `watchChanged` in
