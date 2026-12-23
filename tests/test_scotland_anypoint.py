@@ -235,12 +235,12 @@ def test_with_the_setting_on_the_trials_overflows_are_traced_and_say_whose_map_t
 
 
 def test_the_trials_rain_is_never_fetched_here_and_englands_requests_are_unchanged(bs, tmp_path, monkeypatch):
-    """England's cells 13 hours old are due, as before; the trial's cell 30 hours old is too old to use, and is not asked
+    """England's cells 19 hours old are due, as before; the trial's cell 30 hours old is too old to use, and is not asked
     for: its overflow has no rain data (null), never a dry day."""
     english = scotland_trial.england_only(bs.table)
     alone = bs.table[bs.table["site_id"] == "SW4"]
     assert not set(_cells(alone)) & set(_cells(english))
-    _age(bs.cache, _cells(english), 13)
+    _age(bs.cache, _cells(english), 19)
     _age(bs.cache, _cells(alone), 30)
     monkeypatch.setattr(config, "SCOTLAND_ANYPOINT", False)
     monkeypatch.setattr(config, "SCOTLAND_TRIAL", True)

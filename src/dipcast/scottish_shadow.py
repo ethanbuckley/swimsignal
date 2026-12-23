@@ -16,8 +16,9 @@ everything it publishes is written. Each run:
    rest come from the shared rain cache if under RAIN_MAX_AGE_H old, and a cell with neither has no
    rain data (its forecast is logged with rain_available false and never scored, as in England).
    Builds ran 4 to 35 times a day over 1 to 10 Oct 2026, so the refresh floor, not the build count,
-   sets the cost: each of the 320 cells at most 4 times a day, 1,280 Open-Meteo calls
-   (forecast_calls) of the 10,000 a day. The
+   sets the cost: each of the 320 cells at most twice a day, 640 Open-Meteo calls
+   (forecast_calls) of the 10,000 a day. The floor was 6 hours until 23 Dec 2026, so rows logged
+   after that can rest on older rain (`rain_age_h` says how old). The
    requests are booked in the build's Open-Meteo ledger (rainfall.calls_today) as "scotland", and
    they come last in a build, so a spent ration holds them back before the spots'.
    Each row logs how old its rain forecast was (`rain_age_h`).
@@ -90,7 +91,7 @@ FILES = [OVERFLOWS_FILE, FORECASTS_DB, SCORED_COVERAGE_FILE, SCORES_JSON, SCORES
 DAYS_AHEAD = 4   # today and four more, as the spots
 RAIN_CELLS_PER_BUILD = int(os.environ.get("DIPCAST_SCOTTISH_WATER_RAIN_CELLS", "150"))
 RAIN_MAX_AGE_H = 24.0
-RAIN_REFRESH_H = 6.0   # a cell is asked for at most every 6 hours, however many builds run
+RAIN_REFRESH_H = 12.0   # a cell is asked for at most every 12 hours, however many builds run
 GATE_LEADS = (1, 2, 3)
 GATE_MIN_SPILL_DAYS = 200
 GATE_RESAMPLES = 2_000
