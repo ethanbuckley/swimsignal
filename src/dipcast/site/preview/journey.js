@@ -13,6 +13,7 @@
 'use strict';
 const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nil = v => v === null || v === undefined || Number.isNaN(v);
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 const H = () => (typeof window !== 'undefined' && window.SwimHours) || null;
 
 // ------------------------------------------------------------------------------------------------ the hour
@@ -48,10 +49,10 @@ function atHour(doc, day, hour, nowMs) {
 const WHY_NOT = { passed: 'this hour has passed', later: 'no forecast this far ahead', old: 'no current forecast', none: 'not known just now' };
 const LIGHT = { dark: 'dark', light: 'light', part: 'sunrise or sunset' };
 const parts = w => ({
-  wind: w.wind === null ? 'wind not known' : `wind ${w.wind} km/h${w.gust === null ? '' : `, gusts ${w.gust}`}`,
+  wind: w.wind === null ? 'wind not known' : `wind ${mph(w.wind)} mph${w.gust === null ? '' : `, gusts ${mph(w.gust)}`}`,
   rain: w.rain === null ? 'rain not known' : w.rain < 0.05 ? 'no rain' : `${w.rain.toFixed(1)} mm of rain`,
   air: w.air === null ? 'air not known' : `air ${Math.round(w.air)} °C`, light: w.light ? LIGHT[w.light] : '' });
-// "Wind 14 km/h, gusts 25, no rain, air 9 °C, light", or why there is none.
+// "Wind 9 mph, gusts 16, no rain, air 9 °C, light", or why there is none.
 function wxSaid(w) {
   if (w.state !== 'ok') return WHY_NOT[w.state].replace(/^./, c => c.toUpperCase());
   const p = parts(w); return [p.wind, p.rain, p.air, p.light].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase());
@@ -59,7 +60,7 @@ function wxSaid(w) {
 // The same in fewer words, for a row in a list: wind, rain and air.
 function wxShort(w) {
   if (w.state !== 'ok') return wxSaid(w);
-  return [w.wind === null ? 'Wind not known' : `Wind ${w.wind} km/h`, w.rain === null ? 'rain not known' : w.rain < 0.05 ? 'no rain' : `rain ${w.rain.toFixed(1)} mm`, w.air === null ? 'air not known' : `${Math.round(w.air)} °C`].join(', ');
+  return [w.wind === null ? 'Wind not known' : `Wind ${mph(w.wind)} mph`, w.rain === null ? 'rain not known' : w.rain < 0.05 ? 'no rain' : `rain ${w.rain.toFixed(1)} mm`, w.air === null ? 'air not known' : `${Math.round(w.air)} °C`].join(', ');
 }
 // What a watch keeps of the weather at its hour, and reads back; null where there was none to keep.
 const wxNote = w => (w.state === 'ok' && [w.wind, w.gust, w.rain, w.air].some(v => v !== null) ? { wind: w.wind, gust: w.gust, rain: w.rain, air: w.air } : null);
@@ -69,8 +70,8 @@ const MOVED = { wind: 10, gust: 15, air: 3, rain: 1 };
 function wxMoved(was, w) {
   if (!was || w.state !== 'ok') return [];
   const out = [], by = (k, d) => !nil(was[k]) && w[k] !== null && Math.abs(w[k] - was[k]) >= d, mm = v => (v < 0.05 ? 'none' : `${v.toFixed(1)} mm`);
-  if (by('wind', MOVED.wind)) out.push(`wind ${w.wind} km/h, was ${was.wind}`);
-  if (by('gust', MOVED.gust)) out.push(`gusts ${w.gust} km/h, were ${was.gust}`);
+  if (by('wind', MOVED.wind)) out.push(`wind ${mph(w.wind)} mph, was ${mph(was.wind)}`);
+  if (by('gust', MOVED.gust)) out.push(`gusts ${mph(w.gust)} mph, were ${mph(was.gust)}`);
   const starts = !nil(was.rain) && w.rain !== null && (was.rain < 0.05) !== (w.rain < 0.05) && Math.max(was.rain, w.rain) >= 0.3;
   if (starts || by('rain', MOVED.rain)) out.push(`rain ${mm(w.rain)}, was ${mm(was.rain)}`);
   if (by('air', MOVED.air)) out.push(`air ${Math.round(w.air)} °C, was ${Math.round(was.air)}`);
@@ -101,7 +102,7 @@ function compareHtml(ctx) {
     : typeof eaUnchecked === 'function' && eaUnchecked(s) ? `Not read by SwimSignal${/^https:\/\//.test((s.classification || {}).url || '') ? `. <a href="${esc(s.classification.url)}">Check the Environment Agency's page</a>` : ''}` : 'None held by SwimSignal'; };
   const level = s => { const l = ctx.level(s); return `<span class="lvl ${P.cls(l)}">${esc(P.levelWords(l))}</span>`; };
   const sky = s => { const x = (((s.weather || {}).days) || []).find(d => d.date === day) || {};
-    return `${nil(x.wind_kmh) ? 'Wind not known' : `Wind up to ${esc(x.wind_kmh)} km/h`}<br>${nil(x.tmax) ? 'Air not known' : `Air up to ${esc(x.tmax)} °C`}`; };
+    return `${nil(x.wind_kmh) ? 'Wind not known' : `Wind up to ${mph(x.wind_kmh)} mph`}<br>${nil(x.tmax) ? 'Air not known' : `Air up to ${esc(x.tmax)} °C`}`; };
   const slot = (s, form) => `<span data-jwx="${form}" data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour}">Reading…</span>`;
   const water = spots.map(ctx.water);
   const acts = s => `<button type="button" class="btn" data-do="plan-watch" data-id="${esc(s.id)}">${ctx.watched(s.id) ? 'Watching' : 'Watch this swim'}</button>`

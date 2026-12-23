@@ -1,0 +1,24 @@
+# River Duddon, Birks Bridge. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "Forestry England's Hardknott car park is on the Duddon valley road, about 2 miles past Seathwaite from the south (LA20 6EG). It has no marked accessible spaces. The page does not name Birks Bridge."
+status = "confirmed"
+source = "https://www.forestryengland.uk/hardknott"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "fees"
+text = "There are no parking charges at Hardknott."
+status = "confirmed"
+source = "https://www.forestryengland.uk/hardknott"
+source_name = "Forestry England"
+
+[[fact]]
+topic = "hours"
+text = "The forest is open 24 hours a day, all year."
+status = "confirmed"
+source = "https://www.forestryengland.uk/hardknott"
+source_name = "Forestry England"

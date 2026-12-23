@@ -403,7 +403,7 @@ function wlMarks(s) {
 function wlSky(s, day) {
   const w = skyOf(s, day), d = (s.days || []).find(x => x.date === day), bits = [];
   if (w && isNum(w.tmax)) bits.push(`<b>${Math.round(w.tmax)}°</b> air`);
-  if (w && isNum(w.wind_kmh)) bits.push(`${Math.round(w.wind_kmh)} km/h wind`);
+  if (w && isNum(w.wind_kmh)) bits.push(`${P.mph(w.wind_kmh)} mph wind`);
   if (d && isNum(d.rain_48h_mm) && !(d.rain_missing_share > 0)) bits.push(`${d.rain_48h_mm > 0 && d.rain_48h_mm < 1 ? 'under 1' : Math.round(d.rain_48h_mm)} mm rain in 2 days`);
   return bits.length ? `<span class="w-sky">${bits.map(b => `<span>${b}</span>`).join('')}</span>` : '';
 }
@@ -510,7 +510,7 @@ function wlQuick(s, day) {
   const m = day === today() ? P.waterTemp(s, day, now()) : null, e = estOf(s);
   if (m && /^Measured/.test(m.note)) figs.push(['Water, measured', m.value.replace(/ °C$/, '°')]); else if (e && day === today()) figs.push(['Water, estimate', `${Math.round(e.temp_c)}°`]);
   if (w && isNum(w.tmax)) figs.push(['Air', `${Math.round(w.tmax)}°`]);
-  if (w && isNum(w.wind_kmh)) figs.push(['Wind', `${Math.round(w.wind_kmh)} km/h`]);
+  if (w && isNum(w.wind_kmh)) figs.push(['Wind', `${P.mph(w.wind_kmh)} mph`]);
   if (d && isNum(d.rain_48h_mm) && !(d.rain_missing_share > 0)) figs.push(['Rain in 2 days', `${d.rain_48h_mm > 0 && d.rain_48h_mm < 1 ? 'Under 1' : Math.round(d.rain_48h_mm)} mm`]);
   return `<div class="w-qhead"><div><b class="w-qname">${esc(s.name)}</b>${subOf(s) ? `<span class="meta">${esc(subOf(s))}</span>` : ''}</div><button type="button" class="x" data-quick="close" aria-label="Close ${esc(s.name)}">${IC.x}</button></div>
     ${nxNotice(s, true)}<p class="w-qlevel"><span class="meta">${daily(s) ? `Sewage pollution, ${esc(dayWord(day))}` : 'Sewage pollution'}</span>${wlWord(s, day)}</p>${wlMarks(s)}
@@ -2909,7 +2909,7 @@ function pnConds(s, day, keep = () => true) {
     else if (/^(River|Lake) level$/.test(c.k) && c.v !== 'No current reading') g = gLevel(s.river_state || {});
     else if (c.k === 'Daylight' && w) g = gDay(w.sunrise, w.sunset, isToday);
     else if (c.k === 'Rain') g = gRain(s, day);
-    else if (c.k === 'Air' && w) { g = gWind(w.wind_from); if (isNum(w.wind_from)) more = `Wind from the ${WIND_DIRS[Math.round(w.wind_from / 45) % 8]}${isNum(w.gust_kmh) ? `, gusts to ${Math.round(w.gust_kmh)} km/h` : ''}`; }
+    else if (c.k === 'Air' && w) { g = gWind(w.wind_from); if (isNum(w.wind_from)) more = `Wind from the ${WIND_DIRS[Math.round(w.wind_from / 45) % 8]}${isNum(w.gust_kmh) ? `, gusts to ${P.mph(w.gust_kmh)} mph` : ''}`; }
     return `<div class="wl-cond k-${c.k.toLowerCase().replace(/[^a-z]+/g, '-')}${tag === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${tag ? `<span class="pn-tag">${esc(tag)}</span>` : ''}</dt>${conditionValue(c, s)}${more ? `<dd class="wl-x"><span>${more}</span></dd>` : ''}${g ? `<dd class="wl-g">${g}</dd>` : ''}</div>`; };
   return list.length ? `<dl class="wl-conds n${list.length}">${list.map(one).join('')}</dl>` : '';
 }
@@ -2968,7 +2968,7 @@ function pnDays(s, day) {
   const cols = m ? m.cols : dates().map(d => ({ date: d, name: P.headDay(d) === 'today' ? 'Today' : P.tabName(d), dom: new Date(d + 'T12:00:00').getDate(), air: F ? F.airOf(s, d) : { said: 'no figure', wind: null }, rain: null, water: null, river: null, level: null, cls: '', short: '', said: `${capFirst(P.longDate(d))}: no forecast` }));
   if (!cols.length || (none && !F)) return { html: '', read: '' };
   const bare = !!s.unlisted, river = !!m && m.hasRiver && !bare, water = !none && !bare, at = Math.max(0, cols.findIndex(c => c.date === day)), top = Math.max(20, ...cols.map(c => (c.rain && c.rain.v) || 0));
-  const col = c => `<a class="w-col" href="${link({ id: s.id, day: c.date })}" data-day="${c.date}"${c.date === day ? ' aria-current="date"' : ''} aria-label="${esc(none ? `${c.said}. ${c.air.why || ''}` : bare ? c.said : F.readOf(c, m))}">${bare ? '' : `<span class="w-air"><span class="w-tmp${c.air.said === 'no figure' ? ' no' : ''}">${esc(c.air.said)}</span>${c.air.wind !== null ? `<small>${esc(c.air.wind)} km/h</small>` : ''}</span>`}
+  const col = c => `<a class="w-col" href="${link({ id: s.id, day: c.date })}" data-day="${c.date}"${c.date === day ? ' aria-current="date"' : ''} aria-label="${esc(none ? `${c.said}. ${c.air.why || ''}` : bare ? c.said : F.readOf(c, m))}">${bare ? '' : `<span class="w-air"><span class="w-tmp${c.air.said === 'no figure' ? ' no' : ''}">${esc(c.air.said)}</span>${c.air.wind !== null ? `<small>${esc(c.air.wind)} mph</small>` : ''}</span>`}
       ${water ? `<span class="w-rain${c.rain.v === null ? ' no' : ''}"><small>${esc(c.rain.said)}</small><i style="--r:${c.rain.v === null ? 0 : (c.rain.v / top).toFixed(2)}"></i></span>` : ''}
       <span class="w-date">${esc(c.name)} <b>${esc(c.dom)}</b></span>
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}

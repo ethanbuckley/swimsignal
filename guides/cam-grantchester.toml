@@ -1,7 +1,20 @@
-# River Cam, Grantchester Meadows. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Cam, Grantchester Meadows. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "rules"
+text = "The Cam Conservancy has designated the river between Byron's Pool and King's Mill Weir, about 4 km, as suitable for swimming. Punts, canoes and kayaks share this stretch, and motor boats and rowing craft do not use it."
+status = "confirmed"
+source = "https://www.camconservancy.org/swimming"
+source_name = "Cam Conservancy"
+
+[[fact]]
+topic = "rules"
+text = "The Conservancy's byelaws restrict swimming on the rest of the Cam, and within 36 metres of any lock, sluice or weir."
+status = "confirmed"
+source = "https://www.camconservancy.org/swimming"
+source_name = "Cam Conservancy"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 78 m from the spot's pin, its camera 18 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

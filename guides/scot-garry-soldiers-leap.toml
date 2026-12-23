@@ -1,0 +1,31 @@
+# Soldier's Leap, River Garry, Killiecrankie. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The National Trust for Scotland's Killiecrankie car park, 3 miles north of Pitlochry, has disabled bays on both of its levels."
+status = "confirmed"
+source = "https://nts.org.uk/visit/places/killiecrankie/planning-your-visit?lang="
+source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "path"
+text = "The footpath into the Pass of Killiecrankie is steep and uneven, and has steps."
+status = "confirmed"
+source = "https://nts.org.uk/visit/places/killiecrankie/planning-your-visit?lang="
+source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "fees"
+text = "Parking is £5 a vehicle. Members of the National Trust for Scotland and the National Trust park free."
+status = "confirmed"
+source = "https://nts.org.uk/visit/places/killiecrankie/planning-your-visit?lang="
+source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "hours"
+text = "The site is open every day, all year. The visitor centre and café are closed until further notice."
+status = "confirmed"
+source = "https://nts.org.uk/visit/places/killiecrankie/planning-your-visit?lang="
+source_name = "National Trust for Scotland"

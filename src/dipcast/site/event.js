@@ -135,7 +135,7 @@ const EventPack = (() => {
       + `${!nil(rs.typical_low_m) && !nil(rs.typical_high_m) ? `; its usual range is ${rs.typical_low_m.toFixed(2)} to ${rs.typical_high_m.toFixed(2)} m` : ''}. Read ${at(rs.observed_at)}, ${E.evidenceAge(rs.observed_at, now).toLowerCase()}. Today's reading, not a forecast for the day.`]);
     const w = PV && PV.dayWeather ? PV.dayWeather(s, iso) : '';
     const wd = (((s.weather || {}).days) || []).find(d => d.date === iso);
-    if (w) c.push(['Weather', `${w}${wd && !nil(wd.gust_kmh) ? `, gusts ${wd.gust_kmh} km/h` : ''}.`]);
+    if (w) c.push(['Weather', `${w}${wd && !nil(wd.gust_kmh) ? `, gusts ${Math.round(wd.gust_kmh * 0.621371)} mph` : ''}.`]);
     if (Array.isArray(s.flood_alerts)) { const fl = s.flood_alerts.filter(f => f && f.severity);
       c.push(['Flood alerts', fl.length ? fl.map(f => `${f.severity} in force here: ${f.area}.`).join(' ') : 'None in force within 10 km when the forecast was made.']); }
     else if (s.flood_alerts === null) c.push(['Flood alerts', 'Not checked: the Environment Agency did not answer when this forecast was made.']);

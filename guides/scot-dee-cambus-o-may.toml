@@ -1,7 +1,34 @@
-# Cambus o' May, River Dee. A historical photo only, 20 December 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-12-20
+# Cambus o' May, River Dee. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The Cambus o'May forest car park is on the north side of the A93, between Ballater and Dinnet (AB35 5SD). The way in is steep and can be uneven. The page does not mention the river."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/cambus-o-may/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "transport"
+text = "Buses between Aberdeen and Ballater stop at the forest entrance."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/cambus-o-may/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "toilets"
+text = "The nearest public toilets are in Ballater and Aboyne."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/cambus-o-may/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "fees"
+text = "Parking at the forest is £1 for up to 1 hour, £2 for up to 3 hours or £3 all day, by card or RingGo. Blue Badge holders park free."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/cambus-o-may/visitor-information"
+source_name = "Forestry and Land Scotland"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): its subject is 2 m from the spot's pin, its camera 30 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

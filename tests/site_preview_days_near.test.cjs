@@ -41,7 +41,7 @@ test('each day counts the places within reach at low risk, names the nearest, an
   assert.equal(D.days[1].place.id, 'near', 'the nearest at low risk is named');
   assert.equal(D.days[3].place.id, 'mid');
   assert.match(D.days[1].place.said, /^\d+ miles north$/);
-  assert.equal(D.days[1].weather, 'High 7°, wind 11 km/h, light 08:17 to 15:45', "that place's own weather that day");
+  assert.equal(D.days[1].weather, 'Air up to 7°, wind 7 mph, light 08:17 to 15:45', "that place's own weather that day");
   // None within 20 miles: the nearest at low risk out to 40 miles is named, and said to be beyond the reach.
   assert.equal(D.days[0].place.id, 'far'); assert.equal(D.days[0].beyond, true); assert.equal(D.days[1].beyond, false);
   // The first day with the most at low risk, alone: no other day ties it, and nothing farther is named.

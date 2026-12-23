@@ -1,7 +1,27 @@
-# River Dart, Sharrah Pool. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# River Dart, Sharrah Pool. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The Dart Valley reserve's eastern entrance is from the National Park car park at New Bridge. The reserve's page does not name Sharrah Pool."
+status = "confirmed"
+source = "https://www.devonwildlifetrust.org/nature-reserves/dart-valley"
+source_name = "Devon Wildlife Trust"
+
+[[fact]]
+topic = "path"
+text = "A track leads to rough, narrow and unmarked paths, with clambering over boulders, steep climbs and unguarded drops. Phone signal is very limited."
+status = "confirmed"
+source = "https://www.devonwildlifetrust.org/nature-reserves/dart-valley"
+source_name = "Devon Wildlife Trust"
+
+[[fact]]
+topic = "entry"
+text = "The Trust says the Dart flows fast through the reserve, its power after heavy rain can be fearsome, and care is needed in and around the river."
+status = "confirmed"
+source = "https://www.devonwildlifetrust.org/nature-reserves/dart-valley"
+source_name = "Devon Wildlife Trust"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 29 m from the spot's pin, its camera 22 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]
