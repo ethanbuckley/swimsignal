@@ -6380,7 +6380,7 @@ def planner_body(doc: dict) -> str:
              f'{n(wet["wet_rows"])} ({round(100 * wet["wet_rows"] / wet["rows"])}%) came after more than {wet["mm_48h"]} mm '
              f'in 48 hours: {rw} of {rn} at rivers and {lw} of {ln} at lakes. The {len(sites) - wet["sites"]} bathing waters '
              'with no monitored overflow upstream have no rain figures here.</li></ul>']
-    parts.append('<div class="tw"><table class="sp-areas"><caption>SwimSignal\'s spots by area.</caption><thead><tr>'
+    parts.append('<div class="tw" tabindex="0" role="region" aria-label="Spots by area, scrolls sideways"><table class="sp-areas"><caption>SwimSignal\'s spots by area.</caption><thead><tr>'
                  '<th scope="col">Area</th><th scope="col" class="num">Spots</th><th scope="col" class="num">With EA samples</th>'
                  '<th scope="col" class="num">With none</th></tr></thead><tbody>'
                  + "".join(f'<tr><th scope="row">{escape(a["area"])}</th><td class="num">{a["spots"]}</td>'
@@ -6388,7 +6388,7 @@ def planner_body(doc: dict) -> str:
                            for a in sp["by_area"]) + "</tbody></table></div>")
     ordered = sorted(sites, key=lambda s: (s["samples"], s["name"]))
     after = lambda s: f'{s["wet_rows"]} of {s["rain_rows"]}' if s["rain_rows"] else "–"
-    parts.append('<div class="tw"><table class="sp-sites"><caption>Each bathing water, fewest samples first. After rain: '
+    parts.append('<div class="tw" tabindex="0" role="region" aria-label="Bathing waters, scrolls sideways"><table class="sp-sites"><caption>Each bathing water, fewest samples first. After rain: '
                  f'samples after more than {wet["mm_48h"]} mm in 48 hours, of those with archived rain, 2024 to 2026.</caption>'
                  '<thead><tr><th scope="col">Bathing water</th><th scope="col">Kind</th><th scope="col" class="num">Samples</th>'
                  + "".join(f'<th scope="col" class="num">{y}</th>' for y in c["years"])
@@ -6406,7 +6406,7 @@ def planner_body(doc: dict) -> str:
               f'<p>A simulation tried four ways of choosing where and when to take {main["budget"]} extra samples in one '
               f'season. Its world was made up: {escape(w["note"])} Nothing here has been tried on real water.</p><dl class="fields">'
               + "".join(f'<dt>{escape(p["name"])}</dt><dd>{escape(p["rule"])}</dd>' for p in doc["policies"]) + "</dl>",
-              '<div class="tw"><table class="sp-runs"><caption>The simulation\'s results, means over '
+              '<div class="tw" tabindex="0" role="region" aria-label="Simulation results, scrolls sideways"><table class="sp-runs"><caption>The simulation\'s results, means over '
               f'{main["replications"]} made-up worlds. Error is how far the model\'s rate for each site was from the true '
               'rate in a later season: lower is better. A high result is a made-up sample over the line.</caption><thead><tr><th scope="col">Policy</th>'
               '<th scope="col" class="num">Error</th><th scope="col" class="num">Lower than random</th>'
@@ -6429,7 +6429,7 @@ def planner_body(doc: dict) -> str:
               'most samples over the line, but taught the model little more than random did.</p>']
     near = lambda r: {"main": f'The test: {n(r["per_site"])} per new site', "tau0": f'Check: {n(r["per_site"])} per new '
                       'site, sites truly alike', "budget120": f'Check: {n(r["per_site"])} per new site'}.get(r["run"], r["run"])
-    parts.append('<div class="tw"><table class="sp-runs"><caption>The information policy against equal coverage, in '
+    parts.append('<div class="tw" tabindex="0" role="region" aria-label="Each simulated run, scrolls sideways"><table class="sp-runs"><caption>The information policy against equal coverage, in '
                  'each simulated run. The runs other than the first were checks that decided nothing.</caption><thead><tr>'
                  '<th scope="col">Run</th><th scope="col" class="num">Samples</th><th scope="col" class="num">Lower error in</th>'
                  '<th scope="col" class="num">Mean gain</th><th scope="col">95% interval</th></tr></thead><tbody>'

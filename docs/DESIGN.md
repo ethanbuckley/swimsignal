@@ -10377,8 +10377,9 @@ The data, accuracy and method pages were read from end to end, leaving out figur
 - **An overflow the company gives no name is "Overflow YWS02298"** on a river's page (**new**), not the bare code.
 - **A drawing that holds links is a group, not an image** (**new**), so a screen reader reaches the links: a river's two
   drawings and the storm map.
-- **A table that scrolls sideways can be reached and scrolled from the keyboard** (already decided; the ratings and models
-  pages were missed).
+- **A table that scrolls sideways can be reached and scrolled from the keyboard** (already decided; the ratings, models and
+  sampling planner pages and three lab pages were missed).
+- **The Research Lab's orange is a shade darker, #b04a22** (**reversing** #c2552a), so its small words reach a contrast of 4.5 to 1.
 - **The organisers' page says "Put several spots on one page"** (**reversing** "make a sites link", a name nobody else uses).
 
 ## Waves and wind by the hour at beaches (22 December 2026)
