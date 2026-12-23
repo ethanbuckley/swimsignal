@@ -153,7 +153,7 @@ test('a field the keyboard covers is scrolled clear of it, and its top never goe
 });
 
 test('where swimming is advised against, nobody is asked for the first review, and one can still be sent', () => {
-  const draw = restricts => { const sec = { setAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
+  const draw = restricts => { const sec = { setAttribute() {}, removeAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
     try { r.drawReviewsOwn(sec, { id: 'x' }, { on: true, submit: 'https://r.example/', review_stars: true, complete: true, spots: {} }, ''); } finally { delete globalThis.eaTodayRestricts; delete globalThis.localStorage; }
     return sec.innerHTML; };
   const advised = draw(true), other = draw(false);
