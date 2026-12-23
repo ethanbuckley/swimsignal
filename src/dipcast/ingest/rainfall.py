@@ -183,7 +183,7 @@ def planned_day(spot_cells: int, anypoint_cells: int, weather_points: int, scotl
     """The most each user of the forecast API can ask for in one UTC day at a build every 30 minutes,
     by its refresh floor, and the total: what the ration (DAILY_CALLS) has to hold whatever the schedule
     does. Each cell or point weighs one call a request (call_weight). `anypoint_cells` are the
-    click-anywhere cells the spots do not share: a spot cell is never 12 hours old, so click-anywhere
+    click-anywhere cells the spots do not share: a spot cell is never 18 hours old, so click-anywhere
     never asks for it. The weather can be asked for once more when the local day turns. The floors are
     passed in because they live with their users (scripts/build_any_point.py, scripts/build_site.py,
     scottish_shadow, soil). The ensemble and the directories' air (build_site.directory_air, about 91 cells
@@ -648,15 +648,16 @@ def fetch_forecast(cells: list[tuple[float, float]],
 #   * at most ENSEMBLE_DAILY_CALLS in a UTC day;
 #   * only from spare calls (spare_for): after the request, what is left of the day's ration must still
 #     cover PLANNED_DAY_CALLS spread over the rest of the UTC day. That is the others' most at a build
-#     every 30 minutes, so at that rate no ensemble request is made, and none is held from the others.
+#     every 30 minutes, so at that rate about 500 calls are spare, one refresh of the spots' cells.
 # A request the rules hold back or that fails, and any cell asked for once in this process, goes to the
 # cached members if under ENSEMBLE_STALE_MAX_AGE_S old; a day they do not reach has no band, never no rain.
 ENSEMBLE_TTL_S = 12 * 3600
 ENSEMBLE_STALE_MAX_AGE_S = 24 * 3600
 ENSEMBLE_DAILY_CALLS = 1000.0
-# The others' most in a UTC day (spots 3,984, click-anywhere 2,540, weather 945, Scotland 1,280):
-# tests/test_open_meteo_ration.py, test_the_floors_fit_the_free_tier_at_a_build_every_30_minutes.
-PLANNED_DAY_CALLS = 8750.0
+# The others' most in a UTC day: planned_day's 8,250 (spots 5,100, click-anywhere 1,640, weather 710, Scotland
+# 640, soil 160; tests/test_open_meteo_ration.py, test_the_floors_fit_the_free_tier_at_a_build_every_30_minutes),
+# and about 250 for what planned_day leaves out (river twin log, directories' air, river level ahead).
+PLANNED_DAY_CALLS = 8500.0
 # A day's rain counts with this many finite hours (model.features.MIN_HOURS_PER_DAY; features imports
 # this module, so the number is repeated here and a test keeps the two equal).
 DAY_HOURS_NEEDED = 20

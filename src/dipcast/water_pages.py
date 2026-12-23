@@ -743,7 +743,7 @@ SAVE_SCRIPT = """<script>(() => {
 HUB_TITLE = "Bathing waters in the UK and Ireland"
 
 
-def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
+def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: str = "") -> str:
     """water/index.html: every water with a page, by nation and A-Z, as plain links. Names only: no rating and no
     level, which would go stale in a search result. Where two waters share a name the county, if any, is added."""
     by: dict[str, list[dict]] = {}
@@ -781,6 +781,7 @@ def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
 notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
 <nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
 {"".join(groups)}
+{extra}
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>

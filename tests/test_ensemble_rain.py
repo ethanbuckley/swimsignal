@@ -72,16 +72,17 @@ def test_an_ensemble_cell_is_one_call_and_the_rules_fit_the_ration():
     assert rainfall.ensemble_weight(332) == 332 and rainfall.ensemble_weight(50) == 50
     assert rainfall.DAY_HOURS_NEEDED == features.MIN_HOURS_PER_DAY
     # PLANNED_DAY_CALLS is the others' most at a build every 30 minutes (test_open_meteo_ration's sum).
-    assert rainfall.PLANNED_DAY_CALLS >= 8749 and rainfall.PLANNED_DAY_CALLS < rainfall.DAILY_CALLS
+    assert rainfall.PLANNED_DAY_CALLS == 8500 and rainfall.PLANNED_DAY_CALLS < rainfall.DAILY_CALLS
     assert 3 * 332 <= rainfall.ENSEMBLE_DAILY_CALLS < 4 * 332
 
 
 def test_spare_calls_are_what_the_others_will_not_need_today(om):
     midnight = pd.Timestamp.now(tz="UTC").normalize().timestamp()
-    assert not rainfall.spare_for(332, now=midnight + 60)          # the whole day's planned use still to come
+    assert not rainfall.spare_for(600, now=midnight + 60)          # the whole day's planned use still to come
+    assert rainfall.spare_for(425, now=midnight + 60)              # the spots' cells once fit beside it
     rainfall.spend(2000, "spots", now=midnight + 12 * 3600)
-    assert rainfall.spare_for(332, now=midnight + 12 * 3600)       # 6,668 left after it; 4,375 still planned
-    rainfall.spend(2375, "spots", now=midnight + 12 * 3600)        # the others at the planned pace
+    assert rainfall.spare_for(332, now=midnight + 12 * 3600)       # 6,668 left after it; 4,250 still planned
+    rainfall.spend(2500, "spots", now=midnight + 12 * 3600)        # the others at the planned pace
     assert not rainfall.spare_for(332, now=midnight + 12 * 3600)
 
 

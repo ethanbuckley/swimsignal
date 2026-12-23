@@ -44,3 +44,18 @@ text = "The Authority's lake map marks a jetty at Beech Hill as for customer use
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/wp-content/uploads/2026/01/A3-Map-and-Guide-to-Windermere.pdf"
 source_name = "Lake District National Park Authority"
+
+[[photo]]
+file = "geograph-4527293.jpg"
+width = 960
+height = 488
+topic = "overview"
+caption = "The wooded east shore of Windermere, seen from the lake about 200 metres south of this spot."
+credit = "Gareth James"
+taken = 2015-06-11
+status = "historical"
+title = "Windermere lake shore"
+source = "https://www.geograph.org.uk/photo/4527293"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Reduced to 960 x 488 and re-encoded as a JPEG, with all metadata removed."

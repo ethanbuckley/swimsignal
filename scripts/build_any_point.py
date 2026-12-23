@@ -77,14 +77,18 @@ RAIN_CELLS_PER_BUILD of the oldest cells and uses cached ones up to RAIN_MAX_AGE
 overflow without either has no rain data, which the page shows as no data, as for a spot. A cell
 is asked for again only once its cached forecast is RAIN_REFRESH_H old, however many builds run:
 with a 1-hour floor, builds every 30 minutes would have asked for 300 cells each time, 14,400
-Open-Meteo calls a day, more than the free 10,000 alone. At 12 hours the 1,270 cells the spots do
-not share cost about 2,540 a day.
+Open-Meteo calls a day, more than the free 10,000 alone. At 18 hours (12 until 23 Dec 2026) the 1,230
+cells the spots do not share cost about 1,640 a day.
+The longer floor leaves 6 hours, not 12, between a cell falling due and its rain passing
+RAIN_MAX_AGE_H, so RAIN_CELLS_PER_BUILD rose from 300 to 500 with it. Replayed over the build times
+of 7 Oct to 23 Dec 2026, 18 hours at 300 a build left more cells with no rain than 12 hours did, and
+at 500 fewer. 500 stays under Open-Meteo's 600 calls a minute.
 
 Scotland (build's `scotland`, from scotland_trial.anypoint_spec; docs/SCOTLAND-ANYPOINT-2026-11.md): None, the
 default, and nothing below differs from the files before it. With DIPCAST_SCOTLAND_ANYPOINT=1 and the Scotland trial
 on, the overflow table keeps the trial's Scottish Water rows, so they are traced and indexed as England's are, on the
 same OS Open Rivers network. Two things differ for them. Their rain is read from the shared cache only (cached_rain),
-never fetched here: their cells are the Scottish shadow's, which it refreshes every 6 hours on its own booked calls
+never fetched here: their cells are the Scottish shadow's, which it refreshes every 12 hours on its own booked calls
 (scottish_shadow.shadow_rain), so this costs no Open-Meteo call; a cell with no forecast under RAIN_MAX_AGE_H old has
 no rain data, as anywhere. And overflow_days.json says which company is the trial's and gives Scotland's map
 (`scotland_trial`), which the page applies to those rows' raw chances at every lead in place of England's lead
@@ -159,9 +163,9 @@ CACHE_VERSION = 8         # bump when the table's rules change (6: lakes crossed
 OUT = "anypoint"
 OUTSIDE_ENGLAND = config.RAW / "outside_england.json"
 OUTSIDE_NAMES = config.RAW / "outside_names"
-RAIN_CELLS_PER_BUILD = int(os.environ.get("DIPCAST_ANYPOINT_RAIN_CELLS", "300"))
+RAIN_CELLS_PER_BUILD = int(os.environ.get("DIPCAST_ANYPOINT_RAIN_CELLS", "500"))
 RAIN_MAX_AGE_H = 24.0
-RAIN_REFRESH_H = 12.0   # a cell is asked for at most every 12 hours (module docstring, "Rain")
+RAIN_REFRESH_H = 18.0   # a cell is asked for at most every 18 hours (module docstring, "Rain")
 
 
 # ------------------------------------------------------------------ helpers
