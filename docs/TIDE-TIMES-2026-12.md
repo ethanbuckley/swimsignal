@@ -519,3 +519,58 @@ weather of those days. The same days would score the same at any lead. All five 
 **What follows.** The pages show five days (DESIGN.md, "Tide times at the nearest gauge, five days"). Nothing else
 changes: the gauges, the withholding, the words, and the note giving each gauge's own error. The fresh-day check can be
 run again on any later days by changing `FRESH` in the script.
+
+## tide-v3: the tides the sea model leaves out. Statement, 23 December 2026
+
+Written before tide-v3 is scored against any British gauge. An independent check of the live pages found times about 5
+minutes late at 30 of 31 national gauges on 8 to 22 December. Ethan asked for the cause and a fix (23 Dec 2026).
+
+**What is wrong.** It is not a steady lateness. Day by day the median error at the national gauges ran from 17 minutes
+early on 1 December to 20 minutes late on 19 December. Seventeen Irish gauges over two years (5 Dec 2024 to 22 Dec
+2026) show the same swing in bursts. Fitting this file's waves to the Irish readings of tide-v1's own fit year, and
+setting them beside the model's, gives the cause. The model has the large tides right (M2, S2, N2 and K2 within 5% in
+size and 3 degrees in timing) and almost lacks six smaller ones: NU2 at 0.09 of its measured size, 2N2 0.12, T2 0.06,
+L2 0.28, LAM2 0.41, MU2 0.43 (medians). Together they move high water by up to 20 minutes when the tide is near neaps.
+
+**The candidate.** Each missing wave is worked out from the large waves the model has, by the tide-raising force: the
+sea's response (size and delay for a unit of force) at NU2, MU2 and 2N2 is read off a straight line in speed through N2
+and M2, and at L2, LAM2 and T2 through M2 and S2. The forces are the published equilibrium sizes (Cartwright and
+Tayler) and the standard astronomical arguments. The result is added to the model's own coefficient, because what the
+model has there is made in shallow water, not by the missing force. **No gauge reading sets any of these numbers.**
+`tide_times.py` does not change. Three ways to read the response were compared on Irish readings, 5 Dec 2024 to 4 Dec
+2025; the straight line was best (90th percentile of the high water error, about its own median: 19.4 minutes live,
+12.6 with it).
+
+**The test.** National gauges, EA archive. Each gauge's own offset is learned again with tide-v3 on tide-v1's twelve
+blocks (the 5th to the 19th, December 2025 to November 2026, from 23 December 2025 as the archive now starts there),
+then scored on the days between them and on 5 to 21 December 2026. The live method is scored on the same days with its
+own offsets learned from the same blocks. Those days have been scored before, but with the live method only.
+
+**It replaces the live method if, on those days:** the median over the gauges of the 90th percentile error falls at
+high water and at low water; no gauge now shown stops meeting tide-v1's bars (median 15 minutes, 90th percentile 30);
+and the spread of the national daily median error falls. A gauge that fails today and passes with tide-v3 is reported
+and not added.
+
+### tide-v3 read, 23 December 2026: it passes, and replaces the live method
+
+`scripts/tide_times/missing.py`, run once, on 361 of 364 days (25 July, 16 August and 20 August 2026 were not in the
+archive). Offsets learned on January to November's blocks, then scored on the days between and 5 to 21 December.
+`docs/tide-times/read_v3.json`. Medians over the gauges, minutes:
+
+| | Gauges | Typical error, live | tide-v3 | 9 in 10 within, live | tide-v3 | Meet the bars, live | tide-v3 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| High water, national | 35 | 5.9 | 4.4 | 18.0 | 12.2 | 31 | 33 |
+| Low water, national | 35 | 5.9 | 4.7 | 20.1 | 14.4 | 33 | 33 |
+| High water, Irish | 17 | 6.2 | 4.5 | 18.7 | 12.4 | 16 | 16 |
+| Low water, Irish | 17 | 5.7 | 4.3 | 19.0 | 12.2 | 16 | 16 |
+
+- **The swing shrinks.** The middle 90% of days' national medians ran from 14.8 minutes early to 14.1 late at high water, and
+  now from 5.9 to 7.1. On 19 December, the worst day the check found, it goes from 20 late to 8.
+- **All three conditions are met.** No gauge the site shows stops meeting the bars. Bournemouth's low water does (it is not
+  shown, since its high water fails). Millport, Lowestoft and Avonmouth's low water now pass. They are not added here.
+- **Irish figures lean on Irish data**: the way to read the sea's response was chosen on those gauges, in the year before these days.
+- **What is left** is about 5 to 8 minutes in the worst weeks, with weather. Some is likely the L2 and MU2 waves, which are
+  the least well recovered. Times are still rounded to 5 minutes and still belong to the gauge, not the beach.
+- **The local EA gauges were not read again**, so which beaches get no times stays as tide-v2 left it.
+- **The tide's stream** comes from the same model's currents and probably lacks the same waves. Not checked: no current
+  measurement has been read. **Next:** the same sum on the stream's fits, tested against measured currents if any are open.

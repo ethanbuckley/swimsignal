@@ -1226,9 +1226,10 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
 
 test('the spills in the last 48 hours on the map: off by default, first of the overflow layers, failing closed', () => {
   const MAP = read('map.js'), APP = read('app.js');
-  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), and the first of the two
+  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), with beaches on (Ethan, 23 Dec
+  // 2026: "they should show on the map too"), and the first of the two
   // overflow layers in the sheet (review of #1075, 20 Dec 2026).
-  assert.match(APP, /const NX_LAYERS = \{ waters: false, overflows: false, recent: false, cluster: true \}/);
+  assert.match(APP, /const NX_LAYERS = \{ waters: true, overflows: false, recent: false, cluster: true \}/);
   assert.ok(APP.indexOf("chk('recent'") > 0 && APP.indexOf("chk('recent'") < APP.indexOf("chk('overflows'"));
   assert.match(MAP, /const SHOW = \{ waters: true, overflows: true, cluster: false, recent: false \}/);
   // A stop is a ring around paper, never filled with the spill's colour.

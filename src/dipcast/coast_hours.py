@@ -305,6 +305,12 @@ def day_highest(h: list, begin: int) -> list[float | None]:
     return out
 
 
+def listed(near: list[dict], now: datetime) -> set[str]:
+    """The ids of the waters near a beach that its section lists with their waves today."""
+    begin = midnight(now)
+    return {w["id"] for w in near if on() and _doc and (g := _from(_doc["waves"], w["id"], ("h",), begin)) and day_highest(g["h"], begin)[0] is not None}
+
+
 def daily(now: datetime) -> dict | None:
     """{"days": [today, tomorrow], "waters": {id: [m, m]}} for the site's lists and its map: each water's highest wave
     from 07:00 to 19:00, as its own page says it. None while the switch is off or there are no waves."""
@@ -519,7 +525,7 @@ STYLE = """<style>
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   .co-say p { margin:0; } .co-when, p.co-where { color:var(--muted); font-size:var(--fs-note); }
   p.co-big { margin:2px 0 4px; font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.15; font-variant-numeric:tabular-nums; }
-  p.co-where { margin:8px 0 0; }
+  p.co-where { margin:8px 0 0; text-wrap:pretty; }
   .co-strip { margin:20px 0 4px; } .co-name { margin:0 0 4px; font-size:var(--fs-note); font-weight:600; }
   .co-plot { position:relative; height:128px; margin:0 14px; }
   .co-plot svg { position:absolute; inset:24px 0 0; width:100%; height:104px; overflow:visible; }

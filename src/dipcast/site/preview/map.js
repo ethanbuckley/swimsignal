@@ -116,7 +116,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   if (HOME.wkey !== wkey) { HOME.wkey = wkey; HOME.waters = waters || []; HOME.wlayer.clearLayers();
     for (const w of HOME.waters) { const on = picked === 'water:' + w.id;
       L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on })
-        .bindTooltip(tip(`${w.name}: a bathing water SwimSignal does not forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
+        .bindTooltip(tip(`${w.name}: no pollution forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
   HOME.ov = ov || null;
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
   HOME.picked = picked; HOME.here = here; placeDots();
