@@ -68,6 +68,28 @@ It sends one note marked "SWIMSIGNAL TEST" to a spot id no page uses, checks it 
 while you look at its "Check before publishing" flag on `/moderate` (do not publish it), then deletes it with its own
 key. With `REVIEWS_ADMIN_TOKEN` already set in your shell it checks the flag itself.
 
+### Today at the water
+
+Turns the notes into reports a swimmer can use the same day (docs/DESIGN.md, "Today at the water"): readable within a
+minute (`GET /visits/now`), a line under the five days, three new ticks, a thermometer reading, and beach pages. Off until
+you switch it on. From this folder, in this order:
+
+```
+npx wrangler d1 migrations apply swimsignal-reviews --remote
+```
+
+It lists `0007_today_reports.sql`; answer yes. It adds two empty columns and changes no note. Then set
+`TODAY_REPORTS = "on"` in `wrangler.toml` and run `npx wrangler deploy`. You will know it worked when
+`curl -s https://swimsignal-reviews.swimsignal-push.workers.dev/visits/now` prints a line starting `{"generated_at"`; the
+pages change at the next site build. The likely mistake is deploying before the migration: that address then answers "Not
+found", and notes are still taken as before.
+
+To take it away, set it to `"off"` and deploy. Pages go back to the old notes at the next build, and until then they show
+the notes from the last one.
+
+What it asks of you: look at `/moderate` once a day. Words, photos, notes marked "Not any more" and anything past the day's
+limits wait there. Do not count on an alert.
+
 ### Deploying notes
 
 Notes need the third migration. From this folder, in this order:

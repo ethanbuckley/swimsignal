@@ -778,7 +778,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
             'today\'s advice, the signs and the full record.</p>',
-            *view]
+            *view, '<div class="td-line" id="today-line"></div>']
     rest = [*water_pages.near_html(near),
             '<h2>More waters</h2>',
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -786,7 +786,31 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *credits_seen(grid)]
-    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site), hours + "\n" + grid if hours else grid)
+    return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
+                              (hours + "\n" + grid if hours else grid) + "\n" + today_slot(site, view, place))
+
+
+# Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
+# lines that open in bold (a Poor rating's meaning, the EPA's restrictions, DAERA's advice).
+ADVISED = ("<b>", "<strong>")
+
+
+def today_slot(site: dict, view: list[str], place: dict | None) -> str:
+    """Where visits.js draws "Today at the water" (docs/DESIGN.md), empty until the service has it on. A water that is a
+    forecast place takes that place's notes, so one beach never has two lists. data-advised: no "good swim" is asked for
+    or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
+    the next build."""
+    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
+    advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+    sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
+    return (f'<div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
+            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>')
+
+
+# reviews.js reads the list and shrinks a photo; visits.js draws. Both are the site's own, and wait for the page.
+TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.js" defer></script><script src="visits.js" defer></script>
+<script>addEventListener('DOMContentLoaded', () => { const s = document.getElementById('today-slot').dataset;
+  if (typeof mountVisits === 'function') mountVisits({ id: s.spot, sea: 'bySea' in s, restricted: 'advised' in s }); });</script>"""
 
 
 def credits_seen(grid: str) -> list[str]:

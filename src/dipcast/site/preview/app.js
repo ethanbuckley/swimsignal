@@ -3017,6 +3017,7 @@ function pnPlaceHtml(s) {
     </div>
     ${wlWave('w-edge')}
     <div class="w-deep"><div class="w-in">
+      ${reviews ? '<div class="td-line" id="today-line"></div>' : ''}
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
           ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
@@ -3027,6 +3028,7 @@ function pnPlaceHtml(s) {
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
+      ${reviews ? '<div class="td-slot" id="today-slot"></div>' : ''}
       ${reviews}
       <div class="w-gr${around ? ' has-ar' : ''}">${group(pt ? 'This point' : 'Around here', [around, pt ? `<section class="theplace"><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day),
         ...(pt ? [] : [arTile(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? arTile(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? arTile(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])])}
@@ -3215,10 +3217,12 @@ function rateLine(s) {
 }
 function mountSwimmers(s) {
   const slot = document.getElementById('swimmers-slot'); if (!slot) return;
-  if (swim && swim.id === s.id) { slot.replaceWith(swim.el); return; }
+  // "Today at the water" (visits.js) draws into two places of its own, kept and put back in the same way.
+  const own = ['today-line', 'today-slot'].map(id => document.getElementById(id));
+  if (swim && swim.id === s.id) { slot.replaceWith(swim.el); own.forEach((el, i) => { if (el && swim.own[i]) el.replaceWith(swim.own[i]); }); return; }
   const el = document.createElement('div'); el.id = 'result';
   el.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden></div><p class="meta swim-wait">Reading what swimmers have sent…</p></div>';
-  slot.replaceWith(el); swim = { id: s.id, el };
+  slot.replaceWith(el); swim = { id: s.id, el, own };
   // Each draws only if another place has not been opened since (their own check), and removes nothing of ours.
   // The refusal only where none of them drew anything: a place with no review yet gets the "Know this spot?" tile
   // (guide.js, class "know"), which asks for one, so the refusal beside it contradicted it (OPPORTUNITIES-2026-12, item 5).

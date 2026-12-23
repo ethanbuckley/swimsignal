@@ -312,3 +312,19 @@ def test_stars_reach_the_page_only_while_the_worker_asks_for_them(tmp_path):
         assert " stars" not in plain.lower() and "star score" not in plain
     assert all(said in rv.REVIEWS_PRIVACY + rv.REVIEWS_TERMS for said in rv.STARS_SAID)
     assert "because it is critical.</p>" in rv.with_reviews(rv.TERMS_SECTION_BEFORE, "terms.html")
+
+
+def test_today_at_the_water_reaches_the_page_and_the_notice_only_while_the_service_has_it_on(tmp_path):
+    note = {"id": "a" * 20, "spot": "x", "seen_on": "2026-12-23", "until": "2026-12-25", "kinds": ["temp", "access"], "temp": 6.5,
+            "part": "morning", "gone": {"n": 1, "on": "2026-12-23"}, "text": "", "photos": []}
+    kept = rv.site_visits({"visits": [note, {**note, "id": "b" * 20, "temp": "warm"}]}, {"x"}, "2026-12-23")["x"]
+    assert [(v["temp"], v["part"], v["gone"]) for v in kept] == [(6.5, "morning", {"n": 1, "on": "2026-12-23"})]
+    for on in (True, False):
+        get = lambda url, on=on: json.dumps({"reviews": [], "visits": [], "today_reports": on}).encode()  # noqa: E731
+        rv.write_reviews(tmp_path / "site", "https://r.example/", spot_ids=[], get=get, cache=tmp_path / "cache")
+        assert json.loads((tmp_path / "site/reviews/index.json").read_text()).get("today_reports", False) is on
+    said = rv.REVIEWS_PRIVACY + rv.REVIEWS_TERMS
+    assert all(said.count(before) == 1 for before, _ in rv.TODAY_SAID)
+    privacy = rv.with_reviews(rv.PRIVACY_SECTION_BEFORE, "privacy.html", today=True)
+    assert "It does not say which place you are looking at" in privacy and "next update without" not in privacy
+    assert "does not say which place" not in rv.with_reviews(rv.PRIVACY_SECTION_BEFORE, "privacy.html")

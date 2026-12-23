@@ -671,7 +671,8 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
              + (coast_hours.SCRIPT if 'id="by-the-hour"' in main else "")
-             + (wildlife_script() if 'class="wl-map"' in main else "")}
+             + (wildlife_script() if 'class="wl-map"' in main else "")
+             + (water_tiles.TODAY_SCRIPT if 'id="today-slot"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:

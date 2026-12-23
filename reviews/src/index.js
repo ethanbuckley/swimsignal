@@ -14,8 +14,8 @@ import { BadImage, cleanJpeg } from './jpeg.js';
 import { MODERATE_CSS, MODERATE_JS, moderatePage } from './moderate.js';
 import { ILLNESS_DAYS_BACK, ILLNESS_KEEP_DAYS, ILLNESS_MIN, ILLNESS_PER_DAY, ILLNESS_SPOT_DAY, ILLNESS_SYMPTOMS, LIMITS, WATER_CLAIM, WILDLIFE_CHECK, MAX_NAME, MAX_PENDING,
   MAX_PENDING_PARTNER, MAX_PENDING_VISITS, MAX_PARTNER_CSV, MAX_PARTNER_EMAIL, MAX_PARTNER_MESSAGE, MAX_PARTNER_NAME, MAX_PARTNER_ORG,
-  MAX_PARTNER_ROWS, MAX_PHOTOS, MAX_TEXT, MAX_VERIFIED, MAX_VISIT_TEXT, PARTNER_KEEP_DAYS, PHOTOS_PER_DAY,
-  PHOTO_STORAGE_LIMIT, PHOTO_STORAGE_WARN, PUBLISHED_LISTED, PUBLISH_TICKS_AT_ONCE, REASONS, SAMPLE_COLUMNS, SAMPLE_COLUMNS_V1, VISIT_KINDS, VISIT_REASONS } from './rules.js';
+  MAX_PARTNER_ROWS, MAX_PHOTOS, MAX_TEXT, MAX_VERIFIED, MAX_VISIT_TEXT, NOTES_NOW, ALL_AT_ONCE, DAY_PARTS, PARTNER_KEEP_DAYS, PHOTOS_PER_DAY,
+  PHOTO_STORAGE_LIMIT, PHOTO_STORAGE_WARN, PUBLISHED_LISTED, PUBLISH_TICKS_AT_ONCE, REASONS, SAMPLE_COLUMNS, SAMPLE_COLUMNS_V1, SPOT_AT_ONCE, SPOT_NOTES_DAY, TEMP_MAX, VISIT_KINDS, VISIT_REASONS } from './rules.js';
 
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;   // the site's own rule for a spot's id (index.html PAGE_ID)
 const REVIEW_ID = /^[0-9a-f]{20}$/;
@@ -65,6 +65,7 @@ export async function handleRequest(request, env) {
     if (request.method !== 'GET' && request.method !== 'POST') return reply(405, 'Method not allowed', { Allow: 'GET, POST' });
     if (request.method === 'GET') {
       if (path === '/published') return json(200, await published(env));
+      if (path === '/visits/now') return await notesNow(env);
       const photo = PHOTO_PATH.exec(path);
       if (photo) return await servePhoto(request, env, photo[1], Number(photo[2]), Boolean(photo[3]));
       if (path === '/moderate') return moderateShell(env);
@@ -402,13 +403,14 @@ const fromRow = (r) => ({
 // Notes are listed until their last day: the build and the page drop each tick as it ends.
 async function published(env) {
   const { results } = await env.DB.prepare("SELECT * FROM reviews WHERE status = 'published' ORDER BY published_at, id").all();
-  const visits = await env.DB.prepare("SELECT * FROM visits WHERE status = 'published' AND until >= ? ORDER BY seen_on, id")
-    .bind(addDays(londonDay(), -1)).all();
+  const visits = await publicVisits(env), today = await hasToday(env);
   const illness = await illnessPublished(env);
   return { generated_at: nowISO(), reviews: results.map((r) => { const { created_at, ...out } = fromRow(r); return out; }),
-    visits: visits.results.map((v) => { const { created_at, ...out } = fromVisit(v); return out; }),
+    visits,
     // The ticks this Worker takes, so the site offers a new one only once the Worker that accepts it is deployed.
-    visit_kinds: Object.keys(VISIT_KINDS),
+    visit_kinds: Object.keys(VISIT_KINDS).filter((k) => today || !NEEDS_TODAY.has(k)),
+    // Whether notes are to be read as they come (GET /visits/now), with the part of the day and a temperature.
+    today_reports: today,
     // Whether a review's stars are kept, so the site asks for them only once this Worker and its table are up to date.
     review_stars: await hasStars(env), ...(illness ? { illness } : {}) };
 }
@@ -506,6 +508,37 @@ function moderateShell(env) {
 // operator reads. Suspected pollution and algae stay what one swimmer saw until the operator verifies
 // them against a named source. Notes never touch the forecast.
 
+// Notes as anyone may read them. Not when one was sent, only the day and part of the day it is about.
+// `gone`: how many swimmers have said it is not like this any more since it was last seen or confirmed, and the last
+// day one did. It is shown beside the note and ends nothing: only the operator can take a warning down.
+async function publicVisits(env, limit = -1) {
+  const { results } = await env.DB.prepare(`SELECT v.*, count(p.created_at) AS gone_n, max(p.created_at) AS gone_at FROM visits v
+    LEFT JOIN reports p ON p.review = v.id AND p.reason = 'not-now' AND substr(p.created_at, 1, 10) >= COALESCE(v.confirmed_on, v.seen_on)
+    WHERE v.status = 'published' AND v.until >= ? GROUP BY v.id ORDER BY v.seen_on DESC, v.id DESC LIMIT ?`).bind(addDays(londonDay(), -1), limit).all();
+  return results.map((v) => {
+    const { created_at, ...out } = fromVisit(v);
+    return v.gone_n ? { ...out, gone: { n: v.gone_n, on: londonDay(Date.parse(v.gone_at)) } } : out;
+  }).reverse();
+}
+
+// On, and the table has its columns. Checked rather than assumed: a deploy before the migration must not refuse notes.
+async function hasToday(env) {
+  if (env.TODAY_REPORTS !== 'on') return false;
+  try { await env.DB.prepare('SELECT part, temp FROM visits LIMIT 1').first(); return true; } catch (err) {
+    if (/no such column/i.test(String(err && err.message))) return false;
+    throw err;
+  }
+}
+
+// Every note showing now, for a place's page to read when it opens. The request does not say which place, so the
+// service never learns what a reader looked at. Kept a minute by the reader's browser.
+async function notesNow(env) {
+  if (!(await hasToday(env))) return reply(404, 'Not found');
+  return json(200, { generated_at: nowISO(), visits: await publicVisits(env, NOTES_NOW) },
+    { 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || 'null', Vary: 'Origin' });
+}
+
+const NEEDS_TODAY = new Set(['jellyfish', 'shallow', 'temp']);   // the ticks that came with 0007
 const VISIT_FIELDS = new Set(Object.keys(VISIT_KINDS));
 const VISIT_SHOWN = 6;   // most ticks on one note: a note of every tick says nothing
 
@@ -516,6 +549,7 @@ export function londonDay(now = Date.now()) {
   const lastSunday = (m) => { const t = new Date(Date.UTC(y, m + 1, 0, 1)); t.setUTCDate(t.getUTCDate() - t.getUTCDay()); return t.getTime(); };
   return new Date(now + (now >= lastSunday(2) && now < lastSunday(9) ? 3600_000 : 0)).toISOString().slice(0, 10);
 }
+export const londonHour = (now = Date.now()) => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/London' }).format(now));
 export const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400_000).toISOString().slice(0, 10);
 
 // The last day a note is shown: its longest-lasting tick, counted from the visit, or for a tick others
@@ -533,6 +567,7 @@ const checkWildlife = (v) => { const out = fromVisit(v); return out.kinds.includ
 const fromVisit = (v) => ({
   id: v.id, spot: v.spot, seen_on: v.seen_on, kinds: parseList(v.kinds).filter((k) => VISIT_FIELDS.has(k)), text: v.body,
   photos: parseList(v.photo), confirmed_on: v.confirmed_on, confirmations: v.confirmations, verified: v.verified, until: v.until,
+  ...(v.part ? { part: v.part } : {}), ...(typeof v.temp === 'number' ? { temp: v.temp } : {}),
   created_at: v.created_at, published_at: v.published_at,
 });
 
@@ -557,6 +592,14 @@ async function submitVisit(request, env) {
   // Today or yesterday on the page; a day more allows for a note sent just after midnight.
   check(typeof seenOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(seenOn) && seenOn >= addDays(today, -2) && seenOn <= today,
     'say whether you were there today or yesterday');
+  const asksToday = await hasToday(env);
+  check(asksToday || !kinds.some((k) => NEEDS_TODAY.has(k)), 'not a thing on the list');
+  const part = asksToday && field('part') ? field('part') : null;
+  check(part === null || Object.hasOwn(DAY_PARTS, part), 'say whether it was the morning, the afternoon or the evening');
+  check(part === null || seenOn !== today || londonHour() >= DAY_PARTS[part], 'that part of today has not come yet');
+  const temp = kinds.includes('temp') ? Number(field('temp')) : null;
+  check(temp === null || (/^\d{1,2}(\.\d)?$/.test(field('temp') || '')), 'give the temperature in degrees C, such as 6.5');
+  check(temp === null || temp <= TEMP_MAX[Number(seenOn.slice(5, 7)) - 1], `${temp} °C is warmer than open water gets this month. Check the thermometer reads in °C`);
   const body = cleanText(field('text'), MAX_VISIT_TEXT);
   check(!WEB_ADDRESS.test(body), 'leave out web addresses');
   const photos = [];
@@ -572,7 +615,8 @@ async function submitVisit(request, env) {
   // A wildlife note stands alone, so its words go with it after a week: with a tick that lasts 30 days, or that "Still
   // like this" extends, the words would stay up without the wildlife tick and its caveat (review, 20 December 2026).
   check(!kinds.includes('wildlife') || kinds.length === 1, 'send wildlife as a note of its own');
-  const atOnce = PUBLISH_TICKS_AT_ONCE && !waits && !body && !photos.length;
+  if (asksToday && await overLimit(request, env, `visit|${spot}`, SPOT_NOTES_DAY)) throw new Refused(429, 'Too many notes about this place from this connection today');
+  const atOnce = PUBLISH_TICKS_AT_ONCE && !waits && !body && !photos.length && (!asksToday || await roomAtOnce(env, spot));
   if (!atOnce) {
     const waiting = await env.DB.prepare("SELECT count(*) AS n FROM visits WHERE status = 'pending'").first();
     if (waiting.n >= MAX_PENDING_VISITS) throw new Refused(503, waits ? 'Too many notes are waiting to be checked just now. Try again tomorrow' : 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
@@ -580,13 +624,20 @@ async function submitVisit(request, env) {
   const id = randomHex(10), token = b64url(crypto.getRandomValues(new Uint8Array(32))), now = nowISO();
   const sizes = photos.map((p) => ({ w: p.full.width, h: p.full.height, tw: p.thumb.width, th: p.thumb.height }));
   await storeWithPhotos(env, id, photos, 'note', async () => {
-    const stored = await env.DB.prepare(`INSERT INTO visits (id, spot, seen_on, kinds, body, photo, until, status, created_at, published_at, token_hash)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ? OR (SELECT count(*) FROM visits WHERE status = 'pending') < ? RETURNING id`)
+    const stored = await env.DB.prepare(`INSERT INTO visits (id, spot, seen_on, kinds, body, photo, until, status, created_at, published_at, token_hash${asksToday ? ', part, temp' : ''})
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${asksToday ? ', ?, ?' : ''} WHERE ? OR (SELECT count(*) FROM visits WHERE status = 'pending') < ? RETURNING id`)
       .bind(id, spot, seenOn, JSON.stringify(kinds), body, JSON.stringify(sizes), visitUntil(kinds, seenOn), atOnce ? 'published' : 'pending',
-        now, atOnce ? now : null, await sha256(token), atOnce ? 1 : 0, MAX_PENDING_VISITS).first();
+        now, atOnce ? now : null, await sha256(token), ...(asksToday ? [part, temp] : []), atOnce ? 1 : 0, MAX_PENDING_VISITS).first();
     if (!stored) throw new Refused(503, waits ? 'Too many notes are waiting to be checked just now. Try again tomorrow' : 'Too many notes are waiting to be checked just now. Send the ticks alone, without words or a photo');
   });
   return { id, token, published: atOnce };
+}
+
+// Whether a note of ticks can still go up unread today (rules.js, SPOT_AT_ONCE).
+async function roomAtOnce(env, spot) {
+  const n = await env.DB.prepare(`SELECT count(*) AS every, COALESCE(sum(spot = ?), 0) AS here FROM visits
+    WHERE status = 'published' AND body = '' AND photo = '[]' AND created_at >= ?`).bind(spot, nowISO().slice(0, 10)).first();
+  return n.here < SPOT_AT_ONCE && n.every < ALL_AT_ONCE;
 }
 
 function visitStatus(request, env) { return status(request, env, 'visits'); }
@@ -631,6 +682,8 @@ async function reportVisit(request, env) {
   if (await overLimit(request, env, 'report')) throw new Refused(429, 'Too many reports from this connection today');
   const row = await env.DB.prepare('SELECT status, (SELECT count(*) FROM reports WHERE review = ?) AS n FROM visits WHERE id = ?').bind(id, id).first();
   if (!row || row.status !== 'published' || row.n >= 50) return undefined;
+  // The page counts these (publicVisits), so one connection is counted once a day for a note.
+  if (data.reason === 'not-now' && await overLimit(request, env, `not-now|${id}`, 1)) return undefined;
   await env.DB.prepare('INSERT INTO reports (review, reason, created_at) VALUES (?, ?, ?)').bind(id, data.reason, nowISO()).run();
   return undefined;
 }

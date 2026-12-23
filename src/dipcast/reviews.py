@@ -138,6 +138,16 @@ def site_visits(published: dict, spot_ids: set[str] | None = None, today: str | 
                       for n, p in enumerate((v.get("photos") or [])[:1])]
             item = {"id": vid, "kinds": kinds, "seen_on": seen, "confirmed_on": confirmed, "confirmations": int(v.get("confirmations") or 0),
                     "until": until, "text": str(v.get("text") or ""), "verified": str(v.get("verified") or ""), "photos": photos}
+            # "Today at the water": the part of the day, a thermometer's reading, and who has said it is over.
+            if v.get("part") in ("morning", "afternoon", "evening"):
+                item["part"] = v["part"]
+            if type(v.get("temp")) in (int, float) and 0 <= v["temp"] <= 30:
+                item["temp"] = v["temp"]
+            elif "temp" in kinds:
+                raise ValueError("a temperature without a reading")
+            gone = v.get("gone")
+            if isinstance(gone, dict) and DAY.fullmatch(str(gone.get("on"))):
+                item["gone"] = {"n": int(gone["n"]), "on": gone["on"]}
         except (KeyError, TypeError, ValueError) as e:
             log.warning("a note on a visit was left out: %s", e)
             continue
@@ -263,6 +273,8 @@ def write_reviews(site: Path, url: str | None = None, *, spot_ids=None, fetch: b
                                                 "spots": spots, "visits": visits,
                                                 # The deployed Worker keeps stars and they are on, so the page may ask for them.
                                                 **({"review_stars": True} if published.get("review_stars") is True else {}), **({"visit_kinds": kinds} if kinds else {}),
+                                                # The page then reads the notes from the service as they come.
+                                                **({"today_reports": True} if published.get("today_reports") is True else {}),
                                                 **({"illness": shown} if shown else {})},
                                                ensure_ascii=False, separators=(",", ":")))
     if shown:
@@ -272,7 +284,7 @@ def write_reviews(site: Path, url: str | None = None, *, spot_ids=None, fetch: b
     for page in ("privacy.html", "terms.html", "data.html"):
         p = site / page
         if p.exists():
-            html = with_reviews(p.read_text(), page, stars=published.get("review_stars") is True)
+            html = with_reviews(p.read_text(), page, stars=published.get("review_stars") is True, today=published.get("today_reports") is True)
             if illness:   # the privacy section while any report is held; the rest only while reports are on
                 html = with_illness(html, page, on=bool(shown), size=(site / "data" / ILLNESS_FILE).stat().st_size if shown else 0)
             p.write_text(html)
@@ -402,13 +414,40 @@ STARS_SAID = (
 )
 
 
-def with_reviews(html: str, page: str, stars: bool = False) -> str:
+# What the two sections say once notes are read as they come ("Today at the water"), each in place of the words before it.
+TODAY_SAID = (
+    ("reviews and their photos are served by GitHub with the rest of the site, so reading them sends nothing to "
+     "Cloudflare.</p>\n",
+     "reviews and their photos are served by GitHub with the rest of the site, so reading them sends nothing to "
+     "Cloudflare. Notes on a visit are different: so that a warning reaches you soon, each place's page asks the review "
+     "service for every note showing now, on all places. It does not say which place you are looking at. Cloudflare sees "
+     "your IP address when it does, and we keep no record of it.</p>\n"),
+    ("the spot, whether you were there today or yesterday, the things you ticked, any words you added and any photo,",
+     "the spot, whether you were there this morning, this afternoon, this evening or yesterday, the things you ticked, a "
+     "water temperature if you measured one, any words you added and any photo,"),
+    ("A note of ticks alone is published on the spot's page at the site's next update without being read first;",
+     "A note of ticks alone, with a temperature or not, is published on the spot's page within a minute or two without "
+     "being read first, unless many arrive on one day, when the rest wait for the operator;"),
+    ("If another swimmer says a note is still right, their browser sends only the note's identifier.",
+     "If another swimmer says a note is still right, or no longer is, their browser sends only the note's identifier and "
+     "which of the two. The page shows how many have said so."),
+    ("A note of ticks alone appears at the site's next update without being read first;",
+     "A note of ticks alone appears within a minute or two without being read first;"),
+    ("tick what you found, and add a few words or one photo if you like.",
+     "tick what you found, give the water's temperature if you measured it, and add a few words or one photo if you like. "
+     "Send only what you saw or measured yourself."),
+)
+
+
+def with_reviews(html: str, page: str, stars: bool = False, today: bool = False) -> str:
     """privacy.html or terms.html with its reviews sections; any other page, or one that has them, as it is."""
     if 'id="reviews"' in html:
         return html
     privacy, terms = REVIEWS_PRIVACY, REVIEWS_TERMS
     for said in () if stars else STARS_SAID:
         privacy, terms = privacy.replace(said, ""), terms.replace(said, "")
+    for before, after in TODAY_SAID if today else ():
+        privacy, terms = privacy.replace(before, after), terms.replace(before, after)
     if page == "terms.html":
         return html.replace(TERMS_SECTION_BEFORE, terms + TERMS_SECTION_BEFORE, 1)
     if page != "privacy.html":

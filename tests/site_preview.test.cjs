@@ -758,7 +758,7 @@ test('reviews, notes on a visit and reports of illness are the live site\'s own 
   assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden><\/div>/);
   assert.match(JS, /mountReviews\(s\); if \(typeof mountVisits === 'function'\) mountVisits\(s\); if \(typeof mountIllness === 'function'\) mountIllness\(s\);/);
   // What they have drawn is kept and put back when the page is drawn again, so a form half written is not lost.
-  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); return; \}/);
+  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); own\.forEach\(.*swim\.own\[i\]\); \}\); return; \}/);
   // What they expect of the page: each is there, and each sentence a swimmer reads is the live page's.
   for (const name of ['function showRest(rows, button)', 'function draftTrack(form, spot)', 'const draftForget = (form, spot)']) assert.ok(HOST.includes(name), name);
   for (const said of ["Unsent answers stay in this tab's memory until it is closed or reloaded. Photos must be added again after leaving the page.",

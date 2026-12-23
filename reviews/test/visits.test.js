@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { addDays, forgetEndedVisits, londonDay, sha256, visitUntil } from '../src/index.js';
-import { VISIT_KINDS } from '../src/rules.js';
+import worker, { addDays, forgetEndedVisits, londonDay, londonHour, sha256, visitUntil } from '../src/index.js';
+import { SPOT_AT_ONCE, SPOT_NOTES_DAY, TEMP_MAX, VISIT_KINDS } from '../src/rules.js';
 import { FakeD1, FakeKV, hasBytes, jpeg } from './helpers.js';
 
 // Quick notes on a visit: what a spot was like today or yesterday. They expire; damage and closures
@@ -175,7 +175,8 @@ test('a wildlife note must say what was seen, and always waits for the operator,
 test('the public list names the ticks this Worker takes, so the site offers wildlife only once it is deployed', async () => {
   const env = makeEnv();
   const out = await (await get(env, '/published')).json();
-  assert.deepEqual(out.visit_kinds, Object.keys(VISIT_KINDS));
+  assert.deepEqual(out.visit_kinds, Object.keys(VISIT_KINDS).filter((k) => !['jellyfish', 'shallow', 'temp'].includes(k)), 'three wait for TODAY_REPORTS');
+  assert.equal(out.today_reports, false);
   assert.ok(out.visit_kinds.includes('wildlife'));
 });
 
@@ -188,4 +189,64 @@ test('the moderation queue flags a wildlife note whose words may point to a nest
   assert.deepEqual(byText, { 'Kingfisher nest in the bank by the steps.': true, 'Lots of damselflies over the shallows.': false });
   const pub = await (await get(env, '/published')).json();
   assert.ok(!JSON.stringify(pub).includes('"check"'), 'the flag is for the operator only');
+});
+
+// Reports of today's water and access (docs/DESIGN.md, "Today at the water").
+const todayEnv = () => ({ ...makeEnv(), TODAY_REPORTS: 'on' });
+const YESTERDAY = addDays(today, -1);
+const now = async (env) => (await (await get(env, '/visits/now')).json()).visits;
+
+test('off, or before its migration, nothing changes: no live list, no new ticks, no part or temperature kept', async () => {
+  const env = makeEnv();
+  assert.equal((await get(env, '/visits/now')).status, 404);
+  assert.equal((await send(env, { ...NOTE, kind: 'jellyfish' })).status, 400);
+  assert.equal((await send(env, { ...NOTE, part: 'evening' })).status, 201, 'a part it does not ask for is ignored');
+  const old = todayEnv();
+  old.DB.db.exec('ALTER TABLE visits DROP COLUMN part; ALTER TABLE visits DROP COLUMN temp;');
+  assert.equal((await send(old, NOTE)).status, 201, 'deployed before the migration, it still takes notes');
+  assert.equal((await get(old, '/visits/now')).status, 404);
+});
+
+test('a note can be read at once, by the site only, with the part of the day and the temperature, and never when it was sent', async () => {
+  const env = todayEnv();
+  const { id } = await (await send(env, { spot: 'ukk4305-25700', seen_on: YESTERDAY, kind: ['temp', 'jellyfish'], part: 'morning', temp: '9.5' })).json();
+  const res = await get(env, '/visits/now');
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), ORIGIN);
+  assert.equal(res.headers.get('Cache-Control'), 'public, max-age=60');
+  const [v] = (await res.json()).visits;
+  assert.deepEqual([v.id, v.part, v.temp, v.created_at], [id, 'morning', 9.5, undefined]);
+  await send(env, { ...NOTE, text: 'Words wait.' });
+  assert.equal((await now(env)).length, 1, 'words are still read first');
+  assert.equal((await (await get(env, '/published')).json()).today_reports, true);
+});
+
+test('a temperature must be one, and possible in open water that month; a part of today must have come', async () => {
+  const env = todayEnv(), t = { ...NOTE, seen_on: YESTERDAY, kind: 'temp' }, most = TEMP_MAX[Number(YESTERDAY.slice(5, 7)) - 1];
+  for (const temp of ['', 'warm', '-2', '6.55', String(most + 1), '1e1']) assert.equal((await send(env, { ...t, temp })).status, 400, temp);
+  assert.equal((await send(env, { ...t, temp: String(most) })).status, 201);
+  assert.equal((await send(env, { ...NOTE, part: 'night' })).status, 400);
+  assert.equal((await send(env, { ...NOTE, part: 'evening' })).status, londonHour() >= 17 ? 201 : 400);
+});
+
+test('one connection sends a few notes about a place a day, and a rush about one place waits for the operator', async () => {
+  const env = todayEnv();
+  for (let i = 0; i < SPOT_NOTES_DAY; i++) assert.equal((await send(env, NOTE)).status, 201);
+  const more = await send(env, NOTE);
+  assert.equal(more.status, 429);
+  assert.match(await more.text(), /about this place/);
+  assert.equal((await send(env, { ...NOTE, spot: 'rydal-water' })).status, 201, 'another place is still open to them');
+  for (let i = SPOT_NOTES_DAY; i < SPOT_AT_ONCE; i++) assert.equal((await (await send(env, NOTE, { ip: `198.51.100.${i}` })).json()).published, true);
+  assert.equal((await (await send(env, { ...NOTE, kind: 'pollution' }, { ip: '198.51.100.99' })).json()).published, false);
+  assert.equal((await (await send(env, { ...NOTE, spot: 'rydal-water' }, { ip: '198.51.100.99' })).json()).published, true);
+});
+
+test('"not any more" is counted beside a note, once a connection, and takes nothing down', async () => {
+  const env = todayEnv();
+  const { id } = await (await send(env, { ...NOTE, seen_on: YESTERDAY, kind: 'access' })).json();
+  for (const ip of ['198.51.100.1', '198.51.100.1', '198.51.100.2']) await post(env, '/visits/report', { id, reason: 'not-now' }, { ip });
+  await post(env, '/visits/report', { id, reason: 'spam' }, { ip: '198.51.100.3' });
+  const [v] = await now(env);
+  assert.deepEqual([v.kinds, v.gone], [['access'], { n: 2, on: today }]);
+  await post(env, '/admin/decide', { id, action: 'keep' }, { admin: true });
+  assert.equal((await now(env))[0].gone, undefined, 'the operator checked it and kept it');
 });

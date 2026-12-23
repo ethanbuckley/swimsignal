@@ -10465,3 +10465,43 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+
+
+## Today at the water (23 December 2026, built, off until Ethan switches it on)
+
+Idea 5 of Ethan's six of 23 December: quick swimmer reports of today's water and access, beaches included. The site
+already took them ("Notes on a visit", 3 October 2026) but they reached other swimmers at the next build, up to a few
+hours later, sat after the reviews, and no beach had them. This extends those notes. It adds no second kind of report.
+On when the Worker has `TODAY_REPORTS = "on"` and migration 0007 (`reviews/README.md`); off, every page is as it was.
+
+- **Read as they come.** The place's page asks the review service for every note showing now (`GET /visits/now`, kept a
+  minute by the browser). **An exception to rule 8** (nothing is fetched from another site but the map's tiles), since a
+  warning hours old is of little use. The request never says which place is open. The privacy notice says so while it is
+  on. If the service does not answer in six seconds the last build's notes stand, and the page gives their time.
+- **A line under the five days**, after the official advice and the level: at most two things, warnings first, with when
+  and how many notes agree, and "Not checked." Good news is never in it. With no notes it is the way to write one,
+  except where swimming is advised against, where nobody is asked.
+- **"Today at the water"** is a part of its own before the reviews, and on a beach's page after the tiles. A water that
+  is also a forecast place shares that place's notes.
+- **The form** asks which part of today, or yesterday, and only offers parts that have begun. The ticks are in three
+  questions. Three are new: too shallow to swim, jellyfish (at the sea), and a temperature from the swimmer's own
+  thermometer. At the sea "Rough or fast water" reads "Big waves or strong current". Words and a photo are folded.
+
+What could go wrong, and what is done about it:
+
+- **A false warning.** Pollution and algae stay "Suspected" and "Not verified". Three notes a day from one connection
+  about one place, ten in all. After eight unread notes about one place in a day, or 150 across the site, the rest wait
+  for the operator. These limits slow one person with one connection. They do not stop somebody with many.
+- **A false all-clear**, the more dangerous kind. No swimmer can take a warning down. "Not any more" puts a count beside
+  the note and the note in the operator's queue, and the warning stays. Good notes keep their caveat ("A good visit does
+  not cancel a warning"), and "Water looked clear" says "Clear water can still carry bacteria."
+- **Unsafe advice.** Ticks are the site's own words, and words wait to be read. Where swimming is advised against, "Good
+  swim" and "Water looked clear" are neither asked for nor shown, whatever was sent.
+- **An old report.** Every tick still ends on its own day. The line says "this morning" or "yesterday", so nobody has to
+  work out an age. No notes reads "That does not mean there is nothing to look out for."
+- **A wrong temperature.** One reading is one person's thermometer, so it reads "measured", beside the site's estimate and
+  never in place of it. A reading above a limit for the month (`TEMP_MAX`, our own generous figures) is refused.
+
+**Not done:** a map of today's reports, alerts from them, points or names for reporters. Notes never change the forecast.
+**Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
+summer, take the line under the five days off, because an empty invitation on every page is worse than none.
