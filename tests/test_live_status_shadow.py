@@ -436,3 +436,15 @@ def test_the_method_page_rewords_the_one_company_sentences_only_while_the_switch
     for old, new in bs.LIVE_STATUS_REWORDS:
         assert new in on
     assert "only United Utilities publishes" not in on and "learned from all nine English water companies" in on
+
+
+def test_coverage_counts_live_overflows_of_the_switched_companies_whose_status_is_usable(monkeypatch):
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    now = pd.Timestamp("2026-12-20 09:00", tz="Europe/London")
+    table = pd.DataFrame({"spill_days_7d": 0.0, "spill_hours_24h": 0.0, "last_reading": now.tz_convert("UTC"),
+                          "window_gap_h": [2.0, 12.0, 2.0, 2.0]}, index=pd.Index(list("ABCD"), name="site_id"))
+    monkeypatch.setattr(ls, "_status_for", lambda day: table)
+    ov = pd.DataFrame({"site_id": list("ABCD"), "company": ["Wessex Water"] * 3 + ["Scottish Water"],
+                       "status": 0, "data_state": ["live", "live", "stale", "live"]})
+    assert ls.coverage(ov, now) == {"live": 2, "known": 1}   # B had a 12 h gap; C is not live; D is not switched

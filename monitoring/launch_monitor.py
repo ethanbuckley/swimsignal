@@ -37,6 +37,7 @@ PLACES = ["bw-uke4100-08901", "rydal-water", "bw-ukj2310-11945", "scot-lomond-ro
 BEACH = "ukj2100-15000"  # Hove
 MIN_LISTED = 140       # places with a forecast: 142 on 22 December
 MAX_AGE_H = 6          # forecast, overflow poll and alerts file: builds normally run at least every 3 hours
+MIN_STATUS_SHARE = 0.6  # live overflows whose readings the forecast can use: about 0.89 from 12 to 22 December
 APPROVED = pathlib.Path(__file__).resolve().parents[1] / "data" / "advisories" / "approved.json"
 
 
@@ -165,6 +166,22 @@ def check_feeds(site, at):
     return out
 
 
+def check_live_status(site, at):
+    """The forecast uses an overflow's own readings only with no gap over 8 hours in seven days. After one pause in
+    site builds it stops doing so at every overflow for a week, and the pages look the same."""
+    data = site.json("data/spots.json")
+    if not data.get("live_status"):      # the switch is off: nothing to watch
+        return []
+    got = data["build"].get("live_status")
+    if got is None:
+        return None
+    if "error" in got:
+        return [f"the build could not measure how many overflows' readings the forecast used: {got['error']}"]
+    if got["known"] >= MIN_STATUS_SHARE * got["live"]:
+        return []
+    return [f"the forecast uses live readings at only {got['known']} of {got['live']} overflows that report them"]
+
+
 def check_warnings(site, at, approved=None):
     """Every approved official notice must be in the forecast data and on the place's page."""
     approved = approved if approved is not None else json.loads(APPROVED.read_text())["approvals"]
@@ -240,7 +257,8 @@ def check_links(site, at):
 
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
-          "forecast age": check_forecast, "overflow feeds": check_feeds, "official warnings": check_warnings,
+          "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
+          "official warnings": check_warnings,
           "beach waves": check_beach, "visit counter": check_counter, "links and assets": check_links}
 
 

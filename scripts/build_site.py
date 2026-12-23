@@ -38,7 +38,7 @@ from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar
 from dipcast.samples import attach_measured
 from dipcast.ingest import rainfall
-from dipcast.ingest.live import expected_rows, is_short
+from dipcast.ingest.live import expected_rows, is_short, with_data_states
 from dipcast.ingest import soil
 from dipcast.ingest.rainfall import cells_for_sites, fallback_summary, fetch_forecast
 from dipcast.jobs import refresh_all
@@ -7568,6 +7568,12 @@ def build(refresh: bool = True) -> dict:
     if refresh:   # whole-feed monitor checks: warnings only (monitor_feed_checks); like the live check, they need this run's poll
         feed_warns, health["monitor_checks"] = monitor_feed_checks(poll_log)
         health["warnings"] += feed_warns
+    if refresh and live_status.switch_doc():   # how much of the live-status model is in use (monitoring/launch_monitor.py)
+        try:
+            health["live_status"] = live_status.coverage(with_data_states(_overflows()), generated)
+        except Exception as e:  # noqa: BLE001 - a health figure must never sink the build
+            health["live_status"] = {"error": str(e)[:200]}
+            health["warnings"].append(f"live status coverage not measured this update: {e}")
     health["algae_checks"], health["classifications"] = n_algae, n_classified
     health["official_advice"] = official
     health["upgrade_notes"] = {"overflows": upgrades["overflows"], "spots": upgrades["spots"]}
