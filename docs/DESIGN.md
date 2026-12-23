@@ -10465,3 +10465,17 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+
+## Watch my swims, under Alerts (23 December 2026, off until Ethan switches it on)
+
+Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWatchHtml` in `lists.js`, `watchChanged` in
+`preview/app.js`. With the switch unset no page, file or message changes.
+
+- **One tick under the weekly note, and its choices once it is on** (**new**, in the weekly note's form). A tick is sent at
+  once, with no Save button. The tick says what it changes: hours, and the step from high to very high.
+- **It replaces the saved-spot alerts for that browser** (**new**), so one change is one message.
+- **Good news is off to start with, and says it brings more messages** (**new**).
+- **The wave height shows only with a saved beach** (**new**): 0.5 m or 1 m. Under it: open water off the beach, not breaking
+  waves or rip currents. The message repeats it. No height is called safe.
+- **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
+- **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.

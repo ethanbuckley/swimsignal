@@ -1,4 +1,4 @@
-// Watch my swim (README.md, "Watch my swim"): one message when something at a saved place changes enough to alter a
+// Watch my swims (README.md, "Watch my swims"): one message when something at a saved place changes enough to alter a
 // plan. For a browser that asked for it, it takes the place of the saved-spot alerts in index.js (a rise to high, new
 // official advice) and adds what they do not cover:
 // - a rise from high to very high, which is the only rise a place rated poor can have, since its level is never below high;
@@ -19,17 +19,21 @@ import { HIGH, check, isObject, listKeys, noticeKey, officialMark } from './shar
 import { CAVEAT } from './clears.js';
 import { sendingHours } from './suits.js';
 
-export const LIMITS = [0.5, 1, 1.5];   // metres, the heights a swimmer can pick
+export const LIMITS = [0.5, 1];   // metres, the heights a swimmer can pick
 export const MAX_BEACHES = 50;
 const EASE_M = 0.2;                    // waves are back under a height once this far below it, so one near it does not flap
 const EVENING_H = 18;                  // from this hour the message is about tomorrow's waves alone
+const WAIT_MS = 45 * 60 * 1000;        // how long after a forecast is issued to wait for its watch.json before going on without it
 const QUIET_MS = 20 * 3600 * 1000;     // one message a place in this time for each kind of change; a worse level is not held
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 const RIVER = { 'rising fast': 1, high: 2 };
 const MAX_BODY = 600;
 
 const london = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
-const clock = (t) => { const p = Object.fromEntries(london.formatToParts(t).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
+// The UK date and hour, worked out once a run: asking for it at each of some 640 beaches took most of a run's time.
+let clockAt, clockSaid;
+const clock = (t) => { if (t !== clockAt) { clockSaid = readClock(t); clockAt = t; } return clockSaid; };
+const readClock = (t) => { const p = Object.fromEntries(london.formatToParts(t).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
 
 // ---- What a page sends, and what a record holds: {river, ease, waves, beaches} ----
 
@@ -94,8 +98,9 @@ export function compareWatch(prev, alerts, watch, t) {
     if (notice) state.notices[id] = notice;
     if (recent(prev?.advised?.[id])) state.advised[id] = prev.advised[id];
     if (!fresh && notice && notice !== before && !state.advised[id]) { say(id, { advice: notice }); state.advised[id] = t; }
-    // The river, from watch.json. A place it does not name is at rest. One whose flood alerts were not read keeps the last.
-    const river = watch?.rivers?.[id], word = RIVER[river?.word] ?? 0;
+    // The river, from watch.json. A place it does not name is at rest. One whose flood alerts were not read keeps the last,
+    // and so does every place when there is no watch.json.
+    const river = watch ? watch.rivers?.[id] : { unread: true }, word = watch ? RIVER[river?.word] ?? 0 : row.v;
     if (!fresh && word > row.v && (row.v > 0 || !recent(row.vat))) { say(id, { river: river.word }); row.vat = t; }
     row.v = word;
     const floods = river?.unread ? prev?.floods?.[id] ?? [] : Array.isArray(river?.floods) ? river.floods : [];
@@ -204,6 +209,16 @@ export const watchFor = (alerts, watch, siteUrl, t) => (record, item) => {
 
 // ---- The cron's part ----
 
+// This forecast's watch.json. undefined: not there yet, so wait. null: given up on, and the pollution messages go without it,
+// since a browser that watches gets those from here alone.
+async function sameBuild(readWatch, alerts, t, log) {
+  const watch = await readWatch().catch((err) => { log(`watch: ${err?.message}`); return null; });
+  if (watch?.generated_at === alerts.generated_at) return watch;
+  const wait = t - Date.parse(alerts.generated_at) < WAIT_MS;
+  log(`watch: no watch.json for this forecast; ${wait ? 'waiting' : 'going on without it'}`);
+  return wait ? undefined : null;
+}
+
 // Every browser that asked and has a change, from the list of keys; a record too big for its metadata is read.
 async function wanting(env, changes) {
   const items = [];
@@ -232,8 +247,8 @@ export async function runWatch(env, alerts, { log, now, perRun, deliver, readWat
     const batch = [], rest = [], tally = { sent: 0, removed: 0, failed: 0 };
     for (const item of queued.items) ((item.next_attempt ?? 0) <= t && batch.length < perRun ? batch : rest).push(item);
     if (!batch.length) return { ...tally, queued: rest.length };
-    const watch = await readWatch();
-    if (watch?.generated_at !== alerts.generated_at) { log('watch: watch.json is from another build; waiting'); return { ...tally, queued: queued.items.length }; }
+    const watch = await sameBuild(readWatch, alerts, t, log);
+    if (watch === undefined) return { ...tally, queued: queued.items.length };
     const left = [...rest, ...await deliver(batch, watchFor(alerts, watch, env.SITE_URL, t), tally)];
     if (left.length) await env.PUSH.put('watchq', JSON.stringify({ items: left, state: queued.state }));
     else await env.PUSH.delete('watchq');
@@ -244,8 +259,8 @@ export async function runWatch(env, alerts, { log, now, perRun, deliver, readWat
   const { date, hour } = clock(t), part = `${date} ${hour < EVENING_H ? 'day' : 'evening'}`;
   if (prev?.generated_at === alerts.generated_at && prev.part === part) return null;
   if (prev && Date.parse(prev.generated_at) > Date.parse(alerts.generated_at)) return null;   // an older copy of the forecast
-  const watch = await readWatch();
-  if (watch?.generated_at !== alerts.generated_at) { log('watch: watch.json is from another build; waiting'); return null; }
+  const watch = await sameBuild(readWatch, alerts, t, log);
+  if (watch === undefined) return null;
   const { state, changes } = compareWatch(prev, alerts, watch, t);
   state.part = part;
   const any = Object.keys(changes.spots).length + Object.keys(changes.beaches).length;

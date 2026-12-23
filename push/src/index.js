@@ -126,8 +126,8 @@ export async function subKey(endpoint) {
 // kept from the record: the app does not know the dates, and the organisers' page does not know the
 // saved spots. A request with spots and no weekly turns the note off, as it always has. A spot's page
 // sends the spots to hear about when they are back to low risk alone ("Back to low risk", clears.js),
-// kept the same way, and a saved place's page the choices for days that suit you alone ("Days that suit you", suits.js). `watch` ("Watch my swim",
-// watch.js) comes with the saved spots or alone.
+// kept the same way, and a saved place's page the choices for days that suit you alone ("Days that suit you",
+// suits.js). The Saved page sends `watch` ("Watch my swims", watch.js), with the saved spots or alone.
 async function subscribe(data, env, { now }) {
   check(isObject(data), 'body must be a JSON object');
   const subscription = await cleanSubscription(data.subscription);
@@ -139,7 +139,7 @@ async function subscribe(data, env, { now }) {
   const dates = data.dates === undefined ? undefined : cleanDates(data.dates, today);
   const asked = data.clears === undefined ? undefined : cleanClears(data.clears);
   const suits = data.suits === undefined ? undefined : cleanSuits(data.suits);
-  const watch = data.watch === undefined ? undefined : cleanWatch(data.watch);   // Watch my swim (watch.js); null turns it off
+  const watch = data.watch === undefined ? undefined : cleanWatch(data.watch);   // Watch my swims (watch.js); null turns it off
   const key = await subKey(subscription.endpoint);
   const old = await env.PUSH.get(key, 'json');   // what the request leaves out is kept, and a spot already asked about keeps the day it lapses
   const record = {
@@ -162,8 +162,8 @@ async function subscribe(data, env, { now }) {
 async function putRecord(env, key, { subscription, spots, weekly, dates, clears = [], suits = [], watch = null }, now) {
   const metadata = { s: spots, ...(weekly ? { w: 1 } : {}), ...(dates.length ? { d: dates.map((d) => pairKey(d.spot, d.date)) } : {}),
     ...(clears.length ? { c: clears.map((c) => pairKey(c.spot, c.until)) } : {}),   // each spot to hear about, with the day it lapses
-    ...(suits.length ? { m: suits.map(suitMeta) } : {}),
-    ...(watch ? { v: watchMeta(watch) } : {}) };   // each place's choices for days that suit you (suits.js)
+    ...(suits.length ? { m: suits.map(suitMeta) } : {}),   // each place's choices for days that suit you (suits.js)
+    ...(watch ? { v: watchMeta(watch) } : {}) };
   const meta = JSON.stringify(metadata).length <= 1024 ? { metadata } : {};
   await env.PUSH.put(key, JSON.stringify({ subscription, spots, ...(weekly ? { weekly: true } : {}), ...(dates.length ? { dates } : {}),
     ...(clears.length ? { clears } : {}), ...(suits.length ? { suits } : {}), ...(watch ? { watch } : {}), updated: new Date(now()).toISOString() }), meta);
@@ -246,9 +246,9 @@ async function runPush(env, { fetch, log, now }, seen) {
     log('cron: forecast expired; nothing compared or sent');
     return { risen: [], ...tally, queued: 0 };
   }
-  // A run whose alerts send and queue nothing: its sends go to Watch my swim, or on a Thursday evening to the weekly note.
+  // A run whose alerts send and queue nothing: its sends go to Watch my swims, or on a Thursday evening to the weekly note.
   const quiet = async (result) => {
-    // Watch my swim (watch.js) comes before the weekly note, and only one of them sends in a run.
+    // Watch my swims (watch.js) comes before the weekly note, and only one of them sends in a run.
     const watch = await runWatch(env, alerts, { log, now, perRun, readWatch: async () => {
       const got = await fetch(`${env.SITE_URL}data/watch.json?t=${Math.floor(t / 60000)}`, { signal: AbortSignal.timeout(15000) });
       if (!got.ok) throw new Error(`watch.json: HTTP ${got.status}`);
@@ -349,7 +349,7 @@ async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}
       clears = clearsOf(record);
       suits = suitsOf(record);
     }
-    // A browser with Watch my swim on hears of a rise and of new advice from watch.js, so not twice.
+    // A browser with Watch my swims on hears of a rise and of new advice from watch.js, so not twice.
     const watched = alerts.watch_alerts === true && (metadata?.v !== undefined || inFull?.watch !== undefined);
     const hits = watched ? [] : spots.filter((id) => risen.has(id) || id in advice), adv = hits.filter((id) => id in advice);
     if (hits.length) items.push({ key, spots: Object.fromEntries(hits.map(id => [id, alerts.spots[id]])),
