@@ -6367,6 +6367,9 @@ the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midn
 Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
 tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
 scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
+- **A small rise in low water is not named high water** (**new**, 23 December 2026). Weymouth's low water has two dips,
+  and the pages of the seven beaches that use its gauge named the small rise between them "high water about 12:15". Both
+  dips stay in the list; the rise goes (`tide_gauge.RIPPLE`). No other gauge has one. The curve still shows it.
 
 ## The Research Lab on a river place's page, and why not on a beach's (11 December 2026)
 
@@ -10433,6 +10436,21 @@ page's are, so no other page changes.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
 
+## Spoken names match the words shown (23 December 2026)
+
+- **A day link's spoken name starts with the words on it**, "Thu 24 December" (**reversing** "Thursday 24 December" and "Show the
+  list for Thursday 24 December"), on Plan, the map, a search's days and a place's five days. Someone using voice control says
+  what they see. A place's day still goes on to read its level, rain, water and air.
+- **"Comparing" is said as "Comparing"** (**new**), with the place's name after it.
+- **The reviews have one named region, not two of the same name** (**new**).
+
+## Finding a river in the list (23 December 2026)
+
+- **The rivers page has a "Find a river" box** (**new**). It lists 498 rivers, 25,700 px on a phone, by region, and a reader may not
+  know which water company's area a river is under. Typing hides the names that do not match and the regions left with
+  none. Accents and apostrophes are ignored. Without JavaScript there is no box and the list is whole.
+- **The regions are not numbered** (**reversing** the numbered list): "1. North West 92" put two figures round one name.
+
 ## After midnight, and one left edge (23 December 2026)
 
 The site was read just after midnight, on phone and laptop, before the first forecast of the new day.
@@ -10464,3 +10482,15 @@ Ethan asked for coasts to be part of SwimSignal and not a separate set of pages.
 - **A shorter opening on beach pages** (**reversing** 22 December). It ran to nine lines on a phone before the waves. Who
   forecasts what is now in the fold under the figures. "Check the official page and the signs" stays at the top.
 - **"Now" with no clock time** (**reversing**). "Now, 00:00" at 00:20 read as a wrong clock.
+
+## Samples near the date (23 December 2026)
+
+Code: `src/dipcast/water_dates.py`, `waterDates` in `preview/model.js`, the Water row of `pnConds` in `preview/app.js`.
+Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
+
+- **A line under today's water figure, not a tile** (**new**). The page is already long.
+- **Where samples fell** (**new**): "Water samples near here around this date, 2005 to 2025: 8 in 10 read 6 to 8 °C."
+  Names the years, never "usual" (**already decided**). At the 98 places with enough samples of their own; no line from
+  an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
+  working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
+  samples it was made from fall inside it.

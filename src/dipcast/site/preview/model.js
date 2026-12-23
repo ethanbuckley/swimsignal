@@ -188,6 +188,17 @@ function spillingSaid(x, total, when = '', some = false) {
 }
 // The water temperature estimate, worded by what was measured for its route and nothing more (index.html, waterEstHow).
 const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
+// A line under the water temperature (src/dipcast/water_dates.py): where samples near this date fell. Today only, and only
+// on the day the range was built for.
+function waterDates(d, iso, nowMs) {
+  const out = [], today = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+  if (!d || iso !== today) return out;
+  if (d.day === iso && typeof d.low === 'number' && Array.isArray(d.years)) {
+    const range = d.low === d.high ? `about ${d.low} °C` : `${d.low} to ${d.high} °C`;
+    out.push(`Water samples near here around this date, ${d.years[0]} to ${d.years[1]}: 8 in 10 read ${range}.${d.ukceh ? ' Includes UKCEH data, Open Government Licence.' : ''}`);
+  }
+  return out;
+}
 function waterTemp(s, iso, nowMs) {
   const w = s.water_temp, e = s.water_temp_est;
   if (w && typeof w.temp_c === 'number' && w.observed_at && nowMs - Date.parse(w.observed_at) < 24 * 3600e3 && iso === today())
@@ -1303,7 +1314,7 @@ function briefSince(prev, cur, nowMs) {
     : { state: 'quiet', when, text: `No change in ${list(checked)}.` };
 }
 
-const api = { spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
+const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
   mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaWaves, seaSaid, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
