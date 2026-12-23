@@ -95,7 +95,10 @@ test('a place with no daily level, or under official advice restricting swimming
   assert.equal(D.most, null, 'no day has a place at low risk, so none is the most');
   assert.equal(D.plain, 1, 'the place with no monitored overflow upstream is counted apart');
   assert.ok(D.days.every(d => !d.place || d.place.id !== 'advised' && d.place.id !== 'tarn'));
-  assert.ok(D.days[0].marks.includes('lv-clear') && !D.days[0].marks.slice(0, 1).includes('lv-clear'), 'no monitored overflow is drawn after the levels');
+  // The strip draws the places the words count, and no green where none is low: until 23 December 2026 it drew all three,
+  // the advised one green.
+  assert.deepEqual(D.days[0].marks, ['lv-high', 'lv-none']);
+  assert.ok(D.days.every(d => d.marks.length === d.n && d.marks.filter(m => m === 'lv-low').length === d.low));
 });
 
 test('the reach widens to 40 miles only when no place is within 20, and there is no tile past 40', () => {

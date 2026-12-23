@@ -272,3 +272,10 @@ test('since the peak: the figures say what the sentence says, once for a screen 
   assert.match(above, /<b>0\.03 m above<\/b>/);
   assert.match(above, /<p class="meta" aria-hidden="true">When it will be back inside is not forecast here\./);
 });
+
+test('a forecast issued yesterday is not said to be from today, whatever day the reading is from', () => {
+  // 00:03 on 23 December 2026: a reading of 23:15 on the 22nd, and "Forecast issued 07:11 today".
+  const at = Date.parse('2026-12-19T23:15:00Z'), two = { ...rs, ahead: [{ ...rs.ahead[0], day: '2026-12-21', lead: 2 }] };
+  assert.match(RC.rcIssued(two, at, Date.parse('2026-12-19T23:30:00Z')).said, /07:20 today/);
+  assert.match(RC.rcIssued(two, at, Date.parse('2026-12-20T00:03:00Z')).said, /07:20 on Sat 19 Dec/);
+});
