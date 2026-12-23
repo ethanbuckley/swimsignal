@@ -37,3 +37,18 @@ text = "The Authority warns that tarns are generally cooler than lakes and can b
 status = "confirmed"
 source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
 source_name = "Lake District National Park Authority"
+
+[[photo]]
+file = "geograph-7623072.jpg"
+width = 960
+height = 720
+topic = "overview"
+caption = "High Dam and the small island in it, looking across the water."
+credit = "Peter S"
+taken = 2023-08-30
+status = "historical"
+title = "High Dam Tarn"
+source = "https://www.geograph.org.uk/photo/7623072"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Reduced to 960 x 720 and re-encoded as a JPEG, with all metadata removed."
