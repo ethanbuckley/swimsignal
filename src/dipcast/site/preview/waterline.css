@@ -458,4 +458,4 @@ html.wl .w-rev .rv { padding: 18px 0 14px; } html.wl .w-rev .rv-v { display: fle
 html.nx .nx-nearby .outside-list, html.nx .your-waters .outside-list { margin-bottom: 10px; }
 html.nx .outside-list ~ .meta + .meta { margin-top: 8px; }
 html.nx .w-bank > .your-waters { margin-bottom: 28px; }
-@media (max-width: 619px) { html.wl.nx .w-quick .nx-pill { flex: 1 1 40%; } }
+@media (max-width: 519px) { html.wl.nx .nx-quick:has(> :nth-child(4)) { flex-wrap: wrap; } html.wl.nx .w-quick .nx-quick:has(> :nth-child(4)) .nx-pill { flex: 1 1 40%; } }
