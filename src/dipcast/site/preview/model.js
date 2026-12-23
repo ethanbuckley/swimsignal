@@ -798,7 +798,8 @@ function nearestLower(spots, s, iso, miles, l) {
 // and that place's weather on the day. Within `miles`; where no listed place is that near, within FAR_MILES. A day with
 // none at low risk within reach names the nearest place that is, out to FAR_MILES, as a place's page does (nextSteps,
 // nearestLower). Low is placeRow's group, so official advice restricting swimming is never low, and nor is a place with
-// no daily level. A day's marks are its places' levels, low first, so they read as a stack; the words carry the count.
+// no daily level. A day's marks are its counted places' levels, low first, so they read as a stack; the words carry the
+// count. A place under advice against swimming is grey, as it is counted and never low (23 December 2026: it was green).
 // `most` is the first day with the most places at low risk, or null when no day has one. Null with no place in reach.
 const DN_ORDER = ['lv-low', 'lv-moderate', 'lv-high', 'lv-veryhigh', 'lv-clear', 'lv-none'];
 const dnRank = c => { const i = DN_ORDER.indexOf(c); return i < 0 ? DN_ORDER.length : i; };
@@ -821,7 +822,7 @@ function daysNear(spots, from, dates, miles = 20) {
   const days = dates.map(iso => {
     const rows = near.map(o => placeRow(o.p, iso, from)), n = near.filter(o => daily(o.p)).length, low = rows.filter(r => r.group === 'low');
     const place = low[0] || (reach < FAR_MILES ? far.slice(near.length).map(o => placeRow(o.p, iso, from)).find(r => r.group === 'low') || null : null);
-    return { date: iso, n, low: low.length, marks: rows.map(r => r.cls).sort((a, b) => dnRank(a) - dnRank(b)),
+    return { date: iso, n, low: low.length, marks: near.map((o, i) => daily(o.p) && (rows[i].restricts ? 'lv-none' : rows[i].cls)).filter(Boolean).sort((a, b) => dnRank(a) - dnRank(b)),
       place, beyond: !low.length && !!place, weather: place ? dayWeather(byId.get(place.id), iso) : '' };
   });
   const most = days.reduce((b, d) => (d.low > (b ? b.low : 0) ? d : b), null);

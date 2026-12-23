@@ -1,7 +1,36 @@
-# Hatchmere, Delamere. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Hatchmere, Delamere. Desk check of Cheshire Wildlife Trust's own pages, 23 December 2026. The Trust does not allow
+# swimming here, so src/dipcast/local_advice.py puts that before the forecast.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The Trust asks visitors not to park on the grass or block driveways and roads. If the spaces are full, it points to the lay-bys on Ashton Road. The Carriers Inn car park is for its customers only."
+status = "confirmed"
+source = "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"
+source_name = "Cheshire Wildlife Trust"
+
+[[fact]]
+topic = "path"
+text = "The mere can be seen from Delamere Road, by The Carriers Inn. A footpath off Ashton Road leads to the rest of the reserve."
+status = "confirmed"
+source = "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"
+source_name = "Cheshire Wildlife Trust"
+
+[[fact]]
+topic = "rules"
+text = "Swimming is not allowed. The Trust's rules for the reserve say: \"No swimming in Hatch Mere lake.\""
+status = "confirmed"
+source = "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"
+source_name = "Cheshire Wildlife Trust"
+
+[[fact]]
+topic = "rules"
+text = "In November 2019 the Trust said it would no longer allow swimmers, bathers or dogs into the lake."
+status = "confirmed"
+source = "https://www.cheshirewildlifetrust.org.uk/blog/cheshire-wildlife-trust/open-letter-hatch-mere-lake-new-lease-life-nature-delamere"
+source_name = "Cheshire Wildlife Trust"
+source_date = "2019-11"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 126 m from the spot's pin, its camera 157 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

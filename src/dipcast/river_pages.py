@@ -158,7 +158,7 @@ def possible_section(stem_slug: str, stem_name: str, rows: dict[str, dict], now:
     items = []
     for p in got:
         row = rows.get(p.site_id)
-        plain, _ = overflow_names((row or {}).get("site_name"), p.site_id)
+        plain = said_name((row or {}).get("site_name"), p.site_id)
         name = f'<a href="overflow/{e(p.site_id)}/">{e(plain)}</a>' if p.site_id in overflow_pages else e(plain)
         co = f" ({e(row['company'])})" if row and row.get("company") else ""
         items.append(f"<li><b>{name}</b>{co}. The company's live feed gives where it discharges as \"{e(p.feed)}\"; the annual "
@@ -914,6 +914,12 @@ def when(ts, now: pd.Timestamp) -> str:
     return f"{t.strftime('%H:%M')} on {day}"
 
 
+def said_name(site_name, site_id) -> str:
+    """An overflow's plain name; one the company gives no name is "Overflow" and its id, as a bare code says nothing."""
+    plain, _ = overflow_names(site_name, site_id)
+    return f"Overflow {plain}" if plain and plain == str(site_id) else plain
+
+
 def hours(h: float) -> str:
     if h < 1:
         return "less than an hour"
@@ -927,7 +933,7 @@ def km_said(km: float) -> str:
 
 def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
     """(name, sentence) for an overflow in the river's list."""
-    plain, _ = overflow_names(j.row.get("site_name"), j.site_id)
+    plain = said_name(j.row.get("site_name"), j.site_id)
     st = live_state(j)
     top = j.km < 0.5
     if j.via:
@@ -1073,7 +1079,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
     W, X = (340, 16) if narrow else (720, 340)
     y = lambda km: top + (km / L) * H if L else top
     e = html.escape
-    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="img" aria-labelledby="rl-t{int(narrow)}" '
+    parts = [f'<svg class="rl {"rl-n" if narrow else "rl-w"}" viewBox="0 0 {W} {H + top + 40}" role="group" aria-labelledby="rl-t{int(narrow)}" '
              f'data-y0="{top}" data-y1="{top + H:.1f}" data-x="{X}">',
              f'<title id="rl-t{int(narrow)}">{e(stem.title or stem.name)} from the top down, {km_said(L)}, with its overflows and places</title>']
     step = 10 if L <= 120 else 25
@@ -1129,8 +1135,11 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
         if ly is None:
             continue
         lvl = p.get("level")
-        word = (f'{lvl.capitalize()} risk today' if lvl in LEVEL_COLOUR
-                else ALONG_WORD["no overflows"] if lvl == "no overflows" else "No level today")
+        # The day by name, never "today": the page is read after midnight too, before the next forecast is made.
+        first = (p.get("days") or [{}])[0].get("date")
+        on = f' on {pd.Timestamp(first).strftime("%A")}' if first else ""
+        word = (f'{lvl.capitalize()} risk{on}' if lvl in LEVEL_COLOUR
+                else ALONG_WORD["no overflows"] if lvl == "no overflows" else f"No level{on}")
         # The link's hit area is the label's whole slot, to the drawing's right edge: the name alone was 14-16 px tall.
         # The slot is the column's own, so it never covers another label. Unpainted, so nothing is seen.
         hit = f'<rect x="{tx - 4}" y="{ly - slot / 2:.1f}" width="{W - tx + 4}" height="{slot}" class="hit"/>'
@@ -1150,7 +1159,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{X + (8 if narrow else -8)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="trib" text-anchor="{anchor}">{e(item)}</text>')
         else:
-            plain, _ = overflow_names(item.row.get("site_name"), item.site_id)
+            plain = said_name(item.row.get("site_name"), item.site_id)
             cx = side(item)
             parts.append(f'<path d="M{lead_x} {ly:.1f} L{cx + (6 if narrow else -6)} {yy:.1f}" class="lead"/>'
                          f'<text x="{tx_ov}" y="{ly + 4:.1f}" class="ovl" text-anchor="{anchor}">{e(short_label(plain, 34 if narrow else 40))}</text>')
@@ -1460,7 +1469,7 @@ def along_svg(stem: Stem, rows: list[dict], places: list[dict], narrow: bool = F
     xs = lambda km: x0 + (km / L) * (x1 - x0) if L else x0
     e = html.escape
     top = 6
-    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="img" aria-labelledby="fa-t{int(narrow)}">',
+    parts = [f'<svg class="fa {"fa-n" if narrow else "fa-w"}" viewBox="0 0 {W} {{H}}" role="group" aria-labelledby="fa-t{int(narrow)}">',
              f'<title id="fa-t{int(narrow)}">Sewage spill risk along the {e(stem.name)} for {len(dates)} days, from the top on the left to its end on the right</title>']
     for d, iso in enumerate(dates):
         y = top + d * (rh + gap)

@@ -127,6 +127,7 @@ promise you will see it, and a place with no record may still have it.</p>
 <p class="small" id="wl-map-say" hidden>Each circle is the area a place's records come from: about 2 km round a place, or about
 25 km round a beach for sea life offshore. Records are never shown as points. Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</p>
 {list_html(data, first)}
+<p><button type="button" class="btn" id="wl-more" hidden></button></p>
 <h2>How places are matched</h2>
 <p>A place matches when the records SwimSignal has read for it include what you picked, with a latest record in or after
 the year chosen. Places are listed with the latest record first. Near a place: open records within about 2&nbsp;km, from
@@ -157,7 +158,7 @@ SCRIPT = """<script>
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var when = function (s) { return s.length === 7 ? MON[+s.slice(5) - 1] + ' ' + s.slice(0, 4) : s.slice(0, 4); };
   var plural = function (n, one, many) { return n.toLocaleString('en-GB') + ' ' + (n === 1 ? one : (many || one + 's')); };
-  var map = null, layer = null;
+  var map = null, layer = null, STEP = 40, shown = STEP;   // 671 places were 88,900 px of page on a phone
   function picked() {
     var key = $('wl-look').value, since = +$('wl-since').value, kind = $('wl-kind').value;
     var look = D.look.filter(function (l) { return l[0] === key; })[0], out = [];
@@ -174,13 +175,14 @@ SCRIPT = """<script>
     var what = look[3] === 'records' ? plural(x[1], 'record') : plural(x[0], 'species', 'species') + ', ' + plural(x[1], 'record');
     return esc(look[1]) + ': ' + what + (look[2] === 'near' ? ' within about 2&nbsp;km' : ' within about 25&nbsp;km offshore') + ', the latest ' + when(x[2]) + '.';
   }
-  function draw() {
+  function draw(keep) {
     var p = picked(), list = $('wl-list');
-    var html = p.out.map(function (t) { var r = t[0]; return '<li><a href="' + esc(r.href) + '">' + esc(r.name) + '</a> <span class="small">' + (KIND[r.kind] || '') + '</span><br>' + why(p.look, t[1]) + '</li>'; }).join('');
+    var html = p.out.slice(0, shown).map(function (t) { var r = t[0]; return '<li><a href="' + esc(r.href) + '">' + esc(r.name) + '</a> <span class="small">' + (KIND[r.kind] || '') + '</span><br>' + why(p.look, t[1]) + '</li>'; }).join('');
     var el = document.createElement(html ? 'ul' : 'p'); el.id = 'wl-list'; if (html) { el.className = 'lines'; el.innerHTML = html; } else el.textContent = 'No place here has an open record of that.';
     list.replaceWith(el);
+    var left = p.out.length - shown, more = $('wl-more'); more.hidden = left <= 0; more.textContent = 'Show ' + Math.min(STEP, left) + ' more';
     $('wl-count').textContent = plural(p.out.length, 'place') + (p.out.length === 1 ? ' matches.' : ' match.');
-    if (map) shade(p);
+    if (map && !keep) shade(p);
   }
   function shade(p) {
     if (layer) layer.remove();
@@ -206,7 +208,8 @@ SCRIPT = """<script>
     };
     document.head.appendChild(js);
   }
-  ['wl-look', 'wl-since', 'wl-kind'].forEach(function (id) { $(id).addEventListener('change', draw); });
+  ['wl-look', 'wl-since', 'wl-kind'].forEach(function (id) { $(id).addEventListener('change', function () { shown = STEP; draw(); }); });
+  $('wl-more').addEventListener('click', function () { var n = shown; shown += STEP; draw(true); var a = document.querySelectorAll('#wl-list a')[n]; if (a) a.focus(); });
   $('wl-map-open').hidden = false; $('wl-map-open').addEventListener('click', load);
   draw();
 })();

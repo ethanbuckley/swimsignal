@@ -92,6 +92,10 @@ function html(e, doc) {
     + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
 }
 
+// The words "today" and "yesterday" are the forecast's. From midnight until the first forecast of the new day they name
+// the wrong dates (23 December 2026, 00:03: "Today's risk level" was Tuesday's, on Wednesday's page), so nothing is shown.
+const current = (d, ms = Date.now()) => d.today === ukDate(ms);
+
 const gap = d => d && d.previous ? Math.round((Date.parse(d.issued_at) - Date.parse(d.previous.issued_at)) / 36e5) : null;
 // A short line for a saved place's card: only what moved, or null.
 function brief(e, doc) {
@@ -120,7 +124,7 @@ function slot(s, isToday) { return s && !s.unlisted && isToday ? '<div class="mo
 function mount(root, s) {
   const sec = root && root.querySelector && root.querySelector('#yd-slot');
   if (!sec || !s) return;
-  load().then(d => { if (!document.contains(sec)) return; sec.innerHTML = html(d.spots[s.id], d); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
+  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
 }
 
 // Saved places: an empty line under each row, filled with brief() once the file is read; left hidden where nothing
@@ -130,6 +134,7 @@ function mountBriefs(root) {
   const els = root && root.querySelectorAll ? [...root.querySelectorAll('[data-yd-id]')] : [];
   if (!els.length) return;
   load().then(d => {
+    if (!current(d)) return;
     for (const el of els) {
       const b = document.contains(el) ? brief(d.spots[el.dataset.ydId], d) : null;
       if (b) { el.textContent = `Since yesterday: ${b}.`; el.hidden = false; }
@@ -137,7 +142,7 @@ function mountBriefs(root) {
   }).catch(() => {});
 }
 
-const api = { head, lines, html, brief, briefSlot, mountBriefs, slot, mount, load, FOOT };
+const api = { head, current, lines, html, brief, briefSlot, mountBriefs, slot, mount, load, FOOT };
 if (typeof window !== 'undefined') window.SinceYesterday = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

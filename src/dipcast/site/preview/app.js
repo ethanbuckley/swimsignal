@@ -1025,7 +1025,8 @@ const COVERAGE_LINE = '<p class="meta coverage-line">Beaches, and waters in Wale
 // a town, a postcode or where you are. It leads with the day that has the most places at low risk within reach, then a
 // row a day: the places within reach as a strip of their levels that day, how many are at low risk, and the nearest of
 // them with that day's weather there. A day's name shows the list for that day; a place's name opens it on that day.
-// The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it.
+// The strip is a glance: the words beside it carry the count, and each place's own level is in the list under it. It
+// draws the places counted and no others: on 23 December 2026 "9 of 14 at low risk" stood by a strip of 23 places.
 // The same tile on Plan and on an area's page (11 December 2026; DESIGN.md, "The days near a town, on Plan and an
 // area"), from the same P.daysNear: `o.spots` the places counted (Plan's kind of water, an area's places), `o.miles` the
 // reach (Infinity for Plan's "Any distance" and an area), `o.title` the tile's name, `o.dayHref` a day's link, and

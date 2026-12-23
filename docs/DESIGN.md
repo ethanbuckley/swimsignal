@@ -10331,6 +10331,10 @@ was read again: 14 listed places have such words. None had an official pollution
 - **A test reads the guides** (`tests/test_local_advice.py`). A place whose rules say swimming is not advised, not permitted
   or not suitable must have a notice, or a written reason why not. Colwick has one: swimming is allowed in its sessions.
 
+- **Hatchmere added** (23 December 2026). Cheshire Wildlife Trust, which runs the reserve, says "No swimming in Hatch Mere
+  lake". The page listed it with a forecast and no word of that. Its heading is "Swimming is not allowed here", because the
+  Peak District's "without a sign that allows it" is not the Trust's rule (`title` in `local_advice.py`).
+
 Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
 
 ## Every page read and used (22 December 2026)
@@ -10368,6 +10372,20 @@ The data, accuracy and method pages were read from end to end, leaving out figur
   28 dates stood before the scores. The reasons stay with the dates.
 - **A page does not name who decided something** (**new**). The method page gave a name and an issue number.
 
+## River pages, wildlife and tables (23 December 2026)
+
+- **The wildlife list shows 40 places at a time, with a button for the next 40** (**reversing** the whole list). All 671
+  matches made a page 88,900 px tall on a phone. The count and the map still take every match.
+- **A river's drawing names the day, "High risk on Wednesday"** (**reversing** "High risk today"; already decided for the page's
+  times). A page is still read after midnight, before the next forecast is made.
+- **An overflow the company gives no name is "Overflow YWS02298"** on a river's page (**new**), not the bare code.
+- **A drawing that holds links is a group, not an image** (**new**), so a screen reader reaches the links: a river's two
+  drawings and the storm map.
+- **A table that scrolls sideways can be reached and scrolled from the keyboard** (already decided; the ratings, models and
+  sampling planner pages and three lab pages were missed).
+- **The Research Lab's orange is a shade darker, #b04a22** (**reversing** #c2552a), so its small words reach a contrast of 4.5 to 1.
+- **The organisers' page says "Put several spots on one page"** (**reversing** "make a sites link", a name nobody else uses).
+
 ## Waves and wind by the hour at beaches (22 December 2026)
 
 On since 22 December (`DIPCAST_COAST_HOURS`; [COAST-HOURS](COAST-HOURS-2026-12.md)). Ethan asked for coastal conditions before the launch.
@@ -10404,6 +10422,20 @@ page's are, so no other page changes.
   upstream takes their place.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
+
+## After midnight, and one left edge (23 December 2026)
+
+The site was read just after midnight, on phone and laptop, before the first forecast of the new day.
+
+- **"Today" is the reader's today** (already decided; two parts broke it). The river forecast said "issued 07:11 today" about the
+  day before. "Since yesterday" called Tuesday's level today's on Wednesday, so it is not shown until the new day's
+  first forecast.
+- **The strip beside "9 of 14 at low risk" draws those 14** (**reversing** the teal for places with no daily forecast, 11 December).
+  It drew 23. A place under advice against swimming is counted and never low, so it is grey, not green.
+- **A column a day** (**new**). Saved's empty board kept five columns for four days.
+- **A page of one column starts under the mark** (**reversing** the centred column; already decided for the 404 page, 11 December).
+  The text of Every spot, the ratings, the organisers' page and a dozen others stood 323 px in on a laptop.
+- **The wind map's fold looks like the page's other folds** (already decided, Waterline).
 
 ## Beaches through the site (23 December 2026)
 

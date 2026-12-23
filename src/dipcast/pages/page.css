@@ -105,6 +105,10 @@ p.lead { font-size: var(--fs-head); line-height: 1.45; color: var(--ink); margin
 .muted { color: var(--muted); }
 .small { font-size: var(--fs-note); }
 .dateline { font-size: var(--fs-note); color: var(--muted); margin: -8px 0 20px; }
+/* A page of one column starts under the mark, on the header's frame, as the wide pages do (23 December 2026). It stood
+   in the middle of the window, 323 px in at 1,366 px, so the text jumped sideways from one page to the next. */
+@media screen and (min-width: 620px) { main.doc:not(.wide), body:not(.wide) > .site-foot { margin-left: 4px; } }
+@media screen and (min-width: 960px) { main.doc:not(.wide), body:not(.wide) > .site-foot { margin-left: max(12px, calc((100% - 1240px) / 2 - 20px)); } }
 /* Phones: less space above the heading, and the title at 30 px (the token, above). The smallest
    phones (320-360 px, the app page's step): the lede at the body size, so it takes fewer lines. */
 @media (max-width: 540px) { main.doc { padding-top: 28px; padding-left: 16px; padding-right: 16px; } }   /* the header's gutter */

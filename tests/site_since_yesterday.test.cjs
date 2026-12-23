@@ -95,3 +95,9 @@ test('both place page layouts place the since-yesterday slot and mount it', () =
   assert.equal((app.match(/SinceYesterday\.slot\(/g) || []).length, 2);
   assert.match(app, /window\.SinceYesterday\.mount\(app, s\)/);
 });
+
+test('nothing is said from midnight until the first forecast of the new day, when "today" would name the day before', () => {
+  assert.equal(Y.current(DOC, Date.parse('2026-12-20T23:59:00Z')), true);
+  assert.equal(Y.current(DOC, Date.parse('2026-12-21T00:03:00Z')), false);
+  assert.equal(Y.current({ today: '2026-07-01' }, Date.parse('2026-07-01T23:30:00Z')), false);   // 00:30 on 2 July in the UK
+});
