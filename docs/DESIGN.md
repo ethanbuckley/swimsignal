@@ -10553,6 +10553,13 @@ Enter had stopped opening the first result when the rows changed their class. It
 typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
 a place they did not name (**new**). The down and up arrows walk the results.
 
+## A tile that says why its score and the level differ (23 December 2026)
+
+- **"Behind the level" names what set the day's level when it is not the score's own band** (**new**): Burnsall read "Very
+  high risk" from recent spills over a tile reading "21 of 100", in the moderate band. The line was inside the sheet only. It
+  takes the place of the count of live readings, which stays in the sheet, so the face still has one line at most
+  (**already decided**).
+
 ## A satellite map (23 December 2026)
 
 Ethan, 23 December 2026: the maps look "a bit sad"; they asked for high quality or satellite maps like the beach pages'
@@ -10714,3 +10721,10 @@ Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `sr
   and no level or colour is shown.
 - **No prices.** They change. No photos: none is held that may be used.
 - Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
+
+## Which companies the spill model learned from (23 December 2026)
+
+Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
+nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
+21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
+(`warning_table.live_status`); with it off the pages read as before.

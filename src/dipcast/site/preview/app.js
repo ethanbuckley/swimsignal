@@ -2550,12 +2550,14 @@ function pointNoneHtml(s, day) {
 // What a folded section says under its heading. Behind the level: the modelled score and how many overflows report.
 // Upstream: how many overflows, and how many are discharging, in the lede's own words. The place: the facts it holds.
 // A tile's face (8 December 2026): what the figure is ("fig-k"), the figure ("fig"), a mark where one says it faster,
-// and at most one line ("say"). Behind the level: the modelled score on its four bands, and how many overflows report.
+// and at most one line ("say"). Behind the level: the modelled score on its four bands, and under it what set the day's
+// level where that is not the score's own band, else how many overflows report.
 function behindSaid(s, day) {
   const L = P.ledger(s, day, DATA, now()).filter(r => r.value), sp = L.find(r => r.key === 'spill'), cover = L.find(r => r.key === 'cover');
   const fig = sp || L.find(r => r.key !== 'level'); if (!fig) return '';
+  const why = P.setApart(L);
   return `<span class="fig-k">${esc(fig.label)}</span><span class="fig">${esc(fig.value)}</span>${fig.meter ? meter(fig.meter, fig.cls) : ''}`
-    + (cover && cover !== fig ? `<span class="say">${esc(cover.label)}: ${esc(cover.value.charAt(0).toLowerCase() + cover.value.slice(1))}</span>` : ''); }
+    + (why ? `<span class="say">${esc(why)}</span>` : cover && cover !== fig ? `<span class="say">${esc(cover.label)}: ${esc(cover.value.charAt(0).toLowerCase() + cover.value.slice(1))}</span>` : ''); }
 function upstreamSaid(s, day) {
   if (!daily(s)) return 'No monitored overflow is traced upstream of here.';
   const got = details.get(s.id); if (got === undefined) return 'Reading the overflows upstream…';

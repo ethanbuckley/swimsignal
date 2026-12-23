@@ -120,7 +120,7 @@
     "source": "docs/INTERIM-USEFULNESS-2026-10.md",
     "plain": "It beats each overflow's long-run rate and ranks spill days well, but it is not yet shown to beat simple rules a swimmer could use. So for now it is worded as showing what the upstream monitors say, with the forecast still being tested."
    },
-   "misses": "The spill model learned from United Utilities only; other companies' overflows get the same model. It does not see runoff from fields and roads, treated sewage, wildlife, or wind and mixing on a lake, and on lakes E. coli spikes are mostly not from overflows. In Thames Water's area it was worse than persistence on the same day. Welsh overflows are not in it.",
+   "misses": "The first spill model learned from United Utilities only. Since 15 December 2026, where an overflow's live readings are complete, a version fitted on all nine English companies is used. It does not see runoff from fields and roads, treated sewage, wildlife, or wind and mixing on a lake, and on lakes E. coli spikes are mostly not from overflows. In Thames Water's area it was worse than persistence on the same day. Welsh overflows are not in it.",
    "wrong": "Its chances run too high: in the live check, 29 September to 23 October 2026, same-day spills happened 0.74 times as often as forecast (95% interval 0.65 to 0.87), and 388 of 963 high warnings came true (40%). In the 2025 test, days forecast at 85% had a spill 79% of the time.",
    "window": null,
    "log": null,

@@ -246,7 +246,8 @@ function evidenceCompanyLine(s, W) {
   // Said as the company's, never the spot's: the figure covers every overflow of that company with a live score.
   const records = named.map(c => `Across ${evidenceOwners([c.n])} network, not only upstream of here, the forecast has warned of `
     + `<a href="verification.html#warnings">${evidencePct(c.row.hits / c.made)} of spills</a> since ${since}.`);
-  const learned = names.length === 1 && names[0] === own ? 'The spill model learned from these spills.' : `The spill model learned from ${evidenceOwners([own])} spills.`;
+  const learned = W.live_status ? `Where live readings are complete, the spill model learned from all nine English companies' spills; elsewhere, from ${evidenceOwners([own])}.`
+    : names.length === 1 && names[0] === own ? 'The spill model learned from these spills.' : `The spill model learned from ${evidenceOwners([own])} spills.`;
   return `Overflows upstream: ${whose}. ${records.join(' ')} ${learned}`;
 }
 const evidenceCoverage = (s, W, isToday = false) => [evidenceNowGap(s, isToday), evidenceCompanyLine(s, W)].filter(Boolean).join(' ');

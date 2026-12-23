@@ -100,8 +100,9 @@ RAIN_BAND_LABELS = ["under 1 mm", "1-5 mm", "5-10 mm", "10 mm or more"]
 # reads high only at a higher chance, or from several overflows at once, so this counts the warnings
 # the forecast gave at the overflows themselves. Moderate (0.15) was not chosen: no alert is sent there.
 SPILL_WARN_AT = 0.40
-# The one company whose overflows the spill model learned from (scripts/train.py, COMPANY): the pages set
-# the warnings there apart from the rest.
+# The one company whose overflows the first spill model learned from (scripts/train.py, COMPANY): the pages set
+# the warnings there apart from the rest. With DIPCAST_LIVE_STATUS on, a second model, fitted on all nine English
+# companies (model/live_status.py), is used too, and warning_table.live_status says so to the pages' words.
 TRAINED_ON = "United Utilities"
 # The E. coli estimate's High risk line: a 25% chance a sample is over 900 per 100 ml (ECOLI_CUTS in
 # site/levels.js), on rivers only, where the site shows the estimate and lets it set the level.
@@ -625,6 +626,9 @@ def verify_live(as_of: date | None = None, store: LiveStore | None = None) -> di
         # The warnings by company: the spill model was trained on one company's overflows, and the
         # warnings that came true were mostly there (11 Oct 2026: 208 of 223 at United Utilities).
         out["warning_table"]["trained_on"] = TRAINED_ON
+        from dipcast.model import live_status   # late: live_status imports this module
+        if live_status.switch_doc():
+            out["warning_table"]["live_status"] = True
         out["warning_table"]["by_company"] = sorted(
             ({"company": c, **warning_counts(g["y"], g["p_cal"], SPILL_WARN_AT)} for c, g in fc.groupby("company")),
             key=lambda r: (-(r["hits"] + r["misses"]), r["company"]))
