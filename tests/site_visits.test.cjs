@@ -123,3 +123,69 @@ test('a wildlife note must say what was seen, sits after warnings, and says it i
   assert.match(html, /not checked by a wildlife recorder/);
   assert.match(html, /class="rv vn vn-nature"/);
 });
+
+// Reports of today's water and access (docs/DESIGN.md, "Today at the water").
+const ON = { today_reports: true, submit: 'https://x/', visit_kinds: Object.keys(v.VISIT_KINDS) };
+const values = html => [...html.matchAll(/name="kind" value="([a-z-]+)"/g)].map(m => m[1]);
+
+test('off, the form is as it was: no part of the day, no temperature, none of the new ticks', () => {
+  const html = v.visitFormHtml({ visit_kinds: ['busy', 'wildlife'] });
+  assert.ok(html.includes('value="today" checked') && !html.includes('vn-temp') && !html.includes('<details'));
+  assert.ok(!values(html).some(k => ['jellyfish', 'shallow', 'temp'].includes(k)));
+  assert.match(html, /next update, within a few hours/);
+});
+
+test('on, the form asks every tick once, only the parts of today that have begun, and the sea its own', () => {
+  const lake = v.visitFormHtml(ON, { hour: 13 }), sea = v.visitFormHtml(ON, { hour: 13, sea: true });
+  assert.deepEqual(values(sea).sort(), Object.keys(v.VISIT_KINDS).sort());
+  assert.deepEqual(v.VISIT_GROUPS.flatMap(([, ids]) => ids).sort(), Object.keys(v.VISIT_KINDS).sort());
+  assert.ok(!values(lake).includes('jellyfish') && /Big waves or strong current/.test(sea) && !/Big waves/.test(lake));
+  assert.deepEqual(v.visitWhens(13).map(([p]) => p), ['afternoon', 'morning']);
+  assert.ok(!lake.includes('value="evening"') && lake.includes('value="yesterday"'));
+});
+
+test('where swimming is advised against, good news is neither asked for nor shown', () => {
+  const asked = values(v.visitFormHtml(ON, { hour: 13, advised: true }));
+  assert.ok(!asked.includes('good') && !asked.includes('clear') && asked.includes('pollution'));
+  const list = v.visitAdvised(rows([note(1, ['good']), note(2, ['clear', 'busy'])]));
+  assert.deepEqual(list.map(x => x.live), [['busy']]);
+});
+
+test('the line under the five days leads with warnings, counts agreement, and never carries good news', () => {
+  assert.equal(v.visitTop(rows([note(1, ['good', 'clear'])]), TODAY), '');
+  const said = v.visitTop(rows([note(1, ['busy'], { part: 'morning' }), note(2, ['access'], { seen_on: '2026-10-02', part: 'evening' }), note(3, ['access'], { part: 'morning' })]), TODAY);
+  assert.match(said, /^<span class="td-one td-warn"><b>Way in closed or blocked<\/b> this morning, 2 notes\.<\/span> <span class="td-one"><b>Very busy<\/b> this morning\./);
+  assert.doesNotMatch(v.visitTop(rows([note(1, ['quiet'], { part: 'afternoon' }), note(2, ['busy'], { part: 'morning' })]), TODAY), /busy/, 'the newer of busy and quiet');
+  const four = v.visitTop(rows([note(1, ['steps']), note(2, ['rough']), note(3, ['pollution'])]), TODAY);
+  assert.match(four, /^<span class="td-one td-warn"><b>Suspected pollution/);
+  assert.match(four, /And 1 more warning\./);
+  assert.match(v.visitTop(rows([note(1, ['access'], { gone: { n: 1, on: TODAY } })]), TODAY), /A later note says not any more/);
+  const mine = [{ id: id(9), spot: 'wharfe-burnsall', token: 't', kinds: ['pollution'], seen_on: TODAY }];
+  assert.equal(v.visitTop(rows([], mine), TODAY), '', 'a note still waiting is not told to its sender as news');
+});
+
+test('clear water is never left to mean clean, a reading is told as measured, and a denied warning stays', () => {
+  assert.match(v.visitItem(rows([note(1, ['clear'])])[0], TODAY), /Clear water can still carry bacteria/);
+  assert.match(v.visitItem(rows([note(1, ['temp'], { temp: 6.5 })])[0], TODAY), /6\.5 °C measured/);
+  const html = v.visitItem(rows([note(1, ['access'], { gone: { n: 2, on: TODAY } })])[0], TODAY, { now: true });
+  assert.match(html, /Way in closed or blocked/);
+  assert.match(html, /2 swimmers say it is not like this any more, the last today\. The note stays until it is checked/);
+  assert.match(html, /data-over=/);
+  assert.doesNotMatch(v.visitItem(rows([note(1, ['access'])])[0], TODAY), /data-over/, 'only with the live list on');
+});
+
+test('ticks that contradict each other are asked about, and a temperature must be a number', () => {
+  const p = (kinds, temp) => v.visitProblem({ kinds, when: 'today', text: '', temp });
+  assert.match(p(['busy', 'quiet']), /not both/);
+  assert.match(p(['pollution', 'clear']), /Keep the one that fits/);
+  assert.match(p(['temp'], 'cold'), /such as 6\.5/);
+  assert.equal(p(['temp'], '6,5'), '');
+});
+
+test('the service\'s list is taken by place, bad rows dropped, and photos only once the site has them', () => {
+  const out = v.visitsBySpot([{ ...note(1, ['busy']), spot: 'a', photos: [{ w: 1 }] }, { ...note(2, ['busy']), spot: '../x' }, { ...note(3, ['busy']), spot: '__proto__' }, null, { id: 'x' }],
+    { visits: { a: [{ id: id(4), photos: [{ w: 2 }] }] } });
+  assert.deepEqual(Object.keys(out).filter(k => k === 'a'), ['a']);
+  assert.equal(out.a.length, 1);
+  assert.deepEqual(out.a[0].photos, []);
+});

@@ -8,6 +8,10 @@ gave high and low water within tide-v1's bars at that gauge on 185 days it had n
 as the nearest gauge's times, by name and distance (src/dipcast/tide_gauge.py; DESIGN.md, "Tide times at the
 nearest gauge").
 
+Since 23 December 2026 (tide-v3, docs/tide-times/read_v3.json) six smaller tides the sea model leaves out are added to each
+gauge's frozen tide (scripts/tide_times/missing.py), and its offsets and result are tide-v3's own. Which gauges are named,
+and which failures withhold a beach's times, stay tide-v2's.
+
 This copies, for the two networks whose own-offset share met the 80% bar (national and Irish), each gauge's frozen
 tide, its own offsets and its own unseen-day result; and, for every scored gauge of any network, where it failed, so a
 beach within 15 km of a failure gets nothing (tide-v1's rule). Nothing is fitted or fetched here.
@@ -19,11 +23,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts" / "tide_times"))
+from missing import with_missing  # noqa: E402
+
 FROZEN = REPO / "data" / "research" / "tide_times" / "frozen.v1.json"
 READ = REPO / "docs" / "tide-times" / "read_v2.json"
+READ3 = REPO / "docs" / "tide-times" / "read_v3.json"
 CODE = REPO / "src" / "dipcast" / "tide_times.py"
 OUT = REPO / "data" / "raw" / "tide_gauges.json"
 # The name a page uses, where the network's own label is a station code or would be read as another place.
@@ -39,7 +48,7 @@ def sha(p: Path) -> str:
 
 
 def make() -> dict:
-    frozen, read = json.loads(FROZEN.read_text()), json.loads(READ.read_text())
+    frozen, read, third = (json.loads(f.read_text()) for f in (FROZEN, READ, READ3))
     if frozen["tide_times_py_sha256"] != sha(CODE):
         raise SystemExit("src/dipcast/tide_times.py is not the code TIDE-TIMES froze: the pages would not show what was checked")
     gauges, failing = {}, {"high": [], "low": []}
@@ -52,15 +61,17 @@ def make() -> dict:
                 failing[item].append([s["lat"], s["lon"], s["label"], s["network"]])
         if s["network"] not in NETWORKS or not own["high"].get("pass"):
             continue
+        now = third["sites"][gid]
         gauges[gid] = {"label": s["label"], "name": NAMES.get(s["label"], s["label"]), "network": s["network"], "lat": s["lat"], "lon": s["lon"],
-                       "coef": frozen["sites"][gid]["coef"], "offset": s["own"],
-                       **{item: {"pass": own[item].get("pass") is True, "median_min": own[item]["median_abs_min"],
-                                 "p90_min": own[item]["p90_abs_min"], "n": own[item]["n"]} for item in ("high", "low")}}
+                       "coef": with_missing(frozen["sites"][gid]["coef"]), "offset": {item: now[f"v3_{item}"]["offset"] for item in ("high", "low")},
+                       **{item: {"pass": own[item].get("pass") is True and now[f"v3_{item}"]["pass"], "median_min": now[f"v3_{item}"]["median_min"],
+                                 "p90_min": now[f"v3_{item}"]["p90_min"], "n": now[f"v3_{item}"]["n"]} for item in ("high", "low")}}
     return {"made_from": {"frozen": str(FROZEN.relative_to(REPO)), "frozen_sha256": sha(FROZEN),
                           "read": str(READ.relative_to(REPO)), "read_sha256": sha(READ),
+                          "read_v3": str(READ3.relative_to(REPO)), "read_v3_sha256": sha(READ3),
                           "tide_times_py_sha256": sha(CODE), "networks": list(NETWORKS)},
-            "offset_rule": "corrected time = tide-v1's time minus the gauge's own offset, minutes, per high and low water",
-            "unseen_days": "185 gap days, the 20th to the 4th of each month, Dec 2025 to Dec 2026",
+            "offset_rule": "corrected time = the time from tide-v1's waves with the six missing ones added, minus the gauge's own offset, minutes, per high and low water",
+            "unseen_days": "the 20th to the 4th of each month, 23 Dec 2025 to 4 Dec 2026, and 5 to 21 Dec 2026",
             "gauges": gauges, "failing": failing}
 
 

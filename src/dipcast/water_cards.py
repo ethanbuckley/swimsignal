@@ -79,6 +79,7 @@ def facts(page_html: str) -> list[dict]:
             continue
         small = re.search(r"<small[^>]*>(.*?)</small>", fig.group(1), re.S)
         say = face.partition('<span class="say">')[2].removesuffix("</span>")   # the rest of the face: spans inside it
+        say = re.split(r'</span>(?=<span class="(?:say|bq-)|<svg)', say)[0]   # but not the small figures after it (beach_quality.py)
         found[key] = {"name": _text(name), "fig": _text(re.sub(r"<small.*?</small>", "", fig.group(1), flags=re.S)),
                       "small": _text(small.group(1)) if small else "",
                       "say": _text(re.sub(r"<span data-cold hidden>.*?</span>", "", say, flags=re.S))}

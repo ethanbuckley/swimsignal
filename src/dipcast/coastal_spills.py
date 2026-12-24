@@ -115,7 +115,8 @@ def listed(ov: pd.DataFrame, run, start, end, point: tuple[float, float]) -> lis
     rows = []
     for i in np.argsort(km, kind="stable")[:LISTED]:
         a, b = start.iloc[i], end.iloc[i]
-        rows.append({"name": plain_name(ov["site_name"].iloc[i]), "km": round(float(km[i]), 1), "running": bool(run[i]),
+        raw = str(ov["site_name"].iloc[i])   # three beaches read "nan" on 23 December 2026: a feed row with no name
+        rows.append({"name": plain_name(raw) if raw.lower() not in ("nan", "none", "") else None, "km": round(float(km[i]), 1), "running": bool(run[i]),
                      "start": None if pd.isna(a) else a.isoformat(),
                      "end": None if run[i] or pd.isna(b) else b.isoformat()})
     return rows

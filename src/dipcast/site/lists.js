@@ -382,3 +382,44 @@ const suitPicked = root => { const v = k => { const el = root.querySelector(`[da
 if (typeof module === 'object' && module.exports) {
   Object.assign(module.exports, { SUITS_KEY, SUITS_MAX, SUIT_CHOICES, SUIT_DEFAULT, suitWords, keptSuits, withSuit, sendSuits, suitAlert, suitPicked });
 }
+
+// Watch my swims (push/README.md, "Watch my swims"; push/src/watch.js): under Alerts on the Saved page, once the build
+// turns it on (DATA.push.watch, DIPCAST_PUSH_WATCH) and alerts are on in this browser. One tick turns it on, and then the
+// choices show: flood alerts, when things ease, and a wave height for the saved beaches. The heights are the Worker's
+// fixed list. swimsignal.watch keeps the choices and the beaches last sent, so the page can show them and see a change;
+// swimsignal.waters is the beaches' own list, [[id, name], ...], which the beach pages write. This only reads it.
+const MY_WATCH_KEY = 'swimsignal.watch', WATERS_KEY = 'swimsignal.waters', WATCH_LIMITS = [0.5, 1], WATCH_BEACHES = 50;
+const WATCH_START = { river: true, ease: false, waves: 0 };
+const watchJson = raw => { try { return JSON.parse(raw || 'null'); } catch (e) { return null; } };
+const savedWaters = raw => { const v = watchJson(raw), seen = new Set();
+  return (Array.isArray(v) ? v : []).map(w => Array.isArray(w) ? w[0] : null)
+    .filter(id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id) && !seen.has(id) && seen.add(id)).slice(0, WATCH_BEACHES); };
+// The choices kept for this push address, or null: {river, ease, waves, beaches}.
+const keptWatch = (raw, endpoint) => { const v = watchJson(raw);
+  return v && v.endpoint === endpoint && typeof v.river === 'boolean' && typeof v.ease === 'boolean' && (v.waves === 0 || WATCH_LIMITS.includes(v.waves))
+    ? { river: v.river, ease: v.ease, waves: v.waves, beaches: Array.isArray(v.beaches) ? v.beaches : [] } : null; };
+// What is sent for a set of choices: the beaches only with a wave height picked. null turns it off.
+const watchBody = (pick, waters) => pick && { river: pick.river, ease: pick.ease, waves: waters.length ? pick.waves : 0, beaches: waters.length && pick.waves ? waters : [] };
+// spots, weekly: what the service was last sent, so the request is whole and cannot undo a list sent a moment before.
+async function sendWatch(url, sub, { spots, weekly, watch }, fetcher = fetch) {
+  const res = await fetcher(url + 'subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscription: sub.toJSON(), spots, weekly, watch }) }).catch(() => { throw new Error('the alert service could not be reached. Check your connection and try again'); });
+  if (!res.ok) throw new Error(`the alert service answered ${res.status}`);
+}
+// pick: the choices, or null while it is off. beaches: how many are saved. rivers: the build sends the river's level words.
+function myWatchHtml({ pick, beaches = 0, rivers = false }) {
+  const tick = (id, on, words) => `<label class="tick"><input type="checkbox" data-watch="${id}"${on ? ' checked' : ''}><span>${words}</span></label>`;
+  return '<div class="watch" id="watch">' + tick('on', !!pick, 'Watch my swims: these alerts between 7 am and 9 pm only, and one more when a place goes from high to very high risk. '
+    + 'A change in the night waits until 7 am, and is sent if it still holds.')
+    + (pick ? '<div class="watch-more" role="group" aria-label="Also tell me about">'
+      + tick('river', pick.river, `Flood alerts and warnings for a saved place's water${rivers ? ', and its river above the usual range or rising fast where we have checked the gauge' : ''}.`)
+      + tick('ease', pick.ease, `When it eases: back to low risk${beaches ? ', or waves back under your height' : ''}. This brings more messages.`)
+      + (beaches ? `<div class="picks watch-waves"><label for="watch-waves">Waves at ${beaches === 1 ? 'my saved beach' : `my ${beaches} saved beaches`}<select id="watch-waves" data-watch="waves">`
+        + [[0, 'No messages'], ...WATCH_LIMITS.map(m => [m, `${m} m or more`])].map(([v, w]) => `<option value="${v}"${v === pick.waves ? ' selected' : ''}>${w}</option>`).join('') + '</select></label></div>'
+        + '<p class="meta">The highest forecast from 7 am to 7 pm, today or tomorrow, at UK sea beaches. It is for open water off the beach, not breaking waves or rip currents.</p>' : '')
+      + '</div>' : '') + '</div>';
+}
+
+if (typeof module === 'object' && module.exports) {
+  Object.assign(module.exports, { MY_WATCH_KEY, WATERS_KEY, WATCH_LIMITS, WATCH_BEACHES, WATCH_START, savedWaters, keptWatch, watchBody, sendWatch, myWatchHtml });
+}

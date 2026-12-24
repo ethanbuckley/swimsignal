@@ -265,6 +265,12 @@ def test_the_clubs_page_fills_its_warning_figures_from_the_live_scores(tmp_path)
     assert ("It misses most spills. Its live scores cover 10 days between 29 September and 10 October 2026. 208 of the 223 "
             "warnings that came true were at United Utilities") in text(about)
     assert "about one in six" not in text(about) and "WARN_FIGS" not in about
+    # With two models in use (warning_table.live_status) no sentence says the model learned from one company only.
+    (tmp_path / "data" / "verification.json").write_text(json.dumps({"live": {"warning_table": {**oct11, "live_status": True}}}))
+    bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/", day="2026-10-11")
+    for page in ("clubs.html", "about.html"):
+        words = text((tmp_path / page).read_text())
+        assert "the one company" not in words and bs.TWO_MODELS in words, page
     # Counts over a thousand with commas, as the Accuracy page writes them (5 Nov 2026: "990 of the 2990").
     big = {**oct11, "hits": 2990, "by_company": [{"company": "United Utilities", "hits": 990, "misses": 489}, *oct11["by_company"][1:]]}
     (tmp_path / "data" / "verification.json").write_text(json.dumps({"live": {"warning_table": big}}))

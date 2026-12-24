@@ -88,4 +88,6 @@ fs.writeFileSync(out, JSON.stringify({ generated_at: data.generated_at, ...(data
   // sends one only in the same build that offers it on the page and says it in the privacy notice (push/src/clears.js).
   ...(data.push && data.push.clears === true ? { clear_alerts: true } : {}),
   // suit_alerts: the build turned on days that suit you (spots.json push.suits, DIPCAST_PUSH_SUITS), with the same rule.
-  ...(suitsOn ? { suit_alerts: true } : {}), dates, words, spots }));
+  ...(suitsOn ? { suit_alerts: true } : {}),
+  // watch_alerts: the build turned on Watch my swims (spots.json push.watch, DIPCAST_PUSH_WATCH), with the same rule.
+  ...(data.push && data.push.watch === true ? { watch_alerts: true } : {}), dates, words, spots }));

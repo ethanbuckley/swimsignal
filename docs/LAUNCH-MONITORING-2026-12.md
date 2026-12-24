@@ -1,13 +1,21 @@
-# Launch monitoring, 24 to 28 December 2026
+# Monitoring the live site, in launch week and after
 
 24 December is the rehearsal. 25 to 28 December are the live days. The checks cost nothing: the repository is
-public, so GitHub Actions minutes are free. After 28 December, delete `.github/workflows/launch-monitor.yml`,
-`monitoring/` and `tests/test_launch_monitor.py`.
+public, so GitHub Actions minutes are free. The monitor keeps running after 28 December, less often (Ethan, 23 December).
+The alerts keep the name "Launch monitor".
 
 ## How it works
 
-`monitoring/launch_monitor.py` runs in `.github/workflows/launch-monitor.yml`. One job runs a round about every
-15 minutes and then starts the next job. It sends plain GET requests and runs no page script, so it adds nothing
+`monitoring/launch_monitor.py` runs in `.github/workflows/launch-monitor.yml`.
+
+- **24 to 28 December.** One job runs a round about every 15 minutes and then starts the next job.
+- **Any other time.** One round runs after each site build, whether it passed or failed. Builds are asked for about
+  every three hours, and every half hour once the forecast is over 2.5 hours old, so a site that stops updating is
+  still checked. If no build starts at all, GitHub's schedule is the fallback. It has started the site build's own
+  half-hourly schedule about every 5 hours (the middle gap since September; 1 in 10 was over 8.6 hours), so an alert
+  could then come many hours late.
+
+It sends plain GET requests and runs no page script, so it adds nothing
 to the visit counts.
 
 A failed check is run again two minutes later. If it fails twice, the job opens a GitHub issue called
@@ -20,12 +28,14 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | search | a search file missing, under 140 places with a forecast, or under 850 other official waters |
 | place pages | Cromwheel, Rydal Water, Frensham Great Pond or Rowardennan missing or without its name |
 | forecast age | the forecast or the alerts file over 6 hours old, over 5 failed forecasts, or a past first day |
-| overflow feeds | last read over 6 hours ago, a company feed down or short, or over 20 stale river gauges |
+| overflow feeds | last read over 6 hours ago, a company feed down or short (outside launch week, only when the build before had it too), or over 20 stale river gauges |
+| live status | the forecast uses live readings at under 60% of the overflows that report them: after a pause of over 8 hours in site builds this lasts up to seven days |
 | official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
-| links and assets | once a day after 07:00 UTC: a link or file on the main and example pages that does not load |
+| beach waves | Hove's page has no waves by the hour, or they have all passed |
+| links and assets | in launch week once a day after 07:00 UTC, else every round: a link or file on the main and example pages that does not load |
 
 Six hours is the limit for the forecast because builds are asked for about every three hours. The checks read
-those files every 15 minutes, but the values only change when the site builds.
+those files every 15 minutes in launch week, but the values only change when the site builds.
 
 **Not checked:** water samples and satellite pictures (they follow their own publication dates), pages in a real
 browser or phone, push and email alerts, and whether a forecast is right.
@@ -41,8 +51,8 @@ Saving and sharing still work when the counter is full.
 ## Limits of the alerts
 
 - GitHub sends the email or phone notification according to Ethan's notification settings.
-- The monitor and the site both run on GitHub. If GitHub is down, the monitor may be too. A scheduled Claude task
-  runs the same checks from elsewhere every few hours.
+- The monitor and the site both run on GitHub. If GitHub is down, the monitor may be too. In launch
+  week a scheduled Claude task runs the same checks from elsewhere every few hours. After it, nothing outside GitHub does.
 - If a job dies, the schedule restarts it, but GitHub can start a schedule hours late.
 
 ## If something is wrong

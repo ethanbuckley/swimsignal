@@ -51,7 +51,7 @@ function htChart(q) {
   const x = yr => ((yr - first + .5) / n * 100).toFixed(2), f = v => `${v.toFixed(q.dp)} ${q.unit}`;
   const top = q.years.reduce((m, c) => (!m || c[1] > m[1] ? c : m), null), low = q.years.reduce((m, c) => (!m || c[1] < m[1] ? c : m), null);
   const said = `Now ${f(q.v)}.${q.zero ? '' : ` The middle 8 in 10 were between ${f(q.lo)} and ${f(q.hi)}.`}${top ? ` By year, the ${q.each}: lowest ${low[0]}, ${f(low[1])}; highest ${top[0]}, ${f(top[1])}.` : ''}`;
-  return `<div class="ht-chart${q.zero ? ' bars' : ''}" role="img" aria-label="${esc(said)}"><div class="ht-plot">${q.zero ? '' : `<i class="ht-band" style="bottom:${y(q.lo)}%;height:${(y(q.hi) - y(q.lo)).toFixed(1)}%"></i>`}<span class="ht-yrs" style="--n:${n || 1}">${q.years.map(([yr, v]) => (q.zero ? `<i style="left:${x(yr)}%;height:${y(v)}%"></i>` : `<i style="left:${x(yr)}%;bottom:${y(v)}%"></i>`)).join('')}</span><i class="ht-line" style="bottom:${y(q.v)}%"></i><i class="ht-now" style="bottom:${y(q.v)}%"></i></div>
+  return `<div class="ht-chart${q.zero ? ' bars' : ''}" role="img" tabindex="0" data-marks="x" aria-label="${esc(said)}"><div class="ht-plot">${q.zero ? '' : `<i class="ht-band" style="bottom:${y(q.lo)}%;height:${(y(q.hi) - y(q.lo)).toFixed(1)}%"></i>`}<span class="ht-yrs" style="--n:${n || 1}">${q.years.map(([yr, v]) => (q.zero ? `<i data-say="${yr}: ${f(v)}" style="left:${x(yr)}%;height:${y(v)}%"></i>` : `<i data-say="${yr}: ${f(v)}" style="left:${x(yr)}%;bottom:${y(v)}%"></i>`)).join('')}</span><i class="ht-line" style="bottom:${y(q.v)}%"></i><i class="ht-now" data-say="Now: ${f(q.v)}" style="bottom:${y(q.v)}%"></i></div>
     <div class="ht-x"><span>${n ? ys[0] : ''}</span><span>${n > 1 ? ys[ys.length - 1] : ''}</span><b>Now</b></div></div>`;
 }
 

@@ -435,6 +435,9 @@ button { font: inherit; color: inherit; }
 .tick { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-note); max-width: 40em; }
 .tick[hidden] { display: none; }
 .tick input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--brand); }
+.watch-more { margin-left: 32px; }
+.watch-waves { margin-top: 12px; max-width: 20em; }
+.watch-more .meta { margin-top: 6px; }
 .alerts > .meta { margin-top: 10px; }
 #alerts-msg:not(:empty), #list-said:not(:empty) { color: var(--ink); font-size: var(--fs-note); }
 #alerts-blocked:focus { outline: none; }
@@ -801,7 +804,7 @@ ul.rv-pics, ul.rv-previews { display: flex; flex-wrap: wrap; gap: 6px; margin-to
 .linkbtn:not(.small) { display: inline-flex; align-items: center; min-height: 44px; }
 .linkbtn.small { font-size: inherit; padding: 10px 0; margin: -10px 0; }
 .rv-acts .linkbtn { padding: 12px 0; margin: -12px 0; font-size: var(--fs-meta); color: var(--muted); }
-.rv-sure { color: var(--ink); }
+.rv-sure { color: var(--ink); } .rv-sure ~ .linkbtn { margin-left: 16px; }
 .rv-write { margin-top: 12px; }
 .rv-said { margin-bottom: 10px; font-size: var(--fs-note); font-weight: 600; line-height: 1.4; }
 .rv-said:focus { outline: none; }

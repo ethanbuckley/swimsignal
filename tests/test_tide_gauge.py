@@ -63,6 +63,26 @@ def test_times_move_by_the_gauges_own_offset_and_round_to_five_minutes():
     assert abs(days[0][1]["high"][0].timestamp() - moved) <= 150     # within the rounding
 
 
+def test_the_small_rise_in_weymouths_low_water_is_not_a_high_water():
+    """23 Dec 2026, Kimmeridge Bay: "high water about 05:45, 12:15 and 18:20". 12:15 was the small rise between
+    Weymouth's two dips, an eighth of the way up. Both dips stay. Read on the 24th since tide-v3, which makes the 23rd's
+    rise under 10 cm, a stand and not a turn (tide_times.STAND)."""
+    first, second = (d for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), date(2026, 12, 23))[:2])
+    assert [f"{t:%H:%M}" for t in first["high"]] == ["05:35", "18:15"]   # 05:45 and 18:20 before tide-v3
+    assert [f"{t:%H:%M}" for t in second["high"]] == ["06:35", "19:15"]
+    assert [f"{t:%H:%M}" for t in second["low"]] == ["11:35", "14:40", "23:45"]
+    for start in (date(2026, 12, 23), date(2027, 1, 1), date(2027, 6, 10)):      # springs and neaps, six days each
+        highs = [t for _, d in tg.times(_gauge("Weymouth"), ("high", "low"), start) for t in d["high"]]
+        assert all(10 < (b - a).total_seconds() / 3600 < 15 for a, b in zip(highs, highs[1:], strict=False))
+
+
+def test_every_other_gauge_keeps_all_its_tides():
+    start = datetime(2026, 12, 1, tzinfo=UTC).timestamp()
+    for g in tg.read()["gauges"].values():
+        found = tide_times.events(g["coef"], start, 24 * 30)
+        assert (tg._main(found) == found) == (g["name"] != "Weymouth"), g["name"]
+
+
 def test_the_section_says_the_gauge_not_the_beach_and_never_safe():
     c = tg.pick((51.12, 1.33))
     html = "\n".join(tg.section(c, "under a mile north", "england", NOW))
@@ -117,3 +137,18 @@ def test_days_3_to_5_met_the_same_bar_as_days_1_and_2():
         assert r["high"]["median_abs_min"] <= 15 and r["high"]["p90_abs_min"] <= 30, lead
         f = doc["fresh_days"][lead]
         assert f["high"]["median_abs_min"] <= 15 and f["high"]["p90_abs_min"] <= 30, lead
+
+
+def test_the_tides_the_sea_model_leaves_out_are_added_and_the_others_kept():
+    """tide-v3 (docs/TIDE-TIMES-2026-12.md): six small waves worked out from the large ones, with no gauge reading."""
+    import sys
+    sys.path.insert(0, str(REPO / "scripts" / "tide_times"))
+    from missing import FROM, with_missing
+    frozen = json.loads((REPO / "data/research/tide_times/frozen.v1.json").read_text())["sites"]
+    names = list(tide_times.WAVES)
+    for gid, g in tg.read()["gauges"].items():
+        before, after = frozen[gid]["coef"], g["coef"]
+        assert after == with_missing(before)
+        assert all(before[k] == after[k] for k in range(len(before)) if k == 0 or names[(k - 1) // 2] not in FROM)
+        # The moon's NU2 is about a fifth of its N2 all round these coasts; the model has a tenth of that.
+        assert 0.1 < tide_times.amplitude(after, "NU2") / tide_times.amplitude(after, "N2") < 0.3, g["name"]

@@ -160,6 +160,14 @@ test('the accuracy line says how many days, and that most hits were at the one c
   assert.ok(t.includes('208 of the 223 warnings that came true were at United Utilities, the one company the spill model learned from. At the other companies it warned of 2% of the spills.'), t);
 });
 
+test('with two models in use, the accuracy line does not say the model learned from one company only', () => {
+  const by = [{company: 'United Utilities', hits: 208, misses: 489}, {company: 'Anglian Water', hits: 15, misses: 623}];
+  const W = {...VER.live.warning_table, hits: 223, trained_on: 'United Utilities', by_company: by, live_status: true};
+  const t = Rec.accuracy({live: {warning_table: W}}, BASE);
+  assert.ok(!t.includes('the one company'), t);
+  assert.ok(t.includes("The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's live readings are complete"), t);
+});
+
 test('blank decision lines close a record within the five days', () => {
   const h = Rec.view(ilkley, DAYS[1], DATA, VER, BASE, NOW);
   for (const l of ['Decided by', 'Role', 'Decision (circle one): go / no-go / changed plan', 'Date and time', 'Notes', 'Signature']) assert.ok(h.includes(`<span>${l}</span>`), l);

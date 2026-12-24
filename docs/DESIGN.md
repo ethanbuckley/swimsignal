@@ -6367,6 +6367,9 @@ the clock at 23:10, 23:30 and 09:00 UTC and on 15 December at 16:00. Before midn
 Monday with Tuesday hidden. At 09:00 Thursday has gone and Tuesday shows. On the 15th only Tuesday is left and the
 tile says Passed. The tile read "00:00 tomorrow" at 23:30 and "12:15 today" at 09:00. No script errors, no sideways
 scroll. **Not checked:** Safari, an iPhone by eye, a screen reader.
+- **A small rise in low water is not named high water** (**new**, 23 December 2026). Weymouth's low water has two dips,
+  and the pages of the seven beaches that use its gauge named the small rise between them "high water about 12:15". Both
+  dips stay in the list; the rise goes (`tide_gauge.RIPPLE`). No other gauge has one. The curve still shows it.
 
 ## The Research Lab on a river place's page, and why not on a beach's (11 December 2026)
 
@@ -10433,6 +10436,14 @@ page's are, so no other page changes.
 - **Beaches** come under "Official services for places with no SwimSignal pollution forecast", so the page is right with the
   hourly beach conditions off or on.
 
+## Spoken names match the words shown (23 December 2026)
+
+- **A day link's spoken name starts with the words on it**, "Thu 24 December" (**reversing** "Thursday 24 December" and "Show the
+  list for Thursday 24 December"), on Plan, the map, a search's days and a place's five days. Someone using voice control says
+  what they see. A place's day still goes on to read its level, rain, water and air.
+- **"Comparing" is said as "Comparing"** (**new**), with the place's name after it.
+- **The reviews have one named region, not two of the same name** (**new**).
+
 ## Finding a river in the list (23 December 2026)
 
 - **The rivers page has a "Find a river" box** (**new**). It lists 498 rivers, 25,700 px on a phone, by region, and a reader may not
@@ -10454,6 +10465,54 @@ The site was read just after midnight, on phone and laptop, before the first for
   The text of Every spot, the ratings, the organisers' page and a dozen others stood 323 px in on a laptop.
 - **The wind map's fold looks like the page's other folds** (already decided, Waterline).
 
+## Beaches through the site (23 December 2026)
+
+Ethan asked for coasts to be part of SwimSignal and not a separate set of pages. Record: [COAST-HOURS](COAST-HOURS-2026-12.md).
+
+- **A beach's highest wave of the day under its name** (**new**), in Near me, search, Plan, the map's card and Saved. It is in
+  ink with no colour, and only for today and tomorrow. One note under each list says what the figure is and whose.
+- **Near me lists beaches too** (**reversing** "forecast places only"). They come first when one is nearer than any river or lake.
+- **A Beaches link beside Plan and Map on Home** (**new**). It opens Plan on its own "Beaches and sea" filter, which the first
+  place typed keeps.
+- **Save on a bathing water's page and on its map card** (**new**). They are a separate list on Saved and Home, which says they
+  have no level and no alerts.
+- **"No pollution forecast" in place of "no forecast"** (**reversing**) where these waters are listed, since they now have waves.
+- **Waves at other beaches nearby** (**new**) on a beach's page: the nearest first, never sorted by waves.
+- **No colour, score or word on whether to swim** (already decided).
+- **A shorter opening on beach pages** (**reversing** 22 December). It ran to nine lines on a phone before the waves. Who
+  forecasts what is now in the fold under the figures. "Check the official page and the signs" stays at the top.
+- **"Now" with no clock time** (**reversing**). "Now, 00:00" at 00:20 read as a wrong clock.
+
+## The picture and the weather on beach pages (23 December 2026)
+
+Ethan asked for a satellite view on every beach page, and for beach pages as complete as river and lake pages.
+
+- **A satellite picture above the hour's words** (**new**), beside them on a laptop. White marks for waves, wind and the tide's
+  stream turn with the hour slider. No colour says good or bad.
+- **The slider comes before the small print** (**reversing** 22 December), so the marks and the slider are on a phone's screen together.
+- **The direction of the waves and the stream are in the words too** (**new**), since the marks are hidden from a screen reader.
+- **Six days of weather below the tiles** (**new** here), in the same form as on a place's page. It has no pollution card.
+
+## A page for beaches (23 December 2026)
+
+Ethan: Home's Beaches button "takes you to plan a swim", beaches "should show on the map too", and the beach page "needs more
+refinement". Code: `src/dipcast/beaches_page.py`. Tests: `tests/test_beaches_page.py`.
+
+- **Home's Beaches button opens `beaches/`** (**reversing** "It opens Plan on its own 'Beaches and sea' filter", earlier the same
+  day). Plan showed nothing until a place was typed. The filter stays on Plan.
+- **Every sea water by country, then by stretch of coast, in folds** (**new**), each with its satellite picture and its highest wave
+  today and tomorrow. All five countries show in the first screen, since a reader took Wales, Scotland and Ireland to be missing.
+- **A box that finds a beach by name or coast, and Near me** (**new** here). A name that is not found links to Home's search,
+  which knows towns. The location stays in the browser.
+- **A to Z or nearest first, never by waves** (already decided). No colour or word says which is better. The page says there is no
+  pollution forecast.
+- **Beaches are on the map from the start** (**reversing** "Default to swimming places", 19 December, for beaches). Overflows still start off. The rings
+  keep no level and no level's colour, stay under the places' dots, and can be turned off in Layers.
+- **The map's search finds beaches** (**new**).
+- **On a beach's page, the way back to its country's list and Save share one row over the name** (**new**). The picture is about 30 px
+  nearer the top of a phone, with one more link than before.
+- **Beaches already listed with their waves are not listed again under Nearby** (**new**).
+
 ## Samples near the date (23 December 2026)
 
 Code: `src/dipcast/water_dates.py`, `waterDates` in `preview/model.js`, the Water row of `pnConds` in `preview/app.js`.
@@ -10465,6 +10524,210 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+
+
+## Every drawing gives its figures (23 December 2026)
+
+A visitor who points at a graph expects its figure. Every large drawing was pointed at, tapped and stepped through on the live
+site. Home's map, the river level chart and the past months answered. The rest did not. Code: `preview/marks.js`, `preview/marks.css`.
+
+- **One label for every drawing** (**new**; the river level chart keeps its own line above it, **already decided**). Pointing, touching
+  or, where the drawing takes focus, the arrow keys show the nearest mark's figure: a year in How today compares, a day's rain,
+  a month's spill days, an hour's weather, a gauge's reading, a stretch or an overflow on a river's page, a beach's yearly
+  rating and its samples. The label is hidden from a screen reader, which already has the drawing's own words or its table.
+- **A line's label is a real reading.** A river page carries one reading an hour and the week's highest. It gives nothing in a gap
+  of over 90 minutes, and never a figure between two readings.
+- **An overflow's label is as at the update** and says so, because the slider moves the water and not the feed.
+- **The hours can be picked on the beach plot**, as on the weather chart, and an hour gone by cannot. A tap there shows no label:
+  the figures above it change instead. Where the curve is a tide gauge's, the label gives waves and wind and never a tide.
+- **A tile that opens its sheet still does.** A mouse reads the drawing under the tile's button. A tap opens the sheet.
+
+### The whole photo
+
+A place's page crops its photo to fit, to a strip on a phone. A press on the photo, or the button on it, now shows all of it with
+its caption and credit (**new**). Escape, the close button or a press beside it shuts it.
+
+### Search by keyboard
+
+Enter had stopped opening the first result when the rows changed their class. It opens the first result whose name holds the words
+typed (**reversing** a fault). For a town alone, such as "Leeds", it goes to the first result and opens nothing, so nobody lands on
+a place they did not name (**new**). The down and up arrows walk the results.
+
+## A tile that says why its score and the level differ (23 December 2026)
+
+- **"Behind the level" names what set the day's level when it is not the score's own band** (**new**): Burnsall read "Very
+  high risk" from recent spills over a tile reading "21 of 100", in the moderate band. The line was inside the sheet only. It
+  takes the place of the count of live readings, which stays in the sheet, so the face still has one line at most
+  (**already decided**).
+
+## A satellite map (23 December 2026)
+
+Ethan, 23 December 2026: the maps look "a bit sad"; they asked for high quality or satellite maps like the beach pages'
+pictures, and chose satellite with a street map button over a drawn map of hills and coast. Code: `preview/map.js`
+(`satellite`, `dress`, `looks`), `satellite_tiles.py`, `scripts/make_satellite_tiles.py`, `scripts/make_town_names.cjs`.
+
+- **Every map opens on satellite pictures, with Satellite and Street side by side on it** (**reversing**: the maps opened on
+  streets). The choice holds for every map while the page is open and is not kept in the browser.
+- **The pictures are the site's own files** (**new**), made once from ESA WorldCover's cloud-free Sentinel-2 pictures of 2021
+  (10 m, CC BY 4.0). No other company sees a visitor for them. They are not live: they say nothing of today's water, and
+  the credit on the map gives their year.
+- **Past zoom 14 the street map takes over** (**new**), as 10 m pictures are too soft there. Choosing Satellite there zooms out
+  to where it is sharp. Zoom 12 is held near swimming places and beaches only; elsewhere the zoom before it is enlarged.
+- **Town names are drawn over the pictures** (**new**), white with a dark edge, each from the first zoom where no two overlap.
+- **Levels keep their colours and their light ring** (**already decided**); today's button on the Map page gains a white edge,
+  as its dark face was lost on the dark sea (**new**).
+- **The traced water on a place's upstream map gains a white edge on satellite** (**new**), as teal on fields was hard to follow.
+  On the street map it looks as before. The map of where spill water goes stays on streets (**already decided**).
+
+## The empty half of a laptop's screen (23 December 2026)
+
+- **Plan has its street map from the start** (**new**), from 1,100 px. Before a start is chosen it draws every place by its level and
+  every beach as a ring, as the Map page does; pointing at one shows its preview, and a click plans from it. Once a start is
+  chosen it draws the places suggested by number (**already decided**) and the other beaches round them.
+- **All, Rivers, Lakes, Beaches stand over the days on Plan** (**new**). The kind could be set only by a link before. It now
+  stays when the start changes, which **reverses** 17 December's rule: that rule was there because a kind kept from an earlier plan had
+  no control on the page.
+- **Beaches can be planned from**: the search on Plan offers them by name, and a beaches plan numbers its list and its map alike
+  (**new**). No start yet: six seaside towns with a count of the beaches within 20 miles (**new**). A beach still has no level.
+- **A search on Home answers in two columns** from 1,100 px: places on the left, the days round the town or the second list on
+  the right (**new**). Below that width nothing changes.
+- **The lake wind map answers a pointer**: the open water upwind of the point under it, and a pin's name (**new**).
+
+## Water quality first on a beach's page (23 December 2026)
+
+Ethan, 23 December 2026: the beach pages feel "a little empty / a shell"; they asked for more water quality, for cold water
+and weever fish advice, and for "better quick previews" on the map. Most of the water quality was already on the page, but
+below sixteen other tiles or inside a sheet. Code: `beach_quality.py`, `beach_quick.py`, `water_tiles.py`,
+`preview/app.js` (`beachQuick`, `mapQuick`).
+
+- **Tiles stand in groups** (**new**): Water quality, In the water, Before you get in, Getting in and out, Nature nearby.
+  It **reverses** the one grid of "A beach's page as tiles" (11 December). A tile still holds what it held, and an address
+  such as `#tide` still finds it.
+- **Water quality comes first, on the site's deep water** (**new** for a beach; **already decided** for a place's readings).
+  One blue throughout: no colour there says good or bad.
+- **Small figures on the faces** (**new**): the four classes with this one marked, the rating by year with a gap where there
+  was none, five seasons of samples with the 500 line, and the share of samples over it after rain and after dry days. A
+  full bar is every sample, so a small share looks small.
+- **Overflows name the nearest that spilled** and give the count for the last full year within 2 km, England only, from the
+  Environment Agency's annual returns (**new**). A monitor that worked under nine tenths of the year is left out and said to be.
+- **Rain to come** (**new**): "Not a forecast of the water." No beach has a pollution forecast (**already decided**).
+  A tile now says so, and why.
+- **A sample has its age** (**new**). Where the source did not answer, the newest sample in our copy of the record is
+  shown, with those words. It was "Unavailable" at every Irish beach with September results on file.
+- **Up to three figures under the name** (**new**): rating or last test, water, daylight. They hide themselves when the
+  reader's day is no longer the build's. The waves come straight after.
+- **"Before you get in"** (**new**): cold water in the RNLI's words, and weever fish and jellyfish in the NHS's and RNLI's.
+  They differ on covering a weever wound; we follow the NHS, which says not to. It says we do not know what is in the
+  water today.
+- **"Research Lab" on a beach's page is now "Samples after rain"** (**reversing** the name; the link stays).
+- **The opening is one sentence and a half** (**reversing** its length). It keeps that we make no pollution forecast, the
+  link to the official page, and the signs.
+- **Fewer words and boxes** (later on 23 December, on Ethan's "still a bit text filled, blocky and cumbersome"). "Waves and
+  wind" loses its box, and its sentences are now three figures, waves, wind and the tide's stream, that follow the slider.
+  "Every hour", "Nearby beaches" and "How far to trust it" are small buttons in one row (all **reversing** "By the hour").
+  The other groups are lists with a line between, on a phone the name on the left and the figure on the right
+  (**reversing** the boxed tile, on every bathing water's page).
+  "Predicted", the distance offshore, "can be higher or lower where you get in", the picture's date and "not today's sea"
+  stay in view. The credits moved to Sources, on the same page.
+- **"Forecast made Tue 22 Dec"**, not "Forecast of" (**new**): the old words read as a forecast for a day already gone.
+
+On the map (**new**, after Home's own preview of 22 December):
+
+- With a mouse, a place shows the card Home's map shows. A beach shows official advice first, then the day's waves, wind,
+  high water and water temperature, then its rating and the overflows near it. It was "no pollution forecast" alone.
+- A tap opens the card with the same figures, the satellite picture and "About these figures", which says they are not
+  advice on whether to swim, that there is no pollution forecast, and that high water is the gauge's.
+- A figure we do not have is left out, never written as none. An overflow count over six hours old is left out.
+- `water/quick.json` (about 175 kB, 15 kB as sent) is read once, when the map opens. Every day's figure is kept by its date.
+
+**Not shown, and why:** SEPA's samples and predictions (its terms), Dŵr Cymru's overflows (no licence), and Natural
+Resources Wales's daily forecast (it refuses the build). Each page links the official one.
+
+## Today at the water (23 December 2026)
+
+Idea 5 of Ethan's six of 23 December: quick swimmer reports of today's water and access, beaches included. The site
+already took them ("Notes on a visit", 3 October 2026) but they reached other swimmers at the next build, up to a few
+hours later, sat after the reviews, and no beach had them. This extends those notes. It adds no second kind of report.
+On when the Worker has `TODAY_REPORTS = "on"` and migration 0007 (`reviews/README.md`); off, every page is as it was.
+
+- **Read as they come.** The place's page asks the review service for every note showing now (`GET /visits/now`, kept a
+  minute by the browser). **An exception to rule 8** (nothing is fetched from another site but the map's tiles), since a
+  warning hours old is of little use. The request never says which place is open. The privacy notice says so while it is
+  on. If the service does not answer in six seconds the last build's notes stand, and the page gives their time.
+- **A line under the five days**, after the official advice and the level: at most two things, warnings first, with when
+  and how many notes agree, and "Not checked." Good news is never in it. With no notes it is the way to write one,
+  except where swimming is advised against, where nobody is asked.
+- **"Today at the water"** is a part of its own before the reviews, and on a beach's page after the tiles. A water that
+  is also a forecast place shares that place's notes.
+- **The form** asks which part of today, or yesterday, and only offers parts that have begun. The ticks are in three
+  questions. Three are new: too shallow to swim, jellyfish (at the sea), and a temperature from the swimmer's own
+  thermometer. At the sea "Rough or fast water" reads "Big waves or strong current". Words and a photo are folded.
+
+What could go wrong, and what is done about it:
+
+- **A false warning.** Pollution and algae stay "Suspected" and "Not verified". Three notes a day from one connection
+  about one place, ten in all. After eight unread notes about one place in a day, or 150 across the site, the rest wait
+  for the operator. These limits slow one person with one connection. They do not stop somebody with many.
+- **A false all-clear**, the more dangerous kind. No swimmer can take a warning down. "Not any more" puts a count beside
+  the note and the note in the operator's queue, and the warning stays. Good notes keep their caveat ("A good visit does
+  not cancel a warning"), and "Water looked clear" says "Clear water can still carry bacteria."
+- **Unsafe advice.** Ticks are the site's own words, and words wait to be read. Where swimming is advised against, "Good
+  swim" and "Water looked clear" are neither asked for nor shown, whatever was sent.
+- **An old report.** Every tick still ends on its own day. The line says "this morning" or "yesterday", so nobody has to
+  work out an age. No notes reads "That does not mean there is nothing to look out for."
+- **A wrong temperature.** One reading is one person's thermometer, so it reads "measured", beside the site's estimate and
+  never in place of it. A reading above a limit for the month (`TEMP_MAX`, our own generous figures) is refused.
+
+**Not done:** a map of today's reports, alerts from them, points or names for reporters. Notes never change the forecast.
+**Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
+summer, take the line under the five days off, because an empty invitation on every page is worse than none.
+
+## Reviews on beach pages (23 December 2026)
+
+Ethan, 23 December 2026: "can we have beach reviews too". Every bathing water's page gets the reviews a river or lake
+place has: the same stars, form, rules and moderation (`reviews.js`, `water_tiles.py`, `visits.css`). A water that is
+also a forecast place shares that place's reviews.
+
+- **The score comes after the official advice** and the three figures, with "Access, facilities and overall experience"
+  under it (**already decided** for places). It stands near the bathing water rating, so those words matter more here.
+- **Where swimming is advised against, or the water is rated Poor**, nobody is asked for the first review and the section
+  opens with the advice. A review can still be sent.
+- **No boxes but the one that asks for the first review.** "Today at the water" loses its box too (**reversing** 23
+  December), and its line near the top has one only when it carries a warning.
+
+## Watch my swims, under Alerts (23 December 2026, off until Ethan switches it on)
+
+Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWatchHtml` in `lists.js`, `watchChanged` in
+`preview/app.js`. With the switch unset no page, file or message changes.
+
+- **One tick under the weekly note, and its choices once it is on** (**new**, in the weekly note's form). A tick is sent at
+  once, with no Save button. The tick says what it changes: hours, and the step from high to very high.
+- **It replaces the saved-spot alerts for that browser** (**new**), so one change is one message.
+- **Good news is off to start with, and says it brings more messages** (**new**).
+- **The wave height shows only with a saved beach** (**new**): 0.5 m or 1 m. Under it: open water off the beach, not breaking
+  waves or rip currents. The message repeats it. No height is called safe.
+- **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
+- **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
+
+## Paid swimming venues (23 December 2026)
+
+Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `src/dipcast/venue_pages.py`, facts in
+`data/raw/venues.json`, each read on the venue's own site. A venue sits beside the official waters: the same
+`water/<id>/` address, the same ring on the map, the same search.
+
+- **Tiles, with no sheets** (**new**). The first pages were prose and Ethan found them blocky (23 December). Each fact
+  is a tile: a figure and one line. A tile shows only when the venue's site states it. A booking button comes first.
+- **"Water quality: Not checked"** (**new**) on every venue page. SwimSignal has no forecast or test for these waters,
+  and no level or colour is shown.
+- **No prices.** They change. No photos: none is held that may be used.
+- Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
+
+## Which companies the spill model learned from (23 December 2026)
+
+Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
+nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
+21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
+(`warning_table.live_status`); with it off the pages read as before.
 
 ## Where should I swim this weekend (23 December 2026)
 

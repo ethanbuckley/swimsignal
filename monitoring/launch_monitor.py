@@ -1,9 +1,10 @@
-"""Launch-week checks on the live site (docs/LAUNCH-MONITORING-2026-12.md). Standard library only.
+"""Checks on the live site, in launch week and after it (docs/LAUNCH-MONITORING-2026-12.md). Standard library only.
 
 Plain GET requests: no page script runs, so nothing is added to the action counter.
 
     python monitoring/launch_monitor.py --once            # one round, prints results, raises no alert
-    python monitoring/launch_monitor.py --loop 330        # in GitHub Actions: a round every 15 minutes
+    python monitoring/launch_monitor.py --loop 330        # in GitHub Actions: a round every 15 minutes in launch
+                                                          # week, one round at any other time
     python monitoring/launch_monitor.py --drill           # in GitHub Actions: a test alert and its recovery
 
 An alert is a GitHub issue that names ALERT_USER. One open issue per failing check, so a fault that
@@ -17,6 +18,7 @@ import concurrent.futures
 import datetime as dt
 import gzip
 import html
+import http.client
 import json
 import os
 import pathlib
@@ -32,8 +34,10 @@ ALERT_USER = os.environ.get("ALERT_USER", "ethanbuckley")
 PREFIX = "Launch monitor: "
 BOT = "github-actions[bot]"
 PLACES = ["bw-uke4100-08901", "rydal-water", "bw-ukj2310-11945", "scot-lomond-rowardennan"]
+BEACH = "ukj2100-15000"  # Hove
 MIN_LISTED = 140       # places with a forecast: 142 on 22 December
 MAX_AGE_H = 6          # forecast, overflow poll and alerts file: builds normally run at least every 3 hours
+MIN_STATUS_SHARE = 0.6  # live overflows whose readings the forecast can use: about 0.89 from 12 to 22 December
 APPROVED = pathlib.Path(__file__).resolve().parents[1] / "data" / "advisories" / "approved.json"
 
 
@@ -146,13 +150,36 @@ def check_feeds(site, at):
     h = age_h(feeds["polled_at"], at)
     if h > MAX_AGE_H:
         out.append(f"overflow feeds were last read {h:.1f} hours ago (limit {MAX_AGE_H})")
-    if feeds.get("down"):
-        out.append(f"overflow feeds down: {', '.join(map(str, feeds['down']))}")
-    if feeds.get("short"):
-        out.append(f"overflow feeds returned too few rows: {', '.join(feeds['short'])}")
+    down, short = feeds.get("down") or [], feeds.get("short") or {}
+    if not in_launch_week(at):
+        # About 1 build in 15 has one company's feed empty or short, and the next build is usually whole again.
+        # The pages say so meanwhile, so outside launch week it is an alert only when the build before had it too.
+        before = feeds.get("previous_rows") or {}
+        down = [c for c in down if before.get(c) == 0]
+        short = {c: v for c, v in short.items() if c in before and before[c] < 0.9 * v["usual"]}
+    if down:
+        out.append(f"overflow feeds down: {', '.join(map(str, down))}")
+    if short:
+        out.append(f"overflow feeds returned too few rows: {', '.join(short)}")
     if build.get("river_levels_stale", 0) > 20:
         out.append(f"{build['river_levels_stale']} river gauges are stale")
     return out
+
+
+def check_live_status(site, at):
+    """The forecast uses an overflow's own readings only with no gap over 8 hours in seven days. After one pause in
+    site builds it stops doing so at every overflow for a week, and the pages look the same."""
+    data = site.json("data/spots.json")
+    if not data.get("live_status"):      # the switch is off: nothing to watch
+        return []
+    got = data["build"].get("live_status")
+    if got is None:
+        return None
+    if "error" in got:
+        return [f"the build could not measure how many overflows' readings the forecast used: {got['error']}"]
+    if got["known"] >= MIN_STATUS_SHARE * got["live"]:
+        return []
+    return [f"the forecast uses live readings at only {got['known']} of {got['live']} overflows that report them"]
 
 
 def check_warnings(site, at, approved=None):
@@ -170,6 +197,16 @@ def check_warnings(site, at, approved=None):
         elif a["line"] not in html.unescape(site.text(f"spot/{i}/")):
             out.append(f"{i}: the page does not show the notice \"{a['line']}\"")
     return out
+
+
+def check_beach(site, at):
+    """The waves by the hour, on since 22 December, are on a beach's page and reach the present hour."""
+    m = re.search(r'data-co="([^"]*)"', site.text(f"water/{BEACH}/"))
+    if not m:
+        return [f"water/{BEACH}/ has no waves by the hour"]
+    f = json.loads(html.unescape(m[1]))
+    return [] if f["start"] <= at.timestamp() < f["start"] + 3600 * f["hours"] else [
+        f"water/{BEACH}/ has waves only until {dt.datetime.fromtimestamp(f['start'] + 3600 * f['hours'], dt.timezone.utc):%d %b %H:%M} UTC"]
 
 
 def check_counter(site, at):
@@ -220,8 +257,9 @@ def check_links(site, at):
 
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
-          "forecast age": check_forecast, "overflow feeds": check_feeds, "official warnings": check_warnings,
-          "visit counter": check_counter, "links and assets": check_links}
+          "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
+          "official warnings": check_warnings,
+          "beach waves": check_beach, "visit counter": check_counter, "links and assets": check_links}
 
 
 def run(names, site=None, at=None) -> dict:
@@ -292,11 +330,26 @@ def window() -> tuple[dt.datetime, dt.datetime]:
     return read("MONITOR_FROM", "2026-12-24T00:00"), read("MONITOR_UNTIL", "2026-12-29T00:00")
 
 
-def loop(minutes: float, every: float = 15) -> bool:
-    """Rounds until `minutes` have passed or the window ends. True if another run should follow."""
+def in_launch_week(at: dt.datetime) -> bool:
     start, end = window()
-    if not start <= now() < end:
-        print(f"Outside the monitoring window ({start:%d %b} to {end:%d %b}): nothing to do.")
+    return start <= at < end
+
+
+def try_round(names) -> None:
+    """One round. A failure of GitHub's API waits for the next round: URLError is an OSError, and so are a read that
+    times out and a dropped connection, which would otherwise end the job, and in launch week the chain of jobs."""
+    try:
+        round_(names)
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        print(f"could not raise or read alerts: {type(e).__name__}: {e}", flush=True)
+
+
+def loop(minutes: float, every: float = 15) -> bool:
+    """In launch week, rounds until `minutes` have passed or the week ends: True if another run should follow.
+    At any other time, one round of every check: the next site build or the schedule starts the next run."""
+    end = window()[1]
+    if not in_launch_week(now()):
+        try_round(list(CHECKS))
         return False
     stop = time.monotonic() + minutes * 60
     linked_on = None
@@ -306,10 +359,7 @@ def loop(minutes: float, every: float = 15) -> bool:
         if linked_on != now().date() and now().hour >= 7:
             names.append("links and assets")
             linked_on = now().date()
-        try:
-            round_(names)
-        except urllib.error.URLError as e:    # GitHub's API: try again next round
-            print(f"could not raise or read alerts: {e}", flush=True)
+        try_round(names)
         rest = every * 60 - (time.monotonic() - began)
         if time.monotonic() + max(rest, 0) >= stop:
             break

@@ -104,7 +104,8 @@ MODELS = [
                     "plain": "It beats each overflow's long-run rate and ranks spill days well, but it is not yet "
                              "shown to beat simple rules a swimmer could use. So for now it is worded as showing "
                              "what the upstream monitors say, with the forecast still being tested."},
-        "misses": "The spill model learned from United Utilities only; other companies' overflows get the same model. "
+        "misses": "The first spill model learned from United Utilities only. Since 15 December 2026, where an overflow's live "
+                  "readings are complete, a version fitted on all nine English companies is used. "
                   "It does not see runoff from fields and roads, treated sewage, wildlife, or wind and mixing on a "
                   "lake, and on lakes E. coli spikes are mostly not from overflows. In Thames Water's area it was "
                   "worse than persistence on the same day. Welsh overflows are not in it.",

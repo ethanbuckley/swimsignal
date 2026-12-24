@@ -38,22 +38,24 @@ test('a restriction comes first, whatever the figures say', () => {
 });
 
 const DAY = '2026-12-26', start = Date.parse('2026-12-26T00:00:00Z') / 1000;
-const co = (h, w = 8) => ({ start, hours: 48, h: Array(48).fill(h), w: Array(48).fill(w), g: Array(48).fill(w + 4) });
-const HOURS = W.WHEN.morning.hours;
+const co = h => ({ start, hours: 48, h: Array(48).fill(h) });
+const HOURS = W.WHEN.morning.hours, weather = (wind, rain = 0) => HOURS.map(() => hour(wind, rain));
+const beach = (c, rows, limits = L) => W.judgeBeach(c, rows, DAY, limits, HOURS, false);
 
-test('a beach: rain is not published, so with a rain limit it is never within', () => {
-  const calm = W.judgeBeach(co(0.2), DAY, L, HOURS, false);
-  assert.equal(calm.state, 'unknown');
-  assert.match(calm.said, /No rain figure for beaches/);
-  assert.equal(W.judgeBeach(co(0.2), DAY, { ...L, rain: null }, HOURS, false).state, 'within');
-  assert.equal(W.judgeBeach(co(1.4), DAY, L, HOURS, false).state, 'outside');
+test('a beach is within only with waves, wind and rain for every hour', () => {
+  assert.equal(beach(co(0.2), weather(10)).state, 'within');
+  assert.equal(beach(co(1.4), weather(10)).state, 'outside');
+  assert.equal(beach(co(0.2), []).state, 'unknown');
+  assert.equal(beach(null, weather(10)).state, 'unknown');
+  assert.equal(W.judgeBeach(co(0.2), weather(10), DAY, L, HOURS, true).state, 'unknown');
 });
 
-test('a beach past the two days its page holds says so', () => {
-  const later = W.judgeBeach(co(0.2), '2026-12-29', L, HOURS, false);
-  assert.equal(later.state, 'unknown');
-  assert.match(later.said, /today and tomorrow/);
-  assert.equal(W.judgeBeach(null, DAY, L, HOURS, false).state, 'unknown');
+test('past the wave forecast, wind or rain can still put a beach outside; calm ones are not called within', () => {
+  const calm = beach(undefined, weather(10));
+  assert.equal(calm.state, 'unknown');
+  assert.match(calm.said, /Wind to 6 mph, no rain\. No waves figure\. Wave forecasts reach today and tomorrow only\./);
+  assert.equal(beach(undefined, weather(40)).state, 'outside');
+  assert.equal(beach(undefined, weather(10), { ...L, waves: 0 }).state, 'within');
 });
 
 test('a clock hour in the UK, in winter and in summer', () => {
@@ -66,9 +68,4 @@ test("a beach page's figures are read from data-co", () => {
   assert.deepEqual(d.h, [0.1, 0.2]);
   assert.equal(W.coastFigures('<p>nothing</p>'), null);
   assert.equal(W.coastFigures('<p data-co="{broken">'), null);
-});
-
-test('a day past a beach forecast is not asked for, and is not called a failed read', () => {
-  assert.match(W.judgeBeach(undefined, DAY, L, HOURS, false).said, /today and tomorrow/);
-  assert.match(W.judgeBeach(null, DAY, L, HOURS, false).said, /could be read/);
 });

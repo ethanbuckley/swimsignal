@@ -152,12 +152,60 @@ test('a field the keyboard covers is scrolled clear of it, and its top never goe
   assert.equal(r.fieldScroll({ top: 40, bottom: 460 }, view), 0, 'never scrolls back up');
 });
 
+test('a field Safari jumps away from is brought back clear of the tabs, until a finger moves the page', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const heard = {}, real = { window: globalThis.window, document: globalThis.document, add: globalThis.addEventListener, off: globalThis.removeEventListener };
+  const view = { pageTop: 0, height: 760, addEventListener: (k, f) => { heard[k] = f; }, removeEventListener: k => { delete heard[k]; } };
+  const field = { top: 640, matches: () => true, getBoundingClientRect() { return { top: this.top, bottom: this.top + 46 }; } };
+  const form = { isConnected: true, contains: el => el === field, addEventListener: (k, f) => { heard[k] = f; } };
+  globalThis.window = { visualViewport: view, scrollY: 0, scrollBy: (x, y) => { field.top -= y; } };
+  globalThis.document = { activeElement: field, querySelector: () => ({ offsetHeight: 65 }) };
+  globalThis.addEventListener = (k, f) => { heard[k] = f; }; globalThis.removeEventListener = k => { delete heard[k]; };
+  const clear = 410 - 65 - 16 - 46;
+  try {
+    r.keepFieldsSeen(form);
+    heard.focusin(); view.height = 410; heard.resize();
+    t.mock.timers.tick(200); assert.equal(field.top, 640, 'it waits for the page to be still');
+    heard.scroll(); t.mock.timers.tick(200); assert.equal(field.top, 640);
+    t.mock.timers.tick(60); assert.equal(field.top, clear, 'clear of the tabs, though they may come up later');
+    field.top = 640; heard.scroll(); t.mock.timers.tick(260); assert.equal(field.top, clear, 'a jump back is undone');
+    field.top = 640; heard.scroll(); heard.touchmove(); view.height = 440; heard.resize(); t.mock.timers.tick(260);
+    assert.equal(field.top, 640, 'a swimmer dragging the page is left to it, though Safari says its height changed');
+    heard.focusin(); t.mock.timers.tick(260); assert.equal(field.top, clear + 30, 'the next field asks afresh');
+    form.isConnected = false; heard.scroll(); delete heard.focusin; assert.deepEqual(Object.keys(heard), [], 'a closed form leaves nothing listening');
+  } finally { globalThis.window = real.window; globalThis.document = real.document; globalThis.addEventListener = real.add; globalThis.removeEventListener = real.off; }
+});
+
 test('where swimming is advised against, nobody is asked for the first review, and one can still be sent', () => {
-  const draw = restricts => { const sec = { setAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
+  const draw = restricts => { const sec = { setAttribute() {}, removeAttribute() {}, querySelector: () => null }; globalThis.eaTodayRestricts = () => restricts; globalThis.localStorage = { getItem: () => null, setItem() {} };
     try { r.drawReviewsOwn(sec, { id: 'x' }, { on: true, submit: 'https://r.example/', review_stars: true, complete: true, spots: {} }, ''); } finally { delete globalThis.eaTodayRestricts; delete globalThis.localStorage; }
     return sec.innerHTML; };
   const advised = draw(true), other = draw(false);
   assert.match(other, /Yours would be the first review/); assert.match(other, /data-first="5"/);
   assert.doesNotMatch(advised, /first review|data-first|rv-first/); assert.match(advised, /No reviews yet\./);
   assert.match(advised, /<button type="button" class="btn" id="rv-open">Write a review<\/button>/); assert.match(advised, /A person reads every review/);
+});
+
+test('a bathing water\'s page takes reviews: the score after the advice, and no invitation where swimming is advised against', async () => {
+  const src = require('node:fs').readFileSync(require.resolve('../src/dipcast/site/reviews.js'), 'utf8');
+  const draw = async (restricted, spots) => {
+    const el = () => ({ innerHTML: '', kids: [], append(x) { this.kids.push(x); }, setAttribute() {}, removeAttribute() {}, querySelector: () => null, classList: { add() {}, contains: () => true }, isConnected: true });
+    const by = { 'reviews-slot': el(), 'rate-line': el() };
+    const doc = { getElementById: id => by[id] || null, querySelector: () => null, createElement: el };
+    const index = { on: true, submit: 'https://x/', complete: true, review_stars: true, spots };
+    const mount = new Function('document', 'localStorage', 'fetch', 'module', `${src}; return mountReviews;`)(doc, { getItem: () => null, setItem() {} }, async () => ({ ok: true, json: async () => index }), undefined);
+    await mount({ id: 'ukk4305-25700', sea: true, restricted });
+    return { line: by['rate-line'].innerHTML, head: by['reviews-slot'].innerHTML, body: by['reviews-slot'].kids[0].innerHTML };
+  };
+  const none = await draw(false, {});
+  assert.match(none.line, /Be the first/); assert.match(none.body, /Yours would be the first review/); assert.match(none.head, /not a test of the water/);
+  const advised = await draw(true, {});
+  assert.equal(advised.line, ''); assert.match(advised.head, /Read the official advice/); assert.doesNotMatch(advised.body, /first review|primary/);
+  assert.match((await draw(false, { 'ukk4305-25700': [star(1, 4), star(2, 5), star(3, 3)] })).line, /<b>4\.0<\/b>.*3 visitor reviews/);
+});
+
+test('"Show all" works on a page that has no showRest of its own', () => {
+  const rows = [{ hidden: true, focus() { this.on = true; } }, { hidden: true }]; let gone = false;
+  r.reviewRest(rows, { remove() { gone = true; } });
+  assert.deepEqual([rows.map(x => x.hidden), rows[0].on, gone], [[false, false], true, true]);
 });

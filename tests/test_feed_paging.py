@@ -119,7 +119,7 @@ def test_a_still_short_feed_is_still_carried_and_names_the_layers_own_count(monk
     reads = _short_feed(monkeypatch, 1000, 1342)
     with caplog.at_level(logging.WARNING, logger="dipcast.ingest.live"):
         df = live.fetch_live({"South West Water": "https://x/0"}, expected=usual)
-    assert len(df) == 1000 and len(reads) == live.SHORT_READ_ATTEMPTS
+    assert len(df) == 1000 and len(reads) == live.SHORT_READ_ATTEMPTS + 1
     assert live.is_short(len(df), "South West Water", usual)
     assert "layer counts 1342 rows, 342 more than were read" in caplog.text
 
@@ -134,6 +134,27 @@ def test_a_still_short_feed_is_still_carried_and_names_the_layers_own_count(monk
     with caplog.at_level(logging.WARNING, logger="dipcast.ingest.live"):
         df = live.fetch_live({"South West Water": "https://x/0"}, expected=usual)
     assert len(df) == 1000 and "own count could not be read (timed out)" in caplog.text
+
+
+def test_a_feed_short_in_one_request_is_read_in_smaller_pages(monkeypatch):
+    """23 Dec 2026, South West Water: 1,000 rows three times while the layer counted 1,342. The page of 2,000 is cut
+    to 1,000 with no exceededTransferLimit; pages of 1,000 get every row."""
+    from dipcast import arcgis
+    from dipcast.ingest import live
+    calls = []
+
+    def _get(client, url, params):
+        if params.get("returnCountOnly"):
+            return {"count": 1342}
+        off, n = params["resultOffset"], min(params["resultRecordCount"], 1000)
+        calls.append((off, params["resultRecordCount"]))
+        return {"features": [_feature(i) for i in range(off, min(off + n, 1342))]}
+
+    monkeypatch.setattr(arcgis, "_get", _get)
+    monkeypatch.setattr(live.time, "sleep", lambda s: None)
+    df = live.fetch_live({"South West Water": "https://x/0"}, expected={"South West Water": 1342.0})
+    assert len(df) == 1342
+    assert calls == [(0, 2000)] * live.SHORT_READ_ATTEMPTS + [(0, 1000), (1000, 1000)]
 
 
 def test_a_full_read_asks_for_no_count(monkeypatch):

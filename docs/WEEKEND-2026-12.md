@@ -12,8 +12,9 @@
 - A place under advice restricting swimming is listed apart, whatever its figures.
 - A place sits in the group of its best day, so "Within your limits" can hold a place whose other day is outside them.
 - The order is distance. The nearest 30 rivers and lakes with a forecast are looked at.
-- Beaches: waves, wind and gusts come from each beach page's own hours (`data-co`), for today and tomorrow. No rain
-  figure, so with a rain limit a beach is never within. No pollution forecast. Official warnings at beaches are not in
+- Beaches: wind, gusts, rain and air come from each beach's hourly file (`water/hours/<id>.json`, six days). Waves come
+  from its page's own hours (`data-co`), for today and tomorrow. Past that, a beach can be outside the limits on wind or
+  rain, but is not within them while a wave limit is set. No pollution forecast. Official warnings at beaches are not in
   any file this page reads, and the page says so.
 
 ## Limits of what it does
@@ -21,4 +22,4 @@
 - Straight-line distance, not travel time.
 - No tides, currents, water temperature, access or parking.
 - The default limits (wind 15 mph, rain 1 mm, moderate risk level, waves 0.5 m) are our guess. No swimmer has tried them.
-- Beach figures are read by fetching one page per beach shown. A small file of hours for all beaches would be better.
+- Each beach shown costs one small file, and one page more when its waves are within reach.

@@ -1,4 +1,4 @@
-"""Waves and wind by the hour at UK sea waters, today and tomorrow (docs/COAST-HOURS-2026-12.md).
+"""Waves and wind by the hour at UK and Irish sea waters, today and tomorrow (docs/COAST-HOURS-2026-12.md).
 
 Off unless DIPCAST_COAST_HOURS=1. Nothing here is a pollution forecast, a score or a word on whether to swim.
 
@@ -21,6 +21,7 @@ import json
 import logging
 import math
 import os
+import shutil
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +33,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import numpy as np
 
-from dipcast import config, daylight, hourly, tide_gauge, tide_stream, tide_times
+from dipcast import beach_pictures, config, daylight, hourly, tide_gauge, tide_stream, tide_times
 
 log = logging.getLogger(__name__)
 
@@ -45,13 +46,17 @@ UK = ZoneInfo("Europe/London")
 HOURS = 50               # two local days, the longest pair (a clock change makes one 25 hours) and one over
 LAST_LEAD = 2            # days after the run's own day: "1 day ahead" on a page that holds the previous day's run
 WIND_REFRESH_H, WIND_KEEP_H = 6.0, 24.0
-WAVES_BUDGET_S, WIND_BUDGET_S, COLLECT_S = 180.0, 150.0, 200.0
-WORKERS = 12
+WAVES_BUDGET_S, WIND_BUDGET_S, COLLECT_S = 180.0, 240.0, 260.0
+WORKERS, WEATHER_WORKERS = 12, 40
 MPH = 2.2369362921
 CACHE_NAME = "coast_hours.json"
 # height m, mean gap between waves s, where they come from, and the main swell's height and gap
 WAVE = {"h": ("VHM0", 1), "p": ("VTM02", 0), "d": ("VMDR", 0), "s": ("VHM0_SW1", 1), "q": ("VTM01_SW1", 0)}
 WIND = {"w": "wind_speed_10m", "f": "wind_direction_10m", "g": "wind_gusts_10m"}   # all three at the hour itself
+AIR = {"a": "temperature_2m", "c": "cloud_cover", "u": "uv_index", "r": "precipitation"}   # rain is the hour after; no UV in the 10 km model
+WEATHER_HOURS = 145      # six local days from midnight, one of them 25 hours
+WEATHER_SCHEMA = "swimsignal.hourly-weather"   # hourly.py's, which preview/hours.js reads
+WEATHER_FOLDER = "water/hours"
 
 
 def on() -> bool:
@@ -59,7 +64,7 @@ def on() -> bool:
 
 
 def cells(path: Path = CELLS) -> dict[str, list[float]]:
-    """{water id: [the square's latitude, its longitude, km along the water]}; empty when the file cannot be read."""
+    """{water id: [the square's latitude, its longitude, km along the water, the beach's latitude, its longitude]}; empty when the file cannot be read."""
     try:
         return json.loads(path.read_text())["waters"]
     except (OSError, ValueError, KeyError):
@@ -154,25 +159,38 @@ def read_waves(store: Store, start: int, places: dict[str, list[float]]) -> dict
             "waters": {i: {k: _list(grid[k][n], WAVE[k][1]) for k in WAVE} for n, i in enumerate(ids)}}
 
 
-def read_wind(places: dict[str, tuple[float, float]], now: datetime, start: int, bucket=None) -> dict:
-    """{"made_at", "start", "coarse_from", "waters": {id: {w, f, g}}} in mph, from the 2 km model, then the 10 km one."""
+def read_wind(places: dict[str, tuple], now: datetime, start: int, bucket=None) -> dict:
+    """{"made_at", "start", "coarse_from", "run", "waters": {id: {w, f, g, a, c, u, r}}}, from the 2 km model, then the
+    10 km one. places: {id: (latitude, longitude, the beach's latitude, its longitude)}. The wind (mph) is over the
+    sea, at the waves' square; the air, cloud, UV and rain are at the beach, or at the square where it has no point."""
     bucket = bucket or hourly.Bucket(time.monotonic() + WIND_BUDGET_S)
-    near = {i: c for i, p in places.items() if (c := hourly.grid_cell(*p))}
-    wide = {i: hourly.global_cell(*places[i]) for i in near}
-    nears, wides = list(dict.fromkeys(near.values())), list(dict.fromkeys(wide.values()))
-    size = {m: int(bucket.meta(m)["chunk_time_length"]) for m in (hourly.UKV, hourly.GLOBAL)}
-    first = start // 3600
-    got = hourly.read(bucket, {**{k: (hourly.UKV, v, nears, first, size[hourly.UKV]) for k, v in WIND.items()},
-                               **{f"g_{k}": (hourly.GLOBAL, v, wides, first, size[hourly.GLOBAL]) for k, v in WIND.items()}}, hours=HOURS)
-    known = np.all([np.isfinite(got[k]).all(axis=0) for k in WIND], axis=0)
-    late = HOURS if known.all() else int(np.argmin(known))
+    spot = {i: {"sea": (p[0], p[1]), "land": tuple(p[2:4]) if len(p) >= 4 else (p[0], p[1])} for i, p in places.items()}
+    spot = {i: v for i, v in spot.items() if all(hourly.grid_cell(*x) for x in v.values())}
+    part = {**dict.fromkeys(WIND, "sea"), **dict.fromkeys(AIR, "land")}
+    names, uv = {**WIND, **AIR}, "u"
+    near = {w: {i: hourly.grid_cell(*v[w]) for i, v in spot.items()} for w in ("sea", "land")}
+    wide = {w: {i: hourly.global_cell(*v[w]) for i, v in spot.items()} for w in ("sea", "land")}
+    nears, wides = ({w: list(dict.fromkeys(c.values())) for w, c in x.items()} for x in (near, wide))
+    meta = {m: bucket.meta(m) for m in (hourly.UKV, hourly.GLOBAL)}
+    size = {m: int(v["chunk_time_length"]) for m, v in meta.items()}
+    first = {k: start // 3600 + (k == "r") for k in names}
+    got = hourly.read(bucket, {**{k: (hourly.UKV, v, nears[part[k]], first[k], size[hourly.UKV]) for k, v in names.items()},
+                               **{f"g_{k}": (hourly.GLOBAL, v, wides[part[k]], first[k], size[hourly.GLOBAL]) for k, v in names.items() if k != uv}},
+                      workers=WEATHER_WORKERS, hours=WEATHER_HOURS)
+    known = np.all([np.isfinite(got[k]).all(axis=0) for k in names if k != uv], axis=0)
+    late = WEATHER_HOURS if known.all() else int(np.argmin(known))
     if late == 0:
-        raise ValueError("the 2 km model has no wind for today")
-    row, wrow, out = {c: n for n, c in enumerate(nears)}, {c: n for n, c in enumerate(wides)}, {}
-    for i in near:
-        v = {k: np.concatenate([got[k][row[near[i]], :late], got[f"g_{k}"][wrow[wide[i]], late:]]) for k in WIND}
-        out[i] = {"w": _list(v["w"] * MPH, 0), "f": _list(v["f"], 0), "g": _list(v["g"] * MPH, 0)}
-    return {"made_at": now.isoformat(timespec="seconds"), "start": start, "coarse_from": late, "waters": out}
+        raise ValueError("the 2 km model has no weather for today")
+    row, wrow = ({w: {c: n for n, c in enumerate(x[w])} for w in x} for x in (nears, wides))
+    scale, digits, out = {"w": MPH, "g": MPH}, {"a": 1, "u": 1, "r": 1}, {}
+    for i in spot:
+        out[i] = {}
+        for k, w in part.items():
+            v = got[k][row[w][near[w][i]]].copy()
+            v[late:] = np.nan if k == uv else got[f"g_{k}"][wrow[w][wide[w][i]], late:]
+            out[i][k] = _list(v * scale.get(k, 1), digits.get(k, 0))
+    return {"made_at": now.isoformat(timespec="seconds"), "start": start, "coarse_from": late,
+            "run": datetime.fromtimestamp(meta[hourly.UKV]["last_run_initialisation_time"], UTC).strftime("%Y-%m-%dT%H:%MZ"), "waters": out}
 
 
 def current(cache: Path, now: datetime, store=Store, wind=read_wind) -> dict:
@@ -201,10 +219,10 @@ def current(cache: Path, now: datetime, store=Store, wind=read_wind) -> dict:
             age = (now - datetime.fromisoformat(kept["made_at"])).total_seconds() / 3600 if kept else WIND_KEEP_H
         except (KeyError, ValueError, TypeError):
             kept, age = None, WIND_KEEP_H
-        if kept and kept["start"] == start and 0 <= age < WIND_REFRESH_H:
+        if kept and "run" in kept and kept["start"] == start and 0 <= age < WIND_REFRESH_H:
             return kept
         try:
-            return wind({i: (c[0], c[1]) for i, c in places.items()}, now, start)   # over the sea, at the waves' square
+            return wind({i: (c[0], c[1], *c[3:5]) for i, c in places.items()}, now, start)
         except Exception as e:  # noqa: BLE001
             notes.append(f"wind: {type(e).__name__}: {e}")
             return kept if kept and age < WIND_KEEP_H else None
@@ -273,6 +291,41 @@ def _from(part: dict | None, water: str, keys, begin: int) -> dict | None:
     return {x: [*row[x][k:], *[None] * k] for x in keys}
 
 
+DAY_HOURS = range(7, 20)   # 07:00 to 19:00: the hours whose highest wave the check compared (docs/WAVES-AHEAD-2026-12.md)
+
+
+def day_highest(h: list, begin: int) -> list[float | None]:
+    """The highest wave from 07:00 to 19:00 today and tomorrow, for hours that start at `begin`, a local midnight; None
+    for a day that is not whole."""
+    out, a = [], 0
+    for b in day_ends(begin):
+        day = [v for k, v in enumerate(h[:b]) if k >= a and datetime.fromtimestamp(begin + 3600 * k, UK).hour in DAY_HOURS]
+        out.append(max(day) if len(h) >= b and None not in h[a:b] else None)
+        a = b
+    return out
+
+
+def listed(near: list[dict], now: datetime) -> set[str]:
+    """The ids of the waters near a beach that its section lists with their waves today."""
+    begin = midnight(now)
+    return {w["id"] for w in near if on() and _doc and (g := _from(_doc["waves"], w["id"], ("h",), begin)) and day_highest(g["h"], begin)[0] is not None}
+
+
+def daily(now: datetime) -> dict | None:
+    """{"days": [today, tomorrow], "waters": {id: [m, m]}} for the site's lists and its map: each water's highest wave
+    from 07:00 to 19:00, as its own page says it. None while the switch is off or there are no waves."""
+    part = _doc.get("waves") if on() else None
+    if not part:
+        return None
+    begin, waters = midnight(now), {}
+    for water in part["waters"]:
+        f = _from(part, water, ("h",), begin)
+        if f and (got := day_highest(f["h"], begin))[0] is not None:
+            waters[water] = got if got[1] is not None else got[:1]
+    first = datetime.fromtimestamp(begin, UK).date()
+    return {"days": [first.isoformat(), (first + timedelta(days=1)).isoformat()], "waters": waters} if waters else None
+
+
 def tide(water: str, at: tuple[float, float] | None, begin: int) -> dict | None:
     """High (and low) water at the nearest gauge that passed its check, and the tide's shape between: 0 at the lowest of
     the days shown and 100 at the highest, every half hour. The shape is moved by the gauge's own offsets, high and low
@@ -296,6 +349,17 @@ def tide(water: str, at: tuple[float, float] | None, begin: int) -> dict | None:
             "shape": None if v is None else [round(float(x)) for x in (v - v.min()) / max(v.max() - v.min(), 1e-6) * 100]}
 
 
+def stream(water: str, begin: int, n: int) -> dict | None:
+    """The tide's stream at each hour, {"c": mph, "b": the bearing it moves towards}: the figures of the stream tile's own
+    picture, so none where that gives none. A bearing is None while the stream hardly moves (tide_stream.STILL)."""
+    doc = tide_stream.read()
+    fit = doc["sites"].get(water)
+    if not fit or fit["r2"] < tide_stream.MIN_R2 or fit["p95"] < tide_stream.QUIET:
+        return None
+    got = [tide_stream.stream(doc, fit, datetime.fromtimestamp(begin + 3600 * k, UTC)) for k in range(n)]
+    return {"c": [round(ms * tide_stream.MPH, 1) for ms, _ in got], "b": [None if ms < tide_stream.STILL else round(b) for ms, b in got]}
+
+
 def figures(water: str, at: tuple[float, float] | None, now: datetime) -> dict | None:
     """What the page's section draws, or None: no waves for the whole of today."""
     begin = midnight(now)
@@ -310,8 +374,65 @@ def figures(water: str, at: tuple[float, float] | None, now: datetime) -> dict |
     point = at or tuple(cells()[water][:2])
     t = tide(water, at, begin)
     return {"start": begin, "hours": n, "run": _doc["waves"]["run"], "km": cells()[water][2],
-            **{k: v[:n] for k, v in waves.items()}, **({k: v[:n] for k, v in wind.items()} if wind else {}),
+            **{k: v[:n] for k, v in waves.items()}, **({k: v[:n] for k, v in wind.items()} if wind else {}), **(stream(water, begin, n) or {}),
             "light": [[x["sunrise"], x["sunset"]] for x in daylight.days(*point, now, 2)], "tide": t}
+
+
+ARROWS = """<h3>Arrows on the picture</h3>
+<p>They show which way the wind, the waves and the tide's stream move at the hour shown. Every arrow points the way something moves. The words name where the wind and waves come from, as weather forecasts do, so wind from the west has an arrow that points east. The arrows are for open water. They do not show rip currents or the water at the edge.</p>
+<p>We compared the wave direction with buoys in the open sea only. It was within 30 degrees on 89 days in 100. The stream is what the tide alone does, worked out from a model of the sea. We found no measurements to test it. Wind and waves move the water too.</p>
+"""
+def write_weather(out: Path, now: datetime | None = None) -> int:
+    """<out>/<id>.json, the next days' weather by the hour at each water with a section, in the form of a place's own
+    file (hourly.write), which preview/hours.js draws. Its chance of rain is not read. How many were written; never raises."""
+    shutil.rmtree(out, ignore_errors=True)
+    now = now or datetime.now(UTC)
+    part, waves = _doc.get("wind") if on() else None, _doc.get("waves")
+    try:
+        if not part or not waves or "run" not in part or (now - datetime.fromisoformat(part["made_at"])).total_seconds() > WIND_KEEP_H * 3600:
+            return 0
+        out.mkdir(parents=True)
+        begun, n, places = datetime.fromtimestamp(part["start"], UTC), 0, cells()
+        hours = (midnight(begun + timedelta(days=6, hours=12)) - part["start"]) // 3600   # six whole local days
+        head = {"made_at": part["made_at"], "start": begun.strftime("%Y-%m-%dT%H:%MZ"), "hours": hours,
+                "coarse_from": part["coarse_from"], "runs": {"near": part["run"]}}
+        for water, v in part["waters"].items():
+            if water not in waves["waters"] or water not in places:
+                continue
+            kmh = {name: [None if x is None else round(x * 1.609344, 1) for x in v[k]] for name, k in (("wind", "w"), ("gust", "g"))}
+            (out / f"{water}.json").write_text(json.dumps(
+                {"schema": WEATHER_SCHEMA, "id": water, **head, "light": daylight.days(*(places[water][3:5] or places[water][:2]), begun, 7),
+                 "hourly": {**kmh, "from": v["f"], "air": v["a"], "cloud": v["c"], "uv": v["u"], "rain": v["r"], "chance": []},
+                 "credit": hourly.CREDIT}, ensure_ascii=False, separators=(",", ":")))
+            n += 1
+        return n
+    except Exception as e:  # noqa: BLE001 - weather beside the record must not sink the build
+        log.warning("beach weather not written: %s", e)
+        shutil.rmtree(out, ignore_errors=True)
+        return 0
+
+
+# Drawn by the script on a place's own page (preview/hours.js), told that there is no pollution forecast or water estimate.
+WEATHER_HEAD = '<link rel="stylesheet" href="preview/hours.css">'
+WEATHER = """<section class="co co-weather" id="weather" aria-labelledby="wx-h" hidden>
+<h2 id="wx-h">Weather by the hour, six days ahead</h2>
+<div data-weather="{water}"></div>
+</section>"""
+WEATHER_SCRIPT = """<script src="preview/hours.js"></script><script>(() => {
+  const s = document.getElementById('weather'), el = s && s.querySelector('[data-weather]'); if (!el || !window.SwimHours) return;
+  const id = el.dataset.weather;
+  const read = () => fetch('water/hours/' + encodeURIComponent(id) + '.json').then(r => r.ok ? r.json() : null).then(d => {
+    const doc = d && d.id === id ? SwimHours.fromNow(d, Date.now()) : null; if (!doc) return;
+    s.hidden = false; SwimHours.draw(el, doc, { sea: true, hour: 0, dates: [], answer: () => null, onHour: () => {} });
+  }).catch(() => { s.hidden = true; });
+  read();
+})();</script>"""
+
+
+def weather(water: str) -> str:
+    """The six days' weather for the page, or "" where the build holds none. Hidden until its script has the figures."""
+    held = on() and water in ((_doc.get("wind") or {}).get("waters") or {}) and "run" in _doc["wind"]
+    return WEATHER.format(water=escape(water, quote=True)) if held else ""
 
 
 POINTS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
@@ -322,20 +443,48 @@ WIND_CREDIT = ('Wind: contains Met Office data © Crown copyright, from <a href=
                '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.')
 
 
-def section(water: str, at: tuple[float, float] | None, now: datetime, nation: str = "england") -> str:
+def picture(water: str, name: str) -> tuple[dict | None, str]:
+    """What the page's script needs to draw on the picture, and the picture; None and "" where the water has none."""
+    p = beach_pictures.of(water)
+    if not p:
+        return None, ""
+    d, (x, y), w, h = date.fromisoformat(p["date"]), p["at"], beach_pictures.W, beach_pictures.H
+    return {"tilt": p["tilt"], "spots": p["spots"], "at": p["at"]}, f'''<figure class="co-pic"><div class="co-frame"><img src="{beach_pictures.FOLDER}/{escape(water)}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="Satellite picture of {escape(name)} and the sea off it, north at the top">
+<div class="co-over" aria-hidden="true"></div><span class="co-here" style="left:{x / w:.1%};top:{y / h:.1%}"></span><span class="co-scale" aria-hidden="true">1 km</span></div>
+<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.</figcaption></figure>'''
+
+
+def credits(water: str) -> list[str]:
+    """The credits for the section's figures and picture, for the page's Sources: in view there without opening anything."""
+    p, wind = beach_pictures.of(water), "w" in ((_doc.get("wind") or {}).get("waters") or {}).get(water, {})
+    return [f'<p class="small">{CREDIT}{" " + WIND_CREDIT if wind else ""}</p>',
+            *([f'<p class="small">Satellite picture: contains modified Copernicus Sentinel data {p["date"][:4]}.</p>'] if p else [])]
+
+
+def section(water: str, at: tuple[float, float] | None, now: datetime, nation: str = "england", near: list[dict] | None = None,
+            name: str = "this beach") -> str:
     """The section above a water's tiles, or "" while the switch is off or there is nothing for it. The words for the
     hour the page was built are in the HTML, with that hour named; the page's script draws the rest and moves it to the
-    reader's hour."""
+    reader's hour. near: the other waters near it (water_pages.nearby), nearest first; those with waves are listed."""
+    from dipcast.water_pages import NATIONS   # it imports this module
     f = figures(water, at, now) if on() else None
     if f is None:
         return ""
+    begin, waves = f["start"], _doc["waves"]
+    f["high"] = day_highest(f["h"], begin)
+    f["near"] = [[w["name"], w["id"], w["said"], got] for w in near or []
+                 if (g := _from(waves, w["id"], ("h",), begin)) and (got := day_highest(g["h"], begin))[0] is not None]
+    f["pic"], pic = picture(water, name)
+    high = '<p class="co-where" data-high hidden></p>' if f["high"][0] is None else f'<p class="co-where" data-high>Highest waves today, 07:00 to 19:00: about {f["high"][0]:.1f} m.</p>'
     k = int((now.timestamp() - f["start"]) // 3600)
     hour, run, t = datetime.fromtimestamp(f["start"] + 3600 * k, UK), date.fromisoformat(f["run"]), f["tide"]
     where = "less than 1 km" if f["km"] < 1 else f"about {f['km']:.0f} km"
     wind = "w" in f and None not in (f["w"][k], f["f"][k], f["g"][k])
-    big = "Hardly any waves" if f["h"][k] < 0.05 else f"Waves about {f['h'][k]:.1f} m"
-    blow = (f"Wind {f['w'][k]} mph from the {POINTS[round(f['f'][k] / 45) % 8]}, gusts to {f['g'][k]} mph." if wind
-            else "We could not read the wind.")
+    # The hour's figures, each with one line under it; the script moves them. Without it they are the build's hour.
+    marks = [("waves", "Waves, about", "Hardly any" if f["h"][k] < 0.05 else f"{f['h'][k]:.1f} m", ""),
+             ("wind", "Wind", f"{f['w'][k]} mph", f"from the {POINTS[round(f['f'][k] / 45) % 8]}, gusts to {f['g'][k]}") if wind
+             else ("wind", "Wind", "Not known", "We could not read the wind.")]
+    figs = "".join(f'<div data-fig="{key}"><dt>{name}</dt><dd>{value}</dd><dd class="co-sub">{sub}</dd></div>' for key, name, value, sub in marks)
     buoys = ("It forecast waves too low in Weymouth Bay, off Chesil Beach and in Start Bay. The buoys float up to 10 km out, so they do not test the waves on the beach." if nation == "england" else
              "All of those buoys are in England. We have not tested the waves here.")
     tide_words = (f'<p>The times are for the {escape(t["gauge"])} tide gauge, {t["km"] / 1.609344:.0f} miles away in a straight '
@@ -345,43 +494,54 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
                   '<a href="https://easytide.admiralty.co.uk/">Admiralty EasyTide</a> has official times.</p>')
     data = escape(json.dumps(f, separators=(",", ":"), ensure_ascii=False), quote=True)
     return f'''<section class="co" id="by-the-hour" aria-labelledby="co-h" data-co="{data}">
-<div class="co-top"><h2 id="co-h">Waves and wind by the hour</h2><span class="co-kind">Predicted</span></div>
-<div class="co-days" role="group" aria-label="Day" hidden></div>
-<div class="co-say"><p class="co-when">{hour:%a} {hour.day} {hour:%b}, {hour:%H:%M}</p><p class="co-big">{big}</p><p class="co-line">{blow}</p></div>
-<p class="co-where">In open water, {where} from the beach. Waves can be higher or lower where you get in.</p>
+<div class="co-top"><h2 id="co-h">Waves and wind</h2><div class="co-days" role="group" aria-label="Day" hidden></div></div>
+<div class="co-view">{pic}<div class="co-tell">
+<p class="co-now"><span class="co-when">{hour:%a} {hour.day} {hour:%b}, {hour:%H:%M}</span> <span class="co-kind">Predicted</span></p>
+<dl class="co-figs">{figs}</dl>
+<p class="co-where" data-swell hidden></p>
 <div class="co-strip" hidden></div>
-<details class="co-all" hidden><summary>Every hour in a table</summary><div class="co-hours" tabindex="0" role="region" aria-label="Every hour in a table, scrolls sideways"></div></details>
-<details class="co-more"><summary>What this means and how far to trust it</summary>
+{high}
+<p class="co-where">Open water, {where} from the beach. Waves can be higher or lower where you get in. Forecast made {run:%a} {run.day} {run:%b}.</p>
+</div></div>
+<div class="co-folds"><details class="co-all" hidden><summary>Every hour</summary><div class="co-hours" tabindex="0" role="region" aria-label="Every hour in a table, scrolls sideways"></div></details>
+<details class="co-near" hidden></details>
+<details class="co-more"><summary>How far to trust it</summary><div>
 <h3>Waves</h3>
 <p>The height is the average of the highest third of the waves. Some waves will be higher, and now and then one is about twice as high. The gap is the average time from one wave to the next. Long swell has 10 seconds or more between waves. It carries more energy than choppy waves of the same height.</p>
 <p>The figure is for a square of sea 1.5 km wide. It does not show how waves break on the beach, or where rip currents are. A harbour or a sheltered bay can be calmer.</p>
 <p>We compared past forecasts with 36 wave buoys. The highest wave height between 07:00 and 19:00 was within 0.3 m, or a quarter, on 90 days in 100 for today and 86 for tomorrow. {buoys} The forecast for the day after tomorrow just missed our mark, so we leave it out.</p>
 <h3>Wind</h3>
 <p>Wind blowing from the land out to sea can make the water look calm, and can push swimmers, boards and inflatables away from the beach. Check which way it blows when you arrive. We have not tested these wind figures at beaches.</p>
-<h3>Tide</h3>
+{ARROWS if pic else ""}<h3>Tide</h3>
 {tide_words}
+<h3>Who says what</h3>
+<p>The Met Office forecasts the waves and wind. The rest of this page is what {escape(NATIONS[nation]["agency"])} publishes, with dates, and any line SwimSignal has worked out itself, which says so.</p>
+<h3>The chart</h3>
+<p>The grey parts are before sunrise and after sunset.</p>
 <h3>Before you go in</h3>
 <p>These figures do not say if it is safe to swim. Read the signs and look at the sea. <a href="https://rnli.org/safety/choose-your-activity/swimming-at-the-beach">The RNLI's advice on swimming at the beach</a>. If someone is in trouble, call 999 and ask for the Coastguard.</p>
-</details>
-<p class="small co-credit">Forecast of {run:%a} {run.day} {run:%b}. {CREDIT}{" " + WIND_CREDIT if wind else ""}</p>
+</div></details></div>
 </section>'''
 
 
 STYLE = """<style>
   /* Waves and wind by the hour (coast_hours.py; docs/DESIGN.md). Ink and water only: no colour says good or bad. */
-  section.co { margin:8px 0 16px; padding:20px; background:var(--card); border:1px solid var(--line); border-radius:18px; min-width:0; }
+  section.co { margin:20px 0 40px; min-width:0; }
+  section.co-weather { padding:20px; background:var(--card); border:1px solid var(--line); border-radius:18px; }
   .co-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
   main.doc.wide section.co .co-top h2 { margin:0; padding:0; border:0; }
-  .co-kind { padding:2px 10px; border:1.5px dashed var(--brand); border-radius:999px; font-size:var(--fs-note); font-weight:600; }
-  .co-days { display:flex; gap:8px; margin:0 0 16px; } .co-days[hidden], .co-strip[hidden] { display:none; }
+  p.co-now { margin:0 0 10px; color:var(--muted); font-size:var(--fs-note); } .co-now .co-when { color:var(--ink); font-weight:600; }
+  .co-figs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:16px; margin:0; } .co-figs dt { color:var(--muted); font-size:var(--fs-note); }
+  .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
+  .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
   .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:none; color:inherit;
     font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
-  .co-say p { margin:0; } .co-when, p.co-where { color:var(--muted); font-size:var(--fs-note); }
-  p.co-big { margin:2px 0 4px; font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.15; font-variant-numeric:tabular-nums; }
-  p.co-where { margin:8px 0 0; }
+  p.co-where { color:var(--muted); font-size:var(--fs-note); }
+  p.co-where { margin:6px 0 0; text-wrap:pretty; }
   .co-strip { margin:20px 0 4px; } .co-name { margin:0 0 4px; font-size:var(--fs-note); font-weight:600; }
-  .co-plot { position:relative; height:128px; margin:0 14px; }
+  .co-plot { position:relative; height:128px; margin:0 14px; cursor:pointer; }
   .co-plot svg { position:absolute; inset:24px 0 0; width:100%; height:104px; overflow:visible; }
   .co-night { fill:var(--ink); opacity:.07; } .co-fill { fill:var(--brand); opacity:.16; }
   .co-curve { fill:none; stroke:var(--brand); stroke-width:2; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; }
@@ -394,17 +554,39 @@ STYLE = """<style>
   .co-slide::-moz-range-thumb { box-sizing:border-box; width:28px; height:28px; border:3px solid var(--card); border-radius:50%; background:var(--ink); box-shadow:0 0 0 1px var(--ink); }
   .co-axis { display:flex; justify-content:space-between; margin:0 14px; color:var(--muted); font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   .co-axis span { width:0; display:flex; justify-content:center; }
-  section.co details { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
-  section.co summary { min-height:44px; display:list-item; line-height:44px; font-weight:600; cursor:pointer; }
+  /* Three folds in one row, each its own small button; the one that is open takes the row under them. */
+  .co-folds { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; } .co-folds details { flex:none; min-width:0; } .co-folds details[open] { flex:1 0 100%; order:1; }
+  .co-folds summary { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:999px; font-size:var(--fs-note); font-weight:600; cursor:pointer; list-style:none; }
+  .co-folds summary::-webkit-details-marker { display:none; } .co-folds summary::after { content:"+"; font-weight:400; } .co-folds details[open] > summary::after { content:"\\2212"; }
+  .co-folds details[open] > summary { background:var(--ink); border-color:var(--ink); color:var(--card); margin-bottom:12px; }
+  .co-near ul { list-style:none; margin:0; padding:0; } .co-near p { margin:8px 0 4px; }
+  .co-near li { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .co-plot:not(:has(.co-turn)) { height:104px; } .co-plot:not(:has(.co-turn)) svg { top:0; }
+  .co-near li span { grid-column:1; color:var(--muted); font-size:var(--fs-note); } .co-near li b { grid-column:2; grid-row:1 / 3; align-self:center; font-variant-numeric:tabular-nums; }
+  section.co-weather details { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
+  section.co-weather summary { min-height:44px; display:list-item; line-height:44px; font-weight:600; cursor:pointer; }
   section.co details h3 { margin:16px 0 6px; } section.co details p { max-width:720px; }
+  .co-near[hidden], .co-all[hidden] { display:none; }
   .co-hours { position:relative; overflow-x:auto; }
   .co-hours table { border-collapse:collapse; font-size:var(--fs-note); font-variant-numeric:tabular-nums; }
   .co-hours th, .co-hours td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:center; white-space:nowrap; }
   .co-hours th[scope=row] { position:sticky; left:0; background:var(--card); text-align:left; }
-  p.co-credit { margin:12px 0 0; }
-  @media (max-width: 619px) { section.co { padding:16px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
-    .co-plot { height:148px; } .co-plot svg { top:44px; } section.co summary { line-height:1.4; padding:12px 0; } }
-  @media print { .co-days, .co-strip, .co-all { display:none; } }
+  /* The picture: white marks on a dark edge, so they read on any sea or land. */
+  .co-pic { margin:0 0 16px; } .co-frame { position:relative; aspect-ratio:900 / 640; overflow:hidden; border-radius:12px; background:#14343b; color:#fff; }
+  .co-frame img, .co-over, .co-over svg { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; margin:0; border-radius:0; }
+  .co-over path { fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; } .co-over path.halo { stroke:rgba(4, 28, 34, .6); stroke-width:15; }
+  .co-tag { position:absolute; transform:translateX(-50%); padding:3px 8px; border-radius:8px; background:rgba(4, 28, 34, .82); text-align:center;
+    font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
+  .co-tag.above { transform:translate(-50%, -100%); }
+  .co-here { position:absolute; width:16px; height:16px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px rgba(4, 28, 34, .8), inset 0 0 0 2px rgba(4, 28, 34, .8); }
+  .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:12px; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
+  .co-pic figcaption { margin:8px 0 0; color:var(--muted); font-size:var(--fs-note); line-height:1.45; }
+  @media (min-width: 900px) { .co-view:has(.co-pic) { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); column-gap:28px; align-items:start; } }
+  @media (max-width: 619px) { section.co-weather { padding:16px; } .co-figs { gap:12px; } .co-figs dd { font-size:22px; } .co-figs dd.co-sub { font-size:var(--fs-meta); } .co-days button { padding:0 12px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
+    .co-pic { margin:0 -16px 12px; } .co-frame { border-radius:0; } .co-pic figcaption { margin:6px 16px 0; } .co-tag { padding:2px 7px; font-size:12px; line-height:1.2; }
+    .co-plot { height:148px; } .co-plot svg { top:44px; } section.co-weather summary { line-height:1.4; padding:12px 0; } }
+  .co-weather[hidden] { display:none; } main.doc.wide .co-weather > h2 { margin:0 0 12px; padding:0; border:0; } main.doc.wide .co-weather h3 { margin:0; font-size:17px; }
+  @media print { .co-days, .co-strip, .co-all, .co-near { display:none; } }
 </style>"""
 
 
@@ -417,20 +599,40 @@ SCRIPT = r"""<script>(() => {
   const point = d => from[Math.round(d / 45) % 8], num = v => v === null || v === undefined ? '\u2013' : v;
   const now = Math.floor((Date.now() / 1000 - f.start) / 3600);
   if (now >= f.hours) {
-    $('.co-when').textContent = 'These figures have passed'; $('.co-big').textContent = 'Reload for new ones';
-    $('.co-line').textContent = ''; return;
+    $('.co-now').textContent = 'These figures have passed. Reload for new ones.'; $('.co-figs').textContent = ''; $('[data-swell]').hidden = true; return;
   }
   const at = k => f.start + 3600 * k, first = Math.max(0, now), days = [];
   for (let k = 0; k < f.hours; k++) { const d = date(at(k)); if (!days.length || days[days.length - 1].d !== d) days.push({ d, a: k }); days[days.length - 1].b = k; }
   const waves = k => f.h[k] < 0.05 ? 'Hardly any waves' : 'Waves about ' + f.h[k].toFixed(1) + ' m';
   const wind = k => f.w && f.w[k] !== null ? 'Wind ' + f.w[k] + ' mph from the ' + point(f.f[k]) + ', gusts to ' + f.g[k] + ' mph.' : 'We could not read the wind.';
-  const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + '. ';
+  const stream = k => !f.c ? '' : f.b[k] === null ? ' The tide\'s stream hardly moves.' : ' The tide\'s stream moves ' + point(f.b[k]) + ' at ' + f.c[k].toFixed(1) + ' mph.';
+  // The marks on the picture: a bearing's angle on it is the bearing less the picture's own tilt. Wind and waves are named
+  // by where they come from, so their marks point the other way; the stream's bearing is already where it goes.
+  const ARROW = 'M0 48V-44M-26 -18L0 -46L26 -18', CREST = 'M-46 30Q0 8 46 30M-46 4Q0 -18 46 4M-46 -22Q0 -44 46 -22';
+  const paint = () => { const box = $('.co-over'); if (!box || !f.pic) return; const k = hour, m = [];
+    if (f.h[k] >= 0.05 && f.d[k] !== null) m.push(['Waves', f.h[k].toFixed(1) + ' m', f.d[k] + 180, CREST]);
+    if (f.w && f.w[k] !== null && f.f[k] !== null) m.push(['Wind', f.w[k] + ' mph', f.f[k] + 180, ARROW]);
+    if (f.c && f.b[k] !== null) m.push(['Tide\'s stream', f.c[k].toFixed(1) + ' mph', f.b[k], ARROW]);
+    const set = m.slice(0, f.pic.spots.length).map((x, i) => [...x, f.pic.spots[i]]);
+    box.innerHTML = '<svg viewBox="0 0 900 640">' + set.map(([, , to, d, [x, y]]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + Math.round(to - f.pic.tilt) + ')"><path class="halo" d="' + d + '"/><path d="' + d + '"/></g>').join('') + '</svg>'
+      + set.map(([name, said, , , [x, y]]) => { const [rx, ry] = f.pic.at, dx = Math.abs(rx - x), above = dx < 125 && ry - y > 30 && ry - y < 190 && y > 160
+          && !f.pic.spots.some(([a, b]) => Math.abs(a - x) < 230 && b < y && y - b < 340);   // the ring would be under the words
+        return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join(''); };
+  const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + (f.d[k] === null ? '' : ', from the ' + point(f.d[k])) + '. ';
+  // The same in figures: a name, the figure and one line under it. Every word here is the script's own, never a name read from the page.
+  const figs = k => { const calm = f.h[k] < 0.05, out = [['Waves, about', calm ? 'Hardly any' : f.h[k].toFixed(1) + ' m',
+      calm ? '' : [f.d[k] === null ? '' : 'from the ' + point(f.d[k]), f.p[k] === null ? '' : 'every ' + f.p[k] + ' seconds'].filter(Boolean).join(', ')]];
+    out.push(f.w && f.w[k] !== null ? ['Wind', f.w[k] + ' mph', 'from the ' + point(f.f[k]) + ', gusts to ' + f.g[k]] : ['Wind', 'Not known', 'We could not read the wind.']);
+    if (f.c) out.push(['Tide\'s stream', f.b[k] === null ? 'Hardly any' : f.c[k].toFixed(1) + ' mph', f.b[k] === null ? '' : 'moving ' + point(f.b[k])]);
+    return out; };
   let hour = first, day = days.findIndex(d => hour <= d.b), slide;
   const say = () => {
-    $('.co-when').textContent = (hour === now ? 'Now, ' : days[day].d.replace(',', '') + ', ') + clock(at(hour));
-    $('.co-big').textContent = waves(hour); $('.co-line').textContent = gap(hour) + wind(hour);
-    const x = (hour - days[day].a) / (days[day].b - days[day].a + 1) * 240, m = $('.co-mark'); m.setAttribute('x1', x); m.setAttribute('x2', x);
-    slide.value = hour - days[day].a; slide.setAttribute('aria-valuetext', clock(at(hour)) + ', ' + waves(hour) + '. ' + gap(hour) + wind(hour));
+    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
+    $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
+    const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
+    swell.textContent = long ? 'Long swell ' + f.s[hour].toFixed(1) + ' m, every ' + f.q[hour] + ' seconds.' : '';
+    paint(); const x = (hour - days[day].a) / (days[day].b - days[day].a + 1) * 240, m = $('.co-mark'); m.setAttribute('x1', x); m.setAttribute('x2', x);
+    slide.value = hour - days[day].a; slide.setAttribute('aria-valuetext', clock(at(hour)) + ', ' + waves(hour) + '. ' + gap(hour) + wind(hour) + stream(hour));
   };
   const draw = () => {
     const { a, b } = days[day], n = b - a + 1, X = t => (t - at(a)) / (3600 * n) * 240;
@@ -440,22 +642,34 @@ SCRIPT = r"""<script>(() => {
     const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), end = pts[pts.length - 1][0].toFixed(1);
     const sun = f.light[day], mins = h => (h.slice(0, 2) * 60 + +h.slice(3)) / 1440 * 240;
     const night = sun ? '<rect class="co-night" y="0" height="100" x="0" width="' + mins(sun[0]) + '"/><rect class="co-night" y="0" height="100" x="' + mins(sun[1]) + '" width="' + (240 - mins(sun[1])) + '"/>' : '';
+    const high = f.high[day];
+    $('[data-high]').hidden = high == null; if (high != null) $('[data-high]').textContent = 'Highest waves ' + (day === today ? 'today' : 'tomorrow') + ', 07:00 to 19:00: about ' + high.toFixed(1) + ' m.';
     const turns = f.tide ? f.tide.times.filter(t => t[0] >= at(a) && t[0] < at(b + 1)).map(t => { const x = X(t[0]) / 2.4;
-      return '<span class="co-turn' + (x < 12 ? ' first' : x > 88 ? ' last' : '') + '" style="left:' + x.toFixed(1) + '%"><b>' + (t[1] === 'high' ? 'High' : 'Low') + '</b> ' + clock(t[0]) + '</span>'; }).join('')
-      : '<span class="co-turn first" style="left:0">Highest that day: ' + Math.max(...f.h.slice(a, b + 1)).toFixed(1) + ' m</span>';
-    const name = curve ? 'Tide at the ' + f.tide.gauge + ' gauge' : 'Wave height through the day' + (f.tide ? ', and high water at the ' + f.tide.gauge + ' gauge' : '');
+      return '<span class="co-turn' + (x < 12 ? ' first' : x > 88 ? ' last' : '') + '" style="left:' + x.toFixed(1) + '%"><b>' + (t[1] === 'high' ? 'High' : 'Low') + '</b> ' + clock(t[0]) + '</span>'; }).join('') : '';
+    const name = curve ? 'Tide at the ' + f.tide.gauge + ' gauge' : 'Wave height' + (f.tide ? ', and high water at the ' + f.tide.gauge + ' gauge' : '');
     $('.co-strip').innerHTML = '<p class="co-name"></p><div class="co-plot"><svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">' + night
       + '<path class="co-fill" d="' + line + 'L' + end + ' 100L0 100Z"/><path class="co-curve" d="' + line + '"/><line class="co-mark" y1="0" y2="100"/></svg>' + turns + '</div>'
       + '<input class="co-slide" type="range" min="0" step="1" aria-label="Hour" max="' + (n - 1) + '"><div class="co-axis" aria-hidden="true">'
       + ['00:00', '06:00', '12:00', '18:00', '24:00'].map(h => '<span>' + h + '</span>').join('') + '</div>';
-    $('.co-name').textContent = name + (sun ? '. Shaded before sunrise at ' + sun[0] + ' and after sunset at ' + sun[1] + '.' : '');
+    $('.co-name').textContent = name;
     slide = $('.co-slide');
     slide.addEventListener('input', () => { hour = Math.max(first, a + +slide.value); say(); });
+    // Pointing at an hour reads it and a click or a tap picks it, as the slider does. Hours gone by are neither.
+    const plot = $('.co-plot'), under = e => { const r = plot.getBoundingClientRect(), k = a + Math.floor((e.clientX - r.left) / r.width * n); return k < first || k > b ? null : { k, x: r.left + (k - a) / n * r.width, y: r.top }; };
+    plot.addEventListener('click', e => { const p = under(e); if (p) { slide.value = p.k - a; slide.dispatchEvent(new Event('input')); } });
+    if (window.Marks && Marks.over) Marks.over(plot, e => { const p = under(e); return p && { ...p, words: [clock(at(p.k)), waves(p.k), wind(p.k).replace(/( mph)?\.$/, '')].join('\n') }; }, { tap: false });
     const ks = []; for (let k = Math.max(a, first); k <= b; k++) ks.push(k);
     const row = (t, v) => '<tr><th scope="row">' + t + '</th>' + ks.map(k => '<td>' + v(k) + '</td>').join('') + '</tr>';
     $('.co-hours').innerHTML = '<table><thead><tr><th scope="row">Time</th>' + ks.map(k => '<th scope="col">' + clock(at(k)) + '</th>').join('') + '</tr></thead><tbody>'
       + row('Waves, m', k => f.h[k].toFixed(1)) + row('Gap, seconds', k => num(f.p[k])) + row('Waves from', k => f.d[k] === null ? '\u2013' : point(f.d[k]))
-      + (f.w ? row('Wind, mph', k => num(f.w[k])) + row('Gusts, mph', k => num(f.g[k])) + row('Wind from', k => f.f[k] === null ? '\u2013' : point(f.f[k])) : '') + '</tbody></table>';
+      + (f.w ? row('Wind, mph', k => num(f.w[k])) + row('Gusts, mph', k => num(f.g[k])) + row('Wind from', k => f.f[k] === null ? '\u2013' : point(f.f[k])) : '')
+      + (f.c ? row('Stream, mph', k => f.c[k].toFixed(1)) + row('Stream moves', k => f.b[k] === null ? 'hardly' : point(f.b[k])) : '') + '</tbody></table>';
+    const near = f.near.filter(w => w[3][day] != null), box = $('.co-near'); box.hidden = !near.length; box.textContent = '';
+    if (near.length) { const h = document.createElement('summary'), ul = document.createElement('ul'), p = document.createElement('p');
+      h.textContent = 'Nearby beaches'; p.className = 'small'; p.textContent = 'Waves ' + (day === today ? 'today' : 'tomorrow') + ', nearest first. Each is the highest from 07:00 to 19:00 in open water off that beach.';
+      for (const w of near) { const li = document.createElement('li'), a = document.createElement('a'), m = document.createElement('span'), v = document.createElement('b');
+        a.href = 'water/' + encodeURIComponent(w[1]) + '/'; a.textContent = w[0]; m.textContent = w[2]; v.textContent = w[3][day] < 0.05 ? 'Hardly any' : 'About ' + w[3][day].toFixed(1) + ' m'; li.append(a, m, v); ul.append(li); }
+      box.append(h, ul, p); }
     for (const [i, x] of [...$('.co-days').children].entries()) x.setAttribute('aria-pressed', i === day);
     say();
   };

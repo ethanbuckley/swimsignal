@@ -141,7 +141,7 @@ def test_an_answer_cut_short_is_counted_though_not_read(om):
 # ------------------------------------------------------------------ the floors
 def test_a_day_of_builds_every_30_minutes_asks_each_cell_by_its_floor_not_each_build(om, monkeypatch):
     """48 builds 30 minutes apart over one UTC day: the spots' cells are asked for every 2 hours
-    (12 times), the click-anywhere cells every 12 hours (twice). The ledger adds up to that."""
+    (12 times), the click-anywhere cells every 18 hours (twice: at 00:00 and 18:00). The ledger adds up to that."""
     fake = om()
     bap = _bap()
     clock = {"t": pd.Timestamp("2026-10-17T00:00:30Z").timestamp()}
@@ -172,36 +172,37 @@ def test_a_day_of_builds_every_30_minutes_asks_each_cell_by_its_floor_not_each_b
 
 
 def test_the_floors_fit_the_free_tier_at_a_build_every_30_minutes():
-    """The day's most at a build every 30 minutes, with 16 Oct 2026's counts: 332 spot cells, about
-    1,270 click-anywhere cells the spots do not share, 105 weather points, 320 Scottish cells. The
+    """The day's most at a build every 30 minutes, with 23 Dec 2026's counts: 425 spot cells, about
+    1,230 click-anywhere cells the spots do not share, 142 weather points, 320 Scottish cells. The
     weather can be asked for once more when the local day turns. And the soil moisture the river E. coli
     estimate reads: at most soil.MAX_ATTEMPTS calls per river spot cell per UTC day (one, and one retry after a
-    failure; soil.fetch), 62 cells on 26 Oct 2026."""
-    day = rainfall.planned_day(332, 1270, 105, 320, 62, **_floors())
-    assert day["by"] == {"spots": 3984, "anypoint": 2540, "weather": 945, "scotland": 1280, "soil": 124}
-    assert day["calls"] == 8873 and day["spare"] == 127
+    failure; soil.fetch), 80 cells. The counts are written here by hand: they go stale as spots are added,
+    and the build log's ledger says what was asked."""
+    day = rainfall.planned_day(425, 1230, 142, 320, 80, **_floors())
+    assert day["by"] == {"spots": 5100, "anypoint": 1640, "weather": 710, "scotland": 640, "soil": 160}
+    assert day["calls"] == 8250 <= rainfall.PLANNED_DAY_CALLS and day["spare"] == 750
     assert day["calls"] <= rainfall.DAILY_CALLS < 10_000
 
 
 def test_the_planned_hour_and_month_fit_the_free_tier():
     """Open-Meteo's free tier has an hourly cap (5,000), a minute cap (600) and a monthly one (300,000) beside the
     daily one; planned_day is a day only. Only the day is enforced in the code; the month follows from the day's
-    ration; the hour and the minute are not enforced (rainfall.py). The hour, bounded from the floors: 2,588 for
-    any number of builds; for the cron's two builds an hour, 1,898 with the per-build caps and 4,966 with every
-    build asking for everything (the review of 27 Oct 2026 made that 4,302 without the ensemble's 332 cells)."""
+    ration; the hour and the minute are not enforced (rainfall.py). The hour, bounded from the floors: 2,844 for
+    any number of builds; for the cron's two builds an hour, 2,594 with the per-build caps and 5,404 (over the
+    hourly cap, but only if the floors and caps were ignored) with every build asking for everything."""
     from dipcast import scottish_shadow
     from dipcast.ingest import soil
     assert 31 * rainfall.DAILY_CALLS == 279_000 < rainfall.FREE_MONTH_CALLS
-    assert 31 * rainfall.planned_day(332, 1270, 105, 320, 62, **_floors())["calls"] == 275_063
-    h = rainfall.planned_hour(332, 1270, 105, 320, 62, 332, anypoint_per_build=_bap().RAIN_CELLS_PER_BUILD,
+    assert 31 * rainfall.planned_day(425, 1230, 142, 320, 80, **_floors())["calls"] == 255_750
+    h = rainfall.planned_hour(425, 1230, 142, 320, 80, 425, anypoint_per_build=_bap().RAIN_CELLS_PER_BUILD,
                               scotland_per_build=scottish_shadow.RAIN_CELLS_PER_BUILD, soil_attempts=soil.MAX_ATTEMPTS)
-    assert h["any_builds"] == 332 + 1270 + 2 * 105 + 320 + 124 + 332 == 2588 < rainfall.FREE_HOUR_CALLS
-    assert h["by_scheduled"] == {"spots": 332, "anypoint": 600, "weather": 210, "scotland": 300, "soil": 124, "ensemble": 332}
-    assert h["scheduled"] == 1898
-    assert h["scheduled_crude"] == 2 * (332 + 1270 + 105 + 320 + 124 + 332) == 4966 < rainfall.FREE_HOUR_CALLS
-    # The minute is not bounded. Each step of a build alone asks for under 600 (spots 332, ensemble 332,
-    # click-anywhere 300, Scotland 150), but two steps back to back can pass it: a 429 is retried (_request).
-    assert max(332, 332, _bap().RAIN_CELLS_PER_BUILD, scottish_shadow.RAIN_CELLS_PER_BUILD) < rainfall.FREE_MINUTE_CALLS
+    assert h["any_builds"] == 425 + 1230 + 2 * 142 + 320 + 160 + 425 == 2844 < rainfall.FREE_HOUR_CALLS
+    assert h["by_scheduled"] == {"spots": 425, "anypoint": 1000, "weather": 284, "scotland": 300, "soil": 160, "ensemble": 425}
+    assert h["scheduled"] == 2594 < rainfall.FREE_HOUR_CALLS
+    assert h["scheduled_crude"] == 2 * (425 + 1230 + 142 + 320 + 160 + 425) == 5404
+    # The minute is not bounded. Each step of a build alone asks for under 600 (spots 425, ensemble 425,
+    # click-anywhere 500, Scotland 150), but two steps back to back can pass it: a 429 is retried (_request).
+    assert max(425, 425, _bap().RAIN_CELLS_PER_BUILD, scottish_shadow.RAIN_CELLS_PER_BUILD) < rainfall.FREE_MINUTE_CALLS
 
 
 def _floors(*keep):
@@ -214,20 +215,20 @@ def _floors(*keep):
 
 
 def test_what_one_more_listed_spot_adds_to_the_planned_day():
-    """A spot whose cells the spots already ask for adds its weather point alone, 9 calls a day. Each
-    new cell adds the spots' 12 a day, less the 2 click-anywhere paid where it was one of its cells; a
+    """A spot whose cells the spots already ask for adds its weather point alone, 5 calls a day. Each
+    new cell adds the spots' 12 a day, less the 1.3 click-anywhere paid where it was one of its cells; a
     river spot in a new cell adds its soil, 2. The counts below are what planned_day gives when the
     spot is added to the counts, so the two can never disagree."""
     f = _floors("anypoint_refresh_h", "weather_refresh_h", "soil_attempts")
-    assert rainfall.new_spot_calls(0, 0, False, **f) == 9
-    assert rainfall.new_spot_calls(1, 1, True, **f) == 9 + 12 - 2 + 2 == 21
-    assert rainfall.new_spot_calls(1, 0, False, **f) == 21   # a pin cell with no overflow in it
-    base = rainfall.planned_day(332, 1270, 105, 320, 62, **_floors())["calls"]
+    assert rainfall.new_spot_calls(0, 0, False, **f) == 5
+    assert rainfall.new_spot_calls(1, 1, True, **f) == pytest.approx(5 + 12 - 24 / 18 + 2)
+    assert rainfall.new_spot_calls(1, 0, False, **f) == 17   # a pin cell with no overflow in it
+    base = rainfall.planned_day(425, 1230, 142, 320, 80, **_floors())["calls"]
     for new, from_anypoint, soil_cell in ((0, 0, False), (1, 1, True), (4, 4, True), (15, 15, True)):
-        after = rainfall.planned_day(332 + new, 1270 - from_anypoint, 106, 320, 62 + soil_cell, **_floors())["calls"]
-        assert after - base == rainfall.new_spot_calls(new, from_anypoint, soil_cell, **f)
-    # Today's spare, 127 calls: 14 spots that share every cell, or 6 that each add one click-anywhere cell and a soil cell.
-    assert 127 // rainfall.new_spot_calls(0, 0, False, **f) == 14 and 127 // rainfall.new_spot_calls(1, 1, True, **f) == 6
+        after = rainfall.planned_day(425 + new, 1230 - from_anypoint, 143, 320, 80 + soil_cell, **_floors())["calls"]
+        assert after - base == pytest.approx(rainfall.new_spot_calls(new, from_anypoint, soil_cell, **f))
+    # 23 Dec 2026's spare, 750 calls: 150 spots that share every cell, or 42 that each add one click-anywhere cell and a soil cell.
+    assert 750 // rainfall.new_spot_calls(0, 0, False, **f) == 150 and 750 // rainfall.new_spot_calls(1, 1, True, **f) == 42
 
 
 def test_the_spots_rain_cells_are_their_own_and_their_upstream_overflows(monkeypatch):
@@ -262,7 +263,7 @@ def _weather_request(seen):
     return request
 
 
-def test_weather_is_asked_for_once_in_3_hours_and_only_for_spots_not_cached(om, tmp_path):
+def test_weather_is_asked_for_once_in_6_hours_and_only_for_spots_not_cached(om, tmp_path):
     bs = _build_site()
     seen, cache = [], tmp_path / "weather.json"
     spots = [{"id": "a", "name": "A", "lat": 54.0, "lon": -2.0}, {"id": "b", "name": "B", "lat": 54.1, "lon": -2.1}]
@@ -271,16 +272,16 @@ def test_weather_is_asked_for_once_in_3_hours_and_only_for_spots_not_cached(om, 
     assert bs.attach_weather(again, request=_weather_request(seen), cache=cache) == 3
     assert seen[1] == ["54.200"] and again[0]["weather"]["days"][0]["tmax"] == 12
     assert rainfall.calls_today()["by"] == {"weather": 3}
-    # Three hours on, all of them are asked for again.
+    # Six hours on, all of them are asked for again.
     d = json.loads(cache.read_text())
-    cache.write_text(json.dumps({**d, "fetched_at": time.time() - 3.1 * 3600}))
+    cache.write_text(json.dumps({**d, "fetched_at": time.time() - 6.1 * 3600}))
     bs.attach_weather([dict(s) for s in again], request=_weather_request(seen), cache=cache)
     assert len(seen[2]) == 3
 
     # A failed call leaves today's cached answer in place.
     def broken(url, params, timeout=30):
         raise RuntimeError("open-meteo request failed")
-    cache.write_text(json.dumps({**json.loads(cache.read_text()), "fetched_at": time.time() - 4 * 3600}))
+    cache.write_text(json.dumps({**json.loads(cache.read_text()), "fetched_at": time.time() - 7 * 3600}))
     late = [dict(s) for s in again]
     assert bs.attach_weather(late, request=broken, cache=cache) == 3 and late[2]["weather"]["days"][0]["sunset"] == "18:10"
     # One from another day is not used: its first day would be yesterday.

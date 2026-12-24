@@ -7,7 +7,7 @@
 //     never "within your limits";
 //   - places are in order of distance. No score, no winner, and nothing says a place is safe;
 //   - beaches have no pollution forecast and their warnings are not in any file this page reads, so they are listed
-//     apart, each to be checked on its own page.
+//     apart, each to be checked on its own page. Their waves reach today and tomorrow; wind, rain and air six days.
 (function () {
 'use strict';
 const RANK = { low: 0, moderate: 1, high: 2, 'very high': 3 };
@@ -47,6 +47,8 @@ function across(rows, asked) {
     air: col('air', a => Math.min(...a)), waves: col('waves', a => Math.max(...a)) };
 }
 
+const toMph = rows => rows.map(r => ({ ...r, wind: nil(r.wind) ? null : mph(r.wind), gust: nil(r.gust) ? null : mph(r.gust) }));
+
 // One limit. A known figure that breaks it is enough to be outside; being within needs every hour.
 function limit(out, figure, ok, say, name) {
   if (!nil(figure.v) && !ok(figure.v)) out.outside.push(say(figure.v));
@@ -70,7 +72,7 @@ function judge(x, L) {
     if (!(x.level in RANK)) out.unknown.push('risk level');
     else (RANK[x.level] <= RANK[L.level] ? out.within : out.outside).push(`${x.level} risk level`);
   }
-  weatherChecks(out, across(x.rows.map(r => ({ ...r, wind: nil(r.wind) ? null : mph(r.wind), gust: nil(r.gust) ? null : mph(r.gust) })), x.asked), L);
+  weatherChecks(out, across(toMph(x.rows), x.asked), L);
   const advice = x.unread ? 'SwimSignal has not read the official advice here.' : x.notice ? 'An official notice is held. Read it.' : 'No routine official advice is read for this place.';
   if (x.stale) return { ...out, state: 'unknown', said: 'Cannot say: this forecast is over eight hours old.', advice };
   const state = out.outside.length ? 'outside' : out.unknown.length || x.unread ? 'unknown' : 'within';
@@ -83,23 +85,22 @@ const ORDER = ['within', 'unknown', 'outside', 'advised'];
 // A place sits with its best day.
 const placeState = days => (days.some(d => d.state === 'advised') ? 'advised' : ORDER.find(s => days.some(d => d.state === s)) || 'unknown');
 
-// A beach, on one day, from the hours on its own page (coast_hours.py's figures: waves h, wind w and gusts g in mph,
-// from `start`). They reach today and tomorrow. No rain is published for a beach, and no pollution forecast is made.
-function judgeBeach(co, day, L, hours, stale) {
+// A beach, on one day. Wind, gusts, rain and air are rows from its hourly file (water/hours/<id>.json, six days, km/h,
+// read by journey.js as a place's own file is). Waves are from the hours on its page (data-co: h, from `start`), which
+// reach today and tomorrow. co: undefined where not asked for (the day is past the waves' reach), null where unread.
+// No pollution forecast is made for a beach.
+function judgeBeach(co, rows, day, L, hours, stale) {
   const out = { within: [], outside: [], unknown: [] };
-  const LATER = 'No wave or wind forecast for this day yet. Beach forecasts reach today and tomorrow.';
-  if (co === undefined) return { ...out, state: 'unknown', said: LATER };   // not asked for: the day is past their reach
-  const rows = !co ? [] : hours.map(hh => Math.round((ukTime(day, hh) - co.start) / 3600)).filter(k => k >= 0 && k < co.hours)
-    .map(k => ({ waves: co.h ? co.h[k] : null, wind: co.w ? co.w[k] : null, gust: co.g ? co.g[k] : null, rain: null, air: null }));
-  if (!rows.length) return { ...out, state: 'unknown', said: co ? LATER : 'No wave or wind forecast could be read.' };
-  const f = across(rows, hours.length);
-  if (L.waves) limit(out, f.waves, v => v <= L.waves, v => (v < 0.05 ? 'hardly any waves' : `waves to ${v.toFixed(1)} m`), 'waves');
-  weatherChecks(out, f, { ...L, rain: null, air: null });
   if (stale) return { ...out, state: 'unknown', said: 'Cannot say: this forecast is over eight hours old.' };
-  const gaps = [...out.unknown, !nil(L.rain) ? 'rain' : '', !nil(L.air) ? 'air temperature' : ''].filter(Boolean);
-  const said = out.outside.length ? `Outside your limits: ${out.outside.join(', ')}.`
-    : `${out.within.length ? `${out.within.join(', ')}.` : ''}${gaps.length ? ` No ${gaps.join(' or ')} figure for beaches.` : ''}`.trim();
-  return { ...out, state: out.outside.length ? 'outside' : gaps.length ? 'unknown' : 'within', said: said.charAt(0).toUpperCase() + said.slice(1) };
+  const waves = !co ? [] : hours.map(hh => Math.round((ukTime(day, hh) - co.start) / 3600)).filter(k => k >= 0 && k < co.hours)
+    .map(k => ({ waves: co.h ? co.h[k] : null }));
+  if (L.waves) limit(out, across(waves, hours.length).waves, v => v <= L.waves, v => (v < 0.05 ? 'hardly any waves' : `waves to ${v.toFixed(1)} m`), 'waves');
+  weatherChecks(out, across(toMph(rows), hours.length), L);
+  const later = L.waves && co !== null && out.unknown.includes('waves') ? ' Wave forecasts reach today and tomorrow only.' : '';
+  const gaps = out.unknown.length ? `No ${out.unknown.join(', ')} figure.${later}` : '';
+  const figures = out.within.join(', ');
+  const said = out.outside.length ? `Outside your limits: ${out.outside.join(', ')}.` : [figures && `${figures.charAt(0).toUpperCase()}${figures.slice(1)}.`, gaps].filter(Boolean).join(' ') || 'You set no limits.';
+  return { ...out, state: out.outside.length ? 'outside' : out.unknown.length ? 'unknown' : 'within', said };
 }
 // The figures a beach page carries in data-co. null where there are none or they cannot be read.
 function coastFigures(html) {
@@ -112,7 +113,8 @@ function coastFigures(html) {
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } };
 const keep = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* this visit only */ } };
 let chosen = null, more = {}, typed = null, run = 0;
-const beachPages = new Map();
+const beachPages = new Map(), beachHours = new Map();
+const beachWeather = id => { if (!beachHours.has(id)) beachHours.set(id, fetch(`water/hours/${encodeURIComponent(id)}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { beachHours.delete(id); return null; })); return beachHours.get(id); };
 const beachPage = id => { if (!beachPages.has(id)) beachPages.set(id, fetch(`water/${encodeURIComponent(id)}/`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(coastFigures).catch(() => { beachPages.delete(id); return null; })); return beachPages.get(id); };
 const settings = ctx => { if (!chosen) chosen = { ...DEFAULTS, from: ctx.from, within: ctx.within || DEFAULTS.within, ...read() }; return chosen; };
 const set = (ctx, over) => { chosen = { ...settings(ctx), ...over }; keep(chosen); };
@@ -185,26 +187,25 @@ async function fill(root, ctx) {
     .filter(w => w.kind === 'sea' && Number.isFinite(w.lat)).map(w => ({ ...w, mi: miles(w) })).filter(w => w.mi <= c.within).sort((a, b) => a.mi - b.mi);
   const shown = sea.slice(0, more.beach || BEACHES);
   const later = days.length < all.length ? `<p class="meta">${esc(dayName(all[1]))} is beyond the five-day forecast. Come back tomorrow.</p>` : '';
-  const reach = days.some(d => d <= addDays(today, 1));
-  const beaches = figures => !sea.length ? '' : !reach ? `<h2 class="we-h">Beaches <span class="meta">${sea.length}</span></h2>
-    <p class="meta">Beach wave and wind forecasts reach today and tomorrow only, so ${esc(shortName(days[0]))}'s appear on ${esc(shortName(addDays(days[0], -1)))}. <b>Warnings at beaches are not checked here.</b></p>
-    <ul class="we-list">${shown.map(w => card({ state: 'unknown', name: w.name, href: `water/${encodeURIComponent(w.id)}/`, sub: `${milesSaid(w.mi)} in a straight line · ${w.where}`, days: [] })).join('')}</ul>
-    ${sea.length > shown.length ? `<button type="button" class="nx-ctl" data-we-more="beach">Show ${Math.min(BEACHES, sea.length - shown.length)} more beaches</button>` : ''}` : `<h2 class="we-h">Beaches <span class="meta">${sea.length}</span></h2>
-    <p class="meta"><b>Warnings at beaches are not checked here.</b> Open each beach's page before you go. SwimSignal makes no pollution forecast for the sea. Waves and wind reach today and tomorrow only.</p>
-    <ul class="we-list">${shown.map((w, i) => card({ state: 'unknown', name: w.name, href: `water/${encodeURIComponent(w.id)}/`, sub: `${milesSaid(w.mi)} in a straight line · ${w.where}`, days: days.map(day => ({ day, ...judgeBeach(day <= addDays(today, 1) ? figures[i] : undefined, day, c, hours, ctx.stale) })) })).join('')}</ul>
+  const beachDay = (got, day) => judgeBeach(day <= addDays(today, 1) ? got && got[0] : undefined,
+    got ? hours.map(hh => ctx.J.atHour(got[1], day, hh, ctx.now)).filter(w => w.state === 'ok') : [], day, c, hours, ctx.stale);
+  const beaches = got => !sea.length ? '' : `<h2 class="we-h">Beaches <span class="meta">${sea.length}</span></h2>
+    <p class="meta"><b>Warnings at beaches are not checked here.</b> Open each beach's page before you go. SwimSignal makes no pollution forecast for the sea. Wave forecasts reach today and tomorrow only.</p>
+    <ul class="we-list">${shown.map((w, i) => card({ state: 'unknown', name: w.name, href: `water/${encodeURIComponent(w.id)}/`, sub: `${milesSaid(w.mi)} in a straight line · ${w.where}`,
+      days: got ? days.map(day => ({ day, ...beachDay(got[i], day) })) : [] })).join('')}</ul>
     ${sea.length > shown.length ? `<button type="button" class="nx-ctl" data-we-more="beach">Show ${Math.min(BEACHES, sea.length - shown.length)} more beaches</button>` : ''}
-    <p class="meta">Waves generated using E.U. Copernicus Marine Service Information, <a href="https://doi.org/10.48670/moi-00055">doi.org/10.48670/moi-00055</a>. Wind: Met Office © Crown copyright.</p>`;
+    <p class="meta">Waves generated using E.U. Copernicus Marine Service Information, <a href="https://doi.org/10.48670/moi-00055">doi.org/10.48670/moi-00055</a>. Wind, rain and air: Met Office © Crown copyright, CC BY-SA 4.0, from Open-Meteo (CC BY 4.0), joined and rounded by SwimSignal.</p>`;
   const forecast = !near.length ? `<p>No river or lake with a forecast within ${c.within} miles. Try a longer distance.</p>`
     : `${by('within').length ? '' : '<p><b>No river or lake here is within your limits with its advice accounted for.</b></p>'}${ORDER.map(k => group(k, by(k))).join('')}
       ${near.length > looked.length ? `<p class="meta">Only the nearest ${looked.length} of ${near.length} rivers and lakes are looked at.</p>` : ''}`;
-  const draw = figures => { out.innerHTML = `${ctx.stale ? '<p class="we-warn">This forecast is over eight hours old, so nothing is called within your limits.</p>' : ''}
+  const draw = got => { out.innerHTML = `${ctx.stale ? '<p class="we-warn">This forecast is over eight hours old, so nothing is called within your limits.</p>' : ''}
     <p class="meta">${days.map(dayName).join(' and ')}, ${WHEN[c.when].label.toLowerCase()}, ${WHEN[c.when].span}. Nearest first. The order is not a rating.</p>${later}
-    ${forecast}${beaches(figures)}`; };
-  draw(shown.map(() => null));
-  // Only the days a beach forecast reaches are worth a page each.
-  if (shown.length && reach) {
-    const figures = await Promise.all(shown.map(w => beachPage(w.id)));
-    if (mine === run && out.isConnected) draw(figures);
+    ${forecast}${beaches(got)}`; };
+  draw(null);
+  if (shown.length) {
+    const reach = days.some(d => d <= addDays(today, 1));   // the beach's page is only worth fetching for its waves
+    const got = await Promise.all(shown.map(w => Promise.all([reach ? beachPage(w.id) : null, beachWeather(w.id)])));
+    if (mine === run && out.isConnected) draw(got);
   }
 }
 

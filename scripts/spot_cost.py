@@ -1,8 +1,9 @@
 """What listing more spots would cost in Open-Meteo calls a day, on the free tier's planned day.
 
-The build plans for a build every 30 minutes (rainfall.planned_day): 8,873 of the 9,000 calls rationed
-on 27 Oct 2026, so 127 spare. A new spot adds its weather point (9 calls a day), the spots' 12 a day
-for each rain cell no listed spot has yet, less the 2 click-anywhere paid for it where it was one of
+The build plans for a build every 30 minutes (rainfall.planned_day): 8,250 of the 9,000 calls rationed
+on 23 Dec 2026, so 750 spare. The river twin log and the directories' air (about 220 a day then) come out of
+that too. A new spot adds its weather point (5 calls a day), the spots' 12 a day
+for each rain cell no listed spot has yet, less the 1.3 click-anywhere paid for it where it was one of
 its cells, and 2 for a river spot's new soil cell (rainfall.new_spot_calls). This script places every
 listed spot as the build does (build_site.spot_rain_cells) and then each candidate the same way, and
 prints each candidate's new cells, its monitored overflows upstream and its cost. Nothing is fetched:

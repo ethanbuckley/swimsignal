@@ -24,7 +24,7 @@ html.wl.nx, html.wl .w-label, html.wl .w-deep .notice, html.wl .w-stage .notice,
 html.wl { --t-title: clamp(26px, 1.2vw + 20px, 36px); --t-level: clamp(34px, 1vw + 30px, 44px); --t-head: clamp(20px, .5vw + 17px, 24px); --t-fig: clamp(22px, .5vw + 19px, 26px); --t-row: 17px; --ctl: 44px; }
 @media (min-width: 900px) and (pointer: fine) { html.wl { --ctl: 38px; } }
 html.wl.nx { --frame: 1240px; --ph: 8px; --r-ctl: 10px; --r-card: 12px; overflow-x: clip; background: var(--bg); }
-html.wl .w-deep, html.wl .w-under, html.wl .nx-msheet .nx-card:not(.nx-peek), html.wl .nx-board, html.wl .nx-best {
+html.wl .w-deep, html.wl .w-under, html.wl .nx-msheet .nx-card:not(.nx-peek), html.wl #map-quick, html.wl .nx-board, html.wl .nx-best {
   --surface: var(--deep); --on-fill: #07303a; --ink: #f2f9f8; --muted: #a9cacc; --line: rgba(214, 240, 240, .2); --hair: rgba(214, 240, 240, .2); --track: rgba(214, 240, 240, .2); --hover: rgba(214, 240, 240, .08); --active: rgba(214, 240, 240, .14); --card: rgba(214, 240, 240, .07);
   --brand: #8fdadb; --brand-deep: #a9e6e5; --brand-soft: rgba(214, 240, 240, .12); --link: #a9e6e5; --focus: #fff;
   --k-low: #8be3ac; --k-moderate: #ffd166; --k-high: #ffab84; --k-veryhigh: #ffa09c; --k-na: #b9d1d3; --k-clear: #9be2dd;
@@ -154,6 +154,9 @@ html.wl .w-qhead { display: flex; align-items: flex-start; gap: 8px; } html.wl .
 html.wl .w-qhead .x { display: none; } html.wl .w-quickview.by-touch .x { display: grid; flex: none; margin: -10px -12px -8px 0; color: inherit; background: transparent; }
 html.wl .w-qlevel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 12px 0 8px; } html.wl .w-qlevel .meta { font-size: 14px; } html.wl .w-qlevel .wl-lv { font-size: 16px; }
 html.wl .w-qfigs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 10px 0 0; padding: 10px 0; border-top: 1px solid var(--line); } html.wl .w-qfigs dt { font-size: 13px; color: var(--muted); } html.wl .w-qfigs dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.wl .w-qrows { margin: 0; padding: 8px 0; border-top: 1px solid var(--line); } html.wl .w-qrows > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 2px 0; } html.wl .w-qrows dt { font-size: 13px; color: var(--muted); } html.wl .w-qrows dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html.wl .w-qadvice { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid #e5a53a; background: rgba(229, 165, 58, .14); font-size: 14px; line-height: 1.4; } html.wl #map-quick { z-index: 1100; width: 312px; } html.wl .nx-beach .nx-chead { padding-top: 14px; } html.wl .nx-beach .nx-cacts { margin-bottom: 12px; }
+html.wl .w-qabout { border-top: 1px solid var(--line); font-size: 14px; } html.wl .w-qabout summary { min-height: 44px; line-height: 44px; cursor: pointer; } html.wl .w-qabout p { margin: 0 0 10px; }
 html.wl .w-qgo { display: flex; align-items: center; min-height: 40px; border-top: 1px solid var(--line); color: var(--link); font-size: 15px; font-weight: 600; text-decoration: none; } html.wl .w-qgo:hover { text-decoration: underline; text-underline-offset: 4px; } html.wl .by-touch .w-qgo { min-height: 44px; } html.wl .w-quickview.by-touch { width: min(358px, 100%); } html.wl .by-touch .w-qfigs { grid-template-columns: repeat(4, auto); gap: 8px 12px; } html.wl .by-touch .w-qfigs dt { font-size: 12px; }
 html.wl .w-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 28px 0 0; font-size: 14px; color: var(--muted); } html.wl .w-key span { display: inline-flex; align-items: center; gap: 7px; } html.wl .w-key b { color: var(--ink); } html.wl .w-key i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); } html.wl .w-key .adv { --c: #fff; } html.wl .w-key i.coast { width: 5px; height: 5px; background: #a9cacc; }
 html.wl.nx .nx-support { max-width: none; } html.wl.nx .nx-support > p { max-width: 44em; } html.wl.nx .nx-tip { max-width: 460px; } html.wl .w-bank .nx-issued { margin-top: 0; }
@@ -449,3 +452,53 @@ html.wl .rv-sort { margin: 22px 0 0; font-size: 15px; } html.wl .rv-sort label {
 html.wl .w-rev .rv { padding: 18px 0 14px; } html.wl .w-rev .rv-v { display: flex; flex-wrap: wrap; align-items: center; font-size: 15px; } html.wl .w-rev .rv-text { font-size: 16px; } html.wl .w-rev .rv-pic img { width: 112px; height: 84px; border-radius: 8px; }
 @media (min-width: 900px) { html.wl .rv-sum.has-stars { grid-template-columns: auto minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; } html.wl .w-rev .rv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; } html.wl .rv-first { padding: 24px; max-width: 620px; } }
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) { html.wl .w-stage > .w-rate { grid-area: 7 / 1 / 8 / 3; } }
+/* "Today at the water" (visits.js): the line under the five days, on the water, and the notes on the bank before the reviews. */
+html.wl .td-line { margin: 0 0 26px; font-size: 16px; line-height: 1.45; } html.wl .td-line:empty, html.wl .td-slot:empty { display: none; } html.wl .td-line p { margin: 0; max-width: 44em; }
+html.wl .td-k { display: block; font-size: 14px; } html.wl .td-one { display: block; } html.wl .td-one b { font-weight: 650; } html.wl .td-not { font-size: 14px; } html.wl .td-line .td-acts { display: flex; flex-wrap: wrap; gap: 0 22px; } html.wl .td-line .linkbtn { color: inherit; font-size: 16px; }
+html.wl .td-slot { margin: 52px 0 0; } html.wl .td-slot .rv-tile { margin: 0; padding: 0; border: 0; scroll-margin-top: 76px; } html.wl.nx .td-slot h2 { margin: 0 0 6px; }
+html.wl .td-slot .t-say { max-width: 44em; margin: 0 0 14px; color: var(--muted); font-size: 15px; line-height: 1.45; } html.wl .td-slot .rv-v { font-size: 16px; } html.wl .td-slot .rv-list { max-width: 640px; } html.wl .td-slot #vn-form { scroll-margin-top: 76px; } html.wl .td-slot #vn-temp input { max-width: 120px; } html.wl .vn-more { margin: 14px 0 0; } html.wl #vn-temp { margin-top: 16px; } html.wl #vn-temp + fieldset { margin-top: 16px; } html.wl .vn-more summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* Beaches and other bathing waters with no pollution forecast (docs/DESIGN.md, "Beaches through the site"): the waves on the
+   day shown under a name, in ink. No colour says better or worse. */
+.sea-w { display: block; margin-top: 2px; font-size: var(--fs-note); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.your-waters li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.your-waters .sea-n { min-width: 0; }
+html.nx .nx-nearby .outside-list, html.nx .your-waters .outside-list { margin-bottom: 10px; }
+html.nx .outside-list ~ .meta + .meta { margin-top: 8px; }
+html.nx .w-bank > .your-waters { margin-bottom: 28px; }
+@media (max-width: 519px) { html.wl.nx .nx-quick:has(> :nth-child(4)) { flex-wrap: wrap; } html.wl.nx .w-quick .nx-quick:has(> :nth-child(4)) .nx-pill { flex: 1 1 40%; } }
+/* The whole photo (app.js, wholePhoto): a place's page crops its photo to fit, so a press shows all of it, with its credit. */
+html.wl .w-fig img:not(.w-drawn), html.wl .photos img { cursor: zoom-in; }
+html.wl .w-more { position: absolute; z-index: 3; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: zoom-in; }
+html.wl .w-more svg { width: 34px; height: 34px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: rgba(5, 28, 36, .62); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } html.wl .w-more:hover svg { background: rgba(5, 28, 36, .9); }
+@media (max-width: 899px) { html.wl .w-more { top: auto; bottom: 30px; right: calc(var(--gutter) - 5px); } }
+.w-whole { box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 16px; border: 0; background: rgba(5, 24, 30, .96); color: #f2f9f8; }
+.w-whole::backdrop { background: none; }
+.w-whole figure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; margin: 0; }
+.w-whole img { flex: 0 1 auto; width: auto; height: auto; min-height: 0; max-width: 100%; border-radius: 6px; object-fit: contain; }
+.w-whole figcaption { flex: none; max-width: 60em; font-size: 14px; line-height: 1.45; text-align: center; } .w-whole b { display: block; font-weight: 600; } .w-whole a { color: inherit; }
+.w-whole-x { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(242, 249, 248, .16); color: inherit; cursor: pointer; } .w-whole-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* On a wide screen the search's answers stand in two columns, places on the left and the days round the town on the right. */
+@media (min-width: 1100px) {
+  html.wl.nx .has-q .w-body > .nx-found:has(> .daysnear) { max-width: none; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; align-items: start; }
+  html.wl.nx .has-q .w-body > .nx-found:not(:has(> .daysnear)):has(> .block + .block) { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; }
+  html.wl.nx .nx-found:has(> .daysnear) > * { grid-column: 1; } html.wl.nx .nx-found > .daysnear { grid-column: 2; grid-row: 1 / span 30; margin-top: 24px; }
+}
+/* Plan's kinds of water, and its map before a start is chosen. */
+html.wl .nx-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 12px; background: var(--track); }
+html.wl .nx-kinds button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 600 15px/1.2 var(--font-text); cursor: pointer; } html.wl .nx-kinds button:hover { background: var(--hover); } html.wl .nx-kinds button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(4, 34, 42, .2); }
+html.wl.nx .nx-planmap .nx-pmkey { flex-wrap: wrap; max-width: calc(100% - 24px); gap: 4px 14px; box-sizing: border-box; } html.wl .nx-pmkey b { flex-basis: 100%; font-weight: 600; } html.nx .nx-planmap .nx-pmkey { bottom: 28px; } .nx-qplan { margin: 8px 0 0; font-size: 13px; opacity: .85; }
+html.wl .nx-pmdot { width: 11px; height: 11px; border-radius: 50%; background: #2f9e5f; } html.wl .nx-pmdot.moderate { background: #d8980a; } html.wl .nx-pmdot.high { background: #e2622b; } html.wl .nx-pmdot.veryhigh { background: #c2302f; } html.wl .nx-pmdot.ring { box-sizing: border-box; width: 9px; height: 9px; border: 1.5px solid #0b6e78; background: #fff; }
+html.wl.nx .pv-pin.sea, html.wl.nx .nx-pmnum.sea, html.wl .nx-seanum { background: #0b6e78; color: #fff; }
+html.wl .nx-seanum { display: none; } html.wl .nx-wideonly { display: none; } html.wl.nx .nx-planmap .leaflet-interactive { cursor: pointer; }
+@media (min-width: 1100px) { html.wl .nx-wideonly { display: inline; } html.wl .nx-seapins > li { position: relative; padding-left: 38px; } html.wl .nx-seanum { position: absolute; left: 0; top: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 13px/1 var(--font-text); } }
+html.wl.nx .nx-plan #results .nx-towns .fig { color: var(--ink); }
+html.wl .nx-pmdot.clear { background: #2c9f9a; } html.wl .nx-pmdot.adv { box-sizing: border-box; border: 2.5px solid #e5a53a; background: #2c9f9a; }
+/* The map's background: satellite or street (docs/DESIGN.md, "A satellite map"). */
+.pv-map.on-sat { background: #09283a; } .pv-map .pv-edge { display: none; } .pv-map.on-sat .pv-edge { display: inline; stroke-opacity: .85; } .pv-map.on-sat .pv-flow { stroke-opacity: 1; }
+.pv-look { position: absolute; z-index: 700; top: 12px; right: 12px; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, .95); box-shadow: 0 1px 4px rgba(4, 34, 42, .3); }
+.pv-look button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 600 14px/1 var(--font-text); cursor: pointer; } .pv-look button:hover { background: var(--hover); } .pv-look button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+@media (pointer: coarse) { .pv-look button { min-height: 44px; } }
+.pv-sat .leaflet-tile { width: 257px !important; height: 257px !important; }   /* no hairline between squares at a part zoom */
+html.nx .nx-mapwrap .pv-look { top: auto; right: auto; left: 12px; bottom: 126px; } html.nx .nx-mapwrap:has(.on-sat) .nx-day.on, html.nx .nx-mapwrap:has(.on-sat) .daytab.on { outline: 2px solid #fff; outline-offset: -2px; }
+@media (min-width: 960px) { html.nx .nx-mapwrap .pv-look { left: auto; bottom: auto; top: 16px; right: 72px; } }

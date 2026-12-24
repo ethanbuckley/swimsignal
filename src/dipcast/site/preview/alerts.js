@@ -61,18 +61,34 @@ async function turnOff(push) {
   const res = await fetch(push.url + 'unsubscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
   if (!res.ok) throw new Error(`the alert service answered ${res.status}; try again`);
   await deadline(sub.unsubscribe(), 'the browser could not turn notifications off; try again', 8000);
-  try { localStorage.removeItem(PUSH_KEY); localStorage.removeItem('dipcast.pushclears'); } catch (e) { /* nothing kept */ }
+  try { localStorage.removeItem(PUSH_KEY); localStorage.removeItem('dipcast.pushclears'); localStorage.removeItem(MY_WATCH_KEY); } catch (e) { /* nothing kept */ }
   return true;
 }
 async function setWeekly(push, ids, want) { const sub = await subscription(); if (!sub) throw new Error('alerts are off in this browser'); await send(push, sub, ids, want); }
+// Watch my swims (lists.js): the choices kept for this browser's push address, and a change to them. pick null turns it off.
+const waters = () => { try { return savedWaters(localStorage.getItem(WATERS_KEY)); } catch (e) { return []; } };
+const watching = () => { try { return keptWatch(localStorage.getItem(MY_WATCH_KEY), record().endpoint); } catch (e) { return null; } };
+async function setWatch(push, pick) {
+  const sub = await subscription(); if (!sub) throw new Error('alerts are off in this browser');
+  const body = watchBody(pick, waters()), { spots = [], weekly = false } = record();
+  await sendWatch(push.url, sub, { spots, weekly, watch: body });
+  try { if (pick) localStorage.setItem(MY_WATCH_KEY, JSON.stringify({ endpoint: sub.endpoint, ...pick, beaches: body.beaches })); else localStorage.removeItem(MY_WATCH_KEY); } catch (e) { /* the page asks again */ }
+}
+// Sent again when the saved beaches it goes by have changed, or (again) when the service had forgotten the browser.
+async function syncWatch(push, again = false) {
+  const w = push.watch === true && watching(); if (!w) return;
+  if (again || (w.waves && waters().join() !== w.beaches.join())) await setWatch(push, { river: w.river, ease: w.ease, waves: w.waves });
+}
 // The list changed, or the page opened: sent again if it differs from what the service holds, or once a week.
 async function sync(push, ids) {
   if (!push || can() !== 'yes' || Notification.permission !== 'granted') return;
   const sub = await subscription(); if (!sub) return;
+  await syncWatch(push).catch(() => {});
   const last = record(), off = turnedOff(), spots = ids.filter(id => !off.includes(id));
   if (last.endpoint === sub.endpoint && Array.isArray(last.spots) && last.spots.join() === spots.join() && Date.now() - last.at < 7 * 864e5) return;
   await send(push, sub, ids);
+  if (!(last.spots || []).length) await syncWatch(push, true);   // with no saved place left, the service had deleted the record
 }
 const serviceDown = e => !!e && (e.name === 'TypeError' || e.name === 'TimeoutError' || e.name === 'AbortError' || /alert service answered 5/.test(e.message || ''));
-window.PVAlerts = { can, capable: canPush, subscription, isOn, turnOn, turnOff, setWeekly, sync, weeklyOn, serviceDown, where: { ios: IOS, app: STANDALONE, safari: SAFARI_MAC, touch: TOUCH, inApp: IN_APP, own: OWN_BROWSER } };
+window.PVAlerts = { can, capable: canPush, subscription, isOn, turnOn, turnOff, setWeekly, setWatch, watching, waters, sync, weeklyOn, serviceDown, where: { ios: IOS, app: STANDALONE, safari: SAFARI_MAC, touch: TOUCH, inApp: IN_APP, own: OWN_BROWSER } };
 })();

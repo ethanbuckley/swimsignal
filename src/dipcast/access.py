@@ -36,6 +36,12 @@ GOLITHA = "https://www.gov.uk/government/publications/cornwalls-national-nature-
 DEC_SPOTS = {"lark-mildenhall"}
 DEC_CHECKED = "2026-12-01"
 LARK_MILDENHALL = "https://brecks.org/events/guided-river-history-walk-with-a-twist/"
+# Listed on 23 Dec 2026 (docs/SPOT-ADDITIONS-2026-12-23.md): two Lake District waters where the National Park
+# Authority's own pages allow swimming in the lake (Windermere) or in most tarns (High Dam), with neither entry
+# point named and no owner or authority page saying no found.
+DEC23_SPOTS = {"windermere-beech-hill", "high-dam"}
+DEC23_CHECKED = "2026-12-23"
+LAKES_SWIM_NOW = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
 
 
 # Scotland: the statutory right of responsible access (Land Reform (Scotland) Act 2003, Part 1) and the Scottish
@@ -52,10 +58,10 @@ def access_note(spot: dict) -> dict | None:
                         "byelaws, and asks swimmers to keep away from water intakes, abstraction points and spillways. "
                         "That is not a check of this entry point, its currents or the cold: follow the Code and any "
                         "signs at the water."}
-    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS:
+    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS | DEC23_SPOTS:
         return None
     checked = (NOV_CHECKED if spot["id"] in NOV_SPOTS else NOV10_CHECKED if spot["id"] in NOV10_SPOTS
-               else DEC_CHECKED if spot["id"] in DEC_SPOTS else CHECKED)
+               else DEC_CHECKED if spot["id"] in DEC_SPOTS else DEC23_CHECKED if spot["id"] in DEC23_SPOTS else CHECKED)
     note = {"status": "unconfirmed", "checked_at": checked,
             "text": "Permission to enter the water at this point has not been confirmed. A mapped swimming place or public footpath does not establish swimming permission. Check current signs and the landowner's rules."}
     if spot["id"] in PEAK_SPOTS:
@@ -88,6 +94,12 @@ def access_note(spot: dict) -> dict | None:
     elif spot["id"] == "lark-mildenhall":
         note.update(url=LARK_MILDENHALL,
                     text="The Brecks Fen Edge and Rivers Landscape Partnership, hosted by Suffolk County Council, held an outdoor swimming event at Jubilee Fields in June 2021 and a swim in the river there in August 2025. In 2025 swimmers took part at their own risk, with no lifeguard and no water testing. Permission at other times has not been confirmed: check current signs.")
+    elif spot["id"] == "windermere-beech-hill":
+        note.update(url=LAKES,
+                    text="The Lake District National Park Authority says swimming is allowed in Windermere, and lists lakeshore access at its Beech Hill car park. It does not name this as a swimming place. Permission and safety at this entry point have not been confirmed: check the depth, current signs, private jetties and boat traffic.")
+    elif spot["id"] == "high-dam":
+        note.update(url=LAKES_SWIM_NOW,
+                    text="The Lake District National Park Authority says you can swim in most of the lakes, tarns and rivers in the park. High Dam is not on its list of waters where swimming is not allowed, and the page does not name it either way. It is a former mill reservoir with a dam. The right to walk on open access land does not cover bathing. Permission has not been confirmed: check current signs.")
     return note
 
 

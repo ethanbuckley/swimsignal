@@ -472,6 +472,11 @@ function laterFrom(s, iso, data) {
   const where = cos.length < all.length ? `for ${list(cos)}'s overflows whose readings have been current all week` : "where an overflow's readings have been current all week";
   return `These are readings from now. ${day}'s level comes from the rain forecast, each overflow's past spills and, ${where}, these readings too. A spill running now can raise ${day} as well as today.`;
 }
+// One line for the tile, where the level is not the score's own band: "21 of 100", moderate, on a page that says very high.
+const setApart = rows => { const lv = rows.find(r => r.key === 'level'), sp = rows.find(r => r.key === 'spill');
+  if (!lv || !sp || !sp.word || lv.cls === 'lv-ink' || !lv.lines.length || lv.value.toLowerCase() === `${sp.word} risk`) return '';
+  const by = lv.lines[0].split('. ')[0].replace(/\.$/, '').replace(' below', '');      // the rows it points down to are in the sheet
+  return /^Set by /.test(by) ? `The level shown is ${lv.value.toLowerCase().replace(/ risk$/, '')}, ${by.replace('Set by', 'set by')}.` : ''; };
 function ledger(s, iso, data, nowMs) {
   const rows = [], isToday = iso === today(), when = dayWord(iso), o = official(s);
   if (!daily(s)) {
@@ -600,6 +605,7 @@ const UK = 'Europe/London';
 const FULL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/, DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const ukDate = (ms, nowMs) => { const y = d => new Intl.DateTimeFormat('en-GB', { timeZone: UK, year: 'numeric' }).format(new Date(d));
   return new Intl.DateTimeFormat('en-GB', { timeZone: UK, day: 'numeric', month: 'short', ...(y(ms) === y(nowMs) ? {} : { year: 'numeric' }) }).format(new Date(ms)); };
+const ukClock = ms => new Intl.DateTimeFormat('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));   // the time alone
 const ukDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: UK, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const ukTime = ms => new Intl.DateTimeFormat('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
 function endSaid(v, nowMs) {
@@ -954,7 +960,7 @@ function findWaters(waters, q, max = 6) {
   if (f.length < 3 || !Array.isArray(waters)) return [];
   const hit = waters.filter(w => wordsMatch(words, wordsOf(w[0]), false));
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
-    .slice(0, max).map(w => ({ name: w[0], id: w[1], where: w[2] }));
+    .slice(0, max).map(w => ({ name: w[0], id: w[1], where: waterWhere(w) }));
 }
 // water/index.json less any water that is a forecast place under its own id, or 'bw-' and it (water_pages.forecast_place):
 // the Scotland trial's Dores, Loch Morlich and Luss Bay (11 December 2026). The map and the search show each as that
@@ -965,10 +971,34 @@ function outsideWaters(waters, spots) {
 }
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
+// A paid venue says so wherever it is listed among the official waters.
+const waterWhere = w => w[5] === 'venue' ? `Paid venue, ${w[2]}` : w[2];
+// Rows that name a venue in `where`: the headings and notes over them then say venues too.
+const hasVenue = rows => rows.some(w => String(w.where).startsWith('Paid venue'));
 function watersNear(waters, at, maxMiles = 15, n = 4) {
   if (!Array.isArray(waters) || !at) return [];
-  return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+  return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km).slice(0, n);
+}
+// A beach's waves on a day (water/index.json's "waves", coast_hours.daily): the highest from 07:00 to 19:00 in open water
+// off it, in metres. null for a water or a day without one: the file holds today and tomorrow, by date, so an old copy
+// never passes for today's. seaSaid: in words.
+function seaWaves(waves, id, day) {
+  const i = waves && Array.isArray(waves.days) ? waves.days.indexOf(day) : -1, row = i >= 0 && waves.waters ? waves.waters[id] : null;
+  return Array.isArray(row) && Number.isFinite(row[i]) ? row[i] : null;
+}
+const seaSaid = m => m === null ? '' : m < 0.05 ? 'Hardly any waves' : `Waves about ${m.toFixed(1)} m`;
+// The next high water at a gauge on a day, "13:40", from its times in unix seconds; on today's date the next to come.
+// null when the list has none left that day.
+function nextHigh(times, day, now) {
+  const t = (Array.isArray(times) ? times : []).map(x => new Date(x * 1000)).find(x => ukDay(x) === day && x > now);
+  return t ? ukClock(t) : null;
+}
+// The overflows near a beach, [label, words], from [spilled, monitors reporting, monitors, the reading's unix seconds]:
+// a count, and which monitors it is of. null where none is known or the reading is over 6 hours old.
+function spillsNear(s, now) {
+  if (!Array.isArray(s) || !(s[1] > 0) || now - s[3] * 1000 > 6 * 3600e3) return null;
+  return [`Overflows, 48 hours to ${ukClock(s[3] * 1000)}`, `${s[0] || 'None'} of ${s[1]} spilled${s[1] < s[2] ? `, ${s[2] - s[1]} not reporting` : ''}`];
 }
 // Plan a swim's beaches and sea (app.js, planSeaHtml): the bathing waters outside the forecast that are the sea (a
 // coastal or an estuary water: water/index.json's sixth field, water_pages.INDEX_KINDS) within `maxMiles` of `at`
@@ -987,10 +1017,10 @@ function seaNear(waters, at, maxMiles = 20, n = 8) {
 // nearest first. kind: the plan's choice of water; a lake or a river plan takes that kind alone, and a plan for the
 // sea or for designated bathing waters takes none. `count` is how many there are before the cut.
 function inlandNear(waters, at, maxMiles = 20, n = 6, kind = 'all') {
-  const takes = { all: ['lake', 'river', 'inland'], lake: ['lake'], river: ['river'] }[kind];
+  const takes = { all: ['lake', 'river', 'inland', 'venue'], lake: ['lake', 'venue'], river: ['river'] }[kind];
   if (!takes || !Array.isArray(waters) || !at) return { rows: [], count: 0 };
   const all = waters.filter(w => takes.includes(w[5]) && Number.isFinite(w[3]) && Number.isFinite(w[4]))
-    .map(w => ({ name: w[0], id: w[1], where: w[2], km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
+    .map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
     .filter(w => !(maxMiles > 0) || w.km <= maxMiles * KM_PER_MILE).sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
@@ -1001,7 +1031,7 @@ function watersByPlaces(waters, places, maxMiles = 10, n = 8) {
   const all = [];
   for (const w of waters) { if (!Number.isFinite(w[3]) || !Number.isFinite(w[4])) continue;
     let best = null; for (const p of places) { const km = kmBetween(p, { lat: w[3], lon: w[4] }); if (!best || km < best.km) best = { km, p }; }
-    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: w[2], km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
+    if (best && best.km <= maxMiles * KM_PER_MILE) all.push({ name: w[0], id: w[1], where: waterWhere(w), km: best.km, dir: compass(best.p, { lat: w[3], lon: w[4] }), by: best.p.name }); }
   all.sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
   return { rows: all.slice(0, n), count: all.length };
 }
@@ -1307,8 +1337,8 @@ function briefSince(prev, cur, nowMs) {
 }
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
-  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, hasVenue, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

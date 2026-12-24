@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/weekend.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/weekend.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -94,6 +94,9 @@ test('the level, the modelled score and the missing coverage are three things', 
   assert.deepEqual(a.why, ['Rated poor, so every day here is at least high risk.']);
   assert.equal(a.act, L.POOR_ACTION);
   assert.equal(by('level').value, 'High risk');
+  assert.equal(M.setApart(led), "The level shown is high, set by the Environment Agency's rating: poor for 2025.", 'the tile says why its score and the level differ');
+  const plain = spot(ALL);
+  assert.equal(M.setApart(M.ledger(plain, SAT, data([plain]), NOW)), '', 'nothing to say where the score sets the level');
   assert.match(by('level').lines[0], /^Set by the Environment Agency's rating: poor for 2025/);
   assert.equal(by('spill').value, '20 of 100'); assert.equal(by('spill').word, 'moderate');
   assert.match(by('spill').lines[0], /^On its own: moderate risk\. The poor rating raises the level to high risk\./);
@@ -728,7 +731,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, plan, planHi, load, tiles, layers, size: /);
+  assert.match(MAP, /window\.PVMap = \{ hover, home, homeTo, place, plan, planHi, load, tiles, layers, satAt, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is
@@ -758,7 +761,7 @@ test('reviews, notes on a visit and reports of illness are the live site\'s own 
   assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden><\/div>/);
   assert.match(JS, /mountReviews\(s\); if \(typeof mountVisits === 'function'\) mountVisits\(s\); if \(typeof mountIllness === 'function'\) mountIllness\(s\);/);
   // What they have drawn is kept and put back when the page is drawn again, so a form half written is not lost.
-  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); return; \}/);
+  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); own\.forEach\(.*swim\.own\[i\]\); \}\); return; \}/);
   // What they expect of the page: each is there, and each sentence a swimmer reads is the live page's.
   for (const name of ['function showRest(rows, button)', 'function draftTrack(form, spot)', 'const draftForget = (form, spot)']) assert.ok(HOST.includes(name), name);
   for (const said of ["Unsent answers stay in this tab's memory until it is closed or reloaded. Photos must be added again after leaving the page.",
@@ -1160,7 +1163,7 @@ test('Conditions gives the river level for today while the gauge reading is fres
 test('Places near me and a place page list the bathing waters outside the forecast nearby, as links with no level', () => {
   const APP = read('app.js');
   const list = APP.match(/const outsideList = [\s\S]*?<\/p>`;/)[0];
-  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No level for these/);
+  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No pollution level for these/);
   assert.doesNotMatch(list, /placeRow|rowLink|lv-/);
   // Near me: within 15 miles, above the forecast places only when one is the nearer.
   assert.match(APP, /P\.watersNear\(WATERS\.waters, here, 15, 5\)/); assert.match(APP, /near\[0\]\.km < first\.km \? sec \+ out : out \+ sec/);
@@ -1173,7 +1176,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal forecast: search by name or town\.`;/);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => w\[5\] !== 'venue'\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1226,9 +1229,10 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
 
 test('the spills in the last 48 hours on the map: off by default, first of the overflow layers, failing closed', () => {
   const MAP = read('map.js'), APP = read('app.js');
-  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), and the first of the two
+  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), with beaches on (Ethan, 23 Dec
+  // 2026: "they should show on the map too"), and the first of the two
   // overflow layers in the sheet (review of #1075, 20 Dec 2026).
-  assert.match(APP, /const NX_LAYERS = \{ waters: false, overflows: false, recent: false, cluster: true \}/);
+  assert.match(APP, /const NX_LAYERS = \{ waters: true, overflows: false, recent: false, cluster: true \}/);
   assert.ok(APP.indexOf("chk('recent'") > 0 && APP.indexOf("chk('recent'") < APP.indexOf("chk('overflows'"));
   assert.match(MAP, /const SHOW = \{ waters: true, overflows: true, cluster: false, recent: false \}/);
   // A stop is a ring around paper, never filled with the spill's colour.

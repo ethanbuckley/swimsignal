@@ -406,7 +406,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         // Safari on an iPhone zooms the page in on a control under 16 px, and leaves it zoomed (17 Dec 2026).
         const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
         if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
-        return /Only beaches and sea/.test((document.querySelector('.kind-on') || {}).textContent || '') || 'the plan does not say it shows only beaches and sea'; })()` }, s);
+        const on = [...document.querySelectorAll('[data-do="plan-kind"][aria-pressed="true"]')].map(b => b.dataset.kind).join(); return on === 'sea' || 'the pressed kind of water is not Beaches: ' + (on || 'none'); })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'plan-advice') {

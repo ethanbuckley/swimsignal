@@ -1,0 +1,61 @@
+# Windermere, Beech Hill. Desk check of the publishers' pages, 23 December 2026 (docs/SPOT-ADDITIONS-2026-12-23.md).
+# "checked" is the day the oldest copy read was taken from the publisher (19 December, the car parks page). No photo yet.
+checked = 2026-12-19
+how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "Beech Hill is a pay and display car park on the A592, midway between Bowness and Newby Bridge, with 56 spaces. The listing does not mention swimming."
+status = "confirmed"
+source = "https://www.visitlakedistrict.com/explore/travel/beech-hill-car-park-p1396171"
+source_name = "Visit Lake District"
+
+[[fact]]
+topic = "parking"
+text = "You can pay by coins, card or RingGo (car park 37303)."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "path"
+text = "You can walk to the lake shore below the car park. The path has steep steps and is not accessible for less mobile people."
+status = "confirmed"
+source = "https://www.visitlakedistrict.com/explore/travel/beech-hill-car-park-p1396171"
+source_name = "Visit Lake District"
+
+[[fact]]
+topic = "toilets"
+text = "The car park has seasonal toilets, including a disabled toilet. The page does not give the months they are open."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "rules"
+text = "The National Park Authority says swimming is allowed on Windermere. Powered craft use the lake too, with a 10 nautical mph speed limit, or 6 in some places. The page is about the whole lake and does not name Beech Hill."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
+source_name = "Lake District National Park Authority"
+
+[[fact]]
+topic = "rules"
+text = "The Authority's lake map marks a jetty at Beech Hill as for customer use only."
+status = "confirmed"
+source = "https://lakedistrict.gov.uk/wp-content/uploads/2026/01/A3-Map-and-Guide-to-Windermere.pdf"
+source_name = "Lake District National Park Authority"
+
+[[photo]]
+file = "geograph-4527293.jpg"
+width = 960
+height = 488
+topic = "overview"
+caption = "The wooded east shore of Windermere, seen from the lake about 200 metres south of this spot."
+credit = "Gareth James"
+taken = 2015-06-11
+status = "historical"
+title = "Windermere lake shore"
+source = "https://www.geograph.org.uk/photo/4527293"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Reduced to 960 x 488 and re-encoded as a JPEG, with all metadata removed."
