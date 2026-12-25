@@ -111,6 +111,7 @@ def page(directories: dict, written: set[str], points: dict, mark: str, root: st
 {"".join(parts)}</div>
 <p class="meta be-note">The wave height is a forecast for open water off the beach, at its highest between 07:00 and 19:00. It is not advice on whether to swim. Read the signs and look at the sea. Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00055">doi.org/10.48670/moi-00055</a>. Pictures: contains modified Copernicus Sentinel data. The ring marks the beach. They show the place, not today's sea.</p>
 <p class="meta">Lakes and rivers with official records are in <a href="{WATER}/">every bathing water</a>.</p>
+<p class="meta">Run a club, campsite or centre by the sea? <a href="widget.html#beach=">Show your beach on your own website</a>.</p>
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>

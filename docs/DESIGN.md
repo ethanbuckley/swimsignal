@@ -8330,6 +8330,29 @@ the page and plain host pages (light, dark, a phone) in headless Chrome. Not che
 builder (WordPress, Wix, Squarespace), a screen reader, a dark host page that declares `color-scheme: dark` (Chrome
 would then draw the light card's frame on an opaque backdrop).
 
+## A beach's card (25 December 2026)
+
+Ethan asked for the website card to cover beaches, for a sea swimming club, a campsite or an outdoor centre.
+`embed.html?beach=<id>` draws it (`embed-beach.js`) from `beach-card/<id>.json`, which the build writes for every sea
+water with a page (`beach_card.py`). Each figure is one the beach's page gives, by the same functions.
+
+- **One card, two kinds** (**widening** "One card, not a second widget"): the same frame, styles, themes and builder
+  page. The words are a second file, since a beach has no level.
+- **Order** (**already decided** for official advice: above everything): name, official advice, "No pollution
+  forecast", overflow monitors, waves, wind and sea now, today and tomorrow, last rating, the check line, credits.
+  No level, no level's colour, and no sentence that calls the water safe.
+- **Official advice.** A warning in force at the build is printed with when it was read. Without one the card never
+  says there is none: it links the official page.
+- **No monitor near the beach: nothing said** (**new**). The page's "None on our map" has room for its caveat; on the
+  card it reads as good news.
+- **Old copies.** Over eight hours old says "Stale". An hour that has passed shows no wave or wind figure.
+- **Height.** Measured on all 878 beaches in headless Chrome on 25 December: at 320 px the median was 1,062 px and the
+  tallest 1,339; at 480 px 772 and 907. The code asks for the chosen card's height plus 120, capped at 1,340.
+- **Finding it** (**new**): a link on each beach's page, on the Beaches page and under a spot's buttons.
+- **Not built:** the live sign for a screen, and a beach at a forecast place (those have the spot's card).
+
+Not checked: Safari, a real phone, a real website builder, a screen reader.
+
 ## Spill water down the river, hour by hour (14 December 2026)
 
 Part of the high-end, year-round app Ethan asked for on 14 December: on a river's page, the spills of the last 48

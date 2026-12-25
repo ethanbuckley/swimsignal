@@ -4,7 +4,7 @@
      place list from spots-lite.json, shows the card in a frame with &preview (never counted) and writes the code.
      docs/DESIGN.md, "The widget and its page". -->
 <title>Put SwimSignal on your website · SwimSignal</title>
-<meta name="description" content="Show the five-day sewage spill forecast for your swim spot on your club's, centre's or event's own website. Free, with nothing to install: pick the place and copy the code.">
+<meta name="description" content="Show SwimSignal's card for your river spot, lake or beach on your club's, campsite's or centre's own website. Free for non-commercial sites, with nothing to install.">
 <meta name="theme-color" content="#edf4f3">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,6 +13,9 @@
 <style>
   /* The tokens and the prose page are page.css's. The choices sit over the card, the card over the code. */
   .pick { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; margin:24px 0 0; }
+  .pick .kinds { grid-column:1 / -1; display:flex; flex-wrap:wrap; column-gap:24px; }
+  .pick .kinds legend { width:100%; }
+  .pick input[type="search"] { margin-bottom:8px; }
   .pick label, .pick legend { margin-top:0; }
   @media (max-width: 540px) { .pick { grid-template-columns:minmax(0, 1fr); } }
   .pick fieldset { margin:0; padding:0; border:0; min-width:0; }
@@ -35,10 +38,16 @@
 <nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="verification.html">Accuracy</a><a href="about.html">About</a><a class="desk-only" href="clubs.html">For organisations</a></nav></header>
 <main class="doc">
 <h1>Put SwimSignal on your website</h1>
-<p class="lead">Show the five-day sewage spill forecast for your swim spot on your club's, centre's or event's own website. It's free, and it updates itself each time the forecast does.</p>
+<p class="lead">Show SwimSignal's card for your river spot, lake or beach on your club's, campsite's or centre's own website. It's free for non-commercial sites, and it updates itself.</p>
 <p>Pick the place and the colours, check the card, then copy the code into your page. Most website builders take it in a block for embedded or custom HTML.</p>
 <form class="pick" id="pick">
-<div><label for="place">Place</label>
+<fieldset class="kinds"><legend>What is it for?</legend>
+<label class="opt"><input type="radio" name="kind" value="spot" checked> A river or lake spot</label>
+<label class="opt"><input type="radio" name="kind" value="beach"> A beach</label>
+</fieldset>
+<div><label for="find">Find it by name</label>
+<input type="search" id="find" autocomplete="off" disabled>
+<label for="place" id="place-label">Place</label>
 <select id="place" disabled><option value="">Loading the places…</option></select></div>
 <fieldset><legend>Colours</legend>
 <label class="opt"><input type="radio" name="theme" value="light" checked> Light</label>
@@ -56,6 +65,7 @@
 <p class="actions"><button type="button" class="btn primary" id="copy" disabled>Copy the code</button> <span id="copy-said" role="status"></span></p>
 
 <h2 id="shows">What the card shows</h2>
+<h3>A river or lake spot</h3>
 <ul class="shows">
 <li>The place's name, linked to its page on SwimSignal.</li>
 <li>Today's level and what it means for a swim.</li>
@@ -64,6 +74,14 @@
 <li>When the forecast was issued, and a warning if it is more than eight hours old.</li>
 <li>That it is a forecast, not a water test, and the data credits.</li>
 </ul>
+<h3>A beach</h3>
+<ul class="shows">
+<li>Official advice first: any warning in force when we last read it, and a link to the official page.</li>
+<li>That SwimSignal makes no pollution forecast for beaches, and gives no verdict on the water.</li>
+<li>What nearby sewage overflow monitors reported, where we have them.</li>
+<li>Waves, wind, sea temperature and tide times, where we have them, for today and tomorrow.</li>
+<li>The last official rating, when the card was updated, and the data credits.</li>
+</ul>
 <p>The card fits a column from 320 pixels wide. Its height depends on the place and the day. The code asks for <span id="height-said">1140</span> pixels: the chosen place's card as it is now in a column 320 pixels wide, with room for a day with more to say. In a wider column it is shorter. If a day's card is taller than its frame, it scrolls inside it.</p>
 
 <h2 id="terms">What we ask</h2>
@@ -71,7 +89,7 @@
 <p>The card comes from swimsignal.co.uk and loads nothing from anyone else. It sets no cookies and stores nothing in your visitors' browsers. As with any web page, their browsers fetch it from GitHub, which hosts SwimSignal and sees their IP address. The <a href="privacy.html">privacy notice</a> says what SwimSignal collects.</p>
 <p class="small muted">For a screen at your venue there is a <a href="clubs.html">live sign</a>, and for an event day the <a href="organisers.html">organisers' page</a>.</p>
 </main>
-<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
+<footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim. Beaches have no pollution forecast.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="verification.html">How accurate is it?</a> · <a href="clubs.html">For organisations</a> · <a href="feedback.html">Feedback</a> · <a href="terms.html">Terms of use</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>
 <script src="widget.js"></script>
 </body></html>

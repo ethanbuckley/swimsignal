@@ -63,3 +63,18 @@ test('with no place chosen the stage is one line, not an empty frame; the colour
   const js = fs.readFileSync(require('node:path').join(__dirname, '../src/dipcast/site/widget.js'), 'utf8');
   assert.match(js, /stage\.classList\.toggle\('empty', !p\);\n\s+if \(!p\) \{/, 'the class follows the choice before the no-place return');
 });
+
+test('the code and the address for a beach', () => {
+  const W = require('../src/dipcast/site/widget.js');
+  assert.equal(W.cardUrl('https://s/', 'ukj2100-15000', 'dark', false, 'beach'), 'https://s/embed.html?beach=ukj2100-15000&theme=dark');
+  const code = W.snippet('https://s/', {id: 'ukj2100-15000', name: 'Hove'}, 'light', 900, 'beach');
+  assert.ok(code.includes('embed.html?beach=ukj2100-15000') && code.includes('No pollution forecast') && code.includes('height="900"'));
+  assert.ok(W.snippet('https://s/', {id: 'a', name: 'A'}, 'light', 5000, 'beach').includes(`height="${W.BEACH_HEIGHT}"`));
+  assert.deepEqual(W.readHash('#beach=ukj2100-15000'), {id: 'ukj2100-15000', theme: 'light', kind: 'beach'});
+  assert.deepEqual(W.readHash('#beach='), {id: '', theme: 'light', kind: 'beach'});
+  assert.equal(W.writeHash('a', 'light', 'beach'), '#beach=a');
+  const list = [{area: 'Wales: Pembrokeshire', places: [{id: 'a', name: 'Tenby North'}, {id: 'b', name: 'Newgale'}]}];
+  assert.deepEqual(W.matching(list, 'tenby')[0].places.map(p => p.id), ['a']);
+  assert.deepEqual(W.matching(list, 'tenby', 'b')[0].places.map(p => p.id), ['a', 'b']);   // the chosen one stays
+  assert.deepEqual(W.matching(list, 'zzz'), []);
+});
