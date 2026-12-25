@@ -167,7 +167,7 @@ const EventPack = (() => {
     + 'Missing data never means low risk: treat it as unknown. Your organisation makes the decision.';
   // The answer first, then one line, as For organisations opens (docs/DESIGN.md, "The answer first on Accuracy,
   // Research and For organisations", 17 November 2026); the full limits and the live scores under "What it is and is not".
-  const ONE_LINE = 'It is a forecast, not a water test. It misses many spills, and your organisation makes the decision.';
+  const ONE_LINE = 'It is a forecast, not a water test. It misses most spills, and your organisation makes the decision.';
   function isAndIsNot(g, ver, base) {
     return `<h3>What it is and is not</h3><p>SwimSignal's pollution risk forecast for one venue on one day${g.st.org ? `, prepared for <b>${esc(g.st.org)}</b>` : ''}. `
       + `Use it beside lab tests, checks at the water, the Environment Agency's advice and the water companies' own spill alerts. ${esc(LIMITS)}</p>`

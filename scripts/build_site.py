@@ -4334,13 +4334,6 @@ def percent(p: float) -> str:
     return f"{int(p * 100 + 0.5)}%"
 
 
-# Said beside the live scores while DIPCAST_LIVE_STATUS is on (forecast_log: warning_table.live_status). The scores
-# run from 29 September, so they mix the first model, fitted on one company, with the one used since 15 December.
-TWO_MODELS = ("The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's "
-              "live readings are complete, forecasts for today and the next four days use a model that learned from all "
-              "nine English water companies.")
-
-
 def with_warning_words(html: str, verification: Path) -> str:
     try:
         w = json.loads(verification.read_text())["live"]["warning_table"]
@@ -4367,13 +4360,10 @@ def with_warning_words(html: str, verification: Path) -> str:
     rest = [r for r in rows if r is not own]
     spills = sum(r["hits"] + r["misses"] for r in rest)
     if own and own.get("hits") and w.get("hits") and spills:
-        # Counts with thousands commas: "990 of the 2990 warnings" on About and Clubs (5 Nov 2026).
-        two = bool(w.get("live_status"))   # a second model, from all nine companies, is in use too
-        said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}"
-                 f"{'' if two else ', the one company the spill model learned from'}. At the other companies, so far, it warned of "
-                 f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
-        if two:
-            said += " " + TWO_MODELS
+        # One comparison in words (25 Dec 2026: a block of about 100 words on About and Clubs). The counts, each
+        # company and which spills each model learned from are on the Accuracy page, which both link beside it.
+        said += (f" It warned of {share_words(own['hits'] / (own['hits'] + own['misses']))} spills at {escape(own['company'])}, and "
+                 f"{share_words(sum(r['hits'] for r in rest) / spills)} at the other companies.")
     if figures:
         html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div style="--share:{percent(hit)}"><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
                                         f'<div style="--share:{percent(true)}"><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
@@ -6708,8 +6698,8 @@ def scorecard_section(m: dict, doc: dict, today: date) -> str:
     if w:
         fields.append(("The rule at the read", escape(w["rule"]) + (f" {escape(w['extension'])}" if w.get("extension") else "")))
     fields.append(("Records", ", ".join(f'<a href="{escape(x["href"])}">{escape(x["title"])}</a>' for x in m["records"])))
-    return (f'<h2 id="{escape(m["id"])}">{escape(m["name"])}</h2>\n<p class="sc-stage">{escape(scorecard_stage(m, today))}</p>\n'
-            '<dl class="fields">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in fields) + "</dl>")
+    return (f'<section>\n<h2 id="{escape(m["id"])}">{escape(m["name"])}</h2>\n<p class="sc-stage">{escape(scorecard_stage(m, today))}</p>\n'
+            '<dl class="fields">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in fields) + "</dl>\n</section>")
 
 
 def scorecard_body(doc: dict, today: date) -> str:

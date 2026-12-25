@@ -10808,6 +10808,22 @@ Environment Agency did not answer looked the same as no warning in force.
 - **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
   service covers England, so its empty answer there says nothing.
 
+## Shorter long pages (25 December 2026)
+
+The long pages were measured on a phone (390 by 844 px). The worst were long because they listed or said things twice.
+
+- **Accuracy.** The two simple rules and the results by company are under the first figures, and no longer a second time
+  under "In short". On a phone the "On this page" list is left out, because the folded sections below it are the same
+  list. The data credits are in a fold. Every result is still on the page, the unfavourable ones among them. (reversing:
+  the 10 November and 11 October lines in "In short")
+- **About and For organisations.** The warning figures are the two shares, how many days they cover, and one comparison:
+  the share of spills warned of at United Utilities and at the other companies. The counts, and which spills each model
+  learned from, stay on Accuracy. (reversing)
+- **"Misses most spills".** For organisations said "many" at the top and "most" further down. It now says "most" in both,
+  as About and Accuracy do. (new)
+- **Data files and the model scorecard** fold their sections on a phone, as Method and Accuracy do. (new, as already
+  decided for those two on 4 December)
+
 ## Irish pages stay when the EPA does not answer, and say since when (25 December 2026)
 
 The Environmental Protection Agency has refused the build (HTTP 403) since 14 December. The pages of all 243 waters would have
