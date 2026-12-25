@@ -7,6 +7,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 12-year-old boy drowned at Richmond Falls in August 2025. Warning signs were put up there in July 2026. The council's page warns of strong currents and rocks under the water. The bathing site is above the falls."
+warning = "A boy drowned at the falls below here in August 2025"
 status = "confirmed"
 source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
 source_name = "North Yorkshire Council"

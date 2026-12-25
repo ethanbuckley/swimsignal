@@ -27,6 +27,7 @@ source_name = "National Trust for Scotland"
 [[fact]]
 topic = "entry"
 text = "Two men died at this waterfall on 17 April 2024, after police were told of two men in the water. The report does not say how they came to be in the water."
+warning = "Two men died at this waterfall in April 2024"
 status = "confirmed"
 source = "https://www.hellorayo.co.uk/tay/local/news/blair-atholl-waterfall-deaths"
 source_name = "Tay FM"

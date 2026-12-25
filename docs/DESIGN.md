@@ -10896,3 +10896,31 @@ Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's 
 - Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
 - **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
   example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
+
+## Choose where to swim (25 December 2026, off until Ethan switches it on)
+
+A full-screen map at `choose/` that starts from the question, not from the forecast: where from, which day, and what wind, waves,
+rain and pollution you would accept. Cards come nearest first. The switch is `DIPCAST_CHOOSE_MAP`; off, nothing of it is written or linked.
+
+- **It is a page of its own, and the Map button still opens Map** (**new**; the four tabs are **already decided**, "Four tabs on a
+  phone"). Only Map has the overflows, the live reports and a forecast for any point. One line on Home, Plan and Map leads to the new page.
+- **It makes no figure of its own** (**new**). `scripts/choose_map.cjs` reads the files the build has just written and takes the levels
+  from levels.js, so it asks no provider for anything. For all 144 listed places on every day shown, the levels, positions and places
+  left out were compared with Map's and Plan's, at eight times of day, and none differed. The first comparison did find a fault:
+  after midnight and before the next build, 13 places read too low, because overflows running now count only towards the reader's
+  own today. Each such day now carries its own answer (`turned`), and a test holds it.
+- **It never offers a place where swimming is advised against, or that is closed that day** (**already decided** for Plan). It calls
+  Plan's own `planAdvised` and `planClosed`. Without them no map is written, and the address opens Map.
+- **It also leaves out a bathing water with official advice on its page, and a Poor one from 15 May to 30 September** (**new**, and
+  stricter than Plan, which still lists a Poor water with its rating).
+- **Places left out are counted and listed with the reason, and stay on the map in grey** (**new** form of Plan's lists). Their page
+  here has no Directions button.
+- **A card carries the worst notice in words** (**new**): closed, advice, a death a guide tells of, a flood alert, a Poor rating, or
+  terms. A guide's fact gives the death's few words in `warning`. We do not know of every death, and the page says so.
+- **No score and no "best"** (**already decided**). The order is distance. A place with no figure for a limit is counted apart, not
+  passed. "A place that fits is not a promise that it is safe" stands above the limits.
+- **Up to three side by side, no order of merit** (**already decided**, "Up to three places side by side, from Plan").
+- **Rain, wind and gusts are read from 9am to 4pm; waves are the site's 7am to 7pm highest, today and tomorrow only** (**new** hours;
+  the wave limit is **already decided**).
+- A position from "Near me" is used on the device for the distances, and is neither kept nor sent.
+- Checked in Chrome and in WebKitGTK, Safari's engine, at 390, 320 and 844 px wide. That is not an iPhone.

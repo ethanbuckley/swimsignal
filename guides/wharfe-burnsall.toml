@@ -8,6 +8,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 13-year-old girl died in the River Wharfe near Burnsall in the heatwave of May 2026. The council's page warns of strong currents and rocks under the water."
+warning = "A girl died in the river near here in May 2026"
 status = "confirmed"
 source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
 source_name = "North Yorkshire Council"
