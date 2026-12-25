@@ -6939,7 +6939,8 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         paged = overflow_page_ids(site, spots)
         now = now if now is not None else pd.Timestamp.now(tz="Europe/London")
         as_of = now.tz_convert("Europe/London").strftime("%-d %B %Y")
-        pages = {lake["slug"]: lake_pages.page(lake, upstream, held, doc, paged, as_of, root, MARK) for lake in lakes}
+        pages = {lake["slug"]: lake_pages.page(lake, upstream, held, doc, paged, as_of, root, MARK,
+                                                 now.tz_convert("Europe/London").date().isoformat()) for lake in lakes}
         pages[""] = lake_pages.index_page(lakes, root, MARK)
         for name, html in pages.items():
             folder = site / lake_pages.FOLDER / name

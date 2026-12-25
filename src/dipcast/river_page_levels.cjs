@@ -16,6 +16,8 @@ for (const s of lite.spots) {
   out[s.id] = { name: s.name, river: s.river || null, kind: s.kind, trial: s.trial || null, lat: s.lat, lon: s.lon,
                 level: days.length ? days[0].level : null, days };
   const official = EA.eaTodayBrief(s);
+  const c = s.classification;   // the Environment Agency's bathing water rating, where the place has one
+  if (c && c.class && c.year) out[s.id].rating = { class: c.class, year: c.year, url: c.url || '' };
   if (official) out[s.id].official = `${EA.eaTodayLead(s)}: ${official}. ${EA.eaTodayFirst(s)}.`;
 }
 process.stdout.write(JSON.stringify(out));

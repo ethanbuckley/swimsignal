@@ -1236,6 +1236,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     places_html = ('<p class="rl-note">Sewage spill risk by day at each listed place, checked by hand and forecast with the rain at the place itself. '
                    f'Low risk is the forecast for sewage pollution, not a safety check.</p><ul class="pls">{"".join(pl_items)}</ul>'
                    if pl_items else "<p>No listed place on this river yet.</p>")
+    tests = tests_section(stem, places)
     play = play_data(joins, places, stem, now)
     states = [x["state"] for x in play_places(play, 0)]
     svg = (river_line_svg(stem, joins, water, places, tribs, now, place_states=states)
@@ -1272,13 +1273,31 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 {('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
 <section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>{possible}
 <section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
-{passport[0]}{passport[1]}
-<p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
+{tests}{passport[0]}{passport[1]}
+<p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. {"The spill figures are not a test of the water." if tests else "This page is not a test of the water."}</p>
 </main>
 {foot}
 <script src="preview/marks.js" defer></script>
 </body></html>
 """
+
+
+def tests_section(stem: Stem, places: list[dict]) -> str:
+    """"Water quality tests on the River Wharfe": the Environment Agency's rating at each listed place that is a
+    designated bathing water, with the year and the official profile. '' with no such place: a river page never speaks
+    of water quality without a test behind it."""
+    rated = [p for p in sorted(places, key=lambda p: p["km"])
+             if (p.get("rating") or {}).get("url", "").startswith("https://environment.data.gov.uk/")]
+    if not rated:
+        return ""
+    e = html.escape
+    rows = "".join(f'<li><a href="spot/{e(p["id"])}/">{e(p["name"])}</a>: rated <b>{e(str(p["rating"]["class"]).title())}</b> '
+                   f'for {int(p["rating"]["year"])}. <a href="{e(p["rating"]["url"])}">Environment Agency profile and '
+                   'sample results</a></li>' for p in rated)
+    return (f'<section class="rv"><h2>Water quality tests on the {e(stem.name)}</h2><p class="rl-note">The Environment '
+            'Agency takes water samples at designated bathing waters in the bathing season. A rating sums up samples '
+            'from earlier seasons. It does not describe the water today, or anywhere else on the river.</p>'
+            f'<ul class="ovs">{rows}</ul></section>\n')
 
 
 DESCRIPTION_MAX = 155   # about what a search result shows before cutting
@@ -1980,7 +1999,8 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
             continue
         short = re.sub(rf"^{re.escape(name)}(,| at| in)\s*|,\s*{re.escape(name)}$", "", v["name"])
         short = re.sub(rf"^{re.escape(name.removeprefix('River '))} at\s+", "", short)
-        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", []), official=v.get("official")))
+        out.append(dict(id=k, name=short, km=km, level=v.get("level"), days=v.get("days", []), official=v.get("official"),
+                        rating=v.get("rating")))
     return out
 
 

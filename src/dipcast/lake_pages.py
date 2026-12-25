@@ -4,8 +4,8 @@ A pilot, written only with DIPCAST_LAKE_PAGES=1 (switches.toml). What a lake's p
 places on that one water side by side, the storm overflows upstream of any of them in one table with each one's latest
 annual return, and the Environment Agency's measured water temperatures for the lake, month by month.
 
-No SwimSignal level: these pages can be read from a search result days after they were written. Nothing here says
-water is safe or clean.
+No SwimSignal level: these pages can be read from a search result days after they were written. The temperature
+estimates are shown with their day, and only on the day. Nothing here says water is safe or clean.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ import pandas as pd
 from dipcast.overflow_names import overflow_names
 from dipcast.overflow_record import company_name
 from dipcast.profile import share_tags
+from dipcast.water_tiles import COLD_C, cold_html
 
 FOLDER = "lake"
 MIN_PLACES = 2
@@ -125,6 +126,27 @@ def _temperatures(lake: dict, temps: dict) -> str:
             + '<p><a href="lake-temperatures.html">Every lake\'s temperature readings</a>.</p>')
 
 
+def _today(lake: dict, today: str) -> str:
+    """Each place's estimated water temperature for `today` (its `water_temp_est`, as its own page gives it), or ''
+    with none dated today: an older figure is never shown as today's. The typical error, or that the month was not
+    tested, goes with the figures."""
+    held = [(r, e) for r in lake["places"] if (e := r.get("water_temp_est") or {}).get("date") == today
+            and e.get("temp_c") is not None]
+    if not held:
+        return ""
+    rows = "".join(f'<tr><th scope="row"><a href="spot/{escape(r["id"])}/">{escape(str(r["name"]))}</a></th>'
+                   f'<td>About {e["temp_c"]} °C</td></tr>' for r, e in held)
+    errors = [e["typical_c"] for _, e in held if e.get("typical_c") is not None]
+    season = {e.get("test") for _, e in held if e.get("typical_c") is not None}
+    tested = (f' In a test on past {"winters" if season == {"winter"} else "years"}, the typical error at lakes was '
+              f'{max(errors):.1f} °C.' if len(errors) == len(held) else " These months have not been checked in a test.")
+    cold = cold_html() if any(e["temp_c"] < COLD_C for _, e in held) else ""
+    day = pd.Timestamp(today)
+    return (f'<h2 id="today">Water temperature on {day.day} {day:%B %Y}</h2>{cold}<p>Estimates from the last 7 days\' '
+            f'air temperature. Nobody measured the water for them.{tested}</p><div class="scroll"><table><thead><tr>'
+            f'<th scope="col">Place</th><th scope="col">Estimate</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
 def _page(path: str, title: str, desc: str, body: str, root: str, mark: str, depth: int) -> str:
     url = f"{root}{path}"
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": url,
@@ -150,23 +172,28 @@ def _page(path: str, title: str, desc: str, body: str, root: str, mark: str, dep
 
 
 def page(lake: dict, upstream: dict[str, list[dict]], returns: dict, temps: dict, overflow_pages: set[str],
-         as_of: str, root: str, mark: str) -> str:
+         as_of: str, root: str, mark: str, today: str = "") -> str:
     name, places = lake["name"], lake["places"]
     # A place with nothing upstream has no file; one with overflows and no file is a fault, never "none found".
     lost = [r["id"] for r in places if any(_counts(r)) and not upstream.get(r["id"])]
     if lost:
         raise ValueError(f"no upstream overflows file for {', '.join(lost)}")
     found = overflows(lake, upstream)
-    title = f"{name}: sewage overflows and water temperature"
+    title = f"{name} water temperature and sewage overflows"
     if len(title) > TITLE_MAX:
-        title = f"{name}: sewage overflows"
+        title = f"{name} water temperature"
     n, m = len(places), len(found)
     traced = f"{m} monitored storm overflow{'' if m == 1 else 's'} upstream" if m else "the overflow trace"
-    desc = f"{name}: {n} swimming places, {traced} and past water temperatures. Not a water test."
+    now_temps = _today(lake, today)
+    temp_said = "estimated water temperature today, past readings" if now_temps else "past water temperatures"
+    desc = f"{name}: {temp_said}, {n} swimming places and {traced}. Not a water test."
+    if len(desc) > DESCRIPTION_MAX:
+        desc = f"{name}: {temp_said}, {n} swimming places. Not a water test."
     body = [f"<h1>{escape(name)}</h1>",
             f'<p class="lead">The {n} places on {escape(name)} that SwimSignal lists, the storm overflows traced upstream '
-            'of them, and water temperatures measured in past years. Each place\'s page has its five-day sewage spill '
+            f'of them, and {"estimated and past" if now_temps else "past"} water temperatures. Each place\'s page has its five-day sewage spill '
             'risk forecast. It is a forecast, not a water test.</p>',
+            now_temps,
             '<h2 id="places">Places on this lake</h2>',
             '<ul class="places">' + "".join(_place_row(r) for r in places) + "</ul>",
             '<p class="small">A rating is a summary of samples from earlier seasons. It does not describe the water '
