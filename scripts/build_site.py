@@ -4664,7 +4664,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
                 northern_ireland: dict | None = None, support: str | None = None, tiles: dict | None = None,
                 push_dates: bool = False, spot_cards: dict[str, str] | None = None, cards_v: str = "",
                 overflows: pd.DataFrame | None = None, generated: pd.Timestamp | None = None, ask: bool = False,
-                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, venues: list[dict] | None = None, rivers: bool = False,
+                push_advice: bool = False, actions: str | None = None, push_clears: bool = False, venues: list[dict] | None = None, places: list[dict] | None = None, rivers: bool = False,
                 push_suits: bool = False, push_watch: bool = False, push_watch_rivers: bool = False) -> int:
     """Every HTML page, the sitemap and the app files. Returns the number of spot pages. A spot
     whose id is not letters, digits and hyphens gets no page of its own and keeps ?spot=.
@@ -4773,9 +4773,9 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_profiles(site, paged, token, root=root)   # spot/<id>/profile/, from data/upstream/
     overflow_ids = write_overflow_pages(site, paged, token, root=root, generated=generated)   # overflow/<id>/, from the same files
     water_ids = write_water_pages(site, {"england": coastal, "wales": wales, "scotland": scotland, "ireland": ireland,
-                                         "northern_ireland": northern_ireland}, token, root=root, spots=paged, venues=venues)   # water/<id>/, the coverage page's rows
+                                         "northern_ireland": northern_ireland}, token, root=root, spots=paged, venues=venues, places=places)   # water/<id>/, the coverage page's rows
     from dipcast import water_pages
-    venue_ids = [v["id"] for v in venues or [] if (site / water_pages.FOLDER / v["id"] / "index.html").exists()]
+    venue_ids = [v["id"] for v in [*(venues or []), *(places or [])] if (site / water_pages.FOLDER / v["id"] / "index.html").exists()]
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs))   # spots.html, the spots' pages as plain links
@@ -6968,12 +6968,13 @@ def water_page_ids(site: Path) -> list[str]:
 
 
 def write_water_pages(site: Path, directories: dict, token: str | None = None, root: str | None = None,
-                      spots: list[dict] | None = None, venues: list[dict] | None = None) -> list[str]:
+                      spots: list[dict] | None = None, venues: list[dict] | None = None, places: list[dict] | None = None) -> list[str]:
     """water/<id>/index.html for every bathing water in the coverage page's five directories (water_pages.py): the
     row's own lines on a page with an address, so a beach can be linked and found by its name. directories:
     {nation: snapshot or None}. A water whose page cannot be written is announced and left out; nothing here stops
     the build. venues: the paid swimming venues to page beside them (venue_pages.py), listed in the same hub and
-    index.json. Returns the official waters' ids written, in the directories' order, for the sitemap."""
+    index.json. places: the free swimming places at the sea with no official test (swim_places.py), in the same way.
+    Returns the official waters' ids written, in the directories' order, for the sitemap."""
     from dipcast import water_pages
     root = root or site_url()
     shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
@@ -7051,32 +7052,33 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
         ids.append(water["id"])
-    # Paid swimming venues (venue_pages.py): beside the official waters, with no forecast.
-    from dipcast import venue_pages
-    held = []
-    for v in venues or []:
+    # Paid swimming venues (venue_pages.py) and free swimming places with no official test (swim_places.py): beside the
+    # official waters, with no forecast.
+    from dipcast import swim_places, venue_pages
+    held, held_places = [], []
+    for v, pages, kept in [(v, venue_pages, held) for v in venues or []] + [(p, swim_places, held_places) for p in places or []]:
         try:
             near = water_pages.nearby((v["lat"], v["lon"]), v["id"], spots or [], placed)
-            html = venue_pages.page(v, MARK, root=root, template=template, near=near)
+            html = pages.page(v, MARK, root=root, template=template, near=near)
         except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
             failed.append(f"{v.get('id')}: {e}")
             continue
         (site / water_pages.FOLDER / v["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / v["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
-        held.append(v)
+        kept.append(v)
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
     log.info("water share cards: %d drawn, %d kept from the cache, %d left with the shared picture, %.1f s",
              n_cards["drawn"], n_cards["kept"], n_cards["none"], cards_s)
-    if ids or held:   # water/, every one of these pages as a plain link: without it some had no link from any page
-        hub = water_pages.hub_page(directories, set(ids), MARK, root, venue_pages.index_html(held))
+    if ids or held or held_places:   # water/, every one of these pages as a plain link: without it some had no link from any page
+        hub = water_pages.hub_page(directories, set(ids), MARK, root, venue_pages.index_html(held) + swim_places.index_html(held_places))
         (site / water_pages.FOLDER / "index.html").write_text(with_counter(with_phone_nav(hub), token))
         from dipcast import beaches_page   # beaches/, where Home's Beaches button goes
         (site / beaches_page.FOLDER).mkdir(parents=True, exist_ok=True)
         (site / beaches_page.FOLDER / "index.html").write_text(with_counter(with_phone_nav(beaches_page.page(directories, set(ids), where, MARK, root)), token))
-    if ids or held:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
+    if ids or held or held_places:   # the names, for the home page's search (preview/app.js, findWaters): read only when someone searches
         found = water_pages.index(directories, set(ids), points)
-        found["waters"] += venue_pages.rows(held)
+        found["waters"] += venue_pages.rows(held) + swim_places.rows(held_places)
         (site / water_pages.FOLDER / "index.json").write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")))
         from dipcast import beach_quick   # the map's previews and cards of beaches
         try:
@@ -7313,7 +7315,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                      wales: dict, scotland: dict, ireland: dict, northern_ireland: dict) -> int:
     """write_pages with this run's settings. build() and rebuild_pages() both write the pages through here, so a
     page-only build cannot be given different arguments from a full one."""
-    from dipcast import venue_pages
+    from dipcast import swim_places, venue_pages
     push, email, ask = push_config(), email_config(), ask_config()
     n = write_pages(site, results, os.environ.get(COUNTER_TOKEN_ENV, "").strip(), day=generated.date().isoformat(),
                        push=push is not None, coastal=coastal, wales=wales, scotland=scotland, email=email is not None,
@@ -7322,7 +7324,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        push_advice=bool(push and push.get("advice")), push_clears=bool(push and push.get("clears")),
                        push_suits=bool(push and push.get("suits")),
                        push_watch=bool(push and push.get("watch")), push_watch_rivers=bool(push and push.get("watch_rivers")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
-                       overflows=_overflows(), generated=generated, rivers=True, venues=venue_pages.read())
+                       overflows=_overflows(), generated=generated, rivers=True, venues=venue_pages.read(), places=swim_places.read())
     lean_assets(site)   # after every script and stylesheet is copied
     return n
 
