@@ -7,6 +7,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 17-year-old boy died in High Dam Tarn on 7 April 2026, after police were told someone was in difficulty in the water."
+danger = "A 17-year-old boy died in the water here on 7 April 2026."
 status = "confirmed"
 source = "https://www.news.cumbria.police.uk/news/multi-agency-search-at-high-dam-tarn"
 source_name = "Cumbria Police"

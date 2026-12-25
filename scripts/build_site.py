@@ -33,7 +33,7 @@ from dipcast.access import attach_access
 from dipcast.local_advice import attach_local_advice
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
-from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos, season_note
+from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos, danger_note, season_note
 from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar, spill_forecast
 from dipcast.samples import attach_measured
@@ -5194,7 +5194,8 @@ def write_app_data(site: Path, doc: dict) -> int:
         lite.append({**{k: v for k, v in s.items() if k not in DETAIL_FIELDS}, "detail_file": f"spot/{s['id']}.json",
                      **({"reach_by_company": by} if (by := reach_by_company(s.get("contributors"))) else {}),
                      **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {}),   # Plan a swim's list, for a boat or a board
-                     **({"season": season} if (season := season_note(s.get("guide"))) else {})})   # and when it is closed, or who may swim
+                     **({"season": season} if (season := season_note(s.get("guide"))) else {}),   # and when it is closed, or who may swim
+                     **({"danger_note": danger} if (danger := danger_note(s.get("guide"))) else {})})   # deaths in the water, above the forecast
     # generated_at first: the push Worker reads only the file's first 4 KB for it (push/src/dispatch.js).
     (site / "data" / "spots-lite.json").write_text(json.dumps({"generated_at": doc["generated_at"], **doc, "spots": lite},
                                                               separators=(",", ":"), default=str))

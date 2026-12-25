@@ -6,6 +6,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 16-year-old boy died in the water at Balloch Country Park on 23 July 2021."
+danger = "A 16-year-old boy died in the water at Balloch Country Park on 23 July 2021."
 status = "confirmed"
 source = "https://scotland.police.uk/what-s-happening/news/2021/july/statement-on-water-related-incidents-sunday-25-july-2021"
 source_name = "Police Scotland"

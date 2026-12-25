@@ -10896,3 +10896,14 @@ Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's 
 - Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
 - **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
   example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
+
+## Deaths in the water stand above the forecast (26 December 2026)
+
+Three guides gave a death in the water (PR 1259), but on a phone a reader had to open "The place" to see it.
+
+- **One short line, "Danger in the water", stands above the level, with its source linked** (**new**). It takes the slot and the look of
+  a notice from a council or owner. Where a place has both, they share it: the advice first, then the death.
+- **It changes nothing else** (**new**). A death is not advice or a rule, so the level, Plan, search and the map are as they were. The
+  notice does not say "follow this".
+- The line is written on the guide's own fact (`danger`, guides/README.md), from official pages only, with the year and no name.
+- Eight places have one. The lists of deaths behind it are not complete, so no page says that a place has had none.

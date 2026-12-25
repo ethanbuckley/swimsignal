@@ -100,6 +100,12 @@ next opening day is not known, write `closed = "from 2026-09-28"`: the place sta
 recheck each of these in early spring. `terms = true`, on a confirmed `hours` or `rules` fact, marks who may swim or only when (members,
 women, booked sessions). It hides nothing: Plan prints the words beside the place.
 
+`danger = "A man drowned here in July 2020."` goes on a confirmed `entry` fact that gives a death in the water. It is one short line,
+at most 170 characters, shown above the forecast on the place's page with its source, so a phone reader sees it without a tap. The
+fact's own `text` can say more. Say what happened and the year, and "near" where the page gives no exact spot. Give no name. Do not say
+the person was swimming unless the source does. The source is a page from the police, a coroner, the council, the park authority or the
+fire service, with `source_date`. A place without such a line has not been shown to be safe: never write that nobody has died there.
+
 `transport` is getting there without a car: a rail or bus operator's own page, or a council's or transport authority's
 timetable. Say what the page says (the station, the route, the usual journey time) and, as for parking, whether it
 names the swim spot; most do not. A journey planner such as Traveline is a link, not a source: it computes a

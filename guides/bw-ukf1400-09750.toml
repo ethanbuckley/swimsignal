@@ -7,6 +7,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 16-year-old boy died after he went into a lake at Colwick Country Park on 30 April 2025. The council asks people not to go into the water unless they are in a supervised open water swimming session."
+danger = "A 16-year-old boy died after he went into a lake at this park on 30 April 2025."
 status = "confirmed"
 source = "https://www.mynottinghamnews.co.uk/?p=20071"
 source_name = "Nottingham City Council"

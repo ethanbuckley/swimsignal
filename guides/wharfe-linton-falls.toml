@@ -24,6 +24,7 @@ changes = "Re-encoded as a JPEG at the same size, 640 x 360, with all metadata r
 [[fact]]
 topic = "entry"
 text = "A man who could not swim drowned at Linton Falls on 31 July 2020 after he jumped in. The coroner said the steep banks and rocks give no ready way to safety, and that nobody there seemed to know of any safety warnings. The report lists hidden dangers: cold water, the speed of the water and objects under it."
+danger = "A man who could not swim drowned here on 31 July 2020 after he jumped in."
 status = "confirmed"
 source = "https://www.judiciary.uk/wp-content/uploads/2021/04/Mohammed-Zeb-2021-0096-Redacted.pdf"
 source_name = "Coroner's report"

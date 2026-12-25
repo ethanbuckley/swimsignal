@@ -7,6 +7,7 @@ how = "desk"
 [[fact]]
 topic = "entry"
 text = "A 19-year-old man died after he got into difficulty in the water at Grasmere lake on 8 August 2026. The police page does not say where on the lake."
+danger = "A 19-year-old man died after he got into difficulty in this lake on 8 August 2026."
 status = "confirmed"
 source = "https://traffic.cumbria.police.uk/news/appeal-for-witnesses-after-incident-at-grasmere"
 source_name = "Cumbria Police"

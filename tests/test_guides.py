@@ -341,3 +341,28 @@ def test_every_guide_that_says_a_place_closes_for_part_of_the_year_has_its_days(
     says = re.compile(r"closed for winter|closed to public swimming|season (ran|runs) from|club is open from", re.I)
     said = {i for i, g in guides.items() if any(f["topic"] == "hours" and says.search(f["text"]) for f in g["facts"])}
     assert said <= have, said - have
+
+
+DEATH = 'checked = 2026-12-25\nhow = "desk"\n[[fact]]\ntopic = "{topic}"\ntext = "A man died here in July 2020. The council warns of rocks."\ndanger = "A man died here in July 2020."\n{more}status = "confirmed"\nsource = "https://x.example/page"\nsource_name = "Council"\n'
+
+
+def test_a_death_in_the_water_goes_above_the_forecast_in_one_short_line():
+    dated = 'source_date = "2020-08"\n'
+    today = date(2026, 12, 26)
+    g = gd.parse_guide(tomllib.loads(DEATH.format(topic="entry", more=dated)), "x", ROOT, today)
+    assert gd.danger_note(g) == [{"text": "A man died here in July 2020.", "source": "Council", "link": "https://x.example/page"}]
+    assert gd.danger_note(None) is None and gd.danger_note({"facts": [{"topic": "entry", "text": "A shingle beach."}]}) is None
+    for topic, more in (("rules", dated), ("entry", "")):
+        with pytest.raises(gd.GuideError, match="danger"):
+            gd.parse_guide(tomllib.loads(DEATH.format(topic=topic, more=more)), "x", ROOT, today)
+
+
+def test_every_guide_that_gives_a_death_in_the_water_says_so_above_the_forecast():
+    # Linn of Tummel's own notice there comes with its council's advice (local_advice.py, PR 1255). Kelso's is from 2009.
+    apart = {"scot-tummel-linn", "scot-tweed-kelso-cobby"}
+    guides, _ = gd.load_guides(spot_ids())
+    said = {i for i, g in guides.items() if any(re.search(r"\b(died|drowned)\b", f["text"]) for f in g["facts"])} - apart
+    assert said == {i for i, g in guides.items() if gd.danger_note(g)}
+    for i in said:
+        for x in gd.danger_note(guides[i]):
+            assert re.search(r"\b(died|drowned)\b.*\b20\d\d\b", x["text"]), i   # what happened, and the year
