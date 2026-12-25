@@ -949,22 +949,19 @@ function findTowns(places, q, max = 2, wider = null) {
   // A name typed in full finds that town alone: "Leeds" found Leedstown too, in Cornwall, and its beaches were listed
   // above the places near Leeds (11 December 2026). Two towns of one name ("St Ives, Dorset", "St Ives, Cornwall") are
   // not typed in full, so both are still found.
-  // "Newcastle" is Newcastle upon Tyne before the hamlet of that name by Bridgend, and "Stoke" Stoke-on-Trent.
-  const by = places.filter(p => /^[ -](upon|on)[ -]/.test(fold(p[0]).slice(f.length)) && fold(p[0]).startsWith(f));
-  if (by.length) return [...by, ...places.filter(p => fold(p[0]) === f)].slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
   const exact = places.filter(p => fold(p[0]) === f), hit = exact.length ? exact : places.filter(p => fold(p[0]).startsWith(f));
-  // The file is England's and the borders', so "Perth" found Perthy in Shropshire, "Bala" Balance Hill and "Hull"
-  // Hullbridge in Essex (25 December 2026). Where it has no town of that whole name and only the start of another,
-  // `wider` (preview/towns.json: Britain and Ireland, largest first) is asked for the whole name first.
-  if (!exact.length && hit.length && !hit.some(p => fold(p[0]).split(',')[0] === f)) {
-    const t = (Array.isArray(wider) ? wider : []).find(p => fold(p[0]) === f);
-    if (t) return [{ name: t[0], lat: t[1], lon: t[2] }];
-  }
-  // Of several towns of one name the ones `wider` lists too come first, its order kept: St Ives in Huntingdonshire and
-  // in Cornwall, before the village in Dorset.
-  const listed = (Array.isArray(wider) ? wider : []).filter(p => fold(p[0]) === f);
-  const known = p => { const i = listed.findIndex(t => kmBetween({ lat: p[1], lon: p[2] }, { lat: t[1], lon: t[2] }) < 10); return i < 0 ? listed.length : i; };
-  return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || known(a) - known(b) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
+  const point = p => ({ name: p[0], lat: p[1], lon: p[2] });
+  const sorted = hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).map(point);
+  // The file is mostly England's, so "Hull" found Hullbridge in Essex, "Perth" Perthy in Shropshire, "Waterford" a
+  // village in Hertfordshire and "Newcastle" a hamlet by Bridgend (25 December 2026). `wider` (preview/towns.json: Britain
+  // and Ireland, each with the zoom its name shows from, the bigger the town the lower) says which town of the name is
+  // the largest, "upon" and "on" its river included. That one leads, from this file where it is here within 10 km.
+  // Names that only start the same are dropped then.
+  const top = !hit.length || !Array.isArray(wider) ? null : wider.filter(p => { const n = fold(p[0]); return n === f || (n.startsWith(f) && /^[ -](upon|on)[ -]/.test(n.slice(f.length))); }).sort((a, b) => a[3] - b[3])[0];
+  if (!top) return sorted.slice(0, max);
+  const named = sorted.filter(p => fold(p.name).split(',')[0] === f || fold(p.name) === fold(top[0])), at = point(top);
+  const here = named.find(p => kmBetween(p, at) < 10);
+  return [here || at, ...named.filter(p => p !== here)].slice(0, max);
 }
 // A county, a country or a stretch of coast typed as itself, and the part of the beaches page that lists its beaches
 // (beaches_page.py, slug). "Cornwall" found one beach, Seaton (Cornwall); "Kent" answered for Kentrigg in Cumbria and

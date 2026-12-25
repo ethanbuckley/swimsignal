@@ -10793,8 +10793,9 @@ Cumbria, "Wales" for a village by Sheffield, "Hull" for Hullbridge in Essex and 
 
 - **A county, a country or a coast typed on Home is answered with a link to its beaches** (**new**), opened at that coast.
   Where the name is also a town's (Cork, Swansea), the town's own answer follows it.
-- **A town the search's file lacks is looked for in the map's list of towns** (**new**) before any place whose name only starts
-  the same. "Newcastle" is Newcastle upon Tyne first. A county with no answer says nothing was found, not a village.
+- **The largest town of a name leads, by the map's list of towns** (**new**), and a place whose name only starts the same is
+  dropped once a town is typed in full. "Newcastle" is Newcastle upon Tyne first. A county with no answer says nothing was
+  found, not a village. Of the 3,673 names on that list, 266 were answered with a place over 25 km away before, and 8 after.
 - **"Bathing waters with no pollution forecast"** (**reversing** "Bathing waters SwimSignal does not forecast"): the rows
   under it give a wave forecast.
 - **A tap on the open sea, over 60 km from anything listed, no longer zooms the map in on blank water** (**new**). It says
