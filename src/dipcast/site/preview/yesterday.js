@@ -72,7 +72,7 @@ function lines(e, doc) {
     else if (g.why) add('gauge', `River level at ${at}: the readings could not be read, so there is no comparison.`);
     else {
       const cm = v => Math.round(v / 10), d = (cm(g.now_mm) - cm(g.then_mm)) * 10, by = d === 0 ? 'the same as' : `${metres(Math.abs(d))} ${d < 0 ? 'lower than' : 'higher than'}`;
-      add('gauge', `River level at ${at}: ${metres(g.now_mm)} at ${when(g.now_at, doc.today)}, ${by} the ${metres(g.then_mm)} at ${when(g.then_at, doc.today)}.`);
+      add('gauge', `River level at ${at}: ${by} 24 hours before.`);
     }
   }
   const r = e.rain;
@@ -83,10 +83,11 @@ function lines(e, doc) {
   return out;
 }
 
-const FOOT = 'Issued forecasts are compared with issued forecasts and readings with readings. Changes seen at the same time are not evidence that one caused the other, and the river level says nothing about bacteria in the water.';
+const FOOT = 'Two changes at the same time do not show that one caused the other.';
 
-function html(e, doc) {
-  const ls = lines(e, doc);
+// `rainAbove`: the page shows "Rain day by day" just above, so the rain is not said a second time.
+function html(e, doc, rainAbove) {
+  const ls = lines(e, doc).filter(l => !(rainAbove && l.k === 'rain'));
   return `<h2 id="yd-h">Since yesterday</h2><p class="meta">${esc(head(doc))}</p>`
     + (ls.length ? `<ul class="yd-list">${ls.map(l => `<li data-yd="${l.k}">${esc(l.t)}</li>`).join('')}</ul>` : '<p>Nothing to compare for this place.</p>')
     + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
@@ -124,7 +125,7 @@ function slot(s, isToday) { return s && !s.unlisted && isToday ? '<div class="mo
 function mount(root, s) {
   const sec = root && root.querySelector && root.querySelector('#yd-slot');
   if (!sec || !s) return;
-  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
+  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d, !!root.querySelector('#raindays')); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
 }
 
 // Saved places: an empty line under each row, filled with brief() once the file is read; left hidden where nothing

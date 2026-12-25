@@ -3119,7 +3119,7 @@ function pnDays(s, day) {
   // The section's own parts (fivedays.js): the day's figures as sentences, one to a row, what each row is, and how current each input is.
   const whole = F.html(m, day), cutOut = re => (re.exec(whole) || [''])[0];
   const read = `<dl class="w-facts">${F.factsOf(m.cols[at]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`, adv = cutOut(/<p class="fd-adv"[\s\S]*?<\/p>/), footN = cutOut(/<p class="meta" id="fd-foot">[\s\S]*?<\/p>/), fresh = cutOut(/<details class="fd-fresh">[\s\S]*?<\/details>/);
-  return { html, read: `${adv}${read}<details class="wl-fold"><summary>What each row is, and how current</summary>${footN}${fresh}</details>` };
+  return { html, read: `${adv}<details class="wl-fold"><summary>The day's figures in words, and how current</summary>${read}${footN}${fresh}</details>` };
 }
 // What was measured here: the last count from a laboratory, with its date, on a label of its own. Never beside the
 // forecast's level as if it were the same thing, and where none is held it says so.
