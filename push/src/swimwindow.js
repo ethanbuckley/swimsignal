@@ -61,9 +61,9 @@ function longest(run, L) {
 
 function dayOf(place, d, L, now) {
   const out = { date: d.date, state: 'cannot', from: null, to: null, start: null, end: null, figures: {}, outside: [], missing: [], announce: false };
-  if (place.advice === 'restricts') return { ...out, state: 'advised' };
   // Once today's daylight has gone nothing else matters about today.
   if (ukParts(now).date === d.date && d.sunset && mins(ukParts(now).clock) + 60 > mins(d.sunset)) return { ...out, state: 'none', outside: ['no daylight left'] };
+  if (place.advice === 'restricts') return { ...out, state: 'advised' };
   const useLevel = place.levels && !!L.level;
   if (useLevel) {
     if (place.staleLevels || !(d.level in RANK)) out.missing.push('current risk level');
@@ -157,9 +157,10 @@ const NEAR_MILES = 15, LOOKED = 12, SHOWN = 3;
 const miles = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 7917.5 * Math.asin(Math.sqrt(x)); };
 const candidates = (from, spots) => spots.filter(s => s.id !== from.id).map(spot => ({ spot, miles: miles(from, spot) }))
   .filter(o => o.miles <= NEAR_MILES).sort((a, b) => a.miles - b.miles).slice(0, LOOKED);
-// list: [{ spot, miles, place (a record) }] from candidates(); date: the day wanted.
-const fitting = (list, limits, now, date) => list.map(o => ({ ...o, day: find(o.place, limits, now).days.find(d => d.date === date) }))
-  .filter(o => o.day && o.day.announce).slice(0, SHOWN);
+// list: [{ spot, miles, place (a record) }] from candidates(); date: the day wanted. keep: which days count. A beach is
+// never announced, so its page asks for every window and leaves out the beaches whose pages carry official advice.
+const fitting = (list, limits, now, date, keep = d => d.announce) => list.map(o => ({ ...o, day: find(o.place, limits, now).days.find(d => d.date === date) }))
+  .filter(o => o.day && keep(o.day)).slice(0, SHOWN);
 
 const api = { DEFAULTS, RANK, MIN_HOURS, NEAR_MILES, find, why, record, candidates, fitting, hoursFrom, daysFrom, ukParts, mph };
 if (typeof module === 'object' && module.exports) module.exports = api; else (typeof window !== 'undefined' ? window : globalThis).PVWindow = api;
