@@ -202,6 +202,23 @@ test('a missing rank counts as no level, and a broken record does not stop the r
   assert.equal((await t.kv.get('state', 'json')).ranks.b, -1);
 });
 
+test('a spot that stays high through a build with no level for it is not alerted again', async () => {
+  const none = ['a', { name: 'Spot a', rank: -1, level: null }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [none]));
+  assert.equal((await t.kv.get('state', 'json')).ranks.a, 2);   // the level it last had
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 0);
+});
+
+test('a rise across a build with no level is still alerted', async () => {
+  const none = ['a', { name: 'Spot a', rank: -1, level: null }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [none]));
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 1);
+});
+
 test('a stored subscription on a host no longer allowed is deleted, not sent to', async () => {
   const t = await setup({ state: { generated_at: T1, ranks: { a: 0 } }, users: { ann: ['a'] } });
   const old = { ...makeUserAgent('https://push.example.com/old').subscription };
