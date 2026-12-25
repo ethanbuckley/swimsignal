@@ -21,7 +21,8 @@ from dipcast.fivenation.schema import Licence, Nation, Variable
 
 # ---------------------------------------------------------------------------------------------------- season
 # Official bathing seasons. Sources, checked 15 Dec 2026:
-#   England and Wales: the Bathing Water Regulations 2013 (15 May to 30 September); dipcast.coastal.POOR_LINE.
+#   England and Wales: the Bathing Water Regulations 2013 (15 May to 30 September; in Wales from 1 May since 2026,
+#     15 May before); dipcast.coastal.poor_line.
 #   Scotland: SEPA bathing waters FAQ: set per water by Scottish Ministers, traditionally 1 June to 15 September,
 #     with sampling from 15 May.
 #   Northern Ireland: DAERA bathing water FAQs: 1 June to 15 September, sampling from mid-May.
@@ -29,7 +30,7 @@ from dipcast.fivenation.schema import Licence, Nation, Variable
 #     authority may extend a water's season (even to all year) by 24 March, never shorten it. Use SEASON_OVERRIDES.
 SEASONS: dict[Nation, tuple[tuple[int, int], tuple[int, int]]] = {
     Nation.ENGLAND: ((5, 15), (9, 30)),
-    Nation.WALES: ((5, 15), (9, 30)),
+    Nation.WALES: ((5, 1), (9, 30)),
     Nation.SCOTLAND: ((6, 1), (9, 15)),
     Nation.NORTHERN_IRELAND: ((6, 1), (9, 15)),
     Nation.IRELAND: ((6, 1), (9, 15)),
