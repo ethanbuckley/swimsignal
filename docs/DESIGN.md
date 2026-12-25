@@ -10796,3 +10796,15 @@ Environment Agency did not answer looked the same as no warning in force.
   hazard. The row for an alert that could not be matched to the place comes back with it.
 - **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
   service covers England, so its empty answer there says nothing.
+
+## Irish pages stay when the EPA does not answer, and say since when (25 December 2026)
+
+The Environmental Protection Agency has refused the build (HTTP 403) since 14 December. The pages of all 243 waters would have
+been removed on 13 January, 30 days after the list was last read.
+
+- **The pages stay to 31 May 2027** (**new**), the day before the next bathing season, on the list of 14 December. The places
+  do not move, and the ratings carry their year. A copy of the list is committed, so a build that lost its cache keeps them too.
+- **"SwimSignal has not been able to read the EPA's list of restrictions since 14 Dec 2026, so one may be in force that is not
+  shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
+  older sentence, "could not be read for this build".
+- **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
