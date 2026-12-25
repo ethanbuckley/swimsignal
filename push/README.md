@@ -460,7 +460,7 @@ It is meant instead of [Days that suit you](#days-that-suit-you), not beside it:
 | KV reads a day | 100,000 | 1 to 2 a run between 7 am and 9 pm (up to 840), and 1 for each message |
 | KV writes a day | 1,000 | 2 for every 3 messages sent, and 1 or more for each new forecast |
 | Outgoing requests a run | 50 | 1, and up to 3 messages |
-| CPU time a run | 10 ms | 4 to 10 ms in Node for a run that sends; not measured on Cloudflare |
+| CPU time a run | 10 ms | 5 to 12 ms in Node for a run that sends, so it may go over; not measured on Cloudflare |
 
 Three messages a run is 90 an hour, so about 1,200 on a Friday, which would use up to 840 of the day's 1,000 KV writes. The CPU time is the figure to watch: `npx wrangler tail` says if a run was cut short. A run cut short is tried again, and a repeat of the same message replaces the last one silently.
 
