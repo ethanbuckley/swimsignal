@@ -2,35 +2,6 @@
  "note": "Free swimming places at the sea that have no official water test. Each is named by a council, landowner, operator or the RNLI as a place people swim. Facts are summaries, not quotations. Positions starting osm: are (c) OpenStreetMap contributors, Open Database Licence 1.0, so this file is kept apart from SwimSignal's own data.",
  "places": [
   {
-   "id": "swim-westward-ho-rock-pool",
-   "name": "Westward Ho! Rock Pool",
-   "kind": "Tidal pool",
-   "town": "Westward Ho!, Devon",
-   "country": "England",
-   "postcode": "",
-   "lat": 51.04094,
-   "lon": -4.2432,
-   "position": "osm:w130683969",
-   "url": "https://torridge.gov.uk/article/21532/Annual-refurbishment-of-iconic-Rockpool-at-Westward-Ho-underway",
-   "checked": "2026-12-25",
-   "care": [
-    "Closed for repairs in spring",
-    "A few days a year. The council's page is from April 2023, so check for a newer notice."
-   ],
-   "tiles": [
-    [
-     "When",
-     "All year",
-     "People swim here daily."
-    ],
-    [
-     "Lifeguards",
-     "Not stated",
-     "Plan as if there are none."
-    ]
-   ]
-  },
-  {
    "id": "swim-walpole-bay-tidal-pool",
    "name": "Walpole Bay Tidal Pool",
    "kind": "Tidal pool",
@@ -154,13 +125,13 @@
    "checked": "2026-12-25",
    "care": [
     "Swim at low tide",
-    "No diving. No swimming at night on your own."
+    "No diving. No night swims, except with an organised group."
    ],
    "tiles": [
     [
      "When",
      "All year",
-     "It is drained for about two weeks for cleaning."
+     "Drained for about two weeks in April or May."
     ],
     [
      "Cost",
@@ -191,50 +162,6 @@
      "Dogs",
      "On a lead",
      "Not in the water."
-    ]
-   ]
-  },
-  {
-   "id": "swim-shoalstone-pool",
-   "name": "Shoalstone Pool",
-   "kind": "Tidal pool",
-   "town": "Brixham, Devon",
-   "country": "England",
-   "postcode": "TQ5 9AF",
-   "lat": 50.4014,
-   "lon": -3.4971,
-   "position": "osm:w453524463, the beach beside it",
-   "url": "https://www.torbay.gov.uk/shoalstonepool",
-   "checked": "2026-12-25",
-   "care": [
-    "Check it is open",
-    "It reopened in July 2026 after repairs, and its operator says more work is needed."
-   ],
-   "tiles": [
-    [
-     "When",
-     "May to Sept",
-     ""
-    ],
-    [
-     "Cost",
-     "Free",
-     "Donations asked for."
-    ],
-    [
-     "Lifeguards",
-     "Not stated",
-     "Plan as if there are none."
-    ],
-    [
-     "Access",
-     "Steps",
-     "Down from the car park to the pool."
-    ],
-    [
-     "Toilets",
-     "April to Oct",
-     ""
     ]
    ]
   },
@@ -338,30 +265,6 @@
      "Shared with",
      "Naturists",
      "It is a quiet beach."
-    ]
-   ]
-  },
-  {
-   "id": "swim-leasowe-bay",
-   "name": "Leasowe Bay",
-   "kind": "Beach",
-   "town": "Wallasey, Wirral",
-   "country": "England",
-   "postcode": "",
-   "lat": 53.42352,
-   "lon": -3.09588,
-   "position": "page",
-   "url": "https://rnli.org/find-my-nearest/lifeguarded-beaches/leasowe-bay-beach",
-   "checked": "2026-12-25",
-   "care": [
-    "Swim between the flags",
-    "Red and yellow flags mark where lifeguards are watching."
-   ],
-   "tiles": [
-    [
-     "Lifeguards",
-     "In summer",
-     "In 2026: 18 July to 6 September, 10am to 6pm."
     ]
    ]
   }
