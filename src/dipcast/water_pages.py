@@ -22,7 +22,7 @@ from html import escape, unescape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, tide_gauge,
+from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, spill_forecast, tide_gauge,
                      tide_stream, typical, wales, wavenet)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
@@ -129,6 +129,12 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
+    if spill_forecast.none_here(place):   # listed, with a page of its own, and nothing to forecast there (Loch Morlich)
+        return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
+                '<p>SwimSignal has a page for this water, '
+                f'<a href="spot/{escape(place["id"], quote=True)}/">{escape(place["name"])}</a>, but no pollution forecast: '
+                'it found no monitored storm overflow upstream. Other risks apply: algae, wildlife, runoff and bathers.</p>',
+                f'<p>{below}</p>']
     trial = place.get("trial") == "scotland"
     return [f'<p class="dateline">{kind} in {escape(n["place"])} · {TRIAL_FORECAST if trial else FORECAST}</p>',
             '<p>SwimSignal forecasts this water. The pollution risk for the next five days is on its page, '
@@ -433,7 +439,8 @@ def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], place
                if p.get("id") not in own and _number(p.get("lat")) and _number(p.get("lon")))
     w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
     return {"at": at,
-            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"])),
+                       **({"none": True} if spill_forecast.none_here(p) else {})}
                       for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
             "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
                        for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
@@ -450,9 +457,11 @@ def near_html(near: dict | None) -> list[str]:
         out.append(f'<p><a href="?view=map#at={lat:.4f},{lon:.4f}">See this water on the map</a>, with the places '
                    'SwimSignal forecasts and the other bathing waters around it.</p>')
     if near["spots"]:
-        out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
+        # A place listed with no forecast (spill_forecast.none_here) is named as one, so the line promises it nothing.
+        out += [f'<p>The nearest rivers and lakes {"on SwimSignal" if any(p.get("none") for p in near["spots"]) else "SwimSignal does forecast"}. '
+                'Each forecast is the pollution risk for the next five days.</p>',
                 '<ul class="lines">' + "".join(
-                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}</li>'
+                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}{" (no forecast)" if p.get("none") else ""}</li>'
                     for p in near["spots"]) + '</ul>']
     if near["waters"]:
         out += ['<p>Other bathing waters SwimSignal does not forecast, each with its own page of official records.</p>',

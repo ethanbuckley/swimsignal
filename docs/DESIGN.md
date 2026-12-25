@@ -1515,6 +1515,11 @@ the line says it in full.
   `src/dipcast/signs.py`), the short address, the caveat in bold under a hairline, and one line of
   credit. It gives no level: printed, a level is out of date within hours. It has no script, and asks
   search engines to leave it out.
+- **Where a place has no forecast (25 December 2026; corrects the sign).** The trace finds no monitored overflow upstream of
+  36 of the 144 places, so they have no five-day forecast. Their signs promised one. They now say that there is none and
+  why, then "Other risks apply", since "none found" alone reads as clean water. The same words were corrected in
+  the every-spot page, the page-not-found page, a place's data for search engines and an official water's page (Loch
+  Morlich). The rule is one function, `spill_forecast.none_here`.
 - **The live sign**, `embed.html?spot=<id>&screen`, is the embed's card in two columns on the paper: the
   answer and the caveat on the left, the five days on the right, the QR code and address at the bottom
   left, when it last checked at the bottom right. It asks for the forecast every 20 minutes and redraws

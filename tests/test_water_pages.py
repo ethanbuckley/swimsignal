@@ -282,6 +282,23 @@ def test_a_water_that_is_a_trial_place_links_its_forecast_and_no_level(tmp_path,
             assert "SwimSignal makes no forecast for this water" in main_of(other) and water_cards.FOOT in other, site["id"]
 
 
+def test_a_place_with_no_overflow_upstream_is_never_promised_a_forecast(tmp_path, directories):
+    # Loch Morlich, 25 December 2026: listed, no monitored overflow upstream, and its official page promised five days.
+    from dipcast import water_cards
+    sid, none = "sepa-233616", {"overflows": 0}
+    spots = [{"id": sid, "name": "Aberdeen, the trial place", "lat": 57.1555, "lon": -2.0777, "trial": "scotland", "upstream_summary": none},
+             {"id": "dee-near", "name": "River Dee, Somewhere", "lat": 57.17, "lon": -2.11, "upstream_summary": none},
+             {"id": "dee-far", "name": "River Dee, Elsewhere", "lat": 57.18, "lon": -2.12, "upstream_summary": {"overflows": 3}}]
+    bs.write_water_pages(tmp_path, directories, root=SITE, spots=spots)
+    html = (tmp_path / "water" / sid / "index.html").read_text()
+    head = main_of(html).split("<h2")[0]
+    assert "five days" not in head and water_pages.NOT_FORECAST in head and "Other risks apply" in head
+    assert f'<a href="spot/{sid}/">' in head and water_cards.foot(html) == water_cards.FOOT
+    near = main_of(html).split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    assert "does forecast" not in near and near.count("(no forecast)") == 1
+    assert re.search(r"Somewhere</a>, [^<]*\(no forecast\)", near)
+
+
 def test_a_forecast_place_is_matched_by_the_waters_own_id_only():
     dores = {"id": "sepa-200305", "name": "Dores"}
     place = {"id": "sepa-200305", "name": "Dores, Loch Ness", "trial": "scotland", "lat": 57.38, "lon": -4.34}

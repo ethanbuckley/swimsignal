@@ -1161,6 +1161,18 @@ def test_the_event_day_pack_rules():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_a_sign_promises_a_forecast_only_where_there_is_one():
+    from dipcast import signs, spill_forecast
+    for spot, none in [({"upstream_summary": {"overflows": 0}}, True), ({"error": "An isolated lake: the river network"}, True),
+                       ({"upstream_summary": {"overflows": 4}}, False), ({}, False), ({"error": "forecast failed: x"}, False)]:
+        spot = {"id": "a", "name": "A", **spot}
+        assert spill_forecast.none_here(spot) is none
+        sign = signs.sign_page(spot, "https://example.org/", "")
+        assert ("five-day" not in sign.lower()) is none and ("Scan for the forecast" not in sign) is none
+        assert ("Other risks apply" in sign) is none   # "none found" alone reads as clean water
+        assert "Not a safety check" in sign and "{{" not in sign
+
+
 def test_every_spot_with_a_page_gets_a_sign_to_print_that_shows_no_level(tmp_path):
     import segno
     bs = _build_site()
@@ -1635,6 +1647,13 @@ def test_a_spots_page_describes_the_place_and_its_forecast_as_structured_data(tm
     tarn = _ld((tmp_path / "spot" / "tarn" / "index.html").read_text())
     assert [g["@type"] for g in tarn["@graph"]] == ["Place"]   # no forecast here, so no dataset
     assert tarn["@graph"][0]["containedInPlace"]["@type"] == "LakeBodyOfWater" and "image" not in tarn["@graph"][0]
+
+
+def test_a_spot_with_no_overflow_upstream_has_no_forecast_dataset():
+    bs = _build_site()
+    spot = {**SPOTS[0], "lat": 53.9, "lon": -1.8}
+    kinds = lambda s: '"Dataset"' in bs.spot_structured_data(s, "https://example.org/", "x")   # noqa: E731
+    assert kinds({**spot, "upstream_summary": {"overflows": 2}}) and not kinds({**spot, "upstream_summary": {"overflows": 0}})
 
 
 def test_a_spot_page_describes_itself_in_the_words_people_search_with():
