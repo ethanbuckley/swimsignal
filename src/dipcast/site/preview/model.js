@@ -1265,7 +1265,7 @@ function rainFact(s, iso, nowMs) {
 // What the card cannot say, or says with less behind it in winter: kept in view, one line each, never folded.
 function briefLimits(s, iso) {
   const out = [], l = level(s);
-  if (l === NO_FORECAST) out.push('Forecast unavailable here in this update.');
+  if (l === NO_FORECAST && !daily(s)) out.push('Forecast unavailable here in this update.');
   else if (!daily(s)) out.push(`No daily sewage spill forecast here: ${plainLevel(l) ? 'no monitored overflow was found upstream' : 'the forecast does not cover it'}. Other risks still apply.`);
   else {
     const x = (s.days || []).find(d => d.date === iso);

@@ -100,6 +100,10 @@ The most likely mistake is deploying from a checkout that does not have the merg
 
 On a Thursday after 18:00 UK time, `npx wrangler tail` shows `weekly: 2026-10-08: N weekly notes to send`, and two minutes later `weekly: sent N, removed 0, failed 0; 0 still queued`.
 
+## When rain data is missing
+
+A place can lack rain data for today or tomorrow in one build and have it in the next. Its level can then be lower than it would be with the rain, so `scripts/alerts.js` marks it `"at_least": true`. The Worker does not count that lower level as a fall: it keeps the level before it, so the rain's return is not announced as a new rise. A mark also stops a "back to low" message. A place that rises to high even without the rain is still told of.
+
 ## A second alert, from high to very high
 
 Until December 2026 someone told in the morning that a spot was at high risk heard nothing more if it was very high by the afternoon. Now they get one more alert (Ethan's decision, 25 December 2026).

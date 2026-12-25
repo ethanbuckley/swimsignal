@@ -277,10 +277,12 @@ async function runPush(env, { fetch, log, now }, seen) {
     return quiet({ risen: [], ...tally, queued: 0 });
   }
   // A build whose forecast failed at a spot gives it no level (rank -1). That is not a fall: the level it last had is
-  // kept, or a spot that stayed high would count as rising, and be alerted, when its forecast came back.
+  // kept, or a spot that stayed high would count as rising, and be alerted, when its forecast came back. Nor is a lower
+  // level a fall where rain data is missing for today or tomorrow (at_least).
   const ranks = {};
   for (const [id, spot] of Object.entries(alerts.spots)) {
-    ranks[id] = Number.isInteger(spot?.rank) && spot.rank >= 0 ? spot.rank : prev?.ranks?.[id] ?? -1;
+    const last = prev?.ranks?.[id] ?? -1, rank = Number.isInteger(spot?.rank) ? spot.rank : -1;
+    ranks[id] = rank < 0 || spot.at_least === true ? Math.max(rank, last) : rank;
   }
 
   const alerted = Object.fromEntries(Object.entries(prev?.alerted ?? {}).filter(([, at]) => t - Date.parse(at) < QUIET_MS));

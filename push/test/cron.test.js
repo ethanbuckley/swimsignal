@@ -284,6 +284,19 @@ test('a spot that stays high through a build with no level for it is not alerted
   assert.equal(t.pushes.length, 0);
 });
 
+test('a level that is only a lower limit, for want of rain data, is not a fall', async () => {
+  const part = (rank) => ['a', { ...spot('a', rank)[1], at_least: true }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [part(1)]));
+  assert.equal((await t.kv.get('state', 'json')).ranks.a, 2);
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 0, 'the rain came back, the level did not rise');
+  // A rise is a rise, even as a lower limit.
+  const up = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
+  await up.run(alertsJson(T2, [part(2)]));
+  assert.equal(up.pushes.length, 1);
+});
+
 test('a rise across a build with no level is still alerted', async () => {
   const none = ['a', { name: 'Spot a', rank: -1, level: null }];
   const t = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });

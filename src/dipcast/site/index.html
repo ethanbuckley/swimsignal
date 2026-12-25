@@ -2610,8 +2610,8 @@ const week = s => {
     const summary = 'Rain in the 2 days to midday: ' + days.map(x => `${date(x.date)}: ${nil(x.rain_48h_mm) ? 'unavailable' : Math.round(x.rain_48h_mm) + ' mm'}`).join('; ');
     return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label" aria-hidden="true">Rain mm</span><span class="week rain" aria-hidden="true">${days.map((x, i) =>
       `<span class="wk${i ? '' : ' first'}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${day(x.date)}</b></span>`).join('')}</span></span>`; }
-  if (ORDER[level(s)] === undefined) return '';
   const levels = days.map(x => risk(s, x).level);
+  if (!levels.some(Boolean)) return '';
   const summary = 'Daily pollution risk: ' + days.map((x, i) => `${date(x.date)}: ${levels[i] || 'no forecast'}`).join('; ');
   const codes = {low: 'L', moderate: 'M', high: 'H', 'very high': 'VH'};
   return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label risk" aria-hidden="true">Risk L/M/H/VH</span><span class="week" aria-hidden="true">${days.map((x, i) => { const lv = levels[i];

@@ -10860,3 +10860,9 @@ alert. The Alerts tile, the email sign-up and the email privacy text now say "at
 if it goes from high to very high risk". The second alert has the same words as the first: the spot's name, its headline
 and what to do. At several spots its title is "2 of your saved spots are now at very high risk". A level that goes back
 and forth sends two alerts at most in 20 hours (`push/README.md`, "A second alert, from high to very high").
+
+## No level for today without today's rain (25 December 2026)
+
+A place with no rain data for today could read "Low risk", because only the spills reported now and tomorrow's rain were
+left to judge it by. It now reads "No forecast for today", with a worse later day still named after it. A raised level
+stands, because the missing rain could only have raised it further.

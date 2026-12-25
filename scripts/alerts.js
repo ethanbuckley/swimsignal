@@ -75,7 +75,8 @@ for (const s of data.spots) {
   // `official` is an official notice only: a change in it sends a message (push/src/index.js, newAdvice), and local advice,
   // which stands all year, is no news. It still leads `action`, and still stops a "back to low" message.
   const official = EA.eaTodayBrief({ official: s.official }), la = { local_advice: s.local_advice }, local = EA.eaTodayBrief(la) && `${EA.eaTodayLead(la)}: ${EA.eaTodayBrief(la)}`;
-  spots[s.id] = { name: s.name, rank: L.rank(level), level, headline: L.headline(s), action: officialAction(s) || L.levelAction(s), ...(clears ? { clears } : {}),
+  // at_least: rain data is missing for today or tomorrow, so the level may be lower than it would be with it (levels.js).
+  spots[s.id] = { name: s.name, rank: L.rank(level), ...(L.atLeast(s) ? { at_least: true } : {}), level, headline: L.headline(s), action: officialAction(s) || L.levelAction(s), ...(clears ? { clears } : {}),
     ...(official ? { official } : {}), ...(local ? { local_advice: local } : {}), ...(EA.eaTodayRestricts(s) ? { official_restricts: true } : {}),
     url: PAGE_ID.test(s.id) ? `${root}spot/${s.id}/` : `${root}?spot=${encodeURIComponent(s.id)}`, ...(b ? { best: b } : {}),
     ...(L.daily(s) ? { days: daysOf(s) } : {}) };
