@@ -2272,6 +2272,17 @@ function flowHtml(s) {
   if (!f.length && !th) return '';
   return `<p class="flow">${[...f.map(x => flowSentence(x, true)), th].filter(Boolean).join(' ')} A separate hazard, not part of the pollution level.</p>`;
 }
+// Flood warnings the build could not check, or could not match to this place, and every place in Scotland, which the
+// Environment Agency's service does not cover: a quiet line with the conditions, never the answer's bold one, so that no
+// line is never taken for no warning (docs/DESIGN.md, "A flood check that failed says so", 25 December 2026). The words
+// for the first two are experience.js's.
+const SEPA_FLOODS = 'https://flood.sepa.org.uk/updates';
+function floodNotSaid(s) {
+  const at = [s, now(), DATA.generated_at];
+  const t = s.area === 'Scotland' ? `Flood warnings are not checked for places in Scotland. <a href="${SEPA_FLOODS}">See SEPA</a>.`
+    : typeof floodUnchecked !== 'function' ? '' : floodUnchecked(...at) ? floodUncheckedLine(true) : floodUnmatched(...at) ? floodUnmatchedLine(true) : '';
+  return t ? `<p class="meta flood-not">${t}</p>` : '';
+}
 // The day's conditions at the place: rain, air, daylight, thunder and a high UV, and the water's temperature for today
 // (and at a river from October to December, for the next four days: model.js, waterTemp).
 // At a lake, one line under them on which shore the day's wind falls (model.js, answer: shore). Under the answer on a
@@ -2304,7 +2315,8 @@ function refreshGauge() {
 }
 function condsHtml(s, day) {
   const a = P.answer(s, day, DATA, now());
-  if (!a.conditions.length && !a.shore && !a.lakeSat && !a.satview) return '';
+  const flood = floodNotSaid(s);
+  if (!a.conditions.length && !a.shore && !a.lakeSat && !a.satview && !flood) return '';
   return `<section class="condbox" aria-label="Conditions ${esc(dayWord(day))}"><h2 class="conds-h">Conditions ${esc(dayWord(day))}</h2>`
     + (a.conditions.length ? `<dl class="conds">${a.conditions.map(c => `<div><dt>${esc(c.k)}</dt>${conditionValue(c, s)}</div>`).join('')}</dl>` : '')
     // A dated Landsat reading of the lake's surface, behind DIPCAST_LAKE_SAT (model.js, lakeSatSaid): its own line, as
@@ -2319,7 +2331,7 @@ function condsHtml(s, day) {
       + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
     // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).
-    + (a.cold ? `<p class="shore cold"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '') + '</section>';
+    + (a.cold ? `<p class="shore cold"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '') + flood + '</section>';
 }
 // The score on its four bands (levels.js, SPILL_CUTS), for the section and for its tile: the band it falls in takes
 // its colour, a mark sits at the score, and on days 3 to 5 a line under the bands gives the range from the other rain runs.
@@ -3050,7 +3062,7 @@ function pnCondTail(s, day) {
       + `<figcaption>${esc(a.satview.caption)}</figcaption>`
       + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
     + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
-    + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '');
+    + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + floodNotSaid(s);
   return out ? `<div class="wl-condtail">${out}</div>` : '';
 }
 // The answer in two parts, so the five days can stand between them on a phone: the level and its date, then the reason
