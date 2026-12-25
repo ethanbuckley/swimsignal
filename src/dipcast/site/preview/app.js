@@ -1202,9 +1202,12 @@ function resultsHtml(day) {
     // The waters go above the forecast places near a town when one of them is the nearer: Bude's beaches are under a
     // mile from Bude and the nearest forecast place is 24 miles inland.
     const km = l => Math.min(Infinity, ...l.map(x => x.km).filter(Number.isFinite));
+    // A water found by its name has no distance yet. Where all the nearest ones carry the town's name, as Margate's four
+    // do, none had one, and the river places went above them.
+    const away = w => { if (w.from) return w; const at = WATERS.waters.find(x => x[1] === w.id); return at && isNum(at[3]) && isNum(at[4]) ? { km: P.kmBetween(points[0], { lat: at[3], lon: at[4] }) } : w; };
     // Only the waters by the first town, or whose name matched, are measured against it: another town's beaches are
     // not nearer to this one.
-    const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name)) < km(P.nearest(DATA.spots, points[0], day, 1));
+    const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name).map(away)) < km(P.nearest(DATA.spots, points[0], day, 1));
     const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? `Bathing waters and ${P.extraWord(outside)} with no pollution forecast` : 'Bathing waters with no pollution forecast'}</h2><ul class="outside-list">${outside.map(w =>
       `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span>${seaLine(w.id, day)}</li>`).join('')}</ul>
       <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(outside)}` : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
@@ -1727,12 +1730,18 @@ function savedHtml() {
 // ------------------------------------------------------------------------------------------------ plan a swim
 // The live site's plan (plan.js): the places within a distance of where you start, on one day, in its groups. Its
 // choices are in the address after the #, in the live site's own form, so a plan's link opens on either.
-let PLACE_INDEX = null;
+// Scotland's towns are a file of their own (data/places_scotland.json), read the first time a start is typed here. Not read,
+// the rest still work, and it is asked for again at the next letter.
+let PLACE_INDEX = null, SCOTLAND = null;
+async function loadScotland(v) {
+  if (SCOTLAND || String(v).trim().length < 2 || looksLikePostcode(v)) return;
+  SCOTLAND = await loadJson('data/places_scotland.json').catch(() => null); PLACE_INDEX = null;
+}
 const planPoint = () => { const f = PLAN.from; return !f ? null : f.here ? here : { lat: f.lat, lon: f.lon }; };
 function planOffers(v) {
   v = String(v || '').trim(); if (v.length < 2) return [];
   if (looksLikePostcode(v)) { const p = POSTCODES ? postcodePlace(postcodeIndex(POSTCODES), v) : null; return p ? [p] : []; }
-  if (!PLACE_INDEX && PLACES) PLACE_INDEX = placeIndex(PLACES);
+  if (!PLACE_INDEX && PLACES) PLACE_INDEX = placeIndex(placesJoined(PLACES, SCOTLAND));
   return PLACE_INDEX ? placeMatches(PLACE_INDEX, v, 6) : [];
 }
 function offersHtml(v) {
@@ -1740,7 +1749,7 @@ function offersHtml(v) {
   // One search for everything a plan can start from (17 Dec 2026): a river, a listed place, a town or a postcode.
   const rivers = looksLikePostcode(v) ? [] : planRivers(DATA.spots, v, 3), places = looksLikePostcode(v) ? [] : planPlaces(DATA.spots, v, 4);
   const sea = looksLikePostcode(v) || !WATERS ? [] : P.findWaters(WATERS.waters.filter(w => w[5] === 'sea' && isNum(w[3]) && isNum(w[4])), v, 4);
-  const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES;
+  const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES && planRead;
   const group = (head, items) => items.length ? `<li class="offer-head" aria-hidden="true">${esc(head)}</li>${items.join('')}` : '';
   const html = group('Rivers', rivers.map(r => `<li><button type="button" data-do="plan-river" data-name="${esc(r.name)}" data-lat="${r.lat}" data-lon="${r.lon}">${IC.pin}<span><b>${esc(r.name)}</b> <span class="meta">${r.n === 1 ? 'one place' : `${r.n} places`} SwimSignal forecasts</span></span></button></li>`))
     + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${isAdvised(s) ? '' : P.cls(dayLevel(s, PLAN.day))}">${esc(isAdvised(s) ? P.official(s).mark : P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
@@ -2065,7 +2074,7 @@ function planFocus() { const h = document.getElementById('ans-h') || app.querySe
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
   planEnter = false;
-  loadNear(v).then(() => { const again = document.getElementById('offers'); if (!again || planTyped !== v) return;
+  Promise.all([loadNear(v), loadScotland(v)]).then(() => { planRead = true; const again = document.getElementById('offers'); if (!again || planTyped !== v) return;
     again.innerHTML = offersHtml(v);
     // Enter pressed before the list of towns had been read: the first offer is taken now, as it would have been then.
     const first = again.querySelector('button'); if (planEnter && first) { planEnter = false; first.click(); return; }
@@ -2073,7 +2082,7 @@ function planTyping(v) {
     hearTimer = setTimeout(() => { const n = again.isConnected && planTyped === v ? again.querySelectorAll('button').length : 0;
       if (n) say(`${n === 1 ? 'One suggestion' : `${n} suggestions`}. First: ${[...again.querySelector('button').childNodes].map(x => x.textContent.trim()).filter(Boolean).join(', ')}.`); }, 900); });
 }
-let planEnter = false;
+let planEnter = false, planRead = false;   // planRead: the towns have been looked for, so "Nothing found" is true
 
 // ------------------------------------------------------------------------------------------------ a picture to share
 // A place's forecast for the day shown, drawn into a picture on the device for a swim group's chat, in the earlier
@@ -4015,6 +4024,8 @@ window.PVBuilt = {
   plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
   answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
+  // Home's search results for some words, with the towns and waters as read (tests/site_preview_seaside_and_scotland.test.cjs).
+  search(q, places, waters) { PLACES = places; WATERS = outsideDoc(waters); route = { screen: 'find', view: '', day: null, q, area: '' }; return homeResults(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 
