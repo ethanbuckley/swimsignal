@@ -1682,6 +1682,8 @@ function weekendCtx() {
     link: (s, day) => link({ id: s.id, day }), notice: s => nxNotice(s, true), unread: s => !!eaUnchecked(s), offers: planOffers, loadPlaces: loadNear,
     waters: () => WATERS && WATERS.waters, loadDoc: id => Promise.resolve(window.SwimHours ? window.SwimHours.load(id) : null) };
 }
+const bestCtx = s => ({ P, data: DATA, now: now(), today: today(), day: placeDay(s), dates: dates(), stale: P.issuedWords(DATA, now()).stale, unread: x => !!eaUnchecked(x),
+  link: (x, day) => link({ id: x.id, day }), changeHref: link({ view: 'weekend' }), loadDoc: id => Promise.resolve(window.SwimHours ? window.SwimHours.load(id) : null) });
 const weekendHtml = () => `${NEXT ? nxBar() : bar()}<main id="main" class="home nx-main nx-weekend">${stale()}${window.PVWeekend.html(weekendCtx())}${foot()}</main>${NEXT ? nxTabbar() : ''}`;
 const weekendLink = () => (window.PVWeekend ? `<p class="we-go"><a href="${link({ view: 'weekend' })}">Where should I swim this weekend?</a></p>` : '');
 
@@ -3160,6 +3162,7 @@ function pnPlaceHtml(s) {
     <div class="w-deep"><div class="w-in">
       ${reviews ? '<div class="td-line" id="today-line"></div>' : ''}
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
+      ${window.PVBest && !pt && !s.error ? window.PVBest.slot() : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
           ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
         ${pt ? '' : pnMeasured(s)}</div>
@@ -3529,6 +3532,7 @@ function draw(opts = {}) {
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }
   if (route.view === 'weekend' && window.PVWeekend) window.PVWeekend.mount(app, weekendCtx());
+  if (s && window.PVBest) window.PVBest.mount(app, s, bestCtx(s));
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
   if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;
     if (at !== planCounted) { planCounted = at; countAction('plan'); } }

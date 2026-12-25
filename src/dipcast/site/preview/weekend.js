@@ -12,7 +12,8 @@
 'use strict';
 const RANK = { low: 0, moderate: 1, high: 2, 'very high': 3 };
 const WHEN = { morning: { label: 'Morning', span: '09:00 to 12:00', hours: ['09', '10', '11'] }, afternoon: { label: 'Afternoon', span: '12:00 to 16:00', hours: ['12', '13', '14', '15'] } };
-const DEFAULTS = { from: null, within: 20, when: 'morning', level: 'moderate', wind: 15, gust: 0, rain: 1, air: null, waves: 0.5 };
+const RULE = typeof module === 'object' && module.exports ? require('./swimwindow.js') : window.PVWindow;
+const DEFAULTS = { from: null, within: 20, when: 'morning', ...RULE.DEFAULTS };
 const KEY = 'swimsignal.weekend', MILE = 1.609344, SHOWN = 6, LOOKED = 30, BEACHES = 6;
 const milesSaid = m => { const n = Math.round(m); return n < 1 ? 'Under 1 mile' : `${n} mile${n === 1 ? '' : 's'}`; };
 const nil = v => v === null || v === undefined || Number.isNaN(v);
