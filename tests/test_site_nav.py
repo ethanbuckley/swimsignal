@@ -86,7 +86,7 @@ def test_method_and_accuracy_get_the_script_that_folds_their_sections_on_a_phone
     sections.js after the phone's bar; no other page does, so nothing else folds."""
     pages = ROOT / "src/dipcast/pages"
     script = (pages / "sections.js").read_text()
-    for name in ("methods", "verification"):
+    for name in ("methods", "verification", "data"):   # data.html from 25 December 2026, with the model scorecard
         out = bs.with_phone_nav((pages / f"{name}.html").read_text())
         # On the narrow frame or the wide one (Accuracy from 5 December 2026): the fold is the attribute's.
         assert re.search(r'<main class="doc(?: wide)?" id="main" data-sections="fold">', out), name

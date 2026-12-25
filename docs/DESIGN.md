@@ -10779,6 +10779,22 @@ after 5 to 6. In between, a press did nothing and words typed in Home's search w
 - **The cards to share and "what changed" drop their clearing time too** (**reversing**).
 - **A later low day is still not offered before that time** (**already decided**). It only holds an offer back.
 
+## Shorter long pages (25 December 2026)
+
+The long pages were measured on a phone (390 by 844 px). The worst were long because they listed or said things twice.
+
+- **Accuracy.** The two simple rules and the results by company are under the first figures, and no longer a second time
+  under "In short". On a phone the "On this page" list is left out, because the folded sections below it are the same
+  list. The data credits are in a fold. Every result is still on the page, the unfavourable ones among them. (reversing:
+  the 10 November and 11 October lines in "In short")
+- **About and For organisations.** The warning figures are the two shares, how many days they cover, and one comparison:
+  the share of spills warned of at United Utilities and at the other companies. The counts, and which spills each model
+  learned from, stay on Accuracy. (reversing)
+- **"Misses most spills".** For organisations said "many" at the top and "most" further down. It now says "most" in both,
+  as About and Accuracy do. (new)
+- **Data files and the model scorecard** fold their sections on a phone, as Method and Accuracy do. (new, as already
+  decided for those two on 4 December)
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
