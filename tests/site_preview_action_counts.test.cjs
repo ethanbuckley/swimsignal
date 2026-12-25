@@ -45,7 +45,7 @@ test('a page with no document.querySelector (the build drawing it in Node) reads
 const EVENTS = JSON.parse(worker.match(/export const EVENTS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
 const KEPT_ON = /const COUNT_KEPT_SWIMS = true;/.test(app);
 
-test('ten of the actions, each a name the Worker takes; the spill feed has no place here', () => {
+test('twelve of the actions, each a name the Worker takes; the spill feed has no place here', () => {
   const calls = [...app.matchAll(/countAction\('(\w+)'/g)].map(m => m[1]);
   const either = /countAction\(kind === 'low' \? 'lowalert' : 'dayalert'\)/.test(app) ? ['dayalert', 'lowalert'] : [];
   const used = [...new Set([...calls, ...either])].sort();
@@ -107,4 +107,30 @@ test('sharing: the three names keep.js sends are ones the Worker takes, by the s
   const names = [...new Set([...keep.matchAll(/(?<![.\w])count\('(\w+)'\)/g)].map(m => m[1]))].sort();
   assert.deepEqual(names, ['install', 'share', 'sharedopen']); for (const n of names) assert.ok(EVENTS.includes(n), n);
   assert.match(keep, /get\('dipcast\.count'\) === 'off' \|\| navigator\.globalPrivacyControl === true \|\| navigator\.doNotTrack === '1'\) return;/);
+});
+
+// Home's search: the name alone, never the words. A miss is counted once, after it has stood, until the box is emptied.
+test('a search that found nothing is counted once, by its name alone, after two seconds', () => {
+  const at = app.indexOf('let missTimer'), end = app.indexOf('\nfunction typed', at);
+  const sent = [], timers = [];
+  let miss = true;
+  const route = {q: ''};
+  const ctx = {route, sent, countAction: e => sent.push(e), clearTimeout: () => { timers.length = 0; },
+    setTimeout: (f, ms) => { assert.equal(ms, 2000); timers.push(f); }, document: {getElementById: () => ({querySelector: () => (miss ? {} : null)})}};
+  vm.runInNewContext(app.slice(at, end) + '\nthis.watch = watchMiss;', ctx);
+  const type = v => { route.q = v; ctx.watch(v); };
+  const wait = () => timers.splice(0).forEach(f => f());
+  type('zz'); type('zzq'); wait();
+  assert.deepEqual(sent, ['searchnone'], 'the letters on the way are not counted');
+  type('zzqx'); wait();
+  assert.equal(sent.length, 1, 'once until the box is emptied');
+  type(''); miss = false; type('wharfe'); wait();
+  assert.equal(sent.length, 1, 'a search with results is not a miss');
+  miss = true; type(''); type('qqq'); wait();
+  assert.equal(sent.length, 2);
+});
+
+test('a result opened is counted only when something was typed', () => {
+  assert.match(app, /if \(\(route\.q \|\| ''\)\.trim\(\)\.length >= 2 && e\.target\.closest && e\.target\.closest\(FOUND\[0\]\[1\]\)\) countAction\('searchpick'\);/);
+  assert.match(app, /wider === '' && FINDER \? ' data-miss' : ''/);
 });

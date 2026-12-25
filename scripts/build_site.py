@@ -167,8 +167,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 22 December 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 22 December 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 26 December 2026.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 26 December 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -448,13 +448,14 @@ def ask_config() -> dict | None:
 ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
-    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often seventeen '
+    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often nineteen '
     "things are done on it: a spot's page opened, a day picked on a spot's page, a spot saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
-    "pressed, a shared link opened, and SwimSignal added to a Home Screen where the browser says so. Your browser works out "
+    "pressed, a shared link opened, and SwimSignal added to a Home Screen where the browser says so, a result of a search on the home page opened, and a search there "
+    "that found nothing (never the words you typed). Your browser works out "
     "that you came back from the saved places it keeps, and does not send which place or when you last looked. When you do one, your browser sends SwimSignal's counting service, which runs on "
     "Cloudflare Workers, the name of the action and, for the first three, which spot. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
@@ -466,9 +467,9 @@ ACTIONS_PRIVACY = (
     "bottom of the home page, or if your browser sends Global Privacy Control or Do Not Track.</p>\n")
 # The short version's sentence about analytics, with the page-view counter off and on (NO_COUNTER, WITH_COUNTER).
 ACTIONS_SWAPS = [
-    (NO_COUNTER[1], "There is no third-party tracking. Seventeen actions, such as saving a spot, are counted as daily totals "
+    (NO_COUNTER[1], "There is no third-party tracking. Nineteen actions, such as saving a spot, are counted as daily totals "
                     "that hold nothing about who did them (see Action counts)."),
-    ("There is no other analytics or tracking.", "Seventeen actions, such as saving a spot, are also counted as daily totals "
+    ("There is no other analytics or tracking.", "Nineteen actions, such as saving a spot, are also counted as daily totals "
      "that hold nothing about who did them (see Action counts). There is no other analytics or tracking."),
 ]
 
@@ -872,7 +873,7 @@ def with_tiles(html: str, name: str, tiles: dict | None) -> str:
 
 
 def privacy_updated(html: str, what: str) -> str:
-    """Say after the privacy notice's date what a setting added: "Last updated 22 December 2026
+    """Say after the privacy notice's date what a setting added: "Last updated 26 December 2026
     (page-view counter, tips)"."""
     return re.sub(r"(Last updated [^.<(]*?)(?: \(([^)]*)\))?\.", lambda m: f"{m[1]} ({m[2] + ', ' if m[2] else ''}{what}).",
                   html, count=1)

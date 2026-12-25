@@ -32,7 +32,8 @@ const settle = () => Promise.all(waits);
 
 const BACK = ['savedback', 'watch', 'prefs'];   // coming back, 21 Dec 2026
 const SHARING = ['share', 'sharedopen', 'install'];
-const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', ...BACK, ...SHARING];   // the redesign's, 11 Nov 2026, coming back and sharing
+const SEARCHES = ['searchpick', 'searchnone'];   // Home's search, 26 Dec 2026
+const NEW = ['dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', ...BACK, ...SHARING, ...SEARCHES];   // the redesign's, 11 Nov 2026, coming back and sharing
 
 test('parseEvent takes every action and a spot id only where one belongs', () => {
   assert.deepEqual(parseEvent('{"event":"spot","spot_id":"ilkley-lido"}'), { event: 'spot', spot: 'ilkley-lido' });
@@ -42,6 +43,14 @@ test('parseEvent takes every action and a spot id only where one belongs', () =>
   assert.equal(parseEvent('{"event":"spot","x":"' + 'y'.repeat(400) + '"}'), null);
   assert.equal(parseEvent('not json'), null);
   assert.deepEqual(EVENTS, ['spot', 'day', 'save', 'plan', 'alerts', ...NEW, 'embed']);
+});
+
+test('a result opened and the place page that follows it share one write', async () => {
+  const g = gate();
+  await post({ event: 'searchpick' }, { wait: g.wait });
+  await post({ event: 'spot', spot_id: 'wharfe-burnsall' }, { wait: g.wait });
+  g.open(); await settle();
+  assert.equal(env.COUNTS.writes, 1);
 });
 
 test('a card shown on another site (embed) is counted with its place, and a bad id is dropped, not the count', async () => {
@@ -56,28 +65,28 @@ test('a card shown on another site (embed) is counted with its place, and a bad 
   assert.deepEqual(day.spots['wharfe-burnsall'], { embed: 2 });
 });
 
-test("the twelve added since are taken, and never with a spot, whatever the page sends", () => {
+test("the fourteen added since are taken, and never with a spot, whatever the page sends", () => {
   for (const e of NEW) {
     assert.deepEqual(parseEvent(JSON.stringify({ event: e })), { event: e, spot: null }, e);
     assert.deepEqual(parseEvent(JSON.stringify({ event: e, spot_id: 'ilkley-lido' })), { event: e, spot: null }, e);
   }
 });
 
-test("the twelve added since are counted as day totals, in one write, with no per-spot record", async () => {
+test("the fourteen added since are counted as day totals, in one write, with no per-spot record", async () => {
   const g = gate();
   for (const e of NEW) assert.equal((await post({ event: e, spot_id: 'a' }, { wait: g.wait })).status, 204, e);
   await post({ event: 'feed' }, { wait: g.wait });
   g.open(); await settle();
   assert.equal(env.COUNTS.writes, 1);
-  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, savedback: 1, watch: 1, prefs: 1, share: 1, sharedopen: 1, install: 1 }, spots: {}, writes: 1 });
+  assert.deepEqual(env.COUNTS.json('d/2026-11-10'), { counts: { dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, savedback: 1, watch: 1, prefs: 1, share: 1, sharedopen: 1, install: 1, searchpick: 1, searchnone: 1 }, spots: {}, writes: 1 });
   const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
-  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, savedback: 1, watch: 1, prefs: 1, share: 1, sharedopen: 1, install: 1, embed: 0 });
+  assert.deepEqual(day.counts, { spot: 0, day: 0, save: 0, plan: 0, alerts: 0, dayalert: 1, lowalert: 1, logswim: 1, feed: 2, search: 1, mapday: 1, savedback: 1, watch: 1, prefs: 1, share: 1, sharedopen: 1, install: 1, searchpick: 1, searchnone: 1, embed: 0 });
 });
 
 test('a day written before the six existed reads back with zeros for them', async () => {
   env.COUNTS.map.set('d/2026-11-10', JSON.stringify({ counts: { spot: 4, plan: 1 }, spots: {}, writes: 2 }));
   const day = (await (await get('?from=2026-11-10&to=2026-11-10')).json()).days[0];
-  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, savedback: 0, watch: 0, prefs: 0, share: 0, sharedopen: 0, install: 0, embed: 0 });
+  assert.deepEqual(day.counts, { spot: 4, day: 0, save: 0, plan: 1, alerts: 0, dayalert: 0, lowalert: 0, logswim: 0, feed: 0, search: 0, mapday: 0, savedback: 0, watch: 0, prefs: 0, share: 0, sharedopen: 0, install: 0, searchpick: 0, searchnone: 0, embed: 0 });
 });
 
 test('a post is counted under its UTC day, with nothing about who sent it', async () => {

@@ -34,7 +34,7 @@ def test_off_the_app_names_no_worker_and_the_notice_is_unchanged(tmp_path):
     for page in ("index.html", "plan/index.html", "saved/index.html", "spot/a/index.html"):
         assert "swimsignal-actions" not in (tmp_path / page).read_text(), page
     privacy = (tmp_path / "privacy.html").read_text()
-    assert 'id="action-counts"' not in privacy and "Last updated 22 December 2026." in privacy
+    assert 'id="action-counts"' not in privacy and "Last updated 26 December 2026." in privacy
     assert "There is no analytics script and no third-party tracking." in privacy
 
 
@@ -46,11 +46,11 @@ def test_on_the_app_names_the_worker_and_the_notice_says_what_is_counted(tmp_pat
         assert (tmp_path / page).read_text().count(meta) == 1, page
     privacy = (tmp_path / "privacy.html").read_text()
     assert privacy.index('<h2 id="action-counts">Action counts</h2>') < privacy.index("<h2>The server version</h2>")
-    assert "Last updated 22 December 2026 (action counts)." in privacy
+    assert "Last updated 26 December 2026 (action counts)." in privacy
     assert "There is no analytics script" not in privacy
-    assert "There is no third-party tracking. Seventeen actions" in privacy
+    assert "There is no third-party tracking. Nineteen actions" in privacy
     for words in ("not your IP address", "no cookie and no identifier", "Nothing is stored on your device",
-                  "Don't count my visits", "Global Privacy Control", "how often seventeen things",
+                  "Don't count my visits", "Global Privacy Control", "how often nineteen things", "never the words you typed",
                   "for a date", "back to low risk", '"Log a swim here" pressed', "spill feed on the home page",
                   "search opened on a phone", "a day picked on a phone's map", "shown to you again on a later day", "not what you chose", "a share button pressed", "a shared link opened", "added to a Home Screen", "does not send which place", "for the first three, which spot"):
         assert words in privacy, words
@@ -61,7 +61,7 @@ def test_with_the_page_view_counter_too_both_are_described(tmp_path):
     bs = _build_site()
     bs.write_pages(tmp_path, SPOTS, token="abcdefghij0123456789", root="https://example.org/", actions=URL)
     privacy = (tmp_path / "privacy.html").read_text()
-    assert "Last updated 22 December 2026 (page-view counter, action counts)." in privacy
+    assert "Last updated 26 December 2026 (page-view counter, action counts)." in privacy
     assert "Cloudflare Web Analytics" in privacy
     assert "are also counted as daily totals that hold nothing about who did them (see Action counts). There is no other analytics or tracking." in privacy
 
@@ -75,7 +75,7 @@ def test_the_notice_names_as_many_actions_as_the_worker_takes():
     worker = (ROOT / "actions" / "src" / "index.js").read_text()
     events = re.findall(r"'(\w+)'", re.search(r"export const EVENTS = \[([^\]]*)\]", worker)[1])
     with_spot = re.findall(r"'(\w+)'", re.search(r"const WITH_SPOT = new Set\(\[([^\]]*)\]\)", worker)[1])
-    words = {5: "five", 11: "eleven", 12: "twelve", 14: "fourteen", 15: "fifteen", 17: "seventeen"}
+    words = {5: "five", 11: "eleven", 12: "twelve", 14: "fourteen", 15: "fifteen", 17: "seventeen", 19: "nineteen"}
     site = [e for e in events if e != "embed"]
     assert len(site) in words, "say the new number in ACTIONS_PRIVACY and ACTIONS_SWAPS, then add it here"
     assert f"how often {words[len(site)]} things" in bs.ACTIONS_PRIVACY

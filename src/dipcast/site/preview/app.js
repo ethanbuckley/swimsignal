@@ -78,10 +78,10 @@ const say = t => { saidEl.textContent = ''; setTimeout(() => { saidEl.textConten
 // Action counts (actions/, the Worker, and its README): the earlier page's countAction (index.html). The redesign did
 // not carry it when it became the site on 24 November 2026, so from then until 8 December only page views were
 // counted. On only when the build put the Worker's address in <meta name="swimsignal-actions"> (DIPCAST_ACTIONS_URL).
-// Ten of the actions the privacy notice names happen here, and three in returning.js: a listed place's page opened, a day picked on it, a
+// Twelve of the actions the privacy notice names happen here, and three in returning.js: a listed place's page opened, a day picked on it, a
 // place saved, a plan made (once for each place it starts from), alerts turned on (in the browser or by email), an
 // alert for a date or for back to low risk taken by the alert service, "Log a swim" pressed, search opened on a phone,
-// a day picked on a phone's map. Another, a row of the earlier home page's spill feed, has no place here. The
+// a day picked on a phone's map, a search result opened, a search that found nothing. Another, a row of the earlier home page's spill feed, has no place here. The
 // request holds the action's name and, for the first three, the place's id. Not sent where the browser has objected
 // ("Don't count my visits", Global Privacy Control, Do Not Track). It never throws and never waits.
 const ACTIONS_URL = ((document.querySelector && document.querySelector('meta[name="swimsignal-actions"]')) || {}).content || '';
@@ -1188,7 +1188,7 @@ function resultsHtml(day) {
       // Nothing above: the wider search (placesearch.js) reads misspellings and "lakes near Kendal". It is read the
       // first time it is needed. What the search above finds is left as it is.
       const loaded = !!(pc ? POSTCODES : PLACES), wider = loaded ? widerHtml(q, day) : null;
-      out += wider ? wider : `<p class="none">${wider === null ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
+      out += wider ? wider : `<p class="none"${wider === '' && FINDER ? ' data-miss' : ''}>${wider === null ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
         : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${wider === null ? '' : COVERAGE_LINE}`;
     }
     return out;
@@ -1268,13 +1268,23 @@ async function nearWords(v) {
   await loadNear(v);
   const again = document.getElementById('results'); if (again && route.screen === 'find' && !route.view && (route.q || '') === v) again.innerHTML = homeResults();
 }
+// How a search in Home's box ended. searchnone: what was typed found nothing and was left standing for two seconds, so
+// the letters on the way to a name are not counted; once until the box is emptied. searchpick is in the click handler
+// below. Each is the name of the action alone: the words typed are never sent. Not Plan a swim's box or the map's.
+let missTimer = 0, missCounted = false;
+function watchMiss(v) {
+  clearTimeout(missTimer);
+  if (!v.trim()) { missCounted = false; return; }
+  if (!missCounted) missTimer = setTimeout(() => { const box = document.getElementById('results');
+    if (route.q === v && box && box.querySelector('[data-miss]')) { missCounted = true; countAction('searchnone'); } }, 2000);
+}
 function typed(v) {
   route.q = v; route.area = '';
   history.replaceState(null, '', link(route));
   const box = document.getElementById('results'); if (box) box.innerHTML = homeResults();
   const tally = app.querySelector('.tally'); if (tally) tally.hidden = !!v;   // the count of every place is not about a search
   const main = document.getElementById('main'); if (main) main.classList.toggle('has-q', !!v);
-  nearWords(v);
+  nearWords(v); watchMiss(v);
 }
 function locate(after) {
   const note = t => { hereNote = t; const n = document.getElementById('here-note'); if (n) n.textContent = t; };
@@ -3621,6 +3631,8 @@ app.addEventListener('focusout', e => { if (e.target.id !== 'q') return;
 app.addEventListener('input', e => { if (e.target.id === 'mq') { nxMapQ = e.target.value; const o = document.getElementById('mq-offers'); if (o) o.innerHTML = nxMapOffers(nxMapQ); return; }
   if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
+// A result of what was typed in Home's box, opened by a press or by Enter (which presses it).
+app.addEventListener('click', e => { if ((route.q || '').trim().length >= 2 && e.target.closest && e.target.closest(FOUND[0][1])) countAction('searchpick'); });
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
 app.addEventListener('change', async e => {
   if (e.target.id === 'plan-within') { planSet({ within: Number(e.target.value) || 0 }); return; }
