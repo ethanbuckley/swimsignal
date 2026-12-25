@@ -1176,7 +1176,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => w\[5\] !== 'venue'\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => !P\.isExtra\(w\)\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1623,4 +1623,15 @@ test('a phone held sideways: the gutter clears the camera cut-out at every width
   assert.ok(set.length >= 6);
   for (const g of set) assert.match(g, /^--gutter: max\(\d+px, env\(safe-area-inset-left\), env\(safe-area-inset-right\)\)$/);
   assert.match(all, /\.nx-float, html\.nx \.nx-msheet[^{]*\{ margin-left: env\(safe-area-inset-left\); margin-right: env\(safe-area-inset-right\); \}/);
+});
+
+test('a free swimming place with no official test says so in every list, and is never counted as a bathing water', () => {
+  const venue = ['A Quarry', 'venue-a', 'England', 51, -1, 'venue', 0], place = ['A Tidal Pool', 'swim-a', 'England', 51.01, -1, 'place', 0], beach = ['A Bay', 'b', 'England', 51.02, -1, 'sea', 0];
+  const near = rows => M.watersNear(rows, {lat: 51, lon: -1});
+  assert.deepEqual(near([venue, place, beach]).map(w => w.where), ['Paid venue, England', 'Not checked, England', 'England']);
+  assert.equal(M.hasVenue(near([beach])), false); assert.equal(M.hasVenue(near([place, beach])), true);
+  assert.equal(M.extraWord(near([venue, beach])), 'venues'); assert.equal(M.extraWord(near([venue, place])), 'other places');
+  assert.match(M.extraPage(near([venue])), /^A paid venue's page/); assert.match(M.extraPage(near([place])), /^The other pages/);
+  assert.deepEqual([venue, place, beach].filter(M.isExtra).length, 2);
+  assert.match(JS, /w\[5\] === 'place' \? 'Swimming place'/); assert.doesNotMatch(JS, /w\[5\] === 'venue' \? ' · not forecast/);
 });

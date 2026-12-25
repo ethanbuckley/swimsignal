@@ -1,0 +1,369 @@
+{
+ "note": "Free swimming places at the sea that have no official water test. Each is named by a council, landowner, operator or the RNLI as a place people swim. Facts are summaries, not quotations. Positions starting osm: are (c) OpenStreetMap contributors, Open Database Licence 1.0, so this file is kept apart from SwimSignal's own data.",
+ "places": [
+  {
+   "id": "swim-westward-ho-rock-pool",
+   "name": "Westward Ho! Rock Pool",
+   "kind": "Tidal pool",
+   "town": "Westward Ho!, Devon",
+   "country": "England",
+   "postcode": "",
+   "lat": 51.04094,
+   "lon": -4.2432,
+   "position": "osm:w130683969",
+   "url": "https://torridge.gov.uk/article/21532/Annual-refurbishment-of-iconic-Rockpool-at-Westward-Ho-underway",
+   "checked": "2026-12-25",
+   "care": [
+    "Closed for repairs in spring",
+    "A few days a year. The council's page is from April 2023, so check for a newer notice."
+   ],
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "People swim here daily."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ]
+   ]
+  },
+  {
+   "id": "swim-walpole-bay-tidal-pool",
+   "name": "Walpole Bay Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "Margate, Kent",
+   "country": "England",
+   "postcode": "CT9 2JN",
+   "lat": 51.39251,
+   "lon": 1.40299,
+   "position": "osm:w98464382",
+   "url": "https://www.visitthanet.co.uk/attractions/walpole-bay-tidal-pool",
+   "checked": "2026-12-25",
+   "care": [
+    "Rough at high tide",
+    "The sea covers the pool."
+   ],
+   "tiles": [
+    [
+     "Lifeguards",
+     "None",
+     ""
+    ],
+    [
+     "Toilets",
+     "None",
+     "At the pool."
+    ],
+    [
+     "Size",
+     "450 ft long",
+     "Up to 6 ft deep."
+    ],
+    [
+     "Parking",
+     "Lido car park",
+     "CT9 1RX. Some free parking on the cliff-top roads."
+    ]
+   ],
+   "notice": {
+    "figure": "Small oil deposits may remain",
+    "say": "All Thanet beaches were open again on 24 December 2026 after an oil spill. Do not touch any oil.",
+    "url": "https://www.kentonline.co.uk/thanet/news/kent-beaches-reopen-after-oil-spill-off-coast-348848/",
+    "from": "Kent Online, quoting Thanet District Council"
+   }
+  },
+  {
+   "id": "swim-cellardyke-tidal-pool",
+   "name": "Cellardyke Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "Cellardyke, Fife",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.22705,
+   "lon": -2.68086,
+   "position": "osm:w972702155",
+   "url": "https://www.welcometofife.com/view-business/cellardyke-tidal-pool-",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "When",
+     "All year",
+     ""
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Paddlers",
+     "Paddleboards, canoes and model boats."
+    ],
+    [
+     "Built",
+     "1933",
+     "Restored by the community."
+    ]
+   ]
+  },
+  {
+   "id": "swim-st-monans-tidal-pool",
+   "name": "St Monans Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "St Monans, Fife",
+   "country": "Scotland",
+   "postcode": "KY10 2BB",
+   "lat": 56.20598,
+   "lon": -2.75688,
+   "position": "osm:w40953452",
+   "url": "https://welcometofife.com/view-business/st-monans-tidal-pool-",
+   "checked": "2026-12-25",
+   "care": [
+    "At your own risk",
+    "Nobody maintains the pool."
+   ],
+   "tiles": [
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Rose Street",
+     "The pool is past the car park."
+    ]
+   ]
+  },
+  {
+   "id": "swim-bude-sea-pool",
+   "name": "Bude Sea Pool",
+   "kind": "Tidal pool",
+   "town": "Bude, Cornwall",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.8326,
+   "lon": -4.55404,
+   "position": "osm:w286684106",
+   "url": "https://budeseapool.org/faqs/",
+   "checked": "2026-12-25",
+   "care": [
+    "Swim at low tide",
+    "No diving. No swimming at night on your own."
+   ],
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "It is drained for about two weeks for cleaning."
+    ],
+    [
+     "Cost",
+     "Free",
+     "No booking."
+    ],
+    [
+     "Size",
+     "91 m by 45 m",
+     "The depth changes with the sand."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Steep steps",
+     "No wheelchair access. Slippery at the shallow end."
+    ],
+    [
+     "Toilets",
+     "In the car parks",
+     "Summerleaze and Crooklets."
+    ],
+    [
+     "Dogs",
+     "On a lead",
+     "Not in the water."
+    ]
+   ]
+  },
+  {
+   "id": "swim-shoalstone-pool",
+   "name": "Shoalstone Pool",
+   "kind": "Tidal pool",
+   "town": "Brixham, Devon",
+   "country": "England",
+   "postcode": "TQ5 9AF",
+   "lat": 50.4014,
+   "lon": -3.4971,
+   "position": "osm:w453524463, the beach beside it",
+   "url": "https://www.torbay.gov.uk/shoalstonepool",
+   "checked": "2026-12-25",
+   "care": [
+    "Check it is open",
+    "It reopened in July 2026 after repairs, and its operator says more work is needed."
+   ],
+   "tiles": [
+    [
+     "When",
+     "May to Sept",
+     ""
+    ],
+    [
+     "Cost",
+     "Free",
+     "Donations asked for."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Steps",
+     "Down from the car park to the pool."
+    ],
+    [
+     "Toilets",
+     "April to Oct",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "swim-mermaids-beach-folkestone",
+   "name": "Mermaids Beach",
+   "kind": "Beach",
+   "town": "Folkestone, Kent",
+   "country": "England",
+   "postcode": "",
+   "lat": 51.07679,
+   "lon": 1.18464,
+   "position": "osm:w575235542",
+   "url": "https://www.folkestone-hythe.gov.uk/parks-beaches-open-spaces/our-beaches",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Beach",
+     "Pebbles",
+     ""
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Toilets",
+     "Yes",
+     ""
+    ],
+    [
+     "Dogs",
+     "Limits in season",
+     "Check the signs."
+    ],
+    [
+     "Access",
+     "Zig Zag Path",
+     "A short walk from the Harbour Arm."
+    ]
+   ]
+  },
+  {
+   "id": "swim-man-sands",
+   "name": "Man Sands",
+   "kind": "Beach",
+   "town": "Brixham, Devon",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.37137,
+   "lon": -3.5163,
+   "position": "osm:w131550265",
+   "url": "https://www.nationaltrust.org.uk/visit/devon/dartmouth-and-kingswear-countryside/beaches-near-coleton-fishacre",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Walk",
+     "15 to 20 min",
+     "From the National Trust car park. Longer back up: steep and uneven."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Surfers",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "swim-scabbacombe-sands",
+   "name": "Scabbacombe Sands",
+   "kind": "Beach",
+   "town": "Kingswear, Devon",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.35746,
+   "lon": -3.52115,
+   "position": "osm:w131550266",
+   "url": "https://www.nationaltrust.org.uk/visit/devon/dartmouth-and-kingswear-countryside/beaches-near-coleton-fishacre",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Walk",
+     "About 1 mile",
+     "From the National Trust car park. Steep in places."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Naturists",
+     "It is a quiet beach."
+    ]
+   ]
+  },
+  {
+   "id": "swim-leasowe-bay",
+   "name": "Leasowe Bay",
+   "kind": "Beach",
+   "town": "Wallasey, Wirral",
+   "country": "England",
+   "postcode": "",
+   "lat": 53.42352,
+   "lon": -3.09588,
+   "position": "page",
+   "url": "https://rnli.org/find-my-nearest/lifeguarded-beaches/leasowe-bay-beach",
+   "checked": "2026-12-25",
+   "care": [
+    "Swim between the flags",
+    "Red and yellow flags mark where lifeguards are watching."
+   ],
+   "tiles": [
+    [
+     "Lifeguards",
+     "In summer",
+     "In 2026: 18 July to 6 September, 10am to 6pm."
+    ]
+   ]
+  }
+ ]
+}

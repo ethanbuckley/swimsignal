@@ -971,10 +971,15 @@ function outsideWaters(waters, spots) {
 }
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
-// A paid venue says so wherever it is listed among the official waters.
-const waterWhere = w => w[5] === 'venue' ? `Paid venue, ${w[2]}` : w[2];
-// Rows that name a venue in `where`: the headings and notes over them then say venues too.
-const hasVenue = rows => rows.some(w => String(w.where).startsWith('Paid venue'));
+// A paid venue, or a free swimming place with no official test (swim_places.py), says so wherever it is listed among
+// the official waters.
+const EXTRA = { venue: 'Paid venue', place: 'Not checked' };
+const isExtra = w => Object.hasOwn(EXTRA, w[5]);
+const waterWhere = w => isExtra(w) ? `${EXTRA[w[5]]}, ${w[2]}` : w[2];
+// Rows that name one in `where`: the headings and notes over them then say so. extraWord: 'venues' where all are paid.
+const hasVenue = rows => rows.some(w => /^(Paid venue|Not checked),/.test(String(w.where)));
+const extraWord = rows => rows.some(w => String(w.where).startsWith('Not checked,')) ? 'other places' : 'venues';
+const extraPage = rows => extraWord(rows) === 'venues' ? "A paid venue's page says what to know before you go." : 'The other pages say what to know before you go.';
 function watersNear(waters, at, maxMiles = 15, n = 4) {
   if (!Array.isArray(waters) || !at) return [];
   return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
@@ -1338,7 +1343,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, hasVenue, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

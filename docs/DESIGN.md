@@ -10722,6 +10722,20 @@ Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `sr
 - **No prices.** They change. No photos: none is held that may be used.
 - Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
 
+## Free swimming places at the sea (25 December 2026)
+
+Tidal pools and beaches that no agency tests, where a council, landowner, operator or the RNLI says people swim.
+`src/dipcast/swim_places.py`, facts in `data/raw/swim_places.json`. The paid venues' tiles, address, map ring and search.
+
+- **What to know first comes first** (**new**): one or two wide tiles, for a dated notice and for the
+  place's own warning ("Swim at low tide").
+- **"Lifeguards: Not stated"** (**new**) where the page read does not mention them. It never says there are none.
+- **"Water quality: Not checked"**, as on the venues' pages, then a link to the nearest official bathing water, which says its results are not
+  for this place.
+- The operator's own words "safe" and "sheltered" are left out.
+- Most map positions are OpenStreetMap's, so the file is kept apart from our own data and each page carries the credit.
+- Adding a place: the page must name it and say people swim there. Take a notice out once the council drops it.
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
