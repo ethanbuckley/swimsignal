@@ -40,6 +40,8 @@ data/processed/*
 !data/processed/river_usual_winter.v1.json
 # Each EA water temperature sensor's readings by time of year, to 2025 (scripts/make_water_temp_usual.py, water_season.py)
 !data/processed/water_temp_usual.v1.json
+# Where water samples near each place fell, by week of the year (src/dipcast/water_dates.py). Frozen.
+!data/processed/water_temp_dates.v1.json
 # Each EA lake gauge's level by time of year, 2006 to 2025 (scripts/make_lake_level_usual.py, water_season.lake_block)
 !data/processed/lake_level_usual.v1.json
 # Each place's daily level, rain and temperature record, 2006 on (scripts/make_place_past.py, place_past.py)
@@ -96,6 +98,8 @@ data/raw/*
 !data/raw/coastal_wqa_points.json
 # Each English and Welsh bathing water's sampling point, for the directories' water temperature (scripts/refresh_bathing_water_points.py; OGL v3.0).
 !data/raw/bathing_water_points.json
+# Which release holds the satellite map's pictures, and their checksum (satellite_tiles.py).
+!data/raw/satellite_tiles.json
 !data/raw/places.json
 !data/raw/places_scotland.json
 # The rivers and lakes the home page's search finds on the map (scripts/make_waters.py).
@@ -136,6 +140,7 @@ data/raw/*
 # v3.0): 10 pages gzipped and the ledger, 168 KB.
 !data/raw/daera_sample_history/
 !data/raw/tide_streams.json
+!data/raw/beach_pictures.json
 !data/raw/sea_temp_waters.json
 !data/raw/tide_gauges.json
 !data/raw/rnli_lifeguard_units.json

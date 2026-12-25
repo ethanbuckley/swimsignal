@@ -15,6 +15,10 @@ export const PHOTOS_PER_DAY = 300, MAX_PENDING = 300;
 export const PHOTO_STORAGE_LIMIT = 800_000_000, PHOTO_STORAGE_WARN = 640_000_000;
 // Published reviews the moderation page lists, newest first; older ones by id (README).
 export const PUBLISHED_LISTED = 500;
+// Words that may say the water was clean or safe, or that it made someone ill, which a review of a place cannot show.
+// Flagged on /moderate and never refused: "clean changing rooms" is fine. The form has the same rule (reviews.js), so
+// it can say so while the review is written; a test keeps the two the same.
+export const WATER_CLAIM = /\b(safe|clean|unpolluted|not polluted|no sewage|no pollution|pollution.?free|fine to drink|won.?t get (ill|sick)|(got|was|were|made (me|us)) (ill|sick|unwell)|stomach (bug|upset)|diarrh\w*|vomit\w*)\b/i;
 export const REASONS = ['not-about-spot', 'rude', 'person', 'spam', 'other'];
 
 // ---- quick notes on a visit (migrations/0003_visits.sql) ----
@@ -33,6 +37,9 @@ export const VISIT_KINDS = {
   sign: { days: 30, tone: 'warning', confirm: true },
   'parking-closed': { days: 14, tone: 'info', confirm: true },
   'parking-full': { days: 1, tone: 'info' },
+  jellyfish: { days: 2, tone: 'warning' },
+  shallow: { days: 2, tone: 'info' },
+  temp: { days: 1, tone: 'info' },   // needs a reading (TEMP_MAX)
   busy: { days: 1, tone: 'info' },
   quiet: { days: 1, tone: 'info' },
   clear: { days: 1, tone: 'good' },
@@ -51,6 +58,19 @@ export const MAX_VISIT_TEXT = 280, MAX_VERIFIED = 120, MAX_PENDING_VISITS = 300;
 // and it names no one, so there is nothing for the operator to read first, and a note about today is
 // worth little two days later. Words or a photo still wait for the operator. False makes every note wait.
 export const PUBLISH_TICKS_AT_ONCE = true;
+// ---- reports of today's water and access (migrations/0007_today_reports.sql; TODAY_REPORTS in wrangler.toml) ----
+// Notes that anyone can read within a minute are worth more to a swimmer, and to someone who wants to mislead one.
+// `spot` notes a day from one connection for one place. Mobile networks put many phones behind one address, so not one.
+export const SPOT_NOTES_DAY = 3;
+// Ticks alone are published unread only up to this many a day, for one place and for every place together. After that
+// they wait for the operator: a rush is either real news, which the operator should see, or a script.
+export const SPOT_AT_ONCE = 8, ALL_AT_ONCE = 150;
+// The parts of a day, and the London hour each starts: a note cannot be about a part that has not come.
+export const DAY_PARTS = { morning: 0, afternoon: 12, evening: 17 };
+// The warmest reading taken in each month, January first, in degrees C. Our own generous limits for open water in
+// Britain and Ireland, not a record of it: they stop a typing slip or a joke from telling someone winter water is warm.
+export const TEMP_MAX = [12, 12, 14, 18, 22, 26, 28, 28, 25, 20, 16, 13];
+export const NOTES_NOW = 500;   // the most notes GET /visits/now gives, the newest visits first
 export const VISIT_REASONS = ['not-now', 'not-about-spot', 'rude', 'person', 'spam', 'other'];
 
 // ---- reports of illness after a swim (migrations/0004_illness.sql) ----

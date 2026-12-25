@@ -5,63 +5,139 @@
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/page.css">
-<link rel="preload" href="/static/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
+<link rel="preload" href="/static/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* This page only (docs/DESIGN.md, "About, redrawn", 22 December 2026). Above the water: what SwimSignal is, and one
+   place's forecast. Below it: how the forecast is made. The water's colours are waterline.css's .w-deep. */
+body { overflow-x: clip; }
+.a-open { display: grid; gap: 28px 56px; align-items: start; }
+.a-open .place-card img { aspect-ratio: 16 / 9; }
+.a-open > div > p { max-width: 34em; }
+main.doc .a-open .lead { font-size: var(--fs-head); line-height: 1.4; margin-bottom: 14px; }
+.a-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 28px; padding: 0; list-style: none; }
+main.doc .a-go li { margin: 0; }
+.a-go a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: var(--radius-mark); background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font-size: var(--fs-note); font-weight: 600; text-decoration: none; }
+.a-go a:hover { background: var(--hover); }
+.a-open .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; margin: 0; }
+.a-open .figs dd { margin-bottom: 0; }
+@media (max-width: 399px) { .a-go a { padding: 8px 12px; } .a-open .figs { gap: 0 12px; } .a-open .figs dd { font-size: var(--fs-meta); } }
+@media (min-width: 960px) { .a-open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.a-wave { display: block; width: 100vw; height: 40px; margin: 36px calc(50% - 50vw) -1px; }
+.a-wave path { fill: var(--deep); }
+.a-deep { --deeper: #07303a; --ink: #f2f9f8; --muted: #a9cacc; --line: rgba(214, 240, 240, .2); --hover: rgba(214, 240, 240, .08); --brand: #8fdadb; --link: #a9e6e5; --focus: #fff;
+  --k-low: #8be3ac; --k-moderate: #ffd166; --k-high: #ffab84; --k-veryhigh: #ffa09c; --low: #4fcb82; --moderate: #f2bb37; --high: #f58352; --veryhigh: #ef5f5b; --clear: #62cbc5;
+  margin: 0 calc(50% - 50vw); padding: 20px max(16px, calc(50vw - 50%)) 48px; background: linear-gradient(var(--deep), var(--deeper)); color: var(--ink); }
+main.doc.wide .a-deep h2 { border: 0; padding: 0; margin: 0 0 6px; }
+main.doc.wide .a-deep h3 { margin: 0 0 12px; }
+.a-end { display: block; width: 100vw; height: 34px; margin: -1px calc(50% - 50vw) 0; background: #07303a; }
+.a-end path { fill: var(--bg); }
+.a-sub { max-width: 46em; color: var(--muted); }
+/* The four steps, on a river drawn from its tributaries to the place: across from 960 px, down the side below. */
+.a-river { display: none; }
+.a-steps { list-style: none; padding: 0; margin: 20px 0 44px; }
+.a-steps li { position: relative; margin: 0; padding: 0 0 22px 34px; }
+.a-steps li::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: -8px; width: 2px; background: #8dc9ee; }
+.a-steps li:last-child { padding-bottom: 0; } .a-steps li:last-child::before { display: none; }
+.a-steps li::after { content: ""; position: absolute; left: 3px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--deep); border: 2px solid #8dc9ee; }
+.a-steps li:nth-child(2)::after { background: var(--veryhigh); border-color: var(--veryhigh); }
+.a-steps li:last-child::after { left: 0; width: 20px; height: 20px; border: 5px solid var(--clear); }
+.a-steps b { display: block; margin-bottom: 2px; }
+.a-steps p { margin: 0; font-size: var(--fs-note); line-height: 1.5; color: var(--muted); }
+@media (min-width: 960px) {
+  .a-river { display: block; width: 100%; height: auto; margin: 18px 0 14px; }
+  .a-river .r { fill: none; stroke: #8dc9ee; stroke-linecap: round; } .a-river .off { fill: var(--deep); stroke: #8dc9ee; stroke-width: 2; }
+  .a-river .on, .a-river .rain { stroke: var(--veryhigh); fill: var(--veryhigh); } .a-river .halo { fill: none; stroke: var(--veryhigh); stroke-width: 1.5; opacity: .6; } .a-river .rain { stroke: #7db4d8; stroke-width: 2; stroke-linecap: round; }
+  .a-river .here { fill: var(--deep); stroke: var(--clear); stroke-width: 5; }
+  .a-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; margin: 0 0 56px; }
+  .a-steps li, .a-steps li:last-child { padding: 0; } .a-steps li::before, .a-steps li::after { display: none; }
+}
+.a-level { display: grid; gap: 32px 64px; padding-top: 28px; border-top: 1px solid var(--line); }
+@media (min-width: 960px) { .a-level { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.a-deep figure.bands { margin: 0 0 24px; }
+.a-low { margin: 0; padding: 16px 18px; border-radius: var(--radius); background: #f2f9f8; color: #0c2a30; }
+.a-low b { display: block; font-size: var(--fs-head); line-height: 1.3; }
+.a-deep .rows { grid-template-columns: minmax(0, 1fr); margin: 0; } .a-deep .rows > div:first-child { border-top: 0; padding-top: 0; }
+.a-deep .rows dd { color: var(--muted); }
+.a-deep .clear-note { margin: 18px 0 0; font-size: var(--fs-note); color: var(--muted); }
+/* On the bank again: a section is its heading beside its text from 960 px. */
+main.doc.wide .a-sec { display: grid; gap: 0 56px; padding-top: 28px; margin-top: 44px; border-top: 1px solid var(--line); }
+main.doc.wide .a-end + .a-sec { margin-top: 0; border-top: 0; }
+main.doc.wide .a-sec h2 { border: 0; padding: 0; margin: 0 0 12px; }
+.a-sec > div > :last-child { margin-bottom: 0; }
+@media (min-width: 960px) { main.doc.wide .a-sec { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); } }
+.a-sec ul.cannot { margin: 0; } .a-sec ul.cannot b { display: inline; }
+ul.cannot li:last-child { grid-column: auto; font-size: var(--fs-note); line-height: 1.45; }
+@media (min-width: 620px) { ul.cannot li:nth-child(2) { border-top: 1px solid var(--line); } }
+.a-good .figs.two + p { margin-top: 18px; } .a-good p { max-width: 44em; }
+.a-good .figs.two { max-width: none; margin: 0; } .a-good .figs.two > div { border: 0; padding: 0; }
+.a-good .figs.two dt { font-size: var(--fs-title); }
+.a-good .figs.two > div::after { content: ""; display: block; height: 8px; border-radius: var(--radius-ring); background: linear-gradient(var(--brand) 0 0) 0 / var(--share) 100% no-repeat var(--line); }
+.a-good .figs.two dd { margin-bottom: 10px; }
+.a-pair { display: grid; gap: 28px 56px; } @media (min-width: 620px) { .a-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+main.doc.wide .a-pair h3 { margin: 0 0 6px; }
+main.doc.wide .a-sec + .tiles { margin-top: 44px; }
+.a-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 32px; }
+@media (min-width: 620px) { .a-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (min-width: 1100px) { .a-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+main.doc .a-links li { position: relative; margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--line); font-size: var(--fs-note); line-height: 1.45; color: var(--muted); }
+.a-links b { display: block; font-size: var(--fs-body); }
+.a-links b a::after { content: ""; position: absolute; inset: 0; }
+.a-links li:hover { background: var(--hover); }
+.a-sec .fold { margin: 0; } .a-sec .fold + .fold { border-top: 0; }
+@media print { .a-deep, .a-end { color: #000; } .a-wave, .a-end, .a-river { display: none; } .a-deep { --ink: #000; --muted: #000; --link: #000; background: none; } }
+</style></head><body class="wide"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0f5a61"/><g transform="translate(36 150.562) scale(0.6875)"><path fill="#ffffff" d="M84,150 C79,147 78,141 84,137 C150,92 240,12 310,12 C348,14 382,85 422,130 C462,174 522,192 590,195 C525,214 382,199 300,172 L330,150 C345,125 322,86 285,86 C232,86 158,118 84,150 Z"/><path fill="#ffffff" d="M8,283 C3,281 3,276 8,272 C82,212 182,180 290,195 C380,207 440,232 502,230 C562,228 602,214 632,200 C604,256 532,318 420,318 C330,318 262,276 182,266 C112,257 52,272 8,283 Z"/><circle fill="#fe782e" cx="494" cy="70" r="55"/></g></svg>SwimSignal</a>
 <nav aria-label="Site"><a href="/plan/">Plan a swim</a><a href="/saved/">Saved</a><a href="/verification">Accuracy</a><a aria-current="page" href="/about">About</a><a class="desk-only" href="/clubs">For organisations</a></nav></header>
 <main class="doc wide" id="main">
-<!-- About on the 1,180 px frame (docs/DESIGN.md, "About on the wide frame", 5 December 2026): the opening across it,
-     a place's own page beside the words; the text at 720 px with a contents rail beside it from 1,100 px. -->
-<div class="opening">
+<div class="a-open">
 <div>
 <h1>About SwimSignal</h1>
-<p class="lead">SwimSignal is a free five-day pollution risk forecast for river and lake swim spots in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data. It uses the water companies' live storm-overflow data, rainfall forecasts and the river network. It is a forecast, not a water test.</p>
-<!-- The pages the header and the phone's bar no longer carry (8 December 2026): About is the way to them. -->
-<p class="about-links"><a href="/verification">How accurate is it?</a> · <a href="/methods">How it is made</a> · <a href="/clubs">For organisations</a> · <a href="/research">Research and data</a> · <a href="/spots">Every spot</a> · <a href="/coverage">Beaches, Wales, Scotland and Ireland</a> · <a href="/feedback">Feedback</a></p>
+<p class="lead">SwimSignal is a free five-day pollution risk forecast for river and lake swim spots in England, and some Scottish rivers and lochs as a trial, not yet confirmed on live data.</p>
+<p>It uses the water companies' live storm-overflow data, rainfall forecasts and the river network. It is a forecast, not a water test.</p>
+<p>It also has a page for each of more than 800 beaches in the UK and Ireland, with waves, wind, weather and the official records. Beaches get no pollution forecast.</p>
+<ul class="a-go">
+<li><a href="/">Find a place</a></li>
+<li><a href="#how">How it works</a></li>
+<li><a href="#how-good">How good it is</a></li>
+</ul>
 <!-- The two counts and the tracing distance are this build's: scripts/build_site.py (with_counts) rewrites them. -->
 <dl class="figs">
 <div><dt><span id="n-spots">89</span></dt><dd>river and lake spots with a daily spill forecast</dd></div>
 <div><dt><span id="n-bw">38</span></dt><dd>of them designated bathing waters</dd></div>
-<div><dt>5 days</dt><dd>ahead, a level for each day</dd></div>
-<div><dt>Free</dt><dd>non-commercial, with no adverts</dd></div>
+<div><dt><span id="max-km">60</span> km</dt><dd>the furthest upstream it looks for storm overflows</dd></div>
 </dl>
-<p>Swimmers use it, and so do paddlers, ghyll scramblers, sailors and anyone else who gets in the water. The level is the same for everyone; how wet you get is what differs. Clubs, activity centres, Scouts and Guides leaders, schools and event organisers have <a href="/clubs">their own page and tools</a>.</p>
 </div>
 <!-- One place's photo and its five days as its own page drew them when the forecast was issued: build_site.about_place
      fills this from the spot pages' prerendered openings, or leaves it empty. -->
 <!-- ABOUT_PLACE --><!-- END_ABOUT_PLACE -->
 </div>
 
-<div class="wide-body">
-<nav class="rail" aria-label="On this page"><p>On this page</p><ul>
-<li><a href="#how">How it works</a></li>
-<li><a href="#cannot-see">What it cannot see</a></li>
-<li><a href="#how-good">How good it is</a></li>
-<li><a href="#who">Who runs it</a></li>
-<li><a href="#help">Testing and contact</a></li>
-<li><a href="#data">Data</a></li>
-<li><a href="#embed">Show a forecast on your site</a></li>
-</ul></nav>
-<div class="wide-text">
-
-<section id="how">
+<svg class="a-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 20C120 6 240 6 360 18S600 34 720 20 960 6 1080 18 1320 34 1440 20V40H0Z"/></svg>
+<section class="a-deep" id="how">
 <h2>How it works</h2>
-<ol class="steps">
-<li><b>Trace the river.</b> For each spot, SwimSignal traces the river network upstream and finds every monitored storm overflow up to <span id="max-km">60</span> km upstream along it.</li>
-<li><b>Read them now.</b> It takes what those overflows are doing now from the water companies' live feeds.</li>
-<li><b>Forecast each spill.</b> It forecasts how likely each one is to spill on each of the five days, from the rain forecast and the overflow's own spill record.</li>
-<li><b>Follow the water down.</b> It then allows for how long sewage takes to travel downstream, how fast bacteria die off and how much the river dilutes it, so an overflow 2 km upstream counts for more than one 40 km up a tributary.</li>
+<p class="a-sub">A storm overflow lets sewage mixed with rainwater out into a river when the sewers are too full. SwimSignal looks at the ones upstream of each spot. The <a href="/methods">method page</a> has the detail.</p>
+<svg class="a-river" viewBox="0 0 1240 150" aria-hidden="true" focusable="false">
+<defs><linearGradient id="a-fade" gradientUnits="userSpaceOnUse" x1="330" x2="1200" y1="0" y2="0"><stop offset="0" stop-color="#ef5f5b"/><stop offset="1" stop-color="#ef5f5b" stop-opacity=".15"/></linearGradient></defs>
+<path class="r" stroke-width="2" d="M4 22C70 30 96 84 180 92M24 140C84 138 114 104 180 92M116 8C126 44 150 74 180 92"/>
+<path class="r" stroke-width="4" d="M180 92C240 100 270 80 330 82S510 106 656 92 840 68 940 80 1120 100 1212 90"/>
+<path d="M330 82C390 84 510 106 656 92S840 68 940 80 1120 100 1212 90" fill="none" stroke="url(#a-fade)" stroke-width="7"/>
+<circle class="off" cx="62" cy="41" r="6"/><circle class="off" cx="124" cy="29" r="6"/><circle class="off" cx="86" cy="127" r="6"/><circle class="off" cx="244" cy="94" r="6"/>
+<circle class="halo" cx="330" cy="82" r="16"/><circle class="on" cx="330" cy="82" r="8"/>
+<path class="rain" d="M638 12l-7 18M658 6l-7 18M678 12l-7 18M648 40l-7 18M668 40l-7 18"/><circle class="off" cx="650" cy="92" r="7"/>
+<circle class="here" cx="1222" cy="90" r="12"/>
+</svg>
+<ol class="a-steps">
+<li><b>Trace the river</b><p>For each spot, it follows the river network upstream and finds every monitored storm overflow along it.</p></li>
+<li><b>Read them now</b><p>It takes what those overflows are doing now from the water companies' live feeds.</p></li>
+<li><b>Forecast each spill</b><p>It works out how likely each one is to spill on each of the five days, from the rain forecast and the overflow's own spill record.</p></li>
+<li><b>Follow the water down</b><p>It allows for travel time, for bacteria dying off and for the river diluting the sewage. An overflow 2 km upstream counts for more than one 40 km up a tributary.</p></li>
 </ol>
 
-<h3>A day's level is the worst of four things</h3>
-<dl class="rows">
-<div><dt>The sewage spill risk</dt><dd>A 0–100 score for sewage from upstream reaching the spot, for each day. It is a score, not a probability.</dd></div>
-<div><dt id="ecoli">The E. coli estimate, from May to September</dt><dd>On rivers: the chance that a water sample would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", over four seasons of samples, not a pass or fail test of one sample.</dd></div>
-<div><dt>A "poor" rating</dt><dd>At designated bathing waters, from the Environment Agency's rating.</dd></div>
-<div><dt>An algae check from the last 14 days</dt><dd>At designated bathing waters, from the Agency sampler's latest algae check.</dd></div>
-</dl>
+<div class="a-level">
+<div>
+<h3>What a day's level means</h3>
 <!-- The cuts are levels.js SPILL_CUTS (0.15, 0.40, 0.70 of the 0-1 risk). -->
 <figure class="bands">
-<figcaption>The sewage spill risk's levels</figcaption>
+<figcaption>The sewage spill risk, a score from 0 to 100</figcaption>
 <ol>
 <li class="low"><i aria-hidden="true"></i><b>Low</b> under 15</li>
 <li class="moderate"><i aria-hidden="true"></i><b>Moderate</b> 15 to 40</li>
@@ -69,69 +145,101 @@
 <li class="veryhigh"><i aria-hidden="true"></i><b>Very high</b> 70 and over</li>
 </ol>
 </figure>
-<p class="clear-note"><i aria-hidden="true"></i>Where the trace finds no monitored overflow upstream, or at a lake that the river network links to no monitored overflow, such as a flooded quarry, the level is "No monitored overflow found upstream". It is not "no risk". Such a spot gets no sewage spill risk and no E. coli estimate. The page gives the rain in the last two days, and says that other risks apply: algae, wildlife, runoff and bathers. A rating of sufficient or poor, or algae at the last check, sets the level instead.</p>
-
-<h3>Overflow names</h3>
-<p>Each overflow is named first in plain words, such as "Addingham sewage works overflow", made from the name its water company gives it. The company's own name is shown beside it, smaller, because it is the name to look the overflow up by. Those names use abbreviations.</p>
-<details class="fold"><summary>Overflow name abbreviations</summary>
-<p>WwTW and STW are a wastewater (sewage) treatment works, as is WRC, a water recycling centre; CSO is a combined sewer overflow and SSO a storm sewage overflow; PS is a pumping station and SPS a sewage pumping station. A name with none of these is shown as the company gives it.</p>
-</details>
+<p class="a-low"><b>Low does not mean clean, or safe to swim.</b> It means nothing SwimSignal looks at flags the day.</p>
+<p class="clear-note"><i aria-hidden="true"></i>Some spots say "No monitored overflow found upstream" instead of a level. That is not "no risk": algae, wildlife, runoff and bathers can still affect the water. These spots get no sewage spill risk and no E. coli estimate. A rating of sufficient or poor, or algae at the last check, sets the level instead.</p>
+</div>
+<div>
+<h3>It is the worst of four things</h3>
+<dl class="rows">
+<div><dt>The sewage spill risk</dt><dd>A score for sewage from upstream reaching the spot that day. It is not a probability.</dd></div>
+<div><dt id="ecoli">The E. coli estimate, from May to September</dt><dd>On rivers: the chance that a water sample would have more than 900 E. coli per 100 ml. 900 is the figure the Environment Agency uses to rate an inland bathing water "sufficient", over four seasons of samples, not a pass or fail test of one sample.</dd></div>
+<div><dt>A "poor" rating</dt><dd>At designated bathing waters, from the Environment Agency's rating.</dd></div>
+<div><dt>An algae check from the last 14 days</dt><dd>At designated bathing waters, from the Agency sampler's latest algae check.</dd></div>
+</dl>
+</div>
+</div>
 </section>
+<svg class="a-end" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 20C120 6 240 6 360 18S600 34 720 20 960 6 1080 18 1320 34 1440 20V40H0Z"/></svg>
 
-<section id="cannot-see">
+<section class="a-sec" id="cannot-see">
 <h2>What it cannot see</h2>
+<div>
 <ul class="cannot">
-<li>The sewage spill risk covers monitored storm overflows only. It knows nothing about a particular farm, road, boat, misconnected drain or incident. On rivers, the E. coli estimate allows for rain washing in pollution from other sources, but only on average.</li>
-<li>It does not count the treated sewage that sewage works let into rivers every day, only their storm overflows.</li>
-<li>It does not count wildlife or other bathers. On a lake it does not use the wind, which decides where river water goes. The <a href="/methods#limits">method page</a> says what you can do instead.</li>
-<li>Dŵr Cymru Welsh Water's overflows in Wales are not in SwimSignal's data: there is no licence to reuse them yet, and SwimSignal is waiting for Dŵr Cymru's terms. Where a spot's river runs from Wales, its page says how much of the river above it is in Wales. Dŵr Cymru's overflows in England are forecast from rain and their yearly spill record, with no "right now".</li>
-<li>Its level does not include the Environment Agency's short-notice advice against bathing after pollution or an algal bloom. On a bathing water's page, opening "Today's EA advice" loads the Agency's own panel, which has it.</li>
-<li>It says nothing about currents, cold water or other dangers.</li>
-<li>A "low" reading means nothing the site looks at flags the day. It does not mean the water is clean, or that it is safe to swim there.</li>
+<li><b>The sewage spill risk covers monitored storm overflows only.</b> It knows nothing about a particular farm, road, boat, misconnected drain or incident. On rivers, the E. coli estimate allows for rain washing in pollution from other sources, but only on average.</li>
+<li><b>It does not count the treated sewage that sewage works let into rivers every day,</b> only their storm overflows.</li>
+<li><b>It does not count wildlife or other bathers.</b> On a lake it does not use the wind, which decides where river water goes. The <a href="/methods#limits">method page</a> says what you can do instead.</li>
+<li><b>Dŵr Cymru Welsh Water's overflows in Wales are not in SwimSignal's data:</b> there is no licence to reuse them yet, and SwimSignal is waiting for Dŵr Cymru's terms. Where a spot's river runs from Wales, its page says how much of the river above it is in Wales. Dŵr Cymru's overflows in England are forecast from rain and their yearly spill record, with no "right now".</li>
+<li><b>Its level does not include the Environment Agency's short-notice advice against bathing</b> after pollution or an algal bloom. On a bathing water's page, opening "Today's EA advice" loads the Agency's own panel, which has it.</li>
+<li><b>It says nothing about currents, cold water or other dangers.</b></li>
+<li><b>A "low" reading means nothing the site looks at flags the day.</b> It does not mean the water is clean, or that it is safe to swim there.</li>
 </ul>
+</div>
 </section>
 
-<section id="how-good">
+<section class="a-sec" id="how-good">
 <h2>How good it is</h2>
+<div class="a-good">
 <!-- The two shares as figures, and the words in #warn-figures, are filled at build time from data/verification.json's
      live warning_table (build_site.with_warning_words), as on the clubs page; the words here are the fallback, from
      29 Sep to 4 Oct 2026. Until 5 Nov 2026 this section gave no figure, which read as vaguer than the evidence. -->
 <!-- WARN_FIGS --><!-- END_WARN_FIGS -->
-<p>Forecasts are scored afterwards against what the overflows actually did and against the Environment Agency's water samples. <span id="warn-figures">It misses most spills. Its first live scores ran from 29 September to 4 October 2026. At the high risk line, it warned of about one in five spills. About two in five of its warnings were followed by a spill.</span> The <a href="/verification">accuracy page</a> has every measure, including where the forecast was wrong, and changes as new results come in. The E. coli estimate is tested on rivers in the May to September sampling season. A winter test at river monitoring points found its chance there too low. The Research Lab draws the summer and winter river tests in <a href="/lab/rivers/">A river's bad days</a>.</p>
+<p>Forecasts are scored afterwards against what the overflows actually did and against the Environment Agency's water samples. <span id="warn-figures">It misses most spills. Its first live scores ran from 29 September to 4 October 2026. At the high risk line, it warned of about one in five spills. About two in five of its warnings were followed by a spill.</span></p>
+<p>The <a href="/verification">accuracy page</a> has every measure, including where the forecast was wrong, and changes as new results come in.</p>
+<p>The E. coli estimate is tested on rivers in the May to September sampling season. A winter test at river monitoring points found its chance there too low. The Research Lab draws <a href="/lab/rivers/">the summer and winter river tests</a>.</p>
+</div>
 </section>
 
-<section id="who">
+<section class="a-sec" id="who">
 <h2>Who runs it</h2>
-<p>SwimSignal is a free, non-commercial project run by one person, Ethan Buckley, not a company. It is not run by, connected with or endorsed by the Environment Agency, any water company, Water UK or the Met Office. The <a href="https://github.com/ethanbuckley/swimsignal">code</a> is open source under the MIT licence. See the <a href="/terms">terms of use</a>.</p>
+<div>
+<p>One person, Ethan Buckley. SwimSignal is a free, non-commercial project with no adverts, not a company. It is not run by, connected with or endorsed by the Environment Agency, any water company, Water UK or the Met Office. The <a href="https://github.com/ethanbuckley/swimsignal">code</a> is open source under the MIT licence.</p>
+<p>It is for swimmers, paddlers, ghyll scramblers, sailors and anyone else who gets in the water. The level is the same for everyone; how wet you get is what differs.</p>
+</div>
 </section>
 
 <div class="tiles" id="help">
 <section><h2>Help test it this winter</h2>
-<p>A small group of swimmers and river groups is testing SwimSignal from 19 October 2026 to 28 February 2027, and reporting what helps and what is wrong. The site stays open to everyone meanwhile. If you are one of the group, or would like to be, <a href="/testing">the testing page</a> says what the site claims, what it does not, what to look for and how to tell us.</p></section>
+<p>A small group of swimmers and river groups is testing SwimSignal from 19 October 2026 to 28 February 2027. If you are one of them, or would like to be, <a href="/testing">the testing page</a> says what to look for and how to tell us.</p></section>
 <section><h2>Contact</h2>
-<p>Email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>. To report a problem or ask for a spot to be added, you can also use the <a href="/feedback">feedback form</a> or the <a href="/feedback?type=spot">spot request form</a>. These prepare a private email for you to review and send; no GitHub account is needed.</p></section>
+<p>Email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>, <a href="/feedback">report a problem</a> or <a href="/feedback?type=spot">ask for a spot to be added</a>. Each form prepares a private email for you to review and send.</p></section>
 </div>
 
-<section id="data">
-<h2>Data</h2>
-<p>Storm overflow data from the water companies via the National Storm Overflow Hub, and data from the Environment Agency, Ordnance Survey, Open-Meteo, the Met Office and OpenStreetMap. <a href="/terms#data">Sources, credits and licences</a>.</p>
-<p>The files the site is built from are public too: every spot's forecast, the storm overflows and the accuracy scores. <a href="/data">Data files</a> lists each one, what it holds and its licence.</p>
-<p>Where the water companies' and the Environment Agency's records of an overflow disagree, or leave out its name or its water, SwimSignal has to choose or do without. <a href="quality.html">Overflow records to check</a> lists those overflows, for the company or the Agency to correct.</p>
+<section class="a-sec" id="more">
+<h2>More from SwimSignal</h2>
+<ul class="a-links">
+<li><b><a href="/spots">Every spot</a></b> The rivers and lakes in the forecast, in one list.</li>
+<li><b><a href="/coverage">Beaches, Wales, Scotland and Ireland</a></b> Official services for places with no SwimSignal pollution forecast.</li>
+<li><b><a href="/clubs">For organisations</a></b> What the levels mean for clubs, centres, schools and groups.</li>
+<li><b><a href="/organisers.html">Event organisers</a></b> The forecast for the day of an event, and signs to print.</li>
+<li><b><a href="/research">Research and data</a></b> What has been studied, and what was found.</li>
+<li><b><a href="/data">Data files</a></b> Every spot's forecast, the overflows and the scores, to download.</li>
+</ul>
 </section>
 
-<section>
+<section class="a-sec" id="data">
+<h2>Data</h2>
+<div>
+<p>Storm overflow data from the water companies via the National Storm Overflow Hub, and data from the Environment Agency, Ordnance Survey, Open-Meteo, the Met Office and OpenStreetMap. <a href="/terms#data">Sources, credits and licences</a>.</p>
+<p>Where the companies' and the Agency's records of an overflow disagree, or leave out its name or its water, SwimSignal has to choose or do without. <a href="quality.html">Overflow records to check</a> lists those overflows, for the company or the Agency to correct.</p>
+<p>Each overflow is named first in plain words, such as "Addingham sewage works overflow", made from the name its water company gives it. The company's own name is beside it, to look the overflow up by.</p>
+<details class="fold"><summary>Overflow name abbreviations</summary>
+<p>WwTW and STW are a wastewater (sewage) treatment works, as is WRC, a water recycling centre; CSO is a combined sewer overflow and SSO a storm sewage overflow; PS is a pumping station and SPS a sewage pumping station. A name with none of these is shown as the company gives it.</p>
+</details>
+</div>
+</section>
+
+<section class="a-sec">
 <h2 id="embed">Show a spot's forecast on your site</h2>
-<p>A club, a council or anyone else with a non-commercial website can show one spot's forecast on their own web page: its headline, its five days, the water temperature where there is one, the caveat, when it was issued, a link to the full forecast and the data credits. It updates with each forecast. <a href="/widget.html">Put SwimSignal on your website</a> lets you pick the place and the colours, see the card and copy the code.</p>
+<div>
+<p>A club, a council or anyone else with a non-commercial website can show one spot's forecast on their own web page. It updates with each forecast. <a href="/widget.html">Put SwimSignal on your website</a> lets you pick the place and the colours, see the card and copy the code.</p>
 <details class="fold"><summary>The code to paste, and the terms</summary>
 <p>Paste this into the page, with the spot's id in place of <code>wharfe-burnsall</code>:</p>
 <pre><code>&lt;iframe src="https://swimsignal.co.uk/embed.html?spot=wharfe-burnsall" title="Pollution risk forecast from SwimSignal" width="100%" height="1140" style="border:0; max-width:480px" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
 <p>A spot's id is the last part of its page's address: swimsignal.co.uk/spot/wharfe-burnsall/ is <code>wharfe-burnsall</code>. The card fits a column from 320 pixels wide. On 14 December 2026 the tallest card was 1128 pixels high in a column 320 pixels wide, and 815 at 480 pixels; a card taller than its frame scrolls inside it. Add <code>&amp;theme=dark</code> to the address for a dark card, or <code>&amp;theme=auto</code> to follow the visitor's device. <a href="/embed.html?spot=wharfe-burnsall">See the card for River Wharfe, Burnsall</a>.</p>
 <p>The <a href="/terms">terms of use</a> allow this on a non-commercial website, as long as the card is shown whole: with its caveat, its credits and its link back to SwimSignal. The forecasts use rain from Open-Meteo's free service, which is for non-commercial use only. Ask first about any other use: email <a href="mailto:hello@swimsignal.co.uk">hello@swimsignal.co.uk</a>.</p>
 </details>
+</div>
 </section>
-<p>Taking a group into the water, or running an event? <a href="/clubs">For organisations</a> says what the levels mean for swimming, paddling, sailing, rowing and ghyll scrambling, and gathers the tools: the <a href="/organisers.html">organisers' page</a> with the forecast for the day of an event and the storm overflows upstream of a spot, a sign to print with a QR code, and a live sign for a screen, which is this card, larger, updating itself.</p>
-</div>
-</div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
 <p><a href="/about">About SwimSignal</a> · <a href="/verification">How accurate is it?</a> · <a href="/clubs">For organisations</a> · <a href="/feedback">Feedback</a> · <a href="/terms">Terms of use</a> · <a href="/privacy">Privacy</a> · <a href="/terms#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p></div></footer>

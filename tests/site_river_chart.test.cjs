@@ -55,9 +55,18 @@ test('only days 1 to 3 of the forecast are drawn', () => {
   assert.equal(RC.rcAhead({}).length, 0);
 });
 
+test('a change is over the hours the readings cover, not the hours picked', () => {
+  const only = { ...rs, ahead: [] }, day = { ...doc, t0: '2026-12-18T14:15:00Z', mm: Array.from({ length: 96 }, (_, i) => 400 + i) };
+  const full = RC.chartSvg(day, only, 24, NOW, 360);
+  assert.match(full.said, /^Last 24 hours: from/); assert.match(full.figs, /Over 24 hours/);
+  const part = RC.chartSvg(day, only, 48, NOW, 360);
+  assert.match(part.said, /^Since Fri 18 Dec, 14:15: from/); assert.match(part.figs, /<span>Since Fri 14:15<\/span>/);
+  assert.doesNotMatch(part.said + part.figs, /48 hours/);
+});
+
 test('the chart says what it shows, and where the range is from', () => {
   const c = RC.chartSvg(doc, rs, 168, NOW, 360);
-  assert.match(c.said, /^Last 7 days: from 0\.50 m to 0\.51 m/);
+  assert.match(c.said, /^Since Sat 19 Dec, 11:15: from 0\.50 m to 0\.51 m/);
   assert.match(c.said, /One gap where the gauge sent no reading/);
   // The usual range is taller than everything drawn: no shading, a sentence instead, with its source and the caveat.
   assert.doesNotMatch(c.svg, /rc-band/);
@@ -107,7 +116,8 @@ test('the section: today only, a current reading, a file the build wrote', () =>
   assert.match(html, /<b>Usual level, rising<\/b>/);   // the Conditions row's word, not one of its own
   assert.match(html, /0\.51 m, measured Sat 19 Dec, 14:00/);
   assert.match(html, /aria-pressed="true">48 hours/);
-  assert.match(html, /<li><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/li>/);   // model.js's day name
+  assert.match(html, /<li><span class="sr"><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/span>/);   // model.js's day name
+  assert.match(html, /<span class="rc-day" aria-hidden="true"><small>Sun 20<\/small><b>Usual<\/b><\/span>/);
   assert.match(html, /An estimate from a recent reading and the rain forecast, not a reading\. Not part of the level\./);
   assert.match(html, /Forecast issued 07:20 today, before the latest readings\./);
   assert.doesNotMatch(html, /23 Dec/);
@@ -251,4 +261,21 @@ test('since the peak: a reading just over the top is told apart from it, and a s
     above_from: '2026-12-19T14:00:00Z', above_now: false, back_at: '2026-12-19T14:15:00Z', back_gap: false, hours_after_peak: 0.2 }));
   assert.match(w.said, /\(top 0\.207 m\)/);
   assert.match(w.said, /less than an hour after the highest reading/);
+});
+test('since the peak: the figures say what the sentence says, once for a screen reader', () => {
+  const back = RC.rcSince({ recovery: facts({ above_from: '2026-12-14T22:00:00Z', above_now: false, back_at: '2026-12-16T18:30:00Z', back_gap: false, hours_after_peak: 39.3 }) });
+  assert.match(back, /<b>1\.95 m<\/b><small>Tue 15 Dec, 03:15<\/small>/);
+  assert.match(back, /<b>Back inside<\/b><small>Since Wed 16 Dec, 18:30\. Top is 1\.80 m<\/small>/);
+  assert.match(back, /class="rc-figs" aria-hidden="true"/);
+  assert.match(RC.rcSince({ recovery: facts({ ever_above: false, missing: 7 }) }), /<b>Not above it<\/b>[\s\S]*7 of 672 readings are missing/);
+  const above = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30, now_mm: 1830, below_peak_mm: 120 }) });
+  assert.match(above, /<b>0\.03 m above<\/b>/);
+  assert.match(above, /<p class="meta" aria-hidden="true">When it will be back inside is not forecast here\./);
+});
+
+test('a forecast issued yesterday is not said to be from today, whatever day the reading is from', () => {
+  // 00:03 on 23 December 2026: a reading of 23:15 on the 22nd, and "Forecast issued 07:11 today".
+  const at = Date.parse('2026-12-19T23:15:00Z'), two = { ...rs, ahead: [{ ...rs.ahead[0], day: '2026-12-21', lead: 2 }] };
+  assert.match(RC.rcIssued(two, at, Date.parse('2026-12-19T23:30:00Z')).said, /07:20 today/);
+  assert.match(RC.rcIssued(two, at, Date.parse('2026-12-20T00:03:00Z')).said, /07:20 on Sat 19 Dec/);
 });

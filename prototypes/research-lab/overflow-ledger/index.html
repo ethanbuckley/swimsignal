@@ -8,10 +8,10 @@
      reads data/research/ as committed. Ethan's decisions of 19 Nov 2026 hold on this page: no national list of overflows
      (they are named one catchment at a time, as each spot's page and exhibit 2 name them), no table by company, and no
      season figure (its reproduction check failed as stated). -->
-<title>Overflow ledger · SwimSignal Research Lab</title>
+<title>How much of a forecast rests on one overflow? · SwimSignal Research Lab</title>
 <meta name="description" content="How many monitored storm overflows SwimSignal's forecast model counts at each listed swim spot in England, and how much of a spot's weight rests on one of them. An account of the model, not of measured bacteria.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="../lab.css?v=16">
+<link rel="stylesheet" href="../lab.css?v=17">
 <link rel="stylesheet" href="ledger.css?v=3">
 </head>
 <body class="lab">
@@ -21,7 +21,7 @@
 
 <div class="front"><div class="wrap">
   <div>
-    <h1>The overflow ledger</h1>
+    <h1>How much of a forecast rests on one overflow?</h1>
     <p class="q">How many sewage overflows does the forecast count at each swim spot, and does one of them carry most of the weight?</p>
     <div class="answer" id="front-answer">Loading the ledger…</div>
     <p class="status" id="scope"><b>An account of the model, not of measured bacteria.</b> Exploratory: no test was run, and it changes nothing in the forecast.</p>
@@ -78,9 +78,9 @@
     </div>
     <p class="note" id="group-status" role="status"></p>
     <p class="note" id="group-note"></p>
-    <div class="lg-table lg-grid" id="grid"></div>
+    <div class="lg-table lg-grid" id="grid" tabindex="0" role="region" aria-label="Overflows and their weights, scrolls sideways"></div>
     <div class="chart-note" id="grid-key"></div>
-    <p class="note">Overflows are named here one catchment at a time, as each spot's own page and exhibit 2 name them. This page gives no national list of overflows and no totals by company: which spots are listed is SwimSignal's choice, so such a list would compare the model's accounting, not the overflows or the companies.</p>
+    <p class="note">Overflows are named here one catchment at a time, as each spot's own page names them. This page gives no national list of overflows and no totals by company: which spots are listed is SwimSignal's choice, so such a list would compare the model's accounting, not the overflows or the companies.</p>
     <p class="tolive" id="group-live"></p>
   </div></section>
 
@@ -115,11 +115,11 @@
   </div></section>
 
   <section class="sec"><div class="wrap">
-    <nav class="pager" aria-label="Exhibits">
-      <a class="prev" href="../sampling/"><small>&larr; Exhibit 5</small><b>Sampling gaps</b></a>
-      <a class="next" href="../rivers/"><small>Exhibit 7 &rarr;</small><b>A river's bad days</b></a>
+    <nav class="pager" aria-label="More research">
+      <a class="prev" href="../pollution/"><small>&larr; Before</small><b>How does our model estimate spill travel?</b></a>
+      <a class="next" href="../lake-from-space/"><small>Next &rarr;</small><b>What can satellite images tell us about lakes?</b></a>
     </nav>
-    <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="../pollution/">Exhibit 2 shows these weights spot by spot, with the rivers</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a></p>
+    <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="../pollution/">These weights spot by spot, with the rivers</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a></p>
   </div></section>
 </main>
 
@@ -132,7 +132,7 @@
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
-<script src="../lab.js?v=9"></script>
-<script src="ledger.js?v=3"></script>
+<script src="../lab.js?v=10"></script>
+<script src="ledger.js?v=4"></script>
 </body>
 </html>

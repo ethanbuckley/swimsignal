@@ -51,8 +51,8 @@ html.nx .nx-tabs .n { top: 4px; left: calc(50% + 10px); border-radius: 10px; }
 /* The frame (premium pass, 21 December 2026): every next-look page is laid out on preview.css's one frame (1,120 px,
    "The app look"), with a gutter that grows with the screen: 16 px on a phone, 24 px on a tablet, 32 px from 1,100 px.
    The header's mark and links sit on the same edges, so nothing shifts from page to page. */
-@media (min-width: 768px) { html.nx { --gutter: 24px; } }
-@media (min-width: 1100px) { html.nx { --gutter: 32px; } }
+@media (min-width: 768px) { html.nx { --gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+@media (min-width: 1100px) { html.nx { --gutter: max(32px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
 html.nx .nx-main { max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; padding-bottom: calc(var(--nx-tabs) + 24px + env(safe-area-inset-bottom)); }
 html.nx .nx-main.nx-plan, html.nx .nx-main.nx-saved { max-width: calc(760px + 2 * var(--gutter)); }
 @media (min-width: 960px) { html.nx .nx-main { padding-bottom: 48px; } }
@@ -123,7 +123,7 @@ html.nx .nx-since b { font-weight: 700; }
 html.nx .nx-why { margin-top: 8px; font-size: 15px; line-height: 1.4; color: #34444c; }
 
 /* ---------------------------------------------------------------- the five days, aligned */
-html.nx .nx-dayhead, html.nx .nx-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+html.nx .nx-dayhead, html.nx .nx-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }   /* a column a day: four from midnight until the first forecast of the new day */
 html.nx .nx-dayhead { margin-top: 12px; }
 html.nx .nx-dayhead li { display: flex; justify-content: center; gap: 4px; font-size: var(--nx-tiny); color: var(--muted); }
 html.nx .nx-dayhead b { font-weight: 600; color: var(--ink); }
@@ -262,12 +262,17 @@ html.nx .nx-mapwrap .leaflet-control-zoom { border: 0; box-shadow: var(--float-s
 html.nx .nx-mapwrap .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
 html.nx .nx-float { position: absolute; left: 0; right: 0; top: 0; z-index: 900; padding: 10px 12px 0; pointer-events: none; }
 html.nx .nx-float > * { pointer-events: auto; }
+/* A phone held sideways: the map runs under the camera cut-out, its controls do not (0 everywhere else). */
+html.nx .nx-float, html.nx .nx-msheet, html.nx .nx-pmkey { margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); }
+html.nx .nx-mapwrap .leaflet-top.leaflet-left, html.nx .nx-mapwrap .leaflet-right { margin-right: env(safe-area-inset-right); }
 html.nx .nx-mtop { display: flex; gap: 8px; align-items: flex-start; }
 html.nx .nx-mfind { position: relative; flex: 1; min-width: 0; }
 html.nx .nx-mfind .field { margin: 0; border: 0; border-radius: var(--r-ctl); box-shadow: var(--float-shadow); }
 html.nx .nx-mfind .field input { height: 48px; font-size: 17px; }
 html.nx .nx-moffers { position: absolute; left: 0; right: 0; top: 54px; background: var(--card); border-radius: var(--r-ctl); box-shadow: var(--float-shadow); overflow: hidden; }
 html.nx .nx-moffers:empty { display: none; }
+/* The places offered are over the day buttons and the card below, which hid the first one's name (22 December 2026). */
+html.nx .nx-mtop { position: relative; z-index: 2; } html.nx .nx-float:has(.nx-moffers:not(:empty)) { z-index: 960; }
 html.nx .nx-moffers li + li { border-top: 1px solid var(--line); }
 html.nx .nx-moffers button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
 html.nx .nx-moffers button:hover { background: #f4f7f7; }
@@ -388,7 +393,7 @@ html.nx .nx-pick .nx-row { min-height: 76px; }
   html.nx .nx-main .sec-body .brief { display: grid; gap: 12px; }
   html.nx .nx-main .sec-body .brief-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); }
   @media (min-width: 768px) {
-    html.nx .nx-main section.sec[data-sec].open > .sec-body { left: auto; top: 0; width: 520px; max-height: none; border-radius: 0; padding: 0 24px 40px; }
+    html.nx .nx-main section.sec[data-sec].open > .sec-body { left: auto; top: 0; width: 520px; max-height: none; border-radius: 0; padding: 0 max(24px, env(safe-area-inset-right)) 40px 24px; }
   }
 }
 @media (prefers-reduced-motion: no-preference) {

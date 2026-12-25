@@ -72,6 +72,16 @@
   @media (max-width: 619px) { .wt-grid > section.wt:last-child:nth-child(odd) { grid-column:1 / -1; } }
   @media (min-width: 620px) and (max-width: 959px) { .wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; } }
   @media (min-width: 960px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
+  .wt-save { margin:0 0 16px; }
+  .wt-save button { min-height:44px; padding:0 20px; border:1.5px solid var(--brand); border-radius:999px; background:none; color:var(--link, var(--brand)); font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
+  .wt-save button[aria-pressed=true] { background:var(--brand); color:var(--card); }
+  @media print { .wt-save { display:none; } }
+  /* A beach: the way back to the list and Save on one row over the name, so its picture is nearer the top of a phone. */
+  .wt-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; margin:0 0 8px; min-height:44px; }
+  .wt-top p { margin:0; } .wt-back a { display:inline-flex; align-items:center; min-height:44px; font-size:var(--fs-note); }
+  .wt-top .wt-save:not([hidden]) { display:contents; } .wt-top .wt-save [role=status] { flex:1 0 100%; text-align:right; } .wt-top .wt-save [role=status]:empty { display:none; }
+  .wt-top ~ p { margin-bottom:12px; }
+  main.doc.wide:has(.wt-top) .wide-text > h2 { margin-top:32px; }
   p.wt-advice { margin:0 0 12px; }
   section.wt { position:relative; display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px 16px;
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius-tile); }

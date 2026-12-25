@@ -1,9 +1,10 @@
 # Feature switches the site build reads (src/dipcast/__init__.py). "" is off; the value a line names turns it on.
 #
 # Turning a switch on or off is Ethan's decision. A session changes a value only on his yes, in a PR of its own.
-# A repository variable of the same name wins over this file when it is set to anything non-empty (site.yml passes
-# 20 of them), so `gh variable set NAME --body 0` forces a switch off with no PR. Unset variables count as unset.
-# Rollback: put the line back to "" (a PR), or set the variable to 0. Either way the next build is as before.
+# A repository variable of the same name wins over this file when it is set to anything non-empty, but only for a
+# switch that .github/workflows/site.yml passes to the build. For those, `gh variable set NAME --body 0` forces the
+# switch off with no PR. For the rest the variable does nothing. Unset variables count as unset.
+# Rollback: put the line back to "" (a PR), which works for every switch. The next build is then as before.
 # Tests never read this file (tests/conftest.py). tests/test_switches.py checks every name here is one the code reads.
 
 # --- Passed, ready: on changes what swimmers see -------------------------------------------------------------------
@@ -40,6 +41,11 @@ DIPCAST_SEA_TEMP_AHEAD = "1"
 # pull, in that record). "1".
 DIPCAST_WAVES_AHEAD = ""
 
+# Waves, wind and the tide's shape by the hour on UK beach pages, today and tomorrow
+# (docs/COAST-HOURS-2026-12.md). Reads about 200 MB a day from Copernicus Marine's open store. "1".
+# On since 22 Dec 2026 (Ethan: "yes" to going live once checks pass).
+DIPCAST_COAST_HOURS = "1"
+
 # --- Observations: allowed as honest observation features, dated, never part of a forecast --------------------------
 
 # A dated Landsat surface-temperature reading on lake places (docs/LAKE-SAT-READING-2026-12.md, PR #980). "1".
@@ -75,6 +81,10 @@ DIPCAST_NI_PREDICTIONS = ""
 
 # Days-that-suit-you alerts (push Worker, PR #974). "1".
 DIPCAST_PUSH_SUITS = ""
+
+# Watch my swims: one message when a saved place changes (push/README.md). "1", or "river" to send the river's level
+# words too, at the gauges looked at (src/dipcast/watch.py).
+DIPCAST_PUSH_WATCH = "1"
 
 # Club widget's view count (actions Worker, PR #975). "1".
 DIPCAST_EMBED_COUNT = ""

@@ -20,6 +20,8 @@ const rcTime = ms => rcUk(ms, { hour: '2-digit', minute: '2-digit' });
 const rcDay = ms => rcUk(ms, { weekday: 'short' });
 const rcWhen = ms => `${rcUk(ms, { weekday: 'short', day: 'numeric', month: 'short' })}, ${rcTime(ms)}`;
 const rcM = mm => (mm / 1000).toFixed(2);
+// The gap between two levels, from the figures as shown: 1.12 m and 0.37 m are 0.75 m apart, whatever the millimetres say.
+const rcGap = (a, b) => (Math.abs(Number(rcM(a)) - Number(rcM(b)))).toFixed(2);
 
 // The file's series as [{t, mm}], one a slot, mm null where the gauge sent nothing. [] for a file that cannot be read.
 function rcPoints(doc) {
@@ -77,7 +79,7 @@ const rcPV = () => (typeof window !== 'undefined' && window.PV) || (typeof globa
 function rcIssued(rs, readingMs, nowMs) {
   const t = Math.min(...rcAhead(rs, nowMs).map(a => Date.parse(a.issued_at)).filter(Number.isFinite));
   if (!Number.isFinite(t)) return null;
-  const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(readingMs, { dateStyle: 'short' });
+  const sameDay = rcUk(t, { dateStyle: 'short' }) === rcUk(nowMs, { dateStyle: 'short' });
   const when = `${rcTime(t)}${sameDay ? ' today' : ` on ${rcUk(t, { weekday: 'short', day: 'numeric', month: 'short' })}`}`;
   const before = Number.isFinite(readingMs) && t < readingMs;
   return { t, short: rcTime(t), said: `Forecast issued ${when}${before ? ', before the latest readings' : ''}.` };
@@ -125,7 +127,8 @@ function slot(s, isToday, nowMs) {
     <div class="rc-chart" id="rc-chart" tabindex="0" role="group" aria-label="Level chart. Left and right arrow keys step through the readings." aria-describedby="rc-note rc-said"></div>
     <p class="rc-legend" id="rc-legend" aria-hidden="true"></p>
     <p class="rc-note" id="rc-note"></p>
-    <p class="meta rc-said" id="rc-said"></p>
+    <div class="rc-span" id="rc-span"></div>
+    <p class="sr" id="rc-said"></p>
     ${rcSince(rs, lake)}
     ${aheadLines(s, nowMs)}
   </section></div>`;
@@ -143,7 +146,7 @@ function rcSinceWords(f, lake) {
   const top = Number(f.range.high_m).toFixed(close ? 3 : 2);
   const early = f.peak_at_start ? ' (it may have been higher before these readings start)' : '';
   const peak = `The highest reading in the last 7 days was ${rcM(f.peak_mm)} m, at ${at(f.peak_at)}${early}.`;
-  const nowSaid = f.below_peak_mm > 0 ? `The latest is ${rcM(f.now_mm)} m, ${rcM(f.below_peak_mm)} m below that.` : 'The latest reading is that highest one.';
+  const nowSaid = f.below_peak_mm > 0 ? rcGap(f.peak_mm, f.now_mm) === '0.00' ? `The latest is ${rcM(f.now_mm)} m, less than 0.01 m below that.` : `The latest is ${rcM(f.now_mm)} m, ${rcGap(f.peak_mm, f.now_mm)} m below that.` : 'The latest reading is that highest one.';
   const miss = f.missing ? ` ${f.missing} of ${f.slots} readings are missing.` : '';
   if (!f.ever_above) return { k: 'inside', said: `${peak} No reading was above the usual range (top ${top} m). ${nowSaid}${miss}` };
   const from = f.above_from_start ? 'since before these readings start' : `from ${at(f.above_from)}`;
@@ -159,12 +162,34 @@ function rcSinceWords(f, lake) {
 function rcSince(rs, lake) {
   const w = rcSinceWords(rs && rs.recovery, lake), what = lake ? 'lake' : 'river';
   if (!w) return '';
-  return `<div class="rc-since" data-k="${w.k}"><h3>Since the highest reading</h3><p>${rcEsc(w.said)}</p>`
-    + `<p class="meta">The ${what} level is not a measure of water quality. A ${what} back inside its usual range can still carry `
+  return `<div class="rc-since" data-k="${w.k}"><h3>Since the highest reading</h3><p class="sr">${rcEsc(w.said)}</p>${rcScale(rs.recovery)}`
+    + `<p class="rc-not"><b>The ${what} level is not a measure of water quality.</b> A ${what} back inside its usual range can still carry `
     + 'sewage or farm run-off: the level says nothing about bacteria in the water.</p></div>';
+}
+// Figures in a row, each with what it is above it and when, or against what, under it. A screen reader is given the
+// sentence these came from instead (rcSinceWords, chartSvg's `said`), so each fact is said once.
+const rcFigs = rows => `<div class="rc-figs" aria-hidden="true">${rows.map(([k, v, sub]) => `<div><span>${rcEsc(k)}</span><b>${rcEsc(v)}</b><small>${rcEsc(sub)}</small></div>`).join('')}</div>`;
+// The week's highest and the latest reading on one line, with the usual range as its thick part, to scale. The same
+// facts as rcSinceWords, whose cases these follow.
+function rcScale(f) {
+  const lo = Number(f.range.low_m) * 1000, hi = Number(f.range.high_m) * 1000, m = v => `${rcM(v)} m`;
+  const at = iso => { const t = Date.parse(iso); return Number.isFinite(t) ? rcWhen(t) : 'time not known'; };
+  const top = Number(f.range.high_m).toFixed((f.peak_mm / 1000).toFixed(2) === Number(f.range.high_m).toFixed(2) ? 3 : 2);
+  const band = !f.ever_above ? ['Usual range', 'Not above it', `Top is ${top} m`]
+    : f.above_now ? ['Usual range', `${m(f.over_top_mm)} above`, `Top is ${top} m. Above ${f.above_from_start ? 'since before these readings' : `from ${at(f.above_from)}`}`]
+    : ['Usual range', 'Back inside', `${f.back_gap ? `Between ${at(f.last_above_at)} and ${at(f.back_at)}` : `Since ${at(f.back_at)}`}. Top is ${top} m`];
+  const figs = rcFigs([['Latest', m(f.now_mm), f.below_peak_mm > 0 ? rcGap(f.peak_mm, f.now_mm) === '0.00' ? 'Under 0.01 m below the highest' : `${rcGap(f.peak_mm, f.now_mm)} m below the highest` : 'The highest of the 7 days'], ['Highest in 7 days', m(f.peak_mm), at(f.peak_at)], band]);
+  const notes = [f.peak_at_start ? 'It may have been higher before these readings start.' : '', f.missing ? `${f.missing} of ${f.slots} readings are missing.` : '', f.above_now ? 'When it will be back inside is not forecast here.' : ''].filter(Boolean);
+  const said = notes.length ? `<p class="meta" aria-hidden="true">${rcEsc(notes.join(' '))}</p>` : '';
+  if (!Number.isFinite(lo) || !(hi > lo)) return figs + said;
+  const from = Math.min(lo, f.now_mm), to = Math.max(hi, f.peak_mm), pad = (to - from) * 0.04, pc = v => ((v - from + pad) / (to - from + 2 * pad) * 100).toFixed(1);
+  return `${figs}<div class="rc-scale" aria-hidden="true"><div class="rc-track"><i class="rc-usual" style="left:${pc(lo)}%;width:${(pc(hi) - pc(lo)).toFixed(1)}%"></i><i class="rc-fell" style="left:${pc(f.now_mm)}%;width:${(pc(f.peak_mm) - pc(f.now_mm)).toFixed(1)}%"></i><i class="rc-pk" style="left:${pc(f.peak_mm)}%"></i><i class="rc-nw" style="left:${pc(f.now_mm)}%"></i></div>
+    <p class="rc-ends">${pc(hi) - pc(lo) > 30 ? `<span style="left:${pc(lo)}%">${m(lo)}</span>` : ''}<span${pc(hi) > 30 ? ' class="end"' : ''} style="left:${pc(hi)}%">${top} m</span></p>
+    <p class="rc-legend"><span><i class="rc-k-nw"></i>Latest</span><span><i class="rc-k-pk"></i>Highest in 7 days</span><span><i class="rc-key rc-key-band"></i>Usual range</span></p></div>${said}`;
 }
 // RIVER-LEVEL-AHEAD's lines, in the words Ethan picked by the switch's letter (outing.js, levelAhead), each tagged an
 // estimate. Nothing when the build put no forecast on the page.
+const RC_BAND = { low: 'Low', normal: 'Usual', high: 'High', 'very high': 'Very high' };   // outing.js, OUT_AHEAD_BAND
 function aheadLines(s, nowMs) {
   const rs = s.river_state, f = typeof levelAhead === 'function' ? levelAhead : null;
   if (!f || rs.water === 'lake' || s.kind === 'lake') return '';
@@ -172,12 +197,14 @@ function aheadLines(s, nowMs) {
   // forecast" row does on that day's tab (model.js, answer); outing.js's estimate tag, as on Plan's River level cell.
   const P = rcPV(), name = P && typeof P.dayNm === 'function' ? P.dayNm : d => rcUk(Date.parse(`${d}T12:00:00Z`), { weekday: 'long' });
   const tag = w => (typeof outTag === 'function' ? outTag('estimate', rcEsc(w)) : `<span class="vt vt-estimate">${rcEsc(w)}</span>`);
-  const rows = rcAhead(rs, nowMs).map(a => f(rs, a.day, name(a.day), nowMs)).filter(Boolean);
+  const rows = rcAhead(rs, nowMs).map(a => ({ day: a.day, said: f(rs, a.day, name(a.day), nowMs), band: RC_BAND[a.band] })).filter(r => r.said);
   const at = Date.parse(rs.observed_at), issued = rcIssued(rs, at, nowMs), apart = rcApart(rs, at, nowMs);
   // When it was made comes first and in ink: a forecast made at 07:20 does not know a rise at 12:45.
   const head = issued ? `<p class="rc-issued${apart ? ' rc-warn' : ''}"><b>${rcEsc(issued.said)}</b>${apart ? ` ${rcEsc(apart.said)}` : ''}</p>`
     : '<p class="rc-issued">The forecast\'s issue time is not on this page.</p>';
-  return rows.length ? `<div class="rc-fc-block">${head}<ul class="rc-ahead" aria-label="Daily average forecast">${rows.map(w => `<li>${tag(w)}</li>`).join('')}</ul>`
+  // A day is its name and its word, in the dashed outline a prediction has. Its sentence is there for a screen reader.
+  const cell = r => (r.band ? `<li><span class="sr">${tag(r.said)}</span><span class="rc-day" aria-hidden="true"><small>${rcEsc(rcUk(Date.parse(`${r.day}T12:00:00Z`), { weekday: 'short', day: 'numeric' }))}</small><b>${r.band}</b></span></li>` : `<li>${tag(r.said)}</li>`);
+  return rows.length ? `<div class="rc-fc-block"><h3>River level, next ${rows.length === 1 ? 'day' : `${rows.length} days`}</h3>${head}<ul class="rc-ahead" aria-label="Daily average forecast">${rows.map(cell).join('')}</ul>`
     + `<p class="meta rc-ahead-note">${rs.station ? `Gauge at ${rcEsc(rs.station)}. ` : ''}An estimate from a recent reading and the rain forecast, not a reading. Not part of the level.</p></div>` : '';
 }
 
@@ -255,7 +282,9 @@ function chartSvg(doc, rs, hours, nowMs, w) {
   }
   const span = hours >= 168 ? '7 days' : `${hours} hours`;
   const gaps = sum.gaps ? ` ${sum.gaps === 1 ? 'One gap' : `${sum.gaps} gaps`} where the gauge sent no reading.` : '';
-  const said = `Last ${span}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m (the reading above, ${rcTime(sum.last.t)}). Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
+  // Where the readings start over an hour into the window, the change is over less than the window: say from when.
+  const late = sum.first.t - t0 > 36e5, since = rcWhen(sum.first.t);
+  const said = `${late ? `Since ${since}` : `Last ${span}`}: from ${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m (the reading above, ${rcTime(sum.last.t)}). Highest ${rcM(sum.hi.mm)} m (${rcWhen(sum.hi.t)}), lowest ${rcM(sum.lo.mm)} m (${rcWhen(sum.lo.t)}).${gaps}`;
   const what = ahead.length ? `Every reading in the last ${span} and the forecast` : `Every reading in the last ${span}`;
   const note = !rng ? 'This gauge has no usual range.'
     : where === 'inside' ? `${what} ${ahead.length ? 'were' : 'was'} inside ${rcRangeWords(rng, doc.source)}.`
@@ -264,12 +293,16 @@ function chartSvg(doc, rs, hours, nowMs, w) {
     : `Shaded: ${rcRangeWords(rng, doc.source)}.`;
   const fc = ahead.length ? ` Bars after the dotted line: daily average forecast, not readings. ${issued ? issued.said : 'The forecast\'s issue time is not on this page.'}${apart ? ` ${apart.said}` : ''}` : '';
   const src = doc.source === 'SEPA' ? 'Readings: SEPA, Open Government Licence.' : 'Readings: Environment Agency, Open Government Licence.';
+  // The span's three figures, and under them what the figures leave out: gaps, what the bars are, and whose readings.
+  const moved = sum.last.mm - sum.first.mm, day = p => rcWhen(p.t);
+  const span3 = rcFigs([[late ? `Since ${rcUk(sum.first.t, { weekday: 'short' })} ${rcTime(sum.first.t)}` : `Over ${span}`, Math.abs(moved) < 5 ? 'No change' : `${moved > 0 ? 'Up' : 'Down'} ${rcM(Math.abs(moved))} m`, `${rcM(sum.first.mm)} m to ${rcM(sum.last.mm)} m`],
+    ['Highest', `${rcM(sum.hi.mm)} m`, day(sum.hi)], ['Lowest', `${rcM(sum.lo.mm)} m`, day(sum.lo)]]) + `<p class="meta" aria-hidden="true">${rcEsc(`${gaps}${fc} ${src}`.trim())}</p>`;
   const geo = { w, h, padT, padB, t0, t1, lo, hi, pts: pts.filter(p => p.mm !== null).map(p => ({ t: p.t, mm: p.mm, x: x(p.t), y: y(p.mm) })),
     slots: pts.map(p => ({ t: p.t, gap: p.mm === null, x: x(p.t) })),
     ahead: ahead.map(a => ({ ...a, x0: x(a.from), x1: x(a.to), y: y(a.level_m * 1000) })), nowX: x(nowMs), issued };
   return { svg: `<svg class="rc-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${out.join('')}`
       + `<g class="rc-cross" display="none"><line x1="0" x2="0" y1="${padT}" y2="${h - padB}"/><circle cx="0" cy="0" r="5"/></g></svg>`,
-    note, said: `${said}${fc} ${src}`, geo, apart };
+    note, said: `${said}${fc} ${src}`, figs: span3, geo, apart };
 }
 // What the inspector reads at svg x `px`: the nearest real reading, or nothing in a gap or before the first reading,
 // or the forecast day under the finger after the dotted line. {kind, x, y, words} or null.
@@ -329,7 +362,7 @@ function mount(root, s, nowFn) {
     const w = Math.max(280, Math.round(box.clientWidth || 320));
     const c = chartSvg(rcDoc, rs, Number(rcView), nowFn(), w);
     const keep = held;
-    box.innerHTML = c.svg; said.textContent = c.said; note.textContent = c.note; geo = c.geo; show(null);
+    box.innerHTML = c.svg; said.textContent = c.said; sec.querySelector('#rc-span').innerHTML = c.figs || `<p class="meta" aria-hidden="true">${rcEsc(c.said)}</p>`; note.textContent = c.note; geo = c.geo; show(null);
     if (keep && geo) {
       const i = keep.t !== undefined ? geo.pts.findIndex(p => p.t === keep.t) : -1;
       if (i >= 0) { const p = geo.pts[i]; show({ kind: 'reading', x: p.x, y: p.y, i, words: `${rcM(p.mm)} m, measured ${rcWhen(p.t)}` }); }
@@ -354,7 +387,7 @@ function mount(root, s, nowFn) {
   if (rcDoc && rcKey === key) { draw(); } else {
     const go = () => fetch(`data/${key}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(d => { rcDoc = d; rcKey = key; if (document.contains(sec)) draw(); })
-      .catch(() => { if (document.contains(sec)) { box.innerHTML = ''; said.textContent = 'The readings could not be loaded.'; } });
+      .catch(() => { if (document.contains(sec)) { box.innerHTML = ''; said.textContent = 'The readings could not be loaded.'; sec.querySelector('#rc-span').innerHTML = '<p class="meta" aria-hidden="true">The readings could not be loaded.</p>'; } });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '100% 0px' });
       io.observe(sec);
@@ -363,7 +396,7 @@ function mount(root, s, nowFn) {
   if ('ResizeObserver' in window) { let last = box.clientWidth; rcObs = new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(); } }); rcObs.observe(box); }
 }
 
-const api = { slot, mount, chartSvg, rcSince, rcSinceWords, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
+const api = { slot, mount, chartSvg, rcGap, rcSince, rcSinceWords, aheadLines, rcIssued, rcUpTo, rcApart, rcAt, RC_APART_M, rcPoints, rcWindow, rcRuns, rcSummary, rcAhead, rcPath, rcTicks, rcWanted, RC_VIEWS };
 if (typeof window !== 'undefined') window.RiverChart = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

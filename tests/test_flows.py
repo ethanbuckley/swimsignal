@@ -262,6 +262,71 @@ def test_a_failed_trend_leaves_no_word_and_no_rise():
     assert spots[0]["flow_state"] is None and "rise_6h_m" not in spots[0]["river_state"]
 
 
+def _rising_spot(level: float = 0.6):
+    rs = {**flows.reading_fields(_state(level, NOW), NOW), "same_river": True, "measure": "m"}
+    return [{"id": "a", "name": "a", "lat": 53.9, "lon": -1.8, "river": "River Wharfe", "river_state": rs}]
+
+
+def _kept(hours: list[float], level: float) -> dict:
+    return {"m": [[int((NOW - timedelta(hours=h)).timestamp()), level] for h in hours]}
+
+
+def _attach(spots, trend, kept):
+    _build_site().attach_flow_state(spots, trend=trend, alerts=lambda lat, lon: [], any_alerts=lambda: False, workers=1, now=NOW, kept_levels=kept)
+
+
+def test_kept_readings_give_the_rise_with_no_request():
+    """On 25 December 2026 the request a gauge for this went unanswered at 49 of 78 places, whose pages then said nothing
+    of a fast rise, though the build held the same readings for the week's chart."""
+    def never(measure):
+        raise AssertionError("asked")
+
+    spots = _rising_spot()
+    _attach(spots, never, _kept([7, 5.75, 4, 3], 0.2))   # kept three hours ago, and the latest reading
+    assert spots[0]["flow_state"] == "rising fast" and spots[0]["river_state"]["rise_6h_m"] == 0.4   # not the reading 7 h old
+    spots = _rising_spot()
+    _attach(spots, never, _kept([5.75, 3], 0.55))
+    assert spots[0]["flow_state"] is None and spots[0]["river_state"]["rise_6h_m"] == 0.05
+
+
+def test_short_kept_readings_are_asked_past_and_stand_in_only_for_a_failure():
+    asked = []
+
+    def answers(measure):
+        asked.append(measure)
+        return _readings(NOW - timedelta(hours=5, minutes=45), [0.6] * 24)
+
+    def broken(measure):
+        raise httpx.ReadTimeout("slow")
+
+    spots = _rising_spot()
+    _attach(spots, answers, _kept([2, 1], 0.2))
+    assert asked == ["m"] and spots[0]["river_state"]["rise_6h_m"] == 0.0
+    spots = _rising_spot()
+    _attach(spots, broken, _kept([2, 1], 0.2))
+    assert spots[0]["flow_state"] == "rising fast"
+    for old in ({}, _kept([30, 20], 0.2)):   # nothing kept in the last six hours: no rise is made up
+        spots = _rising_spot()
+        _attach(spots, broken, old)
+        assert spots[0]["flow_state"] is None and "rise_6h_m" not in spots[0]["river_state"]
+
+
+def test_a_station_with_a_list_for_a_position_does_not_stop_the_lookup(monkeypatch):
+    scale = {"typicalRangeLow": 0.2, "typicalRangeHigh": 1.9}
+
+    def station(ref, lat, lon, river):
+        return {"stationReference": ref, "label": ref, "riverName": river, "lat": lat, "long": lon, "stageScale": scale,
+                "measures": [{"@id": f"https://{EA}/flood-monitoring/id/measures/{ref}-level-stage-i-15_min-m", "parameter": "level",
+                              "qualifier": "Stage", "unitName": "m"}]}
+
+    listed = station("L1", [53.901, 53.901], [-1.801, -1.801], "River Wharfe")
+    listed["label"] = ["Addingham", "Addingham"]
+    items = [station("NONE", None, None, "River Wharfe"), station("EMPTY", [], [], "River Wharfe"), listed, station("FAR", 53.95, -1.85, "River Wharfe")]
+    monkeypatch.setattr(flows.httpx, "get", lambda url, **kw: httpx.Response(200, json={"items": items}, request=httpx.Request("GET", url)))
+    pick = flows.station_pick(53.9, -1.8, 15, "River Wharfe")
+    assert (pick["ref"], pick["station"], pick["lat"], pick["lon"]) == ("L1", "Addingham", 53.901, -1.801)
+
+
 def test_flood_alerts_are_asked_spot_by_spot_only_when_one_is_in_force_somewhere():
     bs = _build_site()
     asked = []
@@ -365,6 +430,44 @@ def test_no_retry_when_the_national_list_was_not_answered():
     counts = bs.attach_flow_state(spots, alerts=lambda lat, lon, timeout=None: [], any_alerts=refused, workers=1, now=NOW,
                                   sleep=clock.sleep, clock=clock)
     assert spots[0]["flood_alerts"] is None and counts["flood_alerts_unchecked"] == 1 and clock.slept == []
+
+
+def _national(*ids):
+    return [{"severity_level": 3, "severity": "Flood alert", "area": f"Area {i}", "area_id": i, "url": None, "raised": None,
+             "waters": None, "tidal": None} for i in ids]
+
+
+def test_a_spot_with_no_answer_is_placed_from_the_national_list():
+    """25 December 2026: the national list came, and 48 of 144 spots' own requests did not."""
+    from shapely.geometry import Point
+    bs, clock, asked = _build_site(), _Clock(), []
+    spots = [{"id": i, "name": i, "lat": 53.9 + d, "lon": -1.8, "river": "River Wharfe"} for i, d in (("in", 0), ("near", 0.05), ("far", 1.5), ("answered", 2))]
+    here = flows.bng(53.9, -1.8)
+    outlines = {"123WAF456": Point(here).buffer(500), "123WAF457": Point(here[0] + 300_000, here[1]).buffer(500)}
+
+    def alerts(lat, lon, timeout=None):
+        asked.append(lat)
+        if lat == spots[3]["lat"]:
+            return []
+        raise httpx.ReadTimeout("slow")
+
+    def attach(outline):
+        asked.clear()
+        return bs.attach_flow_state(spots, alerts=alerts, any_alerts=lambda: _national("123WAF456", "123WAF457"), workers=1, now=NOW,
+                                    sleep=clock.sleep, clock=clock, outline=outline, lake_at=lambda x, y: None)
+
+    counts = attach(lambda aid, timeout: outlines[aid])
+    by = {s["id"]: s for s in spots}
+    assert [a["area_id"] for a in by["in"]["flood_alerts"]] == ["123WAF456"] and by["in"]["flood_alerts_other"] == 0
+    assert by["near"]["flood_alerts"] == [] and by["near"]["flood_alerts_unmatched"] == 1   # 5 km away, and the area names no water
+    assert by["far"]["flood_alerts"] == [] and by["far"]["flood_alerts_other"] == by["far"]["flood_alerts_unmatched"] == 0
+    assert by["far"]["flood_alerts_search"] == "outlines_10km" and by["answered"]["flood_alerts_search"] == "within_10km"
+    assert counts["flood_alerts_unchecked"] == 0 and len(asked) == 4 and clock.slept == []   # nobody asked twice
+
+    # One area with no outline could be anyone's: unchecked, after the second ask, as before.
+    counts = attach(lambda aid, timeout: outlines["123WAF456"] if aid == "123WAF456" else None)
+    assert counts["flood_alerts_unchecked"] == 3 and by["far"]["flood_alerts"] is None and by["far"]["flood_alerts_search"] is None
+    assert len(asked) == 7 and clock.slept == [20.0]
 
 
 def test_floods_in_force_anywhere_ignores_warnings_no_longer_in_force(monkeypatch):
@@ -504,8 +607,106 @@ def test_level_lookup_does_not_keep_a_gauge_without_its_range_and_asks_nothing_w
     def broken():
         raise httpx.ReadTimeout("slow")
 
-    lookup, save = flows.level_lookup(path, now=120.0, latest=broken, pick=partial)
+    lookup, save = flows.level_lookup(path, now=120.0, latest=broken, pick=partial, sleep=lambda s: None)
     assert lookup(53.9, -1.8, 15, "River Wharfe") is None and len(picks) == 2   # no readings: no stations requests
+
+
+def _too_many(retry_after=None):
+    headers = {} if retry_after is None else {"Retry-After": retry_after}
+    return httpx.HTTPStatusError("429", request=httpx.Request("GET", f"https://{EA}/"), response=httpx.Response(429, headers=headers))
+
+
+def test_the_wait_after_too_many_requests():
+    assert flows.wait_before_retry(httpx.ReadTimeout("slow"), 20.0) == 20.0   # any other failure: the usual wait
+    assert flows.wait_before_retry(_too_many(), 20.0) == 60.0
+    assert flows.wait_before_retry(_too_many("75"), 20.0) == 75.0
+    assert flows.wait_before_retry(_too_many("5"), 20.0) == 20.0   # never sooner than usual
+    assert flows.wait_before_retry(_too_many("3600"), 20.0) == 90.0   # nor longer than a build can spare
+    assert flows.wait_before_retry(_too_many("Fri, 25 Dec 2026 19:00:00 GMT"), 20.0) == 60.0
+
+
+def test_a_refused_flood_list_waits_a_minute_and_still_has_10_s_to_answer():
+    bs = _build_site()
+    clock, asked = _Clock(), []
+
+    def once(timeout):
+        asked.append((clock.t - 1000.0, timeout))
+        if len(asked) == 1:
+            raise _too_many()
+        return False
+
+    assert bs.ask_flood_list(once, sleep=clock.sleep, clock=clock) is False
+    assert asked == [(0.0, 10.0), (60.0, 10.0)]
+
+
+def test_a_refused_build_keeps_the_last_good_readings_with_their_own_times_for_six_hours(tmp_path):
+    from datetime import UTC, datetime
+    path, m = tmp_path / "ea_level_stations.json", "F1902-level-stage-i-15_min-m"
+    t0 = datetime(2026, 12, 25, 18, 0, tzinfo=UTC).timestamp()
+    good = {m: ("2026-12-25T18:00:00Z", 0.225), "E9-level-stage-i-15_min-m": ("2026-12-25T18:00:00Z", 1.0)}
+    spot = (53.9, -1.8, 15, "River Wharfe")
+    lookup, save = flows.level_lookup(path, now=t0, latest=lambda: good, pick=lambda *a: _pick())
+    assert lookup(*spot).kept is False
+    save()
+    last = tmp_path / flows.LATEST_NAME
+    assert json.loads(last.read_text()) == {m: ["2026-12-25T18:00:00Z", 0.225]}   # only the spots' own gauges
+
+    asked, slept = [], []
+
+    def refused():
+        asked.append(1)
+        raise _too_many()
+
+    lookup, save = flows.level_lookup(path, now=t0 + 5 * 3600, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+    st = lookup(*spot)
+    assert (st.level_m, st.observed_at, st.kept) == (0.225, "2026-12-25T18:00:00Z", True)
+    assert len(asked) == 2 and slept == [60.0]   # asked once more, a minute later
+    save()
+    assert json.loads(last.read_text()) == {m: ["2026-12-25T18:00:00Z", 0.225]}   # the refused build does not touch it
+
+    lookup, _ = flows.level_lookup(path, now=t0 + 6.1 * 3600, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+    assert lookup(*spot) is None   # over six hours old: no reading, as before
+
+    answers = iter([httpx.ReadTimeout("slow"), good])
+
+    def second_time():
+        x = next(answers)
+        if isinstance(x, Exception):
+            raise x
+        return x
+
+    lookup, _ = flows.level_lookup(path, now=t0, latest=second_time, pick=lambda *a: _pick(), sleep=slept.append)
+    assert lookup(*spot).kept is False and slept[-1] == 10.0
+
+    for damaged in ("not json", "[]", '{"%s": [null, 1]}' % m, '{"%s": ["2026-12-25T18:00:00Z", "x"]}' % m, '{"%s": 3}' % m):
+        last.write_text(damaged)
+        lookup, _ = flows.level_lookup(path, now=t0, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+        assert lookup(*spot) is None
+
+
+def test_a_kept_reading_is_marked_and_asks_the_ea_for_nothing_more(tmp_path):
+    from datetime import UTC, datetime
+
+    from dipcast import level_history, river_level_ahead
+    bs = _build_site()
+    now = datetime(2026, 12, 25, 20, 0, tzinfo=UTC)
+    st = flows.RiverState("F1902", "River Wharfe", 53.93, -1.82, 0.9, 0.09, 1.8, "2026-12-25T18:00:00Z",
+                          measure="F1902-level-stage-i-15_min-m", kept=True)
+    r = {"id": "x", "name": "Ilkley", "lat": 53.9, "lon": -1.8, "river": "River Wharfe"}
+    assert bs.attach_river_levels([r], lookup=lambda *a: st, now=now) == 1
+    assert r["river_state"]["kept"] is True and r["river_state"]["age_hours"] == 2.0
+
+    def never(*a, **k):
+        raise AssertionError("asked the EA")
+
+    counts = level_history.update([r], tmp_path / "levels.json", None, now=now, ea_get=never)
+    assert counts["requests"] == 0
+    assert river_level_ahead.gauge_measures([r]) == {}
+    bs.attach_flow_state([r], trend=never, alerts=never, any_alerts=lambda: False, now=now)
+    assert r["flow_state"] is None and "rise_6h_m" not in r["river_state"]
+    st.kept = False
+    bs.attach_river_levels([r], lookup=lambda *a: st, now=now)
+    assert "kept" not in r["river_state"]
 
 
 def test_a_damaged_gauge_file_is_asked_again(tmp_path):
@@ -1172,7 +1373,7 @@ def test_the_outline_cache_sits_in_the_state_the_workflow_saves():
     assert env["DIPCAST_CACHE"] == "${{ github.workspace }}/state/cache"
     assert env["DIPCAST_CACHE"].startswith(env["DIPCAST_STATE"] + "/")
     step = wf.split("- name: Save mutable state", 1)[1].split("- name:", 1)[0]
-    assert re.search(r"^\s+uses: actions/cache/save@v\d+\s*$", step, re.M)
+    assert re.search(r"^\s+uses: actions/cache/save@[0-9a-f]{40}\s+# v\d+\s*$", step, re.M)
     # after a failed build too; not after a page-only build, which changes no state (tests/test_page_only.py)
     assert re.search(r"^\s+if: always\(\) && steps\.build\.outputs\.pages_only != 'true'\s*$", step, re.M)
     assert re.search(r"^\s+path: state\s*$", step, re.M)

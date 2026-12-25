@@ -22,7 +22,7 @@ const SAT = '2026-11-07', SUN = '2026-11-08', HENLEY = 'thames-henley', LAKE = '
 test('preferences: read back safely, and nothing kept is "not set"', () => {
   const { R } = page();
   for (const t of [null, '', 'x{', '[]', '{}', '{"days":1}']) assert.equal(R.readPrefs(t), null, String(t));
-  assert.deepEqual(plain(R.readPrefs('{"days":[6,6,9,"1"],"max":"high","water":7,"air":10,"wind":25}')), { days: [6], max: 'low', water: 0, air: 10, wind: 25 });
+  assert.deepEqual(plain(R.readPrefs('{"days":[6,6,9,"1"],"max":"high","water":7,"air":10,"wind":25}')), { days: [6], max: 'low', water: 0, air: 10, wind: 24 });   // 25 km/h, a choice kept before the wind was said in mph
 });
 
 test('a day matches only when everything asked for is known and met', () => {
@@ -68,7 +68,12 @@ test('a second look on one day: the last look, then the earlier day where nothin
   const morning = { ...structuredClone(cur), at: NOW - 6 * 3600e3, forecast: '2026-11-05T12:00:00Z' };
   const before = { ...structuredClone(cur), at: NOW - 864e5, day: '2026-11-04', forecast: '2026-11-04T20:00:00Z' };
   before.days.find(d => d.date === SAT).level = 'moderate';
-  assert.match(R.sinceFor(P, { cur: morning, prev: before }, cur, NOW).when, /^yesterday/);
+  const old = R.sinceFor(P, { cur: morning, prev: before }, cur, NOW); assert.match(old.when, /^yesterday/); assert.equal(old.earlier, true);
+  // The forecast already seen today, opened again: still yesterday's changes, and not called the last look.
+  assert.equal(R.sinceFor(P, { cur, prev: before }, cur, NOW).earlier, true);
+  assert.equal(R.sinceFor(P, { cur: before, prev: null }, cur, NOW).earlier, undefined);
+  assert.equal(R.sinceWords([old]), ` since ${old.when}`); assert.equal(R.sinceWords([{ when: 'yesterday at 08:00' }]), ' since you looked yesterday at 08:00');
+  assert.equal(R.sinceWords([old, { when: 'today at 09:00' }]), ''); assert.equal(R.sinceWords([{ when: 'a' }, { when: 'b' }]), ' since you looked');
   morning.days.find(d => d.date === SAT).level = 'high';
   const r = R.sinceFor(P, { cur: morning, prev: before }, cur, NOW);
   assert.match(r.when, /^today at /); assert.equal(r.items[0], 'Saturday: forecast down from high to low risk.');
@@ -139,9 +144,9 @@ test('weather that moved is said past a set amount, for the days asked about onl
   Object.assign(on(was, SAT), { wind: 18, air: 9, rain: 2 }); Object.assign(on(cur, SAT), { wind: 34, air: 12, rain: 14 });
   Object.assign(on(was, SUN), { wind: 10, air: null, rain: null }); Object.assign(on(cur, SUN), { wind: 40, air: 9, rain: 30 });
   assert.deepEqual(plain(R.changesOf(P, was, cur, NOW).items), [], 'no days asked about, nothing said');
-  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items), ["Saturday's weather: wind up from 18 to 34\u00a0km/h and 2-day rain up from 2 to 14\u00a0mm."]);
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items), ["Saturday's weather: wind up from 11 to 21\u00a0mph and 2-day rain up from 2 to 14\u00a0mm."]);
   // A figure either look did not have is not compared.
-  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SUN]).items), ["Sunday's weather: wind up from 10 to 40\u00a0km/h."]);
+  assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SUN]).items), ["Sunday's weather: wind up from 6 to 25\u00a0mph."]);
   was.discharging = 0; cur.discharging = 2; was.water = 12; cur.water = 9; cur.days.find(d => d.date === SUN).level = 'high';
   assert.deepEqual(plain(R.changesOf(P, was, cur, NOW, [], [SAT]).items).map(t => t.split(/[: ]/)[0]), ['Sunday', 'Overflows', "Saturday's", 'Water']);
 });
@@ -209,7 +214,7 @@ test('a figure nobody has is a dash that says "Not known"', () => {
 
 test('official advice against swimming leads the briefing and is not counted at a level', () => {
   const two = home([HENLEY, LAKE], s => (s.id === HENLEY ? { ...s, official: ADVICE } : s)), one = home([HENLEY], s => ({ ...s, official: ADVICE }));
-  assert.match(two.hello.html, /Today: 1 under official advice/); assert.doesNotMatch(two.hello.html, /at (low|moderate|high)/);
+  assert.match(two.hello.html, /Today: 1 where swimming is advised against or not permitted/); assert.doesNotMatch(two.hello.html, /at (low|moderate|high)/);
   assert.match(one.hello.html, /^<b>Official advice against swimming is in place here\. Follow it first\./);
   assert.match(two.html, /Official advice:<\/b>/);
 });

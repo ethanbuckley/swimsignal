@@ -57,6 +57,9 @@ body { margin: 0; font: 400 var(--fs-body)/1.5 var(--font-text); color: var(--in
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* No ring on a heading the page moves focus to, nor, after a mouse or a finger, on a button it moves focus to (water_tiles.py, .by-pointer). */
+[tabindex="-1"]:not(a, button, input, select, textarea, summary):focus-visible { outline: 0; }
+@media (forced-colors: none) { .by-pointer :focus-visible:not(input, select, textarea), .by-pointer :focus-visible:not(input, select, textarea)::before { outline: 0 !important; } }
 a:focus-visible { border-radius: var(--radius-ring); }   /* a rounded ring on text links; controls keep their own radius */
 /* The app's skip link (index.html, .skip): out of sight until Tab reaches it, then over the header. */
 .skip { position: fixed; top: -100px; left: 16px; z-index: 3000; background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: var(--radius); }
@@ -102,6 +105,10 @@ p.lead { font-size: var(--fs-head); line-height: 1.45; color: var(--ink); margin
 .muted { color: var(--muted); }
 .small { font-size: var(--fs-note); }
 .dateline { font-size: var(--fs-note); color: var(--muted); margin: -8px 0 20px; }
+/* A page of one column starts under the mark, on the header's frame, as the wide pages do (23 December 2026). It stood
+   in the middle of the window, 323 px in at 1,366 px, so the text jumped sideways from one page to the next. */
+@media screen and (min-width: 620px) { main.doc:not(.wide), body:not(.wide) > .site-foot { margin-left: 4px; } }
+@media screen and (min-width: 960px) { main.doc:not(.wide), body:not(.wide) > .site-foot { margin-left: max(12px, calc((100% - 1240px) / 2 - 20px)); } }
 /* Phones: less space above the heading, and the title at 30 px (the token, above). The smallest
    phones (320-360 px, the app page's step): the lede at the body size, so it takes fewer lines. */
 @media (max-width: 540px) { main.doc { padding-top: 28px; padding-left: 16px; padding-right: 16px; } }   /* the header's gutter */
@@ -238,6 +245,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
 @media screen and (max-width:959px) {
   .top nav { display:none; }
   body { padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)); }   /* a control reached by Tab stops clear of the bar below */
   .phone-nav { position:fixed; z-index:1200; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
     padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--card); border-top:1px solid var(--line); }
   .phone-nav > a, .phone-nav > button { display:grid; justify-items:center; align-content:center; gap:2px; min-height:56px;

@@ -471,6 +471,8 @@ async function init() {
     a.href = URL.createObjectURL(blob); a.download = `swimsignal-${C.id}-${S.from}-to-${S.to}.csv`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  const from = new URLSearchParams(location.hash.slice(1)).get('spot');
   await choose(S.c, true);
+  if (from && C && from === S.spot) LAB.atPlace({ id: from, name: spotById(from).name });   // its answer is the catchment's, already first
 }
 init();

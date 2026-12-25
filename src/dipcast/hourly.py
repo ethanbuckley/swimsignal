@@ -7,7 +7,8 @@ API calls the rain forecast is rationed on, and costs nothing. The first two day
 model. The hours after it are its 10 km world model, whose rain at that range is one figure for three hours and which
 has no UV index: `coarse_from` is the first such hour. Every figure of an hour comes from one model.
 
-An hour H carries wind, temperature, cloud and UV at H, and rain, its chance and the strongest gust in the hour after H.
+An hour H carries wind, gusts, temperature, cloud and UV at H, and rain and its chance in the hour after H. The files give
+the gust for the wind of the same time (docs/HOURLY-CONDITIONS-2026-12.md, "The gust's hour").
 
 One answer is kept in the rain cache, so it goes with the state, and is used again while under REFRESH_H old. A failed
 read leaves the last one standing until it is KEEP_H old; the page then has its daily figures only.
@@ -34,15 +35,15 @@ log = logging.getLogger(__name__)
 SCHEMA = "swimsignal.hourly-weather"
 ROOT = "https://openmeteo.s3.amazonaws.com/"
 HOURS = 144            # six days, so a weekend is in reach from any weekday but Sunday's end
-REFRESH_H = 3.0        # as the daily weather's (build_site.WEATHER_REFRESH_H)
+REFRESH_H = 3.0        # read from the public files, so it costs no API call
 KEEP_H = 24.0          # an answer older than this is not published, and the page does not draw one
 MIN_HOURS = 48         # an answer with fewer known hours than this is a failed one
 BUDGET_S = 150.0       # the whole read. The build has 25 minutes and this is not what it is for
 WORKERS = 24
 CACHE_NAME = "hourly.json"
 UKV, MOGREPS, GLOBAL = "ukmo_uk_deterministic_2km", "ukmo_uk_ensemble_2km", "ukmo_global_deterministic_10km"
-NOW_VARS = {"wind": "wind_speed_10m", "from": "wind_direction_10m", "air": "temperature_2m", "cloud": "cloud_cover", "uv": "uv_index"}
-AFTER_VARS = {"gust": "wind_gusts_10m", "rain": "precipitation"}
+NOW_VARS = {"wind": "wind_speed_10m", "gust": "wind_gusts_10m", "from": "wind_direction_10m", "air": "temperature_2m", "cloud": "cloud_cover", "uv": "uv_index"}
+AFTER_VARS = {"rain": "precipitation"}
 KMH = ("wind", "gust")   # metres a second in the files
 DIGITS = {"rain": 1, "uv": 1, "air": 1}
 CREDIT = ("Met Office forecasts © Crown copyright, CC BY-SA 4.0, from the Open-Meteo Weather API Database on AWS Open Data, CC BY 4.0. "
@@ -98,11 +99,11 @@ class Bucket:
         return OmFileReader.from_fsspec(self, path)
 
 
-def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS) -> dict[str, np.ndarray]:
-    """{name: (cells, HOURS)} for jobs {name: (model, variable, cells, first unix hour, hours in a file)}; NaN where the
+def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS, hours: int = HOURS) -> dict[str, np.ndarray]:
+    """{name: (cells, hours)} for jobs {name: (model, variable, cells, first unix hour, hours in a file)}; NaN where the
     files have nothing."""
-    out = {k: np.full((len(j[2]), HOURS), np.nan) for k, j in jobs.items()}
-    files = [(k, j, n) for k, j in jobs.items() for n in range(j[3] // j[4], (j[3] + HOURS - 1) // j[4] + 1)]
+    out = {k: np.full((len(j[2]), hours), np.nan) for k, j in jobs.items()}
+    files = [(k, j, n) for k, j in jobs.items() for n in range(j[3] // j[4], (j[3] + hours - 1) // j[4] + 1)]
 
     def opened(job):
         k, (model, var, _, _, _), n = job
@@ -113,7 +114,7 @@ def read(bucket, jobs: dict[str, tuple], workers: int = WORKERS) -> dict[str, np
 
     def cell(task):
         f, k, (_, _, cells, first, size), n, at = task
-        a, b = max(first, n * size), min(first + HOURS, (n + 1) * size)
+        a, b = max(first, n * size), min(first + hours, (n + 1) * size)
         r, c = cells[at]
         out[k][at, a - first:b - first] = f[r, c, a - n * size:b - n * size]
 

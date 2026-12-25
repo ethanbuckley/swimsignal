@@ -421,3 +421,43 @@ def test_the_switch_can_name_its_companies_and_a_typo_publishes_nothing_new(monk
     shadow = {"p": np.array([[0.9], [0.8], [0.7]]), "known": np.array([True, True, True]), "inputs": np.zeros((3, 3))}
     assert ls.adopted(p_cal, shadow, ov, ("Northumbrian Water", "Wessex Water"))[:, 0].tolist() == [0.9, 0.3, 0.4]
     assert ls.adopted(p_cal, shadow, ov, ()) is p_cal
+
+
+def test_the_method_page_rewords_the_one_company_sentences_only_while_the_switch_is_on(monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_site_words", config.ROOT / "scripts" / "build_site.py")
+    bs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bs)
+    page = (config.ROOT / "src" / "dipcast" / "pages" / "methods.html").read_text()
+    assert bs.with_live_status(page) == page.replace(bs.LIVE_STATUS_MARK, "")
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    on = bs.with_live_status(page)   # raises if a sentence it rewords has gone
+    for old, new in bs.LIVE_STATUS_REWORDS:
+        assert new in on
+    assert "only United Utilities publishes" not in on and "learned from all nine English water companies" in on
+
+
+def test_coverage_counts_live_overflows_of_the_switched_companies_whose_status_is_usable(monkeypatch):
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    now = pd.Timestamp("2026-12-20 09:00", tz="Europe/London")
+    table = pd.DataFrame({"spill_days_7d": 0.0, "spill_hours_24h": 0.0, "last_reading": now.tz_convert("UTC"),
+                          "window_gap_h": [2.0, 12.0, 2.0, 2.0]}, index=pd.Index(list("ABCD"), name="site_id"))
+    monkeypatch.setattr(ls, "_status_for", lambda day: table)
+    ov = pd.DataFrame({"site_id": list("ABCD"), "company": ["Wessex Water"] * 3 + ["Scottish Water"],
+                       "status": 0, "data_state": ["live", "live", "stale", "live"]})
+    assert ls.coverage(ov, now) == {"live": 2, "known": 1}   # B had a 12 h gap; C is not live; D is not switched
+
+
+def test_the_spill_figures_not_known_line_is_reworded_only_while_the_switch_is_on(monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_site_figures", config.ROOT / "scripts" / "build_site.py")
+    bs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bs)
+    line = lambda: next(f for f in bs.figures_doc()["figures"] if f["id"] == "spill-risk")["not_known"]
+    monkeypatch.setattr(config, "LIVE_STATUS", False)
+    assert bs.FIGURES_LIVE_STATUS_REWORD[0] in line()   # fails if the catalogue's sentence changes
+    monkeypatch.setattr(config, "LIVE_STATUS", True)
+    monkeypatch.setattr(config, "LIVE_STATUS_COMPANIES", None)
+    assert bs.FIGURES_LIVE_STATUS_REWORD[1] in line()

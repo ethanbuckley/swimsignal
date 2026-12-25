@@ -1,7 +1,28 @@
-# Milarrochy Bay, Loch Lomond. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Milarrochy Bay, Loch Lomond. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The National Park Authority has a car park at Milarrochy Bay."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/car-parks-visitor-facilities/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
+
+[[fact]]
+topic = "path"
+text = "The Authority's August 2019 access guide says the way from the car park is mainly level, on tarmac, compacted stone and concrete. This is an August 2019 listing, not a current check."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/04/Accessibility-Guide-for-Milarrochy-Bay.pdf"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
+source_date = "2019-08"
+
+[[fact]]
+topic = "toilets"
+text = "The toilets are free and include an accessible one. In December 2026 they were open from 9am to 4pm, and closed on 25 December and New Year's Day."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/car-parks-visitor-facilities/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 91 m from the spot's pin, its camera 107 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

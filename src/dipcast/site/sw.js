@@ -81,6 +81,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url), here = url.origin === self.location.origin;
   if (!here) return;                                            // tiles, the page-view counter: not ours to keep
   if (url.pathname.endsWith('/data/overflows.geojson') || url.pathname.includes('/data/overflows/') || url.pathname.includes('/reviews/photos/')) return;
+  if (url.pathname.includes('/preview/satellite/')) return;     // the map's pictures: thousands, for the browser's own cache to drop
   if (url.pathname.endsWith('.xml')) return;                    // the Atom feeds and the sitemap: for readers and crawlers, not the app
   // The stylesheet changes with the pages; a library in vendor/ changes only with its version.
   const fresh = req.mode === 'navigate' || (/\.(html|json|js|css)$/.test(url.pathname) && !url.pathname.includes('/vendor/'));

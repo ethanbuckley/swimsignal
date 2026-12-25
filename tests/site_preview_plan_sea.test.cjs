@@ -54,6 +54,18 @@ test('"Beaches and sea" is a kind a plan keeps in its address', () => {
   assert.equal(PLANJS.readPlan(h, [DAY]).kind, 'sea');
 });
 
+test('a plan can start from the westernmost Irish beaches (they were dropped at -8.7, 23 December 2026)', () => {
+  const h = PLANJS.planHash({day: DAY, from: {name: 'Trá an Dóilín', lat: 53.2469, lon: -9.6297}, within: 20, kind: 'sea'});
+  assert.deepEqual(PLANJS.readPlan(h, [DAY]).from, {name: 'Trá an Dóilín', lat: 53.2469, lon: -9.6297});
+});
+
+test('a beaches plan numbers its list as the map does; after the rivers and lakes the beaches have no numbers', () => {
+  const html = page()(20, 'sea');
+  assert.deepEqual([...html.matchAll(/data-pin="water:([^"]+)"><i class="nx-seanum" aria-hidden="true">(\d+)</g)].map(m => [m[2], m[1]]),
+    [['1', 'ukk3101-18100'], ['2', 'ukk3101-17900'], ['3', 'ukk4202-18400']]);
+  assert.doesNotMatch(page()(20, 'all'), /nx-seanum/);
+});
+
 test('Beaches and sea: the beaches alone, nearest first, the lifeguards and the RNLI licence, no level', () => {
   const html = page()(20, 'sea'), t = words(html);
   assert.match(t, /^Beaches and sea within 20 miles of Bude 3 official bathing waters, nearest first\./);

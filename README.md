@@ -4,7 +4,7 @@ SwimSignal forecasts the risk of sewage pollution at river and lake swim spots
 in England, for today and the next four days. It is free, with no adverts and
 no accounts.
 
-- Site: https://swimsignal.co.uk/. It covers 122 named spots in England, 20 more
+- Site: https://swimsignal.co.uk/. It covers 124 named spots in England, 20 more
   in Scotland while that trial runs, and you can click any other point on a river
   or lake. (`tests/test_readme_counts.py` checks these counts against the spot files.)
 - Code: this repository, under the MIT licence. The code and the Python package
@@ -965,7 +965,9 @@ time contributes to today (it started at yesterday before, and did not).
   2024 was tested on 2025 on 17 Oct 2026 and not adopted: it was better at seven
   companies but worse at Anglian and United Utilities, miscalibrated at Thames
   and slightly worse on the Welsh test set (`docs/NINE-COMPANY-MODEL-TEST-2026-10.md`).
-  The spill model was trained on United Utilities only; the live verification page
+  With `DIPCAST_LIVE_STATUS` on (since 15 Dec 2026), a second model, fitted on all nine
+  companies' 2024 records, is used where an overflow's live readings are complete.
+  The first spill model was trained on United Utilities only; the live verification page
   scores every company's live-feed overflows separately ("By water company"),
   which is the running check that it transfers. (Until 15 Sep 2026 the live
   scorer scored nothing: DuckDB returned its DATE columns as timestamps and the

@@ -11,7 +11,7 @@ const OSM = { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit: '&c
 const FILL = { 'lv-low': '#2f9e5f', 'lv-moderate': '#d8980a', 'lv-high': '#e2622b', 'lv-veryhigh': '#c2302f', 'lv-clear': '#2c9f9a', 'lv-none': '#98a2aa' };
 const PAPER = '#f2f5f6', RING = '#0b6e78', ADVICE = '#e5a53a', QUIET = '#5b6470', NONE = '#7b848c', SPILL = '#c2302f', INK = '#0f1c23';
 const TOUCH = matchMedia('(pointer: coarse)').matches, still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ready = null, CONF = OSM, tint = null;
+let ready = null, CONF = OSM, tint = null, SAT = null;
 
 // The tiles' colours, worked out once per colour from the build's filter and drawn into a canvas as each tile
 // loads (the live map's way: as a CSS filter, iOS Safari recomputed it on every frame of a pan).
@@ -48,7 +48,11 @@ function load() {
     document.head.appendChild(js);
   }).then(() => fetch('preview/map.json').then(r => r.ok ? r.json() : null).catch(() => null)).then(c => {
     if (c && /^https:\/\/[^\s"'<>]+$/.test(c.url || '') && typeof c.credit === 'string') CONF = { url: c.url, credit: c.credit, filter: typeof c.filter === 'string' ? c.filter : '' };
+    CONF.sat = c && c.sat && typeof c.sat.url === 'string' ? c.sat : null;
     tint = CONF.filter ? tinter(CONF.filter) : null;
+    // The satellite pictures' index and the towns named over them. Without either the maps are the street map alone.
+    const read = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject(new Error(u)));
+    return CONF.sat ? Promise.all([read(CONF.sat.index), read(CONF.sat.towns)]).then(([i, t]) => { SAT = { index: i, towns: t }; }).catch(() => { SAT = null; }) : null;
   });
   ready.catch(() => { ready = null; });
   return ready;
@@ -70,20 +74,70 @@ function tiles() {
     img.onerror = e => done(e, c); img.src = this.getTileUrl(coords); return c; } });
   return new Tinted(CONF.url, opts);
 }
+// ------------------------------------------------------------------------------------------------ satellite or street
+// docs/DESIGN.md, "A satellite map" (23 December 2026). The pictures are the site's own files (scripts/make_satellite_tiles.py),
+// 512 pixels to a 256-pixel square. Zoom 12 is there only near a swimming place or a beach, and open sea has no file, so a square
+// not in the index is drawn from the nearest zoom out that has one. From SHARP + 1 the 10 m pictures are too soft to help and
+// the street map takes over by itself.
+const SHARP = 14;
+function held(index, z, x, y) { const runs = (index[z] || {})[x] || []; for (let i = 0; i < runs.length; i += 2) if (y >= runs[i] && y < runs[i] + runs[i + 1]) return true; return false; }
+function satAt(index, z, x, y) { for (let up = 0; z - up >= 3; up++) if (held(index, z - up, x >> up, y >> up)) return { z: z - up, x: x >> up, y: y >> up, up }; return null; }
+function satellite() {
+  const Sat = L.GridLayer.extend({ createTile(at, done) {
+    const box = document.createElement('div'), from = satAt(SAT.index, at.z, at.x, at.y); box.style.cssText = 'overflow:hidden';
+    if (!from) { setTimeout(() => done(null, box), 0); return box; }
+    const img = new Image(), n = 2 ** from.up; img.alt = ''; img.decoding = 'async';
+    img.style.cssText = `position:absolute;width:${n * 256 + 1}px;height:${n * 256 + 1}px;max-width:none;left:${-(at.x - from.x * n) * 256}px;top:${-(at.y - from.y * n) * 256}px`;
+    img.onload = () => done(null, box); img.onerror = e => { img.remove(); done(e, box); };
+    img.src = CONF.sat.url.replace('{z}', from.z).replace('{x}', from.x).replace('{y}', from.y); box.appendChild(img); return box; } });
+  // The names are drawn on each square whole or in part, so one that crosses an edge meets itself. Each town has the first zoom it fits at.
+  const Names = L.GridLayer.extend({ createTile(at) {
+    const c = document.createElement('canvas'), d = Math.min(3, Math.ceil(devicePixelRatio || 1)), g = c.getContext('2d'), n = 2 ** at.z * 256; c.width = c.height = 256 * d; g.scale(d, d);
+    g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(6, 26, 36, .8)'; g.fillStyle = '#fff';
+    for (const [name, lat, lon, from] of SAT.towns) { if (from > at.z) continue;
+      const s = Math.sin(lat * Math.PI / 180), x = (lon + 180) / 360 * n - at.x * 256, y = (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n - at.y * 256;
+      if (x < -110 || x > 366 || y < -28 || y > 256) continue;
+      g.font = `600 ${from <= 7 || at.z - from > 3 ? 13.5 : 12}px Figtree, system-ui, sans-serif`; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); }   // under the town, so its beaches' rings stay clear
+    return c; } });
+  return L.layerGroup([new Sat({ maxZoom: SHARP, attribution: CONF.sat.credit, className: 'pv-sat' }), new Names({ maxZoom: SHARP, zIndex: 2 })]);
+}
+// The one choice for every map on the page, for as long as the page is open: nothing is kept in the browser for it.
+let LOOK = 'sat';
+const MAPS = [];
+function dress(m) {
+  if (m.back) m.map.removeLayer(m.back);
+  const sat = !!SAT && LOOK === 'sat' && m.map.getZoom() <= SHARP; m.sat = sat; m.back = sat ? satellite() : tiles(); m.back.addTo(m.map); m.el.classList.toggle('on-sat', sat);
+  if (m.look) for (const b of m.look.querySelectorAll('button')) b.setAttribute('aria-pressed', (b.dataset.look === 'sat') === sat);
+}
+function looks(m) {
+  if (!SAT) return;
+  const box = document.createElement('div'); box.className = 'pv-look'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Map background');
+  for (const [k, w] of [['sat', 'Satellite'], ['street', 'Street']]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.look = k; b.textContent = w;
+    b.addEventListener('click', () => { LOOK = k; if (k === 'sat' && m.map.getZoom() > SHARP) m.map.setZoom(SHARP); MAPS.forEach(dress); }); box.appendChild(b); }
+  L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box); m.look = box; m.el.appendChild(box);
+  m.map.on('zoomend', () => { if (m.sat !== (LOOK === 'sat' && m.map.getZoom() <= SHARP)) dress(m); });
+}
 // A map in an element of its own, which is moved into each new drawing of the page: the page is drawn again on
 // every change, and a map made again each time would lose its place and its tiles.
 function make(label, drag) {
   const el = document.createElement('div'); el.className = 'pv-map'; el.setAttribute('role', 'application'); el.setAttribute('aria-label', label);
   const map = L.map(el, { zoomControl: true, dragging: drag, zoomAnimation: !still(), fadeAnimation: !still(), markerZoomAnimation: !still(), inertia: !still() }).setView([53.6, -2.0], 6);
-  map.attributionControl.setPrefix(false); tiles().addTo(map);
+  map.attributionControl.setPrefix(false); 
   if (!drag) { const hint = document.createElement('div'); let t = null; hint.className = 'pv-map-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Use two fingers to move the map';
     el.appendChild(hint);
     el.addEventListener('touchmove', e => { if (e.touches.length !== 1) { hint.classList.remove('show'); return; } hint.classList.add('show'); clearTimeout(t); t = setTimeout(() => hint.classList.remove('show'), 1400); }, { passive: true }); }
-  return { el, map, layer: L.layerGroup().addTo(map) };
+  const m = { el, map, layer: L.layerGroup().addTo(map) }; looks(m); dress(m); MAPS.push(m);
+  return m;
 }
 const move = () => still() ? { animate: false } : {};
 const tip = text => { const s = document.createElement('span'); s.textContent = text; return s; };
 const seat = (m, slot) => { if (m.el.parentElement !== slot) slot.appendChild(m.el); m.map.invalidateSize(); };
+
+// The page's own preview of a place under the mouse (app.js, mapQuick), in place of the map library's one-line label:
+// told the place's id and where its dot is in the window, and null when the mouse leaves it or the map moves.
+let HOVER = null;
+const hover = fn => { HOVER = fn; };
+const glance = (id, at, r, on = HOME) => ({ mouseover: () => { const q = on.map.latLngToContainerPoint([at.lat, at.lon]), b = on.el.getBoundingClientRect(); HOVER(id, { x: b.left + q.x, y: b.top + q.y, r }); }, mouseout: () => HOVER(null) });
 
 // ------------------------------------------------------------------------------------------------ every place
 let HOME = null;
@@ -104,6 +158,7 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
       if (!best && ovOn()) { let dov = 16, hit = null; HOME.olayer.eachLayer(l => { if (!l.getPopup()) return; const q = HOME.map.latLngToContainerPoint(l.getLatLng()), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < dov) { dov = r; hit = l; } });
         if (hit) { hit.openPopup(); return; } }
       if (best || !HOME.onWater) HOME.onPick(best ? best.id : null); else HOME.onWater(e.latlng.lat, e.latlng.lng, HOME.map.getZoom()); });
+    HOME.map.on('movestart zoomstart', () => { if (HOVER) HOVER(null, null, true); });
     HOME.map.createPane('overflows').style.zIndex = 380; HOME.olayer = L.layerGroup(); if (ovOn()) HOME.olayer.addTo(HOME.map);
     HOME.map.on('moveend', () => homeOverflows().catch(() => { HOME.olayer.clearLayers(); if (HOME.ov) HOME.ov.shown(null); }));
     HOME.map.createPane('outside').style.zIndex = 390; HOME.wlayer = L.layerGroup(); if (SHOW.waters) HOME.wlayer.addTo(HOME.map); HOME.canvas = L.canvas({ pane: 'outside' });
@@ -115,8 +170,8 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
   const wkey = `${waters ? waters.length : 0}|${String(picked).startsWith('water:') ? picked : ''}`;
   if (HOME.wkey !== wkey) { HOME.wkey = wkey; HOME.waters = waters || []; HOME.wlayer.clearLayers();
     for (const w of HOME.waters) { const on = picked === 'water:' + w.id;
-      L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on })
-        .bindTooltip(tip(`${w.name}: a bathing water SwimSignal does not forecast`), { direction: 'top', offset: [0, -6] }).addTo(HOME.wlayer); } }
+      const m = L.circleMarker([w.lat, w.lon], { renderer: HOME.canvas, pane: 'outside', radius: on ? 7 : small() ? 2.5 : 4, color: on ? RING : INK, weight: on ? 3 : small() ? 1 : 1.5, fillColor: PAPER, fillOpacity: 1, picked: on }).addTo(HOME.wlayer);
+      if (HOVER) m.on(glance('water:' + w.id, w, 4)); else m.bindTooltip(tip(w.name), { direction: 'top', offset: [0, -6] }); } }
   HOME.ov = ov || null;
   HOME.points = points; HOME.onPick = onPick; HOME.onWater = onWater || null; seat(HOME, slot);
   HOME.picked = picked; HOME.here = here; placeDots();
@@ -137,8 +192,9 @@ async function home(slot, points, picked, onPick, here, onWater, waters, ov) {
 const CLUSTER_ZOOM = 10, CLUSTER_PX = 46;
 function placeDots() {
   const { points, picked, here } = HOME, z = HOME.map.getZoom(); HOME.layer.clearLayers();
-  const draw = (p, on) => L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 })
-    .bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] }).addTo(HOME.layer);
+  const draw = (p, on) => { const m = L.circleMarker([p.lat, p.lon], { radius: on ? 11 : 8, color: on ? RING : p.advised ? ADVICE : PAPER, weight: on || p.advised ? 3 : 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 });
+    if (HOVER) m.on(glance(p.id, p, 9)); else m.bindTooltip(tip(`${p.name}: ${p.words}`), { direction: 'top', offset: [0, -8] });
+    return m.addTo(HOME.layer); };
   let shown = points;
   if (SHOW.cluster && z < CLUSTER_ZOOM) {
     const cells = new Map(); shown = [];
@@ -258,7 +314,10 @@ async function place(slot, s, points, lines) {
   if (!PLACE) { PLACE = make('Map of the water upstream of this place and its monitored overflows. The same overflows are listed under As a line.', !TOUCH);
     PLACE.map.createPane('trace').style.zIndex = 350; }
   seat(PLACE, slot); PLACE.layer.clearLayers();
-  if (lines && lines.length) L.polyline(lines, { pane: 'trace', color: RING, weight: 2.5, opacity: .6, interactive: false }).addTo(PLACE.layer);
+  if (lines && lines.length) {      // a white edge under the line, shown on satellite only (waterline.css), where teal on fields is hard to follow
+    L.polyline(lines, { pane: 'trace', color: '#fff', weight: 5, className: 'pv-edge', interactive: false }).addTo(PLACE.layer);
+    L.polyline(lines, { pane: 'trace', color: RING, weight: 2.5, opacity: .6, className: 'pv-flow', interactive: false }).addTo(PLACE.layer);
+  }
   const mark = p => p.mark === 'spilling' ? { radius: 8, color: PAPER, weight: 2, fillColor: SPILL, fillOpacity: 1 }
     : p.mark === 'quiet' ? { radius: 6, color: QUIET, weight: 2, fillColor: '#fff', fillOpacity: 1 } : { radius: 6, color: NONE, weight: 2, dashArray: '3 3', fillColor: PAPER, fillOpacity: 1 };
   // Spilling ones last, so they sit on top of the rest.
@@ -279,10 +338,20 @@ async function place(slot, s, points, lines) {
 // ring, and the places offered, each a numbered pin in its level's colour, as numbered in the list beside it. A place
 // under official advice is a small dot ringed in amber with no number: drawn so it is not missing, never offered.
 let PLAN = null;
-async function plan(slot, start, pins, km, onPick) {
+// all: { places, waters } drawn under the pins: before a start is chosen, every place and beach, each a way to begin; after
+// it, the beaches round the start that the list does not number. A press picks the nearest within a finger's width.
+async function plan(slot, start, pins, km, onPick, all = {}) {
   await load(); if (!slot.isConnected) return;
-  if (!PLAN) PLAN = make('Map of the places Plan suggests, numbered as in the list. The same places are in the list.', true);
-  seat(PLAN, slot); PLAN.layer.clearLayers(); PLAN.marks = new Map();
+  const { places = [], waters = [] } = all;
+  if (!PLAN) { PLAN = make('Map of the places and beaches Plan offers. The same places are in the list.', true);
+    PLAN.map.createPane('begin').style.zIndex = 390; PLAN.canvas = L.canvas({ pane: 'begin' });
+    PLAN.map.on('movestart zoomstart', () => { if (HOVER) HOVER(null, null, true); });
+    PLAN.map.on('zoomend', () => { const r = PLAN.map.getZoom() < 8 ? 2.5 : 4.5; for (const w of PLAN.rings || []) w.setRadius(r); });
+    PLAN.map.on('click', e => { const at = PLAN.map.latLngToContainerPoint(e.latlng), near = (list, d) => { let best = null; for (const p of list) { const q = PLAN.map.latLngToContainerPoint([p.lat, p.lon]), r = Math.hypot(q.x - at.x, q.y - at.y); if (r < d) { d = r; best = p; } } return best; };
+      const p = near(PLAN.places, 22), w = p ? null : near(PLAN.waters, 18); if (p) PLAN.onPick(p.id); else if (w) PLAN.onPick('water:' + w.id); }); }
+  seat(PLAN, slot); PLAN.layer.clearLayers(); PLAN.marks = new Map(); PLAN.places = places; PLAN.waters = waters; PLAN.onPick = onPick;
+  PLAN.rings = waters.map(w => { const m = L.circleMarker([w.lat, w.lon], { renderer: PLAN.canvas, pane: 'begin', radius: 2.5, color: RING, weight: 1.5, fillColor: PAPER, fillOpacity: 1 }).addTo(PLAN.layer); if (HOVER) m.on(glance('water:' + w.id, w, 5, PLAN)); return m; });
+  for (const p of places) { const m = L.circleMarker([p.lat, p.lon], { radius: 7, color: p.advised ? ADVICE : '#fff', weight: 2, fillColor: FILL[p.cls] || FILL['lv-none'], fillOpacity: 1 }).addTo(PLAN.layer); if (HOVER) m.on(glance(p.id, p, 8, PLAN)); }
   if (start && km > 0) L.circle([start.lat, start.lon], { radius: km * 1000, color: RING, weight: 1.5, opacity: .5, fill: false, dashArray: '4 6', interactive: false }).addTo(PLAN.layer);
   if (start) L.circleMarker([start.lat, start.lon], { radius: 7, color: '#fff', weight: 3, fillColor: INK, fillOpacity: 1, interactive: false }).bindTooltip('Your start').addTo(PLAN.layer);
   for (const p of [...pins].reverse()) {
@@ -294,12 +363,16 @@ async function plan(slot, start, pins, km, onPick) {
         el.addEventListener('keydown', k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); onPick(p.id); } }); } })
       .bindTooltip(tip(say), { direction: 'top', offset: [0, -14] }).addTo(PLAN.layer);
     PLAN.marks.set(p.id, m); }
-  const key = `${start ? `${start.lat},${start.lon}` : '-'}|${km}|${pins.map(p => p.id).join()}`;
+  const key = `${start ? `${start.lat},${start.lon}` : places.length ? 'places' : waters.length ? 'waters' : '-'}|${start ? km : ''}|${pins.map(p => p.id).join()}`;
   if (PLAN.key !== key) { PLAN.key = key;
-    const pts = [...(start ? [[start.lat, start.lon]] : []), ...pins.filter(p => !p.advised).map(p => [p.lat, p.lon])];
-    PLAN.map.options.zoomSnap = 0.25; PLAN.map.fitBounds(L.latLngBounds(pts), { padding: [56, 56], maxZoom: 13, animate: false }); PLAN.map.options.zoomSnap = 1; }
+    const pts = [...(start ? [[start.lat, start.lon]] : []), ...pins.filter(p => !p.advised).map(p => [p.lat, p.lon]), ...(start ? [] : (places.length ? places : waters).map(p => [p.lat, p.lon]))];
+    // Nothing suggested within the reach: the whole reach, so the beaches in it show.
+    if (start && km > 0 && pts.length < 2) { const b = L.latLng(start.lat, start.lon).toBounds(km * 2000); pts.push(b.getSouthWest(), b.getNorthEast()); }
+    if (!pts.length) { PLAN.key = null; return; }
+    PLAN.map.options.zoomSnap = 0.25; PLAN.map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [56, start ? 56 : 24], paddingBottomRight: [56, start ? 56 : 92], maxZoom: 13, animate: false }); PLAN.map.options.zoomSnap = 1; }
+  const r = PLAN.map.getZoom() < 8 ? 2.5 : 4.5; for (const w of PLAN.rings) w.setRadius(r);
 }
 function planHi(id) { if (!PLAN || !PLAN.marks) return;
   for (const [k, m] of PLAN.marks) { const el = m.getElement(); if (el) el.classList.toggle('hi', k === id); if (k === id) m.setZIndexOffset(5000); else m.setZIndexOffset(1000); } }
-window.PVMap = { home, homeTo, place, plan, planHi, load, tiles, layers, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
+window.PVMap = { hover, home, homeTo, place, plan, planHi, load, tiles, layers, satAt, size: () => { if (HOME) HOME.map.invalidateSize(); if (PLAN) PLAN.map.invalidateSize(); } };
 })();

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Research Lab exhibit 3, "How good are the forecasts?". Built into the site at lab/ by scripts/build_site.py write_lab, which points the data reads at
      lab/data/ and the fonts at the site's own; served from the repository root, it reads data/research/ as committed. -->
-<title>How good are the forecasts? · SwimSignal Research Lab</title>
+<title>How often did our experimental E. coli model identify high readings? · SwimSignal Research Lab</title>
 <meta name="description" content="Every past E. coli sample at England's inland bathing waters against what SwimSignal's estimate, rebuilt afterwards, would have said: misses and false alarms included.">
 <link rel="stylesheet" href="../../../src/dipcast/pages/page.css">
-<link rel="stylesheet" href="../lab.css?v=16">
+<link rel="stylesheet" href="../lab.css?v=17">
 <link rel="stylesheet" href="forecasts.css?v=5">
 </head>
 <body class="lab">
@@ -18,7 +18,7 @@
 
 <div class="front"><div class="wrap">
   <div>
-    <h1>How good are the forecasts?</h1>
+    <h1>How often did our experimental E. coli model identify high readings?</h1>
     <p class="q">When SwimSignal says the water is likely to be polluted, how often is it right, and what does it miss?</p>
     <div class="answer" id="front-answer">Loading the record…</div>
     <p class="status" id="front-status"></p>
@@ -36,7 +36,7 @@
   </div></section>
 
   <section class="sec" id="s-site"><div class="wrap">
-    <div class="sec-head"><span class="no">2</span><h2>Forecast against sample, one bathing water</h2><span class="aside">E. coli, May–September 2024–2026</span></div>
+    <div class="sec-head"><span class="no">2</span><h2>The E. coli model against each sample</h2><span class="aside">E. coli, May–September 2024–2026</span></div>
     <div class="lakehead"><div><h2 id="bw-name">…</h2><div class="meta" id="bw-meta"></div></div><div class="meta" id="bw-link"></div></div>
     <dl class="facts" id="bw-facts"></dl>
     <div class="years" id="seasons" role="group" aria-label="Seasons"></div>
@@ -51,12 +51,12 @@
   </div></section>
 
   <section class="sec" id="s-spill"><div class="wrap">
-    <div class="sec-head"><span class="no">4</span><h2>Spill forecasts, a year held out</h2><span class="aside">United Utilities overflows, 2025</span></div>
+    <div class="sec-head"><span class="no">4</span><h2>A separate test: the sewage spill forecast</h2><span class="aside">United Utilities overflows, 2025, a year the model had not seen</span></div>
     <div class="notes" id="spill"></div>
   </div></section>
 
   <section class="sec" id="s-ea"><div class="wrap">
-    <div class="sec-head"><span class="no">5</span><h2>Beside the Environment Agency's own forecast</h2><span class="aside">16–28 September 2026</span></div>
+    <div class="sec-head"><span class="no">5</span><h2>The E. coli model beside the Environment Agency's own forecast</h2><span class="aside">16–28 September 2026</span></div>
     <div id="ea"></div>
   </div></section>
 
@@ -78,9 +78,9 @@
     <ol class="qs" id="qs"></ol>
   </div></section>
   <section class="sec"><div class="wrap">
-    <nav class="pager" aria-label="Exhibits">
-      <a class="prev" href="../pollution/"><small>&larr; Exhibit 2</small><b>Where does the pollution go?</b></a>
-      <a class="next" href="../workspace/"><small>Exhibit 4 &rarr;</small><b>Catchment workspace</b></a>
+    <nav class="pager" aria-label="More research">
+      <a class="prev" href="../"><small>&larr; All our research</small><b>Research Lab</b></a>
+      <a class="next" href="../rivers/"><small>Next &rarr;</small><b>Does the E. coli model know more than the rain does?</b></a>
     </nav>
     <p class="back"><a href="https://swimsignal.co.uk/">Back to the forecasts</a> · <a href="https://swimsignal.co.uk/research.html">Research &amp; data</a></p>
   </div></section>
@@ -95,7 +95,7 @@
   <p>Exploratory work on data already read. It changes nothing in the forecast. Each spot's own page gives the forecast and official advice.</p>
   <p class="site-links"><a href="https://swimsignal.co.uk/about.html">About SwimSignal</a> · <a href="https://swimsignal.co.uk/verification.html">How accurate is it?</a> · <a href="https://swimsignal.co.uk/clubs.html">For organisations</a> · <a href="https://swimsignal.co.uk/feedback.html">Feedback</a> · <a href="https://swimsignal.co.uk/terms.html">Terms of use</a> · <a href="https://swimsignal.co.uk/privacy.html">Privacy</a> · <a href="https://swimsignal.co.uk/terms.html#data">Data credits</a> · <a href="https://github.com/ethanbuckley/swimsignal">Source code</a> (MIT)</p>
 </div></footer>
-<script src="../lab.js?v=9"></script>
-<script src="forecasts.js?v=6"></script>
+<script src="../lab.js?v=10"></script>
+<script src="forecasts.js?v=7"></script>
 </body>
 </html>

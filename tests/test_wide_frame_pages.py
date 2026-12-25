@@ -14,7 +14,7 @@ PAGES = ROOT / "src" / "dipcast" / "pages"
 
 
 def test_both_pages_opt_in_to_the_wide_frame_and_every_rail_link_has_its_section():
-    for name in ("clubs.html", "partners.html", "about.html"):
+    for name in ("clubs.html", "partners.html"):
         page = (PAGES / name).read_text()
         assert '<body class="wide">' in page and '<main class="doc wide" id="main">' in page, name
         assert page.count('<div class="wide-body">') == 1 and page.count('<div class="wide-text">') == 1, name
@@ -22,6 +22,17 @@ def test_both_pages_opt_in_to_the_wide_frame_and_every_rail_link_has_its_section
         ids = set(re.findall(r'\bid="([^"]+)"', page))
         targets = re.findall(r'href="#([^"]+)"', rail)
         assert len(targets) >= 5 and set(targets) <= ids, (name, set(targets) - ids)
+
+
+def test_about_keeps_the_places_other_pages_link_to():
+    """About has no contents rail since 22 December 2026 (docs/DESIGN.md, "About, redrawn"); links from elsewhere still land."""
+    page = (PAGES / "about.html").read_text()
+    assert '<body class="wide">' in page and '<main class="doc wide" id="main">' in page
+    ids = re.findall(r'\bid="([^"]+)"', page)
+    assert len(ids) == len(set(ids))
+    assert {"how", "ecoli", "cannot-see", "how-good", "who", "help", "data", "embed"} <= set(ids)
+    assert set(re.findall(r'href="#([^"]+)"', page)) <= set(ids)
+    assert "Low does not mean clean, or safe to swim." in page
 
 
 def test_each_page_s_photo_is_copied_with_its_credit_without_a_published_guide(tmp_path):

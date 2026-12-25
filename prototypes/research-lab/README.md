@@ -4,6 +4,11 @@ Exploratory exhibits on data already read. They change nothing in the forecast. 
 `lab/` (`scripts/build_site.py` `write_lab`, record `docs/RESEARCH-LAB-LIVE-2026-11.md`), with a frozen copy of the
 research files it reads. Run from the repository root, as below, the exhibits read `data/research/` as committed.
 
+The numbers below are for this folder's own notes and the records. Since 22 December 2026 the pages do not show them: each
+page is headed by the question it answers, and opened from a swim spot it leads with that spot (`lab.js`, `LAB.atPlace`;
+`docs/DESIGN.md`, "Research where it helps"). The front page's answers are typed, and `tests/test_lab_build.py` holds each
+figure in them to the file it came from.
+
 | Exhibit | Folder | State | Record |
 |---|---|---|---|
 | 1. The lake from space | `lake-from-space/` | live, exploratory | `docs/LAKE-FROM-SPACE-EXPLORATION-2026-11.md` |
@@ -78,8 +83,8 @@ SwimSignal app means another server or an old service worker holds that port: pi
 - `storm/` (exhibit 11): a replay of 12 to 19 December 2026 on the Wharfe. It reads
   `../../data/research/storm_wharfe_2026_12.v1.json`, made by `scripts/make_storm_replay.py` from the river twin's
   snapshot, EA readings and the build's overflow polls (the script's docstring has the exact inputs). No cover picture yet.
-- `assets/covers/`: the ten exhibits' covers as 320 px pictures, for the Research page, Accuracy and a place's
-  "Explore the evidence". All nine retaken on 11 Dec 2026, and exhibit 10's taken the same way the same day, from this front page's light drawn covers of 8 Dec (a local
+- `assets/covers/`: the ten exhibits' covers as 320 px pictures, for the Research page, Accuracy and the
+  earlier place page (not this front page or a place's page, from 22 Dec 2026). All nine retaken on 11 Dec 2026, and exhibit 10's taken the same way the same day, from this front page's light drawn covers of 8 Dec (a local
   build, headless Chrome at 2x: each cover drawn square at 320 px with its corners and text hidden and the map widened
   to fill the square, then scaled to 320 px, JPEG quality 85). Retake them if an exhibit's cover changes.
 - `../../data/research/overflow_ledger.v1.json` (exhibit 6 and its cover on this front page): ledger v1 as committed,

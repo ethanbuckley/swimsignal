@@ -1,0 +1,67 @@
+/* "Today at the water" on a bathing water's page (visits.js, water_tiles.py): the notes, their form and the line that
+   sums them up, in the prose pages' own type and colours (page.css). The places SwimSignal forecasts have the same
+   parts in preview/preview.css and preview/waterline.css. */
+.td-line:empty, .td-slot:empty { display: none; }
+.td-line { margin: 4px 0 16px; } .td-line:has(.td-k) { margin-top: 14px; padding: 12px 14px 4px; border-radius: var(--radius); background: var(--card); }
+.td-line p, .td-slot p { margin: 0; }
+.td-k { display: block; font-size: var(--fs-meta); color: var(--muted); } .td-one { display: block; } .td-one b { font-weight: 650; } .td-not { font-size: var(--fs-meta); color: var(--muted); }
+.td-acts { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.td-slot, .rv-slot { margin: 36px 0 12px; }
+main.doc .td-slot h2, main.doc .rv-slot h2 { margin: 0 0 6px; padding: 0; border: 0; }
+.td-slot > section { scroll-margin-top: 72px; } .td-slot > section:focus { outline: none; }
+:is(.td-slot, .rv-slot) .t-say { max-width: 44em; margin-bottom: 14px; font-size: var(--fs-note); color: var(--muted); }
+:is(.td-slot, .rv-slot) .t-key { margin-top: 10px; font-size: var(--fs-meta); color: var(--muted); }
+.td-slot .t-more { margin-top: 10px; font-size: var(--fs-note); } .td-slot .t-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); } .td-slot .t-more p { max-width: 44em; } .td-slot .t-more summary::after { content: "What this means"; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-note)/1.3 var(--font-text); color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+:is(.td-slot, .rv-slot) .rv-list { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+:is(.td-slot, .rv-slot) .rv, .td-slot .vn-caveat { margin: 0; padding: 12px 0 6px; border-top: 1px solid var(--hair); }
+.td-slot .vn-caveat { padding-bottom: 12px; font-size: var(--fs-note); color: var(--muted); }
+:is(.td-slot, .rv-slot) .rv-v { font-weight: 700; font-size: var(--fs-note); line-height: 1.3; }
+.td-slot .vn-flag { margin-top: 2px; font-size: var(--fs-meta); font-weight: 600; }
+:is(.td-slot, .rv-slot) .rv-meta, :is(.td-slot, .rv-slot) .rv-acts { margin-top: 2px; font-size: var(--fs-meta); color: var(--muted); }
+:is(.td-slot, .rv-slot) .rv-acts .linkbtn { font-size: var(--fs-meta); color: var(--muted); } :is(.td-slot, .rv-slot) .rv-sure { color: var(--ink); } :is(.td-slot, .rv-slot) .rv-sure ~ .linkbtn { margin-left: 16px; }
+:is(.td-slot, .rv-slot) .rv-text { margin-top: 6px; font-size: var(--fs-note); overflow-wrap: anywhere; white-space: pre-line; }
+:is(.td-slot, .rv-slot) .rv-pics, :is(.td-slot, .rv-slot) .rv-previews { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+:is(.td-slot, .rv-slot) .rv-pic { padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--line); cursor: zoom-in; }
+:is(.td-slot, .rv-slot) .rv-pic img, :is(.td-slot, .rv-slot) .rv-previews img { display: block; width: 72px; height: 72px; object-fit: cover; }
+.td-slot .rv-write { margin-top: 12px; } :is(.td-slot, .rv-slot) .rv-said { margin-bottom: 10px; font-size: var(--fs-note); font-weight: 600; } :is(.td-slot, .rv-slot) .rv-said:focus { outline: none; }
+.td-slot .vn-more summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-size: var(--fs-note); font-weight: 600; cursor: pointer; }
+/* The form. Fields at 16 px or more, or an iPhone zooms the page to them. */
+:is(.td-slot, .rv-slot) .rv-form { max-width: 560px; scroll-margin-top: 72px; } :is(.td-slot, .rv-slot) fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+:is(.td-slot, .rv-slot) .rv-q { display: block; margin: 0 0 6px; padding: 0; font-size: var(--fs-note); font-weight: 600; } :is(.td-slot, .rv-slot) .rv-opt { font-weight: 400; color: var(--muted); }
+:is(.td-slot, .rv-slot) .rv-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+:is(.td-slot, .rv-slot) .rv-choice label { margin: 0; position: relative; display: block; } :is(.td-slot, .rv-slot) .rv-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:is(.td-slot, .rv-slot) .rv-choice span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-mark); font-size: var(--fs-note); font-weight: 600; line-height: 1.25; text-align: center; }
+:is(.td-slot, .rv-slot) .rv-choice input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--on-fill); }
+:is(.td-slot, .rv-slot) .rv-choice input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.td-slot, .rv-slot) textarea, :is(.td-slot, .rv-slot) input[type=text], :is(.td-slot, .rv-slot) select { display: block; width: 100%; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-mark); background: var(--field); color: var(--ink); font: inherit; font-size: var(--fs-body); }
+.td-slot #vn-temp input { max-width: 120px; } .td-slot #vn-temp { margin-bottom: 16px; } .td-slot #vn-ph { margin-top: 16px; }
+:is(.td-slot, .rv-slot) .rv-hint { margin: 10px 0 0; font-size: var(--fs-meta); color: var(--muted); } .td-slot .vn-pol { margin-bottom: 14px; }
+:is(.td-slot, .rv-slot) [hidden] { display: none; } :is(.td-slot, .rv-slot) .rv-add { position: relative; } :is(.td-slot, .rv-slot) .rv-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+:is(.td-slot, .rv-slot) .rv-add:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.td-slot, .rv-slot) .rv-consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: var(--fs-note); } :is(.td-slot, .rv-slot) .rv-consent[hidden] { display: none; } :is(.td-slot, .rv-slot) .rv-consent input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--brand); }
+:is(.td-slot, .rv-slot) .rv-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+:is(.td-slot, .rv-slot) .rv-send { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } :is(.td-slot, .rv-slot) .rv-msg { margin-top: 8px; font-size: var(--fs-note); } :is(.td-slot, .rv-slot) .rv-msg:empty { display: none; } :is(.td-slot, .rv-slot) .rv-msg.bad { font-weight: 600; }
+/* Reviews (reviews.js): the score after the advice, and their part of the page. */
+.rv-rate:empty, .rv-slot:empty { display: none; } .rv-slot { scroll-margin-top: 72px; } .rv-own:focus { outline: none; }
+.rv-rate { margin: 14px 0 0; } .rv-rate a { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 7px; min-height: 44px; color: var(--ink); text-decoration: none; } .rv-rate u { color: var(--link); text-underline-offset: 2px; } .rv-rate small { flex-basis: 100%; font-size: var(--fs-meta); color: var(--muted); }
+.rv-slot p { margin: 0; } .rv-slot .rv-limit { max-width: 44em; font-size: var(--fs-note); color: var(--muted); } .rv-limit b { color: var(--ink); }
+.rv-own { margin-top: 18px; } .rv-slot #rv-write { margin-top: 18px; }
+.rv-stars { position: relative; display: inline-block; vertical-align: -3px; line-height: 0; } .rv-stars svg { display: block; max-width: none; fill: var(--brand); } .rv-stars svg.off { fill: var(--line); }
+.rv-stars-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; } .rv-given { margin-right: 8px; }
+.rv-sum { display: grid; gap: 18px; } .rv-big .t-fig { font-size: 44px; font-weight: 650; letter-spacing: -.03em; line-height: 1; } .rv-big .rv-stars { margin: 6px 0 2px; }
+.rv-slot .rv-bars { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-meta); } .rv-bars li { display: grid; grid-template-columns: 12px minmax(0, 1fr) 24px; gap: 10px; align-items: center; margin: 0; }
+.rv-bar { display: block; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); } .rv-bar i { display: block; height: 100%; background: var(--brand); }
+.rv-slot .rv-first { max-width: 620px; padding: 20px 18px; border-radius: var(--radius); background: var(--card); } main.doc .rv-first h3 { margin: 0; font-size: 18px; line-height: 1.3; } .rv-slot .rv-first ul { margin: 10px 0 0; padding: 0; list-style: none; line-height: 1.6; color: var(--muted); } .rv-slot .rv-first li { margin: 0; }
+.rv-start { display: flex; margin: 10px 0 4px -6px; } .rv-start button { padding: 6px; border: 0; border-radius: var(--radius-mark); background: none; cursor: pointer; }
+.rv-pick svg, .rv-start svg { display: block; fill: none; stroke: var(--brand); stroke-width: 1.4; stroke-linejoin: round; } .rv-start button:hover svg, .rv-start button:has(~ button:hover) svg, .rv-pick label:has(input:checked) svg, .rv-pick label:has(~ label input:checked) svg { fill: var(--brand); }
+.rv-pick-row { display: flex; align-items: center; gap: 2px; margin-left: -6px; } .rv-pick label { position: relative; display: block; margin: 0; padding: 4px 6px; cursor: pointer; } .rv-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .rv-pick label:has(input:focus-visible) { outline: 2px solid var(--focus); } .rv-pick output { margin-left: 8px; font-size: var(--fs-note); font-weight: 600; } .rv-slot .rv-pick .rv-hint { margin: 0 0 6px; }
+.rv-slot label.rv-q, .rv-slot p.rv-q { margin-top: 16px; } .rv-slot .rv-form > fieldset { margin-bottom: 14px; } .rv-slot .rv-choice { max-width: 320px; } .rv-slot input[type=date] { display: block; width: 100%; max-width: 220px; min-height: 44px; margin: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-mark); background: var(--field); color: var(--ink); font: inherit; font-size: var(--fs-body); }
+.rv-care:empty { display: none; } .rv-slot .rv-care { margin-top: 6px; font-size: var(--fs-note); font-weight: 600; } .rv-slot .rv-previews li { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
+.rv-slot .rv-sort { margin-top: 22px; font-size: var(--fs-note); } .rv-sort label { display: inline; margin: 0; font-weight: 600; } .rv-slot .rv-sort select { display: inline-block; width: auto; margin-left: 6px; appearance: auto; }
+.rv-slot #rv-rows { margin-top: 14px; } .rv-slot .rv-v { display: flex; flex-wrap: wrap; align-items: center; } .rv-slot .rv-text { font-size: var(--fs-body); max-width: 44em; } .rv-slot .rv-pic img { width: 112px; height: 84px; }
+@media (min-width: 900px) { .rv-sum.has-stars { grid-template-columns: auto minmax(0, 320px) minmax(0, 1fr); gap: 40px; align-items: center; } .rv-slot .rv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; column-gap: 56px; } }
+dialog.rv-view { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; }
+dialog.rv-view::backdrop { background: var(--scrim, rgba(12, 42, 48, .55)); } dialog.rv-view img { display: block; max-width: 100%; max-height: 80dvh; }
+dialog.rv-view .rv-close { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; } .rv-close .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; } dialog.rv-view figure { margin: 0; overflow: hidden; border-radius: var(--radius); background: var(--card); } dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); color: var(--muted); }
+@media print { .td-slot, .td-line, .rv-slot, .rv-rate { display: none; } }

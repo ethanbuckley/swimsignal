@@ -120,6 +120,7 @@ test('alerts for other water or not matched to the spot are counted, never named
     .includes("The Environment Agency's search within 10 km returned no flood alerts or warnings in force when the forecast was made."));
   assert.ok(row({flood_alerts: [], flood_alerts_other: 0, flood_alerts_unmatched: 0, flood_alerts_search: 'england'})
     .includes('The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.'));
+  assert.match(row({flood_alerts: [], flood_alerts_search: 'outlines_10km'}), /was for an area within 10 km/);
   assert.ok(!/nearby/i.test(row({flood_alerts: [], flood_alerts_search: 'within_10km'})));
   assert.ok(row({flood_alerts: null, flood_alerts_other: null, flood_alerts_unmatched: null}).includes('Not checked'));   // unchecked stays its own
 });
@@ -158,6 +159,14 @@ test('the accuracy line says how many days, and that most hits were at the one c
   const t = Rec.accuracy({live: {warning_table: W}}, BASE);
   assert.ok(t.startsWith('On 10 days of live scoring between 29 September and 10 October 2026, it warned of 21%'), t);
   assert.ok(t.includes('208 of the 223 warnings that came true were at United Utilities, the one company the spill model learned from. At the other companies it warned of 2% of the spills.'), t);
+});
+
+test('with two models in use, the accuracy line does not say the model learned from one company only', () => {
+  const by = [{company: 'United Utilities', hits: 208, misses: 489}, {company: 'Anglian Water', hits: 15, misses: 623}];
+  const W = {...VER.live.warning_table, hits: 223, trained_on: 'United Utilities', by_company: by, live_status: true};
+  const t = Rec.accuracy({live: {warning_table: W}}, BASE);
+  assert.ok(!t.includes('the one company'), t);
+  assert.ok(t.includes("The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's live readings are complete"), t);
 });
 
 test('blank decision lines close a record within the five days', () => {

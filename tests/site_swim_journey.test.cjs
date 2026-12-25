@@ -39,7 +39,7 @@ test('a plan\'s time: an hour, or a part of the day at one hour of it; the choic
 
 test('the weather at an hour: the figures, and a reason wherever there are none', () => {
   const { J } = page(), at = (d, h, f = file(), t = NOW) => J.atHour(f, d, h, t);
-  assert.equal(J.wxSaid(at(SAT, '09')), 'Wind 14 km/h, gusts 25, no rain, air 9 °C, light');
+  assert.equal(J.wxSaid(at(SAT, '09')), 'Wind 9 mph, gusts 16, no rain, air 9 °C, light');
   assert.equal(at('2026-11-05', '06').state, 'passed'); assert.equal(at('2026-11-20', '09').state, 'later');
   assert.equal(at(SAT, '09', file({ made_at: '2026-11-03T09:00Z' })).state, 'old'); assert.equal(at(SAT, '09', null).state, 'none');
   const gap = J.wxSaid(at(SAT, '09', file({}, { wind: Array(N).fill(null), rain: Array(N).fill(null), air: Array(N).fill(null) })));
@@ -50,7 +50,7 @@ test('the weather at an hour: the figures, and a reason wherever there are none'
 test('a change in the weather is said only when it is large, and a missing figure is never a change', () => {
   const { J } = page(), w = o => ({ state: 'ok', wind: 14, gust: 25, rain: 0, air: 9, light: 'light', ...o }), was = { wind: 14, gust: 25, rain: 0, air: 9 };
   assert.deepEqual(plain(J.wxMoved(was, w({ wind: 20, gust: 35, rain: 0.2, air: 11 }))), []);
-  assert.deepEqual(plain(J.wxMoved(was, w({ wind: 30 }))), ['wind 30 km/h, was 14']);
+  assert.deepEqual(plain(J.wxMoved(was, w({ wind: 30 }))), ['wind 19 mph, was 9']);
   assert.deepEqual(plain(J.wxMoved(was, w({ rain: 0.4 }))), ['rain 0.4 mm, was none']);
   assert.deepEqual(plain(J.wxMoved(was, w({ wind: null, gust: null, rain: null, air: null }))), []);
   assert.deepEqual(plain(J.wxMoved({ wind: null, gust: null, rain: null, air: null }, w({ wind: 60 }))), []);

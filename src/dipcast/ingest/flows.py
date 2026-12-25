@@ -66,6 +66,9 @@ class RiverState:
     observed_at: str | None
     rloi: str | None = None   # the station's id on check-for-flooding.service.gov.uk, for a link
     measure: str | None = None   # the level measure's id ("F1903-level-stage-i-15_min-m"), for its recent readings
+    record_low: float | None = None   # the lowest and highest the EA holds for the gauge (level_history.trusted)
+    record_high: float | None = None
+    kept: bool = False   # an earlier build's reading, because the EA did not answer this one (level_lookup)
 
     @property
     def index(self) -> float | None:
@@ -176,6 +179,11 @@ def _num(x) -> float | None:
         return None
 
 
+def _first(x):
+    """The first value where the EA gives a list for a field that should hold one."""
+    return (x[0] if x else None) if isinstance(x, list) else x
+
+
 def _measure_id(url) -> str | None:
     m = str(url or "").rstrip("/").rsplit("/", 1)[-1]
     return m if _MEASURE_ID.fullmatch(m) else None
@@ -214,7 +222,11 @@ def station_pick(lat: float, lon: float, dist_km: int = 15, river: str | None = 
                   params={"lat": lat, "long": lon, "dist": dist_km, "parameter": "level",
                           "type": "SingleLevel"}, headers=config.EA_HEADERS, timeout=EA_TIMEOUT_S)
     r.raise_for_status()
-    items = r.json().get("items", [])
+    # The EA gives some stations a list where one value belongs. In December 2026 one such position stopped every
+    # weekly lookup near two places, which were left on a gauge picked 25 days earlier.
+    items = [{**s, **{k: _first(s.get(k)) for k in ("lat", "long", "label", "riverName", "stationReference", "RLOIid", "stageScale")}}
+             for s in r.json().get("items", [])]
+    items = [s for s in items if _num(s["lat"]) is not None and _num(s["long"]) is not None]
     # Without the river's name, Burnsall on the Wharfe got Hebden Beck, a tributary 3 km away, over
     # Netherside Hall on the Wharfe 6 km up (1 Oct 2026).
     want = _river_words(river)
@@ -250,6 +262,7 @@ def station_pick(lat: float, lon: float, dist_km: int = 15, river: str | None = 
     return {"ref": ref, "station": s.get("label", ref), "river": s.get("riverName"),
             "lat": float(s["lat"]), "lon": float(s["long"]),
             "typical_low": _num(scale.get("typicalRangeLow")), "typical_high": _num(scale.get("typicalRangeHigh")),
+            "record_low": _num(scale.get("minOnRecord")), "record_high": _num(scale.get("maxOnRecord")),
             "rloi": str(rloi) if rloi not in (None, "") else None, "measures": _level_measures(s), "complete": complete}
 
 
@@ -275,7 +288,24 @@ def river_state(pick: dict, readings: dict[str, tuple[str | None, float]]) -> Ri
     observed, level = readings[measure] if measure else (None, None)
     return RiverState(station=pick["station"], river=pick["river"], lat=pick["lat"], lon=pick["lon"],
                       level_m=level, typical_low=pick["typical_low"], typical_high=pick["typical_high"],
-                      observed_at=observed, rloi=pick["rloi"], measure=measure)
+                      observed_at=observed, rloi=pick["rloi"], measure=measure,
+                      record_low=pick.get("record_low"), record_high=pick.get("record_high"))
+
+
+TOO_MANY_WAIT_S = 60.0       # after a 429 ("too many requests") that names no wait of its own ...
+TOO_MANY_WAIT_MAX_S = 90.0   # ... and the longest a build waits when it names one
+
+
+def wait_before_retry(error: Exception, usual: float) -> float:
+    """Seconds to wait before asking the EA again after `error`: `usual`, but after HTTP 429 the wait its Retry-After
+    gives in seconds (TOO_MANY_WAIT_S when it gives none), never shorter than `usual` nor over TOO_MANY_WAIT_MAX_S.
+    On 25 Dec 2026 a build met 429 on every EA request and asked again within 2 to 20 seconds."""
+    r = getattr(error, "response", None)
+    if r is None or r.status_code != 429:
+        return usual
+    given = r.headers.get("Retry-After", "").strip()
+    wait = float(given) if given.isascii() and given.isdigit() else TOO_MANY_WAIT_S
+    return max(usual, min(wait, TOO_MANY_WAIT_MAX_S))
 
 
 LATEST_TIMEOUT_S = 30.0   # one answer for every level gauge in England: 1.3 MB in about 3 s on 3 Oct 2026
@@ -292,17 +322,44 @@ def latest_levels() -> dict[str, tuple[str | None, float]]:
 
 
 PICK_TTL_S = 7 * 86400        # a spot's gauge and its usual range are asked again after a week ...
+LATEST_RETRY_S = 10.0         # the readings request is asked once more after this, or longer after a 429
+LATEST_KEEP_H = 6.0           # a kept reading older than this is not shown: two refused builds, three hours apart
 PICK_KEEP_S = 30 * 86400      # ... and an older pick is used, past its week, while that lookup fails
 
 
-def level_lookup(path, now: float | None = None, latest=None, pick=None):
+LATEST_NAME = "ea_level_latest.json"   # beside the picks: {measure id: [time, metres]} for the spots' own gauges
+
+
+def _kept_readings(path, now: float) -> dict[str, tuple[str | None, float]]:
+    """The readings the last answered build kept that are at most LATEST_KEEP_H old at `now` ({} for a missing or damaged file)."""
+    import json
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for measure, row in (doc.items() if isinstance(doc, dict) else ()):
+        try:
+            t = datetime.fromisoformat(row[0])
+            value = float(row[1])
+            age_h = (now - (t if t.tzinfo else t.replace(tzinfo=UTC)).timestamp()) / 3600
+        except (TypeError, ValueError, IndexError, KeyError):
+            continue
+        if math.isfinite(value) and age_h <= LATEST_KEEP_H:
+            out[measure] = (row[0], value)
+    return out
+
+
+def level_lookup(path, now: float | None = None, latest=None, pick=None, sleep=None):
     """The site's gauge lookup: every reading in one request (latest_levels), and each spot's gauge
     (station_pick) kept in the JSON file at `path` for PICK_TTL_S, so that a build asks the EA a
     handful of times, not three times a spot. On 3 Oct 2026 those per-spot requests, about 300 a
     build, met HTTP 403 or a timeout 8 to 79 times a build, and the national flood list asked after
     them was refused in 6 of 8 builds. Returns (lookup, save): lookup(lat, lon, dist_km, river) gives a RiverState or None, as
-    nearest_level_station does, and save() writes the picks back. If the readings request fails,
-    every spot is left without a reading (logged once) rather than asking gauge by gauge."""
+    nearest_level_station does, and save() writes the picks back. If the readings request fails
+    it is asked once more; if that fails too, each spot gets its gauge's reading from the last build that had an answer,
+    marked `kept` and with its own time, while that is under LATEST_KEEP_H old, and never a request gauge by gauge. The
+    spots' gauges' readings are kept beside `path` for this (on 25 Dec 2026 one refusal emptied every place in England)."""
     import json
     import threading
     import time
@@ -315,11 +372,21 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
         kept = kept if isinstance(kept, dict) else {}
     except (OSError, ValueError):
         kept = {}
+    last, from_last = path.with_name(LATEST_NAME), False
     try:
-        readings = latest()
+        try:
+            readings = latest()
+        except Exception as e:  # noqa: BLE001 - asked again; the second failure is handled below
+            wait = wait_before_retry(e, LATEST_RETRY_S)
+            log.info("EA latest levels: %s; asking again in %.0f s", e, wait)
+            (sleep or time.sleep)(wait)
+            readings = latest()
     except Exception as e:  # noqa: BLE001 - observations beside the forecast must not sink the build
-        log.warning("EA latest levels failed, so no spot gets a reading this time: %s", e)
-        readings = None
+        readings, from_last = _kept_readings(last, now), True
+        log.warning("EA latest levels failed; %s: %s", f"using {len(readings)} readings kept from an earlier build"
+                    if readings else "no spot gets a reading this time", e)
+        readings = readings or None
+    used: dict[str, tuple[str | None, float]] = {}
     lock = threading.Lock()
 
     def lookup(lat: float, lon: float, dist_km: int = 15, river: str | None = None) -> RiverState | None:
@@ -344,7 +411,14 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
                     log.warning("EA stations lookup failed: %s", e)
                     return None
                 log.info("EA stations lookup failed; using the gauge picked %.0f days ago: %s", age / 86400, e)
-        return None if p is None else river_state(p, readings)
+        if p is None:
+            return None
+        st = river_state(p, readings)
+        st.kept = from_last and st.level_m is not None
+        if st.measure:
+            with lock:
+                used[st.measure] = readings[st.measure]
+        return st
 
     def save() -> None:
         with lock:
@@ -354,6 +428,10 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(fresh, sort_keys=True))
         tmp.replace(path)
+        if used and not from_last:   # a build the EA refused leaves the last good answer as it is
+            tmp = last.with_suffix(".tmp")
+            tmp.write_text(json.dumps(used, sort_keys=True))
+            tmp.replace(last)
 
     return lookup, save
 
@@ -434,19 +512,35 @@ def flow_state(index: float | None, same_river: bool | None, rise_share: float |
     return None
 
 
-def floods_in_force_anywhere(timeout: float = EA_TIMEOUT_S) -> bool:
-    """Whether any flood alert or warning (severity 1 to 3) is in force anywhere in England: one
+def floods_in_force(timeout: float = EA_TIMEOUT_S) -> list[dict]:
+    """Every flood alert and warning (severity 1 to 3) in force in England, as flood_alerts gives them: one
     request for the whole list, so that on most days the build asks nothing per spot. Raises on a
     failed request."""
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/id/floods", headers=config.EA_HEADERS, timeout=timeout)
     r.raise_for_status()
-    levels = []
-    for f in r.json().get("items", []):
-        try:
-            levels.append(int(f.get("severityLevel")))
-        except (TypeError, ValueError):
-            continue
-    return any(v in FLOOD_WORDS for v in levels)
+    return _in_force(r.json().get("items", []))
+
+
+def floods_in_force_anywhere(timeout: float = EA_TIMEOUT_S) -> bool:
+    """Whether any flood alert or warning is in force anywhere in England (floods_in_force)."""
+    return bool(floods_in_force(timeout))
+
+
+# A spot's own request can go unanswered while the national list has come (25 Dec 2026: 48 of 144 spots). The list
+# and the areas' outlines then say the same thing: which areas in force reach near the spot. That night, at the 96
+# answered spots, 10 km to the outline gave every spot the same alerts as its own search, and 94 the same count of others.
+FLOOD_NEAR_KM = 10
+
+
+def floods_near(national: list[dict], outlines: dict, spot: SpotWater) -> list[dict] | None:
+    """The alerts of the national list whose area's outline comes within FLOOD_NEAR_KM of the spot, for
+    split_flood_alerts, in the list's order. None, so still unchecked, if any area in force has no outline (it could be
+    the spot's) or the spot has no place."""
+    where = spot.point or spot.pin
+    if where is None or any(outlines.get(a.get("area_id")) is None for a in national):
+        return None
+    here = Point(where)
+    return [a for a in national if outlines[a["area_id"]].distance(here) <= FLOOD_NEAR_KM * 1000]
 
 
 def flood_alerts(lat: float, lon: float, dist_km: float = FLOOD_DIST_KM, timeout: float = EA_TIMEOUT_S) -> list[dict]:
@@ -457,8 +551,13 @@ def flood_alerts(lat: float, lon: float, dist_km: float = FLOOD_DIST_KM, timeout
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/id/floods", params={"lat": round(lat, 5), "long": round(lon, 5), "dist": dist_km},
                   headers=config.EA_HEADERS, timeout=timeout)
     r.raise_for_status()
+    return _in_force(r.json().get("items", []))
+
+
+def _in_force(items: list[dict]) -> list[dict]:
+    """The EA's flood items in force, in the fields flood_alerts describes, the most severe first."""
     out = []
-    for f in r.json().get("items", []):
+    for f in items:
         try:
             sev = int(f.get("severityLevel"))
         except (TypeError, ValueError):

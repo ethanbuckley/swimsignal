@@ -221,6 +221,17 @@ def status_known(ov: pd.DataFrame, now: pd.Timestamp, table: pd.DataFrame) -> pd
     return out
 
 
+def coverage(ov: pd.DataFrame, now: pd.Timestamp) -> dict:
+    """For the build's health block, and the monitor's alert: of the switched companies' overflows whose status is live
+    in this poll, how many have a status the model will use (status_known). One stretch over MAX_GAP_H between readings
+    leaves an overflow's status unused for the seven days after it, with nothing else to show for it."""
+    live = ov[ov["company"].isin(switch_companies()) & (ov["data_state"] == "live")]
+    if live.empty:
+        return {"live": 0, "known": 0}
+    status = status_known(live, now, _status_for(now.tz_convert(LOCAL_TZ).date()))
+    return {"live": len(live), "known": int(status["status_known"].sum())}
+
+
 # ------------------------------------------------------------------ the shadow forecast
 def candidate_matrix(sd: pd.DataFrame, ov: pd.DataFrame, days: pd.DatetimeIndex, today_idx: int,
                      status: pd.DataFrame, models: dict[int, SpillModel]) -> np.ndarray:

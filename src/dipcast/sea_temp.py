@@ -16,6 +16,10 @@ nothing newer, under the same MAX_AGE_H rule. A file from an earlier day than th
 stood that day: the line says so ("as its forecast stood on Mon 14 Dec"), and a day further from the file's own day
 than the page would show from a file of the day is dropped, so no day is shown at a lead the page does not already use.
 
+The build's own read (25 Dec 2026). The Mac's job last ran on 22 Dec and the figure went on the 24th. When neither
+the release nor the kept file is from today, from MAKE_FROM_H o'clock UK time the build makes the file itself from the
+model's open store (sea_temp_store.py, passed as `make`) and keeps it, so it is read once a day.
+
 The next days. SEA-LEADS (docs/SEA-TEMP-LEADS-2026-12.md, read 14 Dec 2026) checked the days after today: days 1 and
 2 passed, days 3 to 5 did not. With DIPCAST_SEA_TEMP_AHEAD=1 the line gives today and the CHECKED_AHEAD checked days,
 and says so. Unset (the default), it gives today and up to four more days, as shipped on 7 Dec.
@@ -36,6 +40,7 @@ DEFAULT_URL = "https://github.com/ethanbuckley/swimsignal/releases/download/sea-
 WATERS = Path(__file__).resolve().parents[2] / "data" / "raw" / "sea_temp_waters.json"
 UK = ZoneInfo("Europe/London")
 MAX_AGE_H = 48.0
+MAKE_FROM_H = 7            # the Mac's job runs at 06:30: the build reads the model itself only once that has had its chance
 DAYS = 5
 AHEAD_ENV = "DIPCAST_SEA_TEMP_AHEAD"
 CHECKED_AHEAD = 2          # SEA-LEADS: days after today that passed (docs/SEA-TEMP-LEADS-2026-12.md)
@@ -175,21 +180,30 @@ def age_hours(doc: dict, now: datetime) -> float | None:
 
 
 def attach(sites: list[dict], now: datetime | None = None, source: str | None = None, fetch=None,
-           keep: Path | None = None) -> dict:
+           keep: Path | None = None, make=None) -> dict:
     """Give each checked coastal water in `sites` its `sea_temp`: {"days": [[date, °C], ...] from today, at most DAYS,
     "fetched_at", "km", and "issued" when the file is from an earlier day}. Nothing is attached unless the file (from
-    the release, or the last good one kept at `keep`) is fresh and holds today. Returns the build's health entry."""
+    the release, or the last good one kept at `keep`) is fresh and holds today. make(now) gives the day's
+    file when neither is from today (MAKE_FROM_H). Returns the build's health entry."""
     now = now or datetime.now(UTC)
     source = source_of(source)
     if not source:
         return {"state": "off", "shown": 0}
     got = load(source, fetch)
     doc, came = fresh_or_kept(got, keep, now, MAX_AGE_H, "sites")
+    failed = {}
+    uk = now.astimezone(UK)
+    if make is not None and uk.hour >= MAKE_FROM_H and (doc is None or issue_day(doc) < uk.date()):
+        try:
+            doc, _ = fresh_or_kept(make(now), keep, now, MAX_AGE_H, "sites")   # keeps it for the day's other builds
+            came = "store"
+        except Exception as e:  # noqa: BLE001 - the older file, or the provisional line, never a failed build
+            failed = {"store_error": f"{type(e).__name__}: {e}"[:200]}
     if doc is None:
         if got is None:
-            return {"state": "unavailable", "shown": 0}
+            return {"state": "unavailable", "shown": 0, **failed}
         age = age_hours(got, now)
-        return {"state": "stale", "age_h": None if age is None else round(age, 1), "shown": 0}
+        return {"state": "stale", "age_h": None if age is None else round(age, 1), "shown": 0, **failed}
     age = age_hours(doc, now)
     today_d = now.astimezone(UK).date()
     today = today_d.isoformat()
@@ -214,7 +228,7 @@ def attach(sites: list[dict], now: datetime | None = None, source: str | None = 
             s["sea_temp"]["checked_ahead"] = True
         shown += 1
     out = {"state": "shown", "age_h": round(age, 1), "shown": shown, "days": n_days, "checked_ahead": checked,
-           "from": came}
+           "from": came, **failed}
     if issued < today_d:
         out["issued"] = issued.isoformat()
     return out

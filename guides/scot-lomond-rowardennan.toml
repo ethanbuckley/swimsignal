@@ -1,7 +1,34 @@
-# Rowardennan, Loch Lomond. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Rowardennan, Loch Lomond. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "The car park is at the end of the road, 12 miles from Drymen (G63 0AR)."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/rowardennan/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "transport"
+text = "There are no buses to Rowardennan. In summer a ferry runs from Tarbet and Luss."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/rowardennan/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "toilets"
+text = "The public toilets, including an accessible one, are open from Easter to October."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/rowardennan/visitor-information"
+source_name = "Forestry and Land Scotland"
+
+[[fact]]
+topic = "fees"
+text = "Parking is £2 for up to 1 hour or £5 all day, by coins, card or RingGo. Blue Badge holders park free."
+status = "confirmed"
+source = "https://forestryandland.gov.scot/visit/destinations/rowardennan/visitor-information"
+source_name = "Forestry and Land Scotland"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 18 m from the spot's pin, its camera 48 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

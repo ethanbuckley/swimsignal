@@ -38,8 +38,23 @@ const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const fact = (topic, status = 'confirmed') => ({topic, text: `A ${topic} note.`, status, source: 'https://example.org/', source_name: 'A council'});
 
 test('the tile leads with the nearest toilets, then the nearest car park', () => {
-  const f = face(place(spot(), {amenities: AM}), 'toilets');
+  // Without positions there is no drawing of what is near, so the tile stays.
+  const bare = {...AM, toilets: [{...AM.toilets[0], lat: null}]};
+  const f = face(place(spot(), {amenities: bare}), 'toilets');
   assert.equal(words(f), 'Toilets 200 m Car park 350 m: Burnsall Village Hall. As mapped, not checked.');
+});
+
+test('two or more near things are drawn and listed nearest first, and a row stands in for its tile', () => {
+  const html = place(spot(), {amenities: AM});
+  assert.match(html, /class="ar-map"[^>]*aria-hidden="true"/);
+  assert.match(words(html.match(/<ul class="ar-list">[\s\S]*?<\/ul>/)[0]), /^Toilets 200 m Burnsall Village Hall Car park 350 m$/);
+  assert.match(html, /class="ar-row" data-do="jump" data-to="toilets"/);
+  assert.doesNotMatch(html, /fig-k">Toilets</, 'no second tile for the same thing');
+  assert.match(words(sheet(html)), /Car parks Burnsall Village Hall/, 'the sheet the row opens is there');
+  const one = place(spot(), {amenities: {...AM, toilets: []}});
+  assert.doesNotMatch(one, /ar-map/, 'one thing is not drawn');
+  const pub = {...AM, toilets: [], pub: [{name: 'The Red Lion', lat: 54.051, lon: -1.95, m: 111}]};
+  assert.match(words(place(spot(), {amenities: pub})), /No toilets mapped within 1 km\. The nearest of each/);
 });
 
 test('with no toilets mapped, the car park leads and the face says so', () => {

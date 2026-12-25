@@ -1,0 +1,272 @@
+{
+ "note": "Free swimming places at the sea that have no official water test. Each is named by a council, landowner, operator or the RNLI as a place people swim. Facts are summaries, not quotations. Positions starting osm: are (c) OpenStreetMap contributors, Open Database Licence 1.0, so this file is kept apart from SwimSignal's own data.",
+ "places": [
+  {
+   "id": "swim-walpole-bay-tidal-pool",
+   "name": "Walpole Bay Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "Margate, Kent",
+   "country": "England",
+   "postcode": "CT9 2JN",
+   "lat": 51.39251,
+   "lon": 1.40299,
+   "position": "osm:w98464382",
+   "url": "https://www.visitthanet.co.uk/attractions/walpole-bay-tidal-pool",
+   "checked": "2026-12-25",
+   "care": [
+    "Rough at high tide",
+    "The sea covers the pool."
+   ],
+   "tiles": [
+    [
+     "Lifeguards",
+     "None",
+     ""
+    ],
+    [
+     "Toilets",
+     "None",
+     "At the pool."
+    ],
+    [
+     "Size",
+     "450 ft long",
+     "Up to 6 ft deep."
+    ],
+    [
+     "Parking",
+     "Lido car park",
+     "CT9 1RX. Some free parking on the cliff-top roads."
+    ]
+   ],
+   "notice": {
+    "figure": "Small oil deposits may remain",
+    "say": "All Thanet beaches were open again on 24 December 2026 after an oil spill. Do not touch any oil.",
+    "url": "https://www.kentonline.co.uk/thanet/news/kent-beaches-reopen-after-oil-spill-off-coast-348848/",
+    "from": "Kent Online, quoting Thanet District Council"
+   }
+  },
+  {
+   "id": "swim-cellardyke-tidal-pool",
+   "name": "Cellardyke Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "Cellardyke, Fife",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.22705,
+   "lon": -2.68086,
+   "position": "osm:w972702155",
+   "url": "https://www.welcometofife.com/view-business/cellardyke-tidal-pool-",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "When",
+     "All year",
+     ""
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Paddlers",
+     "Paddleboards, canoes and model boats."
+    ],
+    [
+     "Built",
+     "1933",
+     "Restored by the community."
+    ]
+   ]
+  },
+  {
+   "id": "swim-st-monans-tidal-pool",
+   "name": "St Monans Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "St Monans, Fife",
+   "country": "Scotland",
+   "postcode": "KY10 2BB",
+   "lat": 56.20598,
+   "lon": -2.75688,
+   "position": "osm:w40953452",
+   "url": "https://welcometofife.com/view-business/st-monans-tidal-pool-",
+   "checked": "2026-12-25",
+   "care": [
+    "At your own risk",
+    "Nobody maintains the pool."
+   ],
+   "tiles": [
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Rose Street",
+     "The pool is past the car park."
+    ]
+   ]
+  },
+  {
+   "id": "swim-bude-sea-pool",
+   "name": "Bude Sea Pool",
+   "kind": "Tidal pool",
+   "town": "Bude, Cornwall",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.8326,
+   "lon": -4.55404,
+   "position": "osm:w286684106",
+   "url": "https://budeseapool.org/faqs/",
+   "checked": "2026-12-25",
+   "care": [
+    "Swim at low tide",
+    "No diving. No night swims, except with an organised group."
+   ],
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "Drained for about two weeks in April or May."
+    ],
+    [
+     "Cost",
+     "Free",
+     "No booking."
+    ],
+    [
+     "Size",
+     "91 m by 45 m",
+     "The depth changes with the sand."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Steep steps",
+     "No wheelchair access. Slippery at the shallow end."
+    ],
+    [
+     "Toilets",
+     "In the car parks",
+     "Summerleaze and Crooklets."
+    ],
+    [
+     "Dogs",
+     "On a lead",
+     "Not in the water."
+    ]
+   ]
+  },
+  {
+   "id": "swim-mermaids-beach-folkestone",
+   "name": "Mermaids Beach",
+   "kind": "Beach",
+   "town": "Folkestone, Kent",
+   "country": "England",
+   "postcode": "",
+   "lat": 51.07679,
+   "lon": 1.18464,
+   "position": "osm:w575235542",
+   "url": "https://www.folkestone-hythe.gov.uk/parks-beaches-open-spaces/our-beaches",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Beach",
+     "Pebbles",
+     ""
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Toilets",
+     "Yes",
+     ""
+    ],
+    [
+     "Dogs",
+     "Limits in season",
+     "Check the signs."
+    ],
+    [
+     "Access",
+     "Zig Zag Path",
+     "A short walk from the Harbour Arm."
+    ]
+   ]
+  },
+  {
+   "id": "swim-man-sands",
+   "name": "Man Sands",
+   "kind": "Beach",
+   "town": "Brixham, Devon",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.37137,
+   "lon": -3.5163,
+   "position": "osm:w131550265",
+   "url": "https://www.nationaltrust.org.uk/visit/devon/dartmouth-and-kingswear-countryside/beaches-near-coleton-fishacre",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Walk",
+     "15 to 20 min",
+     "From the National Trust car park. Longer back up: steep and uneven."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Surfers",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "swim-scabbacombe-sands",
+   "name": "Scabbacombe Sands",
+   "kind": "Beach",
+   "town": "Kingswear, Devon",
+   "country": "England",
+   "postcode": "",
+   "lat": 50.35746,
+   "lon": -3.52115,
+   "position": "osm:w131550266",
+   "url": "https://www.nationaltrust.org.uk/visit/devon/dartmouth-and-kingswear-countryside/beaches-near-coleton-fishacre",
+   "checked": "2026-12-25",
+   "care": null,
+   "tiles": [
+    [
+     "Walk",
+     "About 1 mile",
+     "From the National Trust car park. Steep in places."
+    ],
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Shared with",
+     "Naturists",
+     "It is a quiet beach."
+    ]
+   ]
+  }
+ ]
+}

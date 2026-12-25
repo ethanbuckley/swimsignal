@@ -33,6 +33,9 @@ export function moderatePage(site) {
 <li>Delete one about something else, or one that is abusive, advertises, or names or identifies another person.</li>
 <li>Delete one that accuses a named person or business of something, a crime or a pollution incident say: that is for the Environment Agency or the police, not a review.</li>
 <li>Delete one with a photo in which someone can be recognised, unless it is plainly the sender, and any in which a child can be.</li>
+<li>Stars rate the place, never the water. Delete a review that tells people the water is clean or safe, or that it made someone ill: one swimmer cannot know either. The ones that may say so are marked.</li>
+<li>Never turn a review down for being critical or for giving few stars. The site says it does not.</li>
+<li>Delete one you have good reason to think is fake, paid for, or written by someone with an interest in the place. Several alike in a day for one spot is a sign.</li>
 <li>A review is published or deleted whole: there is no editing.</li>
 </ul></details>
 <details class="fold"><summary>Notes on a visit</summary>
@@ -125,6 +128,7 @@ const REASONS = { 'not-about-spot': 'not about this spot', rude: 'rude or hatefu
 // The ticks, as the site words them (src/dipcast/site/visits.js).
 const KINDS = { pollution: 'Suspected pollution', algae: 'Suspected algae', steps: 'Entry steps or path damaged', access: 'Way in closed or blocked',
   rough: 'Rough or fast water', sign: 'New warning sign', 'parking-closed': 'Car park closed', 'parking-full': 'Car park full', busy: 'Very busy',
+  jellyfish: 'Jellyfish', shallow: 'Too shallow to swim', temp: 'Temperature measured',
   quiet: 'Quiet', clear: 'Water looked clear', good: 'Good swim, no problems', wildlife: 'Wildlife seen' };
 // The kinds of symptom, short (src/dipcast/site/illness.js has the form's words).
 const SYMPTOMS = { gut: 'stomach or gut', ear: 'ear', eye: 'eye', skin: 'skin', other: 'other' };
@@ -182,8 +186,8 @@ function vcard(v, kind) {
   const head = el('p', 'mq-head'), a = el('a', null, names[v.spot] || v.spot);
   a.href = SITE + 'spot/' + encodeURIComponent(v.spot) + '/'; a.target = '_blank'; a.rel = 'noopener';
   head.append(a); li.append(head);
-  li.append(el('p', 'mq-v', v.kinds.map((k) => KINDS[k] || k).join(' · ')));
-  li.append(el('p', 'mq-meta', 'Seen ' + day(v.seen_on) + ' · sent ' + day(v.created_at) + ' · shown until ' + day(v.until)
+  li.append(el('p', 'mq-v', v.kinds.map((k) => k === 'temp' ? v.temp + ' °C measured' : KINDS[k] || k).join(' · ')));
+  li.append(el('p', 'mq-meta', 'Seen ' + day(v.seen_on) + (v.part ? ' (' + v.part + ')' : '') + ' · sent ' + day(v.created_at) + ' · shown until ' + day(v.until)
     + (v.confirmations ? ' · confirmed ' + v.confirmations + (v.confirmations === 1 ? ' time' : ' times') + ', last ' + day(v.confirmed_on) : '')
     + (v.verified ? ' · verified: ' + v.verified : '')));
   if (v.text) li.append(el('p', 'mq-text', v.text));
@@ -221,11 +225,12 @@ function card(r, kind) {
   const head = el('p', 'mq-head'), a = el('a', null, names[r.spot] || r.spot);
   a.href = SITE + 'spot/' + encodeURIComponent(r.spot) + '/'; a.target = '_blank'; a.rel = 'noopener';
   head.append(a); li.append(head);
-  li.append(el('p', 'mq-v', r.again ? 'Would swim here again' : 'Would not swim here again'));
+  li.append(el('p', 'mq-v', (r.stars ? r.stars + ' of 5 stars for the place · ' : '') + (r.again ? 'Would swim here again' : 'Would not swim here again')));
   li.append(el('p', 'mq-meta', (r.name ? 'Shown as ' + r.name : 'No name given') + ' · swam ' + day(r.swam_on) + ' · sent ' + day(r.created_at)
     + (r.published_at ? ' · published ' + day(r.published_at) : '')));
-  li.append(r.text ? el('p', 'mq-text', r.text) : el('p', 'mq-meta', 'No words: only the yes or no.'));
+  li.append(r.text ? el('p', 'mq-text', r.text) : el('p', 'mq-meta', 'No words.'));
   if (r.photos.length) { const box = el('div', 'mq-pics'); li.append(box); r.photos.forEach((_, n) => photo(r, n, box)); }
+  if (r.check) li.append(el('p', 'mq-reports', 'May say the water was clean or safe, or made someone ill: read it for that before publishing.'));
   if (kind === 'reported') li.append(el('p', 'mq-reports', 'Reported as ' + r.reasons.map((x) => REASONS[x] || x).join(', ')));
   const acts = el('div', 'actions');
   const button = (label, action, primary) => {

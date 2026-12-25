@@ -16,6 +16,8 @@ from pathlib import Path
 
 import segno
 
+from dipcast import spill_forecast
+
 TEMPLATE = Path(__file__).parent / "site" / "sign.html"
 SLOT = re.compile(r"\{\{(\w+)\}\}")
 # What a sign says about the data behind the forecast it points to. It shows none of that data, so it
@@ -25,6 +27,11 @@ SLOT = re.compile(r"\{\{(\w+)\}\}")
 CREDIT = "SwimSignal is independent: not run by or connected with the Environment Agency or any water company. Data credits: {terms}"
 # A spot from OpenStreetMap shows OpenStreetMap's data (its name and position), so its sign carries the
 # notice ODbL 4.3 asks for, as the spot's page does (build_site.OSM_CREDIT, the terms' "Swim spot locations").
+# The line under the name, and what a scan opens. A place with no monitored overflow upstream has no forecast, so its sign
+# must not promise one, nor leave "none found" standing alone, which reads as clean water (25 December 2026).
+WHAT = "A five-day pollution risk forecast for this spot, from the water companies' live sewage-overflow data and rainfall forecasts."
+WHAT_NONE = ("SwimSignal has no pollution forecast here: it found no monitored storm overflow upstream. "
+             "Other risks apply: algae, wildlife, runoff and bathers.")
 OSM_CREDIT = "Location © OpenStreetMap contributors, ODbL 1.0: openstreetmap.org/copyright."
 
 
@@ -67,9 +74,14 @@ def credit(spot: dict, root: str) -> str:
 def sign_page(spot: dict, root: str, mark: str, template: str | None = None) -> str:
     """The sign's page for one spot, from sign.html. `mark` is the brand mark's inline SVG (build_site.MARK)."""
     url = page_url(root, spot["id"])
+    none = spill_forecast.none_here(spot)
     slots = {
         "name": escape(spot["name"]),
         "mark": mark,
+        "what": escape(WHAT_NONE if none else WHAT, quote=False),
+        "scan": "Scan for this spot's page" if none else "Scan for the forecast",
+        "opens": "the spot's page, which says what is known there" if none else "the spot's forecast, which is updated several times a day",
+        "screen": "shows the same facts as the page" if none else "shows the forecast",
         "qr": qr_inline(url),
         # A line break may fall after "spot/", where a long id would otherwise break mid-word.
         "short": escape(short(url)).replace("/spot/", "/spot/<wbr>", 1),

@@ -22,7 +22,7 @@
 export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'embed'];
 const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
-export const WRITE_CAP = 300;     // KV writes a UTC day for this Worker (README, "Writes")
+export const WRITE_CAP = 600;     // KV writes a UTC day for this Worker (README, "Writes")
 export const MAX_SPOTS = 1000;    // distinct spots a day's record keeps counts for; the totals go on past it
 export const FLUSH_MS = 5000;
 const MAX_BODY = 300;             // bytes; a real one is under 60

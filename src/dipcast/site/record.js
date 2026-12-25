@@ -106,8 +106,9 @@ const Record = (() => {
     // model learned from (forecast_log: warning_table.by_company).
     const C = W.by_company || [], own = C.find(r => r.company === W.trained_on), rest = C.filter(r => r !== own);
     const sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), hits = rest.reduce((a, r) => a + r.hits, 0);
-    if (own && W.hits) t += ` ${own.hits} of the ${W.hits} warnings that came true were at ${esc(own.company)}, the one company the spill model learned from.`
-      + (sp ? ` At the other companies it warned of ${pct(hits / sp)} of the spills.` : '');
+    if (own && W.hits) t += ` ${own.hits} of the ${W.hits} warnings that came true were at ${esc(own.company)}${W.live_status ? '' : ', the one company the spill model learned from'}.`
+      + (sp ? ` At the other companies it warned of ${pct(hits / sp)} of the spills.` : '')
+      + (W.live_status ? " The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's live readings are complete, forecasts for today and the next four days use a model that learned from all nine English water companies." : '');
     if (W.n_days < 14) t += ` That is too few days to judge across different weather.`;
     return t;
   }
@@ -220,9 +221,11 @@ const Record = (() => {
       const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
       // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
       // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
+      // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
       // A build before the field: words true of both.
       const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
-        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.'}[s.flood_alerts_search]
+        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
+        outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
         || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
       add('Flood alerts', fl.length ? [...fl.map(f => `${esc(f.severity)} in force here: ${esc(f.area)}.`), others].filter(Boolean).join(' ') + ' A separate hazard, not part of the pollution level.'
         : rest ? others : none,

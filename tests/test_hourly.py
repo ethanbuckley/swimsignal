@@ -39,11 +39,26 @@ class Files:
 
 def test_every_figure_of_an_hour_comes_from_one_model():
     doc = h.fetch([(A["lat"], A["lon"]), (B["lat"], B["lon"])], NOW, Files())
-    assert doc["coarse_from"] == 39 and doc["hours"] == 144 and len(doc["cells"]) == 2      # the gust and rain of hour 39 are hour 40's
+    assert doc["coarse_from"] == 39 and doc["hours"] == 144 and len(doc["cells"]) == 2      # the rain of hour 39 is hour 40's
     c = next(iter(doc["cells"].values()))
     assert set(c["wind"][:39]) == {36} and set(c["wind"][39:]) == {72}      # metres a second to km/h
     assert set(c["rain"][:39]) == {10.0} and set(c["rain"][39:]) == {20.0}
     assert c["uv"][38] == 10.0 and set(c["uv"][39:]) == {None} and c["chance"][60] is None
+
+
+def test_the_gust_is_the_winds_own_hour_and_the_rain_is_the_hour_after():
+    """The files' gust goes with the wind of the same time. Read an hour late, it was below the wind as the wind rose."""
+    class Rising(Files):
+        def open(self, path):
+            first, start = int(path.split("/")[-1][6:-3]) * 70, self.start
+
+            class F:
+                def __getitem__(_, at):
+                    return np.arange(first, first + 70)[at[2]].astype(float) - start
+            return F()
+    c = next(iter(h.fetch([(A["lat"], A["lon"])], NOW, Rising())["cells"].values()))
+    assert c["gust"] == c["wind"] == [round(3.6 * k) for k in range(h.HOURS)]
+    assert c["rain"] == [float(k + 1) for k in range(h.HOURS)]
 
 
 def test_too_few_hours_is_a_failed_answer():

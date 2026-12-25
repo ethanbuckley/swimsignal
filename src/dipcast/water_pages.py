@@ -22,7 +22,7 @@ from html import escape, unescape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, tide_gauge,
+from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, spill_forecast, tide_gauge,
                      tide_stream, typical, wales, wavenet)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
@@ -35,6 +35,7 @@ TAG = re.compile(r"<[^>]+>")
 
 # Official advice past its expiry says so, as on the coverage page (its script, the same two lines): a page can be
 # read long after the build that wrote it.
+MARKS = '<link rel="stylesheet" href="preview/marks.css"><script src="preview/marks.js"></script>'
 EXPIRY_SCRIPT = ("<script>for (const a of document.querySelectorAll('[data-advice-expires]')) "
                  "if (Date.now() >= Date.parse(a.dataset.adviceExpires)) "
                  "a.textContent = 'This EA advice has expired; check the official profile';</script>")
@@ -111,18 +112,29 @@ TRIAL_WORDS = ("SwimSignal's Scottish places are a trial: checked on Scottish Wa
 NOT_FORECAST, FORECAST, TRIAL_FORECAST = "not forecast by SwimSignal", "forecast by SwimSignal", "trial forecast by SwimSignal"
 
 
-def opening(nation: str, site: dict, place: dict | None = None) -> list[str]:
+def opening(nation: str, site: dict, place: dict | None = None, sea: bool = False) -> list[str]:
     """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
     this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
-    no level is given, since a level changes by the day and this page is written once a build."""
+    no level is given, since a level changes by the day and this page is written once a build. sea: the page shows waves
+    and wind ahead (coast_hours.py), so the words say which forecast is missing, and its fold says whose each part is."""
     n = NATIONS[nation]
     kind = "Bathing water" if designated(nation, site) else "Monitored water"
     below = (f'Below is what {escape(n["agency"])} publishes for it, with dates, and any line SwimSignal has worked out '
              'itself, which says so. None of it is a forecast or a test of today\'s water: check the official page and '
              'the signs at the water before you swim.')
+    if sea and not place:   # short, with the official page's link in it (water_tiles.main leaves out the line for one)
+        return [f'<p class="dateline">{kind} in {escape(n["place"])}</p>',
+                f'<p class="official">SwimSignal makes no pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
+                f'{escape(n["official"])}</a> and the signs before you swim.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
+    if spill_forecast.none_here(place):   # listed, with a page of its own, and nothing to forecast there (Loch Morlich)
+        return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
+                '<p>SwimSignal has a page for this water, '
+                f'<a href="spot/{escape(place["id"], quote=True)}/">{escape(place["name"])}</a>, but no pollution forecast: '
+                'it found no monitored storm overflow upstream. Other risks apply: algae, wildlife, runoff and bathers.</p>',
+                f'<p>{below}</p>']
     trial = place.get("trial") == "scotland"
     return [f'<p class="dateline">{kind} in {escape(n["place"])} · {TRIAL_FORECAST if trial else FORECAST}</p>',
             '<p>SwimSignal forecasts this water. The pollution risk for the next five days is on its page, '
@@ -427,7 +439,8 @@ def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], place
                if p.get("id") not in own and _number(p.get("lat")) and _number(p.get("lon")))
     w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
     return {"at": at,
-            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"])),
+                       **({"none": True} if spill_forecast.none_here(p) else {})}
                       for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
             "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
                        for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
@@ -444,9 +457,11 @@ def near_html(near: dict | None) -> list[str]:
         out.append(f'<p><a href="?view=map#at={lat:.4f},{lon:.4f}">See this water on the map</a>, with the places '
                    'SwimSignal forecasts and the other bathing waters around it.</p>')
     if near["spots"]:
-        out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
+        # A place listed with no forecast (spill_forecast.none_here) is named as one, so the line promises it nothing.
+        out += [f'<p>The nearest rivers and lakes {"on SwimSignal" if any(p.get("none") for p in near["spots"]) else "SwimSignal does forecast"}. '
+                'Each forecast is the pollution risk for the next five days.</p>',
                 '<ul class="lines">' + "".join(
-                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}</li>'
+                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}{" (no forecast)" if p.get("none") else ""}</li>'
                     for p in near["spots"]) + '</ul>']
     if near["waters"]:
         out += ['<p>Other bathing waters SwimSignal does not forecast, each with its own page of official records.</p>',
@@ -467,6 +482,12 @@ HISTORY_KEYS = {"england": ("england_coast", "coast"), "wales": ("wales", "wales
 
 
 IE_LINES = {500: 185, 900: 330}   # the "sufficient" standard's intestinal enterococci line beside its E. coli one
+
+
+def _dot_said(x: dict, key: str, qkey: str) -> str:
+    """A sample's dot in words, for the label over it (preview/marks.js): "14 Jul 2025: under 10 per 100 ml"."""
+    limit = {"<": "under ", ">": "over "}.get(x.get(qkey), "")
+    return f'{date.fromisoformat(x["t"][:10]):%-d %b %Y}: {limit}{x[key]:,.0f} per 100 ml'
 
 
 def _chart(pts: list[dict], years: list[int], line: int | None, key: str, qkey: str, name: str) -> tuple[str, int]:
@@ -498,14 +519,14 @@ def _chart(pts: list[dict], years: list[int], line: int | None, key: str, qkey: 
                  f'<text x="{left - 4}" y="{yv(v) + 4:.1f}" class="{tcls}">{label}</text>')
     for x in pts:
         px, py = xy(x)
-        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get(qkey) else "wf-dot"}"/>')
+        g.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.5" class="{"wf-lim" if x.get(qkey) else "wf-dot"}" data-say="{_dot_said(x, key, qkey)}"/>')
     over = sum(1 for x in pts if isinstance(line, int) and x.get(qkey) != "<" and (x[key] >= line if x.get(qkey) == ">" else x[key] > line))
     lim = sum(1 for x in pts if x.get(qkey))
     span = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
     count = f"{len(pts):,} sample{'s' if len(pts) != 1 else ''}"
     label = (f"{name} samples, {span}: {count}" + (f", {over:,} over {line:,} per 100 ml" if isinstance(line, int) else "")
              + (f", {lim:,} given only as a limit" if lim else "") + ".")
-    return f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>', lim
+    return f'<svg viewBox="0 0 {w} {h}" role="img" data-marks="xy" aria-label="{escape(label, quote=True)}">{"".join(g)}</svg>', lim
 
 
 def samples_figure(samples: list[dict] | None, line: int | None, href: str = "", total: str = "") -> list[str]:
@@ -652,18 +673,25 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
     url, now = f"{root}{path(site)}", now or datetime.now(UTC)
     t, desc = title(nation, site), description(nation, site, snapshot, now)
     # A water's page is tiles (water_tiles.py: England 11 December 2026, the other four directories the same day).
-    from dipcast import water_tiles
+    from dipcast import coast_hours, water_tiles
     tiled = nation in water_tiles.TILED
     main = (water_tiles.main(nation, site, snapshot, near, history, now, at, place) if tiled
             else framed(body(nation, site, snapshot, near, history, now, at, place), path(site)))
     slots = {"title": escape(t), "mark": mark, "description": escape(desc), "body": main,
-             "head": water_tiles.HEAD if tiled else "",
+             "head": (water_tiles.HEAD if tiled else "") + (coast_hours.STYLE if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_HEAD if "data-weather=" in main else ""),
              "canonical": f'<link rel="canonical" href="{escape(url)}">' if root else "",
              "share": (share_tags(f"{t} · SwimSignal", desc, url, root) + structured_data(nation, site, url, at, t, now, root)) if root else "",
-             "script": (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
+             # The figures on its drawings under a pointer (preview/marks.js): before the scripts that draw.
+             "script": (MARKS if any(k in main for k in ("data-marks=", 'id="by-the-hour"', "data-weather=")) else "")
+             + (EXPIRY_SCRIPT if "data-advice-expires" in main else "")
              + (tide_stream.SCRIPT if "data-ts=" in main else "")
              + (DAY_SCRIPT if "data-day=" in main or "data-sea=" in main else "") + (water_tiles.SCRIPT if tiled else "")
-             + (wildlife_script() if 'class="wl-map"' in main else "")}
+             + (SAVE_SCRIPT if "data-save-water=" in main else "")
+             + (coast_hours.SCRIPT if 'id="by-the-hour"' in main else "")
+             + (coast_hours.WEATHER_SCRIPT if "data-weather=" in main else "")
+             + (wildlife_script() if 'class="wl-map"' in main else "")
+             + (water_tiles.TODAY_SCRIPT if 'id="today-slot"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
     missing = set(SLOT.findall(html)) - slots.keys()
     if missing:
@@ -685,6 +713,7 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
     and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
     and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
+    from dipcast import coast_hours
     out = []
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
@@ -696,13 +725,34 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
             row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
                     1 if guard and guard["here"] else 0]
         out.append(row)
-    return {"waters": out}
+    waves = coast_hours.daily(datetime.now(UTC))   # with its days' dates, so a kept copy never passes for today's
+    return {"waters": out, **({"waves": waves} if waves else {})}
+
+
+# Saving a water (22 December 2026): the page's own button, kept in this browser under SAVED_KEY as [[id, name], ...],
+# the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
+# alert service when alerts are on: these waters have no forecast, so no alert.
+SAVED_KEY = "swimsignal.waters"
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+               '<span class="small" role="status"></span></p>')
+SAVE_SCRIPT = """<script>(() => {
+  const b = document.querySelector('[data-save-water]'); if (!b) return;
+  const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
+  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  try { localStorage.getItem(KEY); } catch (e) { return; }
+  b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    catch (e) { said.textContent = 'This browser is not keeping site data.'; }
+    show(); });
+  addEventListener('storage', show); show(); b.parentNode.hidden = false;
+})();</script>"""
 
 
 HUB_TITLE = "Bathing waters in the UK and Ireland"
 
 
-def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
+def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: str = "") -> str:
     """water/index.html: every water with a page, by nation and A-Z, as plain links. Names only: no rating and no
     level, which would go stale in a search result. Where two waters share a name the county, if any, is added."""
     by: dict[str, list[dict]] = {}
@@ -740,6 +790,7 @@ def hub_page(directories: dict, written: set[str], mark: str, root: str) -> str:
 notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
 <nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
 {"".join(groups)}
+{extra}
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>

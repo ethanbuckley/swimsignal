@@ -183,3 +183,37 @@ That the page's figure, a one-day forecast, does as well is inferred (the QUID s
 - The Mac job makes the daily wave file and keeps the dated copies Part 2 needs, once Ethan adds two paths to its
   clone ([SEA-TEMP-DAILY-FETCH](SEA-TEMP-DAILY-FETCH.md), "The wave file"). Every day before he does is a day Part 2
   does not have; the gate is 30 files by 31 January.
+
+### Note, 22 December 2026: the hourly section does not read Part 2
+
+`DIPCAST_COAST_HOURS` ([COAST-HOURS](COAST-HOURS-2026-12.md)) can show tomorrow's waves before Part 2 is read. It rests on a
+different check, of past runs from March 2025 to November 2026. The forecasts saved from 16 December 2026 to 31 January 2027
+have not been compared with any buoy. Part 2 stays shut until 16 February 2027, and if it fails, tomorrow comes off.
+
+### Amendment, 25 December 2026: where Part 2's saved forecasts come from
+
+Written before any forecast of these days was compared with any buoy. Part 2's days, rows, gate, conditions, seed and read date
+do not change. Only the source of the dated files does.
+
+- **As stated on 15 December:** the Mac job's dated copies. **What happened:** there are none. The folder they were to go in does
+  not exist, and `waves.json` never reached the release.
+- **Now:** `scripts/waves_check/from_archive.py` makes the same files from the Met Office's open archive of its shelf-sea runs
+  ([registry page](https://registry.opendata.aws/met-office-nws-ocean/)), a two-year rolling store that needs no login and has no charge.
+- **Correction.** The statement says "Past forecast runs are not kept" and that nothing but saved copies can answer Part 2. That
+  is true of Copernicus's own store. The Met Office, which runs the model for Copernicus, does keep each run as it was issued.
+- **Is it the same forecast?** Yes, for the run of 25 December 2026, checked that evening while Copernicus's store still held
+  it. All 2,424 day figures (404 points, six days) are the same in both. Other runs could not be compared, because Copernicus
+  no longer has them.
+- **Is it as issued?** Each run's files are dated by the archive at about 08:00 UTC on the run's own day.
+- **Which run.** The file for day d holds the run that started at 00:00 UTC on day d - 1. That is the newest a job at 06:30 UK time
+  could have had, and it is what Part 2 stated.
+- **Days in hand:** the files for 16 to 25 December were made on 25 December, each with all 368 beaches and 36 buoys. The rest
+  can be made at any time before the read, so nothing has to run each day. All 47 files take about 3.3 GB of reads.
+- **The risk** is that the archive closes or drops days early. A day with no run gets no file, and the script says so.
+- **Licence:** the archive is CC BY-SA 4.0, not Copernicus's licence. The files carry its credit. They are for the check only: the
+  site's own figures still come from Copernicus.
+
+What is already known: `docs/COAST-HOURS-2026-12.md` reports a check of past runs from March 2025 to November 2026 at the same
+buoys, where tomorrow passed and the day after narrowly missed. Part 2 asks the question again on days nobody has scored.
+
+    uv run --with h5py --with fsspec --with aiohttp python scripts/waves_check/from_archive.py --first 2026-12-16 --last 2027-01-31 --out DIR

@@ -68,6 +68,8 @@ const PAGES = [
   ['preview/?spot=thames-henley', '#swam', 'journal'],
   // Save pressed on a built page while the forecast is still loading (21 Dec 2026): the press was lost without a word.
   ['preview/?spot=thames-henley', '[data-do="keep"]', 'early-save'],
+  ['preview/', '#q', 'early-type'],
+  ['preview/', '[data-do="locate"]', 'early-press'],
   // The redesign's Plan a swim, typed into a letter at a time (17 Dec 2026): the field keeps its width and the towns
   // that match are listed under it, never beside it (they had taken a column of the form's grid from 620 px, so the
   // field went from 630 to 133 px wide as a name was typed); a town picked draws the plan from it.
@@ -128,13 +130,15 @@ const send = (method, params = {}, sessionId) => new Promise(r => { const i = ++
   browser.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Henley's page as the build writes it (scripts/prerender_preview.js), for early-save.
+// Henley's page and Home as the build writes them (scripts/prerender_preview.js), for early-save, early-type and early-press.
 const built = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-built-'));
 fs.cpSync(DATA, path.join(built, 'data'), { recursive: true });
-const HENLEY_BUILT = fs.readFileSync(path.join(SITE, 'preview/index.html'), 'utf8')
-  .replace(/<div id="app">[\s\S]*?<\/main><\/div>/, () => `<div id="app" data-built>${createRequire(import.meta.url)('../scripts/prerender_preview.js').prerender(built).spots['thames-henley']}</div>`);
+const PRE = createRequire(import.meta.url)('../scripts/prerender_preview.js').prerender(built);
+const asBuilt = html => fs.readFileSync(path.join(SITE, 'preview/index.html'), 'utf8').replace(/<div id="app">[\s\S]*?<\/main><\/div>/, () => `<div id="app" data-built>${html}</div>`);
+const HENLEY_BUILT = asBuilt(PRE.spots['thames-henley']), HOME_BUILT = asBuilt(PRE.home);
 fs.rmSync(built, { recursive: true, force: true });
-if (!HENLEY_BUILT.includes('data-built')) throw new Error('early-save: the built page was not made');
+if (![HENLEY_BUILT, HOME_BUILT].every(h => h.includes('data-built') && !h.includes('undefined</div>'))) throw new Error('early-save: the built page was not made');
+const EARLY = { 'early-save': HENLEY_BUILT, 'early-type': HOME_BUILT, 'early-press': HOME_BUILT };
 
 const failures = [];
 for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
@@ -149,9 +153,9 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       if (m.method === 'Fetch.requestPaused') { const u = new URL(m.params.request.url);
         if (saved === 'plan-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
-        if (saved === 'early-save' && u.pathname === '/preview/') { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
-          responseHeaders: [{ name: 'Content-Type', value: 'text/html' }], body: Buffer.from(HENLEY_BUILT).toString('base64') }, s); return; }
-        if (saved === 'early-save' && u.pathname.endsWith('/data/spots-lite.json')) { held = m.params.requestId; return; }   // let go once Save is pressed
+        if (EARLY[saved] && u.pathname === '/preview/') { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: 'text/html' }], body: Buffer.from(EARLY[saved]).toString('base64') }, s); return; }
+        if (EARLY[saved] && !held && u.pathname.endsWith('/data/spots-lite.json')) { held = m.params.requestId; return; }   // let go once the page is used
         requests.push({ url: m.params.request.url, method: m.params.request.method, body: m.params.request.postData || '' });
         if (saved === 'nx-advice' && u.pathname.endsWith('/data/spots-lite.json')) { send('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(ADVISED).toString('base64') }, s); return; }
@@ -221,6 +225,20 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       for (let t = 0; t < 40 && !(after && after.kept); t++) { await sleep(100);
         after = await ev(`({ kept: localStorage.getItem('dipcast.saved'), pressed: (document.querySelector('[data-do="keep"]') || document.body).getAttribute('aria-pressed') })`); }
       if (!after || after.kept !== '["thames-henley"]' || after.pressed !== 'true') errors.push(`Save pressed early, once the forecast is read: ${JSON.stringify(after)}`);
+    }
+    if (shown && (saved === 'early-type' || saved === 'early-press')) {
+      const ev = async expression => (await send('Runtime.evaluate', { returnByValue: true, expression }, s)).result?.result?.value, type = saved === 'early-type';
+      for (let t = 0; t < 40 && !held; t++) await sleep(100);
+      await send('Emulation.setFocusEmulationEnabled', { enabled: true }, s);   // else a tab behind another gets no focus events
+      if (!held) errors.push(`${saved}: the forecast was never asked for`);
+      await ev(type ? `(() => { const q = window.__q = document.getElementById('q'); q.focus(); q.value = 'Henley'; q.dispatchEvent(new Event('input', { bubbles: true })); })()`
+        : `(() => { window.__asked = 0; navigator.geolocation.getCurrentPosition = () => { window.__asked++; }; document.querySelector('[data-do="locate"]').click(); })()`);
+      await send('Fetch.continueRequest', { requestId: held }, s);
+      const want = type ? `document.activeElement === window.__q && window.__q.value === 'Henley' && /Henley/.test((document.querySelector('#results .nx-row') || {}).textContent || '')` : 'window.__asked === 1';
+      let ok = false; for (let t = 0; t < 40 && !ok; t++) { await sleep(100); ok = await ev(want); }
+      if (!ok) errors.push(`${saved}: lost once the forecast was read`);
+      if (type) { await ev(`(() => { const q = window.__q; q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); q.blur(); })()`); await sleep(600);
+        if (!await ev(`!document.querySelector('.home.searching') && !window.__q.isConnected && document.getElementById('q').value === ''`)) errors.push('early-type: Home did not come back once the field was left empty'); }
     }
     if (shown && saved === 'blocked') {
       const tile = async () => (await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const h = document.getElementById('alerts-h'), t = h && h.closest('section');
@@ -384,9 +402,9 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         const ans = document.querySelector('.nx-answer'), best = ans.querySelector('.nx-best h3').textContent, tag = ans.querySelector('.nx-tag').textContent;
         if (/Henley/.test(best)) return 'a place under advice against bathing is the first suggestion';
         if (!/^(Nearest|Lowest)/.test(tag)) return 'the first suggestion does not say what it was ranked on: ' + tag;
-        const offered = [...ans.querySelectorAll('.nx-list')].filter(l => !/Under official advice/.test((l.previousElementSibling || {}).textContent || ''));
+        const offered = [...ans.querySelectorAll('.nx-list')].filter(l => !/Swimming advised against or not permitted/.test((l.previousElementSibling || {}).textContent || ''));
         if (offered.some(l => /Henley/.test(l.textContent))) return 'a place under advice against bathing is offered as plan B or within reach';
-        const apart = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
+        const apart = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Swimming advised against or not permitted');
         const row = apart && apart.nextElementSibling;
         if (!row || !/Henley/.test(row.textContent) || !row.querySelector('.nx-notice.restricts')) return 'the place under advice is not listed with its advice';
         const map = document.querySelector('.nx-tabs a[href*="view=map"]'), go = ans.querySelector('[data-do=plan-map]');
@@ -406,7 +424,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         // Safari on an iPhone zooms the page in on a control under 16 px, and leaves it zoomed (17 Dec 2026).
         const small = [...document.querySelectorAll('main input, main select')].filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16);
         if (small.length) return 'controls under 16 px, which Safari zooms to: ' + small.map(e => e.id || e.tagName).join();
-        return /Only beaches and sea/.test((document.querySelector('.kind-on') || {}).textContent || '') || 'the plan does not say it shows only beaches and sea'; })()` }, s);
+        const on = [...document.querySelectorAll('[data-do="plan-kind"][aria-pressed="true"]')].map(b => b.dataset.kind).join(); return on === 'sea' || 'the pressed kind of water is not Beaches: ' + (on || 'none'); })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));
     }
     if (shown && saved === 'plan-advice') {
@@ -414,8 +432,8 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
         if (!ans) return 'no answer drawn';
         const offered = [...ans.querySelectorAll('.bet .bet-h a, h3 + ul.also:not(.advised) li > a')].map(a => a.getAttribute('href'));
         if (offered.some(h => h.includes('thames-henley'))) return 'Henley, under advice, is suggested: ' + offered.join();
-        const h3 = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Under official advice');
-        if (!h3) return 'no "Under official advice" list';
+        const h3 = [...ans.querySelectorAll('h3')].find(h => h.textContent === 'Swimming advised against or not permitted');
+        if (!h3) return 'no "Swimming advised against or not permitted" list';
         const li = [...h3.nextElementSibling.querySelectorAll('li')].find(l => l.querySelector('a[href*="thames-henley"]'));
         return (li && /Official advice:/.test(li.textContent)) || 'Henley is not listed with its advice'; })()` }, s);
       const v = r.result?.result?.value; if (v !== true) errors.push(String(v));

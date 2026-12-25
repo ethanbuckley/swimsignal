@@ -131,8 +131,8 @@ to about 230 a day: its README) and the river-shadow logger (24 to 49 a day). Tw
    one write, not three. The flush runs under `ctx.waitUntil`, so the instance stays alive until it is written. This
    also keeps writes to the one key under KV's limit of one a second in most cases; a refused write is kept in
    memory and goes with the next flush from that instance.
-2. **A daily cap.** The day's record counts its own writes. At `WRITE_CAP` (300) no more are made that UTC day, and
-   GET reports the day as `"capped": true`: its totals are then a floor. 300 leaves the other Workers about 700.
+2. **A daily cap.** The day's record counts its own writes. At `WRITE_CAP` (600) no more are made that UTC day, and
+   GET reports the day as `"capped": true`: its totals are then a floor. 600 leaves the other Workers about 400. It was 300 until December 2026.
 
 Batching alone could not guarantee the limit, since a busy day could spread over many instances; the cap alone
 would waste writes on single events. At about 60 visits a day (the strategy review, 6 Nov 2026), expect tens of
@@ -156,7 +156,7 @@ curl -s -H "Authorization: Bearer $READ_TOKEN" \
 
 ```json
 {"events": ["spot", "day", "save", "plan", "alerts", "dayalert", "lowalert", "logswim", "feed", "search", "mapday"],
- "write_cap": 300, "timezone": "UTC",
+ "write_cap": 600, "timezone": "UTC",
  "days": [{"date": "2026-11-10", "counts": {"spot": 41, "day": 9, "save": 3, "plan": 2, "alerts": 0, "dayalert": 1,
            "lowalert": 0, "logswim": 2, "feed": 4, "search": 3, "mapday": 5},
            "spots": {"wharfe-ilkley": {"spot": 5, "day": 2}}, "writes": 12, "capped": false}]}

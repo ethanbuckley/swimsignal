@@ -67,7 +67,7 @@ test('the marks stay hidden; hidden words read the other days, and the shown day
 });
 
 test("the words sit inside the card's link, after its marks, in the site's visually hidden class", () => {
-  assert.match(JS, /<span class="row-sub">\$\{esc\(\[r\.said, r\.water \|\| \(r\.said \? '' : r\.area\)\]\.filter\(Boolean\)\.join\(' · '\)\)\}<\/span><\/span>\$\{week\(r\)\}<\/a>`;/);
+  assert.match(JS, /<span class="row-sub">\$\{esc\(\[r\.said, r\.water \|\| \(r\.said \? '' : r\.area\)\]\.filter\(Boolean\)\.join\(' · '\)\)\}<\/span><\/span>\$\{r\.restricts \? '' : week\(r\)\}<\/a>`;/);
   assert.match(CSS, /^\.sr \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}$/m,
     'out of the layout, so the card does not move');
   assert.doesNotMatch(CSS, /\.week \.sr|\.row > \.sr|\.row \.sr/, 'no style of its own');

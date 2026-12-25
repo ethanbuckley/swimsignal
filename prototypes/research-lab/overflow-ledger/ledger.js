@@ -13,7 +13,7 @@
   const title = s => s == null ? 'Name not given' : String(s).replace(/\//g, ' ').replace(/\s+/g, ' ').trim();
   const plural = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
-  let doc, rows, spots;
+  let doc, rows, spots, HERE = -1;   // HERE: the spot the address asked for, when the ledger holds it
   const state = { sort: 'weight_sum', all: false };
   const SORTS = [['weight_sum', 'Summed weight'], ['n', 'Overflows traced'], ['top_share', "Largest one's share"]];
 
@@ -65,7 +65,7 @@
     const el = $('overview');
     LAB.loadOutline('../').then(() => {
       LAB.drawMap(el, rows.filter(r => r.lat != null).map(r => ({ id: r.site_id, lat: r.lat, lon: r.lon, name: '', mark: '<circle r="1.6" class="lg-dot"/>' })), { inert: true });
-      $('overview-cap').textContent = `Every monitored overflow the model traces to a listed spot, ${num(rows.length, 0)} dots. Unnamed here: section 4 and exhibit 2 name them place by place. Map: ${LAB.credit()}.`;
+      $('overview-cap').textContent = `Every monitored overflow the model traces to a listed spot, ${num(rows.length, 0)} dots. Unnamed here: the catchment table below names them. Map: ${LAB.credit()}.`;
     }).catch(() => { el.hidden = true; });
   }
 
@@ -122,7 +122,7 @@
           + `<td class="n">${num(r.weight_sum, 2)}</td></tr>`;
       }).join('') + '</tbody></table>';
     $('grid-key').innerHTML = '<span><i class="sw w1"></i>darker: a larger weight</span><span><i class="sw gap"></i>not traced to this spot</span>';
-    const first = doc.spots[g.spots[0]];
+    const first = doc.spots[g.spots.includes(HERE) ? HERE : g.spots[0]];   // the address keeps the spot it asked for
     $('group-live').innerHTML = g.spots.map(s => `<a href="${LAB.spotURL(doc.spots[s].id)}">Today's forecast for ${esc(doc.spots[s].name)}</a>`).join(' · ');
     try { history.replaceState(null, '', '#spot=' + encodeURIComponent(first.id)); } catch (e) { /* a file: page */ }
   }
@@ -150,6 +150,7 @@
         ? `That spot is not in this ledger, made ${LAB.day(doc.source_export.made)}. Showing the Wharfe above Ilkley instead.`
         : `The model traces no monitored overflow to ${doc.spots[si].name}. Showing the Wharfe above Ilkley instead.`;
     }
+    HERE = hit ? si : -1;
     $('group').onchange = () => { $('group-status').textContent = ''; grid(); };
   }
 
@@ -159,5 +160,9 @@
     if (d.schema !== 'swimsignal.overflow-ledger' || String(d.version).split('.')[0] !== '1') throw new Error('an unknown file version');
     doc = d; rows = build(d); spots = bySpot();
     front(); overview(); controls(); spotTable(); untraced(); shared(); grid();
+    const s = spots[HERE];
+    if (s && s.n) LAB.atPlace({ id: s.id, name: s.name, title: 'How much of this forecast rests on one overflow?', sections: ['s-group'],
+      say: s.n === 1 ? 'All of it: the model traces one overflow here.' : `The largest of the ${s.n} overflows traced here has ${pct(s.top_share)} of the weighting.`,
+      limit: 'This describes the model. Nobody has measured how much each overflow adds to pollution here.' });
   }).catch(err => LAB.failed($('front-answer'), err));
 })();

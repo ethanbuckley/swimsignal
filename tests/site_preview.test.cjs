@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -64,7 +64,7 @@ test('nothing is called safe or clean, and no em-dash is written', () => {
   const NOT_CLEAN = 'so no alert does not mean the water is clean';
   assert.ok(LIVE.includes(NOT_CLEAN) && JS.includes(NOT_CLEAN));
   for (const [name, text] of [['index.html', PAGE], ['app.js', JS], ['model.js', MODEL], ['preview.css', CSS], ['map.js', MAP], ['alerts.js', ALERTS], ['host.js', HOST], ['river.js', RIVER]]) {
-    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
+    assert.doesNotMatch(text.replace(/env\(safe-area-inset-(top|bottom|left|right)\)/g, '').split(NOT_CLEAN).join(''), /\b(safe|clean|safely|cleaner)\b/i, name);   // in push's consent and email's
     assert.doesNotMatch(text, /—/, name);
   }
   assert.match(JS, /not a safety check/);
@@ -94,6 +94,9 @@ test('the level, the modelled score and the missing coverage are three things', 
   assert.deepEqual(a.why, ['Rated poor, so every day here is at least high risk.']);
   assert.equal(a.act, L.POOR_ACTION);
   assert.equal(by('level').value, 'High risk');
+  assert.equal(M.setApart(led), "The level shown is high, set by the Environment Agency's rating: poor for 2025.", 'the tile says why its score and the level differ');
+  const plain = spot(ALL);
+  assert.equal(M.setApart(M.ledger(plain, SAT, data([plain]), NOW)), '', 'nothing to say where the score sets the level');
   assert.match(by('level').lines[0], /^Set by the Environment Agency's rating: poor for 2025/);
   assert.equal(by('spill').value, '20 of 100'); assert.equal(by('spill').word, 'moderate');
   assert.match(by('spill').lines[0], /^On its own: moderate risk\. The poor rating raises the level to high risk\./);
@@ -220,7 +223,7 @@ test('search finds bathing waters outside the forecast by name, and shows them w
   // The page lists them as plain links under their own heading: no level word, no level class.
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
   const block = src.slice(src.indexOf('const outside ='), src.indexOf('// A postcode that is not in the file'));
-  assert.match(block, /Bathing waters SwimSignal does not forecast/);
+  assert.match(block, /Bathing waters with no pollution forecast/);
   assert.match(block, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/);
   assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
 });
@@ -728,7 +731,7 @@ test('the spill map is the live site\'s own script, asked for only when its plac
   // The script draws the tile and the map; the page gives it a place, the map's library and the page's own tiles.
   assert.match(JS, /plumeStyle\(document\); el\.classList\.add\('on'\); el\.innerHTML = plumeTile\(s, doc, replay, gen, now\(\)\); mine\.map = plumeBind\(el, s, doc, replay, trace, gen\);/);
   for (const f of ['plumeStyle', 'plumeTile', 'plumeBind']) assert.equal(typeof PL[f], 'function', f);
-  assert.match(MAP, /window\.PVMap = \{ home, homeTo, place, plan, planHi, load, tiles, layers, size: /);
+  assert.match(MAP, /window\.PVMap = \{ hover, home, homeTo, place, plan, planHi, load, tiles, layers, satAt, size: /);
   assert.match(JS, /window\.tiles = window\.PVMap\.tiles;/);
   assert.match(fs.readFileSync(path.join(SITE, 'plume.js'), 'utf8'), /\(typeof tiles === 'function' \? tiles\(\) : L\.tileLayer\(/);
   // Not in the page's own scripts: plume.js, the map's library and the place's three files come when the slot is
@@ -755,10 +758,10 @@ test('reviews, notes on a visit and reports of illness are the live site\'s own 
   assert.ok(order.indexOf('preview/host.js') < order.indexOf('reviews.js') && order.indexOf('reviews.js') < order.indexOf('visits.js') && order.indexOf('visits.js') < order.indexOf('preview/app.js'));
   const RV = fs.readFileSync(path.join(SITE, 'reviews.js'), 'utf8'), VN = fs.readFileSync(path.join(SITE, 'visits.js'), 'utf8');
   for (const s of [RV, VN]) assert.match(s, /document\.querySelector\('#result \.stack \.tiles'\)/, 'the live scripts still look for this place');
-  assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" hidden><\/div>/);
+  assert.match(JS, /el\.id = 'result';\n  el\.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden><\/div>/);
   assert.match(JS, /mountReviews\(s\); if \(typeof mountVisits === 'function'\) mountVisits\(s\); if \(typeof mountIllness === 'function'\) mountIllness\(s\);/);
   // What they have drawn is kept and put back when the page is drawn again, so a form half written is not lost.
-  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); return; \}/);
+  assert.match(JS, /if \(swim && swim\.id === s\.id\) \{ slot\.replaceWith\(swim\.el\); own\.forEach\(.*swim\.own\[i\]\); \}\); return; \}/);
   // What they expect of the page: each is there, and each sentence a swimmer reads is the live page's.
   for (const name of ['function showRest(rows, button)', 'function draftTrack(form, spot)', 'const draftForget = (form, spot)']) assert.ok(HOST.includes(name), name);
   for (const said of ["Unsent answers stay in this tab's memory until it is closed or reloaded. Photos must be added again after leaving the page.",
@@ -779,7 +782,7 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   const words = ['Low', 'Moderate', 'High', 'Very high'];
   DAYS.slice(0, 4).forEach((day, i) => {
     const x = M.chatTextOf(s, day, d, NOW, U + day);
-    assert.equal(x, `River Aire, Somewhere, ${['Tue 24 Nov', 'Wed 25 Nov', 'Thu 26 Nov', 'Fri 27 Nov'][i]}: ${words[i]} risk from sewage spills (SwimSignal forecast, not a water test). High 7°, wind 15 km/h, light 07:43 to 16:01. ${U + day}`);
+    assert.equal(x, `River Aire, Somewhere, ${['Tue 24 Nov', 'Wed 25 Nov', 'Thu 26 Nov', 'Fri 27 Nov'][i]}: ${words[i]} risk from sewage spills (SwimSignal forecast, not a water test). Air up to 7°, wind 9 mph, light 07:43 to 16:01. ${U + day}`);
     assert.equal(x.match(/not a water test/g).length, 1);
     assert.ok(x.includes(M.answer(s, day, d, NOW).head), "the page's own headline");
   });
@@ -796,7 +799,7 @@ test('a text for a group chat says the day, the level with "risk", the caveat on
   // Official advice against swimming first, in the compact form every list uses, then SwimSignal's level, the caveat once.
   const xa = M.chatTextOf(adv, DAYS[0], d, NOW, 'U');
   assert.equal(xa.indexOf('Official: '), 'River Aire, Somewhere, Tue 24 Nov: '.length);
-  assert.ok(xa.includes(`Official: ${EA.eaTodayBrief(adv)}. Follow it first. SwimSignal: Moderate risk from sewage spills (a forecast, not a water test).`), xa);
+  assert.ok(xa.includes(`Official: ${EA.eaTodayBrief(adv)}. Follow it first. SwimSignal's sewage spill risk: moderate (a forecast, not a water test).`), xa);
   assert.equal(xa.match(/not a water test/g).length, 1);
   // Water temperature only where the page shows it: today's estimate, and not on a later day.
   const warm = spot(ALL, {id: 'w', water_temp_est: {temp_c: 6, date: DAYS[0], within_c: 2}}), dw = data([warm]);
@@ -1053,7 +1056,7 @@ test('any river or lake tapped on the map has a forecast: the live site\'s own a
 test('what the level rests on, lab results and the evidence timeline are the live site\'s own, for a listed place', () => {
   const EV = require(path.join(SITE, 'evidence.js')), TL = fs.readFileSync(path.join(SITE, 'timeline.js'), 'utf8');
   assert.match(JS, /evidenceTile\(full, at, DATA\.generated_at\)/); assert.match(JS, /measuredTile\(full, at\)/); assert.match(JS, /timelineTile\(full\)/);
-  assert.match(JS, /const recordHtml = \(s, more = ''\) => s\.unlisted \|\| \(typeof evidenceTile !== 'function' && !more\) \? ''/, 'a point tapped on the map has no record');
+  assert.match(JS, /const recordHtml = \(s, more = ''\) => s\.unlisted \|\| \(typeof evidenceTile !== 'function' && !more && !details\.get\(s\.id\)\) \? ''/, 'a point tapped on the map has no record');
   // The timeline reads its files when its fold is opened, by its own listener, and names the forecast's time from the page's.
   assert.match(TL, /document\.addEventListener\('toggle', timelineOpen, true\);/); assert.match(TL, /typeof DATA === 'object' && DATA \? DATA\.generated_at : null/);
   // What the live script gives for a place: its items as rows, each with its age and whose it is.
@@ -1096,12 +1099,16 @@ test('where some overflows upstream weigh too little to count, both the answer a
   assert.equal(M.spillingSaid({expected_spilling_overflows: 2, label: 'low'}, 2, 'today', true), 'both overflows the forecast counts here are expected to spill today');
   assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 1, 'today', true), 'the one overflow the forecast counts here is expected to spill today');
   assert.equal(M.spillingSaid({expected_spilling_overflows: 1, label: 'low'}, 3, 'today', true), 'about 1 of the 3 overflows the forecast counts here is expected to spill today');
-  assert.equal(M.spillingSaid({expected_spilling_overflows: 0.2, label: 'low'}, 3, 'today', true), 'a spill from one of the 3 overflows the forecast counts here is possible today, not expected');
+  assert.equal(M.spillingSaid({expected_spilling_overflows: 0.2, label: 'low'}, 3, 'today', true), 'a spill today is possible but not expected from any of the 3 overflows the forecast counts here');
   const s = spot(ALL, {upstream_summary: {overflows: 2, too_far: 4}});
   assert.equal(M.countedSaid(s, 6), 'The forecast counts 2 of them. The other 4 are far enough upstream that their model weight here is too small to count.');
   assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 1, too_far: 1}}), 2), 'The forecast counts one of them. The other is far enough upstream that its model weight here is too small to count.');
   assert.equal(M.countedSaid(s, 9), L.tooFarSaid(s), 'a list that does not add up keeps the old sentence');
   assert.equal(M.countedSaid(spot(ALL), 10), '');
+  // Armathwaite, 22 December 2026: 60 upstream, 59 counted, 58 of those reporting live.
+  assert.equal(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 59, too_far: 1, with_live_feed: 58}}), 60),
+    'The forecast counts 59 of them. The other is far enough upstream that its model weight here is too small to count. Of those 59, 58 report live.');
+  assert.doesNotMatch(M.countedSaid(spot(ALL, {upstream_summary: {overflows: 5, too_far: 1, with_live_feed: 5}}), 6), /report/, 'all of them report: nothing to add');
 });
 
 test('an overflow discharging now shows no chance of a spill today, and an area counts its places with no overflow upstream', () => {
@@ -1156,7 +1163,7 @@ test('Conditions gives the river level for today while the gauge reading is fres
 test('Places near me and a place page list the bathing waters outside the forecast nearby, as links with no level', () => {
   const APP = read('app.js');
   const list = APP.match(/const outsideList = [\s\S]*?<\/p>`;/)[0];
-  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No level for these/);
+  assert.match(list, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/); assert.match(list, /No pollution level for these/);
   assert.doesNotMatch(list, /placeRow|rowLink|lv-/);
   // Near me: within 15 miles, above the forecast places only when one is the nearer.
   assert.match(APP, /P\.watersNear\(WATERS\.waters, here, 15, 5\)/); assert.match(APP, /near\[0\]\.km < first\.km \? sec \+ out : out \+ sec/);
@@ -1169,7 +1176,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal forecast: search by name or town\.`;/);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => !P\.isExtra\(w\)\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1222,9 +1229,10 @@ test('zoomed in, the map shows the monitored overflows by tile, never drawing an
 
 test('the spills in the last 48 hours on the map: off by default, first of the overflow layers, failing closed', () => {
   const MAP = read('map.js'), APP = read('app.js');
-  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), and the first of the two
+  // Off until turned on (Ethan, 19 Dec 2026: "Make secondary monitoring layers optional"), with beaches on (Ethan, 23 Dec
+  // 2026: "they should show on the map too"), and the first of the two
   // overflow layers in the sheet (review of #1075, 20 Dec 2026).
-  assert.match(APP, /const NX_LAYERS = \{ waters: false, overflows: false, recent: false, cluster: true \}/);
+  assert.match(APP, /const NX_LAYERS = \{ waters: true, overflows: false, recent: false, cluster: true \}/);
   assert.ok(APP.indexOf("chk('recent'") > 0 && APP.indexOf("chk('recent'") < APP.indexOf("chk('overflows'"));
   assert.match(MAP, /const SHOW = \{ waters: true, overflows: true, cluster: false, recent: false \}/);
   // A stop is a ring around paper, never filled with the spill's colour.
@@ -1384,10 +1392,9 @@ test('on a phone a place\'s sections are headings that open, each with a line th
   assert.match(CSS, /@media print \{ \.sheet-top \{ display: none; \} \}/);
   assert.match(JS, /<button type="button" class="sec-h" data-do="sec" aria-expanded="\$\{on\}">\$\{t\}<\/button><\/h2>\$\{said \? `<p class="sec-said">\$\{said\}<\/p>` : ''\}/, 'the heading stays a heading and holds the button');
   for (const k of ['behind', 'upstream', 'record', 'swimmers', 'nearby', 'place']) assert.match(JS, new RegExp(`foldSec\\([^\\n]*'${k}'`), `${k} folds`);
-  // The Lab's exhibits and what each figure was tested on close the record's sheet (8 December 2026), except where an
-  // exhibit holds a lake reading the page does not show: then the exhibits are a tile of their own (11 December 2026).
-  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\) \+ \(labTile\(s\) \? '' : labHtml\(s\)\)\), 'record',/);
-  assert.match(JS, /\$\{labTile\(s\) \? foldSec\(labHtml\(s, true\), 'lab', labSaid\(s\)\) : ''\}/);
+  // What each figure was tested on closes the record's sheet; what the research found is a row of its own (22 December 2026).
+  assert.match(JS, /s\.unlisted \? testedHtml\(s, day\) : foldSec\(recordHtml\(s, testedHtml\(s, day\)\), 'record',/);
+  assert.match(JS, /labHas\(s\) \? foldSec\(labHtml\(s\), 'lab', labSaid\(s\)\) : ''/);
   // The answer, the conditions and "Your swims" are never folded.
   assert.doesNotMatch(JS, /foldSec\((answerHtml|condsHtml|logHtml)/);
   // Shut, Upstream still says how many overflows are discharging, in the lede's colour, and never reads as none while reading.
@@ -1415,7 +1422,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
 test('searched on a phone, the home page gives its room to the field and the results', () => {
   assert.match(JS, /if \(e\.target\.id === 'q' && main\) \{ if \(!main\.classList\.contains\('searching'\)\) countAction\('search'\); main\.classList\.add\('searching'\); \}/);
   assert.match(JS, /fieldToTop\(e\.target\); setTimeout\(\(\) => \{ if \(document\.activeElement === e\.target\) fieldToTop\(e\.target\); \}, 400\);/, 'moved again once the keyboard has settled');
-  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) main\.classList\.remove\('searching'\);/, 'left empty, the opening comes back');
+  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) \{ main\.classList\.remove\('searching'\); if \(homeKept\) draw\(\); \}/, 'left empty, the opening comes back');
   assert.match(JS, /if \(main\) main\.classList\.toggle\('has-q', !!v\);/);
   const at = CSS.indexOf('.home.searching .opening > h1'), phone = CSS.lastIndexOf('@media (max-width: 619px) {', at);
   assert.ok(at > 0 && phone > 0 && !CSS.slice(phone, at).includes('}\n}'), 'only below 620 px');
@@ -1456,9 +1463,7 @@ test('a place on a wide screen: the opening\'s two columns all the way down, and
     '.place > .record:has(+ .theplace), .place > .yourswims:has(+ .swimmers) { grid-column: 2;',
     '.place > .record + .theplace, .place > .yourswims + .swimmers { grid-column: 4;',
     '.place > .record + .theplace .photos { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }',
-    '.labx .routes { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; }',
     '.has-photo .conds > * { grid-column: span 6; }']) assert.ok(inside(rule, wide), `from 960 px only: ${rule}`);
-  assert.doesNotMatch(CSS, /\.labx \{ max-width: 760px; \}/, 'the exhibits on the page\'s two columns, not a 760 px one');
   assert.doesNotMatch(CSS, /\.more \{ display: grid; grid-template-columns: repeat\(3/, 'not three columns, which an empty slot could hold');
   // The conditions from 620 px: four in a row; three, five or six in rows of three and two. A phone keeps its two.
   for (const rule of ['.conds { grid-template-columns: repeat(12, minmax(0, 1fr)); }', '.conds > * { grid-column: span 3; }',
@@ -1604,4 +1609,29 @@ test("a company's quiet feed counts as reporting only on a current time, and the
   // "Feeds updated" gives only current times: never one after now, never an aged one.
   const two = spot('2026-12-20T17:30:00Z'); two.now.quiet_by_feed.push({ company: 'Thames Water', overflows: 0, updated_at: '2026-12-20T18:30:00Z' });
   assert.deepEqual(M.feedTimes(two, N), [Date.parse('2026-12-20T17:30:00Z')]);
+});
+
+test('where swimming is advised against, the five days have no level\'s colour on any page', () => {
+  assert.equal(JS.match(/\$\{isAdvised\(s\) \? ' is-apart' : ''\}/g).length, 3, 'the marks, the cells and the place page');
+  const css = fs.readFileSync(path.join(SITE, 'preview/waterline.css'), 'utf8');
+  assert.match(css, /\.is-apart :is\(\.wl-m, \.wl-lv, \.nx-cell\) \{ --c: var\(--unknown\)/);
+});
+
+test('a phone held sideways: the gutter clears the camera cut-out at every width, and so do the map\'s controls', () => {
+  const css = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', f), 'utf8');
+  const all = ['preview.css', 'next.css', 'waterline.css'].map(css).join('\n'), set = all.match(/--gutter:\s*[^;]+/g);
+  assert.ok(set.length >= 6);
+  for (const g of set) assert.match(g, /^--gutter: max\(\d+px, env\(safe-area-inset-left\), env\(safe-area-inset-right\)\)$/);
+  assert.match(all, /\.nx-float, html\.nx \.nx-msheet[^{]*\{ margin-left: env\(safe-area-inset-left\); margin-right: env\(safe-area-inset-right\); \}/);
+});
+
+test('a free swimming place with no official test says so in every list, and is never counted as a bathing water', () => {
+  const venue = ['A Quarry', 'venue-a', 'England', 51, -1, 'venue', 0], place = ['A Tidal Pool', 'swim-a', 'England', 51.01, -1, 'place', 0], beach = ['A Bay', 'b', 'England', 51.02, -1, 'sea', 0];
+  const near = rows => M.watersNear(rows, {lat: 51, lon: -1});
+  assert.deepEqual(near([venue, place, beach]).map(w => w.where), ['Paid venue, England', 'Not checked, England', 'England']);
+  assert.equal(M.hasVenue(near([beach])), false); assert.equal(M.hasVenue(near([place, beach])), true);
+  assert.equal(M.extraWord(near([venue, beach])), 'venues'); assert.equal(M.extraWord(near([venue, place])), 'other places');
+  assert.match(M.extraPage(near([venue])), /^A paid venue's page/); assert.match(M.extraPage(near([place])), /^The other pages/);
+  assert.deepEqual([venue, place, beach].filter(M.isExtra).length, 2);
+  assert.match(JS, /w\[5\] === 'place' \? 'Swimming place'/); assert.doesNotMatch(JS, /w\[5\] === 'venue' \? ' · not forecast/);
 });

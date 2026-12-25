@@ -66,11 +66,11 @@ jobs:
           echo "host=$host" >> "$GITHUB_OUTPUT"
           echo "started=$(date -u +%s)" >> "$GITHUB_OUTPUT"   # next-build paces the next run from this
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false   # the heartbeat step pushes with GH_TOKEN instead
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78  # v7
         with:
           enable-cache: true
 
@@ -159,7 +159,7 @@ jobs:
 
       - name: Restore mutable state (live history, forecast log)
         id: state-cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: state
           key: dipcast-state-${{ github.run_id }}
@@ -188,6 +188,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test -f data/processed/river_network.pkl || gh release download data-v1 -p river_network.pkl -D data/processed
+
+      - name: Fetch the beach pictures (about 30 MB, too large for git)
+        continue-on-error: true   # beside the forecast: without them a beach page has no picture
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r release file < <(uv run python -m dipcast.beach_pictures)
+          gh release download "$release" -p "$file" -D "$RUNNER_TEMP/beach-pictures" --clobber
+          uv run python -m dipcast.beach_pictures "$RUNNER_TEMP/beach-pictures/$file"
+
+      - name: Fetch the satellite map's pictures (too large for git)
+        continue-on-error: true   # beside the forecast: without them the maps show streets alone
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r release file < <(uv run python -m dipcast.satellite_tiles)
+          gh release download "$release" -p "$file" -D "$RUNNER_TEMP/satellite" --clobber
+          uv run python -m dipcast.satellite_tiles "$RUNNER_TEMP/satellite/$file"
 
       - name: Fetch the last build's published site (page-only build)
         id: published
@@ -274,7 +294,7 @@ jobs:
           uv run python scripts/build_site.py
 
       - name: Save mutable state
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         # Not after a page-only build, which polls nothing and logs no forecast: the last full build's copy stands.
         if: always() && steps.build.outputs.pages_only != 'true'
         with:
@@ -282,6 +302,7 @@ jobs:
           key: dipcast-state-${{ github.run_id }}
 
       - name: Publish state to the rolling release (durable copy, when over 12 hours old)
+        id: state-release
         if: steps.build.outputs.pages_only != 'true'
         continue-on-error: true
         env:
@@ -292,7 +313,8 @@ jobs:
           # was missed for a week at a time. Publish when the release copy of any of these files is
           # over max_h hours old or missing (a failed --clobber upload deletes it), and on every
           # manual run. A run next-build asked for is not manual: with SELF_PACE on, 48 a day.
-          # All files go up together, so the copy is one run's snapshot.
+          # All files go up together, so the copy is one run's snapshot. The next step then brings the four
+          # spill poll files (about 6 MB of 970 MB) up to date after every other full build.
           max_h=12
           files=(state/live_history.parquet state/live_latest.parquet state/dipcast.duckdb state/verification_live.json)
           for f in state/live_coverage.parquet state/poll_log.parquet state/ecoli_samples.parquet state/ecoli_samples_status.json state/water_temp_estimates.parquet state/verification_archive.duckdb state/verification_sealed.duckdb; do
@@ -309,7 +331,7 @@ jobs:
           done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the
           # notes carry the credits, and are rewritten on every publish.
-          notes="Live polls, forecast log and live scores, replaced twice a day by the site workflow. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
+          notes="Live polls, forecast log and live scores, replaced by the site workflow: the polls after every full build, the rest twice a day. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
           if ! assets=$(gh release view state --json assets); then
             gh release create state --title "Rolling state" --notes "$notes" --latest=false
             assets='{"assets":[]}'
@@ -337,9 +359,19 @@ jobs:
             fi
             gh release upload state "${files[@]}" --clobber
             gh release edit state --notes "$notes"
+            echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "All ${#files[@]} release copies are under $max_h h old; not publishing."
           fi
+
+      - name: Copy the spill polls to the rolling release (every other full build)
+        # Never fails the build, and never leaves the release without a file (scripts/state_polls_upload.sh).
+        if: steps.build.outputs.pages_only != 'true' && steps.state-release.outputs.published != 'true'
+        continue-on-error: true
+        timeout-minutes: 2   # the site is published after this step
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/state_polls_upload.sh
 
       - name: Heartbeat commit once the last is 25 days old (GitHub disables schedules after 60 idle days)
         # Also in next-build's runs: with SELF_PACE on, the group is always busy, so a scheduled run waits and
@@ -373,7 +405,7 @@ jobs:
           fi
 
       # Both hosts take this artifact: GitHub Pages directly, Cloudflare Pages unpacked (deploy-cloudflare).
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5
         with:
           path: site
           include-hidden-files: true   # since v4 dotfiles are left out by default; the build writes site/.nojekyll
@@ -390,7 +422,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
 
   # Cloudflare Pages (docs/HOSTING-MOVE-2026-10.md), once the secret CLOUDFLARE_API_TOKEN is set. GitHub's
   # terms do not allow an online business on GitHub Pages. Its own job, so the token is never in a job
@@ -405,7 +437,7 @@ jobs:
       name: cloudflare-pages
       url: https://swimsignal.co.uk/
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact
@@ -428,7 +460,7 @@ jobs:
           HEADERS
           echo "$(find site -type f | wc -l) files, $(du -sh site | cut -f1)"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
         with:
           node-version: 22    # wrangler 4 needs Node 22 or later
 

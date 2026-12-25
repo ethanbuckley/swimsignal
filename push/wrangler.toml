@@ -6,6 +6,13 @@ compatibility_date = "2026-09-01"
 binding = "PUSH"
 id = "fefed2f744ec4cf7a9aea6eddfc3f74b"
 
+# The daily limits on sign-ups (src/limit.js) are counted in the reviews service's database (reviews/wrangler.toml),
+# in its `hits` table. That table must exist before this Worker is deployed; without it nothing is limited.
+[[d1_databases]]
+binding = "DB"
+database_name = "swimsignal-reviews"
+database_id = "5991821e-7f8b-4052-9d05-aa9afc2d3f2c"
+
 [triggers]
 # "*/2": queued alerts go out in batches (README). "*/30": asks GitHub to build the site, unless a build
 # started under 20 minutes ago; off until the secret GITHUB_DISPATCH_TOKEN is set (README, "Starting

@@ -1,7 +1,20 @@
-# Manse Bay, Balmaha, Loch Lomond. A historical photo only, 10 November 2026: nothing about parking, paths, getting in or
-# who can swim has been checked yet. Add facts as guides/README.md says.
-checked = 2026-11-10
+# Manse Bay, Balmaha. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+checked = 2026-12-23
 how = "desk"
+
+[[fact]]
+topic = "parking"
+text = "There is a National Park car park at Balmaha. The page does not name Manse Bay."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/car-parks-visitor-facilities/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
+
+[[fact]]
+topic = "toilets"
+text = "The Balmaha Visitor Centre toilets cost 50p. In December 2026 they were open at weekends only, from 9.30am to 4pm, and shut from 20 December until 9 January."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/toilets-national-park/"
+source_name = "Loch Lomond & The Trossachs National Park Authority"
 
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 48 m from the spot's pin, its camera 46 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]

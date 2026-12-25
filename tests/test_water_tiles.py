@@ -84,12 +84,13 @@ def test_each_tile_leads_with_its_figure_and_one_line():
     # "access": the getting-in keys reach every water since the extract cut of 12 Dec 2026 (DESIGN.md).
     # "outdoors": Natural England's protected sites, parks and access land (DESIGN.md, "Pubs, ice cream, baths, parks
     # and nature near a place"). "rain-word" comes and goes with the rain forecast.
-    assert [k for k in t if k != "rain-word"] == ["sea", "tide-times", "tide", "daylight", "rain", "overflows", "lifeguards",
-                                                  "toilets", "access", "after", "outdoors", "wildlife", "sealife", "rating", "samples", "lab"]
+    assert [k for k in t if k != "rain-word"] == ["rating", "samples", "lab", "overflows", "rain", "forecast",
+                                                  "sea", "tide-times", "tide", "daylight", "cold", "stings", "lifeguards",
+                                                  "toilets", "access", "after", "outdoors", "wildlife", "sealife"]
     for key, html in t.items():
         face = re.search(r'<p class="wt-face">(.*?)</p>', html, re.S).group(1)
         assert face.startswith('<span class="fig'), key
-        assert face.count('class="say"') == 1, key
+        assert face.count('class="say"') == 1 or key in ("rain", "overflows"), key   # those two add the days ahead and the year
     face = lambda k: text(re.search(r'<p class="wt-face">(.*?)</p>', t[k], re.S).group(1)).strip()   # noqa: E731
     assert face("sea") == ("13 °C Thu 10 Dec. Modelled about 2 km off, typically within 1.6 °C. "
                            "Cold water, by the RNLI's measure.")
@@ -98,10 +99,10 @@ def test_each_tile_leads_with_its_figure_and_one_line():
     assert re.fullmatch(r"(\d\.\d mph Moving [a-z-]+ at 23:00 on Thursday, about 2 km off\. In knots: \d\.\d\.|Hardly moving .*)",
                         face("tide")), face("tide")
     assert face("rain") == "1.3 mm In the 2 days to midday on 10 Dec."
-    assert face("overflows") == ("15 of 289 Reported a spill in the 48 hours to 23:08 on 10 Dec. 1 still spilling at the "
-                                 "last update. 267 of 289 monitors reporting.")
-    assert face("rating") == "Excellent 2026, by the Environment Agency."
-    assert face("samples") == "<10 E. coli Per 100 ml, 22 Sep 2026. Enterococci 45."
+    assert face("overflows").startswith("15 of 289 Reported a spill in the 48 hours to 23:08 on 10 Dec. 1 still spilling at the "
+                                        "last update. 267 of 289 monitors reporting.")
+    assert face("rating") == "Excellent 2026, by the Environment Agency. Poor Sufficient Good Excellent"
+    assert face("samples") == "<10 E. coli Per 100 ml, 22 Sep 2026, 79 days ago. Enterococci 45."
     assert face("lifeguards").startswith(("Seasonal The RNLI lists", "Nearest: "))
     assert "In season" not in face("lifeguards")
     assert face("access") == "Accessible toilet 140 m Disabled parking 130 m: 2 disabled spaces. As mapped, not checked."
@@ -133,16 +134,16 @@ def test_official_advice_and_a_poor_rating_stay_in_view_not_in_a_sheet():
     site["rating_history"] = [[2026, "Poor"], [2025, "Sufficient"]]
     site["advice"] = {"state": "increased", "published_at": "2026-07-01T09:00:00+01:00", "expires_at": "2026-07-02T09:00:00+01:00"}
     main = main_of(page(site))
-    opening, grid = main.split('<div class="wt-grid">')
+    opening, grid = main.split('<div class="wt-grid">', 1)
     assert "Advice against bathing applies here while the rating is Poor" in opening
     assert "At snapshot: EA: increased pollution risk" in opening and "data-advice-expires=" in opening
     assert "Advice against bathing" not in grid and "At snapshot" not in grid
-    assert text(re.search(r'<p class="wt-face">(.*?)</p>', tiles_of(main)["rating"], re.S).group(1)).strip() == "Poor 2026, by the Environment Agency."
+    assert text(re.search(r'<p class="wt-face">(.*?)</p>', tiles_of(main)["rating"], re.S).group(1)).strip() == "Poor 2026, by the Environment Agency. Poor Sufficient Good Excellent"
     assert "This EA advice has expired" in page(site)   # the expiry script still runs on a tiled page
 
 
 def test_no_level_word_and_no_level_colour_in_the_tiles():
-    grid = main_of(page()).split('<div class="wt-grid">')[1].split('<div class="wide-body">')[0]
+    grid = main_of(page()).split('<div class="wt-grid">', 1)[1].split('<div class="wide-body">')[0]
     assert not LEVEL.search(text(grid)) and not LEVEL.search(grid)
     assert "safe" not in text(grid).lower().split()
 
@@ -188,13 +189,15 @@ def test_every_directorys_page_is_tiles_with_its_own_opening_and_every_line_kept
             main, prose = main_of(html), water_pages.body(nation, site, d[nation], None, None, NOW, None)
             assert water_tiles.HEAD in html and '<div class="wt-grid">' in main, site["id"]
             # The opening is the prose page's, word for word: each directory's framing as official information stays.
-            assert prose.split("\n<h2>")[0].split("\n")[:4] == main.split("</div></div>")[0].split('<div class="opening"><div>')[1].split("\n")[:4]
+            # A beach has one row over it: the way back to the list of beaches, and Save.
+            top = re.sub(r'^<div class="wt-top">.*?</div>\n', "", main.split('<div class="opening"><div>')[1], flags=re.S)
+            assert prose.split("\n<h2>")[0].split("\n")[:4] == top.split("</div></div>")[0].split("\n")[:4]
             new = text(main)
             for piece in pieces(prose):
                 heading = piece in {"On record for this water", "What these lines are", "Lifeguards",
                                     "Tide times at the nearest gauge", "The tide's stream off this beach"}
                 assert heading or (piece.startswith("How the ") and piece.endswith("worked out")) or piece in new, (site["id"], piece)
-            grid = main.split('<div class="wt-grid">')[1].split('<div class="wide-body">')[0]
+            grid = main.split('<div class="wt-grid">', 1)[1].split('<div class="wide-body">')[0]
             assert not LEVEL.search(text(grid)) and not LEVEL.search(grid) and "<details" not in main, site["id"]
 
 
@@ -202,16 +205,16 @@ def test_each_directorys_record_leads_with_its_own_figure():
     d = fixture()
     page_of = lambda n, i: water_pages.page(n, d[n]["sites"][i], d[n], "", now=NOW)   # noqa: E731
     wales = page_of("wales", 1)
-    assert face(wales, "rating") == "Excellent 2025, by Natural Resources Wales."
-    assert face(wales, "samples") == "64 E. coli Per 100 ml, 10 Sep 2026. Enterococci 36."
-    assert face(page_of("scotland", 0), "rating") == "Excellent 2026, by SEPA."
+    assert face(wales, "rating") == "Excellent 2025, by Natural Resources Wales. Poor Sufficient Good Excellent"
+    assert face(wales, "samples") == "64 E. coli Per 100 ml, 10 Sep 2026, 91 days ago. Enterococci 36."
+    assert face(page_of("scotland", 0), "rating") == "Excellent 2026, by SEPA. Poor Sufficient Good Excellent"
     assert "samples" not in tiles_of(main_of(page_of("scotland", 0)))   # SEPA lists no samples
-    assert face(page_of("ireland", 1), "rating") == "Excellent 2025, by the EPA."
+    assert face(page_of("ireland", 1), "rating") == "Excellent 2025, by the EPA. Poor Sufficient Good Excellent"
     assert face(page_of("ireland", 0), "rating") == "Not rated Not a designated bathing water."
-    assert face(page_of("ireland", 0), "samples") == "41 E. coli Per 100 ml, 7 Sep 2026. Enterococci 12."
+    assert face(page_of("ireland", 0), "samples") == "41 E. coli Per 100 ml, 7 Sep 2026, 94 days ago. Enterococci 12."
     ni = page_of("northern_ireland", 1)
     assert "rating" not in tiles_of(main_of(ni))   # DAERA lists an indicator, not a rating
-    assert face(ni, "samples") == "Excellent Sampled 2 Nov 2026, by DAERA."
+    assert face(ni, "samples") == "Excellent Sampled 2 Nov 2026, by DAERA, 38 days ago."
     assert '<h2 class="wt-name">Water quality</h2>' in ni
 
 
@@ -302,8 +305,10 @@ def test_a_figures_small_word_moves_whole_and_a_lone_last_tile_takes_its_row():
     tablet = re.search(r"@media \(min-width: 620px\) and \(max-width: 959px\) \{([^\n]*)\}", css).group(1)
     assert ".wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; }" in tablet
     # The rule counts tiles, so the grid holds nothing but tiles.
-    grid = re.search(r'<div class="wt-grid">(.*</section>)\n</div>', page(), re.S).group(1)
-    assert re.sub(r'<section class="wt" id="[^"]+".*?</section>', "", grid, flags=re.S).strip() == ""
+    grids = re.findall(r'<div class="wt-grid">\n(.*?</section>)\n</div>', page(), re.S)
+    assert len(grids) == 5
+    for grid in grids:
+        assert re.sub(r'<section class="wt" id="[^"]+".*?</section>', "", grid, flags=re.S).strip() == ""
 
 
 def test_an_air_estimate_keeps_its_provisional_clause_on_the_tiles_face():
@@ -363,8 +368,8 @@ def test_a_beachs_research_lab_tile_leads_with_its_own_samples_after_rain():
     html = main_of(page(site))
     t = tiles_of(html)
     assert face(page(site), "lab") == ("3 of 32 over 500 Past E. coli samples here after 10 mm or more of rain in the 2 days "
-                                        "before, 2012 to 2026. After 2 dry days, 2 of 96.")
-    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "Research Lab exhibit 10" in t["lab"]
+                                        "before, 2012 to 2026. After 10 mm or more 3 of 32 After 2 dry days 2 of 96")
+    assert 'href="lab/beach-rain/#bw=ukk3105-30800"' in t["lab"] and "in the Research Lab" in t["lab"]
     by_rain = "Past samples here by rain, 2012–2026"
     assert text(html).count(by_rain) == 1 and by_rain in text(t["rain"])
     assert "Of 32 past samples here taken after 10 mm or more of rain in the 2 days before, 3 were over 500" in text(t["lab"])
@@ -419,3 +424,28 @@ def test_daylight_is_a_tile_led_by_sunset_with_five_days_in_its_sheet():
 def test_no_position_no_daylight_tile():
     assert "daylight" not in tiles_of(main_of(page(at=None)))
     assert water_tiles.daylight_tile(None, NOW) == ""
+
+
+def test_a_beach_has_places_for_swimmers_notes_and_knows_when_not_to_ask_for_good_news():
+    html = page()
+    assert html.count('id="today-line"') == html.count('id="today-slot"') == 1
+    assert html.count('id="rate-line"') == html.count('id="reviews-slot"') == 1
+    assert html.index('id="rate-line"') < html.index('id="today-line"') and html.index('id="today-slot"') < html.index('id="reviews-slot"')   # reviews.js: the score after the advice
+    assert html.index("wt-advice" if '<p class="wt-advice">' in html else "on the Environment") < html.index('id="today-line"') < html.index('class="wt-grid"') < html.index('id="today-slot"')
+    assert f'data-spot="{SITE["id"]}" data-by-sea></div>' in html and " data-sea>" not in html   # data-sea is the sea temperature's
+    raised = {**SITE, "advice": {"state": "increased", "published_at": "2026-12-10T08:00:00+00:00", "expires_at": "2026-12-11T08:00:00+00:00"}}
+    assert "data-advised></div>" in page(raised)
+    place = {"id": "bw-" + SITE["id"], "name": "Porthmeor"}
+    assert f'data-spot="{place["id"]}"' in water_tiles.today_slot(SITE, [], place)   # one water, one list
+    assert "data-advised" in water_tiles.today_slot(SITE, ['<p class="wt-advice"><b>Rated Poor</b></p>'], None)
+
+
+def test_the_build_names_every_beach_page_it_wrote_so_its_notes_are_kept(tmp_path):
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_site
+    for name in ("b-2", "a-1"):
+        (tmp_path / water_pages.FOLDER / name).mkdir(parents=True)
+        (tmp_path / water_pages.FOLDER / name / "index.html").write_text("x")
+    (tmp_path / water_pages.FOLDER / "index.html").write_text("the list of them")
+    assert build_site.water_page_ids(tmp_path) == ["a-1", "b-2"]

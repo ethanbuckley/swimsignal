@@ -43,7 +43,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     head = page.split("</head>")[0]
     assert '<base href="../../">' in head   # relative: the site works at any address
     assert '<link rel="canonical" href="https://example.org/swim/spot/wharfe-ilkley/">' in head
-    assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in head
+    assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in head
     assert "<title>Wharfe at &quot;Cromwheel&quot; &amp; Ilkley: sewage spill risk for swimming · SwimSignal</title>" in head   # the words people search with
     assert "from the 15 monitored storm overflows upstream" in head
     assert "very high" not in head.lower().replace("veryhigh", "")
@@ -54,7 +54,7 @@ def test_every_spot_gets_its_own_page_and_preview(tmp_path):
     assert '<link rel="canonical" href="https://example.org/swim/">' in home
     assert '<base href="./">' in home.split("</head>")[0]   # pushState to spot/<id>/ must not move its links
     assert "Loading forecasts…" in home
-    for f in ["sw.js", "manifest.webmanifest", "icons/og.png", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
+    for f in ["sw.js", "manifest.webmanifest", "icons/share.jpg", "icons/fells.webp", "verification.html", "methods.html", "privacy.html", "page.css", ".nojekyll", "404.html", "robots.txt",
               "fonts/Figtree-latin.woff2", "fonts/SourceSans3-latin.woff2", "fonts/SourceSerif4-latin.woff2", "fonts/LICENSE.txt"]:   # Figtree for the pages; the Source pair for the older app
         assert (tmp_path / f).exists(), f
     # GitHub Pages serves 404.html at any depth, so its links must be absolute; search engines may not keep it.
@@ -295,12 +295,21 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
     assert f'<meta property="og:image:alt" content="{alt}">' in head and '<meta property="og:image:width" content="1200">' in head
     assert "very high" not in re.search(r'<meta name="description" content="([^"]*)"', head)[1].lower()
     for page in ["spot/tarn/index.html", "index.html", "plan/index.html"]:
-        assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in (tmp_path / page).read_text(), page
+        assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in (tmp_path / page).read_text(), page
 
 
 PROSE_PAGES = ["organisers.html", "widget.html", "verification.html", "spots.html", "about.html", "methods.html", "clubs.html", "coverage.html",
                "privacy.html", "terms.html", "testing.html", "feedback.html", "data.html", "sites.html", "record.html",
                "quality.html", "support.html", "durations.html", "samples.html", "sampling-planner.html"]
+
+
+def test_the_home_page_shares_under_its_own_title(tmp_path):
+    """The words under the picture when the home page is shared differ from its browser and search title."""
+    bs = _build_site()
+    bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/", support="https://ko-fi.com/example")
+    head = (tmp_path / "index.html").read_text().split("</head>")[0]
+    assert f'<meta property="og:title" content="{bs.HOME_SHARE_TITLE}">' in head
+    assert f"<title>{bs.HOME_TITLE}</title>" in head
 
 
 def test_every_prose_page_has_its_own_share_preview(tmp_path):
@@ -317,7 +326,7 @@ def test_every_prose_page_has_its_own_share_preview(tmp_path):
         assert f'<meta property="og:title" content="{title}">' in head, name
         assert f'<meta property="og:description" content="{description}">' in head, name
         assert f'<meta property="og:url" content="{url}">' in head and f'<link rel="canonical" href="{url}">' in head, name
-        assert '<meta property="og:image" content="https://example.org/swim/icons/og.png">' in head, name
+        assert '<meta property="og:image" content="https://example.org/swim/icons/share.jpg">' in head, name
         assert '<meta property="og:image:width" content="1200">' in head and '<meta property="og:image:height" content="630">' in head, name
         assert '<meta property="og:type" content="website">' in head and '<meta name="twitter:card" content="summary_large_image">' in head, name
         assert "<base" not in head and "{{" not in head, name
@@ -1152,6 +1161,18 @@ def test_the_event_day_pack_rules():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_a_sign_promises_a_forecast_only_where_there_is_one():
+    from dipcast import signs, spill_forecast
+    for spot, none in [({"upstream_summary": {"overflows": 0}}, True), ({"error": "An isolated lake: the river network"}, True),
+                       ({"upstream_summary": {"overflows": 4}}, False), ({}, False), ({"error": "forecast failed: x"}, False)]:
+        spot = {"id": "a", "name": "A", **spot}
+        assert spill_forecast.none_here(spot) is none
+        sign = signs.sign_page(spot, "https://example.org/", "")
+        assert ("five-day" not in sign.lower()) is none and ("Scan for the forecast" not in sign) is none
+        assert ("Other risks apply" in sign) is none   # "none found" alone reads as clean water
+        assert "Not a safety check" in sign and "{{" not in sign
+
+
 def test_every_spot_with_a_page_gets_a_sign_to_print_that_shows_no_level(tmp_path):
     import segno
     bs = _build_site()
@@ -1626,6 +1647,13 @@ def test_a_spots_page_describes_the_place_and_its_forecast_as_structured_data(tm
     tarn = _ld((tmp_path / "spot" / "tarn" / "index.html").read_text())
     assert [g["@type"] for g in tarn["@graph"]] == ["Place"]   # no forecast here, so no dataset
     assert tarn["@graph"][0]["containedInPlace"]["@type"] == "LakeBodyOfWater" and "image" not in tarn["@graph"][0]
+
+
+def test_a_spot_with_no_overflow_upstream_has_no_forecast_dataset():
+    bs = _build_site()
+    spot = {**SPOTS[0], "lat": 53.9, "lon": -1.8}
+    kinds = lambda s: '"Dataset"' in bs.spot_structured_data(s, "https://example.org/", "x")   # noqa: E731
+    assert kinds({**spot, "upstream_summary": {"overflows": 2}}) and not kinds({**spot, "upstream_summary": {"overflows": 0}})
 
 
 def test_a_spot_page_describes_itself_in_the_words_people_search_with():

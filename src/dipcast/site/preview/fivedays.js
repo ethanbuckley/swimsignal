@@ -19,6 +19,7 @@
 'use strict';
 const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
 const UK = 'Europe/London';
 const hm = t => new Date(t).toLocaleTimeString('en-GB', { timeZone: UK, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dayWord = t => new Date(t).toLocaleDateString('en-GB', { timeZone: UK, weekday: 'short', day: 'numeric', month: 'short' });
@@ -64,19 +65,19 @@ function levelOf(s, iso, today, nowMs, lead) {
 // here: a measured temperature is a separate tile on the page.
 function waterOf(s, iso, today) {
   if (iso === today) { const e = s.water_temp_est; if (e && isNum(e.temp_c)) return { v: e.temp_c, said: `${Math.round(e.temp_c)}°`, tag: 'estimate',
-    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, give or take ${e.within_c}` : ''}. An estimate from the weather, not a reading.` }; }
+    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, give or take ${e.within_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.` }; }
   const w = s.water_temp_days, d = w && (w.days || []).find(x => x.date === iso);
   if (d && isNum(d.temp_c)) return { v: d.temp_c, said: `${Math.round(d.temp_c)}°`, tag: 'estimate',
-    why: `Water about ${Math.round(d.temp_c)} °C${isNum(w.give_or_take_c) ? `, give or take ${w.give_or_take_c}` : ''}. An estimate from the weather, not a reading.` };
+    why: `Water about ${Math.round(d.temp_c)} °C${isNum(w.give_or_take_c) ? `, give or take ${w.give_or_take_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.` };
   return { v: null, said: 'no figure', why: 'No water temperature estimate for this day.' };
 }
 
 function airOf(s, iso) {
   const w = s.weather && (s.weather.days || []).find(x => x.date === iso);
   if (!w || !isNum(w.tmax)) return { said: 'no figure', wind: null, why: 'No weather forecast for this day.' };
-  const wind = isNum(w.wind_kmh) ? w.wind_kmh : null, gust = isNum(w.gust_kmh) ? w.gust_kmh : null;
+  const wind = isNum(w.wind_kmh) ? mph(w.wind_kmh) : null, gust = isNum(w.gust_kmh) ? mph(w.gust_kmh) : null;
   return { said: `${Math.round(w.tmax)}°`, wind: wind === null ? null : `${Math.round(wind)}`,
-    why: `Air up to ${Math.round(w.tmax)} °C${wind === null ? '' : `, wind ${Math.round(wind)} km/h${gust === null ? '' : `, gusts to ${Math.round(gust)}`}`}${w.sunrise ? `; light from ${w.sunrise} to ${w.sunset}` : ''}. A forecast.` };
+    why: `Air up to ${Math.round(w.tmax)} °C${wind === null ? '' : `, wind ${wind} mph${gust === null ? '' : ` with gusts to ${gust}`}`}, all forecast.${w.sunrise ? ` Light from ${w.sunrise} to ${w.sunset}.` : ''}` };
 }
 
 // Where each input is from and how old it is. Every line is a fact with a time; "older than usual" only where the page's
@@ -107,9 +108,12 @@ function model(s, data, nowMs, P) {
       rain: rainOf(d), river: levelOf(s, t.date, today, nowMs, lead), water: waterOf(s, t.date, today), air: airOf(s, t.date), lead, i }; });
   if (!cols.length) return null;
   const o = P.official(s);
-  return { id: s.id, name: s.name, cols, hasRiver: cols.some(c => c.river), official: o ? { restricts: !!o.restricts } : null,
+  return { id: s.id, name: s.name, cols, hasRiver: cols.some(c => c.river), official: o ? { restricts: !!o.restricts, notice: o.notice !== false, title: o.title } : null,
     daily: tabs.some(t => t.cls), sources: sources(s, data, nowMs, P), issued: P.issuedWords(data, nowMs) };
 }
+
+// The same day as rows with a name each, for a page whose heading already gives the day and its level.
+const factsOf = c => [['Rain', c.rain.why], c.river ? ['River', c.river.why] : null, ['Water', c.water.why], ['Air', c.air.why]].filter(x => x && x[1]);
 
 // One column's reading, in words, for the line under the grid and for a screen reader.
 function readOf(c, m) {
@@ -126,7 +130,7 @@ function cell(c, key, m) {
   if (key === 'water') return `<span class="fd-v ${c.water.v === null ? 'none' : 'est'}">${esc(c.water.said)}</span>`;
   return `<span class="fd-v${c.air.wind === null ? ' none' : ''}">${esc(c.air.said)}${c.air.wind !== null ? `<small>${esc(c.air.wind)}</small>` : ''}</span>`;
 }
-const rowNote = { level: 'the day strip\'s level', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind km/h' };
+const rowNote = { level: 'the day strip\'s level', rain: 'mm, forecast', river: 'gauge level', water: 'estimate', air: 'high, wind mph' };
 
 function html(m, pick, linkFor) {
   if (!m) return '';
@@ -135,7 +139,7 @@ function html(m, pick, linkFor) {
   const head = m.cols.map(c => `<th scope="col" class="fd-h${c.isToday ? ' on' : ''}"><button type="button" class="fd-col" data-fd="${esc(c.date)}" aria-pressed="${c.date === sel.date}" aria-label="${esc(`${c.name} ${c.dom}, ${c.short ? `${c.short.toLowerCase()} risk` : 'no forecast'}`)}">${esc(c.name)}<span>${esc(c.dom)}</span></button></th>`).join('');
   const body = rows.map(([label, key]) => `<tr><th scope="row" class="fd-r">${esc(label)}<small>${esc(rowNote[key])}</small></th>${m.cols.map(c => `<td class="fd-c${c.date === sel.date ? ' sel' : ''}" data-fd-cell="${esc(c.date)}">${cell(c, key, m)}</td>`).join('')}</tr>`).join('');
   const reads = m.cols.map(c => `<p class="fd-read" data-fd-read="${esc(c.date)}"${c.date === sel.date ? '' : ' hidden'}>${esc(readOf(c, m))}${linkFor ? ` <a href="${esc(linkFor(c))}">Show ${esc(c.isToday ? 'today' : c.name)} above</a>` : ''}</p>`).join('');
-  const adv = m.official ? `<p class="fd-adv" role="note"><b>${m.official.restricts ? 'Official advice applies here.' : 'An official notice applies here.'}</b> It comes before every row below and is not changed by any of them.</p>` : '';
+  const adv = m.official ? `<p class="fd-adv" role="note"><b>${m.official.notice ? m.official.restricts ? 'Official advice applies here.' : 'An official notice applies here.' : `${esc(m.official.title)}.`}</b> It comes before every row below and is not changed by any of them.</p>` : '';
   const src = m.sources.map(x => `<li><span>${esc(x.k)}</span> ${esc(x.text)}${Number.isFinite(x.t) ? `<span class="fd-age" data-fd-t="${x.t}"></span>` : ''}${x.note ? ` <b class="fd-old">${esc(x.note)}</b>` : ''}</li>`).join('');
   return `<section class="fivedays" id="fivedays" aria-labelledby="fivedays-h"><h2 id="fivedays-h">The next five days</h2>
     <p class="sec-lede">One row for each thing worth checking, one column for each day. Tap a day to read it in words.</p>${adv}
@@ -160,6 +164,6 @@ function mount(root, nowMs) {
     if (n) { e.preventDefault(); n.focus(); pick(n.dataset.fd); } });
 }
 
-const api = { model, html, mount, readOf, rainOf, levelOf, waterOf, airOf, sources };
+const api = { model, html, mount, readOf, factsOf, rainOf, levelOf, waterOf, airOf, sources };
 if (typeof module === 'object' && module.exports) module.exports = api; else window.FiveDays = api;
 })();

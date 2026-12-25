@@ -5,6 +5,7 @@
 //   LakeWind.slot(spot) -> html, or '' where there is no map   LakeWind.mount(root, spot)   LakeWind.setWind(id, wind)
 //   wind: { from, kmh, gust, said }, or null where the hour has none
 const LakeWind = (() => {
+  const mph = k => Math.round(k * 0.621371);   // the wind is stored in km/h and said in mph, as on a beach's page
   const FROM = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
   // The listed places on a mapped lake. tests/test_lake_wind.py holds this to the files.
   const LAKES = { windermere: ['Windermere', 'bw-ukd1203-45625', 'bw-ukd1203-45650', 'bw-ukd1203-45675', 'bw-ukd1203-45700', 'osm-windermere-waterhead'],
@@ -92,7 +93,7 @@ const LakeWind = (() => {
       el.querySelectorAll('[data-spot]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.spot === st.p - lake.count)));
       q('.lw-bar').style.background = `linear-gradient(90deg, ${l.ramp.map(c => `rgb(${c})`).join(', ')})`; const e = el.querySelectorAll('.lw-legend span'); e[0].textContent = 'None'; e[1].textContent = `Up to ${l.end(lake)}`;
       q('.lw-hand').setAttribute('transform', `rotate(${st.from})`); q('.lw-from').textContent = `From the ${fromSaid(st.from)}`;
-      q('.lw-what').textContent = !st.wind ? 'No wind forecast to show for this hour. Turn the wind to try a direction.' : st.free ? 'A direction you chose, not a forecast.' : `Forecast for ${st.wind.said}: ${st.wind.kmh} km/h${st.wind.gust == null ? '' : `, gusts to ${st.wind.gust}`}. One figure for the whole lake.`;
+      q('.lw-what').textContent = !st.wind ? 'No wind forecast to show for this hour. Turn the wind to try a direction.' : st.free ? 'A direction you chose, not a forecast.' : `Forecast for ${st.wind.said}: ${mph(st.wind.kmh)} mph${st.wind.gust == null ? '' : `, gusts to ${mph(st.wind.gust)}`}. One figure for the whole lake.`;
       const r = q('.lw-range input'); r.value = Math.round(st.from / 5) * 5 % 360; r.setAttribute('aria-valuetext', `Wind from the ${fromSaid(st.from)}, ${Math.round(st.from)} degrees`);
       q('.lw-back').hidden = !st.free || !st.wind; q('.lw-name').textContent = s ? s.name : 'The point you chose'; q('.lw-water').textContent = t.water; q('.lw-land').textContent = t.land;
       const pr = q('.lw-probe'); pr.style.left = `${x / BW * 100}%`; pr.style.top = `${(1 - y / BH) * 100}%`;
@@ -105,6 +106,11 @@ const LakeWind = (() => {
     q('.lw-range input').addEventListener('input', e => free(+e.target.value)); q('.lw-back').addEventListener('click', () => { st.free = false; st.from = st.wind.from; all(); q('.lw-range input').focus(); });
     q('.lw-pause').addEventListener('click', e => { e.stopPropagation(); st.play = !st.play; words(); if (st.play) run(); else streaks(false); });
     map.addEventListener('click', e => { const r = map.getBoundingClientRect(), p = nearest(lake, (e.clientX - r.left) / r.width * BW, (1 - (e.clientY - r.top) / r.height) * BH); if (p >= 0) { st.p = p; words(); } });
+    // Pointing at the water says what the wind crosses to reach it, and pointing at a pin names its place; a click picks the point.
+    if (window.Marks && window.Marks.over) window.Marks.over(map, e => {
+      const r = map.getBoundingClientRect(), pin = e.target.closest('.lw-pin'), p = pin ? lake.count + +pin.dataset.spot : nearest(lake, (e.clientX - r.left) / r.width * BW, (1 - (e.clientY - r.top) / r.height) * BH);
+      return p < 0 || e.target.closest('.lw-pause') ? null : { words: [pin ? lake.spots[+pin.dataset.spot].name : '', said(lake, p, st.from).water].filter(Boolean).join('\n'), x: e.clientX, y: e.clientY - 4 };
+    }, { tap: false });
     const dial = q('.lw-dial'), aim = e => { const r = dial.getBoundingClientRect(); free(Math.round(Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI / 5) * 5); };
     dial.addEventListener('pointerdown', e => { dial.setPointerCapture(e.pointerId); aim(e); }); dial.addEventListener('pointermove', e => { if (e.buttons) aim(e); });
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(map);

@@ -161,12 +161,12 @@ def test_rain_asks_for_at_most_the_budget_oldest_first_and_uses_the_cache(tmp_pa
         raise RuntimeError("open-meteo request failed: HTTP 429")
     _, stats = shadow_rain(sub, budget=2, fetch=down, max_age_h=24)
     assert stats["usable"] == 3 and "error" not in stats   # nothing was due
-    # A cell is due again only at 6 hours old, however many builds run in between.
+    # A cell is due again only at 12 hours old, however many builds run in between.
     import os
     import time
     p = [rainfall.CACHE / f"forecast_{rainfall.cell_key(*c)}.parquet" for c in cells]
     os.utime(p[0], (time.time() - 2 * 3600,) * 2)
-    os.utime(p[1], (time.time() - 7 * 3600,) * 2)
+    os.utime(p[1], (time.time() - 13 * 3600,) * 2)
     _, stats = shadow_rain(sub, budget=2, fetch=down)
     assert stats["due"] == 1 and stats["asked"] == 1 and stats["error"].endswith("HTTP 429") and stats["usable"] == 3
 
