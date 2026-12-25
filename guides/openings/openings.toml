@@ -314,11 +314,12 @@ sources = [
 ]
 
 [crummock-water]
-text = "Crummock Water is a 2.6 km² lake reached from the National Trust's Lanthwaite Wood car park at Loweswater. The National Park Authority lists swimming as allowed, and canoes, kayaks, paddleboards and rowing boats with a permit sold at the Buttermere and Lanthwaite Wood car parks."
-checked = 2026-10-28
+text = "Crummock Water is a 2.6 km² lake reached from the National Trust's Lanthwaite Wood car park at Loweswater. Swimming is allowed, the National Park Authority says, but the National Trust says boating permits are suspended, so check with it before you bring a canoe, kayak or paddleboard."
+checked = 2026-10-21
 sources = [
   { name = "National Trust", url = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/lanthwaite-wood-and-crummock-water-walk" },
   { name = "Lake District National Park Authority: lakes guide", url = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/" },
+  { name = "National Trust: boating in the Buttermere valley", url = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley" },
 ]
 
 [wastwater]

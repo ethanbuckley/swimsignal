@@ -75,7 +75,7 @@ source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "rules"
-text = "Swimming is allowed on Buttermere. The park authority lists canoes, kayaks, paddleboards and rowing boats as allowed with a permit; sailing boats and powered craft are not allowed."
+text = "Swimming is allowed on Buttermere. Sailing boats and powered craft are not allowed."
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
@@ -89,13 +89,6 @@ source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "rules"
-text = "The National Trust says boating permits for Buttermere are suspended on Natural England's advice, and no permits will be issued until further guidance."
-status = "confirmed"
-source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
-source_name = "National Trust"
-
-[[fact]]
-topic = "rules"
 text = "The National Trust asks swimmers and paddlers to follow Check, Clean, Dry, cleaning wetsuits, costumes and kit, to stop invasive species spreading between lakes."
 status = "confirmed"
 source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
@@ -103,7 +96,14 @@ source_name = "National Trust"
 
 [[fact]]
 topic = "paddle"
-text = "Canoes, kayaks and paddleboards need a permit on Buttermere. Day permits are sold at the car parks at Buttermere and Lanthwaite Wood."
+text = "The National Trust says boating permits are suspended on Buttermere on Natural England's advice, and that none will be issued until further guidance. Check with the Trust before you bring a canoe, kayak or paddleboard."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
+source_name = "National Trust"
+
+[[fact]]
+topic = "paddle"
+text = "The park authority's guide still says canoes, kayaks and paddleboards are allowed on Buttermere with a day permit. The two pages differ, so go by what the National Trust tells you."
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"

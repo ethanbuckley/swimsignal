@@ -1,7 +1,8 @@
 # Crummock Water. Desk check of the park authority's lakes guide and the National Trust's walk page, 28 October 2026, The park authority's rules for boats and boards (paddle) added 30 October 2026; the other facts were not rechecked then, so "checked" stays.
 # read in a browser. Neither names an entry point, so getting in and out are left out (the page says so).
 # Prices and hours change by season: recheck every confirmed fact before changing "checked".
-checked = 2026-10-28
+# The National Trust's boating page added 25 December 2026 from a stored copy of 21 October, so that is the day given.
+checked = 2026-10-21
 how = "desk"
 
 [[fact]]
@@ -13,14 +14,21 @@ source_name = "National Trust"
 
 [[fact]]
 topic = "rules"
-text = "The park authority's lakes guide lists swimming at Crummock Water as allowed. Canoes, kayaks, paddleboards and rowing boats need a permit, sold as day permits at the Buttermere and Lanthwaite Wood car parks; sailing boats and powered craft are not allowed. The small lakes byelaws apply."
+text = "The park authority's lakes guide lists swimming at Crummock Water as allowed. Sailing boats and powered craft are not allowed. The small lakes byelaws apply."
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "paddle"
-text = "Canoes, kayaks and paddleboards need a permit on Crummock Water. Day permits are sold at the car parks at Buttermere and Lanthwaite Wood."
+text = "The National Trust says boating permits are suspended on Crummock Water on Natural England's advice, and that none will be issued until further guidance. Check with the Trust before you bring a canoe, kayak or paddleboard."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
+source_name = "National Trust"
+
+[[fact]]
+topic = "paddle"
+text = "The park authority's guide still says canoes, kayaks and paddleboards are allowed on Crummock Water with a day permit. The two pages differ, so go by what the National Trust tells you."
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
