@@ -3824,25 +3824,23 @@ PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 # organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
 # Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
 # is marked, since below 960 px nothing else says where the reader is.
+# Since 25 December 2026 the bar has the four places alone, and About stands in the header on every width, as on the
+# site's own pages (DESIGN.md, "One bar, one Save, one blue for rain").
 # Since 20 December 2026 the same four as the site's own pages (preview/app.js NX_NAV, "The next look" in DESIGN.md):
 # Home, Plan, Map and Saved, in that order, then About.
 SITE_LINKS = (("index.html", "Home"), ("plan/", "Plan"), ("index.html?map=1", "Map"), ("saved/", "Saved"), ("about.html", "About"))
 ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
-ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
-def phone_nav(r: str = "", current: str = "") -> str:
-    """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
-    (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
-    on the page says which page this is."""
-    here = ' aria-current="page"' if current in ABOUT_PAGES else ""
+def phone_nav(r: str = "") -> str:
+    """The phone's bar at the foot of a page: Home, Plan, Map and Saved, as the site's own pages have them
+    (preview/app.js, NX_NAV)."""
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>Home</a>'
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
-        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
+        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a></nav>'
     )
 
 
@@ -3875,7 +3873,7 @@ def with_phone_nav(page: str, r: str = "") -> str:
     if m:
         page = page[:m.start()] + site_header(r, current) + page[m.end():]
     folds = f'<script id="sections">{SECTIONS_JS.read_text()}</script>' if SECTIONS_MARK in page else ""
-    return page.replace("</body>", phone_nav(r, current) + folds + "</body>", 1)
+    return page.replace("</body>", phone_nav(r) + folds + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -4379,8 +4377,12 @@ def site_header(r: str, current: str = "") -> str:
     "about.html") marked as the page you are on. The mark goes to the opening: "./" where r is empty, which a page at
     the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
     prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
-    the More menu (6 Nov 2026)."""
-    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
+    the More menu (6 Nov 2026). On a page reached from About (ABOUT_PAGES), About is marked as the part of the site
+    the reader is in: on a phone nothing else says so."""
+    here = {current: ' aria-current="page"'}
+    if current in ABOUT_PAGES:
+        here.setdefault("about.html", ' aria-current="true"')
+    nav = "".join(f'<a{here.get(h, "")} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
     return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 

@@ -724,13 +724,14 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
 # the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
 # alert service when alerts are on: these waters have no forecast, so no alert.
 SAVED_KEY = "swimsignal.waters"
-SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">'
+               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Save</span></button> '
                '<span class="small" role="status"></span></p>')
 SAVE_SCRIPT = """<script>(() => {
   const b = document.querySelector('[data-save-water]'); if (!b) return;
   const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
-  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Saved' : 'Save'; };
   try { localStorage.getItem(KEY); } catch (e) { return; }
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
     try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }

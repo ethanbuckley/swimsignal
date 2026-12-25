@@ -535,7 +535,7 @@ STYLE = """<style>
   .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
   .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
   .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
-  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:none; color:inherit;
+  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit;
     font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   p.co-where { color:var(--muted); font-size:var(--fs-note); }

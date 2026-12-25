@@ -235,7 +235,7 @@ STYLE = """<style>
   .bq-bars { display:grid; gap:10px; margin-top:8px; } .bq-bar { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:var(--fs-note); }
   .bq-bar > i { grid-column:1 / -1; height:8px; border-radius:4px; background:var(--rule, var(--line)); overflow:hidden; } .bq-bar i i { display:block; height:100%; background:#8cc4cc; }
   .bq-ahead { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; max-width:340px; margin-top:6px; text-align:center; font-size:13px; color:var(--soft, var(--muted)); }
-  .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#6fa8d6; }
+  .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#7db4d8; }
   .bq-deep summary:focus-visible { outline-color:#fff; }
   @media (min-width:960px) { main.doc.wide section.bq:not(.bq-deep) .wt-grid { grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); } main.doc.wide section.bq:not(.bq-deep) + section.co { margin-top:40px; } }
   /* The other groups are lists, not boxes: on a phone a row each, its name on the left and its figure on the right. */

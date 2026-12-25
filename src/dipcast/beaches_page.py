@@ -103,7 +103,7 @@ def page(directories: dict, written: set[str], points: dict, mark: str, root: st
 <h1>Beaches</h1>
 <p class="lead">{n} beaches and sea bathing waters in the UK and Ireland. Most have waves and wind by the hour, a satellite view and six days of weather. SwimSignal makes no pollution forecast for them.</p>
 <div class="be-tools" hidden><label class="be-find"><span class="be-sr">Find a beach by name or coast</span>
-<input id="be-q" type="search" placeholder="Beach or coast, such as Cornwall" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="be-q" type="search" placeholder="Beach or coast, such as Cornwall" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
 <button type="button" id="be-near">Near me</button><a class="be-map" href="?view=map">Map</a></div>
 <p class="be-said" role="status"></p>
 <section id="be-got" aria-labelledby="be-got-h" hidden><h2 id="be-got-h"></h2><ul class="be-list"></ul></section>
@@ -124,7 +124,8 @@ STYLE = """<style>
   .be [hidden] { display:none !important; }
   main.doc.wide.be > .lead { max-width:720px; }
   .be-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0; max-width:720px; }
-  .be-find { flex:1 1 100%; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px; border:1px solid var(--line); border-radius:14px; background:var(--card); color:inherit; font:400 16px/1.2 var(--font-text); }
+  .be-find { position:relative; flex:1 1 100%; } .be-find svg { position:absolute; left:7px; top:7px; box-sizing:border-box; width:38px; height:38px; padding:10px; border-radius:8px; background:#fe782e; color:#1c1006; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; pointer-events:none; }
+  .be-find input::placeholder { color:var(--muted); opacity:1; text-overflow:ellipsis; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px 0 56px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; font:400 16px/1.2 var(--font-text); }
   .be-tools button, .be-tools .be-map { flex:1; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; padding:0 20px; border:1px solid var(--line); border-radius:12px;
     background:var(--card); color:var(--ink); font:600 var(--fs-note)/1 var(--font-text); text-decoration:none; cursor:pointer; }
   @media (min-width:640px) { .be-find { flex:1 1 300px; } .be-tools button, .be-tools .be-map { flex:none; min-height:52px; } }

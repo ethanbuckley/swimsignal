@@ -28,7 +28,10 @@ def test_the_redesign_and_the_prose_pages_carry_one_set_of_links():
     assert [t for _, t in bs.SITE_LINKS] == [r[1] for r in nav] + [t for _, t in about] == ["Home", "Plan", "Map", "Saved", "About"]
     assert "Earlier version" not in APP.split("const bar =")[1].split("const tabbar")[0]
     bar = bs.phone_nav()
-    assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == ["Home", "Plan", "Map", "Saved", "About"]
+    # The bar is the four places on both, and About is in the header on every width (25 December 2026).
+    assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == [r[1] for r in nav]
+    assert '<a class="nx-about" href="about.html">About</a></header>' in APP and '">About</a></nav></header>' in bs.site_header("")
+    assert ".top nav a:not(:last-child) { display:none; }" in PAGE_CSS
     assert 'aria-label="Saved places"' in bar and 'aria-label="Saved spots"' not in bar
     # No menu in the bar (8 December 2026): About is a link, on both.
     assert "popover" not in bar and "more-menu" not in APP and "<span>About</span></a></nav>" in APP
@@ -53,32 +56,35 @@ def test_every_prose_page_gets_the_one_header():
             continue
         out = bs.with_phone_nav(page)
         header = bs.TOP_HEADER.search(out).group(0)
-        assert header == bs.site_header("", bs.header_current(header)), f.name
+        assert header == bs.site_header("", bs.header_current(bs.TOP_HEADER.search(page).group(0))), f.name
         assert out.count('<header class="top">') == 1 and out.count('<nav class="phone-nav"') == 1, f.name
 
 
 def test_the_header_and_the_bar_are_drawn_the_same_on_both():
     assert "min-height: 52px" in PREVIEW_CSS.split(".bar {")[1].split("}")[0]
     assert "min-height: 52px" in PAGE_CSS.split(".top {")[1].split("}")[0]
-    # The bar below 960 px on both, five across, 56 px tall, its icons 22 px.
+    # The bar below 960 px on both, four across, 64 px tall, its icons 22 px. The earlier app's own (.tabbar) keeps five.
     assert "@media screen and (max-width:959px)" in PAGE_CSS and "max-width:800px) {\n  .top nav" not in PAGE_CSS
     assert any(".tabbar { display: none; }" in part.split("\n}")[0] for part in PREVIEW_CSS.split("@media (min-width: 960px) {")[1:])
     assert "repeat(5, minmax(0, 1fr))" in PREVIEW_CSS.split(".tabbar {")[1].split("}")[0]
-    assert "repeat(5, minmax(0, 1fr))" in PAGE_CSS.split(".phone-nav { position:fixed")[1].split("}")[0]
-    assert "min-height:56px" in PAGE_CSS and "min-height: 56px" in PREVIEW_CSS.split(".tabbar > a, .tabbar > button {")[1].split("}")[0]
+    next_css = (ROOT / "src/dipcast/site/preview/next.css").read_text()
+    assert "repeat(4, minmax(0, 1fr))" in PAGE_CSS.split(".phone-nav { position:fixed")[1].split("}")[0]
+    assert "repeat(4, minmax(0, 1fr))" in next_css.split("html.nx .nx-tabs {")[1].split("}")[0]
+    assert "min-height:64px" in PAGE_CSS and "--nx-tabs: 64px" in next_css and "min-height: 56px" in PREVIEW_CSS.split(".tabbar > a, .tabbar > button {")[1].split("}")[0]
     assert "width:22px; height:22px" in PAGE_CSS and ".tabbar .ic { width: 22px; height: 22px; }" in PREVIEW_CSS
 
 
-def test_on_about_and_the_pages_it_leads_to_the_bar_marks_about():
-    # Below 960 px the header is the mark alone, so the bar is what says which page this is.
+def test_on_about_and_the_pages_it_leads_to_the_header_marks_about():
+    # On a phone the header is the mark and About, so About is what says which part of the site this is.
     for page in bs.ABOUT_PAGES:
-        bar = bs.phone_nav("", page)
-        assert '<a href="about.html" aria-current="page">' in bar and bar.count("aria-current") == 1, page
-    assert "aria-current" not in bs.phone_nav() and "aria-current" not in bs.phone_nav("", "methods.html")
+        head = bs.site_header("", page)
+        said = "page" if page == "about.html" else "true"
+        assert f'<a aria-current="{said}" href="about.html">About</a>' in head and head.count("aria-current") == 1, page
+    assert "aria-current" not in bs.phone_nav() and "aria-current" not in bs.site_header("", "methods.html")
     for name in ("about", "verification", "clubs", "feedback"):
         out = bs.with_phone_nav((ROOT / f"src/dipcast/pages/{name}.html").read_text())
-        assert '<a href="about.html" aria-current="page">' in out, name
-    assert ".phone-nav > a[aria-current] { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }" in (ROOT / "src/dipcast/pages/page.css").read_text()
+        assert re.search(r'<a aria-current="(?:page|true)" href="about.html">About</a>', out), name
+    assert ".top nav a[aria-current] { background: var(--brand-tint);" in PAGE_CSS
 
 
 def test_method_and_accuracy_get_the_script_that_folds_their_sections_on_a_phone():
