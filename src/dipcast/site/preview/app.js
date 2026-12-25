@@ -393,6 +393,8 @@ const wlWave = (cls = '') => `<svg class="w-wave ${cls}" viewBox="0 0 2880 40" p
 // A place's photo; where there is none, the site's own drawn fells, never another place's photo.
 const wlPhoto = (id, cls, first = false) => photoOf(id) ? nxPhoto(id, cls, first) : `<img class="${cls} w-drawn" src="icons/fells.webp" width="1500" height="1000" alt="" loading="lazy" decoding="async">`;
 const wlWord = (s, day) => { if (isAdvised(s)) return `<span class="wl-lv wl-apart">${esc(P.apartWords(s, day))}</span>`; const l = dayLevel(s, day); return `<span class="wl-lv ${P.cls(l)} r${WL_RANK[l] || 0}">${esc(nxWords(l))}</span>`; };
+// What a card's level is a risk of: "Low risk" alone, on the first page a visitor sees, could be read as a go-ahead to swim (25 December 2026).
+const wlOf = (s, day) => !isAdvised(s) && WL_RANK[dayLevel(s, day)] ? ' <span class="wl-of">of sewage pollution</span>' : '';
 // A day's name, cut to its first letter by the stylesheet where the column is too narrow for three.
 const wlShort = d => { const w = P.headDay(d) === 'today' ? 'Today' : P.tabName(d).slice(0, 3); return `${esc(w[0])}<s>${esc(w.slice(1))}</s>`; };
 // Five days as five marks hanging from the line. A mark is longer for each level as well as its colour, so it is never
@@ -441,7 +443,7 @@ function nxHome() {
 // The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
 const wlBeside = (s, day) => P.nearest(DATA.spots.filter(x => x !== s), s, day, 3);
 const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
-  ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
+  ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlOf(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
 // How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
 // nearest hundred; until that file is read, or if it cannot be, the line is empty and no number is claimed.
@@ -1159,7 +1161,7 @@ function resultsHtml(day) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
     // the Yorkshire places. Until the towns file is read, word starts.
     const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
-    if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}</section>`;
+    if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
@@ -3074,7 +3076,7 @@ function pnDays(s, day) {
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
       ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
   const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
-    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, estimate</span>' : ''}${river ? '<span>River level</span>' : ''}</div>
+    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, <i>estimate</i><s>est.</s></span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
   // The section's own parts (fivedays.js): the day's figures as sentences, one to a row, what each row is, and how current each input is.
