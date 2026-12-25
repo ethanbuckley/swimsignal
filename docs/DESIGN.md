@@ -10709,6 +10709,20 @@ Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWat
 - **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
 - **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
 
+## Your weekend on the water, under Alerts (25 December 2026, off until Ethan switches it on)
+
+Rules, limits and deploy steps: `push/README.md`, "Your weekend on the water". Code: `weekendMsgHtml` in `lists.js`,
+`weekendMsg` in `preview/app.js`. With the switch unset no page, file or message changes.
+
+- **One tick, in Watch my swims' form, with no choices of its own** (**new**). The limits are the ones on "Where should I
+  swim this weekend?", shown as words with a link to change them, so a swimmer sets them in one place.
+- **The page and the message use one rule** (`swimwindow.js`). The message cannot name hours the place's page does not.
+- **It names the saved places it can never include, and says why** (**new**), since a silent alert reads as "nothing fits".
+- **It says the second message can fail to arrive** (**new**), so no message is not read as "still fits".
+- **Places are in the order of the days, never ranked.** Nearby places come only when no saved place fits, nearest first.
+- **Official advice restricting swimming leads the message**, so nothing cuts it off.
+- **The change message says "No longer within your limits" before the place's name** (**new**), since a phone cuts long titles.
+
 ## Paid swimming venues (23 December 2026)
 
 Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `src/dipcast/venue_pages.py`, facts in
