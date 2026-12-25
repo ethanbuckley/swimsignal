@@ -34,12 +34,14 @@ from dipcast.model.transport import (
     daily_effects,
     history_days,
     live_now_risk,
+    lost_spill,
     locate_pin,
     missing_share,
     risk_label,
     risk_shares,
     river_velocity,
     running,
+    spill_end,
     spread_count,
     still_coming,
     upstream_overflows,
@@ -486,6 +488,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
     out["assumptions"]["river_velocity_ms"] = round(v, 2)
     ov = with_data_states(upstream_overflows(net, pin, ov_all, velocity_ms=v, max_km=max_km))
     now_risk, now_contrib = live_now_risk(ov, now)
+    ov["no_end_since"] = lost_since(ov, now)
     here = weighted_here(ov)
     counts = live_counts(ov[here], now_contrib[here])
     on_change = feeds_on_change(ov)
@@ -806,7 +809,7 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
                 "p_spill_tomorrow": round(float(r["p_tomorrow"]), 3),
                 "p_spill_days": r["p_days"],   # one per entry in "days", None where unknown
                 "now_contribution": round(float(r["now_contribution"]), 3),
-            } | carried_fields(r))
+            } | carried_fields(r) | lost_fields(r))
     out["contributors"] = contrib
     if pin.snap is not None:
         slon, slat = bng_to_lonlat(pin.snap.x, pin.snap.y)
@@ -903,6 +906,29 @@ def carried_fields(r: pd.Series) -> dict:
     return {"last_status": None if pd.isna(last) else int(last), "feed_down_since": _clean(r.get("feed_down_since"))}
 
 
+def lost_since(ov: pd.DataFrame, now: pd.Timestamp, travel: bool = True) -> pd.Series:
+    """For each overflow whose latest spill was lost sight of (transport.lost_spill) and still counts right now, when
+    that spill began; missing for the rest. The page's words for one ("It went offline during a spill that began
+    00:26 on 25 Dec"): it has no end to give. `travel` False: no place, so within the window of when it was last known
+    to be spilling (the map's own file)."""
+    if ov.empty or "latest_event_start" not in ov:
+        return pd.Series(pd.NaT, index=ov.index, dtype="datetime64[ns, UTC]")
+    age = (now - spill_end(ov)).dt.total_seconds() / 3600.0
+    if travel:
+        age = age - pd.to_numeric(ov["travel_h"], errors="coerce").fillna(0.0)
+        held = pd.to_numeric(ov["weight"], errors="coerce").gt(0)
+    else:
+        held = True
+    start = pd.to_datetime(ov["latest_event_start"], utc=True)
+    return start.where(lost_spill(ov) & (start <= now) & (age <= config.RECENT_SPILL_HOURS) & held)
+
+
+def lost_fields(r: pd.Series) -> dict:
+    """`no_end_since` (lost_since, a column by then), on those overflows alone."""
+    since = r.get("no_end_since")
+    return {} if since is None or pd.isna(since) else {"no_end_since": _clean(since)}
+
+
 def arriving_of(ov: pd.DataFrame, now: pd.Timestamp, now_contrib: pd.Series) -> dict | None:
     """The spill right now's risk counts whose water has not reached the spot yet (transport.still_coming),
     when such spills hold at least ARRIVING_SAYS of the risk: the one with the largest share, where it
@@ -931,7 +957,7 @@ def arriving_of(ov: pd.DataFrame, now: pd.Timestamp, now_contrib: pd.Series) -> 
 # live_counts gives is here.
 NOW_KEYS = ("discharging_upstream", "recent_upstream", "monitored_upstream", "feed_down_upstream", "feed_down",
             "stale_upstream", "feed_stale", "no_feed_upstream", "quiet_by_feed", "monitored_weight", "upstream_weight",
-            "feeds_on_change")
+            "feeds_on_change", "lost_upstream")
 
 
 def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
@@ -948,6 +974,10 @@ def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
     are counted in `stale_upstream` and named by company in `feed_stale`, as a feed that is
     down is. A discharge counts whatever the state: it was the feed's last word. In
     live_now_risk an overflow it cannot see adds nothing.
+
+    `lost_upstream` counts the spills lost sight of that right now's risk still counts (transport.lost_spill): no end
+    was given, so they are not "recently finished", and most are at a monitor that is offline, so they do not count as
+    reporting either unless the monitor is back.
 
     `no_feed_upstream` counts those not reporting because their company has no live feed SwimSignal reads
     (data_state no_feed), so the page can tell them from monitors that are offline: what is not
@@ -970,20 +1000,21 @@ def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
     if ov.empty:
         return {"discharging_upstream": 0, "recent_upstream": 0, "monitored_upstream": 0,
                 "feed_down_upstream": 0, "feed_down": [], "stale_upstream": 0, "feed_stale": [],
-                "no_feed_upstream": 0, "quiet_by_feed": [], "monitored_weight": 0.0, "upstream_weight": 0.0}
+                "no_feed_upstream": 0, "quiet_by_feed": [], "lost_upstream": 0, "monitored_weight": 0.0, "upstream_weight": 0.0}
     ov = with_data_states(ov)
     status, state = ov["status"], ov["data_state"]
     contrib = pd.Series(np.asarray(now_contrib, dtype=float), index=ov.index)
     dis = pd.Series(running(ov), index=ov.index)
     down = (status == FEED_DOWN) & ~dis
-    recent = contrib.gt(0) & ~dis & (status != FEED_DOWN)
+    lost = contrib.gt(0) & pd.Series(lost_spill(ov), index=ov.index)
+    recent = contrib.gt(0) & ~dis & (status != FEED_DOWN) & ~lost
     quiet = (state == LIVE) & (status == 0) & ~recent
     stale = (state == STALE) & ~dis & ~recent
     rec = ov["record_stale"].fillna(False).astype(bool) if "record_stale" in ov else pd.Series(False, index=ov.index)
     w = pd.to_numeric(ov["weight"], errors="coerce").fillna(0.0) if "weight" in ov else pd.Series(0.0, index=ov.index)
     quiet_w = w[quiet].groupby(ov.loc[quiet, "company"].fillna("unknown")).sum()
     return {"discharging_upstream": int(dis.sum()), "recent_upstream": int(recent.sum()),
-            "monitored_upstream": int((dis | recent | quiet).sum()),
+            "lost_upstream": int(lost.sum()), "monitored_upstream": int((dis | recent | quiet).sum()),
             "monitored_weight": round(float(w[dis | recent | quiet].sum()), 4), "upstream_weight": round(float(w.sum()), 4),
             "feed_down_upstream": int(down.sum()), "feed_down": feed_down_summary(ov[down]),
             "stale_upstream": int(stale.sum()),
@@ -1043,6 +1074,7 @@ def overflows_geojson(bbox: tuple[float, float, float, float] | None = None, lim
     if bbox:
         ov = ov[(ov.lon >= bbox[0]) & (ov.lat >= bbox[1]) & (ov.lon <= bbox[2]) & (ov.lat <= bbox[3])]
     ov = ov.head(limit)
+    ov = ov.assign(no_end_since=lost_since(ov, _now(), travel=False))
     feats = []
     for _, r in ov.iterrows():
         props = {k: _clean(r.get(k)) for k in [
@@ -1051,6 +1083,7 @@ def overflows_geojson(bbox: tuple[float, float, float, float] | None = None, lim
         if props["data_state"] == "stale":   # its feed's last update, on these alone: the file is 6 MB
             props["feed_updated_at"] = _clean(r.get("feed_updated_at"))
         props |= carried_fields(r)          # a feed-down overflow's last status, on those alone
+        props |= lost_fields(r)             # and a spill whose end was never given
         feats.append({
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [float(r.lon), float(r.lat)]},

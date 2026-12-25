@@ -5113,7 +5113,7 @@ def write_upstream(site: Path, upstream: dict[str, list[dict]], generated: pd.Ti
     for sid, rows in upstream.items():
         if not rows or not SPOT_ID.fullmatch(str(sid)):
             continue
-        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} for r in rows), key=lambda r: -(r["weight"] or 0.0))
+        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} | {k: r[k] for k in ("no_end_since",) if r.get(k)} for r in rows), key=lambda r: -(r["weight"] or 0.0))
         (out / f"{sid}.json").write_text(json.dumps({"id": sid, "generated_at": generated.isoformat(), "overflows": listed,
                                                      "credits": credits}, separators=(",", ":"), default=iso_or_str))
         n += 1
