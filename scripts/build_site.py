@@ -4255,8 +4255,9 @@ def with_counts(html: str, results: list[dict]) -> str:
 
 # The place About opens on (docs/DESIGN.md, "About on the wide frame", 5 December 2026): its photo, and its headline and
 # five days as its own page drew them when the forecast was issued, read from that page's prerendered opening
-# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know.
-ABOUT_PLACE = "avon-warleigh-weir"
+# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know,
+# and no advice or rule against swimming (tests/test_local_advice.py).
+ABOUT_PLACE = "cam-grantchester"
 ABOUT_SLOT = re.compile(r"<!-- ABOUT_PLACE -->.*?<!-- END_ABOUT_PLACE -->", re.DOTALL)
 TOP_HEADLINE = re.compile(r'<h2 class="big(?:-head)? ([a-z]+)" id="risk-headline">(.*?)</h2>', re.DOTALL)
 TOP_DAY = re.compile(r'<button class="drow ([a-z]+)[^"]*"[^>]*\bdata-day="(\d{4}-\d\d-\d\d)"')

@@ -10886,3 +10886,13 @@ From Hampstead it was the Mixed Pond, open April to October.
 - **A place open only to some, or only for sessions, is suggested with that said** (**new**): Henleaze Lake, Colwick, Farleigh Hungerford
   and the Ladies' and Men's Ponds.
 - Search, the map and a place's own page do not change. The guide's words are on the page already.
+
+## Warleigh Weir carries the warning of those who manage it (25 December 2026)
+
+Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's words were in a closed section near the foot of the page.
+
+- **The project's warning stands above the forecast, as local advice** (**new** for this place; the notice itself is **already decided**,
+  "Where someone says not to swim (22 December 2026)"). It is a warning, not a ban, and the notice says so.
+- Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
+- **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
+  example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
