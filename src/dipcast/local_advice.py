@@ -25,6 +25,15 @@ _PEAK = {
             "a marked area. Its page does not name this place, and we have not confirmed any such sign here.",
     "link": "https://www.peakdistrict.gov.uk/visiting/planning-your-visit/swimming"}
 
+# General advice for the whole river, given in a press release of 8 June 2022: it names none of these places. Wallingford,
+# Pangbourne, and Ham and Kingston are left out, because they are official bathing waters, so recognised swimming areas.
+_THAMES = {
+    "kind": "advice", "by": "Environment Agency", "checked": "2026-12-25",
+    "brief": "The Environment Agency said in 2022 to swim in the Thames only at recognised places",
+    "line": "The Environment Agency said in 2022 that swimming in the Thames should be confined to recognised swimming areas. "
+            "This place is not an official bathing water. This is advice, not a ban.",
+    "link": "https://www.gov.uk/government/news/environment-agency-warns-thames-users-to-stay-safe-on-the-river-this-summer"}
+
 LOCAL_ADVICE: dict[str, dict] = {
     "thames-port-meadow": {
         "kind": "advice", "by": "Oxford City Council",
@@ -56,6 +65,27 @@ LOCAL_ADVICE: dict[str, dict] = {
         "line": "The Bolton Abbey estate does not recommend swimming in the Wharfe, because the river is fast, has strong "
                 "undercurrents and can rise very quickly. This is advice, not a ban.",
         "link": "https://boltonabbey.com/your-visit/faqs/"},
+    "great-ouse-houghton": {
+        "kind": "advice", "by": "National Trust", "checked": "2026-10-26",   # the day of the copy read
+        "brief": "The National Trust strongly advises against entering the water at Houghton Mill",
+        "line": "The National Trust strongly advises against entering the water at Houghton Mill, because of strong currents from "
+                "the sluice gates and mill machinery, and objects under the water. This is advice, not a ban.",
+        "link": "https://www.nationaltrust.org.uk/visit/cambridgeshire/houghton-mill-and-waterclose-meadows/"
+                "outdoor-activities-at-houghton-mill-and-waterclose-meadows"},
+    "bw-ukg2100-36070": {
+        "kind": "advice", "by": "Telford & Wrekin Council", "checked": "2026-12-25",
+        "brief": "Telford & Wrekin Council says there is advice against bathing here",
+        "line": "Telford & Wrekin Council says there is advice against bathing here, because the water is rated poor. This is "
+                "advice, not a ban.",
+        "link": "https://www.telford.gov.uk/health-protection/water-safety/health-and-safety-around-the-river"},
+    "medway-tonbridge": {
+        "kind": "advice", "by": "Environment Agency", "checked": "2026-11-13",   # the day of the copy read
+        "brief": "The Environment Agency's 2013 river guide asks swimmers to use a swimming pool",
+        "line": "The Environment Agency's guide to the River Medway asks people who want to swim to use a swimming pool. The guide "
+                "is from 2013. This is advice, not a ban.",
+        "link": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/289771/"
+                "LIT_7923_c83d71.pdf"},
+    **{sid: _THAMES for sid in ("thames-lechlade", "thames-buscot-weir", "thames-clifton-hampden", "thames-henley", "thames-hurley")},
     **{sid: _PEAK for sid in ("dove-dovedale", "derwent-slippery-stones", "osm-burbage-padley-gorge", "osm-wye-chee-dale",
                               "osm-dane-three-shires-head", "osm-lathkill-dale", "osm-bradford-youlgrave")},
     "hatchmere": {
