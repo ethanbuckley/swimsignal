@@ -10785,3 +10785,14 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## A flood check that failed says so (25 December 2026)
+
+The redesign's place page never carried over the quiet line of 16 October ("River high and flood alerts"), so a check the
+Environment Agency did not answer looked the same as no warning in force.
+
+- **"Flood warnings not checked for this forecast. See the Environment Agency."** (**already decided**, restored) under the
+  figures in "In the water", in the muted size, on every day's view. Never in the answer, where in bold it read like a
+  hazard. The row for an alert that could not be matched to the place comes back with it.
+- **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
+  service covers England, so its empty answer there says nothing.
