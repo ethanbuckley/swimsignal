@@ -10808,6 +10808,24 @@ Environment Agency did not answer looked the same as no warning in force.
 - **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
   service covers England, so its empty answer there says nothing.
 
+## A place's page says each thing once (25 December 2026)
+
+A place's page on a phone was over 14 screens long. The same river reading was printed nine times on the Burnsall page.
+A repeat makes a page longer without telling the reader more, so each fact now has one home.
+
+- **The river's latest reading** is in the "River level" row of "In the water". The chart's section below it no longer
+  prints it again. (reversing: the chart's section had its own line since it was made)
+- **"Since the highest reading"** is shown only where the river or lake went above its usual range in the week. Where it
+  never did, the figures under the chart say the same. The line that a level is not a measure of water quality stays in
+  both cases. (reversing)
+- **The "Predicted" box** keeps the day, what the forecast is worked out from and "Not a safety check". Its list of the
+  day's rain, river, water and air is one tap away, because the five-day table above has the same figures. (reversing)
+- **"All of Friday"** in the hourly part no longer repeats the day's risk and water temperature. A day with no risk
+  forecast yet still says so. (reversing)
+- **"Since yesterday"** gives the change in river level, not both readings, and leaves out rain where "Rain day by day"
+  is on the page. (reversing)
+- Warnings, official advice, the cold-water advice and the last water test are unchanged. (already decided)
+
 ## Irish pages stay when the EPA does not answer, and say since when (25 December 2026)
 
 The Environmental Protection Agency has refused the build (HTTP 403) since 14 December. The pages of all 243 waters would have
