@@ -1126,6 +1126,7 @@ def build_health(results: list[dict], ecoli_samples: dict | None = None, poll_lo
             f"for want of soil moisture ({'; '.join(f'{k}: {v}' for k, v in health['ecoli_soil']['reasons'].items())})")
     # Spots on the wrong water, and gauges whose latest reading is old: reported, never a reason not to publish.
     health["river_levels_stale"] = sum(bool((r.get("river_state") or {}).get("stale")) for r in results)
+    health["river_levels_kept"] = sum(bool((r.get("river_state") or {}).get("kept")) for r in results)   # from an earlier build
     misplaced = placement_check(results)
     if misplaced:
         health["placement_check"] = misplaced
@@ -2004,7 +2005,8 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
                 "distance_km": round(_km(r["lat"], r["lon"], st.lat, st.lon), 1),
                 # Where the gauge is, from the EA's own station record the lookup matched, for the evidence map.
                 "station_lat": round(st.lat, 5) if st.lat is not None else None, "station_lon": round(st.lon, 5) if st.lon is not None else None,
-                "same_river": same_river(river, st.river) if river else None}
+                "same_river": same_river(river, st.river) if river else None,
+                **({"kept": True} if getattr(st, "kept", False) else {})}   # an earlier build's reading: the EA did not answer this one
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         states = list(pool.map(one, results))
@@ -2080,16 +2082,20 @@ FLOOD_BUDGET_S = 30.0
 def ask_flood_list(ask=None, sleep=time.sleep, clock=time.monotonic) -> bool:
     """The national flood list (flows.floods_in_force_anywhere), with one retry: if the first ask
     fails, the second begins FLOOD_RETRY_S after the first began, and each is allowed what is left
-    of FLOOD_BUDGET_S (10 s each, against flows.EA_TIMEOUT_S's 4 s). Raises the second failure."""
+    of FLOOD_BUDGET_S (10 s each, against flows.EA_TIMEOUT_S's 4 s). After HTTP 429
+    ("too many requests") the second waits longer, as flows.wait_before_retry says, with the same 10 s
+    to answer. Raises the second failure."""
+    from dipcast.ingest.flows import wait_before_retry
     if ask is None:
         from dipcast.ingest.flows import floods_in_force_anywhere as ask
-    start = clock()
+    start, wait = clock(), FLOOD_RETRY_S
     try:
         return ask(timeout=FLOOD_BUDGET_S - FLOOD_RETRY_S)
     except Exception as e:  # noqa: BLE001 - asked again; the second failure is raised
+        wait = wait_before_retry(e, FLOOD_RETRY_S)
         log.info("flood list: %s; asking again", e)
-    sleep(max(0.0, start + FLOOD_RETRY_S - clock()))
-    return ask(timeout=max(1.0, start + FLOOD_BUDGET_S - clock()))
+    sleep(max(0.0, start + wait - clock()))
+    return ask(timeout=max(1.0, start + wait + FLOOD_BUDGET_S - FLOOD_RETRY_S - clock()))
 
 
 def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=None, workers: int = 8, now=None,
@@ -2145,7 +2151,7 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
             if lo is not None and hi is not None and hi > lo:
                 rng = hi - lo
                 index = (rs["level_m"] - lo) / rng   # unrounded: the published index is rounded to 0.01
-            if own and rs.get("measure") and rng and index <= flows.HIGH_INDEX:
+            if own and rs.get("measure") and rng and index <= flows.HIGH_INDEX and not rs.get("kept"):   # kept: the EA is not answering
                 try:
                     rise = flows.rise_over_window(believed(trend(rs["measure"]), rs), now)
                 except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build

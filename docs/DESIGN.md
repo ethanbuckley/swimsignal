@@ -10786,6 +10786,17 @@ nine English companies' 2024 records. The pages still said it had learned from U
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
 
+## River levels stay when the Environment Agency refuses one update (25 December 2026)
+
+At 18:23 on 25 December the Agency answered HTTP 429 ("too many requests") to the build, and every place in England lost its
+river level. Why it refused is not known.
+
+- **The last good reading stays for up to 6 hours, with its own time** (**new**). The row already prints when a reading was
+  taken and how long ago (**already decided**), so no word on the page changes. After 6 hours the row goes, as before.
+- **A kept reading never makes "rising fast"** (**new**), and the build asks the Agency for nothing more about that gauge.
+- **After a 429 the build waits a minute before its one second try** (**new**), or as long as the Agency asks, up to 90 seconds.
+- **Flood warnings are never shown from a kept copy** (**already decided**, unchanged): the page says they were not checked.
+
 ## A flood check that failed says so (25 December 2026)
 
 The redesign's place page never carried over the quiet line of 16 October ("River high and flood alerts"), so a check the
