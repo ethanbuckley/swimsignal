@@ -10796,3 +10796,14 @@ Environment Agency did not answer looked the same as no warning in force.
   hazard. The row for an alert that could not be matched to the place comes back with it.
 - **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
   service covers England, so its empty answer there says nothing.
+
+## River levels stay when the Environment Agency refuses one update (25 December 2026)
+
+At 18:23 on 25 December the Agency answered HTTP 429 ("too many requests") to the build, and every place in England lost its
+river level. Why it refused is not known.
+
+- **The last good reading stays for up to 6 hours, with its own time** (**new**). The row already prints when a reading was
+  taken and how long ago (**already decided**), so no word on the page changes. After 6 hours the row goes, as before.
+- **A kept reading never makes "rising fast"** (**new**), and the build asks the Agency for nothing more about that gauge.
+- **After a 429 the build waits a minute before its one second try** (**new**), or as long as the Agency asks, up to 90 seconds.
+- **Flood warnings are never shown from a kept copy** (**already decided**, unchanged): the page says they were not checked.

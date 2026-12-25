@@ -504,8 +504,106 @@ def test_level_lookup_does_not_keep_a_gauge_without_its_range_and_asks_nothing_w
     def broken():
         raise httpx.ReadTimeout("slow")
 
-    lookup, save = flows.level_lookup(path, now=120.0, latest=broken, pick=partial)
+    lookup, save = flows.level_lookup(path, now=120.0, latest=broken, pick=partial, sleep=lambda s: None)
     assert lookup(53.9, -1.8, 15, "River Wharfe") is None and len(picks) == 2   # no readings: no stations requests
+
+
+def _too_many(retry_after=None):
+    headers = {} if retry_after is None else {"Retry-After": retry_after}
+    return httpx.HTTPStatusError("429", request=httpx.Request("GET", f"https://{EA}/"), response=httpx.Response(429, headers=headers))
+
+
+def test_the_wait_after_too_many_requests():
+    assert flows.wait_before_retry(httpx.ReadTimeout("slow"), 20.0) == 20.0   # any other failure: the usual wait
+    assert flows.wait_before_retry(_too_many(), 20.0) == 60.0
+    assert flows.wait_before_retry(_too_many("75"), 20.0) == 75.0
+    assert flows.wait_before_retry(_too_many("5"), 20.0) == 20.0   # never sooner than usual
+    assert flows.wait_before_retry(_too_many("3600"), 20.0) == 90.0   # nor longer than a build can spare
+    assert flows.wait_before_retry(_too_many("Fri, 25 Dec 2026 19:00:00 GMT"), 20.0) == 60.0
+
+
+def test_a_refused_flood_list_waits_a_minute_and_still_has_10_s_to_answer():
+    bs = _build_site()
+    clock, asked = _Clock(), []
+
+    def once(timeout):
+        asked.append((clock.t - 1000.0, timeout))
+        if len(asked) == 1:
+            raise _too_many()
+        return False
+
+    assert bs.ask_flood_list(once, sleep=clock.sleep, clock=clock) is False
+    assert asked == [(0.0, 10.0), (60.0, 10.0)]
+
+
+def test_a_refused_build_keeps_the_last_good_readings_with_their_own_times_for_six_hours(tmp_path):
+    from datetime import UTC, datetime
+    path, m = tmp_path / "ea_level_stations.json", "F1902-level-stage-i-15_min-m"
+    t0 = datetime(2026, 12, 25, 18, 0, tzinfo=UTC).timestamp()
+    good = {m: ("2026-12-25T18:00:00Z", 0.225), "E9-level-stage-i-15_min-m": ("2026-12-25T18:00:00Z", 1.0)}
+    spot = (53.9, -1.8, 15, "River Wharfe")
+    lookup, save = flows.level_lookup(path, now=t0, latest=lambda: good, pick=lambda *a: _pick())
+    assert lookup(*spot).kept is False
+    save()
+    last = tmp_path / flows.LATEST_NAME
+    assert json.loads(last.read_text()) == {m: ["2026-12-25T18:00:00Z", 0.225]}   # only the spots' own gauges
+
+    asked, slept = [], []
+
+    def refused():
+        asked.append(1)
+        raise _too_many()
+
+    lookup, save = flows.level_lookup(path, now=t0 + 5 * 3600, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+    st = lookup(*spot)
+    assert (st.level_m, st.observed_at, st.kept) == (0.225, "2026-12-25T18:00:00Z", True)
+    assert len(asked) == 2 and slept == [60.0]   # asked once more, a minute later
+    save()
+    assert json.loads(last.read_text()) == {m: ["2026-12-25T18:00:00Z", 0.225]}   # the refused build does not touch it
+
+    lookup, _ = flows.level_lookup(path, now=t0 + 6.1 * 3600, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+    assert lookup(*spot) is None   # over six hours old: no reading, as before
+
+    answers = iter([httpx.ReadTimeout("slow"), good])
+
+    def second_time():
+        x = next(answers)
+        if isinstance(x, Exception):
+            raise x
+        return x
+
+    lookup, _ = flows.level_lookup(path, now=t0, latest=second_time, pick=lambda *a: _pick(), sleep=slept.append)
+    assert lookup(*spot).kept is False and slept[-1] == 10.0
+
+    for damaged in ("not json", "[]", '{"%s": [null, 1]}' % m, '{"%s": ["2026-12-25T18:00:00Z", "x"]}' % m, '{"%s": 3}' % m):
+        last.write_text(damaged)
+        lookup, _ = flows.level_lookup(path, now=t0, latest=refused, pick=lambda *a: _pick(), sleep=slept.append)
+        assert lookup(*spot) is None
+
+
+def test_a_kept_reading_is_marked_and_asks_the_ea_for_nothing_more(tmp_path):
+    from datetime import UTC, datetime
+
+    from dipcast import level_history, river_level_ahead
+    bs = _build_site()
+    now = datetime(2026, 12, 25, 20, 0, tzinfo=UTC)
+    st = flows.RiverState("F1902", "River Wharfe", 53.93, -1.82, 0.9, 0.09, 1.8, "2026-12-25T18:00:00Z",
+                          measure="F1902-level-stage-i-15_min-m", kept=True)
+    r = {"id": "x", "name": "Ilkley", "lat": 53.9, "lon": -1.8, "river": "River Wharfe"}
+    assert bs.attach_river_levels([r], lookup=lambda *a: st, now=now) == 1
+    assert r["river_state"]["kept"] is True and r["river_state"]["age_hours"] == 2.0
+
+    def never(*a, **k):
+        raise AssertionError("asked the EA")
+
+    counts = level_history.update([r], tmp_path / "levels.json", None, now=now, ea_get=never)
+    assert counts["requests"] == 0
+    assert river_level_ahead.gauge_measures([r]) == {}
+    bs.attach_flow_state([r], trend=never, alerts=never, any_alerts=lambda: False, now=now)
+    assert r["flow_state"] is None and "rise_6h_m" not in r["river_state"]
+    st.kept = False
+    bs.attach_river_levels([r], lookup=lambda *a: st, now=now)
+    assert "kept" not in r["river_state"]
 
 
 def test_a_damaged_gauge_file_is_asked_again(tmp_path):

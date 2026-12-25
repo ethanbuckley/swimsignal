@@ -68,6 +68,7 @@ class RiverState:
     measure: str | None = None   # the level measure's id ("F1903-level-stage-i-15_min-m"), for its recent readings
     record_low: float | None = None   # the lowest and highest the EA holds for the gauge (level_history.trusted)
     record_high: float | None = None
+    kept: bool = False   # an earlier build's reading, because the EA did not answer this one (level_lookup)
 
     @property
     def index(self) -> float | None:
@@ -282,6 +283,22 @@ def river_state(pick: dict, readings: dict[str, tuple[str | None, float]]) -> Ri
                       record_low=pick.get("record_low"), record_high=pick.get("record_high"))
 
 
+TOO_MANY_WAIT_S = 60.0       # after a 429 ("too many requests") that names no wait of its own ...
+TOO_MANY_WAIT_MAX_S = 90.0   # ... and the longest a build waits when it names one
+
+
+def wait_before_retry(error: Exception, usual: float) -> float:
+    """Seconds to wait before asking the EA again after `error`: `usual`, but after HTTP 429 the wait its Retry-After
+    gives in seconds (TOO_MANY_WAIT_S when it gives none), never shorter than `usual` nor over TOO_MANY_WAIT_MAX_S.
+    On 25 Dec 2026 a build met 429 on every EA request and asked again within 2 to 20 seconds."""
+    r = getattr(error, "response", None)
+    if r is None or r.status_code != 429:
+        return usual
+    given = r.headers.get("Retry-After", "").strip()
+    wait = float(given) if given.isascii() and given.isdigit() else TOO_MANY_WAIT_S
+    return max(usual, min(wait, TOO_MANY_WAIT_MAX_S))
+
+
 LATEST_TIMEOUT_S = 30.0   # one answer for every level gauge in England: 1.3 MB in about 3 s on 3 Oct 2026
 
 
@@ -296,17 +313,44 @@ def latest_levels() -> dict[str, tuple[str | None, float]]:
 
 
 PICK_TTL_S = 7 * 86400        # a spot's gauge and its usual range are asked again after a week ...
+LATEST_RETRY_S = 10.0         # the readings request is asked once more after this, or longer after a 429
+LATEST_KEEP_H = 6.0           # a kept reading older than this is not shown: two refused builds, three hours apart
 PICK_KEEP_S = 30 * 86400      # ... and an older pick is used, past its week, while that lookup fails
 
 
-def level_lookup(path, now: float | None = None, latest=None, pick=None):
+LATEST_NAME = "ea_level_latest.json"   # beside the picks: {measure id: [time, metres]} for the spots' own gauges
+
+
+def _kept_readings(path, now: float) -> dict[str, tuple[str | None, float]]:
+    """The readings the last answered build kept that are at most LATEST_KEEP_H old at `now` ({} for a missing or damaged file)."""
+    import json
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for measure, row in (doc.items() if isinstance(doc, dict) else ()):
+        try:
+            t = datetime.fromisoformat(row[0])
+            value = float(row[1])
+            age_h = (now - (t if t.tzinfo else t.replace(tzinfo=UTC)).timestamp()) / 3600
+        except (TypeError, ValueError, IndexError, KeyError):
+            continue
+        if math.isfinite(value) and age_h <= LATEST_KEEP_H:
+            out[measure] = (row[0], value)
+    return out
+
+
+def level_lookup(path, now: float | None = None, latest=None, pick=None, sleep=None):
     """The site's gauge lookup: every reading in one request (latest_levels), and each spot's gauge
     (station_pick) kept in the JSON file at `path` for PICK_TTL_S, so that a build asks the EA a
     handful of times, not three times a spot. On 3 Oct 2026 those per-spot requests, about 300 a
     build, met HTTP 403 or a timeout 8 to 79 times a build, and the national flood list asked after
     them was refused in 6 of 8 builds. Returns (lookup, save): lookup(lat, lon, dist_km, river) gives a RiverState or None, as
-    nearest_level_station does, and save() writes the picks back. If the readings request fails,
-    every spot is left without a reading (logged once) rather than asking gauge by gauge."""
+    nearest_level_station does, and save() writes the picks back. If the readings request fails
+    it is asked once more; if that fails too, each spot gets its gauge's reading from the last build that had an answer,
+    marked `kept` and with its own time, while that is under LATEST_KEEP_H old, and never a request gauge by gauge. The
+    spots' gauges' readings are kept beside `path` for this (on 25 Dec 2026 one refusal emptied every place in England)."""
     import json
     import threading
     import time
@@ -319,11 +363,21 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
         kept = kept if isinstance(kept, dict) else {}
     except (OSError, ValueError):
         kept = {}
+    last, from_last = path.with_name(LATEST_NAME), False
     try:
-        readings = latest()
+        try:
+            readings = latest()
+        except Exception as e:  # noqa: BLE001 - asked again; the second failure is handled below
+            wait = wait_before_retry(e, LATEST_RETRY_S)
+            log.info("EA latest levels: %s; asking again in %.0f s", e, wait)
+            (sleep or time.sleep)(wait)
+            readings = latest()
     except Exception as e:  # noqa: BLE001 - observations beside the forecast must not sink the build
-        log.warning("EA latest levels failed, so no spot gets a reading this time: %s", e)
-        readings = None
+        readings, from_last = _kept_readings(last, now), True
+        log.warning("EA latest levels failed; %s: %s", f"using {len(readings)} readings kept from an earlier build"
+                    if readings else "no spot gets a reading this time", e)
+        readings = readings or None
+    used: dict[str, tuple[str | None, float]] = {}
     lock = threading.Lock()
 
     def lookup(lat: float, lon: float, dist_km: int = 15, river: str | None = None) -> RiverState | None:
@@ -348,7 +402,14 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
                     log.warning("EA stations lookup failed: %s", e)
                     return None
                 log.info("EA stations lookup failed; using the gauge picked %.0f days ago: %s", age / 86400, e)
-        return None if p is None else river_state(p, readings)
+        if p is None:
+            return None
+        st = river_state(p, readings)
+        st.kept = from_last and st.level_m is not None
+        if st.measure:
+            with lock:
+                used[st.measure] = readings[st.measure]
+        return st
 
     def save() -> None:
         with lock:
@@ -358,6 +419,10 @@ def level_lookup(path, now: float | None = None, latest=None, pick=None):
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(fresh, sort_keys=True))
         tmp.replace(path)
+        if used and not from_last:   # a build the EA refused leaves the last good answer as it is
+            tmp = last.with_suffix(".tmp")
+            tmp.write_text(json.dumps(used, sort_keys=True))
+            tmp.replace(last)
 
     return lookup, save
 
