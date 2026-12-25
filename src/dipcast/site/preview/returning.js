@@ -103,7 +103,10 @@ function changesOf(P, was, cur, nowMs, skip = [], wxDays = []) {
   const sky = (cur.wx || []).filter(d => wxDays.includes(d.date)).map(d => { const w = (was.wx || []).find(x => x.date === d.date); return w ? weatherSaid(d.date, w, d, cur.day) : ''; }).filter(Boolean);
   const moved = cur.days.map(d => ({ d, w: was.days.find(x => x.date === d.date) })).filter(x => x.w && x.w.level !== x.d.level);
   const shown = moved.filter(x => !skip.includes(x.d.date)), up = x => RANK[x.d.level] > RANK[x.w.level];
-  const rows = [...[...said, gauge].filter(Boolean).map(t => ({ t, k: saidRank(t) })), ...sky.map(t => ({ t, k: 4 })), ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
+  // Away so long that the last look had no forecast for today (it holds five days): its own day's level beside today's.
+  const today0 = cur.days.find(d => d.date === cur.day), then0 = was.days.find(d => d.date === was.day), far = today0 && then0 && !was.days.some(d => d.date === cur.day) && then0.level !== today0.level
+    ? [{ t: `Today: ${today0.level ? `${today0.level} risk` : 'no forecast'}. It was ${then0.level ? `${then0.level} risk` : 'without a forecast'} on the day you looked.`, k: RANK[today0.level] > RANK[then0.level] ? 1 : 2 }] : [];
+  const rows = [...[...said, gauge].filter(Boolean).map(t => ({ t, k: saidRank(t) })), ...sky.map(t => ({ t, k: 4 })), ...far, ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
     .map((x, i) => ({ ...x, i })).sort((a, b) => a.k - b.k || a.i - b.i);
   return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length };
 }
