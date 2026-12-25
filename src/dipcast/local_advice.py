@@ -85,6 +85,13 @@ LOCAL_ADVICE: dict[str, dict] = {
                 "is from 2013. This is advice, not a ban.",
         "link": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/289771/"
                 "LIT_7923_c83d71.pdf"},
+    # Advice for the whole council area: it does not name this place. The deaths of April 2024 are in the guide.
+    "scot-tummel-linn": {
+        "kind": "advice", "by": "Perth and Kinross Council", "checked": "2026-12-25",
+        "brief": "The council's best advice is not to go into the water",
+        "line": "Perth and Kinross Council says the best advice is not to go into the water. A small burn can become a fast "
+                "rapid when a dam releases water. Its page does not name this place. This is advice, not a ban.",
+        "link": "https://www.pkc.gov.uk/article/19209/Water-safety-advice"},
     **{sid: _THAMES for sid in ("thames-lechlade", "thames-buscot-weir", "thames-clifton-hampden", "thames-henley", "thames-hurley")},
     **{sid: _PEAK for sid in ("dove-dovedale", "derwent-slippery-stones", "osm-burbage-padley-gorge", "osm-wye-chee-dale",
                               "osm-dane-three-shires-head", "osm-lathkill-dale", "osm-bradford-youlgrave")},
