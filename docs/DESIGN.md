@@ -10728,3 +10728,16 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+### Search: water tests on river pages, lake pages and a sample weekly report (25 December 2026)
+
+- **New:** a river page whose listed places include a designated bathing water has a section, "Water quality tests on
+  the River X": each one's Environment Agency rating, its year and the official profile. A river with no such place says
+  nothing about water quality. On those pages the foot reads "The spill figures are not a test of the water." Titles
+  and descriptions are unchanged.
+- **New (the lake pilot, still off):** each lake page gives its places' estimated water temperature, dated, on that day
+  only, and its title leads with "water temperature".
+- **New (a sample, not built or published):** `scripts/weekly_report.py` writes a weekly report for one area from the
+  published files. It takes levels from levels.js, as the river pages do.
+- **Already decided, followed:** overflows are never named as a national list (19 November 2026). The report counts
+  them by the water they discharge into, because a report for every area would add up to such a list.

@@ -15,6 +15,7 @@ import argparse
 import collections
 import concurrent.futures as cf
 import html
+import http.client
 import json
 import re
 import sys
@@ -94,7 +95,7 @@ def _fetch(url: str) -> str | None:
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):
                 return None
-        except OSError:
+        except (OSError, http.client.HTTPException):   # a reset, or a page cut off part way
             pass
     return None
 

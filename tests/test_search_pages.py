@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_site as bs  # noqa: E402
 import check_seo  # noqa: E402
+import weekly_report  # noqa: E402
 
 from dipcast import lake_pages, river_pages, water_pages  # noqa: E402
 
@@ -122,3 +123,40 @@ def test_the_check_reads_a_built_folder(tmp_path):
     (tmp_path / "sitemap.xml").write_text(f"<urlset><url><loc>{SITE}</loc></url></urlset>")
     pages, missing = check_seo.load(str(tmp_path))
     assert not missing and check_seo.check(pages, missing)[0] == []
+
+
+def test_a_lake_page_gives_todays_estimate_and_never_an_older_one():
+    lake = lake_pages.plan(spots())[0]
+    for p in lake["places"]:
+        p["water_temp_est"] = {"date": "2026-12-25", "temp_c": 9, "typical_c": 1.76, "test": "winter"}
+    said = lake_pages._today(lake, "2026-12-25")
+    assert said.count("About 9 °C") == 2 and "1.8 °C" in said and "Cold water" in said
+    assert "Nobody measured" in said
+    assert lake_pages._today(lake, "2026-12-26") == ""
+
+
+def test_a_river_page_speaks_of_water_tests_only_where_there_is_a_rating():
+    stem = SimpleNamespace(name="River Wharfe")
+    rating = {"class": "poor", "year": 2026, "url": "https://environment.data.gov.uk/bwq/profiles/x"}
+    said = river_pages.tests_section(stem, [{"id": "a", "name": "Ilkley", "km": 1, "rating": rating},
+                                            {"id": "b", "name": "Otley", "km": 2, "rating": None}])
+    assert "Water quality tests on the River Wharfe" in said and "Poor" in said and "Otley" not in said
+    assert river_pages.tests_section(stem, [{"id": "b", "name": "Otley", "km": 2}]) == ""
+
+
+def test_the_weekly_report_counts_the_weeks_spills_and_never_reads_a_missing_file_as_none():
+    spots = {"generated_at": "2026-12-25T12:00:00+00:00", "spots": [
+        {"id": "a", "name": "A", "area": "X", "upstream_summary": {"overflows": 3},
+         "days": [{"date": "2026-12-25", "label": "low"}]}]}
+    levels = {"a": {"days": [{"date": "2026-12-25", "level": "high"}]}}   # what the site shows, not the file's label
+    rows = [{"site_id": "1", "site_name": "NOW", "status": 1, "data_state": "live"},
+            {"site_id": "2", "site_name": "WEEK", "status": 0, "data_state": "live",
+             "latest_event_end": "2026-12-19T09:00:00+00:00"},
+            {"site_id": "3", "site_name": "OLD", "status": 1, "data_state": "stale",
+             "latest_event_end": "2026-12-01T09:00:00+00:00"}]
+    said = weekly_report.report("X", spots, {"a": rows}, levels)
+    assert "2 of the 3 monitored storm overflows" in said and "1 had no current live reading" in said
+    assert "NOW" not in said and "An unnamed water" in said and "<td>2</td><td>1</td>" in said   # no overflow named
+    assert "1 of 1 places have a high" in said and "<td>High</td>" in said
+    with pytest.raises(ValueError):
+        weekly_report.report("X", spots, {}, levels)
