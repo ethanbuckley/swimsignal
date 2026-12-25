@@ -152,16 +152,18 @@ def test_a_missed_day_of_sea_temperature_alerts_before_the_site_drops_it():
     assert "only 200 beaches" in _sea(state="shown", age_h=3, shown=200)[0]
 
 
-def test_the_irish_epa_alerts_after_a_day_without_an_answer():
-    def ireland(state, read, sites=({"id": "a"},)):
-        return m.check_ireland(_live(ireland={"state": state, "sites": list(sites), "error": "HTTP 403",
+def test_the_irish_epa_alerts_on_lost_restrictions_and_on_an_old_list():
+    def ireland(read, alerts="ok", sites=({"id": "a"},)):
+        return m.check_ireland(_live(ireland={"sites": list(sites), "error": "HTTP 403", "alerts": {"state": alerts},
                                               "locations": {"fetched_at": read}}), AT)
 
-    assert ireland("live", "2026-12-20T00:00:00+00:00") == []
-    assert ireland("partial", "2026-12-25T02:00:00+00:00") == []      # one refused build
-    said = ireland("partial", "2026-12-14T02:17:30+00:00")[0]
-    assert "last answered on 2026-12-14 (HTTP 403)" in said and "pages go on 13 January 2027" in said
-    assert "pages are gone" in ireland("unavailable", None, ())[0]
+    new, old = "2026-12-25T02:00:00+00:00", "2026-12-14T02:17:30+00:00"
+    assert ireland(new) == []
+    said = ireland(new, "unavailable")      # the list still answers, the restrictions do not
+    assert len(said) == 1 and "restrictions could not be read (HTTP 403)" in said[0]
+    said = ireland(old, "unavailable")
+    assert len(said) == 2 and "last read on 2026-12-14" in said[1] and "will be removed on 13 January 2027" in said[1]
+    assert "pages are gone" in ireland(None, "unavailable", ())[0]
 
 
 def test_a_nations_list_that_is_old_or_empty_is_a_problem():
@@ -179,7 +181,8 @@ def test_samples_rain_soil_and_rivers():
     assert len(m.check_samples(_live({"ecoli_samples": {"last_ok_at": old}}, coastal={}), AT)) == 2
 
     assert m.check_rain(_live({"rain_fallback": {"stale": 5, "oldest_stale_h": 3.9}, "anypoint": {"rain_unavailable_share": 0.1}}), AT) == []
-    assert len(m.check_rain(_live({"rain_fallback": {"stale": 389, "oldest_stale_h": 10.5}, "today_rain_unavailable": 3,
+    assert m.check_rain(_live({"rain_fallback": {"stale": 47, "oldest_stale_h": 10.1}, "today_rain_unavailable": 3}), AT) == []
+    assert len(m.check_rain(_live({"rain_fallback": {"stale": 389, "oldest_stale_h": 10.5}, "today_rain_unavailable": 9,
                                    "anypoint": {"rain_unavailable_share": 0.44}}), AT)) == 3
 
     assert m.check_soil(_live({"ecoli_soil": {"river_spots": 85, "fallback": 2}}), AT) == []
@@ -221,3 +224,33 @@ def test_a_second_source_alerts_while_the_first_is_still_open(monkeypatch):
     assert titles() == set(names)
     bad.remove("data: sea temperature")
     assert titles() == {"data: Irish EPA"}
+
+
+def _outage(broken):
+    """run() on every check with the paths in `broken` failing (None: all of them), and how often each path was asked for."""
+    asked = []
+
+    def get(url, tries=3, headers=None):
+        path = url.removeprefix(m.SITE)
+        asked.append(path)
+        if broken is None or path in broken:
+            raise RuntimeError(f"{url}: TimeoutError")
+        return b"{}"
+
+    return m.run([n for n in m.CHECKS if n not in ("visit counter", "links and assets")], m.Site(get), AT), asked
+
+
+def test_an_outage_raises_no_alert_for_the_sources_and_asks_for_each_file_once():
+    for broken in (None, {"data/spots.json"}, {""}):
+        got, asked = _outage(broken)
+        assert "could not run" in got["homepage" if broken != {"data/spots.json"} else "forecast age"][0]
+        assert len(asked) == len(set(asked))
+    got, _ = _outage(None)
+    assert all(p is None for n, p in got.items() if n.startswith("data:"))
+    got, _ = _outage({"data/spots.json"})
+    assert got["data: sea temperature"] is None and got["data: rain forecast"] is None
+
+
+def test_a_sources_own_file_missing_from_a_site_that_is_up_is_a_problem():
+    got, _ = _outage({"data/ireland.json"})
+    assert "could not run" in got["data: Irish EPA"][0]

@@ -33,10 +33,10 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
 | beach waves | Hove's page has no waves by the hour, or they have all passed |
 | data: sea temperature | the daily file is missing, over 30 hours old at the last build, or shown at under 330 of 368 beaches. The site drops it at 48 hours |
-| data: Irish EPA | the EPA has not answered for over 30 hours, or no Irish water is listed. Their pages go 30 days after the last answer |
+| data: Irish EPA | the build could not read the EPA's restrictions, its list of waters was last read over 30 hours ago, or no Irish water is listed. The pages are removed 30 days after the list was last read |
 | data: Scottish bathing waters, data: Northern Irish bathing waters | the list is empty or over 30 hours old |
 | data: water samples | river and lake samples, or beach samples, last read over 36 hours ago |
-| data: rain forecast | a place without rain for today, a rain forecast over 6 hours old, or over a third of the click-anywhere map without rain |
+| data: rain forecast | over 5 places without rain for today, over 100 weather squares on an older forecast with the oldest past 6 hours, or over a third of the click-anywhere map without rain |
 | data: soil moisture | over a tenth of river places had none for the E. coli estimate |
 | data: river readings | under 70 places with a river level (usually about 98), or flood alerts not checked at over half the places |
 | data: weather and waves | Rydal Water's hourly weather over 12 hours old, or Hove's waves from a forecast two days old |
@@ -48,6 +48,8 @@ those files every 15 minutes in launch week, but the values only change when the
 
 The "data:" checks watch sources that can stop while the site goes on building. The pages then show a rougher figure
 or leave a line out, so nothing looks broken. Each has its own alert, so one that stays open hides no other.
+When the homepage or `data/spots.json` cannot be downloaded they are not checked, because "homepage" or "forecast age"
+already alerts.
 
 **Not checked:** satellite pictures (they follow their own publication dates), the Environment Agency's and Natural
 Resources Wales's bathing water lists and advice (known to refuse GitHub's machines, so an alert would never close),

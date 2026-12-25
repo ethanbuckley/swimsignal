@@ -62,16 +62,31 @@ def fetch(url: str, tries: int = 3, headers: dict | None = None) -> bytes:
     raise AssertionError("unreachable")
 
 
+class Unreachable(RuntimeError):
+    """A file that did not come, after its retries."""
+
+
 class Site:
-    """One round's downloads, each fetched once."""
+    """One round's downloads, each asked for once: a file that did not come is not asked for again until the next round."""
 
     def __init__(self, get=fetch):
         self.get, self.seen = get, {}
 
     def text(self, path: str) -> str:
         if path not in self.seen:
-            self.seen[path] = self.get(urllib.parse.urljoin(SITE, path)).decode("utf-8", "replace")
+            try:
+                self.seen[path] = self.get(urllib.parse.urljoin(SITE, path)).decode("utf-8", "replace")
+            except Exception as e:
+                self.seen[path] = Unreachable(str(e))
+        if isinstance(self.seen[path], Unreachable):
+            raise self.seen[path]
         return self.seen[path]
+
+    def has(self, path: str) -> bool:
+        try:
+            return bool(self.text(path))
+        except Unreachable:
+            return False
 
     def json(self, path: str):
         return json.loads(self.text(path))
@@ -220,6 +235,7 @@ SEA_TEMP_MAX_AGE_H = 30   # made daily at 06:30, dropped by the build at 48 hour
 SEA_TEMP_MIN_SHOWN = 330  # of 368 beaches
 LIST_MAX_AGE_H = 30       # a nation's list: the Irish one is read once a day, the others every build
 SAMPLES_MAX_AGE_H = 36    # read once a day, a few hours later each day
+MAX_OLD_RAIN = 100        # weather squares on an older rain forecast: about 420 in all, and 30 to 50 when one request fails
 WEATHER_MAX_AGE_H = 12    # read every 3 hours, dropped by the build at 24
 IRISH_LIST_KEPT_DAYS = 30  # src/dipcast/ireland.py, LOCATIONS_KEEP_S
 
@@ -245,16 +261,20 @@ def check_sea_temperature(site, at):
 
 
 def check_ireland(site, at):
-    """One refused build passes: the list's own date says whether the EPA has answered in the last day."""
+    """The restrictions are read at every build and never kept, so one refusal takes them off the pages. The list of
+    waters is read once a day and kept, so it is judged by its age."""
     snap = site.json("data/ireland.json")
     if not snap.get("sites"):
         return ["no bathing water in the Republic of Ireland is listed, so their pages are gone"]
+    out, n, why = [], len(snap["sites"]), snap.get("error", "no reason given")
+    if snap["alerts"]["state"] != "ok":
+        out.append(f"the Irish EPA's restrictions could not be read ({why}): the pages of {n} waters say so and show none")
     read = snap["locations"]["fetched_at"]
-    if snap["state"] == "live" or age_h(read, at) <= LIST_MAX_AGE_H:
-        return []
-    last = dt.datetime.fromisoformat(read) + dt.timedelta(days=IRISH_LIST_KEPT_DAYS)
-    return [f"the Irish EPA last answered on {read[:10]} ({snap.get('error', 'no reason given')}): {len(snap['sites'])} waters "
-            f"have no restrictions from it, and their pages go on {last:%d %B %Y}"]
+    if age_h(read, at) > LIST_MAX_AGE_H:
+        last = dt.datetime.fromisoformat(read) + dt.timedelta(days=IRISH_LIST_KEPT_DAYS)
+        out.append(f"the Irish EPA's list of waters was last read on {read[:10]}: unless it is read again, the pages of "
+                   f"all {n} will be removed on {last:%d %B %Y}")
+    return out
 
 
 def check_nation(name, label):
@@ -282,10 +302,10 @@ def check_rain(site, at):
     build = _build(site)
     fallback, any_point = build.get("rain_fallback") or {}, build.get("anypoint") or {}
     out = []
-    if build.get("today_rain_unavailable"):
+    if build.get("today_rain_unavailable", 0) > 5:
         out.append(f"{build['today_rain_unavailable']} places have no rain forecast for today")
-    if fallback.get("oldest_stale_h", 0) > MAX_AGE_H:
-        out.append(f"{fallback['stale']} squares used a rain forecast up to {fallback['oldest_stale_h']} hours old")
+    if fallback.get("oldest_stale_h", 0) > MAX_AGE_H and fallback["stale"] > MAX_OLD_RAIN:
+        out.append(f"{fallback['stale']} squares used an older rain forecast, the oldest {fallback['oldest_stale_h']} hours old")
     if any_point.get("rain_unavailable_share", 0) > 1 / 3:
         out.append(f"{any_point['rain_unavailable_share']:.0%} of the click-anywhere map has no rain forecast")
     return out
@@ -394,6 +414,11 @@ def run(names, site=None, at=None) -> dict:
     for n in names:
         try:
             results[n] = CHECKS[n](site, at)
+        except Unreachable as e:
+            # The site is down: "homepage" and "forecast age" say so, and the sources are not checked. A source's own
+            # file missing from a site that is up is that source's fault.
+            down = n.startswith("data:") and not (site.has("") and site.has("data/spots.json"))
+            results[n] = None if down else [f"the check could not run: {e}"[:300]]
         except Exception as e:     # a check that cannot run is a problem, not a pass
             results[n] = [f"the check could not run: {e}"[:300]]
     return results
