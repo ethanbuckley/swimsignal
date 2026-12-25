@@ -40,7 +40,7 @@
      once the page works (app.js, pressAgain). An address for another view (Plan, Map, Saved) does not show Home first. -->
 <script>window.PVEarly = (function (d) {
   var E = { press: null, on: true }, app = d.getElementById('app');
-  if (app.hasAttribute('data-built') && /[?&]view=(plan|map|saved)\b/.test(location.search)) d.documentElement.classList.add('pv-opening');
+  if (/[?&]view=(plan|map|saved)\b/.test(location.search)) d.documentElement.classList.add('pv-opening');
   app.addEventListener('click', function (e) {
     if (!E.on || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
     var b = e.target.closest('button, a[href^="#"]'); if (!b) return;
