@@ -166,10 +166,11 @@ test('before midnight the days are the build\'s; once stale, still the device\'s
 });
 
 test('the page promises a second alert, from high to very high, exactly where alerts.json turns it on', () => {
+  const os = require('node:os'), { execFileSync } = require('node:child_process');
   const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const promise = 'at most once a day for each, and once more if it goes from high to very high risk';
   for (const f of ['src/dipcast/site/preview/app.js', 'src/dipcast/site/index.html', 'src/dipcast/site/preview/returning.js']) assert.ok(read(f).includes(promise), f);
-  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'worse-')), src = path.join(dir, 'spots.json'), out = path.join(dir, 'alerts.json');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'worse-')), src = path.join(dir, 'spots.json'), out = path.join(dir, 'alerts.json');
   try {
     fs.writeFileSync(src, JSON.stringify({ generated_at: '2026-12-22T00:05:00+00:00', spots: [] }));
     execFileSync(process.execPath, [path.join(root, 'scripts', 'alerts.js'), src, out, 'https://example.org/']);
