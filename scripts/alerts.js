@@ -21,6 +21,10 @@ if (!src || !out || !root || !root.endsWith('/')) {
 }
 const data = JSON.parse(fs.readFileSync(src, 'utf8'));
 L.setToday(data.generated_at.slice(0, 10));
+// A build that runs across midnight dates its file the new day but starts the spots worked out before midnight on
+// the old one. The pages move those spots to the new day (levels.js, fromDay), so the alerts do too: otherwise a
+// spot's level, headline and next days here were yesterday's until the next build.
+for (const s of data.spots || []) L.fromDay(s, L.today(), L.today());
 const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the page and build_site.py use the same rule
 // The lowest level of the four days after today and the days that have it, for the weekly note
 // (push/src/weekly.js), in the page's words: "Saturday, low risk", "tomorrow and Sunday, moderate
