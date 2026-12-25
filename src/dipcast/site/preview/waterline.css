@@ -503,3 +503,6 @@ html.wl .nx-pmdot.clear { background: #2c9f9a; } html.wl .nx-pmdot.adv { box-siz
 .pv-sat .leaflet-tile { width: 257px !important; height: 257px !important; }   /* no hairline between squares at a part zoom */
 html.nx .nx-mapwrap .pv-look { top: auto; right: auto; left: 12px; bottom: 126px; } html.nx .nx-mapwrap:has(.on-sat) .nx-day.on, html.nx .nx-mapwrap:has(.on-sat) .daytab.on { outline: 2px solid #fff; outline-offset: -2px; }
 @media (min-width: 960px) { html.nx .nx-mapwrap .pv-look { left: auto; bottom: auto; top: 16px; right: 72px; } }
+
+/* A built page before its scripts are in: a button pressed says so, and Plan, Map and Saved do not show Home first. */
+html.wl [aria-busy="true"] { opacity: .6; } html.pv-opening #main > * { display: none; } html.pv-opening #main::before { content: "Opening\2026"; display: block; padding: 32px var(--gutter); font-size: 18px; color: var(--muted); }

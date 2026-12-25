@@ -10734,6 +10734,17 @@ Found by opening the live site as a first visitor would, on a phone.
   column. The row names had been left off phones, so a river level of "High" stood alone under a pollution level of
   "Moderate". The table is 28 px taller where both rows show.
 
+## The first seconds on a slow phone (25 December 2026)
+
+Measured in Chrome slowed to a cheap phone on a weak signal: a built page is readable in 1 to 2 seconds and answers a press
+after 5 to 6. In between, a press did nothing and words typed in Home's search were wiped.
+
+- **A button pressed early is kept and pressed again once the page works** (**new**). It fades meanwhile. Only the last
+  press is kept. Save keeps its own way (**already decided**, 21 December), so it never takes a place off.
+- **Home's search keeps the words, the keyboard and the place on screen** (**new**): while the field is in use the built
+  Home stays and only the results are filled in. Home is drawn afresh once the field is left empty.
+- **A link to Plan, the map or Saved says "Opening…"** (**new**), where it had shown Home first.
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all

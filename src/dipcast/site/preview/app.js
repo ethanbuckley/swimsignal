@@ -1271,6 +1271,7 @@ async function nearWords(v) {
   const again = document.getElementById('results'); if (again && route.screen === 'find' && !route.view && (route.q || '') === v) again.innerHTML = homeResults();
 }
 function typed(v) {
+  if (!DATA) return;   // typed on a built page before the forecast is read: start() searches for it then
   route.q = v; route.area = '';
   history.replaceState(null, '', link(route));
   const box = document.getElementById('results'); if (box) box.innerHTML = homeResults();
@@ -3499,7 +3500,7 @@ function draw(opts = {}) {
   const pick = ds && ['up', 'list', 'within', 'kind', 'miles', 'id'].find(k => ds[k] !== undefined);
   const sel = !ds ? '' : ds.day ? `.daytabs [data-day="${ds.day}"], .nx-cells [data-day="${ds.day}"], .w-days [data-day="${ds.day}"]` : pick ? `[data-do="${ds.do}"][data-${pick}="${ds[pick]}"]` : ds.do ? `[data-do="${ds.do}"]` : active.id ? `#${active.id}` : '';
   const caret = active && (active.id === 'q' || active.id === 'from') ? active.selectionStart : null;
-  app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
+  homeKept = !!opts.typing; if (!homeKept) app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
   // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
   document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
@@ -3585,8 +3586,8 @@ function setWhen({ day, hour }) {
   const same = day === placeDay(spotOf(route.id)), q = !box ? '' : a.dataset.hd ? `[data-hd="${day}"]` : a.dataset.step ? `[data-step="${a.dataset.step}"]` : a.matches('input') ? 'input' : '';
   history.replaceState(null, '', link({ ...route, day, hour: hour || null })); draw();
   if (!same && listed(route.id)) countAction('day', route.id);
-  const now2 = box && document.getElementById('hours-slot');
-  if (now2) { window.scrollBy(0, now2.getBoundingClientRect().top - y); const s2 = now2.querySelector('.sw-strip'); if (s2) s2.scrollLeft = x; const f = q && now2.querySelector(q); if (f) f.focus({ preventScroll: true }); }
+  const field = box && document.getElementById('hours-slot');
+  if (field) { window.scrollBy(0, field.getBoundingClientRect().top - y); const s2 = field.querySelector('.sw-strip'); if (s2) s2.scrollLeft = x; const f = q && field.querySelector(q); if (f) f.focus({ preventScroll: true }); }
   if (!box || !same) say(`The page now shows ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? `, with the weather at ${hour}:00` : ''}.`);
 }
 // A swim as a link: the place, its day and its hour, always written out, so it opens the same tomorrow.
@@ -3619,7 +3620,7 @@ app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !
   fieldToTop(e.target); setTimeout(() => { if (document.activeElement === e.target) fieldToTop(e.target); }, 400); });
 // Left empty, the opening comes back. A moment later, so a press on "Places near me" lands on it first.
 app.addEventListener('focusout', e => { if (e.target.id !== 'q') return;
-  setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) main.classList.remove('searching'); }, 250); });
+  setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) { main.classList.remove('searching'); if (homeKept) draw(); } }, 250); });
 app.addEventListener('input', e => { if (e.target.id === 'mq') { nxMapQ = e.target.value; const o = document.getElementById('mq-offers'); if (o) o.innerHTML = nxMapOffers(nxMapQ); return; }
   if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
@@ -3705,8 +3706,22 @@ function saveEarly(read) {
   const ok = setLists(addToList(LISTS, shownList(LISTS).id, id)); countAction('save', listed(id) ? id : undefined); draw();
   say(ok ? `${s.name} saved.` : 'Saved for this visit only: this browser is not keeping site data.');
 }
+// Any other button pressed on a built page before the page works (index.html keeps the last one, from before this script is
+// in): pressed again on the page as drawn, found by what it does. Until 25 December 2026 "Near me" did nothing for the
+// first seconds on a slow phone. Save has its own way above, since pressed twice it would take a place off.
+const pressOf = b => { const id = v => CSS.escape(v), d = [...b.attributes].filter(a => /^data-/.test(a.name)).map(a => `[${a.name}="${id(a.value)}"]`).join('');
+  return b.tagName === 'A' ? `a[href="${id(b.getAttribute('href'))}"]${d}` : d ? `button${d}` : b.id ? `#${id(b.id)}` : ''; };
+const SAVES = '[data-do="keep"], [data-do="nx-save"], [data-ret="save"]';
+function takePress() { const E = window.PVEarly, b = E && E.press && E.press.el; if (!E) return ''; E.press = null; if (!b) return '';
+  b.removeAttribute('aria-busy'); if (b.matches(SAVES)) { pressEarly(b); return ''; } return pressOf(b); }
+function pressAgain(sel) { const E = window.PVEarly; if (E) E.on = false; const b = sel && app.querySelector(sel); if (b) b.click(); }
+// Typing in Home's search before the page works. Home drawn afresh took the words and shut the keyboard, so while the field
+// is in use the built Home stays, and only its results are filled in; the rest is drawn once the field is left empty.
+let homeKept = false;
+const opened = () => { const c = document.documentElement.classList; if (c) c.remove('pv-opening'); };   // the build's prerender has no classList
+const typingEarly = () => { const q = document.getElementById('q'); return !!q && document.activeElement === q && app.hasAttribute('data-built') && !/[?&](view|area|q|spot)=/.test(location.search) && !!app.querySelector('.nx-home #results'); };
 app.addEventListener('click', e => {
-  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest('[data-do="keep"], [data-do="nx-save"], [data-ret="save"]'); if (b) { pressEarly(b); return; } }
+  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest(SAVES); if (b) { takePress(); pressEarly(b); return; } }
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
@@ -3901,13 +3916,19 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
     DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs;
     window.DATA = DATA; }   // journal.js names a swim's place from the forecast the page holds, by this name, as on the live page
   catch (e) {
+    opened(); takePress(); if (window.PVEarly) window.PVEarly.on = false;
     saveEarly(false);
     // A page the build wrote keeps what it says, with a line on what it is: the forecast as at the build.
     if (app.hasAttribute && app.hasAttribute('data-built')) { const m = app.querySelector('main');
       if (m) m.insertAdjacentHTML('afterbegin', '<p class="notice" role="note"><b>The latest forecast could not be read.</b> This page shows the forecast as it was when the page was made. Check the connection and load it again.</p>');
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
-  draw({ first: true }); saveEarly(true); syncSoon(); returnToLeft();
+  const again = takePress(), typing = !again && typingEarly(), q = document.getElementById('q'), words = q ? q.value : '';
+  opened();
+  draw({ first: true, typing }); saveEarly(true); syncSoon(); returnToLeft();
+  const field = document.getElementById('q'); if (field && words && !route.view) { field.value = words; typed(words); }
+  if (typing && window.innerWidth < 620) { const m = document.getElementById('main'); if (!m.classList.contains('searching')) countAction('search'); m.classList.add('searching'); fieldToTop(field); }   // as the focusin above
+  pressAgain(again);
   window.setInterval(refreshGauge, 60000);
   document.addEventListener('visibilitychange', refreshGauge);
 })();
