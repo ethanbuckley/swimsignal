@@ -77,10 +77,13 @@ Saving and sharing still work when the counter is full.
    or delete anything scheduled by hand in Meta Business Suite or LinkedIn.
 2. **Look.** Open the page on a phone and read the newest site build in the Actions tab.
 3. **Old forecast or a failed build.** Run it again: `gh workflow run site.yml`. Builds take up to about 25 minutes.
-4. **A new feature shows something wrong.** If it has a switch in `switches.toml`, set the repository variable to 0
-   (`gh variable set NAME --body 0`), then run the build.
+4. **A new feature shows something wrong.** If it has a switch in `switches.toml`, set its line to `""` by pull request
+   and merge it. The push to main rebuilds the site. A repository variable works only for a switch that
+   `.github/workflows/site.yml` passes to the build. Of those on now that is `DIPCAST_LIVE_STATUS` alone:
+   `gh variable set DIPCAST_LIVE_STATUS --body 0`, then run the build.
 5. **A change broke the site.** Revert its merge on a branch, open a pull request and merge it:
-   `git revert -m 1 <merge commit>`. The push to main rebuilds the site.
+   `git revert -m 1 <merge commit>`. The push to main rebuilds the site. If git reports a conflict, a later change
+   touched the same lines: run `git revert --abort`, then revert the later merge first, or fix the fault directly.
 6. **A warning is missing.** Add or restore its line in `data/advisories/approved.json` by pull request. Never
    remove a warning because it is old or its source cannot be reached.
 7. **Wrong information with no switch.** There is no switch that hides one place or one figure. Revert the change

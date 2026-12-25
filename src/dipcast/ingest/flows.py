@@ -179,6 +179,11 @@ def _num(x) -> float | None:
         return None
 
 
+def _first(x):
+    """The first value where the EA gives a list for a field that should hold one."""
+    return (x[0] if x else None) if isinstance(x, list) else x
+
+
 def _measure_id(url) -> str | None:
     m = str(url or "").rstrip("/").rsplit("/", 1)[-1]
     return m if _MEASURE_ID.fullmatch(m) else None
@@ -217,7 +222,11 @@ def station_pick(lat: float, lon: float, dist_km: int = 15, river: str | None = 
                   params={"lat": lat, "long": lon, "dist": dist_km, "parameter": "level",
                           "type": "SingleLevel"}, headers=config.EA_HEADERS, timeout=EA_TIMEOUT_S)
     r.raise_for_status()
-    items = r.json().get("items", [])
+    # The EA gives some stations a list where one value belongs. In December 2026 one such position stopped every
+    # weekly lookup near two places, which were left on a gauge picked 25 days earlier.
+    items = [{**s, **{k: _first(s.get(k)) for k in ("lat", "long", "label", "riverName", "stationReference", "RLOIid", "stageScale")}}
+             for s in r.json().get("items", [])]
+    items = [s for s in items if _num(s["lat"]) is not None and _num(s["long"]) is not None]
     # Without the river's name, Burnsall on the Wharfe got Hebden Beck, a tributary 3 km away, over
     # Netherside Hall on the Wharfe 6 km up (1 Oct 2026).
     want = _river_words(river)

@@ -262,6 +262,71 @@ def test_a_failed_trend_leaves_no_word_and_no_rise():
     assert spots[0]["flow_state"] is None and "rise_6h_m" not in spots[0]["river_state"]
 
 
+def _rising_spot(level: float = 0.6):
+    rs = {**flows.reading_fields(_state(level, NOW), NOW), "same_river": True, "measure": "m"}
+    return [{"id": "a", "name": "a", "lat": 53.9, "lon": -1.8, "river": "River Wharfe", "river_state": rs}]
+
+
+def _kept(hours: list[float], level: float) -> dict:
+    return {"m": [[int((NOW - timedelta(hours=h)).timestamp()), level] for h in hours]}
+
+
+def _attach(spots, trend, kept):
+    _build_site().attach_flow_state(spots, trend=trend, alerts=lambda lat, lon: [], any_alerts=lambda: False, workers=1, now=NOW, kept_levels=kept)
+
+
+def test_kept_readings_give_the_rise_with_no_request():
+    """On 25 December 2026 the request a gauge for this went unanswered at 49 of 78 places, whose pages then said nothing
+    of a fast rise, though the build held the same readings for the week's chart."""
+    def never(measure):
+        raise AssertionError("asked")
+
+    spots = _rising_spot()
+    _attach(spots, never, _kept([7, 5.75, 4, 3], 0.2))   # kept three hours ago, and the latest reading
+    assert spots[0]["flow_state"] == "rising fast" and spots[0]["river_state"]["rise_6h_m"] == 0.4   # not the reading 7 h old
+    spots = _rising_spot()
+    _attach(spots, never, _kept([5.75, 3], 0.55))
+    assert spots[0]["flow_state"] is None and spots[0]["river_state"]["rise_6h_m"] == 0.05
+
+
+def test_short_kept_readings_are_asked_past_and_stand_in_only_for_a_failure():
+    asked = []
+
+    def answers(measure):
+        asked.append(measure)
+        return _readings(NOW - timedelta(hours=5, minutes=45), [0.6] * 24)
+
+    def broken(measure):
+        raise httpx.ReadTimeout("slow")
+
+    spots = _rising_spot()
+    _attach(spots, answers, _kept([2, 1], 0.2))
+    assert asked == ["m"] and spots[0]["river_state"]["rise_6h_m"] == 0.0
+    spots = _rising_spot()
+    _attach(spots, broken, _kept([2, 1], 0.2))
+    assert spots[0]["flow_state"] == "rising fast"
+    for old in ({}, _kept([30, 20], 0.2)):   # nothing kept in the last six hours: no rise is made up
+        spots = _rising_spot()
+        _attach(spots, broken, old)
+        assert spots[0]["flow_state"] is None and "rise_6h_m" not in spots[0]["river_state"]
+
+
+def test_a_station_with_a_list_for_a_position_does_not_stop_the_lookup(monkeypatch):
+    scale = {"typicalRangeLow": 0.2, "typicalRangeHigh": 1.9}
+
+    def station(ref, lat, lon, river):
+        return {"stationReference": ref, "label": ref, "riverName": river, "lat": lat, "long": lon, "stageScale": scale,
+                "measures": [{"@id": f"https://{EA}/flood-monitoring/id/measures/{ref}-level-stage-i-15_min-m", "parameter": "level",
+                              "qualifier": "Stage", "unitName": "m"}]}
+
+    listed = station("L1", [53.901, 53.901], [-1.801, -1.801], "River Wharfe")
+    listed["label"] = ["Addingham", "Addingham"]
+    items = [station("NONE", None, None, "River Wharfe"), station("EMPTY", [], [], "River Wharfe"), listed, station("FAR", 53.95, -1.85, "River Wharfe")]
+    monkeypatch.setattr(flows.httpx, "get", lambda url, **kw: httpx.Response(200, json={"items": items}, request=httpx.Request("GET", url)))
+    pick = flows.station_pick(53.9, -1.8, 15, "River Wharfe")
+    assert (pick["ref"], pick["station"], pick["lat"], pick["lon"]) == ("L1", "Addingham", 53.901, -1.801)
+
+
 def test_flood_alerts_are_asked_spot_by_spot_only_when_one_is_in_force_somewhere():
     bs = _build_site()
     asked = []

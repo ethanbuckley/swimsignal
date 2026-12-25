@@ -2098,8 +2098,12 @@ def ask_flood_list(ask=None, sleep=time.sleep, clock=time.monotonic) -> bool:
     return ask(timeout=max(1.0, start + wait + FLOOD_BUDGET_S - FLOOD_RETRY_S - clock()))
 
 
+RISE_KEPT_SPAN_H = 5.0   # kept readings over this much of the last six hours give the rise with no request
+
+
 def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=None, workers: int = 8, now=None,
-                      sleep=time.sleep, clock=time.monotonic, outline=None, lake_at=None, outline_store=None) -> dict:
+                      sleep=time.sleep, clock=time.monotonic, outline=None, lake_at=None, outline_store=None,
+                      kept_levels: dict | None = None) -> dict:
     """"Too high to swim", beside the pollution level and never part of it: a high river and a flood
     are a different hazard. After attach_river_levels, each spot gets `flow_state`, a word from the
     gauge on its own river (flows.flow_state: "high" above the usual range, "rising fast" up more
@@ -2115,7 +2119,9 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
     one a spot. The rise is fetched only where it could set the word, a current reading on the
     spot's own river not already above its range, from the last 24 readings, and kept in
     `river_state` as `rise_6h_m` with the times it runs between. A stale reading has no index
-    (reading_fields), so it is never "high". The spots whose flood request failed are asked once
+    (reading_fields), so it is never "high". `kept_levels` is the gauges' kept readings, which level_history
+    has just brought up to date: where they and the latest reading span RISE_KEPT_SPAN_H the rise comes from them with no
+    request, and otherwise they stand in for a request that fails. The spots whose flood request failed are asked once
     more, FLOOD_RETRY_S after the first round, all within FLOOD_BUDGET_S of its end; those still
     unanswered keep None. Returns counts for the build log; nothing here can stop a build or
     change a level."""
@@ -2140,6 +2146,13 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
         rows = level_history.trusted(level_history.merge([], readings, now), rs)
         return [(datetime.fromtimestamp(t, UTC).isoformat(), v) for t, v in rows]
 
+    def kept_rise(rs: dict) -> dict | None:   # from readings already held: the kept ones and the latest
+        rows = [(datetime.fromtimestamp(t, UTC).isoformat(), v) for t, v in (kept_levels or {}).get(rs["measure"], [])]
+        return flows.rise_over_window(believed([*rows, (rs["observed_at"], rs["level_m"])], rs), now) if rows else None
+
+    def hours_between(a: str, b: str) -> float:
+        return (datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds() / 3600
+
     def one(r: dict) -> tuple[str | None, dict | None, list | None]:
         rs, rise = r.get("river_state"), None
         index, rng = None, None
@@ -2152,10 +2165,12 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
                 rng = hi - lo
                 index = (rs["level_m"] - lo) / rng   # unrounded: the published index is rounded to 0.01
             if own and rs.get("measure") and rng and index <= flows.HIGH_INDEX and not rs.get("kept"):   # kept: the EA is not answering
-                try:
-                    rise = flows.rise_over_window(believed(trend(rs["measure"]), rs), now)
-                except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
-                    log.warning("river trend for %s: %s", r["name"], e)
+                rise = kept_rise(rs)
+                if rise is None or hours_between(rise["from"], rise["to"]) < RISE_KEPT_SPAN_H:
+                    try:
+                        rise = flows.rise_over_window(believed(trend(rs["measure"]), rs), now) or rise
+                    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+                        log.warning("river trend for %s: %s", r["name"], e)
             # A SEPA gauge's rise came with its reading, under the same rule (fetch_sepa_levels.build_state): no request.
             elif own and rs.get("source") == "SEPA" and rng and index <= flows.HIGH_INDEX and rs.get("rise_to"):
                 rise = {"rise_m": rs["rise_6h_m"], "from": rs["rise_from"], "to": rs["rise_to"]}
@@ -7558,7 +7573,8 @@ def build(refresh: bool = True) -> dict:
         log.info("river recovery facts: %d places", river_recovery.attach(results, SITE / "data" / "levels"))
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         log.warning("river recovery facts not attached: %s", e)
-    n_flows = attach_flow_state(results, any_alerts=any_floods) if refresh else {}   # river high or rising, flood alerts: not part of the level
+    n_flows = attach_flow_state(results, any_alerts=any_floods,
+                                kept_levels=level_history.read_store(config.state_write(level_history.STORE_NAME))) if refresh else {}   # river high or rising, flood alerts: not part of the level
     thames = attach_thames_stream(results) if refresh else None   # the EA's Thames stream boards, one request: not part of the level
     rise_history = attach_rise_history(results)   # past quick rises at the tile's gauge, from a file: history, never a level
     n_weather = attach_weather(results) if refresh else 0
