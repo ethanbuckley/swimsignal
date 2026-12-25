@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, TOWNS = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
@@ -1141,7 +1141,7 @@ function areaOfficialHtml(places) {
 }
 function areaOfficialRows(places) {
   const { rows, count } = P.watersByPlaces(WATERS.waters, places);
-  return !count ? '' : `<section class="block outside"><h2>Bathing waters nearby that SwimSignal does not forecast</h2>
+  return !count ? '' : `<section class="block outside"><h2>Bathing waters nearby with no pollution forecast</h2>
     <p class="sec-lede">${count === 1 ? 'One' : count} within 10 miles of a place above${count > rows.length ? `, the nearest ${rows.length} here` : ''}. Miles in a straight line.</p>
     <ul class="outside-list">${rows.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.by)}</span></li>`).join('')}</ul>
     <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
@@ -1155,7 +1155,7 @@ function resultsHtml(day) {
     // places when one is the nearer. Read the first time a position is used.
     wantWaters(() => { const box = document.getElementById('results'); if (box && route.view !== 'map') box.innerHTML = homeResults(); });
     const near = WATERS ? P.watersNear(WATERS.waters, here, 15, 5) : [];
-    if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
+    if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} near you with no pollution forecast</h2>${outsideList(near, 'you')}</section>`;
       const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
@@ -1165,7 +1165,11 @@ function resultsHtml(day) {
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
-    if (!points.length && PLACES) points = P.findTowns(PLACES.places, q);
+    // A county or a country is answered with its beaches, never as the village whose name starts the same: `county` is
+    // one that is no town's name, an inland one ("Wiltshire" found Wilpshire) included.
+    const coast = pc ? null : P.coastNamed(q), county = coast ? !coast.town : /[a-z]shire$/i.test(q) && !(PLACES && P.townNamed(PLACES.places, q));
+    if (!points.length && PLACES && !county) points = P.findTowns(PLACES.places, q, 2, TOWNS);
+    if (coast) out += `<section class="block outside"><h2>Beaches in ${esc(coast.name)}</h2><p><a class="btn primary" href="beaches/#${coast.id}">See them all</a></p><p class="meta">By name, with today's waves. SwimSignal makes no pollution forecast for beaches.</p></section>`;
     const shown = new Set(hits.map(p => p.id));
     let nearOut = points.length ? daysNearHtml(points[0], points[0].name, day) : '';
     for (const t of points) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${foundRows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
@@ -1173,7 +1177,7 @@ function resultsHtml(day) {
     // to each town or postcode found, within 15 miles. A beach typed here used to find nothing, and a seaside town
     // found only river places miles inland. Plain links under their own heading, with no level and no level's
     // colour, since SwimSignal gives these waters none.
-    const outside = pc || !WATERS ? [] : P.findWaters(WATERS.waters, q);   // a postcode is no water's name
+    const outside = pc || !WATERS || (coast && county) ? [] : P.findWaters(WATERS.waters, q);   // a postcode is no water's name
     for (const t of WATERS ? points : []) for (const w of P.watersNear(WATERS.waters, t)) if (outside.length < 8 && !outside.some(o => o.id === w.id)) outside.push({ ...w, from: t.name });
     // The waters go above the forecast places near a town when one of them is the nearer: Bude's beaches are under a
     // mile from Bude and the nearest forecast place is 24 miles inland.
@@ -1181,15 +1185,15 @@ function resultsHtml(day) {
     // Only the waters by the first town, or whose name matched, are measured against it: another town's beaches are
     // not nearer to this one.
     const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name)) < km(P.nearest(DATA.spots, points[0], day, 1));
-    const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? `Bathing waters and ${P.extraWord(outside)} SwimSignal does not forecast` : 'Bathing waters SwimSignal does not forecast'}</h2><ul class="outside-list">${outside.map(w =>
+    const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? `Bathing waters and ${P.extraWord(outside)} with no pollution forecast` : 'Bathing waters with no pollution forecast'}</h2><ul class="outside-list">${outside.map(w =>
       `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span>${seaLine(w.id, day)}</li>`).join('')}</ul>
       <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(outside)}` : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
     out += first ? outsideOut + nearOut : nearOut + outsideOut;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
-    if (!hits.length && !points.length && !outside.length) {
+    if (!hits.length && !points.length && !outside.length && !(coast && county)) {
       // Nothing above: the wider search (placesearch.js) reads misspellings and "lakes near Kendal". It is read the
       // first time it is needed. What the search above finds is left as it is.
-      const loaded = !!(pc ? POSTCODES : PLACES), wider = loaded ? widerHtml(q, day) : null;
+      const loaded = !!(pc ? POSTCODES : PLACES), wider = county ? '' : loaded ? widerHtml(q, day) : null;
       out += wider ? wider : `<p class="none">${wider === null ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
         : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${wider === null ? '' : COVERAGE_LINE}`;
     }
@@ -1249,7 +1253,7 @@ function widerHtml(q, day) {
   const official = of('official').map(x => `<li><a href="water/${encodeURIComponent(x.id)}/">${esc(x.name)}</a> <span class="meta">${esc(x.area)}${at ? ` · ${esc(P.milesSaid(P.kmBetween(at, x), P.compass(at, x)))}` : ''}</span></li>`).join('');
   const water = of('map').map(x => `<li><a href="${link({ view: 'map', day })}">${esc(x.name)}</a> <span class="meta">${x.from ? `near ${esc(x.from)} · ` : ''}no listed place: on the map, tap the water for its forecast</span></li>`).join('');
   const part = { forecast: spots.length ? `<section class="block"><h2>${esc(head)}</h2>${foundRows(spots, day)}${at ? `<p class="meta">Miles in a straight line from ${esc(name)}.</p>` : ''}</section>` : '',
-    official: official ? `<section class="block outside"><h2>Bathing waters SwimSignal does not forecast</h2><ul class="outside-list">${official}</ul><p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>` : '',
+    official: official ? `<section class="block outside"><h2>Bathing waters with no pollution forecast</h2><ul class="outside-list">${official}</ul><p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>` : '',
     map: water ? `<section class="block outside"><h2>Rivers and lakes</h2><ul class="outside-list">${water}</ul></section>` : '' };
   return [...new Set(r.results.map(x => x.type))].map(t => part[t] || '').join('');   // the nearer or closer kind first
 }
@@ -1262,7 +1266,7 @@ async function loadNear(v) {
     // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
     const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
     if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
-    else [PLACES, WATERS] = await Promise.all([loadJson('data/places.json'), waters]);
+    else [PLACES, WATERS, TOWNS] = await Promise.all([loadJson('data/places.json'), waters, TOWNS || loadJson('preview/towns.json').catch(() => null)]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
 }
 async function nearWords(v) {
@@ -1384,6 +1388,11 @@ let mapSaid = '', mapAt = '';
 function tapWater(lat, lon, zoom) {
   if (typeof AnyPoint !== 'object') return;
   const need = AnyPoint.POINT_ZOOM || 9;
+  // A tap on the open sea zoomed in on nothing but blue, with no way back but the buttons (25 December 2026). Nowhere in
+  // England or Wales is 60 km from a place or a bathing water, so past that the map stays and says so.
+  if (zoom < need && WATERS && WATERS.waters.length && ![...DATA.spots.map(s => [s.lat, s.lon]), ...WATERS.waters.map(w => [w[3], w[4]])].some(([a, b]) => isNum(a) && P.kmBetween({ lat, lon }, { lat: a, lon: b }) < 60)) {
+    mapSaid = `Nothing is listed near there. ${TOUCH ? 'Tap' : 'Click'} nearer a place, a beach or a river.`;
+    const said = document.getElementById('map-tip'); if (said) said.textContent = mapSaid; return; }
   if (zoom < need) { window.PVMap.homeTo({ lat, lon }, need + 2); mapSaid = `Zoomed in. Now ${TOUCH ? 'tap' : 'click'} a river or lake for its forecast.`;
     const said = document.getElementById('map-tip'); if (said) said.textContent = mapSaid; return; }
   const pt = P.pointOf(`${lat.toFixed(5)},${lon.toFixed(5)}`), tip = document.getElementById('map-tip');
@@ -2466,7 +2475,7 @@ function outsideNear(s, day, from, name, cut, all) {
   // Only this section is drawn again when the file arrives: the rest of the page may be part read.
   wantWaters(() => { const sec = document.getElementById('nearby'); if (sec && route.id === s.id) sec.outerHTML = nearbyHtml(s, day); });
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
-  return near.length ? `<h3>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
+  return near.length ? `<h3>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} with no pollution forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
 // The river from the top down (11 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
 // stretch: the places on this river that the build's route data links, a row each from the top of the river down, a
@@ -3070,7 +3079,7 @@ function pnCondTail(s, day) {
 function pnLevel(s, day) {
   const a = P.answer(s, day, DATA, now());
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
-    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error ? ' · The level here is the same every day.' : ''}</p>
+    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
     <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2></section>`;
 }

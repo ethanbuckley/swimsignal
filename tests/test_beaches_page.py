@@ -46,3 +46,16 @@ def test_each_country_is_linked_and_the_words_claim_no_pollution_forecast():
 def test_a_position_that_is_not_known_still_has_a_coast():
     assert b.coast("scotland", site("x", "X"), None) == b.OTHER
     assert all(b.OTHER in b.order(n) for n in b.ORDER)
+
+
+def test_every_coast_homes_search_links_to_is_a_part_of_the_page():
+    # preview/model.js, COASTS: "Cornwall" typed on Home opens beaches/#cornwall.
+    import json
+    import subprocess
+    from pathlib import Path
+    from dipcast import beaches_page as bp
+    model = Path(bp.__file__).parent / "site/preview/model.js"
+    out = subprocess.run(["node", "-e", f"console.log(JSON.stringify(require({json.dumps(str(model))}).COASTS))"], capture_output=True, text=True, check=True).stdout
+    parts = {bp.slug(a) for k in bp.ORDER for a in bp.order(k)} | {k.replace("_", "-") for k in bp.ORDER}
+    assert {c["id"] for c in json.loads(out)} <= parts
+    assert "el.open = true" in bp.SCRIPT

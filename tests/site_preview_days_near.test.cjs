@@ -145,3 +145,26 @@ test('the page draws the tile over the places near a town and near you, with its
   assert.ok(css.length > 200);
   assert.doesNotMatch(css, /font(?:-size)?:[^;]*?\d+px/); assert.doesNotMatch(css, /box-shadow|gradient|uppercase/);
 });
+
+test('a town the places file lacks is never answered with the village whose name starts the same (25 December 2026)', () => {
+  const places = [['Hullbridge', 51.62, 0.62], ['Perthy', 52.92, -2.9], ['Newcastle', 51.51, -3.58], ['Newcastle upon Tyne', 54.98, -1.61], ['Leeds', 53.8, -1.55], ['St Ives, Cornwall', 50.21, -5.48], ['Bradford', 53.79, -1.75], ['Bradford-on-Avon', 51.35, -2.25]];
+  const wider = [['Hull', 53.745, -0.335, 7], ['Perth', 56.395, -3.431, 8], ['Leeds', 53.796, -1.548, 6], ['St Ives', 50.211, -5.48, 11], ['Newcastle upon Tyne', 54.973, -1.614, 9], ['Newcastle', 54.218, -5.89, 10], ['Bradford', 53.794, -1.752, 9], ['Bradford-on-Avon', 51.35, -2.25, 11], ['Dublin', 53.33, -6.25, 5]];
+  const names = (q, w = wider) => M.findTowns(places, q, 2, w).map(t => `${t.name} ${t.lat}`);
+  assert.deepEqual(names('Hull'), ['Hull 53.745']);
+  assert.deepEqual(names('Perth'), ['Perth 56.395']);
+  assert.deepEqual(names('Hull', null), ['Hullbridge 51.62']);   // that list not read: as before
+  assert.deepEqual(names('Leeds'), ['Leeds 53.8']);              // its own file first
+  assert.deepEqual(names('St Ives'), ['St Ives, Cornwall 50.21']);
+  assert.deepEqual(M.findTowns([['St Ives, Dorset', 50.83, -1.84], ['St Ives, Cornwall', 50.21, -5.48], ['St Ives, Huntingdonshire', 52.33, -0.08]], 'St Ives', 2,
+    wider).map(t => t.name), ['St Ives, Cornwall', 'St Ives, Dorset']);   // the one on the map's list, not the shortest name
+  assert.deepEqual(names('Bradford'), ['Bradford 53.79']);        // the city, not the town on the Avon
+  assert.deepEqual(names('Dublin'), []);                         // nothing starts the same: the wider search answers
+  assert.deepEqual(names('Newcastle'), ['Newcastle upon Tyne 54.973', 'Newcastle 51.51']);
+});
+
+test('a county or a country typed is answered with its beaches', () => {
+  assert.deepEqual([M.coastNamed('Cornwall').id, M.coastNamed('cornwall beaches').id, M.coastNamed('beaches in Devon').id, M.coastNamed('Isle of Wight').id, M.coastNamed('Co Kerry').id], ['cornwall', 'cornwall', 'devon', 'isle-of-wight', 'kerry']);
+  assert.equal(M.coastNamed('Wales').town, false); assert.equal(M.coastNamed('Cork').town, true);
+  for (const q of ['Corn', 'Kentmere', 'Leeds', 'Wharfe', 'beach', '']) assert.equal(M.coastNamed(q), null, q);
+  assert.match(JS, /href="beaches\/#\$\{coast\.id\}"/);
+});

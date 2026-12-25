@@ -10786,6 +10786,23 @@ nine English companies' 2024 records. The pages still said it had learned from U
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
 
+## A first visit from a phone: search, the sea and the headings (25 December 2026)
+
+Looked at as someone who has tapped a link. "Cornwall" found one beach, Seaton (Cornwall). "Kent" answered for Kentrigg in
+Cumbria, "Wales" for a village by Sheffield, "Hull" for Hullbridge in Essex and "Perth" for Perthy in Shropshire.
+
+- **A county, a country or a coast typed on Home is answered with a link to its beaches** (**new**), opened at that coast.
+  Where the name is also a town's (Cork, Swansea), the town's own answer follows it.
+- **The largest town of a name leads, by the map's list of towns** (**new**), and a place whose name only starts the same is
+  dropped once a town is typed in full. "Newcastle" is Newcastle upon Tyne first. A county with no answer says nothing was
+  found, not a village. Of the 3,673 names on that list, 266 were answered with a place over 25 km away before, and 8 after.
+- **"Bathing waters with no pollution forecast"** (**reversing** "Bathing waters SwimSignal does not forecast"): the rows
+  under it give a wave forecast.
+- **A tap on the open sea, over 60 km from anything listed, no longer zooms the map in on blank water** (**new**). It says
+  "Nothing is listed near there."
+- **"The level here is the same every day" goes where there is no level** (**new**), as at Buttermere.
+- **About's opening says there are beach pages, and that they get no pollution forecast** (**new**).
+
 ## River levels stay when the Environment Agency refuses one update (25 December 2026)
 
 At 18:23 on 25 December the Agency answered HTTP 429 ("too many requests") to the build, and every place in England lost its
