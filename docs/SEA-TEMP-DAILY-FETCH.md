@@ -169,8 +169,10 @@ same way: 145 files, about 145 MB and 20 seconds on 25 December, free of charge,
 - `health.json` shows `"from": "store"` for the build that read it and `"from": "kept"` for the rest of the day. A failed
   read gives `"store_error"`, and the build goes on with the older file. The next build tries again.
 
-The Mac's job can stay on. It is still the only source of `waves.json` and of the dated copies in
-`~/swimsignal-jobs/sea-temp-issues/`, which the checks of the days ahead need.
+The Mac's job is no longer needed (25 December 2026). The site does not show `waves.json`, its dated copies were never made, and
+the check that needed them now reads the Met Office's open archive ([WAVES-AHEAD-2026-12](WAVES-AHEAD-2026-12.md), "Amendment,
+25 December 2026"). The build's verification archive keeps each day's sea temperature forecast. To stop the job:
+`launchctl unload ~/Library/LaunchAgents/uk.swimsignal.sea-temp.plist`.
 
 Most likely mistake: a new version of the dataset. The store's address ends in a version (`_202511`), so when Copernicus
 replaces it the read fails with "404" in `"store_error"`. Change `STORE` in `sea_temp_store.py`, `DAILY` and `HOURLY` in
