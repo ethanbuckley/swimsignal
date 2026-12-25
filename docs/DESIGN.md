@@ -10338,6 +10338,11 @@ was read again: 14 listed places have such words. None had an official pollution
   lake". The page listed it with a forecast and no word of that. Its heading is "Swimming is not allowed here", because the
   Peak District's "without a sign that allows it" is not the Trust's rule (`title` in `local_advice.py`).
 
+- **Eight more added** (25 December 2026), after a check of all 144 places. Houghton Mill (National Trust) and Ironbridge
+  (Telford & Wrekin Council) are named by the source. Tonbridge rests on the Environment Agency's 2013 Medway guide. Lechlade,
+  Buscot Weir, Clifton Hampden, Henley and Hurley rest on its 2022 advice for the whole Thames, so each notice gives the year.
+  The Thames places that are official bathing waters have no such notice.
+
 Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
 
 ## Every page read and used (22 December 2026)

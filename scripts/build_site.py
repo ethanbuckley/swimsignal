@@ -7715,10 +7715,11 @@ def build(refresh: bool = True) -> dict:
     # The Copernicus sea model's day average at the 368 checked coastal waters (sea_temp.py), in place of the provisional
     # line, from the daily file the Mac uploads to the sea-temp release (DIPCAST_SEA_TEMP overrides; "off" reads nothing).
     # Missing or over 48 h old: the provisional line stays. The last good file is kept in the state folder and used
-    # when the release has none newer (15 Dec 2026: the release was empty for a day); the line names its day.
-    from dipcast import sea_temp
+    # when the release has none newer (15 Dec 2026: the release was empty for a day); the line names its day. With no
+    # file from today by 07:00, the build reads the model's open store itself, once a day (sea_temp_store.py).
+    from dipcast import sea_temp, sea_temp_store
     try:
-        coastal_sea = sea_temp.attach(coastal["sites"], keep=config.STATE / sea_temp.KEPT_NAME)
+        coastal_sea = sea_temp.attach(coastal["sites"], keep=config.STATE / sea_temp.KEPT_NAME, make=sea_temp_store.read)
     except Exception as e:  # noqa: BLE001 - a line beside the directory must not sink the build
         log.warning("sea temperature: %s", e)
         coastal_sea = {"state": "error", "shown": 0}
