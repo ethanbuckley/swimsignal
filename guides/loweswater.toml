@@ -1,7 +1,8 @@
 # Loweswater. Desk check of the park authority's lakes guide and the National Trust's walk and Buttermere Valley pages, The park authority's rules for boats and boards (paddle) added 30 October 2026; the other facts were not rechecked then, so "checked" stays.
 # 28 October 2026, read in a browser. Neither names an entry point, so getting in and out are left out (the page says so).
 # Prices and hours change by season: recheck every confirmed fact before changing "checked".
-checked = 2026-10-28
+# The National Trust's boating page added 25 December 2026 from a stored copy of 21 October, so that is the day given.
+checked = 2026-10-21
 how = "desk"
 
 [[fact]]
@@ -27,7 +28,14 @@ source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "paddle"
-text = "Canoes, kayaks and paddleboards under 4 m are allowed on Loweswater with a permit. Day permits are sold at the car parks at Buttermere and Lanthwaite Wood."
+text = "The National Trust says boating on Loweswater is not encouraged, though it knows some visitors launch canoes or paddleboards. Check with the Trust before you go."
+status = "confirmed"
+source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
+source_name = "National Trust"
+
+[[fact]]
+topic = "paddle"
+text = "The park authority's guide says canoes, kayaks and paddleboards under 4 m need a permit on Loweswater. The National Trust's page does not mention one."
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
