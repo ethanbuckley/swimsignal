@@ -1386,7 +1386,7 @@ address and the ids of its saved spots, and nothing else. Each build writes
 (`scripts/alerts.js`, which needs Node; the runners have it). Every 2 minutes
 the Worker compares it with the previous one and queues a notification for any
 saved spot that has just turned high or very high, at most once a spot in 20
-hours, and sends them 15 a run (about 450 an hour on Cloudflare's free plan). The page shows the switch only when the repository variables
+hours (once more if a spot told of as high goes to very high), and sends them 15 a run (about 450 an hour on Cloudflare's free plan). The page shows the switch only when the repository variables
 `DIPCAST_PUSH_URL` and `DIPCAST_VAPID_PUBLIC_KEY` are set, and the privacy
 notice gains its alerts section only then. On an iPhone, alerts work only in
 the Home Screen app. The same Worker can send the alerts by email, from the

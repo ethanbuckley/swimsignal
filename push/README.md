@@ -1,6 +1,6 @@
 # SwimSignal push alerts
 
-This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high, or gone from high to very high (the only rise a water rated poor can have, since its level is never below high), it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours: the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
+This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high, or gone from high to very high (the only rise a water rated poor can have, since its level is never below high), it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours, with [one exception](#a-second-alert-from-high-to-very-high): the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
 
 ## What it stores
 
@@ -99,6 +99,19 @@ Merge first, then deploy from an up-to-date main within about 3 minutes: `git sw
 The most likely mistake is deploying from a checkout that does not have the merge yet. It happens because the local main stays behind GitHub until it is pulled, and wrangler deploys whatever is on disk: the old Worker, with no error. Before deploying, `ls src/weekly.js` (from `push/`) should list the file.
 
 On a Thursday after 18:00 UK time, `npx wrangler tail` shows `weekly: 2026-10-08: N weekly notes to send`, and two minutes later `weekly: sent N, removed 0, failed 0; 0 still queued`.
+
+## A second alert, from high to very high
+
+Until December 2026 someone told in the morning that a spot was at high risk heard nothing more if it was very high by the afternoon. Now they get one more alert (Ethan's decision, 25 December 2026).
+
+- **One more, not one each time.** `state.alerted` keeps when a spot was last told of and `state.told` keeps the level that alert was for. Within 20 hours only a spot told of as high and now very high is told of again. That second alert starts the 20 hours again, so nothing more goes out for 20 hours after it. A test runs all 256 orders of four levels, repeated for 19 hours, and none sends more than two.
+- **It makes a sound.** The service worker sets no `renotify`, so a notification with the first one's tag would replace it silently. The second one's tag carries the issue time of the forecast that raised it (`dipspot-<id>-w<time>`).
+- **Checked again when sent.** Back at high before it goes, nothing is sent: the first alert already said so.
+- **Only while the pages say so.** The Worker sends it only while `alerts.json` has `"worse_alerts": true`, which `scripts/alerts.js` writes in the same version of the site that says "and once more if it goes from high to very high risk" on the Alerts tile. Deploy the Worker first, then merge. To undo both, revert the merge.
+- **Email does the same**, when it is on. A first email still waiting is replaced, so only one goes.
+- [Watch my swims](#watch-my-swims) already told of a worse level. It now keeps the level it told of (`l` in its state), so going between moderate and very high in one day is told of once. Before, it was told of each time.
+
+One limit: an alert that waits in the queue goes out in the newest forecast's words. If a spot is told of as high, the queue stops for a while and the spot is very high by the time it goes, the message says very high, and the second alert can then say it again. That is still two at most.
 
 ## Official advice at a saved spot
 
@@ -386,7 +399,7 @@ And it adds what the browser chose:
 | Waves, 0.5 m or 1 m (off to start with) | the highest forecast between 07:00 and 19:00, today or tomorrow, reaches the height at a saved UK sea beach. From 18:00 only tomorrow counts | the build has no hourly waves for the beach |
 | River levels, only with `DIPCAST_PUSH_WATCH = "river"` | the river at the place's own gauge goes above its usual range or is rising fast | the gauge is not in `GAUGES` (`src/dipcast/watch.py`): tides move some gauges, and there the words come and go twice a day |
 
-One message a place in 20 hours for each kind of change, except that a worse level is always told. Several changes in one build are one message. Before sending, each is checked again against the newest forecast and the browser's list, and what no longer holds is left out. A message never says a place is safe and never says to swim (a test checks).
+One message a place in 20 hours for each kind of change, except that a level worse than the one last told of is always told. Several changes in one build are one message. Before sending, each is checked again against the newest forecast and the browser's list, and what no longer holds is left out. A message never says a place is safe and never says to swim (a test checks).
 
 Not covered: pollution at beaches, which have no SwimSignal forecast; wind; and the tide.
 

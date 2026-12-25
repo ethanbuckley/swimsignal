@@ -10852,3 +10852,11 @@ been removed on 13 January, 30 days after the list was last read.
   shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
   older sentence, "could not be read for this build".
 - **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## Alerts: once more from high to very high (25 December 2026)
+
+Someone told that a saved spot was at high risk heard nothing more that day if it went to very high. Ethan chose a second
+alert. The Alerts tile, the email sign-up and the email privacy text now say "at most once a day for each, and once more
+if it goes from high to very high risk". The second alert has the same words as the first: the spot's name, its headline
+and what to do. At several spots its title is "2 of your saved spots are now at very high risk". A level that goes back
+and forth sends two alerts at most in 20 hours (`push/README.md`, "A second alert, from high to very high").

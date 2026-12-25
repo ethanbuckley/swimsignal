@@ -164,3 +164,15 @@ test('before midnight the days are the build\'s; once stale, still the device\'s
   assert.match(text(stale('freshness()')), /^Stale\. This forecast is 8 h 36 min old/);
   assert.doesNotMatch(stale('freshness()'), /today's update is due/);
 });
+
+test('the page promises a second alert, from high to very high, exactly where alerts.json turns it on', () => {
+  const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const promise = 'at most once a day for each, and once more if it goes from high to very high risk';
+  for (const f of ['src/dipcast/site/preview/app.js', 'src/dipcast/site/index.html', 'src/dipcast/site/preview/returning.js']) assert.ok(read(f).includes(promise), f);
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'worse-')), src = path.join(dir, 'spots.json'), out = path.join(dir, 'alerts.json');
+  try {
+    fs.writeFileSync(src, JSON.stringify({ generated_at: '2026-12-22T00:05:00+00:00', spots: [] }));
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'alerts.js'), src, out, 'https://example.org/']);
+    assert.equal(JSON.parse(fs.readFileSync(out, 'utf8')).worse_alerts, true);
+  } finally { fs.rmSync(dir, { recursive: true }); }
+});

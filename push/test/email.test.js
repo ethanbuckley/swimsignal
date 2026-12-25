@@ -188,9 +188,9 @@ test('the sign-up\'s words carry "risk" after the level: the confirmation email 
   const url = new URL(w.link(text, 'confirm'));
   const shown = await (await w.call(url.pathname + url.search, { method: 'GET', origin: null })).text();
   const done = await (await w.call(url.pathname + url.search, { origin: WORKER.slice(0, -1) })).text();
-  const rule = 'when one of these spots reaches high or very high risk, at most once a day for each.';
+  const rule = 'when one of these spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.';
   assert.ok(text.includes(`An alert comes ${rule}`) && html.includes(`An alert comes ${rule}`));
-  assert.match(shown, /when one of your 2 saved spots reaches high or very high risk, at most once a day for each\.<\/p>/);
+  assert.match(shown, /when one of your 2 saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk\.<\/p>/);
   assert.match(done, /You will get an email when one of your 2 saved spots reaches high or very high risk\.<\/p>/);
   // "turns high", "turns high or very high": a level word without "risk" (docs/DESIGN.md, Words).
   for (const words of [text, html, shown, done]) assert.doesNotMatch(words, /turns? (very )?high|very high(?! risk)/);
@@ -313,6 +313,32 @@ test('a rise queues push and email in one run; the next run sends the email, sho
   for (const [, href] of body.html.matchAll(/href="([^"]+)"/g)) assert.ok(href.startsWith(SITE) || href.startsWith(WORKER), href);
   assert.match(body.html, /border-left:4px solid #c2552a/);
   assert.equal(await w.kv.get('mailq'), null);
+});
+
+test('high, then very high within 20 hours: a second email; back at high before it goes, none; an unsent first one is replaced', async () => {
+  const start = async () => { const w = world(); await w.subscribe('ann@example.org', ['a']);
+    await w.kv.put('state', JSON.stringify({ generated_at: '2026-10-04T05:00:00.000Z', ranks: { a: 1 } })); w.emails.length = 0; return w; };
+  // A new build at each step; its emails go from the run after the one that finds the change.
+  const build = async (w, rank, runs = 2) => { w.advance(30 * 60e3);
+    w.setAlerts({ ...alertsJson(new Date(w.now()).toISOString(), [spot('a', rank, 'Aston')]), worse_alerts: true });
+    for (let i = 0; i < runs; i++) { await w.cron(); w.advance(120e3); } };
+  const subjects = (w) => w.emails.map((e) => e.body.subject);
+  const HIGH = 'High risk today at Aston', VERY = 'Very high risk today at Aston';
+  const w = await start();
+  for (const rank of [2, 3, 1, 3, 2, 3]) await build(w, rank);
+  assert.deepEqual(subjects(w), [HIGH, VERY]);
+  const x = await start();
+  await build(x, 2); await build(x, 3, 1); await build(x, 2);
+  assert.deepEqual(subjects(x), [HIGH]);
+  assert.equal(await x.kv.get('mailq'), null);
+  // The first is still queued when the level reaches very high, then falls back: it goes, once, as high.
+  const y = await start();
+  await build(y, 2, 1);
+  await y.kv.put('mailq', JSON.stringify({ ...await y.kv.get('mailq', 'json'), paused_until: y.now() + 40 * 60e3 }));
+  await build(y, 3, 1);
+  assert.deepEqual(subjects(y), []);
+  await build(y, 2);
+  assert.deepEqual(subjects(y), [HIGH]);
 });
 
 test('a level word always carries "risk", and several spots make one email', async () => {

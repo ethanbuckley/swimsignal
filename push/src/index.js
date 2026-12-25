@@ -24,6 +24,9 @@ export { forecastExpiry };
 // the line can cross it, drop back and cross again, which would alert people each time. Official
 // advice appearing has its own 20 hours (state `advised`), so a rise this morning cannot hide a notice
 // this afternoon, and a notice that comes, goes and comes back alerts once.
+// One exception: a spot told of as high in those hours, and now very high, is told of once more (Ethan, 25 December
+// 2026), in a build that says so on its pages (alerts.json `worse_alerts`). `told` holds the level each alert was for,
+// and the 20 hours start again from the second one, so a level that goes back and forth adds nothing.
 const QUIET_MS = 20 * 3600 * 1000;
 const CONCURRENCY = 6; // Workers allow six open connections per invocation.
 // The browsers' push services. Accepting any https URL would let anyone make the Worker
@@ -281,6 +284,7 @@ async function runPush(env, { fetch, log, now }, seen) {
   }
 
   const alerted = Object.fromEntries(Object.entries(prev?.alerted ?? {}).filter(([, at]) => t - Date.parse(at) < QUIET_MS));
+  const told = Object.fromEntries(Object.entries(prev?.told ?? {}).filter(([id]) => alerted[id]));
   const adviceAt = Object.fromEntries(Object.entries(prev?.advised ?? {}).filter(([, at]) => t - Date.parse(at) < QUIET_MS));
   // Each spot's level on each day, and its official notice (dates.js): what the next build's are compared with.
   const days = dayLevels(alerts, prev?.days), notices = noticesOf(alerts);
@@ -290,8 +294,11 @@ async function runPush(env, { fetch, log, now }, seen) {
     log(`cron: first run, saved ranks for ${Object.keys(ranks).length} spots, sent nothing`);
   } else {
     // Reaching high, or very high from high: a water rated poor is never below high, so that step is its only rise.
-    risen = Object.keys(ranks).filter((id) => ranks[id] >= HIGH && ranks[id] > (prev.ranks?.[id] ?? -1) && !alerted[id]);
-    for (const id of risen) alerted[id] = new Date(t).toISOString();
+    const up = Object.keys(ranks).filter((id) => ranks[id] >= HIGH && ranks[id] > (prev.ranks?.[id] ?? -1));
+    // Told of as high in the last 20 hours and very high now. An alert from before `told` was kept counts as told in full.
+    const worse = alerts.worse_alerts === true ? up.filter((id) => alerted[id] && told[id] === HIGH && ranks[id] > HIGH) : [];
+    risen = up.filter((id) => !alerted[id] || worse.includes(id));
+    for (const id of risen) { alerted[id] = new Date(t).toISOString(); told[id] = ranks[id]; }
     // Official advice that has just appeared at a spot that did not rise: its own alert. A spot that rose
     // with it has one alert already, which leads with the notice's marker and gives the notice as what to do.
     const fresh = alerts.advice_alerts === true ? newAdvice(alerts, prev.notices) : [];
@@ -304,14 +311,14 @@ async function runPush(env, { fetch, log, now }, seen) {
     const cleared = clearedNow(alerts);
     // Days that suit you (suits.js): looked for at every build the alert is on, between 07:00 and 21:00 UK time.
     const suiting = alerts.suit_alerts === true && sendingHours(t);
-    if (risen.length || advised.length || news.size || cleared.size || suiting) ({ items, tidy } = await queueFor(env, alerts, new Set(risen), news, londonToday(t), tally, log, advice, cleared, suiting));
+    if (risen.length || advised.length || news.size || cleared.size || suiting) ({ items, tidy } = await queueFor(env, alerts, new Set(risen), news, londonToday(t), tally, log, advice, cleared, suiting, new Set(worse)));
     // Before the state below, like the push queue: if the state is not written, the rise is found
     // again next run, and queueEmails merges it with what is already queued for each address.
-    if (risen.length && emailOn(env)) seen.emailsQueued = await queueEmails(env, alerts, new Set(risen));
+    if (risen.length && emailOn(env)) seen.emailsQueued = await queueEmails(env, alerts, new Set(risen), new Set(worse));
     const dated = items.filter((x) => x.dates).length, lows = items.filter((x) => x.clears).length, suited = items.filter((x) => x.suits).length;
-    log(`cron: ${alerts.generated_at}: ${risen.length} spots rose to high${advised.length ? `, ${advised.length} with new official advice` : ''}, ${items.length - dated - lows - suited} alerts to send${dated ? `, ${dated} date notices` : ''}${lows ? `, ${lows} back to low risk` : ''}${suited ? `, ${suited} days that suit` : ''}${seen.emailsQueued ? `, ${seen.emailsQueued} emails queued` : ''}`);
+    log(`cron: ${alerts.generated_at}: ${risen.length} spots rose to high${worse.length ? ` (${worse.length} from high to very high within 20 hours)` : ''}${advised.length ? `, ${advised.length} with new official advice` : ''}, ${items.length - dated - lows - suited} alerts to send${dated ? `, ${dated} date notices` : ''}${lows ? `, ${lows} back to low risk` : ''}${suited ? `, ${suited} days that suit` : ''}${seen.emailsQueued ? `, ${seen.emailsQueued} emails queued` : ''}`);
   }
-  const state = { generated_at: alerts.generated_at, ranks, ...(Object.keys(alerted).length ? { alerted } : {}), ...(Object.keys(adviceAt).length ? { advised: adviceAt } : {}),
+  const state = { generated_at: alerts.generated_at, ranks, ...(Object.keys(alerted).length ? { alerted } : {}), ...(Object.keys(told).length ? { told } : {}), ...(Object.keys(adviceAt).length ? { advised: adviceAt } : {}),
     ...(Object.keys(days).length ? { days } : {}), ...(notices ? { notices } : {}) };
   // Persist the complete queue BEFORE advancing the comparison state. If this write fails,
   // the previous ranks remain and the next run can discover the rise again. Sending begins
@@ -336,12 +343,13 @@ export function newAdvice(alerts, notices) {
   return Object.keys(alerts.spots).filter((id) => { const k = noticeKey(alerts.spots[id]); return k !== '' && k !== (notices[id] ?? ''); });
 }
 
-// One alert per subscriber of a risen or newly advised spot, [{key, spots, advice?}] (advice: the newly
-// advised spots' noticeKey, which must still show when it is sent), and one notice per subscriber with a
+// One alert per subscriber of a risen or newly advised spot, [{key, spots, advice?, worse?}] (advice: the newly
+// advised spots' noticeKey, which must still show when it is sent; worse: the spots told of a second time, now very
+// high, each with this forecast's issue time), and one notice per subscriber with a
 // date that is news (dates.js), [{key, dates: [{spot, date, from, notice?}]}]. The spots and dates come
 // from each key's metadata; a record without them (too many to fit) is read. Also the records that
 // still hold a date before today, to forget it (tidy), at most TIDY_PER_RUN a run.
-async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}, cleared = new Set(), suiting = false) {
+async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}, cleared = new Set(), suiting = false, worse = new Set()) {
   const items = [], tidy = [];
   for (const { name: key, metadata } of await listKeys(env.PUSH, 'sub:')) {
     let spots = metadata?.s, dates = (Array.isArray(metadata?.d) ? metadata.d : []).map((p) => { const [spot, date] = String(p).split(' '); return { spot, date }; });
@@ -363,9 +371,10 @@ async function queueFor(env, alerts, risen, news, today, tally, log, advice = {}
     }
     // A browser with Watch my swims on hears of a rise and of new advice from watch.js, so not twice.
     const watched = alerts.watch_alerts === true && (metadata?.v !== undefined || inFull?.watch !== undefined);
-    const hits = watched ? [] : spots.filter((id) => risen.has(id) || id in advice), adv = hits.filter((id) => id in advice);
+    const hits = watched ? [] : spots.filter((id) => risen.has(id) || id in advice), adv = hits.filter((id) => id in advice), again = hits.filter((id) => worse.has(id));
     if (hits.length) items.push({ key, spots: Object.fromEntries(hits.map(id => [id, alerts.spots[id]])),
-      ...(adv.length ? { advice: Object.fromEntries(adv.map((id) => [id, advice[id]])) } : {}) });
+      ...(adv.length ? { advice: Object.fromEntries(adv.map((id) => [id, advice[id]])) } : {}),
+      ...(again.length ? { worse: Object.fromEntries(again.map((id) => [id, alerts.generated_at])) } : {}) });
     const told = dates.filter((d) => news.has(pairKey(d.spot, d.date))).map((d) => ({ ...d, ...news.get(pairKey(d.spot, d.date)) }));
     if (told.length) items.push({ key, dates: told });
     // One message for the spots this subscriber asked to hear about that are at low risk now (clears.js).
@@ -419,11 +428,13 @@ async function drain(env, queued, perRun, authorize, tally, { fetch, log, now, a
 }
 
 // An alert for a queued item, from this run's forecast: only the spots still saved and still high, or
-// still showing the notice that was new when it was queued (a notice lifted before sending says nothing).
-const alertFor = (alerts, siteUrl) => (record, { spots, advice = {} }) => {
-  const still = (id) => alerts.spots[id]?.rank >= HIGH || (typeof advice[id] === 'string' && noticeKey(alerts.spots[id]) === advice[id]);
+// still showing the notice that was new when it was queued (a notice lifted before sending says nothing). A spot
+// told of a second time must still be very high: back at high, its first alert already said so.
+const alertFor = (alerts, siteUrl) => (record, { spots, advice = {}, worse = {} }) => {
+  const still = (id) => alerts.spots[id]?.rank >= (id in worse ? HIGH + 1 : HIGH) || (typeof advice[id] === 'string' && noticeKey(alerts.spots[id]) === advice[id]);
   const ids = Object.keys(spots ?? {}).filter(id => record.spots?.includes(id) && still(id));
-  return ids.length ? alertPayload(ids, alerts.spots, siteUrl, new Set(ids.filter((id) => typeof advice[id] === 'string'))) : null;
+  return ids.length ? alertPayload(ids, alerts.spots, siteUrl, new Set(ids.filter((id) => typeof advice[id] === 'string')),
+    Object.fromEntries(ids.filter((id) => id in worse).map((id) => [id, worse[id]]))) : null;
 };
 
 // Returns the alerts to keep in the queue: retries, and any the forecast expired under. messageFor
@@ -520,7 +531,10 @@ async function eachLimit(items, limit, fn) {
 // notice is new, and their tag carries a mark of it (dates.js noticeTag): the device replaces a
 // notification with the same tag silently (sw.js sets no renotify), so a notice must not reuse the tag
 // of an earlier high-risk alert, which would replace it without a sound.
-export function alertPayload(ids, spots, siteUrl, fresh = new Set()) {
+// worse: the spots told of a second time (alertFor), whose tag carries the issue time it was found at for the same
+// reason; a batch sent twice still has one tag.
+export function alertPayload(ids, spots, siteUrl, fresh = new Set(), worse = {}) {
+  const again = ids.filter((id) => id in worse), since = again.map((id) => worse[id]).sort().at(-1);
   const mark = (id) => { const m = officialMark(spots[id]); return fresh.has(id) && m === 'Official notice shown' ? 'New official notice' : m; };
   if (ids.length === 1) {
     const [id] = ids;
@@ -529,7 +543,7 @@ export function alertPayload(ids, spots, siteUrl, fresh = new Set()) {
     // The marker goes first, so a body cut short on a lock screen still says there is a notice.
     const said = (spot.headline && spot.action ? `${spot.headline}. ${spot.action}` : spot.headline ?? '') + (spot.clears ? ` ${spot.clears}` : '');
     return { title: spot.name ?? id, body: mark(id) ? `${mark(id)} · ${said}` : said, url: spot.url ?? `${siteUrl}spot/${id}/`,
-      tag: `dipspot-${id}${fresh.has(id) ? `-n${noticeTag(spot)}` : ''}` };
+      tag: `dipspot-${id}${fresh.has(id) ? `-n${noticeTag(spot)}` : ''}${since ? `-w${since}` : ''}` };
   }
   // Advised spots first, each with its marker in front, so the 200-character cut never drops a marker.
   const advised = ids.filter((id) => mark(id));
@@ -537,11 +551,12 @@ export function alertPayload(ids, spots, siteUrl, fresh = new Set()) {
     .map((id) => (mark(id) ? `${mark(id)} · ` : '') + (spots[id].name ?? id)).join(', ');
   const high = ids.filter((id) => spots[id]?.rank >= HIGH).length;
   return {
-    title: high === ids.length ? `${ids.length} of your saved spots are at high or very high risk`
+    title: again.length === ids.length ? `${ids.length} of your saved spots are now at very high risk`
+      : high === ids.length ? `${ids.length} of your saved spots are at high or very high risk`
       : high === 0 ? `New official advice at ${ids.length} of your saved spots`
       : `${ids.length} of your saved spots: high risk or new official advice`,
     body: names.length > 200 ? names.slice(0, 199) + '…' : names,
     url: `${siteUrl}saved/`,
-    tag: fresh.size ? `dipspot-saved-n${noticeTag({ official: [...fresh].sort().map((id) => noticeKey(spots[id])).join('|') })}` : 'dipspot-saved',
+    tag: (fresh.size ? `dipspot-saved-n${noticeTag({ official: [...fresh].sort().map((id) => noticeKey(spots[id])).join('|') })}` : 'dipspot-saved') + (since ? `-w${since}` : ''),
   };
 }
