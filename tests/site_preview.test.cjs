@@ -1422,7 +1422,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
 test('searched on a phone, the home page gives its room to the field and the results', () => {
   assert.match(JS, /if \(e\.target\.id === 'q' && main\) \{ if \(!main\.classList\.contains\('searching'\)\) countAction\('search'\); main\.classList\.add\('searching'\); \}/);
   assert.match(JS, /fieldToTop\(e\.target\); setTimeout\(\(\) => \{ if \(document\.activeElement === e\.target\) fieldToTop\(e\.target\); \}, 400\);/, 'moved again once the keyboard has settled');
-  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) main\.classList\.remove\('searching'\);/, 'left empty, the opening comes back');
+  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) \{ main\.classList\.remove\('searching'\); if \(homeKept\) draw\(\); \}/, 'left empty, the opening comes back');
   assert.match(JS, /if \(main\) main\.classList\.toggle\('has-q', !!v\);/);
   const at = CSS.indexOf('.home.searching .opening > h1'), phone = CSS.lastIndexOf('@media (max-width: 619px) {', at);
   assert.ok(at > 0 && phone > 0 && !CSS.slice(phone, at).includes('}\n}'), 'only below 620 px');

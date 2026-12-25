@@ -10736,6 +10736,29 @@ Tidal pools and beaches that no agency tests, where a council, landowner, operat
 - Most map positions are OpenStreetMap's, so the file is kept apart from our own data and each page carries the credit.
 - Adding a place: the page must name it and say people swim there. Take a notice out once the council drops it.
 
+## A risk says what it is of, and a phone names its rows (25 December 2026)
+
+Found by opening the live site as a first visitor would, on a phone.
+
+- **Home's cards say "Low risk of sewage pollution"** (**new**). "Low risk" alone, under a photograph on the first page,
+  could be read as "safe to swim". On a phone, the short rows of saved places leave it out: the first card has it.
+- **One line under the places a search finds** (**new**): "Each risk is the forecast for sewage pollution, not a safety
+  check." The words are **already decided**: the lists of low-risk days carry the same line.
+- **On a phone the five days name their last two rows, "Water, est." and "River level"** (**new**), inside the first
+  column. The row names had been left off phones, so a river level of "High" stood alone under a pollution level of
+  "Moderate". The table is 28 px taller where both rows show.
+
+## The first seconds on a slow phone (25 December 2026)
+
+Measured in Chrome slowed to a cheap phone on a weak signal: a built page is readable in 1 to 2 seconds and answers a press
+after 5 to 6. In between, a press did nothing and words typed in Home's search were wiped.
+
+- **A button pressed early is kept and pressed again once the page works** (**new**). It fades meanwhile. Only the last
+  press is kept. Save keeps its own way (**already decided**, 21 December), so it never takes a place off.
+- **Home's search keeps the words, the keyboard and the place on screen** (**new**): while the field is in use the built
+  Home stays and only the results are filled in. Home is drawn afresh once the field is left empty.
+- **A link to Plan, the map or Saved says "Opening…"** (**new**), where it had shown Home first.
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
