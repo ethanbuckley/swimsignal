@@ -10797,6 +10797,17 @@ river level. Why it refused is not known.
 - **After a 429 the build waits a minute before its one second try** (**new**), or as long as the Agency asks, up to 90 seconds.
 - **Flood warnings are never shown from a kept copy** (**already decided**, unchanged): the page says they were not checked.
 
+## The national flood list stands in for a place's own search (25 December 2026)
+
+In the 20:24 update on 25 December the Environment Agency gave its national list but left 48 of 144 places' own searches
+unanswered, so those pages said "not checked" while the list held 14 alerts in force.
+
+- **A place whose search goes unanswered is checked against the national list and the outline of each area on it** (**new**).
+  The rule for which alert applies is the same (**already decided**), so the page's words do not change.
+- **If any area in force has no outline, the place stays "not checked"** (**new**): that area could be the place's own.
+- **The record says "None of the flood alerts or warnings the Environment Agency listed as in force was for an area within
+  10 km"** (**new**) where that check found none, since the Agency's own 10 km search was not the source.
+
 ## A flood check that failed says so (25 December 2026)
 
 The redesign's place page never carried over the quiet line of 16 October ("River high and flood alerts"), so a check the

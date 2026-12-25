@@ -512,19 +512,35 @@ def flow_state(index: float | None, same_river: bool | None, rise_share: float |
     return None
 
 
-def floods_in_force_anywhere(timeout: float = EA_TIMEOUT_S) -> bool:
-    """Whether any flood alert or warning (severity 1 to 3) is in force anywhere in England: one
+def floods_in_force(timeout: float = EA_TIMEOUT_S) -> list[dict]:
+    """Every flood alert and warning (severity 1 to 3) in force in England, as flood_alerts gives them: one
     request for the whole list, so that on most days the build asks nothing per spot. Raises on a
     failed request."""
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/id/floods", headers=config.EA_HEADERS, timeout=timeout)
     r.raise_for_status()
-    levels = []
-    for f in r.json().get("items", []):
-        try:
-            levels.append(int(f.get("severityLevel")))
-        except (TypeError, ValueError):
-            continue
-    return any(v in FLOOD_WORDS for v in levels)
+    return _in_force(r.json().get("items", []))
+
+
+def floods_in_force_anywhere(timeout: float = EA_TIMEOUT_S) -> bool:
+    """Whether any flood alert or warning is in force anywhere in England (floods_in_force)."""
+    return bool(floods_in_force(timeout))
+
+
+# A spot's own request can go unanswered while the national list has come (25 Dec 2026: 48 of 144 spots). The list
+# and the areas' outlines then say the same thing: which areas in force reach near the spot. That night, at the 96
+# answered spots, 10 km to the outline gave every spot the same alerts as its own search, and 94 the same count of others.
+FLOOD_NEAR_KM = 10
+
+
+def floods_near(national: list[dict], outlines: dict, spot: SpotWater) -> list[dict] | None:
+    """The alerts of the national list whose area's outline comes within FLOOD_NEAR_KM of the spot, for
+    split_flood_alerts, in the list's order. None, so still unchecked, if any area in force has no outline (it could be
+    the spot's) or the spot has no place."""
+    where = spot.point or spot.pin
+    if where is None or any(outlines.get(a.get("area_id")) is None for a in national):
+        return None
+    here = Point(where)
+    return [a for a in national if outlines[a["area_id"]].distance(here) <= FLOOD_NEAR_KM * 1000]
 
 
 def flood_alerts(lat: float, lon: float, dist_km: float = FLOOD_DIST_KM, timeout: float = EA_TIMEOUT_S) -> list[dict]:
@@ -535,8 +551,13 @@ def flood_alerts(lat: float, lon: float, dist_km: float = FLOOD_DIST_KM, timeout
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/id/floods", params={"lat": round(lat, 5), "long": round(lon, 5), "dist": dist_km},
                   headers=config.EA_HEADERS, timeout=timeout)
     r.raise_for_status()
+    return _in_force(r.json().get("items", []))
+
+
+def _in_force(items: list[dict]) -> list[dict]:
+    """The EA's flood items in force, in the fields flood_alerts describes, the most severe first."""
     out = []
-    for f in r.json().get("items", []):
+    for f in items:
         try:
             sev = int(f.get("severityLevel"))
         except (TypeError, ValueError):
