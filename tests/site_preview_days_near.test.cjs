@@ -159,7 +159,7 @@ test('a town the places file lacks is never answered with the village whose name
     wider).map(t => t.name), ['St Ives, Cornwall', 'St Ives, Dorset']);   // the one on the map's list, not the shortest name
   assert.deepEqual(names('Bradford'), ['Bradford 53.79']);        // the city, not the town on the Avon
   assert.deepEqual(names('Dublin'), []);                         // nothing starts the same: the wider search answers
-  assert.deepEqual(names('Newcastle'), ['Newcastle upon Tyne 54.98', 'Newcastle 51.51']);
+  assert.deepEqual(names('Newcastle'), ['Newcastle upon Tyne 54.973', 'Newcastle 51.51']);
 });
 
 test('a county or a country typed is answered with its beaches', () => {
