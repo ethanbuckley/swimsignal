@@ -10770,3 +10770,20 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## One bar, one Save, one blue for rain (25 December 2026)
+
+The app pages (Home, Plan, the map, Saved, river and lake spots) and the built pages (beaches, whole rivers, the lists,
+About) drew the same control in different ways. Each now follows the app pages.
+
+- **The bar at the foot has Home, Plan, Map and Saved on every page** (**already decided**, "Navigation", 19 December,
+  which the built pages had not followed). About stands in the header on every width. On a page reached from About, it is
+  marked there.
+- **Save on a beach is the river page's button** (**reversing** the outlined pill): the bookmark, on white, with 12 px
+  corners. Saved fills the bookmark.
+- **The beach search has Home's orange magnifier and 12 px corners** (**new**). The map's stays grey: it sits among
+  other map buttons.
+- **The beach's day buttons have 12 px corners** (**new**), as Plan's do. The hourly weather says "Today" for today, as
+  Plan and the map do.
+- **Rain is one blue on light and one on dark** (**new**): `#4f88b0` and `#7db4d8`, the two Waterline already had. The
+  two shades that part past rain from forecast rain in "Rain day by day" stay, since the difference is the point there.

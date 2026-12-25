@@ -26,5 +26,5 @@ test('Enter on Plan before the towns are read is kept, and dropped when more is 
   assert.match(JS.match(/function planTyping\(v\) \{[\s\S]*?\n\}/)[0], /planEnter = false;\s*loadNear/);
 });
 test('a control reached by Tab stops above the bar at the foot of a phone', () => {
-  assert.match(read('pages/page.css'), /html \{ scroll-padding-bottom:calc\(76px/);
+  assert.match(read('pages/page.css'), /html \{ scroll-padding-bottom:calc\(84px/);
 });

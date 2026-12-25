@@ -1574,11 +1574,11 @@ def test_information_pages_offer_mobile_navigation_and_map_handoff(tmp_path):
         for href in ('index.html', 'index.html?map=1', 'plan/', 'saved/'):
             assert f'href="{href}"' in page
     app = (ROOT / "src/dipcast/site/index.html").read_text()
-    # About in place of More (8 December 2026): one link, in both bars, and no menu. On About it is marked.
+    # About in place of More (8 December 2026): one link and no menu. In the header since 25 December, and marked there on About.
     assert 'More' not in page.split('<nav class="phone-nav"')[1] and 'popover' not in page and 'popover' not in app
     assert '<a href="about.html">' in app.split('<nav class="bottom-nav"')[1].split('</nav>')[0]
-    about = (tmp_path / "about.html").read_text().split('<nav class="phone-nav"')[1]
-    assert '<a href="about.html" aria-current="page">' in about
+    about = (tmp_path / "about.html").read_text().split('<header class="top">')[1].split("</header>")[0]
+    assert '<a aria-current="page" href="about.html">' in about
     # The pages that had no bar on a phone, since page.css hides their header's links there.
     spot = SPOTS[0]["id"]
     for path in (f"spot/{spot}/profile/index.html", f"spot/{spot}/sign/index.html", "404.html"):

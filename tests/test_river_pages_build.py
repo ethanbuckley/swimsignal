@@ -136,7 +136,7 @@ def test_the_build_writes_river_pages_from_its_own_files(tmp_path, monkeypatch):
     assert '<meta property="og:url" content="https://example.test/river/river-test/">' in page
     assert "abcdef0123456789" in page, "the page-view counter"
     assert page.count('<header class="top">') == 1 and bs.site_header("", "") in page, "the site's one header, in place of the page's own"
-    assert bs.phone_nav("", "") in page, "and the phone's bar"
+    assert bs.phone_nav("") in page, "and the phone's bar"
     assert any("no poll history" in w for w in warned), "without the history only each overflow's latest spill is drawn, and said"
 
 
