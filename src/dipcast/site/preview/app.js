@@ -431,6 +431,7 @@ function nxHome() {
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A beach, river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="Beach, river, lake or town" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick(day)}
+      ${q ? '' : weekendLink()}
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
       ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
       <ul class="w-lanes"${own ? ` data-n="${list.length}"` : ''} aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}${by.map((r, i) => wlLane(spotOf(r.id), i + 1, day, false, false, `${P.milesSaid(r.km)} from ${mine[0].name}`)).join('')}</ul>${wlWave('w-top')}</section>
@@ -630,7 +631,7 @@ function nxPlan() {
       + `${x && x.n ? `<i class="nx-share" aria-hidden="true"><i style="width:${Math.round(share * 100)}%"></i></i>` : ''}</a></li>`; };
   return `${nxBar()}<main id="main" class="home nx-main nx-plan view-plan">
     <div class="nx-planl">
-    <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
+    <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>${weekendLink()}
       <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river, a place or a beach</label>
         <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or beach" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
@@ -1054,6 +1055,7 @@ function briefHtml() {
 const pickedArea = day => (!route.q && route.area && P.areas(DATA.spots, day).find(a => a.name === route.area)) || null;
 function homeHtml() {
   if (NEXT && !route.view) { const a = pickedArea(homeDay()); return a ? nxArea(a, homeDay()) : nxHome(); }
+  if (route.view === 'weekend' && window.PVWeekend) return weekendHtml();
   if (NEXT && !route.area) return route.view === 'map' ? nxMap() : route.view === 'saved' ? nxSaved() : nxPlan();
   if (route.view === 'map') return mapViewHtml();
   if (route.view === 'saved') return savedHtml();
@@ -1424,13 +1426,14 @@ function alertsFig(push) {
 }
 function pushAlertsHtml(push, email) {
   const A = window.PVAlerts, w = A.where, can = A.can(), orEmail = email ? ' Or have them by email.' : '';
-  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + (push.watch === true ? 'Turning on Watch my swims adds only what you choose there and, if you pick a wave height, the list of your saved beaches. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
+  const sends = 'Turning alerts on sends your browser\'s push address and the list of your saved spots, and nothing else about you, to SwimSignal\'s alert service. Ticking the weekly note adds only that you want it. ' + (push.clears === true ? 'Asking, on a spot\'s page, to hear when it is back to low risk adds only that spot. ' : '') + (push.suits === true ? 'Setting, on a saved place\'s page, the days that suit you adds only those choices. ' : '') + (push.watch === true ? 'Turning on Watch my swims adds only what you choose there and, if you pick a wave height, the list of your saved beaches. ' : '') + (push.weekend === true ? 'Turning on Your weekend on the water adds only your limits for the risk level, wind, gusts, rain and air temperature. ' : '') + 'Alerts reach you through your browser maker\'s push service (Google, Apple, Mozilla or Microsoft), encrypted so it cannot read them. '
     + 'You can turn them off here at any time, which deletes what the alert service holds. An alert can be late or not come at all, so no alert does not mean the water is clean. <a href="privacy.html">Privacy notice</a>.';
   const body = can === 'offline' ? '<p class="meta">Alerts need the offline copy, which is turned off in this browser. <a href="' + (PREVIEW ? classic('#your-data') : '#your-data') + '" data-do="to-data">Turn it back on</a> to use them.</p>'
     : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}${orEmail}</p>`
     : can === 'yes' ? `<p class="alerts-go"><button type="button" class="btn" data-do="alerts"${alertsOn === null ? ' disabled' : ''}>${alertsOn ? 'Turn off alerts' : 'Turn on alerts'}</button></p>`
       + `<label class="tick"${alertsOn ? '' : ' hidden'}><input type="checkbox" id="alerts-week"${alertsOn && A.weeklyOn() ? ' checked' : ''}><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>`
       + (alertsOn && push.watch === true ? myWatchHtml({ pick: A.watching(), beaches: A.waters().length, rivers: push.watch_rivers === true }) : '')
+      + (alertsOn && push.weekend === true && window.PVBest ? weekendMsg(A) : '')
     : can === 'inapp' ? `<p class="meta">Alerts cannot be turned on in the ${esc(w.inApp)} app's browser. Open this page in ${esc(w.own)} (the ${esc(w.inApp)} app's menu has an option for it) and save your places there.${orEmail}</p>`
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
@@ -1479,6 +1482,19 @@ async function watchChanged(el) {
   try { await A.setWatch(DATA.push, pick); alertsSaid = key !== 'on' ? 'Saved.' : value ? 'Watch my swims is on.' : 'Watch my swims is off. The alerts are as they were before it.'; }
   catch (err) { alertsSaid = `Could not change Watch my swims: ${err.message}.`; }
   redrawAlerts(); const again = document.querySelector(`[data-watch="${key}"]`); if (again) again.focus({ preventScroll: true });
+}
+// Your weekend on the water (lists.js, weekendMsgHtml). The places it can never name are said, or a swimmer would wait for
+// a message that cannot come: no level by day, a poor rating that holds the level high, or official advice that is not read.
+function weekendMsg(A) {
+  const on = !!A.weekendSent(), mine = knownSaved().map(spotOf);
+  const never = mine.filter(s => !daily(s) || eaUnchecked(s) || String((s.classification && s.classification.class) || '').toLowerCase() === 'poor');
+  return weekendMsgHtml({ on, said: on ? window.PVBest.limitsSaid(A.limitsNow(), false) : '', href: link({ view: 'weekend' }), never: never.map(s => s.name), saved: mine.length });
+}
+async function weekendMsgChanged(el) {
+  const on = el.checked; el.disabled = true;
+  try { await window.PVAlerts.setWeekend(DATA.push, on); alertsSaid = on ? 'Your weekend on the water is on. The next message is on a Friday.' : 'Your weekend on the water is off.'; }
+  catch (err) { alertsSaid = `Could not change Your weekend on the water: ${err.message}.`; }
+  redrawAlerts(); const again = document.querySelector('[data-weekend-msg]'); if (again) again.focus({ preventScroll: true });
 }
 async function alertsToggle() {
   const A = window.PVAlerts, on = !alertsOn; alertsOn = null; alertsSaid = ''; redrawAlerts();
@@ -1671,6 +1687,19 @@ function savedHtml() {
     ${foot()}
   </main>${tabbar()}`;
 }
+
+// ------------------------------------------------------------------------------------------------ this weekend
+// weekend.js's page, given what it needs of this one. It starts from the plan's start and distance, and keeps its own.
+function weekendCtx() {
+  const k = keptPlan(), f = k.from && !k.from.here ? k.from : null;
+  return { P, J, data: DATA, now: now(), today: today(), stale: P.issuedWords(DATA, now()).stale, dates: dates(), from: f && { name: f.name, lat: f.lat, lon: f.lon }, within: k.within,
+    link: (s, day) => link({ id: s.id, day }), notice: s => nxNotice(s, true), unread: s => !!eaUnchecked(s), offers: planOffers, loadPlaces: loadNear,
+    waters: () => WATERS && WATERS.waters, loadDoc: id => Promise.resolve(window.SwimHours ? window.SwimHours.load(id) : null) };
+}
+const bestCtx = s => ({ P, data: DATA, now: now(), today: today(), day: placeDay(s), dates: dates(), stale: P.issuedWords(DATA, now()).stale, unread: x => !!eaUnchecked(x),
+  link: (x, day) => link({ id: x.id, day }), changeHref: link({ view: 'weekend' }), loadDoc: id => Promise.resolve(window.SwimHours ? window.SwimHours.load(id) : null) });
+const weekendHtml = () => `${NEXT ? nxBar() : bar()}<main id="main" class="home nx-main nx-weekend">${stale()}${window.PVWeekend.html(weekendCtx())}${foot()}</main>${NEXT ? nxTabbar() : ''}`;
+const weekendLink = () => (window.PVWeekend ? `<p class="we-go"><a href="${link({ view: 'weekend' })}">Where should I swim this weekend?</a></p>` : '');
 
 // ------------------------------------------------------------------------------------------------ plan a swim
 // The live site's plan (plan.js): the places within a distance of where you start, on one day, in its groups. Its
@@ -3147,6 +3176,7 @@ function pnPlaceHtml(s) {
     <div class="w-deep"><div class="w-in">
       ${reviews ? '<div class="td-line" id="today-line"></div>' : ''}
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
+      ${window.PVBest && !pt && !s.error ? window.PVBest.slot() : ''}
       <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
           ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
         ${pt ? '' : pnMeasured(s)}</div>
@@ -3500,7 +3530,7 @@ function draw(opts = {}) {
   app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
   // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
-  document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
+  document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved', weekend: 'This weekend' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
   if (route.view === 'map') (NEXT && !route.area ? nxMountMap : mountHomeMap)();
   if (s && upView === 'map') mountPlaceMap();
   if (s && secOpen.has('lab')) mountLabMap();
@@ -3515,6 +3545,8 @@ function draw(opts = {}) {
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }
+  if (route.view === 'weekend' && window.PVWeekend) window.PVWeekend.mount(app, weekendCtx());
+  if (s && window.PVBest) window.PVBest.mount(app, s, bestCtx(s));
   if (key !== lastKey && s && listed(s.id)) countAction('spot', s.id);   // opened, not drawn again
   if (route.view === 'plan' && PLAN && PLAN.from) { const f = PLAN.from, at = f.here ? 'here' : `${f.lat},${f.lon}`;
     if (at !== planCounted) { planCounted = at; countAction('plan'); } }
@@ -3632,6 +3664,7 @@ app.addEventListener('change', async e => {
   if (e.target.dataset.cmp) { cmpIds = comparisonIds([...app.querySelectorAll('[data-cmp]')].map(x => x.value), shownList(LISTS).spots.map(spotOf).filter(Boolean)); redrawCompare();
     const n = cmpIds.length; say(n < 2 ? 'Choose at least two different places.' : `${n} places side by side.`); return; }
   if (e.target.dataset.watch) { watchChanged(e.target); return; }
+  if (e.target.dataset.weekendMsg !== undefined) { weekendMsgChanged(e.target); return; }
   if (e.target.id !== 'alerts-week') return;
   const box = e.target, want = box.checked; box.disabled = true;
   try { await window.PVAlerts.setWeekly(DATA.push, knownSaved(), want); alertsSaid = want ? 'The weekly note is on: Thursday evenings.' : 'The weekly note is off.'; }

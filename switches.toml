@@ -85,6 +85,11 @@ DIPCAST_PUSH_SUITS = ""
 # words too, at the gauges looked at (src/dipcast/watch.py).
 DIPCAST_PUSH_WATCH = "1"
 
+# Your weekend on the water: one message on a Friday with the hours that fit a swimmer's own limits at their saved rivers
+# and lakes, and one more if they stop fitting (push/README.md). Needs the weekend page (PR #1191) live first. Meant instead
+# of DIPCAST_PUSH_SUITS, not beside it. "1".
+DIPCAST_PUSH_WEEKEND = ""
+
 # Club widget's view count (actions Worker, PR #975). "1".
 DIPCAST_EMBED_COUNT = ""
 

@@ -16,6 +16,7 @@ import { cleanDates, dateFor, dateNews, datesOf, dayLevels, londonToday, noticeT
 import { DISPATCH_CRON, runDispatch } from './dispatch.js';
 import { cleanClears, clearFor, clearedNow, clearsOf, withUntil } from './clears.js';
 import { cleanWatch, runWatch, watchMeta, watchOf } from './watch.js';
+import { cleanWeekend, runWeekend, weekendOf } from './weekend.js';
 import { afterTold, cleanSuits, newMatches, sendingHours, suitFor, suitFromMeta, suitMeta, suitsOf, withKept } from './suits.js';
 
 export { forecastExpiry };
@@ -129,11 +130,12 @@ export async function subKey(endpoint) {
 // saved spots. A request with spots and no weekly turns the note off, as it always has. A spot's page
 // sends the spots to hear about when they are back to low risk alone ("Back to low risk", clears.js),
 // kept the same way, and a saved place's page the choices for days that suit you alone ("Days that suit you",
-// suits.js). The Saved page sends `watch` ("Watch my swims", watch.js), with the saved spots or alone.
+// suits.js). The Saved page sends `watch` ("Watch my swims", watch.js), with the saved spots or alone,
+// and `weekend` ("Your weekend on the water", weekend.js) the same way.
 async function subscribe(data, env, { now, request }) {
   check(isObject(data), 'body must be a JSON object');
   const subscription = await cleanSubscription(data.subscription);
-  check(data.spots !== undefined || data.dates !== undefined || data.clears !== undefined || data.suits !== undefined || data.watch !== undefined, 'spots must be an array');
+  check(data.spots !== undefined || data.dates !== undefined || data.clears !== undefined || data.suits !== undefined || data.watch !== undefined || data.weekend !== undefined, 'spots must be an array');
   const spots = data.spots === undefined ? undefined : cleanSpots(data.spots);
   // The weekly note (weekly.js): off unless the page says true. Kept only when on.
   check(data.weekly === undefined || typeof data.weekly === 'boolean', 'weekly must be true or false');
@@ -142,6 +144,7 @@ async function subscribe(data, env, { now, request }) {
   const asked = data.clears === undefined ? undefined : cleanClears(data.clears);
   const suits = data.suits === undefined ? undefined : cleanSuits(data.suits);
   const watch = data.watch === undefined ? undefined : cleanWatch(data.watch);   // Watch my swims (watch.js); null turns it off
+  const weekend = data.weekend === undefined ? undefined : cleanWeekend(data.weekend);   // Your weekend on the water (weekend.js), the same
   const key = await subKey(subscription.endpoint);
   // Counted only once the request is known to be well formed, and before anything is written to KV.
   if (await overSignupLimit(request, env, now())) return 'over-limit';
@@ -154,6 +157,7 @@ async function subscribe(data, env, { now, request }) {
     clears: (asked ? withUntil(asked, clearsOf(old), today) : clearsOf(old)).filter((c) => c.until >= today),
     suits: suits ? withKept(suits, suitsOf(old)) : suitsOf(old),
     watch: watch === undefined ? watchOf(old) : watch,
+    weekend: weekend === undefined ? weekendOf(old) : weekend,
   };
   if (isEmpty(record)) { await env.PUSH.delete(key); return; }
   await putRecord(env, key, record, now);
@@ -163,20 +167,21 @@ async function subscribe(data, env, { now, request }) {
 // bytes), so the cron finds who to alert from a list of keys alone instead of reading every
 // record. Too many for the metadata, and the cron reads the record. Fields that are off are left
 // out, so a record that never asked for the note or a date is as it was before them.
-async function putRecord(env, key, { subscription, spots, weekly, dates, clears = [], suits = [], watch = null }, now) {
+async function putRecord(env, key, { subscription, spots, weekly, dates, clears = [], suits = [], watch = null, weekend = null }, now) {
   const metadata = { s: spots, ...(weekly ? { w: 1 } : {}), ...(dates.length ? { d: dates.map((d) => pairKey(d.spot, d.date)) } : {}),
     ...(clears.length ? { c: clears.map((c) => pairKey(c.spot, c.until)) } : {}),   // each spot to hear about, with the day it lapses
     ...(suits.length ? { m: suits.map(suitMeta) } : {}),   // each place's choices for days that suit you (suits.js)
-    ...(watch ? { v: watchMeta(watch) } : {}) };
+    ...(watch ? { v: watchMeta(watch) } : {}),
+    ...(weekend ? { f: 1 } : {}) };   // the limits themselves are read with the record, when it is sent to
   const meta = JSON.stringify(metadata).length <= 1024 ? { metadata } : {};
   await env.PUSH.put(key, JSON.stringify({ subscription, spots, ...(weekly ? { weekly: true } : {}), ...(dates.length ? { dates } : {}),
-    ...(clears.length ? { clears } : {}), ...(suits.length ? { suits } : {}), ...(watch ? { watch } : {}), updated: new Date(now()).toISOString() }), meta);
+    ...(clears.length ? { clears } : {}), ...(suits.length ? { suits } : {}), ...(watch ? { watch } : {}), ...(weekend ? { weekend } : {}), updated: new Date(now()).toISOString() }), meta);
 }
 // A record with nothing left to alert about is deleted rather than kept.
 const isEmpty = ({ spots = [], dates = [], clears = [], suits = [], watch = null }) => !spots.length && !dates.length && !clears.length && !suits.length && !watch?.beaches.length;
 // The parts of a stored record putRecord writes back, for a rewrite that changes one of them.
 const partsOf = (record) => ({ subscription: record.subscription, spots: Array.isArray(record.spots) ? record.spots : [], weekly: record.weekly === true,
-  dates: datesOf(record), clears: clearsOf(record), suits: suitsOf(record), watch: watchOf(record) });
+  dates: datesOf(record), clears: clearsOf(record), suits: suitsOf(record), watch: watchOf(record), weekend: weekendOf(record) });
 
 async function unsubscribe(data, env) {
   check(isObject(data), 'body must be a JSON object');
@@ -262,6 +267,13 @@ async function runPush(env, { fetch, log, now }, seen) {
       return got.json();
     }, deliver: (batch, messageFor, counts) => send(env, batch, authorize, counts, { fetch, log, now, alerts, expires, messageFor }) });
     if (watch) return { ...result, watch };
+    // Your weekend on the water (weekend.js): Friday to Sunday, so never on the weekly note's Thursday.
+    const weekend = await runWeekend(env, alerts, { log, now, perRun, readWeekend: async () => {
+      const got = await fetch(`${env.SITE_URL}data/weekend.json?t=${Math.floor(t / 60000)}`, { signal: AbortSignal.timeout(15000) });
+      if (!got.ok) throw new Error(`weekend.json: HTTP ${got.status}`);
+      return got.json();
+    }, deliver: (batch, messageFor, counts) => send(env, batch, authorize, counts, { fetch, log, now, alerts, expires, messageFor }) });
+    if (weekend) return { ...result, weekend };
     const weekly = await runWeekly(env, alerts, { log, now, perRun,
       deliver: (batch, messageFor, counts) => send(env, batch, authorize, counts, { fetch, log, now, alerts, expires, messageFor }) });
     return weekly ? { ...result, weekly } : result;
@@ -467,6 +479,7 @@ async function send(env, batch, authorize, tally, { fetch, log, now, alerts, exp
       } else if (res.ok) {
         await res.body?.cancel();
         tally.sent++;
+        item.sent = true;   // weekend.js keeps what was told only where it was sent
         // Back to low risk is one message: the spots it answered leave the record (clears.js). A record with
         // nothing else left is deleted, as when its last saved spot goes.
         if (item.clears) await answered(env, key, record, item.clears, now);

@@ -13,9 +13,10 @@ One Workers KV entry per browser, holding:
 - `clears`, only if the visitor asked on a spot's page to hear when it is back to low risk ([Back to low risk](#back-to-low-risk));
 - `suits`, only if the visitor set days that suit them on a saved place's page: the choices, the day the place was last told about and the days named ([Days that suit you](#days-that-suit-you));
 - `watch`, only if the visitor turned on Watch my swims: the choices and, if they picked a wave height, their saved beaches ([Watch my swims](#watch-my-swims));
+- `weekend`, only if the visitor turned on Your weekend on the water: their limits for the risk level, wind, gusts, rain and air temperature ([Your weekend on the water](#your-weekend-on-the-water));
 - the time of the last change.
 
-No personal names, email addresses or IP addresses. (Email alerts, below, keep an address once its owner confirms it.) Cloudflare sees each request's IP address, as any host does, but the Worker does not store it. A second entry, `state`, holds the rank of every spot at the last run, and each spot's level on each of the forecast's five days, so the next run can tell what has changed. While alerts are pending, `queue` holds subscription key hashes, the affected spots' public forecast details, the comparison state needed to recover an interrupted run, and bounded retry counters/times. `weekq` holds the weekly note's Thursday date and the key hashes still to send to.
+No personal names, email addresses or IP addresses. (Email alerts, below, keep an address once its owner confirms it.) Cloudflare sees each request's IP address, as any host does, but the Worker does not store it. A second entry, `state`, holds the rank of every spot at the last run, and each spot's level on each of the forecast's five days, so the next run can tell what has changed. While alerts are pending, `queue` holds subscription key hashes, the affected spots' public forecast details, the comparison state needed to recover an interrupted run, and bounded retry counters/times. `weekq` holds the weekly note's Thursday date and the key hashes still to send to. From Friday to Sunday, `weekend` holds the same for Your weekend on the water, and `weekendtold` holds, for each key hash, the limits and the places and hours named. Both expire when the Sunday ends.
 
 The endpoint and keys are enough to send that browser a notification, so treat the KV contents as private. Logs name a subscription by part of its hash, never by endpoint.
 
@@ -422,6 +423,59 @@ The Worker goes first: an older one refuses the request.
 It worked if `data/alerts.json` has `"watch_alerts":true`, `data/watch.json` exists, and `npx wrangler tail` shows a line starting `watch:`.
 
 To turn it off, set the switch back to `""`. The next build removes the choices, and those browsers get the ordinary saved-spot alerts again. Roll the Worker back only after that.
+
+## Your weekend on the water
+
+One message on a Friday with the hours that weekend that fit a swimmer's own limits, and one more if they stop fitting (`src/weekend.js`). A browser with alerts on ticks it under Alerts on the Saved page. Off until Ethan deploys the Worker and sets `DIPCAST_PUSH_WEEKEND` in `switches.toml`.
+
+It is meant instead of [Days that suit you](#days-that-suit-you), not beside it: that one can send for any day in the forecast, so it sends far more messages.
+
+### What it sends
+
+| When (UK time) | Message | Not sent when |
+| --- | --- | --- |
+| Friday, from 7 am to 9 pm | the hours on Saturday or Sunday that fit, at each saved river or lake with any, and why. If none has any, up to two places within 15 miles that do | nothing can be said of any saved place |
+| After that, 7 am to 9 pm, until the hours named begin | the hours named no longer hold two in a row that fit, with the reason and, once for each place, another time that weekend that fits | a figure is missing: that is no news |
+
+- **What fits** is decided by the site's own rule, `preview/swimwindow.js`, with the limits set on "Where should I swim this weekend?". `src/swimwindow.js` is a copy, because only `push/` is deployed, and a test fails if the two differ. **A change to the rule needs a Worker deploy too**, or the message and the page can disagree until there is one.
+- **The risk level is never without a limit.** With "No limit" set on the page, the message goes no higher than moderate.
+- **Never named:** a place under official advice restricting swimming, a designated bathing water whose advice cannot be read, a place with no level by day. The Saved page names the saved places this rules out.
+- **Beaches are left out.** There is no pollution forecast for them, and their warnings are in no file the Worker reads.
+- **A message can fail to arrive**, so the page says to look at the place's page on the day.
+- Someone who turns it on after Friday hears nothing until the next Friday. A Friday message not sent by 9 pm is dropped.
+- It does not replace the Thursday weekly note or Watch my swims. A browser with all of them on can get a level alert and a change message about the same morning.
+
+### The file
+
+`scripts/weekend.js` writes `data/weekend.json`, about 90 KB, after the pages: each listed place's levels, daylight and hourly weather for the coming Saturday and Sunday, and whether official advice restricts swimming or cannot be read. It uses the page's own functions. The Worker waits until the file is of the same forecast as `alerts.json`.
+
+### The API
+
+`POST /subscribe` takes `"weekend": {"level": "moderate", "wind": 15, "gust": 0, "rain": 1, "air": null}`, or `null` to turn it off. Left out, it stays as it was. The values allowed are the ones the weekend page offers (`CHOICES`).
+
+### Free-plan budget
+
+| | Free plan | This adds, Friday to Sunday only |
+| --- | --- | --- |
+| KV reads a day | 100,000 | 1 to 2 a run between 7 am and 9 pm (up to 840), and 1 for each message |
+| KV writes a day | 1,000 | 2 for every 3 messages sent, and 1 or more for each new forecast |
+| Outgoing requests a run | 50 | 1, and up to 3 messages |
+| CPU time a run | 10 ms | 5 to 12 ms in Node for a run that sends, so it may go over; not measured on Cloudflare |
+
+Three messages a run is 90 an hour, so about 1,200 on a Friday, which would use up to 840 of the day's 1,000 KV writes. The CPU time is the figure to watch: `npx wrangler tail` says if a run was cut short. A run cut short is tried again, and a repeat of the same message replaces the last one silently.
+
+### Deploying it (Ethan)
+
+The Worker goes first: an older one refuses the request.
+
+1. Merge the pull request, then in a terminal: `git switch main && git pull`, `cd push`, `npm test`. The last lines say `fail 0`.
+2. `npx wrangler deploy`. It warns about a CommonJS "module" variable in `swimwindow.js`: that is expected. Note the version it replaces (`npx wrangler deployments list`).
+3. Read the new words in the privacy notice (`PUSH_WEEKEND_SWAPS` in `scripts/build_site.py`).
+4. In `switches.toml`, set `DIPCAST_PUSH_WEEKEND = "1"`, in a pull request of its own. That file alone does not start a build, so run the site workflow by hand once it is merged.
+
+It worked if `data/alerts.json` has `"weekend_alerts":true`, `data/weekend.json` exists, and on a Friday `npx wrangler tail` shows a line starting `weekend:`.
+
+To turn it off, set the switch back to `""`. The next build removes the choice and nothing more is sent. Roll the Worker back only after that.
 
 ## Setup
 

@@ -10709,6 +10709,20 @@ Rules, limits and deploy steps: `push/README.md`, "Watch my swims". Code: `myWat
 - **A message about a river alone still gives the pollution level** (**new**), so that no word on pollution is not read as low.
 - **The consent words and the privacy notice** gain a sentence and a paragraph (drafts for Ethan), only with the switch on.
 
+## Your weekend on the water, under Alerts (25 December 2026, off until Ethan switches it on)
+
+Rules, limits and deploy steps: `push/README.md`, "Your weekend on the water". Code: `weekendMsgHtml` in `lists.js`,
+`weekendMsg` in `preview/app.js`. With the switch unset no page, file or message changes.
+
+- **One tick, in Watch my swims' form, with no choices of its own** (**new**). The limits are the ones on "Where should I
+  swim this weekend?", shown as words with a link to change them, so a swimmer sets them in one place.
+- **The page and the message use one rule** (`swimwindow.js`). The message cannot name hours the place's page does not.
+- **It names the saved places it can never include, and says why** (**new**), since a silent alert reads as "nothing fits".
+- **It says the second message can fail to arrive** (**new**), so no message is not read as "still fits".
+- **Places are in the order of the days, never ranked.** Nearby places come only when no saved place fits, nearest first.
+- **Official advice restricting swimming leads the message**, so nothing cuts it off.
+- **The change message says "No longer within your limits" before the place's name** (**new**), since a phone cuts long titles.
+
 ## Paid swimming venues (23 December 2026)
 
 Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `src/dipcast/venue_pages.py`, facts in
@@ -10728,3 +10742,20 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## Where should I swim this weekend (23 December 2026)
+
+Waiting for Ethan to see it. [WEEKEND](WEEKEND-2026-12.md) has the rules and what was not checked.
+
+- **A page of its own, `?view=weekend`**, linked from Home and from Plan's heading (**new**). The navigation keeps its
+  four tabs (already decided, 19 December).
+- **The swimmer sets the limits** (**new**): the risk level shown for the day, wind, gusts, rain, air and, for beaches,
+  wave height. Each place says which figures are within them and which are not.
+- **No best bet** (**new** here; Plan keeps its best bet and plan B, 17 December). Places are in order of distance.
+- **A place under advice against swimming is listed apart and never offered** (already decided, 19 December).
+- **A missing figure, unread official advice or a forecast over eight hours old reads "Cannot say"** (**new**).
+- **Beaches are listed apart** (**new**), with no level and no verdict on their warnings.
+- **"Hours that fit your limits"** (**new**, 25 December) on river and lake pages, under the watch and save row, and on
+  beach pages under the waves. It names the calmest fit among this place's days and says how it was chosen. Where the day
+  shown has none, it lists nearby places that fit every limit, nearest first. None is listed for a low level alone
+  (the product review of 22 December). No score and no word on safety (already decided).
