@@ -4,6 +4,15 @@
 checked = 2026-10-29
 how = "desk"
 
+# The warning was read on 25 December 2026; LBC reports the same death.
+[[fact]]
+topic = "entry"
+text = "A 13-year-old girl died in the River Wharfe near Burnsall in the heatwave of May 2026. The council's safety campaign warns of strong currents and rocks under the water."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
+source_name = "North Yorkshire Council"
+source_date = "2026-08"
+
 [[fact]]
 topic = "parking"
 text = "Burnsall Park, the field once used as the visitors' car park, is now closed. Parking in Burnsall is extremely limited, and legal spaces are very hard to find, particularly at weekends and in good weather."
