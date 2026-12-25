@@ -131,6 +131,6 @@ test('a search that found nothing is counted once, by its name alone, after two 
 });
 
 test('a result opened is counted only when something was typed', () => {
-  assert.match(app, /if \(\(route\.q \|\| ''\)\.trim\(\)\.length >= 2 && e\.target\.closest && e\.target\.closest\(FOUND\[0\]\[1\]\)\) countAction\('searchpick'\);/);
+  assert.match(app, /if \(route && \(route\.q \|\| ''\)\.trim\(\)\.length >= 2 && e\.target\.closest && e\.target\.closest\(FOUND\[0\]\[1\]\)\) countAction\('searchpick'\);/);
   assert.match(app, /wider === '' && FINDER \? ' data-miss' : ''/);
 });

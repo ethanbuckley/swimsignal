@@ -3632,7 +3632,7 @@ app.addEventListener('input', e => { if (e.target.id === 'mq') { nxMapQ = e.targ
   if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
 // A result of what was typed in Home's box, opened by a press or by Enter (which presses it).
-app.addEventListener('click', e => { if ((route.q || '').trim().length >= 2 && e.target.closest && e.target.closest(FOUND[0][1])) countAction('searchpick'); });
+app.addEventListener('click', e => { if (route && (route.q || '').trim().length >= 2 && e.target.closest && e.target.closest(FOUND[0][1])) countAction('searchpick'); });
 app.addEventListener('submit', e => { if (e.target.id === 'alert-mail') { e.preventDefault(); emailSignUp(e.target); } });
 app.addEventListener('change', async e => {
   if (e.target.id === 'plan-within') { planSet({ within: Number(e.target.value) || 0 }); return; }
