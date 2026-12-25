@@ -28,3 +28,12 @@ test('Enter on Plan before the towns are read is kept, and dropped when more is 
 test('a control reached by Tab stops above the bar at the foot of a phone', () => {
   assert.match(read('pages/page.css'), /html \{ scroll-padding-bottom:calc\(76px/);
 });
+
+test('the towns arriving late for an earlier letter do not cancel what is said for the whole word', async () => {
+  const src = JS.match(/let hearTimer = 0;/)[0] + JS.match(/function hearFound\(v\) \{[\s\S]*?\n\}/)[0].replace(/, 900\);/, ', 5);');
+  const said = [], route = { screen: 'find', q: 'ilkley' };
+  const hear = new Function('route', 'document', 'foundSaid', 'say', `${src}; return hearFound;`)(route, { getElementById: () => ({}) }, () => 'One place matches.', t => said.push(t));
+  hear('ilkley'); hear('il');
+  await new Promise(r => setTimeout(r, 30));
+  assert.deepEqual(said, ['One place matches.']);
+});

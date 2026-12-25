@@ -1290,6 +1290,7 @@ const foundSaid = box => {
   return heads.length ? `${heads.join('. ')}.${name ? ` First: ${name}.` : ''}` : '';
 };
 function hearFound(v) {
+  if ((route.q || '') !== v) return;   // the towns arriving for an earlier letter must not cancel the word now in the box
   clearTimeout(hearTimer); if (v.trim().length < 2) return;
   hearTimer = setTimeout(() => { const box = document.getElementById('results');
     if (!box || route.screen !== 'find' || route.view || (route.q || '') !== v) return;
