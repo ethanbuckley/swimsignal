@@ -943,14 +943,49 @@ function postcodeKeys(q) {
   const district = m[1].toUpperCase();
   return { district, sector: m[2] ? `${district} ${m[2]}` : null };
 }
-function findTowns(places, q, max = 2) {
+function findTowns(places, q, max = 2, wider = null) {
   const f = fold(q).trim();
   if (f.length < 3 || !Array.isArray(places)) return [];
   // A name typed in full finds that town alone: "Leeds" found Leedstown too, in Cornwall, and its beaches were listed
   // above the places near Leeds (11 December 2026). Two towns of one name ("St Ives, Dorset", "St Ives, Cornwall") are
   // not typed in full, so both are still found.
+  // "Newcastle" is Newcastle upon Tyne before the hamlet of that name by Bridgend, and "Stoke" Stoke-on-Trent.
+  const by = places.filter(p => /^[ -](upon|on)[ -]/.test(fold(p[0]).slice(f.length)) && fold(p[0]).startsWith(f));
+  if (by.length) return [...by, ...places.filter(p => fold(p[0]) === f)].slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
   const exact = places.filter(p => fold(p[0]) === f), hit = exact.length ? exact : places.filter(p => fold(p[0]).startsWith(f));
-  return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
+  // The file is England's and the borders', so "Perth" found Perthy in Shropshire, "Bala" Balance Hill and "Hull"
+  // Hullbridge in Essex (25 December 2026). Where it has no town of that whole name and only the start of another,
+  // `wider` (preview/towns.json: Britain and Ireland, largest first) is asked for the whole name first.
+  if (!exact.length && hit.length && !hit.some(p => fold(p[0]).split(',')[0] === f)) {
+    const t = (Array.isArray(wider) ? wider : []).find(p => fold(p[0]) === f);
+    if (t) return [{ name: t[0], lat: t[1], lon: t[2] }];
+  }
+  // Of several towns of one name the ones `wider` lists too come first, its order kept: St Ives in Huntingdonshire and
+  // in Cornwall, before the village in Dorset.
+  const listed = (Array.isArray(wider) ? wider : []).filter(p => fold(p[0]) === f);
+  const known = p => { const i = listed.findIndex(t => kmBetween({ lat: p[1], lon: p[2] }, { lat: t[1], lon: t[2] }) < 10); return i < 0 ? listed.length : i; };
+  return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || known(a) - known(b) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
+}
+// A county, a country or a stretch of coast typed as itself, and the part of the beaches page that lists its beaches
+// (beaches_page.py, slug). "Cornwall" found one beach, Seaton (Cornwall); "Kent" answered for Kentrigg in Cumbria and
+// "Wales" for a village by Sheffield (25 December 2026). [what is typed, the page's part, its name in a sentence];
+// a fourth value marks one that is a town's name too, whose own answer stays under this one.
+const COASTS = [['Northumberland'], ['Tyne and Wear'], ['Durham', 'durham-and-teesside', 'Durham and Teesside', 1], ['Teesside', 'durham-and-teesside', 'Durham and Teesside'],
+  ['Yorkshire'], ['North Yorkshire', 'yorkshire', 'Yorkshire'], ['East Yorkshire', 'yorkshire', 'Yorkshire'], ['Lincolnshire'], ['Norfolk'], ['Suffolk'], ['Essex'], ['Kent'], ['Sussex'], ['East Sussex', 'sussex', 'Sussex'], ['West Sussex', 'sussex', 'Sussex'],
+  ['Hampshire'], ['Isle of Wight', 'isle-of-wight', 'the Isle of Wight'], ['Dorset'], ['Devon'], ['North Devon', 'devon', 'Devon'], ['South Devon', 'devon', 'Devon'], ['Cornwall'], ['Somerset'], ['Merseyside'], ['Lancashire'], ['Cumbria'],
+  ['Anglesey'], ['Ynys Mon', 'anglesey', 'Anglesey'], ['Gwynedd'], ['Snowdonia', 'gwynedd', 'Gwynedd, which has most of Snowdonia'], ['Eryri', 'gwynedd', 'Gwynedd, which has most of Eryri'],
+  ['Conwy', 'conwy-and-denbighshire', 'Conwy and Denbighshire', 1], ['Denbighshire', 'conwy-and-denbighshire', 'Conwy and Denbighshire'], ['Ceredigion'], ['Pembrokeshire'], ['Carmarthenshire'],
+  ['Swansea', 'swansea-and-gower', 'Swansea and Gower', 1], ['Gower', 'swansea-and-gower', 'Swansea and Gower'], ['Vale of Glamorgan', 'vale-of-glamorgan', 'the Vale of Glamorgan'],
+  ['East Lothian', 'borders-east-lothian-and-edinburgh', 'the Borders, East Lothian and Edinburgh'], ['Fife'], ['Angus', 'dundee-and-angus', 'Dundee and Angus'], ['Aberdeenshire', 'aberdeen-and-aberdeenshire', 'Aberdeen and Aberdeenshire'],
+  ['Moray', 'moray-and-the-highlands', 'Moray and the Highlands'], ['Highlands', 'moray-and-the-highlands', 'Moray and the Highlands'], ['Argyll', 'argyll-ayrshire-and-the-clyde', 'Argyll, Ayrshire and the Clyde'], ['Ayrshire', 'argyll-ayrshire-and-the-clyde', 'Argyll, Ayrshire and the Clyde'],
+  ['Dumfries and Galloway'], ['Galloway', 'dumfries-and-galloway', 'Dumfries and Galloway'], ['County Antrim', 'county-antrim-and-the-north-coast', 'County Antrim and the north coast'], ['County Down'],
+  ...['Louth', 'Dublin', 'Wicklow', 'Wexford', 'Waterford', 'Cork', 'Galway', 'Sligo', 'Donegal'].map(n => [n, n.toLowerCase(), `County ${n}`, 1]),
+  ...['Meath', 'Kerry', 'Clare', 'Mayo'].map(n => [n, n.toLowerCase(), `County ${n}`]),
+  ['England'], ['Wales'], ['Scotland'], ['Northern Ireland'], ['Ireland', 'ireland', 'the Republic of Ireland'], ['Republic of Ireland', 'ireland', 'the Republic of Ireland']]
+  .map(([typed, id, name, town]) => ({ typed: fold(typed), id: id || typed.toLowerCase().replace(/[^a-z]+/g, '-'), name: name || typed, town: !!town }));
+function coastNamed(q) {
+  const f = fold(q).replace(/\b(the|best|beach|beaches|in)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return COASTS.find(c => c.typed === f) || COASTS.find(c => `county ${c.typed}` === f || `co ${c.typed}` === f) || null;
 }
 // Bathing waters outside the forecast (water/index.json: [name, id, where]) where every word typed starts a word of the
 // name ("chester" no longer finds Chichester), a name that starts with what was typed first, then A to Z. Three letters
@@ -1343,7 +1378,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

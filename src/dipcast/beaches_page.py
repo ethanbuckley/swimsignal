@@ -10,6 +10,7 @@ better.
 
 from __future__ import annotations
 
+import re
 from html import escape
 
 from dipcast import beach_pictures
@@ -60,6 +61,11 @@ def coast(nation: str, site: dict, at: tuple[float, float] | None) -> str:
     return "Aberdeen and Aberdeenshire" if lon > -2.7 else "Moray and the Highlands"
 
 
+def slug(area: str) -> str:
+    """The part of the page a stretch of coast is, as Home's search links it (preview/model.js, COASTS)."""
+    return re.sub(r"[^a-z]+", "-", area.lower()).strip("-")
+
+
 def order(nation: str) -> tuple[str, ...]:
     return (*(name for name, _ in AREAS[nation]), OTHER) if nation in AREAS else (
         *{"scotland": SCOTLAND, "northern_ireland": NORTHERN_IRELAND, "ireland": IRELAND}[nation], OTHER)
@@ -85,7 +91,7 @@ def page(directories: dict, written: set[str], points: dict, mark: str, root: st
     parts = []
     for k, name, m in said:
         folds = "".join(
-            f'<details class="be-coast"><summary><b>{escape(area)}</b> <span>{len(by[k][area])}</span></summary><ul class="be-list">'
+            f'<details class="be-coast" id="{slug(area)}"><summary><b>{escape(area)}</b> <span>{len(by[k][area])}</span></summary><ul class="be-list">'
             + "".join(_row(s) for s in sorted(by[k][area], key=lambda s: str(s["name"]).casefold())) + "</ul></details>"
             for area in order(k) if by[k].get(area))
         parts.append(f'<section class="be-land" aria-labelledby="{k.replace("_", "-")}"><h2 id="{k.replace("_", "-")}">{escape(name)}</h2>{folds}</section>')
@@ -186,7 +192,7 @@ SCRIPT = """<script>(() => {
     navigator.geolocation.getCurrentPosition(p => wait.then(() => { here = [p.coords.latitude, p.coords.longitude]; box.value = ''; near.disabled = false; said.textContent = ''; all.hidden = false; nearest(); })
       .catch(() => fail('The list of positions could not be read just now. Try again in a moment.')), () => fail('No location was given. Type a name instead.'), { maximumAge: 600000, timeout: 15000 }); });
   box.addEventListener('input', find);
-  const open = () => { const h = location.hash.slice(1), el = h && document.getElementById(h); if (el) el.scrollIntoView(); };
-  addEventListener('hashchange', open); $('.be-tools').hidden = false; if (box.value) find();
+  const open = () => { const h = location.hash.slice(1), el = h && document.getElementById(h); if (!el) return; if (el.matches('details')) el.open = true; el.scrollIntoView(); };
+  addEventListener('hashchange', open); $('.be-tools').hidden = false; if (box.value) find(); else open();
 })();</script>
 """

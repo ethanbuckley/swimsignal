@@ -223,7 +223,7 @@ test('search finds bathing waters outside the forecast by name, and shows them w
   // The page lists them as plain links under their own heading: no level word, no level class.
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
   const block = src.slice(src.indexOf('const outside ='), src.indexOf('// A postcode that is not in the file'));
-  assert.match(block, /Bathing waters SwimSignal does not forecast/);
+  assert.match(block, /Bathing waters with no pollution forecast/);
   assert.match(block, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/);
   assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
 });

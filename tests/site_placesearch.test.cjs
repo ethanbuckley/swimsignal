@@ -73,7 +73,7 @@ test('recent searches: newest first, no repeats, five at most, and a refused sto
 test('the site uses the wider search only where its own search finds nothing, and the build ships what it reads', () => {
   const fs = require('node:fs'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const app = read('src/dipcast/site/preview/app.js'), build = read('scripts/build_site.py');
-  assert.match(app, /if \(!hits\.length && !points\.length && !outside\.length\) \{[\s\S]{0,400}widerHtml\(q, day\)/);
+  assert.match(app, /if \(!hits\.length && !points\.length && !outside\.length && !\(coast && county\)\) \{[\s\S]{0,400}widerHtml\(q, day\)/);
   assert.match(app, /if \(!hits\.length && !beaches\.length\) \{ {3}\/\/ as Home's/);   // the map's search likewise
   assert.doesNotMatch(read('src/dipcast/site/preview/index.html'), /placesearch/);   // no weight until it is needed
   for (const f of ['placesearch.js', 'places_scotland.json']) assert.ok(build.includes(f), f);
