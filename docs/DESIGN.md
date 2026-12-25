@@ -10741,3 +10741,7 @@ Waiting for Ethan to see it. [WEEKEND](WEEKEND-2026-12.md) has the rules and wha
 - **A place under advice against swimming is listed apart and never offered** (already decided, 19 December).
 - **A missing figure, unread official advice or a forecast over eight hours old reads "Cannot say"** (**new**).
 - **Beaches are listed apart** (**new**), with no level and no verdict on their warnings.
+- **"Hours that fit your limits"** (**new**, 25 December) on river and lake pages, under the watch and save row, and on
+  beach pages under the waves. It names the calmest fit among this place's days and says how it was chosen. Where the day
+  shown has none, it lists nearby places that fit every limit, nearest first. None is listed for a low level alone
+  (the product review of 22 December). No score and no word on safety (already decided).
