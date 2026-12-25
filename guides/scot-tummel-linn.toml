@@ -1,4 +1,5 @@
 # Linn of Tummel. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
+# The two warnings were read on 25 December 2026. The deaths are also in The Courier and the Scottish Daily Mail of 19 April 2024.
 checked = 2026-12-23
 how = "desk"
 
@@ -22,6 +23,20 @@ text = "The site is open every day, all year."
 status = "confirmed"
 source = "https://www.nts.org.uk/visit/places/linn-of-tummel/planning-your-visit"
 source_name = "National Trust for Scotland"
+
+[[fact]]
+topic = "entry"
+text = "Two men died at this waterfall on 17 April 2024, after police were told of two men in the water. The report does not say how they came to be in the water."
+status = "confirmed"
+source = "https://www.hellorayo.co.uk/tay/local/news/blair-atholl-waterfall-deaths"
+source_name = "Tay FM"
+
+[[fact]]
+topic = "entry"
+text = "The council says many local rivers are controlled by dams, and a small burn can quickly become a fast rapid when a dam releases water. Its best advice is not to go into the water. This is advice for the whole area, not a ban."
+status = "confirmed"
+source = "https://www.pkc.gov.uk/article/19209/Water-safety-advice"
+source_name = "Perth and Kinross Council"
 
 # Historical photo from Geograph, chosen 20 December 2026 (guides/photo-candidates/decisions.tsv): Commons gives one position for it, 100 m from the spot's pin; checked against its title, its words, its grid reference and the picture.
 [[photo]]

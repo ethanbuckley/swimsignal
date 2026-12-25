@@ -20,6 +20,8 @@ from dipcast.model import transport
 from dipcast.network.rivers import lonlat_to_bng
 
 ROOT = Path(__file__).resolve().parents[1]
+# Crummock Water and Loweswater carry the day of the National Trust boating page read for them (a stored copy).
+CHECKED = {"crummock-water": "2026-10-21", "loweswater": "2026-10-21"}
 GUIDE = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 
 # id, WFD id, WFD name, where spot_cost placed it on 27 Oct, its rain cell, the guide's words, the guide's topics
@@ -78,7 +80,7 @@ def test_lake_spot(lakes, sid, wfd, name, costed, cell, words, topics):
     assert set(by) - {"paddle"} == topics and not {"entry", "exit"} & set(by)
     assert "paddle" not in by or by["paddle"]["source_name"] == "Lake District National Park Authority"
     assert by["rules"]["source"] == GUIDE and words in by["rules"]["text"]
-    assert all(f["status"] == "confirmed" for f in found[sid]["facts"]) and found[sid]["checked"] == "2026-10-28"
+    assert all(f["status"] == "confirmed" for f in found[sid]["facts"]) and found[sid]["checked"] == CHECKED.get(sid, "2026-10-28")
 
 
 @pytest.mark.parametrize("sid, topics", [("crummock-water", {"parking", "rules"}), ("wastwater", {"parking", "fees", "toilets", "rules"})])
@@ -92,4 +94,4 @@ def test_guides_added_for_listed_lakes(sid, topics):
     assert "paddle" not in by or by["paddle"]["source_name"] == "Lake District National Park Authority"
     assert by["rules"]["source"] == GUIDE and "as allowed" in by["rules"]["text"]
     assert by["parking"]["source"].startswith("https://www.nationaltrust.org.uk/")
-    assert all(f["status"] == "confirmed" for f in found[sid]["facts"]) and found[sid]["checked"] == "2026-10-28"
+    assert all(f["status"] == "confirmed" for f in found[sid]["facts"]) and found[sid]["checked"] == CHECKED.get(sid, "2026-10-28")
