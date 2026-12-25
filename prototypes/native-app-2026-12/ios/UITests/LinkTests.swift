@@ -6,25 +6,25 @@ final class LinkTests: XCTestCase {
         XCTAssertEqual(
             SwimLink.place("wharfe-burnsall").absoluteString, "https://swimsignal.co.uk/spot/wharfe-burnsall/")
         XCTAssertEqual(
-            SwimLink.place("wharfe-burnsall", day: "2026-12-23").absoluteString,
-            "https://swimsignal.co.uk/spot/wharfe-burnsall/?day=2026-12-23")
+            SwimLink.place("wharfe-burnsall", day: "2026-12-26").absoluteString,
+            "https://swimsignal.co.uk/spot/wharfe-burnsall/?day=2026-12-26")
         XCTAssertEqual(
-            SwimLink.place("bw-ukj2310-11945", day: "2026-12-23", hour: "09").absoluteString,
-            "https://swimsignal.co.uk/spot/bw-ukj2310-11945/?day=2026-12-23&hour=09")
+            SwimLink.place("bw-ukj2310-11945", day: "2026-12-26", hour: "09").absoluteString,
+            "https://swimsignal.co.uk/spot/bw-ukj2310-11945/?day=2026-12-26&hour=09")
     }
 
     private func words(level: String?, advice: Bool, copy: Bool = false) -> String {
         SwimLink.words(
-            place: "Frensham Great Pond", day: "Wednesday 23 December", level: level, advice: advice,
-            issued: "14:07, Tue 22 Dec", savedCopy: copy, link: SwimLink.place("bw-ukj2310-11945"))
+            place: "Frensham Great Pond", day: "Saturday 26 December", level: level, advice: advice,
+            issued: "20:31, Fri 25 Dec", savedCopy: copy, link: SwimLink.place("bw-ukj2310-11945"))
     }
 
     func testAdviceIsSaidBeforeTheLevel() throws {
         let s = words(level: "low", advice: true)
         let a = try XCTUnwrap(s.range(of: "official advice is in place, read it first"))
-        let l = try XCTUnwrap(s.range(of: "low risk from sewage spills"))
+        let l = try XCTUnwrap(s.range(of: "low risk"))
         XCTAssertLessThan(a.lowerBound, l.lowerBound)
-        XCTAssertTrue(s.contains("Forecast issued 14:07, Tue 22 Dec."))
+        XCTAssertTrue(s.contains("Forecast issued 20:31, Fri 25 Dec."))
         XCTAssertTrue(s.hasSuffix("https://swimsignal.co.uk/spot/bw-ukj2310-11945/"))
     }
 

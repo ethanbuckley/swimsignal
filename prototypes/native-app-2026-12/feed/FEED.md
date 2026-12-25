@@ -9,11 +9,11 @@
 | File | What it holds | Size in this snapshot |
 | --- | --- | --- |
 | `index.json` | Every place in brief: five daily levels, official advice if any, water temperature, river change, overflows discharging now | 91 kB, 10 kB compressed |
-| `hours.json` | Hourly wind, gust, wind direction, rain and air for every place, for the map | 326 kB, 71 kB compressed |
+| `hours.json` | Hourly wind, gust, wind direction, rain and air for every place, for the map | 334 kB, 71 kB compressed |
 | `place/<id>.json` | One place in full | 16 kB, 4 kB compressed on average |
 | `find.json` | Towns and postcode districts for search. No personal location is needed | 828 kB, 254 kB compressed |
 
-The first two are enough for Today, Explore and Plan with no signal. A place file is fetched on opening and kept for saved places.
+The first two are enough for My waters, Map and Plan with no signal. A place file is fetched on opening and kept for saved places.
 
 ## Rules a reader must follow
 
@@ -26,7 +26,7 @@ The first two are enough for Today, Explore and Plan with no signal. A place fil
    - `estimate`: worked out for a time that has come.
    - `calculated`: follows from the date and position, such as sunset.
    - `unknown`: we could not read it.
-3. **A level belongs to a whole day.** It covers sewage spills only. Hours carry weather. No reader may spread a level over hours, or interpolate between days.
+3. **A level belongs to a whole day.** It is SwimSignal's shown level: the sewage spill forecast, which a water's rating, algae, a recent test or a spill reported today can raise. Call it the risk level, never a level "from sewage spills". Hours carry weather. No reader may spread a level over hours, or interpolate between days.
 4. **Official advice goes first** wherever one phrase stands for a place.
 5. **Missing is not low.** A day with no `level` has no forecast. An absent `discharging` means there is no current feed, which is not the same as 0. `official` absent from `head` means no notice was read for that place. It does not mean that a public body has said there is none.
 6. **Old is called old.** `issued_at` is when the forecast was made, `read_at` when the feed was. After 24 hours a reader drops the readings taken at the time, keeps only the days still to come and says how old they are.

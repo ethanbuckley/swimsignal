@@ -21,7 +21,7 @@ struct SmallFace: View {
                 Text(
                     head.official != nil
                         ? "Read it before you go"
-                        : head.days[0].level == nil ? "for sewage spills today" : "risk, all today"
+                        : head.days[0].level == nil ? "made for today" : "risk, all today"
                 ).font(.fig(12)).foregroundStyle(
                     Color.foamDim)
             }.foregroundStyle(Color.foam).padding(.horizontal, 14).padding(.top, 6).padding(.bottom, 12).frame(
@@ -60,7 +60,7 @@ struct TableFace: View {
                     }
                 }
             }
-            Text(Feed.shared.copyLine ?? "Sewage spill risk by day. Deeper is higher.").font(.fig(11.5))
+            Text(Feed.shared.copyLine ?? "Risk level by day. Deeper is higher.").font(.fig(11.5))
                 .foregroundStyle(Color.foamDim)
         }.foregroundStyle(Color.foam).padding(15).frame(maxWidth: .infinity, maxHeight: .infinity).background(
             Color.deep)
@@ -76,7 +76,7 @@ struct LineFace: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(head.title).font(.fig(17, .bold))
                     Spacer()
-                    if let h = hs.first { Text("\(h.wind?.whole ?? "–") km/h, \(h.air?.whole ?? "–")°").font(.fig(14)) }
+                    if let h = hs.first { Text("\(h.wind?.mph ?? "–") mph, \(h.air?.whole ?? "–")°").font(.fig(14)) }
                 }.padding(.horizontal, 16).padding(.top, 13).padding(.bottom, 6)
                 if head.official != nil {
                     Text("Official advice is in place. Read it first.").font(.fig(13, .semibold)).foregroundStyle(

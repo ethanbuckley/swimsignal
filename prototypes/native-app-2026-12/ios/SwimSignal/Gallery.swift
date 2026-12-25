@@ -8,7 +8,10 @@ struct Gallery: View {
         ScrollView {
             VStack(spacing: 18) {
                 HStack(spacing: 18) {
-                    ForEach(h.prefix(2)) {
+                    if let n = store.ahead.first {
+                        NextFace(swim: n).frame(width: 164, height: 164).clipShape(.rect(cornerRadius: 24))
+                    }
+                    ForEach(h.dropFirst().prefix(1)) {
                         SmallFace(head: $0).frame(width: 164, height: 164).clipShape(.rect(cornerRadius: 24))
                     }
                 }

@@ -6,6 +6,7 @@ const Charts = (() => {
   const HH = LONDON({ hour: '2-digit' }), DAY = LONDON({ weekday: 'long', day: 'numeric' }), P3 = LONDON({ year: 'numeric', month: '2-digit', day: '2-digit' });
   const iso = t => { const p = Object.fromEntries(P3.formatToParts(t).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}`; };
   const DEPTH = { low: .24, moderate: .48, high: .74, 'very high': 1 }, KEY = { low: 'low', moderate: 'moderate', high: 'high', 'very high': 'veryhigh' };
+  const mph = k => (nil(k) ? null : Math.round(k * 0.621371));   // kept in km/h, said in mph, as on the site
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const mins = s => +s.slice(0, 2) + +s.slice(3) / 60;
   // Every hour the hourly file still covers from `now`, inside the days of the pollution forecast.
@@ -61,6 +62,6 @@ const Charts = (() => {
     const ys = q.years, bar = q.key === 'rain', vals = [...ys.map(y => y[1]), q.v, ...(bar ? [0] : [q.lo, q.hi])], a = Math.min(...vals), b = Math.max(...vals), pad = bar ? 0 : (b - a) * .12 || 1, Y = v => 8 + (1 - (v - a + pad) / (b - a + 2 * pad)) * (h - 28), y0 = ys[0][0], n = ys[ys.length - 1][0] - y0 + 1, c = (w - 44) / n, X = y => (y - y0 + .5) * c;
     return `<svg class="wl-chart" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${bar ? '' : `<rect class="c-band" x="0" width="${w - 44}" y="${Y(q.hi)}" height="${Y(q.lo) - Y(q.hi)}" rx="3"/>`}${ys.map(([y, v]) => (bar ? `<rect class="c-yr" x="${X(y) - c * .32}" width="${c * .64}" y="${Y(v)}" height="${h - 20 - Y(v)}" rx="1"/>` : `<circle class="c-yr" cx="${X(y)}" cy="${Y(v)}" r="2.6"/>`)).join('')}<line class="c-nowl" x1="0" x2="${w - 30}" y1="${Y(q.v)}" y2="${Y(q.v)}"/><circle class="c-now" cx="${w - 24}" cy="${Y(q.v)}" r="5"/><text class="c-hr" x="0" y="${h - 4}">${y0}</text><text class="c-hr" x="${w - 46}" y="${h - 4}" text-anchor="end">${ys[ys.length - 1][0]}</text><text class="c-hr c-strong" x="${w - 24}" y="${h - 4}" text-anchor="middle">Now</text></svg>`;
   }
-  return { hours, waterline, gauge, marks, years, iso, cap, DEPTH, KEY, DAY, nil, LONDON };
+  return { mph, hours, waterline, gauge, marks, years, iso, cap, DEPTH, KEY, DAY, nil, LONDON };
 })();
 if (typeof module === 'object' && module.exports) module.exports = Charts;

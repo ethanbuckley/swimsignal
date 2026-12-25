@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Today: View {
-    let open: (Target) -> Void
+    let open: (Target) -> Void, more: () -> Void
     @Environment(Store.self) private var store
     @Environment(\.dynamicTypeSize) private var type
     @State private var page: String? =
@@ -16,7 +16,7 @@ struct Today: View {
     var body: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
-                BriefPage(go: { p in withAnimation(.snappy) { page = p } }, open: open).onLift(lift("brief"))
+                BriefPage(go: { p in withAnimation(.snappy) { page = p } }, open: open, more: more).onLift(lift("brief"))
                     .containerRelativeFrame(
                         .horizontal
                     ).id("brief")
@@ -52,7 +52,7 @@ struct Today: View {
                         // Large words reach over the map's own marks. Small ones have to read on a pale sky, but must not dull the map's colours.
                         if type.isAccessibilitySize {
                             Color.deeper.opacity(0.88).ignoresSafeArea(edges: .top)
-                        } else if page != "brief" {
+                        } else {
                             LinearGradient(
                                 stops: [
                                     .init(color: .deeper.opacity(0.8), location: 0),
@@ -75,94 +75,6 @@ extension View {
         } action: { _, up in
             f(up)
         }
-    }
-}
-
-/// Every saved water at once, in four sentences at most. Each sentence rests on a figure in the feed.
-struct BriefPage: View {
-    let go: (String) -> Void, open: (Target) -> Void
-    @Environment(Store.self) private var store
-    private var lines: [String] {
-        let f = Feed.shared
-        let ps = store.heads
-        var out: [String] = []
-        if let p = ps.first(where: { ($0.discharging ?? 0) > 0 }), let n = p.discharging {
-            out.append("\(n) overflow\(n == 1 ? " is" : "s are") reported discharging upstream of \(p.title).")
-        }
-        if let p = ps.filter({ abs($0.river?.change_24h_mm ?? 0) >= 50 }).max(by: {
-            abs($0.river!.change_24h_mm!) < abs($1.river!.change_24h_mm!)
-        }), let c = p.river?.change_24h_mm {
-            out.append(
-                "The \(p.water_kind) at \(p.title) is \(abs(c / 10).whole) cm \(c > 0 ? "higher" : "lower") than at the same time yesterday."
-            )
-        }
-        if let p = ps.first(where: { $0.was != nil }), let w = p.was, let l = p.days[0].level {
-            out.append("\(p.title) was forecast \(w) risk for today. It is now \(l.rawValue).")
-        }
-        _ = f
-        return out
-    }
-    var body: some View {
-        let ps = store.heads
-        let up = ps.filter { ($0.days[0].level?.depth ?? 0) > 0.3 }.count
-        let n = NumberFormatter()
-        let _ = {
-            n.numberStyle = .spellOut
-            n.locale = Locale(identifier: "en_GB")
-        }()
-        let say = { (i: Int) in n.string(from: i as NSNumber) ?? "\(i)" }
-        let h = When.cal.component(.hour, from: Feed.shared.now)
-        ScrollView {
-            VStack(spacing: 0) {
-                StillMap(points: ps).frame(height: 330)
-                VStack(alignment: .leading, spacing: 12) {
-                    if let a = ps.first(where: { $0.official != nil }) {
-                        Button {
-                            open(Target(id: a.id))
-                        } label: {
-                            AdviceLine(head: a, named: true)
-                        }.buttonStyle(.plain)
-                    }
-                    Notice(dark: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Good \(h < 12 ? "morning" : h < 18 ? "afternoon" : "evening")").font(.fig(16, .medium))
-                            .foregroundStyle(Color.foamDim)
-                        Text(
-                            ps.isEmpty
-                                ? "Save a water to start your briefing."
-                                : "\(up == 0 ? "None" : say(up).capitalized) of your \(say(ps.count)) waters \(up == 1 ? "is" : "are") at moderate risk or higher today."
-                        ).font(.fig(27, .bold)).tracking(-0.5).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(lines.joined(separator: " ")).font(.fig(17)).lineSpacing(4).fixedSize(
-                        horizontal: false, vertical: true)
-                    VStack(spacing: 0) {
-                        ForEach(Array(ps.enumerated()), id: \.element.id) { i, p in
-                            if i > 0 { Color.foam.opacity(0.16).frame(height: 1) }
-                            Button {
-                                go(p.id)
-                            } label: {
-                                Beside {
-                                    VStack(alignment: .leading) {
-                                        Text(p.title).font(.fig(16.5, .semibold))
-                                        Text(p.sub ?? p.area ?? "").font(.fig(13)).foregroundStyle(Color.foamDim)
-                                    }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                                    Text(p.official != nil ? "Official advice" : p.days[0].level?.word ?? p.phrase(0))
-                                        .font(.fig(15, .semibold)).foregroundStyle(p.ink(0, true))
-                                    Marks(days: p.days, height: 18).frame(width: 74)
-                                }.padding(.vertical, 8).frame(minHeight: 62).contentShape(.rect)
-                            }.buttonStyle(.plain)
-                        }
-                    }.padding(.horizontal, 14).background(Color.foam.opacity(0.09), in: .rect(cornerRadius: 16))
-                    Text(
-                        "Each level is for a whole day and covers sewage spills only."
-                    ).font(.fig(13)).foregroundStyle(Color.foamDim)
-                }.foregroundStyle(Color.foam).padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 120).frame(
-                    maxWidth: .infinity, alignment: .leading
-                ).background(LinearGradient(colors: [.deep, .deeper], startPoint: .top, endPoint: .bottom)).background(
-                    alignment: .top
-                ) { Wave().fill(Color.deep).frame(height: 24).offset(y: -22) }
-            }
-        }.scrollIndicators(.hidden)
     }
 }
 
@@ -207,10 +119,10 @@ struct WaterPage: View {
                         Text(
                             head.every_day
                                 ?? (head.official != nil
-                                    ? "The forecast covers sewage spills only: \(head.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
+                                    ? "SwimSignal's own level: \(head.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
                                     : head.days[day].level == nil
                                         ? "No level was made for this day."
-                                        : "from sewage spills, all \(day == 0 ? "today" : Feed.shared.name(head.days[day].date, long: true))")
+                                        : "for all of \(day == 0 ? "today" : Feed.shared.name(head.days[day].date, long: true))")
                         ).font(.fig(16)).foregroundStyle(Color.foamDim)
                     }.accessibilityElement(children: .combine)
                     if head.every_day == nil { FiveDays(days: head.days, on: $day) }
@@ -273,7 +185,7 @@ struct WaveBuoy: View {
                     Text(
                         i == 0
                             ? "Now \(h.air?.whole ?? "–")°"
-                            : "\(h.hh):00  \(h.air?.whole ?? "–")°  \((h.rain ?? 0) >= 0.05 ? String(format: "%.1f mm", h.rain!) : "\(h.wind?.whole ?? "–") km/h")"
+                            : "\(h.hh):00  \(h.air?.whole ?? "–")°  \((h.rain ?? 0) >= 0.05 ? String(format: "%.1f mm", h.rain!) : "\(h.wind?.mph ?? "–") mph")"
                     )
                 }.scaleEffect(held ? 1.06 : 1).position(x: x, y: 24)
             }.contentShape(.rect).gesture(
@@ -379,8 +291,8 @@ struct Readings: View {
             let b = d.max { ($0.gust ?? 0) < ($1.gust ?? 0) }!
             out.append(
                 Card(
-                    id: "Wind", value: now.wind?.whole ?? "–", unit: "km/h",
-                    note: "Gusts to \(b.gust?.whole ?? "–") at \(b.hh):00", kind: "forecast",
+                    id: "Wind", value: now.wind?.mph ?? "–", unit: "mph",
+                    note: "Gusts to \(b.gust?.mph ?? "–") at \(b.hh):00", kind: "forecast",
                     art: AnyView(
                         ZStack {
                             spark(d.map(\.gust), lo: 0, hi: top, dash: true)

@@ -43,7 +43,7 @@ final class AccessTests: XCTestCase {
             case .dynamicType:
                 // The chart's own words are held at a size that fits its columns; the figures beside it grow. "Done" is the
                 // system's. The rest is looked at in testLargeText.
-                let chart = ["Now", "Now 5°", "Wed", "Done"].contains(e.label)
+                let chart = ["Now", "Now 5°", "Sat", "Done"].contains(e.label)
                 (pass, why) = (chart || name.hasPrefix("Official advice"), "held size, or seen to grow in the pictures")
             case .textClipped:
                 // One line of a text field scrolls sideways.
@@ -80,13 +80,13 @@ final class AccessTests: XCTestCase {
         return max(light, dark)
     }
 
-    func testToday() throws { try audit("Today") }
-    func testExplore() throws { try audit("Explore", "-tab", "explore") }
+    func testToday() throws { try audit("My waters") }
+    func testExplore() throws { try audit("Map", "-tab", "explore") }
     func testPlan() throws { try audit("Plan", "-tab", "plan") }
-    func testWaters() throws { try audit("My Waters", "-tab", "waters") }
+    func testWaters() throws { try audit("Changes and watched swims", "-tab", "waters") }
     func testJournal() throws { try audit("Journal", "-tab", "journal") }
     func testPlace() throws { try audit("Place", "-place", "wharfe-burnsall") }
-    func testWater() throws { try audit("Today, one water", "-water", "wharfe-burnsall") }
+    func testWater() throws { try audit("My waters, one water", "-water", "wharfe-burnsall") }
     func testAdvice() throws { try audit("Official advice", "-scene", "warning", "-place", "bw-ukj2310-11945") }
     func testList() throws {
         try audit("List of places", "-tab", "explore") { self.app.buttons["List of places"].tap() }

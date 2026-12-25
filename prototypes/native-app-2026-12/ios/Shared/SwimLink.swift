@@ -18,7 +18,7 @@ enum SwimLink {
     static func words(
         place: String, day: String, level: String?, advice: Bool, issued: String, savedCopy: Bool, link: URL
     ) -> String {
-        let risk = level.map { "\($0) risk from sewage spills" } ?? "no forecast was made"
+        let risk = level.map { "\($0) risk" } ?? "no forecast was made"
         return [
             advice
                 ? "\(place): official advice is in place, read it first. SwimSignal's forecast for \(day): \(risk)."

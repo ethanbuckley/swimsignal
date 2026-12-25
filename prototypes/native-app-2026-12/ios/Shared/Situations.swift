@@ -16,10 +16,10 @@ enum Situation: String, CaseIterable, Identifiable {
     }
     var says: String {
         switch self {
-        case .live: "The forecast issued at 14:07 on 22 December."
+        case .live: "The forecast as it was issued."
         case .warning:
             "Frensham Great Pond, which has real council and Environment Agency advice, is your first water."
-        case .missing: "Made up: Burnsall has no level from Thursday, no hourly weather and no gauge reading."
+        case .missing: "Made up: Burnsall has no level from its third day, no hourly weather and no gauge reading."
         case .stale: "Made up: 31 hours have passed and nothing newer has arrived."
         case .offline: "Made up: only what the phone has kept can be opened."
         }

@@ -101,7 +101,7 @@ struct PlaceScreen: View {
                             Text(
                                 n.every_day != nil || today.level != nil
                                     ? n.every_day
-                                        ?? "all \(d == 0 ? "today" : Feed.shared.name(today.date, long: true)), from sewage spills\(p.official != nil ? " only. The official advice above comes first." : "")"
+                                        ?? "for all of \(d == 0 ? "today" : Feed.shared.name(today.date, long: true))\(p.official != nil ? ". The official advice above comes first." : "")"
                                     : "No level was made for this day."
                             ).font(.fig(14)).foregroundStyle(Color.foamDim)
                         }
@@ -229,7 +229,7 @@ struct PlaceScreen: View {
                     (
                         "Rain", (x?.rain ?? 0) < 0.05 ? "None" : String(format: "%.1f", x!.rain!),
                         (x?.rain ?? 0) < 0.05 ? "" : "mm"
-                    ), ("Wind", x?.wind?.whole ?? "–", "km/h"), ("Gusts", x?.gust?.whole ?? "–", "km/h"),
+                    ), ("Wind", x?.wind?.mph ?? "–", "mph"), ("Gusts", x?.gust?.mph ?? "–", "mph"),
                     ("Air", "\(x?.air?.whole ?? "–")°", ""),
                 ], id: \.0
             ) { a in
@@ -361,7 +361,7 @@ struct Dial: View {
         let h = hours[at]
         let l = days.first { $0.date == h.day }?.level?.rawValue
         return
-            "\(Feed.shared.name(h.day, long: true)) \(h.hh):00. Rain \((h.rain ?? 0) < 0.05 ? "none" : String(format: "%.1f millimetres", h.rain!)), wind \(h.wind?.whole ?? "not known"), gusts \(h.gust?.whole ?? "not known") kilometres an hour, air \(h.air?.whole ?? "not known") degrees. \(l.map { "\($0) risk for the day" } ?? "No level for the day")."
+            "\(Feed.shared.name(h.day, long: true)) \(h.hh):00. Rain \((h.rain ?? 0) < 0.05 ? "none" : String(format: "%.1f millimetres", h.rain!)), wind \(h.wind?.mph ?? "not known"), gusts \(h.gust?.mph ?? "not known") miles an hour, air \(h.air?.whole ?? "not known") degrees. \(l.map { "\($0) risk for the day" } ?? "No level for the day")."
     }
 }
 

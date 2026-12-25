@@ -24,6 +24,7 @@ const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => !nil(v
 const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const weekday = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long' });
 const toMidnight = t => 24 - +new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit' }).slice(0, 2);   // hours left today, this one counted
+const mph = k => Math.round(k * 0.621371);   // stored in km/h, said in mph, as on the site
 const LEVELS = { low: 1, moderate: 2, high: 3, 'very high': 4 };
 
 // "River Wharfe, Burnsall" is titled "Burnsall", on "River Wharfe". A name with no comma keeps the whole of it.
@@ -73,7 +74,7 @@ function briefing(s, a, g, compare, detail, hourly, nowMs) {
   }
   if (hourly) {
     const t0 = Date.parse(hourly.start), from = Math.max(0, Math.floor((nowMs - t0) / 36e5)), G = hourly.hourly.gust.slice(from, from + toMidnight(nowMs) + 24), max = Math.max(...G.filter(v => !nil(v)));
-    if (max >= 45) { const at = t0 + (from + G.indexOf(max)) * 36e5; say('gust', `Gusts reach ${max} km/h ${new Date(at).toDateString() === new Date(nowMs).toDateString() ? 'today' : 'tomorrow'} at ${hhmm(at)}.`, 'forecast', { source: 'Met Office 2 km forecast, from Open-Meteo', at: hourly.runs.near, what: 'Strongest gust to the end of tomorrow' }, { kmh: max }); }
+    if (max >= 45) { const at = t0 + (from + G.indexOf(max)) * 36e5; say('gust', `Gusts reach ${mph(max)} mph ${new Date(at).toDateString() === new Date(nowMs).toDateString() ? 'today' : 'tomorrow'} at ${hhmm(at)}.`, 'forecast', { source: 'Met Office 2 km forecast, from Open-Meteo', at: hourly.runs.near, what: 'Strongest gust to the end of tomorrow' }, { kmh: max }); }
   }
   if (!g || g.stale) say('gap-level', s.kind === 'lake' ? 'No gauge measures this lake\'s level for SwimSignal.' : 'There is no current river level here.', 'unknown', { source: 'River level gauges', at: null, what: g ? 'Last reading too old' : 'None matched' }, {});
   return out;

@@ -1,6 +1,6 @@
 """Copy the prototype into one folder that needs nothing else: python tools/pack.py <folder> [folder of satellite images]
 
-The app in this repository reads the site's own photos. A packed copy carries the ones it uses, and joins the 142 place files
+The app in this repository reads the site's own photos. A packed copy carries the ones it uses, and joins the place files
 and the map's river cells into a few files, because a host may limit how many files one page has."""
 
 import json

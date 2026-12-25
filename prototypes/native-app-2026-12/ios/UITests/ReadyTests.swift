@@ -35,10 +35,10 @@ final class ReadyTests: XCTestCase {
             XCTAssertFalse(app.alerts.firstMatch.exists, at)
         }
         start()
-        XCTAssertTrue(has("Good ").waitForExistence(timeout: 10))
+        XCTAssertTrue(has("Next five days").waitForExistence(timeout: 10))
         none("launch")
-        app.tabBars.buttons["Explore"].tap()
-        none("Explore")
+        app.tabBars.buttons["Map"].tap()
+        none("Map")
         app.tabBars.buttons["Plan"].tap()
         none("Plan")
     }
@@ -55,8 +55,8 @@ final class ReadyTests: XCTestCase {
         button("Burnsall").tap()
         XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
         onScreen(app.staticTexts["Moderate risk"].firstMatch)
-        onScreen(app.staticTexts["all today, from sewage spills"].firstMatch)
-        onScreen(app.staticTexts["Forecast issued 14:07, Tue 22 Dec"].firstMatch)
+        onScreen(app.staticTexts["for all of today"].firstMatch)
+        onScreen(app.staticTexts["Forecast issued 20:31, Fri 25 Dec"].firstMatch)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "place-first-screen"
         shot.lifetime = .keepAlways
@@ -67,15 +67,15 @@ final class ReadyTests: XCTestCase {
         start("-place", "wharfe-burnsall")
         let dial = app.descendants(matching: .any)["Hour"].firstMatch
         XCTAssertTrue(dial.waitForExistence(timeout: 10))
-        button("Wed 23").tap()
-        XCTAssertTrue(has("all Wednesday, from sewage spills").waitForExistence(timeout: 5))
+        button("Sat 26").tap()
+        XCTAssertTrue(has("for all of Saturday").waitForExistence(timeout: 5))
         // From noon back to nine: three hours of 15 points each, by touch, then to the exact hour if it ran on.
         let mid = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4))
         mid.press(
             forDuration: 0.05, thenDragTo: mid.withOffset(CGVector(dx: 55, dy: 0)), withVelocity: .slow,
             thenHoldForDuration: 0.3)
         func value() -> String { dial.value as? String ?? "" }
-        for _ in 0..<8 where !value().hasPrefix("Wednesday 09:00") {
+        for _ in 0..<8 where !value().hasPrefix("Saturday 09:00") {
             let now = Int(value().split(separator: " ")[1].prefix(2)) ?? 12
             let c = dial.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
             let by = Double(now - 9) * 15 + (now > 9 ? 10 : -10)
@@ -83,9 +83,9 @@ final class ReadyTests: XCTestCase {
                 forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: by, dy: 0)), withVelocity: .slow,
                 thenHoldForDuration: 0.3)
         }
-        XCTAssertTrue(value().hasPrefix("Wednesday 09:00. Rain"), value())
-        XCTAssertTrue(value().contains("low risk for the day"), value())
-        XCTAssertTrue(has("all Wednesday, from sewage spills").exists)
+        XCTAssertTrue(value().hasPrefix("Saturday 09:00. Rain"), value())
+        XCTAssertTrue(value().contains("high risk for the day"), value())
+        XCTAssertTrue(has("for all of Saturday").exists)
     }
 
     func testKeptThroughARestart() {
@@ -108,9 +108,11 @@ final class ReadyTests: XCTestCase {
 
         start("-tab", "waters", fresh: false)
         XCTAssertTrue(button("Dovedale stepping stones").waitForExistence(timeout: 10))
-        for _ in 0..<3 where !has("Today at 12:00").exists && !has("Today at 14:00").exists { app.swipeUp() }
+        for _ in 0..<3 where !has("Today at 20:00").exists { app.swipeUp() }
         XCTAssertFalse(has("None yet. Open a place").exists)
-        app.tabBars.buttons["Journal"].tap()
+        app.terminate()
+
+        start("-tab", "journal", fresh: false)
         XCTAssertTrue(has("10 min").waitForExistence(timeout: 5))
         XCTAssertFalse(has("These are example swims").exists)
     }
@@ -128,13 +130,13 @@ final class ReadyTests: XCTestCase {
 
     /// With the clock running the copy is old one day after it was made, and every screen has to say so.
     func testSavedCopyIsSaidOnceItIsADayOld() throws {
-        let issued = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-22T14:07:45Z"))
+        let issued = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-25T20:31:18Z"))
         let old = Date.now.timeIntervalSince(issued) > 24 * 3600
         start(frozen: false)
-        let copy = has("This is a saved copy from 14:07, Tue 22 Dec. It is not for deciding on a swim.")
-        XCTAssertTrue(has("Forecast issued 14:07, Tue 22 Dec").waitForExistence(timeout: 10))
+        let copy = has("This is a saved copy from 20:31, Fri 25 Dec. It is not for deciding on a swim.")
+        XCTAssertTrue(has("Forecast issued 20:31, Fri 25 Dec").waitForExistence(timeout: 10))
         XCTAssertEqual(copy.exists, old)
-        for tab in ["Explore", "Plan", "My Waters", "Journal"] {
+        for tab in ["Map", "Plan", "My waters", "Journal"] {
             app.tabBars.buttons[tab].tap()
             XCTAssertEqual(copy.waitForExistence(timeout: 2), old, tab)
         }
@@ -142,14 +144,14 @@ final class ReadyTests: XCTestCase {
         // The same with a clock set forward.
         start("-hoursOn", "60", frozen: false)
         XCTAssertTrue(copy.waitForExistence(timeout: 10))
-        for tab in ["Explore", "Plan", "My Waters", "Journal"] {
+        for tab in ["Map", "Plan", "My waters", "Journal"] {
             app.tabBars.buttons[tab].tap()
             XCTAssertTrue(copy.waitForExistence(timeout: 5), tab)
         }
         app.terminate()
         // After the last day of the forecast there is no day of its own left to show.
         start("-hoursOn", "400", "-place", "wharfe-burnsall", frozen: false)
-        XCTAssertTrue(has("In it, today means Tuesday 22 December.").waitForExistence(timeout: 10))
+        XCTAssertTrue(has("In it, today means Friday 25 December.").waitForExistence(timeout: 10))
     }
 
     func testAdviceComesFirst() {

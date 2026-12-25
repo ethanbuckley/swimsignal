@@ -43,7 +43,7 @@ struct Plan: View {
     @State private var day = min(1, Feed.shared.index.dates.count - 1)
     @State private var hour = 10.0
     @State private var within = 25.0
-    @State private var gust = 40.0
+    @State private var gust = 25.0
     @Environment(\.colorScheme) private var scheme
     private let f = Feed.shared, from = (54.432, -2.962)
     private func at(_ p: Head) -> (wind: Double, gust: Double, rain: Double, air: Double)? {
@@ -83,9 +83,9 @@ struct Plan: View {
                         }
                         Spacer()
                         Menu {
-                            ForEach([20.0, 30, 40, 50, 60], id: \.self) { g in Button("\(g.whole) km/h") { gust = g } }
+                            ForEach([10.0, 15, 20, 25, 30, 40], id: \.self) { g in Button("\(g.whole) mph") { gust = g } }
                         } label: {
-                            Text("Gusts to \(gust.whole) km/h").frame(minHeight: 44).contentShape(.rect)
+                            Text("Gusts to \(gust.whole) mph").frame(minHeight: 44).contentShape(.rect)
                         }
                     }.font(.fig(15.5, .semibold)).frame(minHeight: 44)
                 }
@@ -108,7 +108,7 @@ struct Plan: View {
                                     HStack(alignment: .top, spacing: 12) {
                                         Photo(id: p.id).accessibilityHidden(true).frame(width: 56, height: 56)
                                             .clipShape(.rect(cornerRadius: 10))
-                                            .saturation((w?.gust ?? 0) > gust ? 0.2 : 1)
+                                            .saturation((w?.gust ?? 0) * 0.621371 > gust ? 0.2 : 1)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(p.title).font(.fig(16.5, .semibold))
                                             Text(
@@ -116,15 +116,15 @@ struct Plan: View {
                                             ).font(.fig(13)).foregroundStyle(Color.dim)
                                             if p.official != nil {
                                                 Text(
-                                                    "Read it first. The forecast covers sewage spills only: \(p.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
+                                                    "Read it first. SwimSignal's own level: \(p.days[day].level.map { "\($0.rawValue) risk" } ?? "no forecast")"
                                                 ).font(.fig(14.5))
                                             }
                                             if let w {
                                                 Text(
-                                                    "Wind \(w.wind.whole), gusts \(w.gust.whole) km/h. Air \(w.air.whole)°. \(w.rain < 0.05 ? "No rain" : String(format: "Rain\u{a0}%.1f\u{a0}mm", w.rain))"
+                                                    "Wind \(w.wind.mph), gusts \(w.gust.mph) mph. Air \(w.air.whole)°. \(w.rain < 0.05 ? "No rain" : String(format: "Rain\u{a0}%.1f\u{a0}mm", w.rain))"
                                                 ).font(.fig(14.5))
-                                                if w.gust > gust {
-                                                    Text("Outside your limit: gusts \(w.gust.whole) km/h").font(
+                                                if w.gust * 0.621371 > gust {
+                                                    Text("Outside your limit: gusts \(w.gust.mph) mph").font(
                                                         .fig(13, .semibold)
                                                     ).foregroundStyle(Color.dim)
                                                 }
@@ -142,7 +142,7 @@ struct Plan: View {
                     }
                 }
                 Text(
-                    "Grouped by the day's risk from sewage spills, then by distance in a straight line. Limits are yours: the app does not judge whether a swim is safe."
+                    "Grouped by the day's risk level, then by distance in a straight line. Limits are yours: the app does not judge whether a swim is safe."
                 ).font(.fig(13)).foregroundStyle(Color.dim)
             }.padding(.horizontal, 20).padding(.bottom, 40)
         }.font(.fig(16)).foregroundStyle(Color.ink).background(Ground()).sensoryFeedback(.selection, trigger: hour)
@@ -257,7 +257,7 @@ struct Waters: View {
                 }
                 Panel {
                     Text(
-                        "Forecast issued \(f.issuedAt). Risk from sewage spills. A bar hangs deeper as the risk rises."
+                        "Forecast issued \(f.issuedAt). \(Level.said) A bar hangs deeper as the risk rises."
                     )
                     .font(.fig(13)).foregroundStyle(
                         Color.dim)

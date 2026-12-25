@@ -87,7 +87,7 @@ import SwiftUI
     func toggle(_ id: String) { if let i = saved.firstIndex(of: id) { saved.remove(at: i) } else { saved.append(id) } }
 }
 
-enum Tab: String { case today, explore, plan, waters, journal }
+enum Tab: String { case today, plan, explore, journal }
 struct Target: Hashable {
     let id: String
     var day: Int = 0
@@ -108,6 +108,9 @@ struct Root: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var active
     @State private var refused = false
+    /// The table of changes and watched swims, `-tab waters` in a test. What it opens waits until it has gone.
+    @State private var table = UserDefaults.standard.string(forKey: "tab") == "waters"
+    @State private var after: (() -> Void)?
     @State private var choosing = false
     @State private var chosen: Situation?
     /// The phone's own appearance, which the screens over the dark tabs go back to.
@@ -121,15 +124,13 @@ struct Root: View {
             Gallery().preferredColorScheme(.dark)
         } else {
             TabView(selection: $tab) {
-                Today(open: open).tabItem { Label("Today", systemImage: "water.waves") }.tag(Tab.today)
+                Today(open: open, more: { table = true }).tabItem { Label("My waters", systemImage: "bookmark") }
+                    .tag(Tab.today)
                     .toolbarColorScheme(
                         .dark, for: .tabBar)
-                Explore(open: open).tabItem { Label("Explore", systemImage: "map") }.tag(Tab.explore)
-                    .toolbarColorScheme(.dark, for: .tabBar)
                 Plan(open: open).tabItem { Label("Plan", systemImage: "calendar") }.tag(Tab.plan)
-                Waters(open: open, settings: { choosing = true }).tabItem {
-                    Label("My Waters", systemImage: "bookmark")
-                }.tag(Tab.waters)
+                Explore(open: open).tabItem { Label("Map", systemImage: "map") }.tag(Tab.explore)
+                    .toolbarColorScheme(.dark, for: .tabBar)
                 Journal().tabItem { Label("Journal", systemImage: "book.closed") }.tag(Tab.journal)
             }.id("\(store.situation) \(store.moment)")
                 .onChange(of: active) { _, now in
@@ -140,6 +141,24 @@ struct Root: View {
                 // White words in the status bar over the photographs and the map, which are dark in both appearances.
                 .preferredColorScheme(tab == .today || tab == .explore ? .dark : phone)
                 .fullScreenCover(item: allowed) { PlaceScreen(target: $0, phone: phone) }
+                .sheet(
+                    isPresented: $table,
+                    onDismiss: {
+                        after?()
+                        after = nil
+                    }
+                ) {
+                    Waters(
+                        open: { t in
+                            after = { open(t) }
+                            table = false
+                        },
+                        settings: {
+                            after = { choosing = true }
+                            table = false
+                        }
+                    ).preferredColorScheme(phone).presentationDragIndicator(.visible)
+                }
                 .sheet(
                     isPresented: $choosing,
                     onDismiss: {
@@ -159,7 +178,7 @@ struct Root: View {
                     Button("OK", role: .cancel) {}
                 } message: {
                     Text(
-                        "This place was not saved for use offline. The five-day levels in My Waters and on the map still work."
+                        "This place was not saved for use offline. The five-day levels in My waters and on the map still work."
                     )
                 }
                 .task {

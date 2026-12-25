@@ -111,27 +111,6 @@ struct AdviceMark: Shape {
         g.stroke(e, with: .color(edge), lineWidth: 3)
     }
 }
-struct StillMap: View {
-    let points: [Head]
-    var body: some View {
-        Canvas { g, s in
-            let c = Camera.fit(points, CGSize(width: s.width - 90, height: s.height - 190))
-            let mid = CGPoint(x: s.width / 2, y: s.height / 2 + 24)
-            drawLand(&g, s, c, mid)
-            for p in points {
-                let q = c.point(p.lat, p.lon, mid)
-                if p.official != nil {
-                    AdviceMark.draw(&g, q, 9, ring: .white)
-                    continue
-                }
-                let e = Path(ellipseIn: CGRect(x: q.x - 7, y: q.y - 7, width: 14, height: 14))
-                g.fill(e, with: .color(p.days[0].level?.fill(true) ?? .foamDim))
-                g.stroke(e, with: .color(.white), lineWidth: 2)
-            }
-        }.accessibilityHidden(true)
-    }
-}
-
 struct Explore: View {
     enum Layer: String, CaseIterable {
         case risk = "Risk"
@@ -397,7 +376,7 @@ struct Explore: View {
             Notice(dark: true)
             Text(
                 layer == .risk
-                    ? "\(f.name(f.index.dates[day], long: true)), sewage spill risk"
+                    ? "\(f.name(f.index.dates[day], long: true)), risk level"
                     : layer.hourly
                         ? (hi == 0
                             ? "Now, \(When.hm.string(from: f.now))"
@@ -423,7 +402,7 @@ struct Explore: View {
             } else {
                 Text(
                     layer == .wind
-                        ? "Arrows point the way it blows, longer for stronger, in km/h."
+                        ? "Arrows point the way it blows, longer for stronger, in mph."
                         : layer == .rain
                             ? "Bigger for more rain in the hour, in mm."
                             : layer == .air
@@ -480,7 +459,7 @@ struct Explore: View {
     private func reading(_ p: Head) -> String {
         guard let v = value(p, layer) else { return "No figure here" }
         switch layer {
-        case .wind: return "Wind \(v.whole), gusts \((f.hours.places[p.id]?.gust[i0 + hi] ?? nil)?.whole ?? "–") km/h"
+        case .wind: return "Wind \(v.mph), gusts \((f.hours.places[p.id]?.gust[i0 + hi] ?? nil)?.mph ?? "–") mph"
         case .rain: return v < 0.05 ? "No rain in this hour" : String(format: "Rain %.1f mm in this hour", v)
         case .air: return "Air \(v.whole)°"
         case .water: return "Water \(p.water?.kind == "measured" ? "" : "about ")\(v.whole)°"
@@ -598,7 +577,7 @@ struct PlaceList: View {
                     }
                 }
             }.searchable(text: $query, prompt: "River, lake or place").navigationTitle(
-                "\(Feed.shared.name(d, long: true)), sewage spill risk"
+                "\(Feed.shared.name(d, long: true)), risk level"
             ).navigationBarTitleDisplayMode(.inline).toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }

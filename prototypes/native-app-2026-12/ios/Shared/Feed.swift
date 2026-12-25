@@ -20,6 +20,9 @@ enum Level: String, Decodable, CaseIterable {
         let d: [Double] = [0.24, 0.48, 0.74, 1]
         return d[n]
     }
+    /// One explanation, word for word, wherever a level needs one.
+    static let said =
+        "Each level is for a whole day. It comes from the sewage spill forecast. A water’s rating, algae, a recent test or a spill reported today can raise it."
     /// On water, and on the bank at night, the light set; on a pale bank the dark set.
     func ink(_ onDark: Bool) -> Color {
         let c: [UInt32] = onDark ? [0x8be3ac, 0xffd166, 0xffab84, 0xffa09c] : [0x1b6c3c, 0x7a5200, 0xa53f0f, 0xa12322]
@@ -331,4 +334,8 @@ extension Font {
         }
     }
 }
-extension Double { var whole: String { String(Int(rounded())) } }
+extension Double {
+    var whole: String { String(Int(rounded())) }
+    /// Wind is kept in km/h and said in mph, as on the website.
+    var mph: String { (self * 0.621371).whole }
+}
