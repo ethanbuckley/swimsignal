@@ -84,6 +84,8 @@ Saving and sharing still work when the counter is full.
 5. **A change broke the site.** Revert its merge on a branch, open a pull request and merge it:
    `git revert -m 1 <merge commit>`. The push to main rebuilds the site. If git reports a conflict, a later change
    touched the same lines: run `git revert --abort`, then revert the later merge first, or fix the fault directly.
+   Put `[urgent]` in the merge's title. A full build otherwise waits until 6 minutes after the last one's build step
+   (`scripts/build_gap.py`). On a manual run, tick "urgent" instead. The variable `BUILD_GAP_MIN` set to 0 turns the wait off.
 6. **A warning is missing.** Add or restore its line in `data/advisories/approved.json` by pull request. Never
    remove a warning because it is old or its source cannot be reached.
 7. **Wrong information with no switch.** There is no switch that hides one place or one figure. Revert the change

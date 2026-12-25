@@ -1,4 +1,6 @@
 name: Build and publish site
+# Only an urgent manual run is named, so that a build in its gap can see it (scripts/build_gap.py). Blank = GitHub's own name.
+run-name: ${{ inputs.urgent && 'Urgent site build' || '' }}
 
 on:
   schedule:
@@ -12,6 +14,10 @@ on:
     inputs:
       chain:
         description: "Leave unticked. Ticked only by next-build, the build's own request for the next build."
+        type: boolean
+        default: false
+      urgent:
+        description: "Urgent correction: do not wait for the gap between builds."
         type: boolean
         default: false
   push:
@@ -43,11 +49,11 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The two long steps have a limit each (tests 15, build 25), and this is their sum with 5 minutes for the
+    # The long steps have a limit each (tests 15, gap 8, build 25), and this is their sum with 5 minutes for the
     # rest. Until 24 Nov 2026 the job had one limit of 25 for both: that day the tests took 9.2 minutes and the
     # build, with the side-arm cache stale after a merge and Open-Meteo and the EA slow, about 15.9, and the job
     # was cancelled seconds from the end with nothing published (run 45426174017, tests/test_site_limits.py).
-    timeout-minutes: 45
+    timeout-minutes: 53
     permissions:
       contents: write     # release assets for state, heartbeat commit
       actions: read       # whether Test Python passed this commit (step tested)
@@ -225,6 +231,22 @@ jobs:
           tar -xf "$RUNNER_TEMP/published/artifact.tar" -C site || full "could not unpack the published site"
           python3 scripts/page_only.py age site/data/spots.json || full "that forecast is too old to keep"
           echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Leave a gap since the last full build
+        # A full build asks the Environment Agency hundreds of times, and builds run back to back were refused more
+        # often (HTTP 403 or 429). So a full build waits until 6 minutes after the last one's build step ended.
+        # An urgent correction does not wait: put [urgent] in the merge's title or message, or tick "urgent" on a manual
+        # run. One that is queued behind a waiting build also ends that build's wait. The repository variable
+        # BUILD_GAP_MIN sets another gap; 0 turns it off with no merge. Any failure here means no wait.
+        if: steps.published.outputs.ready != 'true'   # a page-only build asks the providers for nothing
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAP_MIN: ${{ vars.BUILD_GAP_MIN }}
+          URGENT: ${{ inputs.urgent }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: python3 scripts/build_gap.py
 
       - name: Build forecasts and site
         id: build
