@@ -10728,3 +10728,20 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## Where should I swim this weekend (23 December 2026)
+
+Waiting for Ethan to see it. [WEEKEND](WEEKEND-2026-12.md) has the rules and what was not checked.
+
+- **A page of its own, `?view=weekend`**, linked from Home and from Plan's heading (**new**). The navigation keeps its
+  four tabs (already decided, 19 December).
+- **The swimmer sets the limits** (**new**): the risk level shown for the day, wind, gusts, rain, air and, for beaches,
+  wave height. Each place says which figures are within them and which are not.
+- **No best bet** (**new** here; Plan keeps its best bet and plan B, 17 December). Places are in order of distance.
+- **A place under advice against swimming is listed apart and never offered** (already decided, 19 December).
+- **A missing figure, unread official advice or a forecast over eight hours old reads "Cannot say"** (**new**).
+- **Beaches are listed apart** (**new**), with no level and no verdict on their warnings.
+- **"Hours that fit your limits"** (**new**, 25 December) on river and lake pages, under the watch and save row, and on
+  beach pages under the waves. It names the calmest fit among this place's days and says how it was chosen. Where the day
+  shown has none, it lists nearby places that fit every limit, nearest first. None is listed for a low level alone
+  (the product review of 22 December). No score and no word on safety (already decided).

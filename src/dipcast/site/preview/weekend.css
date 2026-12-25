@@ -1,0 +1,24 @@
+/* "Where should I swim this weekend?" (weekend.js). No colour says good or bad: a restriction alone is marked, as on Plan. */
+.we { max-width: 720px; margin-inline: auto; padding-inline: 16px; }
+.we h1 { margin: 16px 0 4px; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.15; }
+.we-form { margin: 16px 0; display: grid; gap: 12px; }
+.we-field { display: grid; gap: 4px; min-width: 0; font-size: 14px; color: var(--muted); }
+.we-field input, .we-field select { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.we-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.we-limits summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.we-offers { list-style: none; margin: -8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.we-offers:empty { display: none; }
+.we-offers button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.we-h { margin: 28px 0 4px; font-size: 20px; }
+.we-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.we-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; overflow-wrap: break-word; }
+.we-card.we-advised { border-left: 4px solid #9d2b1c; }
+.we-card > a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink); font-size: 17px; }
+.we-card p { margin: 2px 0; }
+.we-day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 15px; }
+.we-warn { background: var(--notice-bg, #fff4dc); border-radius: 12px; padding: 10px 12px; }
+.we-go { margin: 8px var(--gutter, 16px); font-size: 15px; font-weight: 600; }
+.we-limits summary { gap: 10px; list-style: none; }
+.we-limits summary::-webkit-details-marker { display: none; }
+.we-limits summary::after { content: ""; width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.we-limits[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }

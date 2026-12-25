@@ -36,6 +36,9 @@ TAG = re.compile(r"<[^>]+>")
 # Official advice past its expiry says so, as on the coverage page (its script, the same two lines): a page can be
 # read long after the build that wrote it.
 MARKS = '<link rel="stylesheet" href="preview/marks.css"><script src="preview/marks.js"></script>'
+# "Hours that fit your limits" on a beach's page (docs/WEEKEND-2026-12.md): the rule, then the card it draws.
+BEST_HOURS = ('<link rel="stylesheet" href="preview/bestwindow.css"><script src="preview/swimwindow.js" defer></script>'
+              '<script src="preview/bestwindow.js" defer></script>')
 EXPIRY_SCRIPT = ("<script>for (const a of document.querySelectorAll('[data-advice-expires]')) "
                  "if (Date.now() >= Date.parse(a.dataset.adviceExpires)) "
                  "a.textContent = 'This EA advice has expired; check the official profile';</script>")
@@ -681,6 +684,7 @@ def page(nation: str, site: dict, snapshot: dict, mark: str, root: str = "", tem
              + (SAVE_SCRIPT if "data-save-water=" in main else "")
              + (coast_hours.SCRIPT if 'id="by-the-hour"' in main else "")
              + (coast_hours.WEATHER_SCRIPT if "data-weather=" in main else "")
+             + (BEST_HOURS if 'id="by-the-hour"' in main and "data-weather=" in main else "")
              + (wildlife_script() if 'class="wl-map"' in main else "")
              + (water_tiles.TODAY_SCRIPT if 'id="today-slot"' in main else "")}
     html = template if template is not None else TEMPLATE.read_text()
