@@ -67,7 +67,7 @@ const waterOf = s => { const w = s.water_temp_days;
 const spots = {};
 for (const s of data.spots) {
   const level = L.level(s), b = best(s);
-  const clears = L.clearWords(s);   // "The spills upstream should have passed and died off by Saturday 22:47."
+  const clears = L.clearWords(s);   // "It is not known when the water from the spills upstream will have passed here."
   // `official` is an official notice only: a change in it sends a message (push/src/index.js, newAdvice), and local advice,
   // which stands all year, is no news. It still leads `action`, and still stops a "back to low" message.
   const official = EA.eaTodayBrief({ official: s.official }), la = { local_advice: s.local_advice }, local = EA.eaTodayBrief(la) && `${EA.eaTodayLead(la)}: ${EA.eaTodayBrief(la)}`;
