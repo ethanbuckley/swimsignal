@@ -393,6 +393,8 @@ const wlWave = (cls = '') => `<svg class="w-wave ${cls}" viewBox="0 0 2880 40" p
 // A place's photo; where there is none, the site's own drawn fells, never another place's photo.
 const wlPhoto = (id, cls, first = false) => photoOf(id) ? nxPhoto(id, cls, first) : `<img class="${cls} w-drawn" src="icons/fells.webp" width="1500" height="1000" alt="" loading="lazy" decoding="async">`;
 const wlWord = (s, day) => { if (isAdvised(s)) return `<span class="wl-lv wl-apart">${esc(P.apartWords(s, day))}</span>`; const l = dayLevel(s, day); return `<span class="wl-lv ${P.cls(l)} r${WL_RANK[l] || 0}">${esc(nxWords(l))}</span>`; };
+// What a card's level is a risk of: "Low risk" alone, on the first page a visitor sees, could be read as a go-ahead to swim (25 December 2026).
+const wlOf = (s, day) => !isAdvised(s) && WL_RANK[dayLevel(s, day)] ? ' <span class="wl-of">of sewage pollution</span>' : '';
 // A day's name, cut to its first letter by the stylesheet where the column is too narrow for three.
 const wlShort = d => { const w = P.headDay(d) === 'today' ? 'Today' : P.tabName(d).slice(0, 3); return `${esc(w[0])}<s>${esc(w.slice(1))}</s>`; };
 // Five days as five marks hanging from the line. A mark is longer for each level as well as its colour, so it is never
@@ -441,7 +443,7 @@ function nxHome() {
 // The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
 const wlBeside = (s, day) => P.nearest(DATA.spots.filter(x => x !== s), s, day, 3);
 const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
-  ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
+  ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlOf(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
 // How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
 // nearest hundred; until that file is read, or if it cannot be, the line is empty and no number is claimed.
@@ -1159,7 +1161,7 @@ function resultsHtml(day) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
     // the Yorkshire places. Until the towns file is read, word starts.
     const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
-    if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}</section>`;
+    if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
@@ -1269,6 +1271,7 @@ async function nearWords(v) {
   const again = document.getElementById('results'); if (again && route.screen === 'find' && !route.view && (route.q || '') === v) again.innerHTML = homeResults();
 }
 function typed(v) {
+  if (!DATA) return;   // typed on a built page before the forecast is read: start() searches for it then
   route.q = v; route.area = '';
   history.replaceState(null, '', link(route));
   const box = document.getElementById('results'); if (box) box.innerHTML = homeResults();
@@ -3074,7 +3077,7 @@ function pnDays(s, day) {
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
       ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
   const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
-    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, estimate</span>' : ''}${river ? '<span>River level</span>' : ''}</div>
+    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, <i>estimate</i><s>est.</s></span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
   // The section's own parts (fivedays.js): the day's figures as sentences, one to a row, what each row is, and how current each input is.
@@ -3498,7 +3501,7 @@ function draw(opts = {}) {
   const pick = ds && ['up', 'list', 'within', 'kind', 'miles', 'id'].find(k => ds[k] !== undefined);
   const sel = !ds ? '' : ds.day ? `.daytabs [data-day="${ds.day}"], .nx-cells [data-day="${ds.day}"], .w-days [data-day="${ds.day}"]` : pick ? `[data-do="${ds.do}"][data-${pick}="${ds[pick]}"]` : ds.do ? `[data-do="${ds.do}"]` : active.id ? `#${active.id}` : '';
   const caret = active && (active.id === 'q' || active.id === 'from') ? active.selectionStart : null;
-  app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
+  homeKept = !!opts.typing; if (!homeKept) app.innerHTML = route.screen === 'find' ? homeHtml() : placeHtml();
   const s = route.screen === 'place' ? spotOf(route.id) : null;
   // A place keeps the title its built page has (build_site.spot_title), in the words people search with.
   document.title = `${s ? P.placeTitle(s) : `${({ map: 'Map', plan: 'Plan a swim', saved: 'Saved' })[route.view] || (route.screen === 'find' && pickedArea(homeDay()) ? route.area : 'Where do you swim?')} · SwimSignal`}${PREVIEW ? ' preview' : ''}`;
@@ -3584,8 +3587,8 @@ function setWhen({ day, hour }) {
   const same = day === placeDay(spotOf(route.id)), q = !box ? '' : a.dataset.hd ? `[data-hd="${day}"]` : a.dataset.step ? `[data-step="${a.dataset.step}"]` : a.matches('input') ? 'input' : '';
   history.replaceState(null, '', link({ ...route, day, hour: hour || null })); draw();
   if (!same && listed(route.id)) countAction('day', route.id);
-  const now2 = box && document.getElementById('hours-slot');
-  if (now2) { window.scrollBy(0, now2.getBoundingClientRect().top - y); const s2 = now2.querySelector('.sw-strip'); if (s2) s2.scrollLeft = x; const f = q && now2.querySelector(q); if (f) f.focus({ preventScroll: true }); }
+  const field = box && document.getElementById('hours-slot');
+  if (field) { window.scrollBy(0, field.getBoundingClientRect().top - y); const s2 = field.querySelector('.sw-strip'); if (s2) s2.scrollLeft = x; const f = q && field.querySelector(q); if (f) f.focus({ preventScroll: true }); }
   if (!box || !same) say(`The page now shows ${P.headDay(day) === 'today' ? 'today' : P.longDate(day)}${hour ? `, with the weather at ${hour}:00` : ''}.`);
 }
 // A swim as a link: the place, its day and its hour, always written out, so it opens the same tomorrow.
@@ -3618,7 +3621,7 @@ app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !
   fieldToTop(e.target); setTimeout(() => { if (document.activeElement === e.target) fieldToTop(e.target); }, 400); });
 // Left empty, the opening comes back. A moment later, so a press on "Places near me" lands on it first.
 app.addEventListener('focusout', e => { if (e.target.id !== 'q') return;
-  setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) main.classList.remove('searching'); }, 250); });
+  setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) { main.classList.remove('searching'); if (homeKept) draw(); } }, 250); });
 app.addEventListener('input', e => { if (e.target.id === 'mq') { nxMapQ = e.target.value; const o = document.getElementById('mq-offers'); if (o) o.innerHTML = nxMapOffers(nxMapQ); return; }
   if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);
@@ -3704,8 +3707,22 @@ function saveEarly(read) {
   const ok = setLists(addToList(LISTS, shownList(LISTS).id, id)); countAction('save', listed(id) ? id : undefined); draw();
   say(ok ? `${s.name} saved.` : 'Saved for this visit only: this browser is not keeping site data.');
 }
+// Any other button pressed on a built page before the page works (index.html keeps the last one, from before this script is
+// in): pressed again on the page as drawn, found by what it does. Until 25 December 2026 "Near me" did nothing for the
+// first seconds on a slow phone. Save has its own way above, since pressed twice it would take a place off.
+const pressOf = b => { const id = v => CSS.escape(v), d = [...b.attributes].filter(a => /^data-/.test(a.name)).map(a => `[${a.name}="${id(a.value)}"]`).join('');
+  return b.tagName === 'A' ? `a[href="${id(b.getAttribute('href'))}"]${d}` : d ? `button${d}` : b.id ? `#${id(b.id)}` : ''; };
+const SAVES = '[data-do="keep"], [data-do="nx-save"], [data-ret="save"]';
+function takePress() { const E = window.PVEarly, b = E && E.press && E.press.el; if (!E) return ''; E.press = null; if (!b) return '';
+  b.removeAttribute('aria-busy'); if (b.matches(SAVES)) { pressEarly(b); return ''; } return pressOf(b); }
+function pressAgain(sel) { const E = window.PVEarly; if (E) E.on = false; const b = sel && app.querySelector(sel); if (b) b.click(); }
+// Typing in Home's search before the page works. Home drawn afresh took the words and shut the keyboard, so while the field
+// is in use the built Home stays, and only its results are filled in; the rest is drawn once the field is left empty.
+let homeKept = false;
+const opened = () => { const c = document.documentElement.classList; if (c) c.remove('pv-opening'); };   // the build's prerender has no classList
+const typingEarly = () => { const q = document.getElementById('q'); return !!q && document.activeElement === q && app.hasAttribute('data-built') && !/[?&](view|area|q|spot)=/.test(location.search) && !!app.querySelector('.nx-home #results'); };
 app.addEventListener('click', e => {
-  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest('[data-do="keep"], [data-do="nx-save"], [data-ret="save"]'); if (b) { pressEarly(b); return; } }
+  if (!DATA && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { const b = e.target.closest(SAVES); if (b) { takePress(); pressEarly(b); return; } }
   // Before the forecast is read a built page's links are plain links, and each has a page of its own to open.
   if (!DATA || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   // A click on the dimmed page beside an open sheet (the open section itself, not its tile or its sheet) shuts it.
@@ -3900,13 +3917,19 @@ if (!PREVIEW && 'serviceWorker' in navigator) { let off = false; try { off = loc
     DATA = P.prepare(data, now()); HERO = hero || {}; FIGS = figs;
     window.DATA = DATA; }   // journal.js names a swim's place from the forecast the page holds, by this name, as on the live page
   catch (e) {
+    opened(); takePress(); if (window.PVEarly) window.PVEarly.on = false;
     saveEarly(false);
     // A page the build wrote keeps what it says, with a line on what it is: the forecast as at the build.
     if (app.hasAttribute && app.hasAttribute('data-built')) { const m = app.querySelector('main');
       if (m) m.insertAdjacentHTML('afterbegin', '<p class="notice" role="note"><b>The latest forecast could not be read.</b> This page shows the forecast as it was when the page was made. Check the connection and load it again.</p>');
       return; }
     app.innerHTML = `<header class="bar"><a class="brand" href="${HOME || './'}">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>The forecast could not be read</h1><p class="lede">Check the connection and load the page again.${PREVIEW ? ` <a href="${classic()}">The current site</a> keeps a copy for offline use.` : ''}</p></section></main>`; return; }
-  draw({ first: true }); saveEarly(true); syncSoon(); returnToLeft();
+  const again = takePress(), typing = !again && typingEarly(), q = document.getElementById('q'), words = q ? q.value : '';
+  opened();
+  draw({ first: true, typing }); saveEarly(true); syncSoon(); returnToLeft();
+  const field = document.getElementById('q'); if (field && words && !route.view) { field.value = words; typed(words); }
+  if (typing && window.innerWidth < 620) { const m = document.getElementById('main'); if (!m.classList.contains('searching')) countAction('search'); m.classList.add('searching'); fieldToTop(field); }   // as the focusin above
+  pressAgain(again);
   window.setInterval(refreshGauge, 60000);
   document.addEventListener('visibilitychange', refreshGauge);
 })();
