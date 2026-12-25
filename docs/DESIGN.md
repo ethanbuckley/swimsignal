@@ -10722,6 +10722,20 @@ Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `sr
 - **No prices.** They change. No photos: none is held that may be used.
 - Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
 
+## Free swimming places at the sea (25 December 2026)
+
+Tidal pools and beaches that no agency tests, where a council, landowner, operator or the RNLI says people swim.
+`src/dipcast/swim_places.py`, facts in `data/raw/swim_places.json`. The paid venues' tiles, address, map ring and search.
+
+- **What to know first comes first** (**new**): one or two wide tiles, for a dated notice and for the
+  place's own warning ("Swim at low tide").
+- **"Lifeguards: Not stated"** (**new**) where the page read does not mention them. It never says there are none.
+- **"Water quality: Not checked"**, as on the venues' pages, then a link to the nearest official bathing water, which says its results are not
+  for this place.
+- The operator's own words "safe" and "sheltered" are left out.
+- Most map positions are OpenStreetMap's, so the file is kept apart from our own data and each page carries the credit.
+- Adding a place: the page must name it and say people swim there. Take a notice out once the council drops it.
+
 ## A risk says what it is of, and a phone names its rows (25 December 2026)
 
 Found by opening the live site as a first visitor would, on a phone.
@@ -10773,5 +10787,7 @@ A moon in the header turns the page dark. Pressed again, it turns it back.
 
 **Checked** in headless Chrome over the live pages of 25 December: Home, Plan, the map, Saved, a river spot, a lake spot,
 a beach, a whole river, the lists and seven prose pages at 390 px; the main ones also at 320 and 1,280 px; every sheet on
-Home, Plan, the map, Saved, a river spot and a beach. No script error and no sideways scroll. Not checked: Safari, a real
+Home, Plan, the map, Saved, a river spot and a beach. No script error and no sideways scroll. On a phone slowed to a
+weak signal the first paint took the same time dark as light (3.9 and 4.0 s on Home, 3.8 and 3.8 s on a river spot,
+middle of five loads, nothing stored). Not checked: Safari, a real
 phone, a screen reader, and a page showing an official notice.

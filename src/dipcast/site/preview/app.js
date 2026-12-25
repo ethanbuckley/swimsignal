@@ -450,7 +450,7 @@ const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${k
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
 // nearest hundred; until that file is read, or if it cannot be, the line is empty and no number is claimed.
 function nxOutside() {
-  const n = WATERS && WATERS.waters ? WATERS.waters.filter(w => w[5] !== 'venue').length : 0;
+  const n = WATERS && WATERS.waters ? WATERS.waters.filter(w => !P.isExtra(w)).length : 0;
   if (!WATERS) wantWaters(() => { const el = document.getElementById('outside-n'); if (el) el.innerHTML = nxOutside(); });
   const seas = n && WATERS.waves && WATERS.waves.waters ? WATERS.waters.filter(w => WATERS.waves.waters[w[1]]).length : 0;
   return n < 100 ? '' : `Official records for about ${num(Math.round(n / 100) * 100)} more bathing waters, with no SwimSignal pollution forecast: search by name or town.${seas ? ` ${num(seas)} of them, by the sea, have waves and wind by the hour.` : ''}`;
@@ -510,7 +510,7 @@ function wlKey(day) {
 // own; no coastline is drawn that the data does not hold. A colour is never alone: the list beside it says each count.
 function wlDots(day) {
   const X = lon => (lon + 8.4) * Math.cos(54.5 * Math.PI / 180) * 62, Y = lat => (59.2 - lat) * 62, W = Math.ceil(X(2.2)), H = Math.ceil(Y(49.9));
-  const coast = ((WATERS && WATERS.waters) || []).filter(w => w[5] !== 'venue' && /England|Wales|Scotland/.test(w[2]) && isNum(w[3]) && isNum(w[4])).map(w => `M${X(w[4]).toFixed(1)} ${Y(w[3]).toFixed(1)}h0`).join('');
+  const coast = ((WATERS && WATERS.waters) || []).filter(w => !P.isExtra(w) && /England|Wales|Scotland/.test(w[2]) && isNum(w[3]) && isNum(w[4])).map(w => `M${X(w[4]).toFixed(1)} ${Y(w[3]).toFixed(1)}h0`).join('');
   const dots = DATA.spots.filter(s => isNum(s.lat) && s.lon > -8.4).map(s => { const l = dayLevel(s, day), o = P.official(s), adv = o && o.restricts, at = `cx="${X(s.lon).toFixed(1)}" cy="${Y(s.lat).toFixed(1)}"`;
     return `<a href="${link({ id: s.id, day })}" tabindex="-1" data-id="${esc(s.id)}" data-area="${esc(s.area || '')}"><circle class="hit" ${at} r="9"/><circle class="dot ${adv ? 'adv' : P.cls(l)}" ${at} r="4.2"/></a>`; }).join('');
   return `<svg class="w-dots" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path class="coast" d="${coast}"/>${dots}<circle class="pick" r="6"/></svg>`;
@@ -547,7 +547,7 @@ function beachFacts(id, day) {
   const rows = [b.r ? [`Official rating${b.r[1] ? `, ${b.r[1]}` : ''}`, b.r[0]] : b.i ? [`Last official test, ${P.shortDate(b.i[1])}`, b.i[0]] : null, said].filter(Boolean);
   return rows.length ? `<dl class="w-qrows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
 }
-const waterWord = w => w[5] === 'sea' ? 'Beach' : w[5] === 'venue' ? 'Paid swimming venue' : 'Bathing water';
+const waterWord = w => w[5] === 'sea' ? 'Beach' : w[5] === 'venue' ? 'Paid swimming venue' : w[5] === 'place' ? 'Swimming place' : 'Bathing water';
 const beachAdvice = id => { const a = beachRow(id).a; return a ? `<p class="w-qadvice">${esc(a)}</p>` : ''; };
 function beachQuick(w, day) {
   return `<div class="w-qhead"><div><b class="w-qname">${esc(w[0])}</b><span class="meta">${waterWord(w)} in ${w[2].startsWith('Republic') ? 'the ' : ''}${esc(w[2])}, ${esc(dayWord(day))}</span></div></div>
@@ -595,7 +595,7 @@ function nxNearby(day) {
   wantWaters(() => { const box = document.getElementById('results'); if (box && here && !(route.q || '').trim() && route.view !== 'map') box.innerHTML = homeResults(); });
   // The beaches and the other official waters near you, before the forecast places when one of them is the nearer.
   const sea = WATERS ? P.watersNear(WATERS.waters, here, 15, 5) : [], first = sea.length && !(near[0] && near[0].km <= sea[0].km);
-  const seaOut = sea.length ? `<h3 class="nx-sub">${P.hasVenue(sea) ? 'Beaches, bathing waters and venues' : 'Beaches and bathing waters'} near you</h3>${outsideList(sea, '', day)}` : '';
+  const seaOut = sea.length ? `<h3 class="nx-sub">${P.hasVenue(sea) ? `Beaches, bathing waters and ${P.extraWord(sea)}` : 'Beaches and bathing waters'} near you</h3>${outsideList(sea, '', day)}` : '';
   return `<section class="nx-sec nx-nearby" aria-labelledby="near-h"><div class="nx-h"><h2 id="near-h" tabindex="-1">Near you</h2><button type="button" class="textbtn" data-do="unlocate">Stop using my location</button></div>
     ${first ? seaOut : ''}${sea.length ? '<h3 class="nx-sub">Rivers and lakes with a pollution forecast</h3>' : ''}<ul class="nx-list nx-cols">${near.map(r => nxRow(r, day)).join('')}</ul>${first ? '' : seaOut}<p class="meta">Miles in a straight line. Your location stays in this browser.</p></section>`;
 }
@@ -785,7 +785,7 @@ function nxOfficialNear(start, than) {
   if (!WATERS) { wantWaters(() => { if (route.view === 'plan' && WATERS) draw(); }); return ''; }
   const rows = P.watersNear(WATERS.waters, start, PLAN.within || 1000, than === Infinity ? 6 : 3).filter(w => w.km / MILE_KM < than);
   return !rows.length ? '' : `<h3 class="nx-sub">Official bathing waters ${than === Infinity ? 'within reach' : 'nearer to you'}</h3>
-    <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and cannot be compared or watched here. ${P.hasVenue(rows) ? 'A bathing water\'s page shows what the official source publishes, with dates, and any pollution warning it gives. A paid venue\'s page says what to know before you go.' : 'Each page shows what the official source publishes, with dates, and any pollution warning it gives.'}</p>
+    <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and cannot be compared or watched here. ${P.hasVenue(rows) ? `A bathing water's page shows what the official source publishes, with dates, and any pollution warning it gives. ${P.extraPage(rows)}` : 'Each page shows what the official source publishes, with dates, and any pollution warning it gives.'}</p>
     <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day) || '<span class="jw-none">No SwimSignal forecast</span>'}</span>${NX_IC.chev}</a></li>`).join('')}</ul>${seaNote(rows.map(w => w.id), PLAN.day)}`;
 }
 // Nothing with a forecast within reach: said, with the nearest one, how to reach it, and what is close by.
@@ -864,10 +864,10 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
   if (w) { const url = `water/${encodeURIComponent(w[1])}/`, pic = beachRow(w[1]).p, kept = savedWaters().some(x => x[0] === w[1]);
     return `<div class="nx-card nx-beach${nxMapOpen ? ' open' : ''}">${pic ? `<a class="nx-cphoto" href="${url}" tabindex="-1" aria-hidden="true"><img class="nx-photo" src="water/pictures/${encodeURIComponent(w[1])}.webp" width="900" height="640" alt="" decoding="async"></a>` : ''}
-    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${url}">${esc(w[0])}</a></h2><p class="meta">${waterWord(w)} in ${w[2].startsWith('Republic') ? 'the ' : ''}${esc(w[2])}${w[5] === 'venue' ? ' · not forecast by SwimSignal' : `, ${esc(dayWord(day))}`}</p></div><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></div>
+    <div class="nx-chead"><div class="nx-ctext"><h2><a href="${url}">${esc(w[0])}</a></h2><p class="meta">${waterWord(w)} in ${w[2].startsWith('Republic') ? 'the ' : ''}${esc(w[2])}${P.isExtra(w) ? ' · not forecast by SwimSignal' : `, ${esc(dayWord(day))}`}</p></div><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></div>
     ${beachAdvice(w[1])}${beachFigs(w[1], day)}${beachFacts(w[1], day)}
     <div class="nx-cacts"><a class="nx-cta" href="${url}">Open its page</a><button type="button" class="nx-ghost" data-do="water-save" data-id="${esc(w[1])}" data-name="${esc(w[0])}" aria-pressed="${kept}">${IC.save}${kept ? 'Saved' : 'Save'}</button></div>
-    ${w[5] === 'venue' ? '' : `<details class="w-qabout"><summary>About these figures</summary><p class="meta">Not advice on whether to swim. SwimSignal makes no pollution forecast here. Waves and wind are forecasts for open water off the beach, at their highest between 07:00 and 19:00. High water is the time at the gauge named, not at the beach.</p>${seaNote([w[1]], day)}${pic ? `<p class="meta">The picture is from ${esc(P.longDate(pic))} ${pic.slice(0, 4)}: it shows the place, not today's sea. Contains modified Copernicus Sentinel data ${pic.slice(0, 4)}.</p>` : ''}</details>`}</div>`; }
+    ${P.isExtra(w) ? '' : `<details class="w-qabout"><summary>About these figures</summary><p class="meta">Not advice on whether to swim. SwimSignal makes no pollution forecast here. Waves and wind are forecasts for open water off the beach, at their highest between 07:00 and 19:00. High water is the time at the gauge named, not at the beach.</p>${seaNote([w[1]], day)}${pic ? `<p class="meta">The picture is from ${esc(P.longDate(pic))} ${pic.slice(0, 4)}: it shows the place, not today's sea. Contains modified Copernicus Sentinel data ${pic.slice(0, 4)}.</p>` : ''}</details>`}</div>`; }
   const s = mapPick && spotOf(mapPick);
   if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> forecast places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, a beach, or any river or lake.`)}</p>
     <button type="button" class="nx-mini" data-do="jump" data-to="nx-layers">${NX_IC.key}Key</button></div>`;
@@ -1157,7 +1157,7 @@ function resultsHtml(day) {
     // places when one is the nearer. Read the first time a position is used.
     wantWaters(() => { const box = document.getElementById('results'); if (box && route.view !== 'map') box.innerHTML = homeResults(); });
     const near = WATERS ? P.watersNear(WATERS.waters, here, 15, 5) : [];
-    if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters${P.hasVenue(near) ? ' and venues' : ''} near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
+    if (near.length) { const sec = `<section class="block outside"><h2>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} near you that SwimSignal does not forecast</h2>${outsideList(near, 'you')}</section>`;
       const first = P.nearest(DATA.spots, here, day, 1)[0]; out = first && near[0].km < first.km ? sec + out : out + sec; } }
   if (q.length >= 2) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
@@ -1183,9 +1183,9 @@ function resultsHtml(day) {
     // Only the waters by the first town, or whose name matched, are measured against it: another town's beaches are
     // not nearer to this one.
     const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name)) < km(P.nearest(DATA.spots, points[0], day, 1));
-    const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? 'Bathing waters and venues SwimSignal does not forecast' : 'Bathing waters SwimSignal does not forecast'}</h2><ul class="outside-list">${outside.map(w =>
+    const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? `Bathing waters and ${P.extraWord(outside)} SwimSignal does not forecast` : 'Bathing waters SwimSignal does not forecast'}</h2><ul class="outside-list">${outside.map(w =>
       `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span>${seaLine(w.id, day)}</li>`).join('')}</ul>
-      <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? 'A bathing water\'s page shows what the official source publishes, with dates. A paid venue\'s page says what to know before you go.' : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
+      <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(outside)}` : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
     out += first ? outsideOut + nearOut : nearOut + outsideOut;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
     if (!hits.length && !points.length && !outside.length) {
@@ -1308,10 +1308,10 @@ function savedWatersHtml(day, remove = true) {
   wantWaters(() => { const el = document.getElementById('your-waters'); if (el) el.outerHTML = savedWatersHtml(day, remove); });
   const next = dates()[dates().indexOf(day) + 1], row = ([id, name]) => { const w = WATERS && WATERS.waters.find(x => x[1] === id);
     return `<li><span class="sea-n"><a href="water/${encodeURIComponent(id)}/">${esc(w ? w[0] : name)}</a>${w ? ` <span class="meta">${esc(w[2])}</span>` : ''}${seaLine(id, day, next)}</span>${remove ? `<button type="button" class="nx-keep" data-do="water-save" data-id="${esc(id)}" data-name="${esc(name)}" aria-label="Remove ${esc(name)} from your saved places">${IC.save}</button>` : ''}</li>`; };
-  const venue = WATERS && mine.some(([id]) => WATERS.waters.some(w => w[1] === id && w[5] === 'venue'));
-  return `<section class="nx-sec your-waters" id="your-waters" aria-labelledby="yw-h"><h2 id="yw-h" tabindex="-1">${venue ? 'Your beaches, bathing waters and venues' : 'Your beaches and bathing waters'}</h2>
+  const extra = WATERS ? WATERS.waters.filter(w => P.isExtra(w) && mine.some(([id]) => id === w[1])) : [], venue = extra.length > 0, paid = extra.every(w => w[5] === 'venue');
+  return `<section class="nx-sec your-waters" id="your-waters" aria-labelledby="yw-h"><h2 id="yw-h" tabindex="-1">${venue ? `Your beaches, bathing waters and ${paid ? 'venues' : 'other places'}` : 'Your beaches and bathing waters'}</h2>
     <ul class="outside-list">${mine.map(row).join('')}</ul>${seaNote(mine.map(x => x[0]), day)}
-    <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and no alerts. ${venue ? 'A bathing water\'s page has the official record. A paid venue\'s page says what to know before you go.' : 'Each page has the official record.'}</p></section>`;
+    <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and no alerts. ${venue ? `A bathing water's page has the official record. ${paid ? "A paid venue's page says" : 'The other pages say'} what to know before you go.` : 'Each page has the official record.'}</p></section>`;
 }
 let watersAsked = false;
 const watersThen = new Set();   // Home and the map can both be waiting for the one read
@@ -1321,7 +1321,7 @@ function wantWaters(then) {
 }
 // Them as a list: plain links, the country and how far, with no level and no level's colour (docs/DESIGN.md, 4 Dec 2026).
 const outsideList = (ws, from, day = homeDay()) => `<ul class="outside-list">${ws.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}${from ? ` of ${esc(from)}` : ''}</span>${seaLine(w.id, day)}</li>`).join('')}</ul>
-  ${seaNote(ws.map(w => w.id), day)}<p class="meta">No pollution level for these. ${P.hasVenue(ws) ? 'A bathing water\'s page shows what the official source publishes, with dates. A paid venue\'s page says what to know before you go.' : 'Each page shows what the official source publishes, with dates.'}</p>`;
+  ${seaNote(ws.map(w => w.id), day)}<p class="meta">No pollution level for these. ${P.hasVenue(ws) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(ws)}` : 'Each page shows what the official source publishes, with dates.'}</p>`;
 
 // ------------------------------------------------------------------------------------------------ the map
 const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -1338,7 +1338,7 @@ function mapCardHtml(day) {
   // A bathing water outside the forecast ('water:<id>', map.js): its name, where it is and the link to its page.
   // No row, no level and no level's colour.
   const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
-  if (w) return `<div class="picked outside-pick"><p class="has-x"><span><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a><br><span class="meta">${waterWord(w)} in ${esc(w[2])} · not forecast by SwimSignal. ${w[5] === 'venue' ? 'Its page says what to know before you go.' : 'Its page shows what the official source publishes, with dates.'}</span></span><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></p></div>`;
+  if (w) return `<div class="picked outside-pick"><p class="has-x"><span><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a><br><span class="meta">${waterWord(w)} in ${esc(w[2])} · not forecast by SwimSignal. ${P.isExtra(w) ? 'Its page says what to know before you go.' : 'Its page shows what the official source publishes, with dates.'}</span></span><button type="button" class="x" data-do="map-close" aria-label="Close ${esc(w[0])}">${IC.x}</button></p></div>`;
   const s = mapPick && spotOf(mapPick);
   return s ? `<div class="picked"><ul class="rows"><li class="has-x">${rowLink(P.placeRow(s, day, here), day)}<button type="button" class="x" data-do="map-close" aria-label="Close ${esc(s.name)}">${IC.x}</button></li></ul></div>`
     : `<p class="meta map-tip" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place for its forecast ${dayWord(day)}${typeof AnyPoint === 'object' ? ', or any river or lake' : ''}.`)}</p>`;
@@ -2431,7 +2431,7 @@ function outsideNear(s, day, from, name, cut, all) {
   // Only this section is drawn again when the file arrives: the rest of the page may be part read.
   wantWaters(() => { const sec = document.getElementById('nearby'); if (sec && route.id === s.id) sec.outerHTML = nearbyHtml(s, day); });
   const near = WATERS ? P.watersNear(WATERS.waters, from, miles, 5) : [];
-  return near.length ? `<h3>Bathing waters${P.hasVenue(near) ? ' and venues' : ''} SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
+  return near.length ? `<h3>Bathing waters${P.hasVenue(near) ? ` and ${P.extraWord(near)}` : ''} SwimSignal does not forecast</h3>${outsideList(near, name).replace('<ul class="outside-list"', `<ul class="outside-list${cut('outside', near.length) ? ' cut' : ''}" data-near="outside"`)}${all('outside', near.length, 'bathing waters')}` : '';
 }
 // The river from the top down (11 December 2026; docs/DESIGN.md, "A river from the top down"), for a paddler choosing a
 // stretch: the places on this river that the build's route data links, a row each from the top of the river down, a
