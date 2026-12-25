@@ -245,6 +245,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
 @media screen and (max-width:959px) {
   .top nav { display:none; }
   body { padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)); }   /* a control reached by Tab stops clear of the bar below */
   .phone-nav { position:fixed; z-index:1200; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
     padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--card); border-top:1px solid var(--line); }
   .phone-nav > a, .phone-nav > button { display:grid; justify-items:center; align-content:center; gap:2px; min-height:56px;
