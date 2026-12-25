@@ -35,7 +35,7 @@ from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
 from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
 from dipcast.openings import attach_openings
-from dipcast import hero_photos, official_advice, shadow_radar
+from dipcast import hero_photos, official_advice, shadow_radar, spill_forecast
 from dipcast.samples import attach_measured
 from dipcast.ingest import rainfall
 from dipcast.ingest.live import expected_rows, is_short, with_data_states
@@ -4040,7 +4040,7 @@ def spot_structured_data(spot: dict, root: str, description: str) -> str:
                         "creditText": f"{photo['credit']}, {photo.get('source_name') or 'Geograph'}"})
         place["image"] = img
     graph = [place]
-    if not spot.get("error"):
+    if not spot.get("error") and not spill_forecast.none_here(spot):   # no Dataset for a forecast that is not there
         graph.append({
             "@type": "Dataset", "@id": f"{url}#forecast", "name": f"Pollution risk forecast for {spot['name']}",
             "description": (f"Five-day pollution risk forecast for {spot['name']}: a level for each day from live storm overflow "
@@ -4398,7 +4398,7 @@ def not_found_page(root: str) -> str:
         f'</head><body class="wide">\n{site_header(r)}\n'   # the frame the header and the other prose pages use (11 Dec 2026)
         '<main class="doc wide" id="main"><div class="opening"><div><h1>No page at this address</h1>\n'
         '<p class="lead">A spot changes address when it is renamed or removed, and a link can be copied or typed wrongly.</p>\n</div></div>\n'
-        f'<ul><li><a href="{r}">All spots</a>, each with its five-day forecast</li><li><a href="{r}saved/">Your saved spots</a></li>'
+        f'<ul><li><a href="{r}">All spots</a>, each with its own page</li><li><a href="{r}saved/">Your saved spots</a></li>'
         f'<li><a href="{r}feedback.html?type=spot">Ask for a spot to be added</a></li></ul></main>\n'
         f'<footer class="site-foot"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test.</p>'
         f'<p>{foot_links(r)}</p></div></footer></body></html>\n')
@@ -7096,8 +7096,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
 # prose page with no script, in the sitemap; not in the offline copy. It gives no counts or levels, which
 # would go stale between builds.
 EVERY_SPOT = TEMPLATE.parent / "spots.html"
-EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot that SwimSignal forecasts, in England and on trial in "
-                          "Scotland, by area, each linked to its five-day pollution risk forecast.")
+EVERY_SPOT_DESCRIPTION = ("Every river and lake swim spot on SwimSignal, in England and on trial in Scotland, by area, "
+                          "each linked to its page, with a five-day pollution risk forecast where there is one.")
 NO_AREA = "Other spots"   # a spot with no area in spots.csv: last, so no group is without a name
 
 
@@ -7180,8 +7180,9 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters:
         by.setdefault(str(s.get("area") or "").strip() or NO_AREA, []).append(s)
     areas = sorted(by, key=lambda a: (a == NO_AREA, a.casefold()))
     out = ['<h1>Every spot</h1>',
-           '<p class="lead">These are the river and lake swim spots SwimSignal forecasts, by area. Each has its own page, '
-           'with the pollution risk for the next five days. It is a forecast, not a water test.</p>',
+           '<p class="lead">These are the river and lake swim spots on SwimSignal, by area. Each has its own page. '
+           'Where a monitored storm overflow is found upstream, the page has the pollution risk for the next five days. '
+           'It is a forecast, not a water test.</p>',
            '<nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">Areas</h2><ol>'
            + "".join(f'<li><a href="#{area_slug(a)}">{escape(a)}</a></li>' for a in areas) + '</ol></nav>']
     for a in areas:
