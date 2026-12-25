@@ -90,6 +90,10 @@ paddling topics are not, since most spots are swim spots, and nor is `transport`
 2026): listing it on every guide written before it would add the same gap to all of them. Write "There are no toilets"
 only when a source says so.
 
+`no_paddling = true` goes on a confirmed `paddle` fact where canoes, kayaks and paddleboards are not allowed, permits are
+suspended, or the owner says they are not encouraged. Plan a swim then never suggests the place for a paddle or a board, and lists
+it apart with the fact's words. Leave it out where a permit is needed and can be had.
+
 `transport` is getting there without a car: a rail or bus operator's own page, or a council's or transport authority's
 timetable. Say what the page says (the station, the route, the usual journey time) and, as for parking, whether it
 names the swim spot; most do not. A journey planner such as Traveline is a link, not a source: it computes a

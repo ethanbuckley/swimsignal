@@ -291,3 +291,27 @@ def test_a_news_report_is_a_dated_source_for_who_can_swim_only():
         for f in tomllib.loads(path.read_text(encoding="utf-8")).get("fact", []):
             if re.search(r"//(www\.)?(itv\.com|bbc\.co\.uk|[a-z]+-today\.co\.uk)/", f.get("source", "")):
                 assert f["topic"] == "rules" and "source_date" in f, (path.name, f["text"])
+
+
+PADDLE = 'checked = 2026-10-03\nhow = "desk"\n[[fact]]\ntopic = "{topic}"\ntext = "{text}"\n{more}\nstatus = "confirmed"\nsource = "https://x.example"\nsource_name = "Owner"\n'
+
+
+def test_a_fact_that_closes_a_place_to_paddlers_leads_its_boat_note():
+    g = parse(PADDLE.format(topic="launch", text="Boats are for hire.", more="") +
+              '[[fact]]\ntopic = "paddle"\ntext = "No boards."\nno_paddling = true\nstatus = "confirmed"\nsource = "https://x.example"\nsource_name = "Owner"\n')
+    assert gd.boat_note(g) == {"topic": "paddle", "text": "No boards.", "source": "Owner", "more": 1, "no": True}
+    assert "no" not in gd.boat_note(parse(PADDLE.format(topic="paddle", text="Boards are allowed.", more="")))
+    for topic, more in (("rules", "no_paddling = true"), ("paddle", "no_paddling = false")):
+        with pytest.raises(gd.GuideError, match="no_paddling"):
+            parse(PADDLE.format(topic=topic, text="No boards.", more=more))
+
+
+def test_every_guide_that_says_paddlers_may_not_go_is_marked_so():
+    # Plan a swim suggested Rydal Water for a paddleboard, where its guide says they are not allowed (25 December 2026).
+    guides, _ = gd.load_guides(spot_ids())
+    closed = {i for i, g in guides.items() if (gd.boat_note(g) or {}).get("no")}
+    assert closed == {"rydal-water", "brothers-water", "bw-ukk2301-36051", "bw-ukf1400-09750", "buttermere", "crummock-water", "loweswater"}
+    craft = re.compile(r"(canoe|kayak|paddle-?board|paddled craft|inflatables)[^.;]*\bnot (allowed|permitted)", re.I)
+    # Dovedale is never suggested to anyone (local_advice.py). Whitwell Creek's rule is for Sunday mornings in summer.
+    said = {i for i, g in guides.items() if any(craft.search(f["text"]) for f in g["facts"])} - {"dove-dovedale", "bw-ukf2208-09701"}
+    assert said <= closed, said - closed

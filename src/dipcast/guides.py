@@ -188,12 +188,16 @@ def parse_guide(raw: dict, spot_id: str, photos_dir: Path, today: date | None = 
         what = f"fact {i}"
         if not isinstance(f, dict):
             raise GuideError(f"{what} is not a table")
-        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon"}, what)
+        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon", "no_paddling"}, what)
         if f.get("topic") not in TOPICS:
             raise GuideError(f"{what}: topic must be one of {', '.join(TOPICS)}, not {f.get('topic')!r}")
         fact = {"topic": f["topic"], "text": _text(f.get("text"), f"{what}: text", MAX_TEXT), **_provenance(f, what, today)}
         if "source_date" in f:
             fact["source_date"] = _source_date(f["source_date"], fact, what, today)
+        if "no_paddling" in f:   # canoes, kayaks and paddleboards not allowed, suspended or not encouraged: never suggested for one
+            if f["no_paddling"] is not True or f["topic"] != "paddle" or fact["status"] != "confirmed":
+                raise GuideError(f"{what}: no_paddling is only ever true, on a confirmed fact whose topic is paddle")
+            fact["no_paddling"] = True
         if ("lat" in f) != ("lon" in f):
             raise GuideError(f"{what}: give both lat and lon, or neither")
         if "lat" in f:
@@ -270,13 +274,15 @@ BOAT_TOPICS = ("launch", "paddle", "carry")
 
 def boat_note(guide: dict | None) -> dict | None:
     """The first confirmed fact for boats and boards, for the plan's list in data/spots-lite.json, which has no guides:
-    {"topic", "text", "source" (its source's name, or None), "more" (the other facts on those topics)}. None if there is none."""
+    {"topic", "text", "source" (its source's name, or None), "more" (the other facts on those topics)}. None if there is none.
+    A fact marked no_paddling comes before the rest and adds "no": True, which Plan a swim reads (plan.js, planNoBoats)."""
     facts = [f for f in (guide or {}).get("facts", []) if f.get("topic") in BOAT_TOPICS]
-    sure = sorted((f for f in facts if f.get("status") == "confirmed"), key=lambda f: BOAT_TOPICS.index(f["topic"]))
+    sure = sorted((f for f in facts if f.get("status") == "confirmed"), key=lambda f: (not f.get("no_paddling"), BOAT_TOPICS.index(f["topic"])))
     if not sure:
         return None
     f = sure[0]
-    return {"topic": f["topic"], "text": f["text"], "source": f.get("source_name"), "more": len(facts) - 1}
+    return {"topic": f["topic"], "text": f["text"], "source": f.get("source_name"), "more": len(facts) - 1,
+            **({"no": True} if f.get("no_paddling") else {})}
 
 
 def attach_guides(results: list[dict], root: Path = GUIDES, today: date | None = None) -> dict:

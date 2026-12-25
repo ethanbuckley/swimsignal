@@ -88,6 +88,14 @@ source = "https://www.farleighswimming.co.uk/safety-and-club-rules"
 source_name = "Farleigh and District Swimming Club"
 
 [[fact]]
+topic = "paddle"
+text = "Paddleboards and paddled craft are not allowed."
+no_paddling = true
+status = "confirmed"
+source = "https://www.farleighswimming.co.uk/safety-and-club-rules"
+source_name = "Farleigh and District Swimming Club"
+
+[[fact]]
 topic = "rules"
 text = "Diving is not allowed, and the club asks people not to jump off trees or go in the river below the weir, where there are rocks and debris."
 status = "confirmed"

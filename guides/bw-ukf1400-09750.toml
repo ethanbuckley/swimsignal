@@ -46,6 +46,14 @@ source = "https://www.nottinghamcity.gov.uk/leisure-and-culture/parks-and-open-s
 source_name = "Nottingham City Council"
 
 [[fact]]
+topic = "paddle"
+text = "Boats and inflatables are not allowed on the lakes at Colwick Country Park. The adventure centre runs canoeing on West Lake."
+no_paddling = true
+status = "confirmed"
+source = "https://www.nottinghamcity.gov.uk/leisure-and-culture/parks-and-open-spaces/find-your-local-park/colwick-country-park/"
+source_name = "Nottingham City Council"
+
+[[fact]]
 topic = "rules"
 text = "WholeHealth runs lifeguarded open water swim sessions for its members at the council-owned Colwick Lake."
 status = "confirmed"
