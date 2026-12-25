@@ -7970,6 +7970,11 @@ def build(refresh: bool = True) -> dict:
     except Exception as e:  # noqa: BLE001 - the history beside the forecast must never stop it publishing
         health["issue_history"] = {"warning": f"issue history not kept or published this time: {e}"}
         announce(health["issue_history"]["warning"])
+    if refresh:   # what the sources changed since the last build, from the stores this one has written: no request, never raises
+        from dipcast import change_log
+        health["change_log"] = change_log.run(doc.get("commit"))
+        if failed := [f"{k}: {v['warning']}" for k, v in health["change_log"].items() if isinstance(v, dict) and v.get("warning")]:
+            announce(f"changes in the sources not logged this time: {'; '.join(failed)}")
     if refresh:   # what rebuild_pages checks before it writes pages from this build's data
         config.state_write(BUILT_FILE).write_text(json.dumps({"generated_at": generated.isoformat(), "settings": build_settings()}))
     summary = {**health, "seconds": round(time.time() - t0, 1), "generated_at": generated.isoformat()}
