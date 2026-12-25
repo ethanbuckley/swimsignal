@@ -3053,7 +3053,7 @@ function pnConds(s, day, keep = () => true) {
   const a = P.answer(s, day, DATA, now()), w = skyOf(s, day), isToday = day === today(), list = a.conditions.filter(keep);
   const one = c => { const tag = pnTag(c); let g = '', more = '';
     if (c.k === 'Water') { const e = estOf(s); if (e && isToday && !/^Measured/.test(c.note || '')) g = gTemp(e.temp_c, e.within_c);
-      const got = details.get(s.id); more = P.waterDates(got && got.detail && got.detail.water_dates, day, now()).map(esc).join('<br>'); }
+      const got = details.get(s.id); more = P.waterDates(got && got.detail && got.detail.water_dates, day, now(), /^Measured/.test(c.note || '') ? null : estOf(s)).map(esc).join('<br>'); }
     else if (/^(River|Lake) level$/.test(c.k) && c.v !== 'No current reading') g = gLevel(s.river_state || {});
     else if (c.k === 'Daylight' && w) g = gDay(w.sunrise, w.sunset, isToday);
     else if (c.k === 'Rain') g = gRain(s, day);

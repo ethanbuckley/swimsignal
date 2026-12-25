@@ -190,12 +190,14 @@ function spillingSaid(x, total, when = '', some = false) {
 const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
 // A line under the water temperature (src/dipcast/water_dates.py): where samples near this date fell. Today only, and only
 // on the day the range was built for.
-function waterDates(d, iso, nowMs) {
+function waterDates(d, iso, nowMs, est) {
   const out = [], today = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
   if (!d || iso !== today) return out;
   if (d.day === iso && typeof d.low === 'number' && Array.isArray(d.years)) {
     const range = d.low === d.high ? `about ${d.low} °C` : `${d.low} to ${d.high} °C`;
     out.push(`Water samples near here around this date, ${d.years[0]} to ${d.years[1]}: 8 in 10 read ${range}.${d.ukceh ? ' Includes UKCEH data, Open Government Licence.' : ''}`);
+    // Past winters, October to April: when the estimate was above this range, the water was mostly colder than the estimate.
+    if (est && /_off_season$/.test(est.route || '') && est.date === iso && est.temp_c > d.high) out.push("Today's estimate is above that. On past days like this, the water was mostly colder than the estimate.");
   }
   return out;
 }

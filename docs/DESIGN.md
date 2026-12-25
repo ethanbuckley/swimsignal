@@ -10534,6 +10534,11 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+- **An estimate above that range says so** (**new**, 25 December 2026): "Today's estimate is above that. On past days like
+  this, the water was mostly colder than the estimate." October to April, for today's estimate only, never beside a reading.
+  The winter estimate follows a week of air, and water warms more slowly than that in a mild week. The estimate is unchanged.
+- **Today's estimate is "typically within 2 °C", not "give or take"** (**reversing**, in the five days' water row). "Give or
+  take" is kept for the days ahead, where it means 9 times in 10.
 
 
 ## Every drawing gives its figures (23 December 2026)
