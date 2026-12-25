@@ -10765,3 +10765,29 @@ Since 15 December the live-status switch publishes, where an overflow's readings
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## Dark, by a switch (25 December 2026)
+
+A moon in the header turns the page dark. Pressed again, it turns it back.
+
+- **Light stays the default** (**already decided**, "Light only"). That decision allows a dark theme as "a deliberate
+  toggle with its own palette". This is that toggle. A device set to dark changes nothing until the switch is pressed.
+- **The palette** (**new**) is the dark water Waterline already draws, carried to the whole page: `pages/dark.css`, all of
+  it under `html.dk`. The four levels keep their names, their order and their colour families, in the shades the dark
+  water already used. Every word on the page's four backgrounds is 4.5:1 or more, held by `tests/test_dark.py`.
+- **The switch** (**new**): `pages/dark.js`, put in each page's head by `build_site.with_dark`. The choice is kept in the
+  browser under `dipcast.theme`. A light page never asks for `dark.css`. A dark page asks for it before anything is
+  painted, so it never shows a light page first. If the stylesheet cannot be had, the page stays light.
+- **Stays light** (**new**): paper, the pictures made to share, and the street map of where a spill goes. They are drawn
+  with the light page's colours (`lightToken`). The Research Lab, the earlier app, the card for other sites and the sign
+  have looks of their own and no switch.
+- **A trap.** Some light colours are written straight into rules, or into a drawing (`river_pages.LEVEL_COLOUR`,
+  `LEVEL_WORD`), not taken from a token. Each needs its own line in `dark.css`. A new one will show as dark words on a
+  dark page.
+
+**Checked** in headless Chrome over the live pages of 25 December: Home, Plan, the map, Saved, a river spot, a lake spot,
+a beach, a whole river, the lists and seven prose pages at 390 px; the main ones also at 320 and 1,280 px; every sheet on
+Home, Plan, the map, Saved, a river spot and a beach. No script error and no sideways scroll. On a phone slowed to a
+weak signal the first paint took the same time dark as light (3.9 and 4.0 s on Home, 3.8 and 3.8 s on a river spot,
+middle of five loads, nothing stored). Not checked: Safari, a real
+phone, a screen reader, and a page showing an official notice.

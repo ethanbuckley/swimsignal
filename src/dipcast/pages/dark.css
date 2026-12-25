@@ -1,0 +1,77 @@
+/* SwimSignal in the dark (docs/DESIGN.md, "Dark, by a switch"; Night Chart, the iPhone app's dark colours). Asked for only
+   by a page whose reader has turned it on (dark.js), after every other stylesheet, and every rule is under html.dk, so
+   the light pages neither fetch nor change. Not for print.
+   The bank turns to night; the deep water keeps its own colours. The four levels are the ones Waterline already uses on
+   its deep water, so a level is the same colour in both places and always has its word beside it. */
+@media screen {
+html.dk { color-scheme: dark;
+  --bank: #071d24; --surf: #0e2c35; --txt: #eaf5f4; --soft: #9dbabd; --rule: #1f434c; --hov: #143741; --accent: #8fdadb; --accent2: #a9e6e5; --water1: #0b434b; --water2: #07303a; --glassbar: rgba(7, 29, 36, .94); }
+/* ---- the bank (app pages) and the prose pages */
+html.dk, html.dk.wl.nx, html.dk.wl .w-label, html.dk.wl .w-deep .notice, html.dk.wl .w-stage .notice, html.dk.wl .w-deep .sec-body, html.dk.wl .w-stage .sec-body, html.dk.wl .nx-msheet .nx-peek, html.dk.wl .nx-notice {
+  --bg: var(--bank); --card: var(--surf); --surface: var(--bank); --field: var(--surf); --float: var(--surf); --ink: var(--txt); --muted: var(--soft); --faint: var(--soft); --line: var(--rule); --hair: var(--rule); --track: var(--rule); --hover: var(--hov); --active: var(--hov);
+  --brand: var(--accent); --brand-deep: var(--accent2); --brand-soft: var(--hov); --brand-tint: var(--hov); --link: var(--accent2); --focus: #fff; --on-fill: #07303a;
+  --deep: var(--water1); --deeper: var(--water2);
+  --low: #4fcb82; --moderate: #f2bb37; --high: #f58352; --veryhigh: #ef5f5b; --unknown: #8eb0b3; --clear: #62cbc5;
+  --k-low: #8be3ac; --k-moderate: #ffd166; --k-high: #ffab84; --k-veryhigh: #ffa09c; --k-na: #b9c9cb; --k-clear: #9be2dd;
+  --t-low: rgba(79,203,130,.16); --t-moderate: rgba(242,187,55,.16); --t-high: rgba(245,131,82,.18); --t-veryhigh: rgba(239,95,91,.2); --t-none: rgba(214,240,240,.08); --t-clear: rgba(98,203,197,.16);
+  --river: #5f93a8; --sky: var(--hov); --notice-bg: #33270b; --notice-line: #c99532; --rainc: #7db4d8; --g2: #e9b44c;
+  --bar: var(--glassbar); --bar-ink: var(--soft); --bar-hover: rgba(214,240,240,.08); color: var(--ink); }
+/* the deep water keeps its own light ink; only its colour follows the palette */
+html.dk.wl .w-deep, html.dk.wl .w-under, html.dk.wl .nx-msheet .nx-card:not(.nx-peek), html.dk.wl #map-quick, html.dk.wl .nx-board, html.dk.wl .nx-best { --deep: var(--water1); --deeper: var(--water2); --surface: var(--water1); }
+html.dk body, html.dk.wl body { background: var(--bank); color: var(--txt); }
+/* ---- header and tab bar */
+html.dk.nx .nx-tabs, html.dk .phone-nav { background: var(--glassbar); border-color: var(--rule); }
+html.dk.nx .nx-tabs > a, html.dk .phone-nav a { color: var(--soft); }
+html.dk.nx .nx-tabs a[aria-current], html.dk .phone-nav a[aria-current] { color: var(--accent2); }
+html.dk header.top { background: var(--glassbar); }
+/* ---- controls that are written white */
+html.dk.wl.nx .nx-search .field, html.dk.wl.nx .nx-hello .field { background: var(--surf); box-shadow: inset 0 0 0 1px var(--rule); }
+html.dk.wl.nx .nx-pill, html.dk.wl .tool, html.dk.wl.nx.pn .pn-act { background: var(--surf); color: var(--txt); box-shadow: inset 0 0 0 1px var(--rule); }
+html.dk.wl.nx .nx-day.on, html.dk.wl.nx .nx-day.on span, html.dk .co-days button[aria-pressed=true] { color: var(--bank); }
+html.dk .wf-figure, html.dk.wl .rv-first, html.dk.wl .rv-sort select { background: var(--surf); }
+html.dk.wl.nx.pn .pn-place .official, html.dk.wl .w-pred .fd-adv, html.dk.wl .rv-limit.raised { background: var(--notice-bg); color: #ffe9b8; }
+html.dk.wl.nx.pn .w-label { color: var(--txt); background: var(--surf); }
+html.dk.wl .w-label .w-kind { background: var(--txt); color: var(--bank); }
+html.dk.wl.nx.pn .w-label :is(p, b, small, span:not(.w-kind)) { color: inherit; }
+/* "the day shown is white" becomes a lifted, outlined column */
+html.dk.wl .w-shaft::before { background: var(--surf); box-shadow: inset 0 0 0 1px var(--soft); }
+html.dk.wl .w-depth { background: rgba(214,240,240,.07); }
+html.dk.wl .w-depth.none { background: repeating-linear-gradient(135deg, rgba(214,240,240,.1) 0 5px, transparent 5px 11px); }
+html.dk.wl.nx.pn .w-stage > .w-days { background: transparent; }
+/* ---- photographs sit back a little */
+html.dk img:not([src*="icon"]):not(.leaflet-tile) { filter: brightness(.86); }
+html.dk .leaflet-tile-pane, html.dk .co-view img, html.dk .co-pic img { filter: brightness(.82); }
+html.dk .sw-key .k-dark { background: #000a; }
+/* light ink written straight into rules */
+html.dk.wl.nx .nx-search input, html.dk.wl .w-air, html.dk.wl .w-col[aria-current] .w-date, html.dk.wl .w-col.w-near .w-date, html.dk.wl .leaflet-container .leaflet-bar a { color: var(--txt); }
+html.dk.wl .w-air small, html.dk.wl .w-rain small, html.dk.wl .w-air .no { color: var(--soft); }
+html.dk.wl .dn-day.on .dn-when, html.dk.wl .dn-day.on .dn-when b { background: var(--txt); color: var(--bank); }
+/* the hour-by-hour table and buttons */
+html.dk .sw { --sw-pale: var(--hov); --sw-deep: var(--water1); --sw-rain: #6fb0e6; --sw-wind: #5cc7dc; --sw-air: #e0a27c; }
+html.dk .sw button[aria-pressed="true"] { color: var(--bank); }
+html.dk .sw-tag[data-t="Estimate"], html.dk .sw-tag:not([data-t="Reading"]) { color: var(--txt); }
+html.dk .sw-source .is-later p { background: var(--bank); }
+html.dk.wl .pn-place .w-deep a, html.dk.wl .w-under a { color: var(--accent2); }
+html.dk .mini-months i { background: #2f5b64; }
+html.dk .mini-months b { color: var(--txt); }
+html.dk.wl .w-gr .mini-months i { background: #2f5b64; } html.dk.wl .w-gr .mini-months i.on { background: var(--accent); }
+html.dk .phone-nav { background: var(--bank) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dk.nx .nx-tabs { background: var(--bank); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* ---- the map: its controls float over a satellite picture or a street map */
+html.dk.nx .nx-mdays .daytab.on, html.dk.nx .nx-mdays .daytab.on span { color: var(--bank); }
+html.dk .leaflet-container { background: var(--bank); }
+html.dk .leaflet-container .leaflet-control-attribution, html.dk .pv-map.leaflet-container .leaflet-control-attribution { background: rgba(7, 29, 36, .86); color: var(--soft); } html.dk .leaflet-control-attribution a { color: var(--accent2); }
+html.dk .pv-look { background: var(--surf); } html.dk .pv-look button[aria-pressed="true"] { color: var(--bank); }
+html.dk .sw .lw-pause { background: var(--surf); }
+/* ---- a river's own page writes its levels' colours into the drawing (river_pages.py, LEVEL_COLOUR, LEVEL_WORD) */
+html.dk { --ov-quiet: #9dbabd; --ov-none: #8eb0b3; }
+html.dk [fill="#2f9e5f"] { fill: var(--low); } html.dk [fill="#d8980a"] { fill: var(--moderate); } html.dk [fill="#e2622b"] { fill: var(--high); } html.dk [fill="#c2302f"] { fill: var(--veryhigh); } html.dk [fill="#2c9f9a"] { fill: var(--clear); }
+html.dk [style*="background:#2f9e5f"] { background: var(--low) !important; } html.dk [style*="background:#d8980a"] { background: var(--moderate) !important; } html.dk [style*="background:#e2622b"] { background: var(--high) !important; } html.dk [style*="background:#c2302f"] { background: var(--veryhigh) !important; } html.dk [style*="background:#2c9f9a"] { background: var(--clear) !important; }
+html.dk [fill="#1d7341"] { fill: var(--k-low); } html.dk [fill="#855a00"] { fill: var(--k-moderate); } html.dk [fill="#ad4311"] { fill: var(--k-high); } html.dk [fill="#a12322"] { fill: var(--k-veryhigh); }
+html.dk [style*="color:#1d7341"] { color: var(--k-low) !important; } html.dk [style*="color:#855a00"] { color: var(--k-moderate) !important; } html.dk [style*="color:#ad4311"] { color: var(--k-high) !important; } html.dk [style*="color:#a12322"] { color: var(--k-veryhigh) !important; }
+html.dk [style*="fill:#1d7341"] { fill: var(--k-low) !important; } html.dk [style*="fill:#855a00"] { fill: var(--k-moderate) !important; } html.dk [style*="fill:#ad4311"] { fill: var(--k-high) !important; } html.dk [style*="fill:#a12322"] { fill: var(--k-veryhigh) !important; }
+html.dk .nx-pmkey { background: rgba(7, 29, 36, .92); }
+html.dk ::placeholder { color: var(--soft); opacity: 1; }
+/* ---- figures drawn on white */
+html.dk .a-low { background: var(--surf); color: var(--txt); }
+}

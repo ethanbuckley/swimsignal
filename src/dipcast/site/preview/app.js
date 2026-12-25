@@ -315,11 +315,13 @@ const nxOn = v => route.screen === 'find' && !route.area && (route.view || '') =
 // in ?day=. Home and Saved show all five days, so they take none.
 const nxDay = () => { const d = route.view === 'plan' && PLAN ? PLAN.day : route.day; return dates().includes(d) ? d : null; };
 const nxHref = v => v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
+// The light and dark switch (pages/dark.js, which acts on it): the same button as build_site.THEME_BUTTON.
+const themeButton = () => `<button type="button" class="theme-btn" data-theme aria-pressed="${!!(document.documentElement.classList && document.documentElement.classList.contains('dk'))}" aria-label="Dark colours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"/></svg></button>`;
 // One header on every page: the mark, the four places from 960 px, and About, which lists the rest (decided 8 December
 // 2026: no menu of links behind a button).
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
   <nav class="nx-top" aria-label="Main">${NX_NAV.map(([v, name]) => `<a href="${nxHref(v)}"${nxOn(v) ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-  <a class="nx-about" href="about.html">About</a></header>`;
+  <a class="nx-about" href="about.html">About</a>${themeButton()}</header>`;
 const nxTabbar = () => { const n = knownSaved().length;
   return `<nav class="tabbar nx-tabs" aria-label="Main">${NX_NAV.map(([v, name, ic]) => `<a href="${nxHref(v)}"${nxOn(v) ? ' aria-current="page"' : ''}${v === 'saved' && n ? ` aria-label="Saved: ${n} place${n === 1 ? '' : 's'}"` : ''}>`
     + `<span class="nx-ic">${NX_IC[ic] || IC[ic]}</span><span>${name}</span>${v === 'saved' && n ? ` <span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}</nav>`; };
@@ -2031,7 +2033,7 @@ const toolSaid = msg => { const t = document.getElementById('tool-said'); if (t)
 async function sharePicture(s, day) {
   if (window.PVShare) return window.PVShare.card(s, day, 'post', HERO[s.id], DATA);
   const p = P.pictureOf(s, day, DATA, now()), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const v = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const v = name => window.lightToken ? window.lightToken(name) : getComputedStyle(document.documentElement).getPropertyValue(name).trim();   // always the light card
   const g = c.getContext('2d'), F = v('--font-text'), FD = v('--font-display');
   if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`600 66px ${FD}`), document.fonts.load(`600 30px ${F}`)]).catch(() => {});
   g.fillStyle = v('--bg'); g.fillRect(0, 0, W, H);

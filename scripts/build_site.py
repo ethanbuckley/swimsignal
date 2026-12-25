@@ -3294,7 +3294,7 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
 # count whole.
 SHELL_SOURCES = [TEMPLATE, TEMPLATE.parent / "sw.js", TEMPLATE.parent / "levels.js", TEMPLATE.parent / "experience.js",
                  TEMPLATE.parent / "manifest.webmanifest", TEMPLATE.parent / "icons", TEMPLATE.parent / "vendor",
-                 STATIC / "page.css", STATIC / "feedback.html", STATIC / "fonts",
+                 STATIC / "page.css", STATIC / "dark.css", STATIC / "dark.js", STATIC / "feedback.html", STATIC / "fonts",
                  TEMPLATE.parent / "anypoint.js"]
 # The worker's build line, and the page's scripts, which get ?v=<stamp> so a page and its scripts
 # always come from one build (sw.js explains). The page must keep these exact tags.
@@ -4720,6 +4720,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     else:
         (site / "support.html").unlink(missing_ok=True)   # tips turned off: no page, no links
     shutil.copy(STATIC / "page.css", site / "page.css")
+    shutil.copy(STATIC / "dark.css", site / "dark.css")
     shutil.copytree(STATIC / "fonts", site / "fonts", dirs_exist_ok=True)   # declared in page.css and index.html
     copy_app_files(site, stamp)
     (site / "app.js").write_text(app_js)
@@ -4817,6 +4818,47 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     if support:
         add_support_links(site)   # last, so every page written above has its foot
     return len(ids)
+
+
+# Dark, by a switch in the header (docs/DESIGN.md): pages/dark.js in every page that wears the site's look, with where
+# dark.css is from there. Left out: the earlier app (classic/), the Research Lab, which has a look of its own, and the
+# card and the sign, which stand on someone else's page or wall.
+SITE_LOOK = re.compile(r'<link rel="stylesheet" href="([^"]*?)(?:page|preview/preview)\.css"')
+NO_DARK = ("classic", "lab", "vendor", "preview", "embed.html", "sign.html", "event.html")
+THEME_BUTTON = ('<button type="button" class="theme-btn" data-theme aria-pressed="false" aria-label="Dark colours"><svg viewBox="0 0 24 24" '
+                'aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z"/></svg></button>')
+
+
+def with_dark(html: str) -> str:
+    """The page with the light and dark switch, or as it was where it does not wear the site's look."""
+    head, end, rest = html.partition("</head>")
+    look = SITE_LOOK.search(head)
+    if not look or 'id="theme"' in head:
+        return html
+    code = "\n".join(x for x in (STATIC / "dark.js").read_text().splitlines() if not x.lstrip().startswith("//"))
+    href = f"{look[1]}dark.css"
+    script = '<script id="theme">' + code.replace("__DARK_CSS__", href) + "</script>\n"
+    # That script waits for the stylesheets above it. A dark page asks for dark.css beside them, not after them.
+    early = ("<script>try{if(localStorage.getItem('dipcast.theme')==='dark')document.write('<link rel=\"preload\" as=\"style\" "
+             f"href=\"{href}\">')}}catch(e){{}}</script>\n")
+    first = head.index("<link rel=\"stylesheet\"")
+    head = head[:first] + early + head[first:]
+    rest = TOP_HEADER.sub(lambda m: m[0].replace("</header>", THEME_BUTTON + "</header>"), rest, count=1)
+    return head + script + end + rest
+
+
+def add_dark(site: Path) -> int:
+    """with_dark over every page under site/ but those named in NO_DARK. Returns the number changed."""
+    n = 0
+    for p in site.rglob("*.html"):
+        if p.relative_to(site).parts[0] in NO_DARK:
+            continue
+        html = p.read_text()
+        new = with_dark(html)
+        if new != html:
+            p.write_text(new)
+            n += 1
+    return n
 
 
 # A comment, or a block whose text is kept as written. Whichever opens first wins, so "<!--" inside a script is not
@@ -7325,6 +7367,7 @@ def write_site_pages(site: Path, results: list[dict], generated: pd.Timestamp, s
                        push_suits=bool(push and push.get("suits")),
                        push_watch=bool(push and push.get("watch")), push_watch_rivers=bool(push and push.get("watch_rivers")), actions=actions_url(), spot_cards=spot_cards, cards_v=generated.strftime("%Y%m%d%H%M"),
                        overflows=_overflows(), generated=generated, rivers=True, venues=venue_pages.read(), places=swim_places.read())
+    add_dark(site)   # after every page is written, and before its comments go
     lean_assets(site)   # after every script and stylesheet is copied
     return n
 

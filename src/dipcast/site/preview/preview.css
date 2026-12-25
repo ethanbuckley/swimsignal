@@ -1510,3 +1510,10 @@ table.fd td.fd-c { padding: 10px 3px; }
 .fd-src li { padding: 6px 0; border-top: 1px solid var(--line); }
 .fd-src li > span { display: block; font-weight: 600; }
 .fd-old { color: var(--k-high); }
+
+/* The light and dark switch (pages/dark.js), at the header's right; page.css draws the same. */
+.theme-btn { display: none; } .th .theme-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; } .theme-btn[aria-pressed="true"] svg { fill: currentColor; }
+.th .theme-btn:hover { color: var(--ink); background: var(--bar-hover); }
+@media print { .th .theme-btn { display: none; } }
+html.nx.th .nx-about { margin-right: -4px; }
