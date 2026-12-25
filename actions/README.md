@@ -5,7 +5,7 @@ Checked 12 Nov: the secret `READ_TOKEN` is set (`wrangler secret list`), the rep
 is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. Deployed again on
 21 December 2026, with every name in `EVENTS`, `savedback`, `watch`, `prefs`, `share`, `sharedopen` and `install` included.
 
-A Cloudflare Worker that counts seventeen things done on swimsignal.co.uk, as daily totals. It answers one question that
+A Cloudflare Worker that counts nineteen things done on swimsignal.co.uk, as daily totals. It answers one question that
 Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
 cannot say how many people come back: it keeps nothing that could tell two visitors apart, by design. `savedback` says
 on how many browser-days a saved place was looked at again (docs/RETURNING-2026-12.md, "Counting it").
@@ -31,6 +31,8 @@ on how many browser-days a saved place was looked at again (docs/RETURNING-2026-
 | `share` | a share button is pressed (`keep.js`, `share.js`); the press, not a message sent | no |
 | `sharedopen` | a page is loaded from a shared link (`via=share`, or a list after `#list=`); a list link loaded again counts again | no |
 | `install` | the browser says SwimSignal was added to a Home Screen; an iPhone never says so | no |
+| `searchpick` | a result of what was typed in Home's search box is opened (press or Enter) | no |
+| `searchnone` | what was typed in Home's search box found nothing and stood for two seconds; once until the box is emptied. Never the words | no |
 | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
 
 The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
