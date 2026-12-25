@@ -10764,6 +10764,16 @@ after 5 to 6. In between, a press did nothing and words typed in Home's search w
   Home stays and only the results are filled in. Home is drawn afresh once the field is left empty.
 - **A link to Plan, the map or Saved says "Opening…"** (**new**), where it had shown Home first.
 
+## No time for spill water to clear (25 December 2026)
+
+- **"It is not known when the water from the spills upstream will have passed here"** (**reversing**), on a place's page and
+  in the alerts. It had said "should have passed and died off by Saturday 15:18", a choice of 16 October
+  (`docs/REVIEW-2026-10-16.md`, G7). The time rests on one river speed that has not been measured, "died off" overstates
+  it (90% of bacteria take 72 hours in the model), and a spill still running was taken to stop at once
+  (`levels.js`, `clearWords`).
+- **The cards to share and "what changed" drop their clearing time too** (**reversing**).
+- **A later low day is still not offered before that time** (**already decided**). It only holds an offer back.
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
