@@ -432,6 +432,44 @@ def test_no_retry_when_the_national_list_was_not_answered():
     assert spots[0]["flood_alerts"] is None and counts["flood_alerts_unchecked"] == 1 and clock.slept == []
 
 
+def _national(*ids):
+    return [{"severity_level": 3, "severity": "Flood alert", "area": f"Area {i}", "area_id": i, "url": None, "raised": None,
+             "waters": None, "tidal": None} for i in ids]
+
+
+def test_a_spot_with_no_answer_is_placed_from_the_national_list():
+    """25 December 2026: the national list came, and 48 of 144 spots' own requests did not."""
+    from shapely.geometry import Point
+    bs, clock, asked = _build_site(), _Clock(), []
+    spots = [{"id": i, "name": i, "lat": 53.9 + d, "lon": -1.8, "river": "River Wharfe"} for i, d in (("in", 0), ("near", 0.05), ("far", 1.5), ("answered", 2))]
+    here = flows.bng(53.9, -1.8)
+    outlines = {"123WAF456": Point(here).buffer(500), "123WAF457": Point(here[0] + 300_000, here[1]).buffer(500)}
+
+    def alerts(lat, lon, timeout=None):
+        asked.append(lat)
+        if lat == spots[3]["lat"]:
+            return []
+        raise httpx.ReadTimeout("slow")
+
+    def attach(outline):
+        asked.clear()
+        return bs.attach_flow_state(spots, alerts=alerts, any_alerts=lambda: _national("123WAF456", "123WAF457"), workers=1, now=NOW,
+                                    sleep=clock.sleep, clock=clock, outline=outline, lake_at=lambda x, y: None)
+
+    counts = attach(lambda aid, timeout: outlines[aid])
+    by = {s["id"]: s for s in spots}
+    assert [a["area_id"] for a in by["in"]["flood_alerts"]] == ["123WAF456"] and by["in"]["flood_alerts_other"] == 0
+    assert by["near"]["flood_alerts"] == [] and by["near"]["flood_alerts_unmatched"] == 1   # 5 km away, and the area names no water
+    assert by["far"]["flood_alerts"] == [] and by["far"]["flood_alerts_other"] == by["far"]["flood_alerts_unmatched"] == 0
+    assert by["far"]["flood_alerts_search"] == "outlines_10km" and by["answered"]["flood_alerts_search"] == "within_10km"
+    assert counts["flood_alerts_unchecked"] == 0 and len(asked) == 4 and clock.slept == []   # nobody asked twice
+
+    # One area with no outline could be anyone's: unchecked, after the second ask, as before.
+    counts = attach(lambda aid, timeout: outlines["123WAF456"] if aid == "123WAF456" else None)
+    assert counts["flood_alerts_unchecked"] == 3 and by["far"]["flood_alerts"] is None and by["far"]["flood_alerts_search"] is None
+    assert len(asked) == 7 and clock.slept == [20.0]
+
+
 def test_floods_in_force_anywhere_ignores_warnings_no_longer_in_force(monkeypatch):
     _fake_ea_paths(monkeypatch, {"/flood-monitoring/id/floods": {"items": [FLOODS["items"][2]]}})
     assert flows.floods_in_force_anywhere() is False   # 3 Oct 2026: one item, severity 4

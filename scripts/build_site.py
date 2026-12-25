@@ -2079,15 +2079,15 @@ FLOOD_RETRY_S = 20.0
 FLOOD_BUDGET_S = 30.0
 
 
-def ask_flood_list(ask=None, sleep=time.sleep, clock=time.monotonic) -> bool:
-    """The national flood list (flows.floods_in_force_anywhere), with one retry: if the first ask
+def ask_flood_list(ask=None, sleep=time.sleep, clock=time.monotonic) -> list[dict]:
+    """The national flood list (flows.floods_in_force), with one retry: if the first ask
     fails, the second begins FLOOD_RETRY_S after the first began, and each is allowed what is left
     of FLOOD_BUDGET_S (10 s each, against flows.EA_TIMEOUT_S's 4 s). After HTTP 429
     ("too many requests") the second waits longer, as flows.wait_before_retry says, with the same 10 s
     to answer. Raises the second failure."""
     from dipcast.ingest.flows import wait_before_retry
     if ask is None:
-        from dipcast.ingest.flows import floods_in_force_anywhere as ask
+        from dipcast.ingest.flows import floods_in_force as ask
     start, wait = clock(), FLOOD_RETRY_S
     try:
         return ask(timeout=FLOOD_BUDGET_S - FLOOD_RETRY_S)
@@ -2115,13 +2115,15 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
     lake (flows.split_flood_alerts, `lake_at` for the lake outlines); `flood_alerts_other` counts those
     for other water and `flood_alerts_unmatched` those that could not be matched to it (None when
     unchecked). The alerts are asked for spot by spot only when the
-    national list has one in force (flows.floods_in_force_anywhere): on most days one request, not
+    national list has one in force (flows.floods_in_force): on most days one request, not
     one a spot. The rise is fetched only where it could set the word, a current reading on the
     spot's own river not already above its range, from the last 24 readings, and kept in
     `river_state` as `rise_6h_m` with the times it runs between. A stale reading has no index
-    (reading_fields), so it is never "high". `kept_levels` is the gauges' kept readings, which level_history
+    (reading_fields), so it is never "high". A spot whose own
+    request failed is first answered from the national list and the areas' outlines (flows.floods_near), when every area
+    in force has one. `kept_levels` is the gauges' kept readings, which level_history
     has just brought up to date: where they and the latest reading span RISE_KEPT_SPAN_H the rise comes from them with no
-    request, and otherwise they stand in for a request that fails. The spots whose flood request failed are asked once
+    request, and otherwise they stand in for a request that fails. The spots still without a flood answer are asked once
     more, FLOOD_RETRY_S after the first round, all within FLOOD_BUDGET_S of its end; those still
     unanswered keep None. Returns counts for the build log; nothing here can stop a build or
     change a level."""
@@ -2139,6 +2141,8 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
     except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
         log.warning("flood alerts: %s", e)
         ask = None   # unchecked: asking 89 times more would not help a service that refused once
+    national = ask if isinstance(ask, list) else None
+    ask = None if ask is None else bool(ask)
     if not ask:
         alerts = (lambda lat, lon: []) if ask is False else None
 
@@ -2186,6 +2190,17 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
     with ThreadPoolExecutor(max_workers=workers) as pool:
         out = list(pool.map(one, results))
     failed = [i for i, (_, _, found) in enumerate(out) if found is None] if alerts is not None else []
+    lake_at, placed, from_list = lake_at or lake_outline_at, None, set()
+    if failed and national:
+        areas = {a.get("area_id") for a in national} | {a.get("area_id") for _, _, found in out for a in found or [] if isinstance(a, dict)}
+        placed = flood_outlines(areas, outline, workers, clock, store=outline_store)
+        for i in failed:
+            near = flows.floods_near(national, placed[0], own_water(results[i], None))
+            if near is not None:
+                out[i] = (*out[i][:2], near)
+                from_list.add(i)
+        log.info("flood alerts: %d of %d spots not answered, %d of them placed from the national list", len(failed), len(results), len(from_list))
+        failed = [i for i in failed if i not in from_list]
     if failed:
         log.info("flood alerts: %d of %d spots not answered; asking again in %.0f s", len(failed), len(results), FLOOD_RETRY_S)
         sleep(FLOOD_RETRY_S)
@@ -2205,17 +2220,17 @@ def attach_flow_state(results: list[dict], trend=None, alerts=None, any_alerts=N
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for i, found in zip(failed, pool.map(again, failed), strict=True):
                 out[i] = (*out[i][:2], found)
-    shapes, capped = flood_outlines({a.get("area_id") for _, _, found in out for a in found or [] if isinstance(a, dict)},
-                                    outline, workers, clock, store=outline_store) if any(found for _, _, found in out) else ({}, [])
-    lake_at = lake_at or lake_outline_at
+    shapes, capped = placed or (flood_outlines({a.get("area_id") for _, _, found in out for a in found or [] if isinstance(a, dict)},
+                                    outline, workers, clock, store=outline_store) if any(found for _, _, found in out) else ({}, []))
     counts = {"river_high": 0, "river_rising_fast": 0, "flood_alerts": 0, "flood_alerts_unchecked": 0,
               "flood_alerts_other_water": 0, "flood_alerts_unmatched": 0}
-    for r, (word, rise, found) in zip(results, out, strict=True):
+    for i, (r, (word, rise, found)) in enumerate(zip(results, out, strict=True)):
         spot = own_water(r, lake_at) if found else own_water(r, None)
         r["flood_alerts"], r["flood_alerts_other"], r["flood_alerts_unmatched"] = flows.split_flood_alerts(found, spot, shapes)
         # Which search an empty list comes from, for its words: none in force anywhere in England (the
-        # national list), or none in the EA's own search of this spot within FLOOD_DIST_KM.
-        r["flood_alerts_search"] = None if found is None else "england" if ask is False else "within_10km"
+        # national list), none in the EA's own search of this spot within FLOOD_DIST_KM, or no area in force within
+        # FLOOD_NEAR_KM by the national list and the areas' outlines.
+        r["flood_alerts_search"] = None if found is None else "england" if ask is False else "outlines_10km" if i in from_list else "within_10km"
         r["flow_state"], found = word, r["flood_alerts"]
         if rise and r.get("river_state"):
             r["river_state"].update(rise_6h_m=rise["rise_m"], rise_from=rise["from"], rise_to=rise["to"])
