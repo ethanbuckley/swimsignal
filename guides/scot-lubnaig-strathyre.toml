@@ -2,6 +2,15 @@
 checked = 2026-12-23
 how = "desk"
 
+# The warning below was read on 25 December 2026.
+[[fact]]
+topic = "entry"
+text = "A 34-year-old man died in hospital after he was found unconscious in Loch Lubnaig, by the south car park, on 25 July 2021."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/09/Water-safety-issues-.pdf"
+source_name = "National Park Authority"
+source_date = "2021-09"
+
 [[fact]]
 topic = "parking"
 text = "There is a National Park car park at Loch Lubnaig (South)."

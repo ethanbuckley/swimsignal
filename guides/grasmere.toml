@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The warning below was read on 25 December 2026.
+[[fact]]
+topic = "entry"
+text = "A 19-year-old man died after he got into difficulty in the water at Grasmere lake on 8 August 2026. The police page does not say where on the lake."
+status = "confirmed"
+source = "https://traffic.cumbria.police.uk/news/appeal-for-witnesses-after-incident-at-grasmere"
+source_name = "Cumbria Police"
+source_date = "2026-08"
+
 [[fact]]
 topic = "parking"
 text = "White Moss Upper car park at Rydal is pay in car park; its toilets are beside the lower car park, 100 m across the main road. White Moss Lower is also pay in car park and has toilets. The page does not mention the lake or swimming."

@@ -2,6 +2,15 @@
 checked = 2026-12-23
 how = "desk"
 
+# The warning below was read on 25 December 2026.
+[[fact]]
+topic = "entry"
+text = "A 16-year-old boy died in the water at Balloch Country Park on 23 July 2021."
+status = "confirmed"
+source = "https://scotland.police.uk/what-s-happening/news/2021/july/statement-on-water-related-incidents-sunday-25-july-2021"
+source_name = "Police Scotland"
+source_date = "2021-07"
+
 [[fact]]
 topic = "parking"
 text = "The main car park is in Balloch, at the Moss o' Balloch. A smaller one by the castle has a few disabled bays. Both get very busy in summer."

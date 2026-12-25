@@ -3,6 +3,15 @@
 checked = 2026-12-19
 how = "desk"
 
+# The warning below was read on 25 December 2026.
+[[fact]]
+topic = "entry"
+text = "A 17-year-old boy died in High Dam Tarn on 7 April 2026, after police were told someone was in difficulty in the water."
+status = "confirmed"
+source = "https://www.news.cumbria.police.uk/news/multi-agency-search-at-high-dam-tarn"
+source_name = "Cumbria Police"
+source_date = "2026-04"
+
 [[fact]]
 topic = "parking"
 text = "High Dam has a pay and display car park north of Finsthwaite village, with 28 spaces. The listing does not mention swimming."
