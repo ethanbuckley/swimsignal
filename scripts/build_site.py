@@ -5183,7 +5183,7 @@ def write_data_page(site: Path, token: str | None = None, root: str | None = Non
 # another site's page it could not see a visitor's choice not to be counted, which is kept on this one.
 # It may count itself being shown, by the action counter's own rules (embed_count_on, off unless switched on).
 EMBED = TEMPLATE.parent / "embed.html"
-EMBED_FILES = ("levels.js", "eatoday.js", "preview/model.js", "embed.js")   # eatoday.js: official advice; model.js: the water temperature's words
+EMBED_FILES = ("levels.js", "eatoday.js", "preview/model.js", "embed-beach.js", "embed.js")   # eatoday.js: official advice; model.js: the water temperature's words
 EMBED_SCRIPTS = tuple(f'<script src="{f}"></script>' for f in EMBED_FILES)
 
 
@@ -5202,7 +5202,8 @@ def write_embed(site: Path, actions: str | None = None) -> str:
         page = page.replace(tag, tag.replace('.js"', f'.js?v={v}"'), 1)
     if actions and embed_count_on():
         page = page.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
-    shutil.copy(TEMPLATE.parent / "embed.js", site / "embed.js")
+    for f in ("embed.js", "embed-beach.js"):
+        shutil.copy(TEMPLATE.parent / f, site / f)
     (site / "embed.html").write_text(page)
     return v
 
@@ -7084,6 +7085,11 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
                                                                              ensure_ascii=False, separators=(",", ":")))
         except Exception as e:  # noqa: BLE001 - the map then says less of a beach; its page has it all
             announce(f"The map's beach previews not written: {e}")
+        from dipcast import beach_card   # a beach's card for another website (embed.html?beach=<id>)
+        try:
+            log.info("beach cards: %d", beach_card.write(site, directories, set(ids), points))
+        except Exception as e:  # noqa: BLE001 - the card on other sites must not stop the site
+            announce(f"Beach cards not written: {e}")
     return ids
 
 

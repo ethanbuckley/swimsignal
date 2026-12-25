@@ -878,6 +878,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
+            *([f'<p><a href="widget.html#beach={escape(site["id"], quote=True)}">Show this beach on your own website</a>: a free card for a non-commercial site.</p>'] if sea and not place else []),
             '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid)]
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
                               "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "", today_slot(site, view, place)) if x))

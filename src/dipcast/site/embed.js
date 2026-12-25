@@ -1,4 +1,4 @@
-// One spot's forecast as a card for another site's page: embed.html?spot=<id>, which a club or a
+// One spot's forecast as a card for another site's page (a beach's is embed.html?beach=<id>, below): embed.html?spot=<id>, which a club or a
 // council puts in an iframe (the About page says how, the terms allow it with the credits intact).
 // The card holds the spot's headline and the five days by the page's own rules (levels.js, so it
 // never disagrees with the spot's page or an alert), the caveat, when the forecast was issued, a
@@ -210,9 +210,27 @@ const Embed = (() => {
     if (m.addEventListener) m.addEventListener('change', set);
   }
 
+  // A beach's card, embed.html?beach=<id> (embed-beach.js words it, from the file beach_card.py writes).
+  async function beach(el, id) {
+    const B = typeof BeachCard === 'object' ? BeachCard : null;
+    if (!B) { el.innerHTML = failed(); return; }
+    if (!PAGE_ID.test(id)) { el.innerHTML = B.missing(id); return; }
+    let d;
+    try {
+      const res = await fetch(`beach-card/${id}.json`, { cache: 'no-cache' });
+      if (res.status === 404) { el.innerHTML = B.missing(id); return; }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      d = await res.json();
+      el.innerHTML = B.card(d);
+    } catch (e) { el.innerHTML = B.failed(); return; }
+    document.title = `${d.name}: beach conditions · SwimSignal`;
+    countShown(id);
+  }
+
   // In the page: read the id from the address, fetch the forecast and fill the card, or start the live sign.
   async function start(el) {
     const q = new URLSearchParams(location.search), id = q.get('spot');
+    if (q.has('beach')) { followTheme(); return beach(el, q.get('beach')); }
     if (q.has('screen')) return screen(el, id);
     followTheme();
     if (!id) { el.innerHTML = missing(null); return; }

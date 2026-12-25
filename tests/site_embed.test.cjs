@@ -164,3 +164,38 @@ test('the card counts itself only on another site, never in a preview, on a scre
   assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', {doNotTrack: '1'}, null), false);
   assert.equal(Embed.countable(q('spot=a'), loc, 'https://club.example/', nav, 'off'), false);
 });
+
+// A beach's card, embed.html?beach=<id> (embed-beach.js; its file is beach_card.py's).
+const BeachCard = require('../src/dipcast/site/embed-beach.js');
+const AT = Date.parse('2026-12-25T10:30:00Z'), START = Date.parse('2026-12-25T00:00:00Z') / 1000;
+const hourly = v => Array(48).fill(v);
+const beach = {id: 'ukj2100-15000', name: 'Hove <b>', nation: 'England', designated: true, made_at: '2026-12-25T09:00:00+00:00',
+  official: {agency: 'the Environment Agency', what: "the Environment Agency's bathing water profile", href: 'https://example.org/p'},
+  advice_read: '2026-12-25T09:00:00+00:00', temp: {kind: 'model', days: {'2026-12-25': 11}},
+  hours: {start: START, hours: 48, km: 1.8, h: hourly(0.8), w: hourly(13), f: hourly(225), g: hourly(20),
+          tide: {gauge: 'Newhaven', miles: 10, times: [[START + 11 * 3600, 'high']]}},
+  rating: {words: 'Excellent', year: 2026}, credits: ['Data: <a href="https://example.org/c">a source</a>.']};
+
+test('a beach card puts official advice first, says there is no pollution forecast, and never calls the water safe', () => {
+  const h = BeachCard.card(beach, AT);
+  assert.ok(h.includes('Hove &lt;b&gt;') && !h.includes('Hove <b>'));
+  const at = s => { const i = h.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at('Official advice first.') < at('No pollution forecast') && at('No pollution forecast') < at('<dl class="figs">'));
+  at('SwimSignal cannot say the water here is safe.');
+  at('Sea figures do not say it is safe to swim.');
+  assert.ok(!/class="hl (low|moderate|high|veryhigh|clear)"/.test(h));   // no level and no level's colour
+  at('Waves to 0.8 m · wind to 13 mph'); at('High 11:00'); at('about, at 10:00'); at('From past samples, not today’s water.');
+  for (const a of h.match(/<a [^>]*>/g)) assert.match(a, /target="_blank"/, a);
+});
+
+test('a warning in force leads the beach card, and says when it has passed its end time', () => {
+  const warned = {...beach, warning: {text: 'Advice against bathing.', expires: '2026-12-25T12:00:00+00:00'}};
+  assert.match(BeachCard.card(warned, AT), /o-tag strong"><p><b>Official advice<\/b> from the Environment Agency\. Advice against bathing\./);
+  assert.ok(BeachCard.card(warned, AT + 3 * 3600e3).includes('This advice has passed its end time.'));
+});
+
+test('a beach card kept too long says so and shows no figure from a passed hour', () => {
+  const h = BeachCard.card(beach, AT + 3 * 86400e3);
+  assert.ok(h.includes('<b>Stale.</b>') && h.includes('The wave and wind figures have passed.'));
+  assert.ok(!h.includes('0.8 m') && h.includes('No figure'));
+});

@@ -2488,6 +2488,7 @@ const TOPICS = { parking: 'Parking', transport: 'Bus and train', path: 'Path to 
 // where the live page has a link under each day. Not for a point tapped on the map, which those pages cannot open.
 const groupLinks = s => { if (s.unlisted) return ''; const id = encodeURIComponent(s.id), day = placeDay(s);
   return `<p class="meta">Taking a group in the water here, or running an event? <a href="organisers.html#spot=${id}">The event page</a>, with the overflows upstream, a checklist and signs; <a href="clubs.html">tools for clubs and centres</a>; and <a href="record.html#spot=${id}&amp;day=${esc(day)}">a decision record for ${esc(dayName(day))}</a> to print.</p>
+    <p class="meta">Have a website? <a href="widget.html#spot=${id}">Show this forecast on it</a>.</p>
     <p class="meta">Did the forecast change where or when you swam? <a href="feedback.html?type=feedback&amp;spot=${encodeURIComponent(s.name)}">Tell&nbsp;Ethan</a>.</p>`; };
 function placeFactsHtml(s) {
   const got = details.get(s.id), g = got && got.detail ? got.detail.guide : null, hero = photoOf(s.id), facts = [], guide = [];
