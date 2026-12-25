@@ -23,11 +23,11 @@ changes = "Re-encoded as a JPEG at the same size, 640 x 360, with all metadata r
 # The warning was read on 25 December 2026.
 [[fact]]
 topic = "entry"
-text = "A man drowned at Linton Falls on 31 July 2020 after jumping in. The coroner said the steep banks and rocks gave no easy way out, and that people there did not seem to know of the hidden dangers: cold, fast water and objects under the surface."
+text = "A man who could not swim drowned at Linton Falls on 31 July 2020 after he jumped in. The coroner said the steep banks and rocks give no ready way to safety, and that nobody there seemed to know of any safety warnings. The report lists hidden dangers: cold water, the speed of the water and objects under it."
 status = "confirmed"
 source = "https://www.judiciary.uk/wp-content/uploads/2021/04/Mohammed-Zeb-2021-0096-Redacted.pdf"
 source_name = "Coroner's report"
-source_date = "2021-04"
+source_date = "2021-03"
 
 [[fact]]
 topic = "parking"
