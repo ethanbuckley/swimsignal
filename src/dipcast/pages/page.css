@@ -395,3 +395,9 @@ main.doc h3 { letter-spacing: -.01em; }
 .figs dt, .place-head { letter-spacing: -.02em; }
 @media (hover: none) { .btn:active { transform: scale(.98); } }
 @media print { .top { background: none; } main.doc h1 { font-size: var(--fs-title); } }
+/* The light and dark switch (dark.js), at the header's right; preview.css draws the same. */
+.theme-btn { display: none; } .th .theme-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; } .theme-btn[aria-pressed="true"] svg { fill: currentColor; }
+.th .theme-btn:hover { color: var(--ink); background: var(--bar-hover); }
+@media print { .th .theme-btn { display: none; } }
+@media screen and (max-width:959px) { .th .theme-btn { margin-left: auto; } }
