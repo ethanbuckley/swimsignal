@@ -9160,8 +9160,9 @@ Ethan asked for a public Galileo Explorer that replays a real storm across a riv
 
 - **Where it lives: a Lab exhibit, number 11 (already decided).** The Lab is where exploratory evidence goes ("The
   Research Lab on the app look", 8 December; "An exhibit's opening"). Title, question, answer with its figures folded,
-  scope line, "Data as of", numbered sections, pager, "Back to the forecasts". The internal prototype at
-  `prototypes/galileo-explorer/` stays unpublished; this page is a smaller public cut of its storm replay with fewer
+  scope line, "Data as of", numbered sections, pager, "Back to the forecasts". The internal prototype,
+  `galileo-explorer`, is kept in a private repository;
+  this page is a smaller public cut of its storm replay with fewer
   layers (no flow estimates, no published risk words, no satellite picture).
 - **New: "Replay" beside the clock, always.** The clock reads "Replay 1 pm, Wednesday 16 December 2026", never "now".
   The opening's scope line says "A replay of 12 to 19 December 2026, from records. Not a live forecast."
