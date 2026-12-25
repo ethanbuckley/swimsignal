@@ -162,7 +162,7 @@ def test_the_irish_epa_alerts_on_lost_restrictions_and_on_an_old_list():
     said = ireland(new, "unavailable")      # the list still answers, the restrictions do not
     assert len(said) == 1 and "restrictions could not be read (HTTP 403)" in said[0]
     said = ireland(old, "unavailable")
-    assert len(said) == 2 and "last read on 2026-12-14" in said[1] and "will be removed on 13 January 2027" in said[1]
+    assert len(said) == 2 and "last read on 2026-12-14" in said[1] and "will be removed on 31 May 2027" in said[1]
     assert "pages are gone" in ireland(None, "unavailable", ())[0]
 
 

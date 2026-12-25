@@ -237,7 +237,7 @@ LIST_MAX_AGE_H = 30       # a nation's list: the Irish one is read once a day, t
 SAMPLES_MAX_AGE_H = 36    # read once a day, a few hours later each day
 MAX_OLD_RAIN = 100        # weather squares on an older rain forecast: about 420 in all, and 30 to 50 when one request fails
 WEATHER_MAX_AGE_H = 12    # read every 3 hours, dropped by the build at 24
-IRISH_LIST_KEPT_DAYS = 30  # src/dipcast/ireland.py, LOCATIONS_KEEP_S
+IRISH_LIST_KEPT_DAYS = 168  # src/dipcast/ireland.py, LOCATIONS_KEEP_S
 
 
 def _build(site) -> dict:
