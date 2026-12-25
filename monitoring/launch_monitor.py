@@ -209,6 +209,124 @@ def check_beach(site, at):
         f"water/{BEACH}/ has waves only until {dt.datetime.fromtimestamp(f['start'] + 3600 * f['hours'], dt.timezone.utc):%d %b %H:%M} UTC"]
 
 
+# The sources that can stop while the site goes on building. The pages then fall back to a rougher figure or leave a
+# line out, so nothing looks broken: from 14 December 2026 the Irish EPA refused the build, and from 24 December the sea
+# temperature file was too old to use, and no check said so. Each source is a check of its own ("data: ..."), because
+# an open issue hides later faults under the same name.
+# Not here, because the answer is known and an alert would never close: the Environment Agency's and Natural Resources
+# Wales's bathing water lists and advice, which refuse GitHub's runners (src/dipcast/coastal.py, wales.py). Official
+# notices checked by hand are not here either: one can wait weeks for its next check.
+SEA_TEMP_MAX_AGE_H = 30   # made daily at 06:30, dropped by the build at 48 hours. One missed run passes 30
+SEA_TEMP_MIN_SHOWN = 330  # of 368 beaches
+LIST_MAX_AGE_H = 30       # a nation's list: the Irish one is read once a day, the others every build
+SAMPLES_MAX_AGE_H = 36    # read once a day, a few hours later each day
+WEATHER_MAX_AGE_H = 12    # read every 3 hours, dropped by the build at 24
+IRISH_LIST_KEPT_DAYS = 30  # src/dipcast/ireland.py, LOCATIONS_KEEP_S
+
+
+def _build(site) -> dict:
+    return site.json("data/spots.json")["build"]
+
+
+def check_sea_temperature(site, at):
+    got = _build(site)["coastal"]["sea_temperature"]
+    age = got.get("age_h")
+    if got["state"] == "off":
+        return []
+    if got["state"] != "shown":
+        return [f"the sea temperature file is {got['state']}" + (f" ({age} hours old)" if age else "")
+                + ": English beaches show the rougher estimate from the air"]
+    out = []
+    if age is None or age > SEA_TEMP_MAX_AGE_H:
+        out.append(f"the sea temperature file was {age} hours old at the last build; the site drops it at 48")
+    if got["shown"] < SEA_TEMP_MIN_SHOWN:
+        out.append(f"only {got['shown']} beaches show the sea temperature, expected {SEA_TEMP_MIN_SHOWN} or more")
+    return out
+
+
+def check_ireland(site, at):
+    """One refused build passes: the list's own date says whether the EPA has answered in the last day."""
+    snap = site.json("data/ireland.json")
+    if not snap.get("sites"):
+        return ["no bathing water in the Republic of Ireland is listed, so their pages are gone"]
+    read = snap["locations"]["fetched_at"]
+    if snap["state"] == "live" or age_h(read, at) <= LIST_MAX_AGE_H:
+        return []
+    last = dt.datetime.fromisoformat(read) + dt.timedelta(days=IRISH_LIST_KEPT_DAYS)
+    return [f"the Irish EPA last answered on {read[:10]} ({snap.get('error', 'no reason given')}): {len(snap['sites'])} waters "
+            f"have no restrictions from it, and their pages go on {last:%d %B %Y}"]
+
+
+def check_nation(name, label):
+    def check(site, at):
+        snap = site.json(f"data/{name}.json")
+        if not snap.get("sites"):
+            return [f"no bathing water in {label} is listed ({snap.get('error', 'no reason given')})"]
+        h = age_h(snap["fetched_at"], at)
+        return [f"the list for {label} is {h:.0f} hours old"] if h > LIST_MAX_AGE_H else []
+    return check
+
+
+def check_samples(site, at):
+    out = []
+    for label, stamp in (("river and lake", (_build(site).get("ecoli_samples") or {}).get("last_ok_at")),
+                         ("beach", (site.json("data/coastal.json").get("samples") or {}).get("fetched_at"))):
+        if not stamp:
+            out.append(f"no {label} samples could be read")
+        elif age_h(stamp, at) > SAMPLES_MAX_AGE_H:
+            out.append(f"{label} samples were last read {age_h(stamp, at):.0f} hours ago")
+    return out
+
+
+def check_rain(site, at):
+    build = _build(site)
+    fallback, any_point = build.get("rain_fallback") or {}, build.get("anypoint") or {}
+    out = []
+    if build.get("today_rain_unavailable"):
+        out.append(f"{build['today_rain_unavailable']} places have no rain forecast for today")
+    if fallback.get("oldest_stale_h", 0) > MAX_AGE_H:
+        out.append(f"{fallback['stale']} squares used a rain forecast up to {fallback['oldest_stale_h']} hours old")
+    if any_point.get("rain_unavailable_share", 0) > 1 / 3:
+        out.append(f"{any_point['rain_unavailable_share']:.0%} of the click-anywhere map has no rain forecast")
+    return out
+
+
+def check_soil(site, at):
+    soil = _build(site).get("ecoli_soil") or {}
+    if soil.get("fallback", 0) > 0.1 * soil.get("river_spots", 0):
+        return [f"{soil['fallback']} of {soil['river_spots']} river places had no soil moisture for the E. coli estimate"]
+    return []
+
+
+def check_rivers(site, at):
+    build = _build(site)
+    out = []
+    if build.get("river_levels", 0) < 70:
+        out.append(f"only {build.get('river_levels', 0)} places have a river level, usually about 98")
+    if build.get("flood_alerts_unchecked", 0) > build["spots"] / 2:
+        out.append(f"flood alerts could not be checked for {build['flood_alerts_unchecked']} of {build['spots']} places")
+    return out
+
+
+def check_weather(site, at):
+    out = []
+    h = age_h(site.json(f"data/hourly/{PLACES[1]}.json")["made_at"], at)
+    if h > WEATHER_MAX_AGE_H:
+        out.append(f"the hourly weather is {h:.0f} hours old; the site drops it at 24")
+    m = re.search(r'data-co="([^"]*)"', site.text(f"water/{BEACH}/"))
+    run = json.loads(html.unescape(m[1])).get("run") if m else None    # none at all is the beach waves check's
+    if run and dt.date.fromisoformat(run) < at.date() - dt.timedelta(days=1):
+        out.append(f"the beach waves are from the forecast of {run}")
+    return out
+
+
+def check_archive(site, at):
+    got = _build(site).get("verification_archive")
+    if got is None:
+        return None
+    return [] if got.get("state") == "ok" else [f"the forecast archive did not save: {got.get('error') or got.get('state')}"]
+
+
 def check_counter(site, at):
     url, token = os.environ.get("ACTIONS_URL"), os.environ.get("ACTIONS_READ_TOKEN")
     if not url or not token:
@@ -259,7 +377,15 @@ def check_links(site, at):
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
           "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
           "official warnings": check_warnings,
-          "beach waves": check_beach, "visit counter": check_counter, "links and assets": check_links}
+          "beach waves": check_beach,
+          "data: sea temperature": check_sea_temperature, "data: Irish EPA": check_ireland,
+          "data: Scottish bathing waters": check_nation("scotland", "Scotland"),
+          "data: Northern Irish bathing waters": check_nation("northern_ireland", "Northern Ireland"),
+          "data: water samples": check_samples, "data: rain forecast": check_rain,
+          "data: soil moisture": check_soil, "data: river readings": check_rivers,
+          "data: weather and waves": check_weather,
+          "data: forecast archive": check_archive,
+          "visit counter": check_counter, "links and assets": check_links}
 
 
 def run(names, site=None, at=None) -> dict:
