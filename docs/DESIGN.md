@@ -10779,13 +10779,6 @@ after 5 to 6. In between, a press did nothing and words typed in Home's search w
 - **The cards to share and "what changed" drop their clearing time too** (**reversing**).
 - **A later low day is still not offered before that time** (**already decided**). It only holds an offer back.
 
-## Which companies the spill model learned from (23 December 2026)
-
-Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
-nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
-21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
-(`warning_table.live_status`); with it off the pages read as before.
-
 ## Shorter long pages (25 December 2026)
 
 The long pages were measured on a phone (390 by 844 px). The worst were long because they listed or said things twice.
@@ -10801,6 +10794,13 @@ The long pages were measured on a phone (390 by 844 px). The worst were long bec
   as About and Accuracy do. (new)
 - **Data files and the model scorecard** fold their sections on a phone, as Method and Accuracy do. (new, as already
   decided for those two on 4 December)
+
+## Which companies the spill model learned from (23 December 2026)
+
+Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
+nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
+21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
+(`warning_table.live_status`); with it off the pages read as before.
 
 ## River levels stay when the Environment Agency refuses one update (25 December 2026)
 
