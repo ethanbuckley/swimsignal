@@ -9,6 +9,9 @@ When the file is missing, over 48 hours old or without today, the provisional li
 `scripts/make_sea_temp.py` makes the file: one Copernicus request over England (about 36 MB, 7 s on 8 Dec 2026), today
 and the next five UK days. It needs the Copernicus Marine login. It makes no Open-Meteo call.
 
+**Since 25 December 2026 the build no longer depends on it for the temperature.** When there is no file from today by
+07:00 UK time, the build makes the file itself (last section). That needs no login, so B below is not needed.
+
 A is the one in use, from 8 December 2026. Since 14 December 2026 the job's script also keeps a dated copy of each day's file in
 `~/swimsignal-jobs/sea-temp-issues/` (for the SEA-LEADS checks, [SEA-TEMP-LEADS-2026-12](SEA-TEMP-LEADS-2026-12.md)) and
 retries the upload three times, because `--clobber` deletes the old file first and a dropped connection left the site
@@ -150,3 +153,25 @@ The login is stored in GitHub. Every build (eight a day) downloads about 36 MB; 
 3. It worked if the step's log says "368 waters, 368 with today" and `health.json` shows `"shown": 368`.
 
 Most likely mistake: putting the two secrets on the build step rather than the new step. The build never needs them.
+
+## When the Mac's file does not come, added 25 December 2026
+
+The job's last upload before this was at 06:30 on 22 December. The site dropped the file at 48 hours, so from 24
+December all 368 beaches showed the rougher estimate from the air.
+
+Copernicus also publishes the same dataset in an open store that anyone can read over HTTPS, with no login. The build
+already reads the waves by the hour from it (`coast_hours.py`). `src/dipcast/sea_temp_store.py` reads the temperature the
+same way: 145 files, about 145 MB and 20 seconds on 25 December, free of charge, with all 368 waters given today.
+
+- It runs only from 07:00 UK time, and only when neither the release's file nor the kept one is from today. So a
+  working Mac job means no read, and a stopped one means one read a day.
+- The result is kept as `state/sea_temp_last.json`, where the forecast archive also finds it.
+- `health.json` shows `"from": "store"` for the build that read it and `"from": "kept"` for the rest of the day. A failed
+  read gives `"store_error"`, and the build goes on with the older file. The next build tries again.
+
+The Mac's job can stay on. It is still the only source of `waves.json` and of the dated copies in
+`~/swimsignal-jobs/sea-temp-issues/`, which the checks of the days ahead need.
+
+Most likely mistake: a new version of the dataset. The store's address ends in a version (`_202511`), so when Copernicus
+replaces it the read fails with "404" in `"store_error"`. Change `STORE` in `sea_temp_store.py`, `DAILY` and `HOURLY` in
+`scripts/make_sea_temp_usual.py`, and check the squares again if the grid has moved.

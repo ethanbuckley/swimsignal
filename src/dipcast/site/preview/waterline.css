@@ -438,6 +438,20 @@ html.wl.nx .nx-select select, html.wl .ret-sel select, html.wl .sx-row select { 
 html.wl .ret-place a { display: inline-block; padding: 4px 0; } html.wl.nx .nx-bhead h3 a { display: inline-block; padding: 2px 0; }
 /* The smallest phones: a day and its date inside the white marker, and "Very high" clear of its mark. */
 @media (max-width: 359px) { html.wl .w-date { font-size: 12.5px; letter-spacing: -.02em; } html.wl.nx .nx-cell { min-height: 64px; font-size: 12px; line-height: 1.1; letter-spacing: -.035em; } html.wl { --t-level: 30px; } html.wl.nx .nx-search input { padding-left: 6px; font-size: 16px; } }
+/* Narrower still: a small phone, or any phone at 125% or more in Safari's page zoom. Every day keeps its own fifth of the
+   width, so "Moderate" no longer widens one column over the next. Under 300 px (390 px at 150%) what cannot fit on one line takes two. */
+html.wl .w-col { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 359px) {
+  html.wl .w-depth i { padding-inline: 0; } html.wl .w-depth b { font-size: 12px; letter-spacing: -.035em; }
+  html.wl.nx .nx-hello .nx-search.ask > .field { min-width: 0; }
+}
+@media (max-width: 299px) {
+  html.wl .w-air small, html.wl .w-days .no, html.wl .w-days:not(.no-cast, .bare) .w-rows { font-size: 10px; letter-spacing: -.02em; }
+  html.wl .w-days { --h3: 54px; } html.wl .w-date { white-space: normal; line-height: 1.2; } html.wl .w-date b { display: block; }
+  html.wl .w-depth b { font-size: 10px; } html.wl.nx.pn .pn-when { font-size: 12px; }   /* px, not vw: Safari does not shrink vw when its page zoom grows */
+  html.wl.nx .nx-controls { flex-wrap: wrap; } html.wl.nx .nx-controls .nx-select { flex: 1 1 40%; }
+  html.nx .nx-dayhead li { flex-wrap: wrap; justify-content: center; gap: 0 4px; }
+}
 /* The Share panel's buttons. */
 html.wl.nx .nx-sheet .pn-sharebtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 /* Reviews (22 December 2026): the line after the five days, and the part after the conditions. */

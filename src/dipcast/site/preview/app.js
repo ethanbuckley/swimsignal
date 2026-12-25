@@ -1269,6 +1269,7 @@ async function nearWords(v) {
   if (v.trim().length < 2 || (P.postcodeKeys(v) ? POSTCODES : PLACES)) return;
   await loadNear(v);
   const again = document.getElementById('results'); if (again && route.screen === 'find' && !route.view && (route.q || '') === v) again.innerHTML = homeResults();
+  hearFound(v);
 }
 function typed(v) {
   if (!DATA) return;   // typed on a built page before the forecast is read: start() searches for it then
@@ -1277,7 +1278,22 @@ function typed(v) {
   const box = document.getElementById('results'); if (box) box.innerHTML = homeResults();
   const tally = app.querySelector('.tally'); if (tally) tally.hidden = !!v;   // the count of every place is not about a search
   const main = document.getElementById('main'); if (main) main.classList.toggle('has-q', !!v);
-  nearWords(v);
+  hearFound(v); nearWords(v);
+}
+// What a search found, for a screen reader: the results change under the box with nothing else to say so. Said once the
+// typing has stopped, from the headings drawn, so it cannot differ from what is on the page.
+let hearTimer = 0;
+const foundSaid = box => {
+  const none = box.querySelector('.none'); if (none) return none.textContent.trim();
+  const heads = [...box.querySelectorAll('h2')].map(h => h.textContent.trim()), first = box.querySelector(FOUND[0][1].replace(/#results /g, ''));
+  const name = first && (first.querySelector('b') || first).textContent.trim();
+  return heads.length ? `${heads.join('. ')}.${name ? ` First: ${name}.` : ''}` : '';
+};
+function hearFound(v) {
+  clearTimeout(hearTimer); if (v.trim().length < 2) return;
+  hearTimer = setTimeout(() => { const box = document.getElementById('results');
+    if (!box || route.screen !== 'find' || route.view || (route.q || '') !== v) return;
+    const t = foundSaid(box); if (t && t !== 'Looking…') say(t); }, 900);
 }
 function locate(after) {
   const note = t => { hereNote = t; const n = document.getElementById('here-note'); if (n) n.textContent = t; };
@@ -2010,8 +2026,16 @@ function planBeach(id) { const w = WATERS && WATERS.waters.find(x => x[1] === id
 function planFocus() { const h = document.getElementById('ans-h') || app.querySelector('#results h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: false }); } }
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
-  loadNear(v).then(() => { const again = document.getElementById('offers'); if (again && planTyped === v) again.innerHTML = offersHtml(v); });
+  planEnter = false;
+  loadNear(v).then(() => { const again = document.getElementById('offers'); if (!again || planTyped !== v) return;
+    again.innerHTML = offersHtml(v);
+    // Enter pressed before the list of towns had been read: the first offer is taken now, as it would have been then.
+    const first = again.querySelector('button'); if (planEnter && first) { planEnter = false; first.click(); return; }
+    clearTimeout(hearTimer); if (v.trim().length < 2) return;
+    hearTimer = setTimeout(() => { const n = again.isConnected && planTyped === v ? again.querySelectorAll('button').length : 0;
+      if (n) say(`${n === 1 ? 'One suggestion' : `${n} suggestions`}. First: ${[...again.querySelector('button').childNodes].map(x => x.textContent.trim()).filter(Boolean).join(', ')}.`); }, 900); });
 }
+let planEnter = false;
 
 // ------------------------------------------------------------------------------------------------ a picture to share
 // A place's forecast for the day shown, drawn into a picture on the device for a swim group's chat, in the earlier
@@ -3676,7 +3700,7 @@ app.addEventListener('keydown', e => {
   if (e.target.id === 'q' && e.key === 'Enter') { const all = [...app.querySelectorAll(FOUND[0][1])], q = e.target.value.trim().toLowerCase(), hit = q.length >= 2 && all.find(a => a.textContent.toLowerCase().includes(q));
     if (hit) { e.preventDefault(); hit.click(); } else if (all.length) { e.preventDefault(); all[0].focus(); } }
   if (e.target.id === 'mq' && e.key === 'Enter') { const first = app.querySelector('#mq-offers button'); if (first) { e.preventDefault(); first.click(); } }
-  if (e.target.id === 'from' && e.key === 'Enter') { const first = app.querySelector('#offers button'); if (first) { e.preventDefault(); first.click(); } }
+  if (e.target.id === 'from' && e.key === 'Enter') { const first = app.querySelector('#offers button'); if (first) { e.preventDefault(); first.click(); } else planEnter = e.target.value.trim().length > 1; }
   if (e.target.id === 'list-name' && e.key === 'Enter') { e.preventDefault(); listSave(); }
   if (e.target.id === 'list-link' && e.key === 'Enter') { e.preventDefault(); listOpen(); }
   if (e.target.id === 'list-link' && e.key === 'Escape') { listForm = null; draw(); const b = app.querySelector('[data-do="list-open"]'); if (b) b.focus(); }

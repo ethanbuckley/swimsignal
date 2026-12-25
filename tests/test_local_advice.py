@@ -57,7 +57,7 @@ def test_an_entry_is_whole_and_says_what_kind_it_is(sid):
 
 
 def test_attached_beside_the_level_and_never_to_an_unlisted_point():
-    spots = [{"id": "thames-port-meadow"}, {"id": "thames-henley"}, {"id": "thames-port-meadow", "unlisted": True}]
+    spots = [{"id": "thames-port-meadow"}, {"id": "bw-ukj1403-11947"}, {"id": "thames-port-meadow", "unlisted": True}]
     assert attach_local_advice(spots) == 1
     assert spots[0]["local_advice"]["checked"] == CHECKED and "local_advice" not in spots[1] and "local_advice" not in spots[2]
 
@@ -70,6 +70,12 @@ def test_hatchmere_carries_its_own_day_and_heading():
     assert cards.official_restricts(s) and autopost.held({"days": []}, "hatchmere")
 
 
+def test_the_thames_advice_leaves_out_official_bathing_waters():
+    thames = {i for i, a in LOCAL_ADVICE.items() if a["by"] == "Environment Agency" and "Thames" in a["line"]}
+    assert len(thames) == 5 and not any(i.startswith("bw-") for i in thames)
+    assert autopost.held({"days": []}, "thames-henley")
+
+
 def test_cards_and_posts():
     s = {"id": "dove-dovedale"}
     attach_local_advice([s])
@@ -80,4 +86,4 @@ def test_cards_and_posts():
           "checked": "2026-12-20", "restricts": False}
     both = {**s, "official": [ea]}
     assert cards.official_lead(both) == "Official" and cards.official_brief(both).endswith("1 more") and cards.official_restricts(both)
-    assert autopost.held({"days": []}, "dove-dovedale") and not autopost.held({"days": []}, "thames-henley")
+    assert autopost.held({"days": []}, "dove-dovedale") and not autopost.held({"days": []}, "bw-ukj1403-11947")
