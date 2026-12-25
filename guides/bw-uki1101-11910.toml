@@ -55,6 +55,7 @@ source_name = "City of London Corporation"
 [[fact]]
 topic = "rules"
 text = "Open to women, including trans women."
+terms = true
 status = "confirmed"
 source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/activities-at-hampstead-heath/swimming-at-hampstead-heath/hampstead-heath-bathing-ponds-access-policy"
 source_name = "City of London Corporation"

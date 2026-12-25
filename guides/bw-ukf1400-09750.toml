@@ -41,6 +41,7 @@ source_name = "Nottingham City Council"
 [[fact]]
 topic = "rules"
 text = "Swimming is not allowed on any lake at Colwick Country Park except during the organised Nottingham City Open Water Swimming sessions. Boats and inflatables are not allowed."
+terms = true
 status = "confirmed"
 source = "https://www.nottinghamcity.gov.uk/leisure-and-culture/parks-and-open-spaces/find-your-local-park/colwick-country-park/"
 source_name = "Nottingham City Council"
@@ -70,6 +71,7 @@ source_name = "WholeHealth, which runs the swim sessions"
 [[fact]]
 topic = "hours"
 text = "Sessions run year-round: summer timetable 1 April to 31 October, winter 1 November to 31 March. Regular swims include Wednesday and Friday 7:30am to 9am (8am to 9am in winter), Thursday Loop Swim 5pm to 7pm (April to October only), and Saturday and Sunday 9:30am to 12 noon."
+terms = true
 status = "confirmed"
 source = "https://whollyhealthy.co.uk/open-water-squad/"
 source_name = "WholeHealth, which runs the swim sessions"

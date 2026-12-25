@@ -54,6 +54,7 @@ source_name = "The Royal Parks"
 [[fact]]
 topic = "hours"
 text = "Closed for winter: the last public swim of 2026 was on 24 September. In season it opens at weekends from mid-May and daily from June to mid-September."
+closed = "09-25 to 05-14"   # opens at weekends from mid-May
 status = "confirmed"
 source = "https://sportsandleisure.royalparks.org.uk/hyde-park/swimming"
 source_name = "The Royal Parks"

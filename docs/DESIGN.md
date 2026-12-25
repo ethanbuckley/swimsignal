@@ -10871,3 +10871,18 @@ boards are not allowed. Scarborough's South Bay was listed in search with its wa
 - **"Rated Poor in 2026" is on every row that names such a water** (**new**): search, Plan, Saved, near a place, and the Beaches page.
   Plain ink, before the waves, no colour and no order (**already decided**, "A beach rated Poor says what that means"). The advice
   against bathing that goes with the rating stays on the water's own page, with its dates.
+
+## Plan does not suggest a place that is closed for winter (25 December 2026)
+
+On Christmas Day, Plan's first suggestion from Hyde Park was The Serpentine, where the last public swim of 2026 was on 24 September.
+From Hampstead it was the Mixed Pond, open April to October.
+
+- **A place is never suggested on a day its guide says it is closed to swimmers** (**new**). Six guides give a season: the Mixed Pond,
+  The Serpentine, Cotswold Country Park, Farleigh Hungerford and both Rutland Water places. The days sit on the guide's own fact.
+  Cotswold Country Park and Rutland's Sykes Lane give no opening day for 2027, so they stay out until the guide is changed.
+- **It is listed apart, "Closed to swimmers on this day", with the guide's words and whose they are** (**new**, in the form of the
+  lists for advice and for boats). One the reader picked stays, with the words on it. The full list says it on the row.
+- **In season, the suggestion carries the same words** (**new**). The guide is the only source.
+- **A place open only to some, or only for sessions, is suggested with that said** (**new**): Henleaze Lake, Colwick, Farleigh Hungerford
+  and the Ladies' and Men's Ponds.
+- Search, the map and a place's own page do not change. The guide's words are on the page already.

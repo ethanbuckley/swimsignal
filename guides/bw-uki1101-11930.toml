@@ -48,6 +48,7 @@ source_name = "City of London Corporation"
 [[fact]]
 topic = "hours"
 text = "Open April to October only, and closed to public swimming at other times. The City's pages give no exact closing date for 2026."
+closed = "11-01 to 03-31"   # no exact day is given
 status = "confirmed"
 source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/activities-at-hampstead-heath/swimming-at-hampstead-heath/swimming-opening-times"
 source_name = "City of London Corporation"

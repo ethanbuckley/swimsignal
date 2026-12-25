@@ -6,6 +6,7 @@ how = "desk"
 [[fact]]
 topic = "rules"
 text = "The site is open from May to September to members of Farleigh & District Swimming Club only."
+terms = true
 status = "confirmed"
 source = "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukk2301-36051"
 source_name = "Environment Agency bathing water profile"
@@ -13,6 +14,7 @@ source_name = "Environment Agency bathing water profile"
 [[fact]]
 topic = "hours"
 text = "The club is open from 1 May to 30 September, and the season may be extended in warm weather."
+closed = "10-01 to 04-30"
 status = "confirmed"
 source = "https://www.farleighswimming.co.uk/"
 source_name = "Farleigh and District Swimming Club"
