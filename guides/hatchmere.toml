@@ -3,6 +3,15 @@
 checked = 2026-12-23
 how = "desk"
 
+# The rule for boats and boards below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "No boating is permitted on Hatch Mere without the Trust's written agreement. The page does not name paddleboards or canoes."
+no_paddling = true
+status = "confirmed"
+source = "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"
+source_name = "Cheshire Wildlife Trust"
+
 [[fact]]
 topic = "parking"
 text = "The Trust asks visitors not to park on the grass or block driveways and roads. If the spaces are full, it points to the lay-bys on Ashton Road. The Carriers Inn car park is for its customers only."
