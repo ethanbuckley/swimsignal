@@ -312,7 +312,9 @@ def test_every_guide_that_says_paddlers_may_not_go_is_marked_so():
     closed = {i for i, g in guides.items() if (gd.boat_note(g) or {}).get("no")}
     assert closed == {"rydal-water", "brothers-water", "bw-ukk2301-36051", "bw-ukf1400-09750", "buttermere", "crummock-water", "loweswater",
                       # Dartmoor and Exmoor rivers where the park authority gives no permission to canoe (26 December 2026)
-                      "plym-cadover-bridge", "teign-fingle-bridge", "osm-teign-drogo-weir", "osm-blackaton-shilley-pool", "barle-landacre"}
+                      "plym-cadover-bridge", "teign-fingle-bridge", "osm-teign-drogo-weir", "osm-blackaton-shilley-pool", "barle-landacre",
+                      # no craft without the owner's consent: Frensham, the Hampstead ponds, the Serpentine, Hatch Mere (26 December 2026)
+                      "bw-ukj2310-11945", "bw-uki1101-11910", "bw-uki1101-11920", "bw-uki1101-11930", "bw-uki1106-11940", "hatchmere"}
     craft = re.compile(r"(canoe|kayak|paddle-?board|paddled craft|inflatables)[^.;]*\bnot (allowed|permitted)", re.I)
     # Dovedale is never suggested to anyone (local_advice.py). Whitwell Creek's rule is for Sunday mornings in summer.
     said = {i for i, g in guides.items() if any(craft.search(f["text"]) for f in g["facts"])} - {"dove-dovedale", "bw-ukf2208-09701"}

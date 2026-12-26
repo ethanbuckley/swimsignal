@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The rule for boats and boards below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "The Royal Parks regulations say no one may boat on a lake without written permission, except in places marked out for it. They do not name paddleboards or canoes. Boats can be hired on the Serpentine."
+no_paddling = true
+status = "confirmed"
+source = "https://legislation.gov.uk/uksi/1997/1639/regulation/4"
+source_name = "The Royal Parks and Other Open Spaces Regulations 1997"
+
 [[fact]]
 topic = "parking"
 text = "Two public car parks in Hyde Park, both off West Carriage Drive, charged 8.30am to 6.30pm every day: £2.80 an hour Monday to Saturday (4 hours at most), £2 an hour on Sundays and bank holidays. Blue Badge holders park free for up to 4 hours."
