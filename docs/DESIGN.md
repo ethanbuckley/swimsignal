@@ -10915,8 +10915,9 @@ rain and pollution you would accept. Cards come nearest first. The switch is `DI
   stricter than Plan, which still lists a Poor water with its rating).
 - **Places left out are counted and listed with the reason, and stay on the map in grey** (**new** form of Plan's lists). Their page
   here has no Directions button.
-- **A card carries the worst notice in words** (**new**): closed, advice, a death a guide tells of, a flood alert, a Poor rating, or
-  terms. A guide's fact gives the death's few words in `warning`. We do not know of every death, and the page says so.
+- **A card carries the worst notice in words** (**new**): closed, advice, a danger in the water a guide names, a flood alert, a Poor rating,
+  or terms. The line is the guide's `danger` (PR 1263). No card mentions a death (Ethan, 26 December 2026). A place without a
+  line has not been shown to be safe.
 - **No score and no "best"** (**already decided**). The order is distance. A place with no figure for a limit is counted apart, not
   passed. "A place that fits is not a promise that it is safe" stands above the limits.
 - **Up to three side by side, no order of merit** (**already decided**, "Up to three places side by side, from Plan").

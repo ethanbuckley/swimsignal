@@ -206,7 +206,7 @@ function start(d, index, towns) {
     const keep = () => { S.limits = f; store.set('limits', f); $('more').close(); run(true); }, foot = el('div', 'acts'); foot.append(btn('main', 'Show places', keep), btn('ghost', 'Clear all', () => { Object.assign(f, NONE); keep(); }));
     dialog('Your limits', el('p', '', 'You set the limits. We only check the figures against them, from 9am to 4pm. A place that fits is not a promise that it is safe.'),
       one('Pollution risk', 'pollution', [['any', 'Any'], ['moderate', 'Moderate or lower'], ['low', 'Low only']]), one('Wind, up to', 'wind', [[0, 'Any'], [10, '10 mph'], [15, '15 mph'], [20, '20 mph']]), one('Waves at beaches, up to', 'waves', [[0, 'Any'], [0.5, '0.5 m'], [1, '1 m']]),
-      tick('dry', 'Under 1 mm of rain', 'Added up over the day'), tick('calmAdvice', 'Leave out places with a warning', 'A notice, a flood alert, a Poor rating or a death we know of'), count, foot); redo();
+      tick('dry', 'Under 1 mm of rain', 'Added up over the day'), tick('calmAdvice', 'Leave out places with a warning', 'A notice, a flood alert, a Poor rating or a danger in the water we know of'), count, foot); redo();
   }
 
   // ---- side by side
@@ -250,7 +250,7 @@ function start(d, index, towns) {
     const n = d.places.filter(p => p.levels).length, credits = el('p', 'credits', 'Weather by Open-Meteo.com (CC BY 4.0), from Met Office forecasts © Crown copyright (CC BY-SA 4.0). Waves from the E.U. Copernicus Marine Service Information. Place photos are named on each picture. ');
     const sat = el('span', '', 'Satellite picture © ESA WorldCover 2021, contains modified Copernicus Sentinel data (CC BY 4.0). Town names from GeoNames (CC BY 4.0). Some places © OpenStreetMap contributors. Map drawn with Leaflet. '); credits.append(sat, link('Every source and licence', 'terms.html#data'));
     const T = [['What this page does', 'It lists places in order of distance in a straight line. It does not score them or say whether to swim. Read the signs and look at the water.'],
-      ['Places left out', 'We do not offer a place on a day when swimming there is advised against, not permitted or closed for the season, as far as we know. You can still search for it. We do not know every notice, closure or accident, so a place with nothing said about it is not a place without danger.'],
+      ['Places left out', 'We do not offer a place on a day when swimming there is advised against, not permitted or closed for the season, as far as we know. You can still search for it. We do not know every notice, closure or danger, so a place with nothing said about it has not been shown to be safe.'],
       ['Pollution', `Our own daily risk level, the same as on each place's page, at ${n} river and lake places. We make no pollution forecast for beaches.`],
       ['Rain and wind', 'Met Office forecasts, as each place\'s own page shows them. Rain is added up, and wind is the highest, from 9am to 4pm.'],
       ['Waves', 'A model of the open sea: the highest from 7am to 7pm, today and tomorrow. It is not the break on the beach.'],

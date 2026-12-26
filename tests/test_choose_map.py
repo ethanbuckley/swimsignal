@@ -1,10 +1,9 @@
 """choose/, "Choose where to swim" (build_site.write_choose_map): nothing of it while the switch is off, no page without
-the rules for places it must not offer, and every death a guide tells of on its card."""
+the rules for places it must not offer."""
 import json
 import re
 import shutil
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -13,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_site as bs  # noqa: E402
 
-from dipcast import guides  # noqa: E402
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -54,21 +52,3 @@ def test_if_its_places_cannot_be_made_the_address_opens_the_map(tmp_path, monkey
     assert bs.write_choose_map(tmp_path) is False   # nothing built to read
     assert "../?view=map" in (tmp_path / "choose" / "index.html").read_text()
     assert not (tmp_path / "choose" / "places.json").exists()
-
-
-def test_a_death_a_guide_tells_of_has_words_short_enough_for_a_card():
-    for path in sorted((ROOT / "guides").glob("*.toml")):
-        for f in tomllib.loads(path.read_text()).get("fact", []):
-            if re.search(r"\bdrowned\b|\bdrowning\b|\bdied\b|\bdeath", f["text"], re.I):
-                assert f.get("warning"), f'{path.name}: "{f["text"][:60]}" needs warning = "a few words", shown on the place\'s card (choose/)'
-
-
-def test_warning_is_for_a_confirmed_fact_on_getting_in(tmp_path):
-    from datetime import date
-    fact = {"topic": "entry", "text": "Someone drowned here.", "warning": "Someone drowned here", "status": "confirmed", "source": "https://example.org/", "source_name": "A council"}
-    raw = {"checked": date(2026, 12, 25), "how": "desk", "fact": [fact]}
-    assert guides.parse_guide(raw, "x", tmp_path, date(2026, 12, 26))["facts"][0]["warning"] == "Someone drowned here"
-    with pytest.raises(guides.GuideError):
-        guides.parse_guide({**raw, "fact": [{**fact, "topic": "parking"}]}, "x", tmp_path, date(2026, 12, 26))
-    with pytest.raises(guides.GuideError):
-        guides.parse_guide({**raw, "fact": [{**fact, "warning": "x" * 61}]}, "x", tmp_path, date(2026, 12, 26))

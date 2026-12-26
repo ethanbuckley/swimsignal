@@ -37,7 +37,7 @@ test('the order is distance alone', () => {
 
 test('warnings come worst first, with the reason a place is left out at the top', () => {
   const p = place('x', { off: { [DAYS[0]]: 'closed' }, season: [{ text: 'Open April to October.', source: 'The council' }], flood: [['Flood alert', 'Upper Dale', null]],
-    danger: { short: 'Someone drowned here in 2020', text: 'Long words', source: 'Coroner', link: null }, rating: ['Poor', 2026] });
+    danger: { short: 'Cold, fast water', text: 'Long words', source: 'The council', link: null }, rating: ['Poor', 2026] });
   assert.deepEqual(R.warnings(p, DAYS[0]).map(w => w.kind), ['closed', 'danger', 'flood', 'rating']);
   assert.deepEqual(R.warnings(p, DAYS[1]).map(w => w.kind), ['danger', 'flood', 'rating', 'terms'], 'in season the same words are its terms');
 });
@@ -101,4 +101,11 @@ test('after midnight, before the next build, the new day takes the level it has 
   assert.deepEqual(at('2026-12-27T20:00:00Z').levels, { [DAYS[0]]: 'high', ...Object.fromEntries(DAYS.slice(1).map(x => [x, 'low'])) });
   const next = at('2026-12-28T00:30:00Z'); assert.equal(next.levels[DAYS[1]], 'high'); assert.equal(next.why[DAYS[1]], 'running now'); assert.equal(next.levels[DAYS[2]], 'low');
   assert.equal(L.today(), DAYS[0], 'the day is put back');
+});
+
+test('a danger the guide names goes on the card, and nothing else of a guide does', () => {
+  const guide = { facts: [{ topic: 'entry', text: 'The council warns of strong currents.', danger: 'Strong currents near here.', source: 'https://example.org/', source_name: 'The council' }, { topic: 'water', text: 'Cold.' }] };
+  const d = chooseData(site([spot('river', { guide })]));
+  assert.equal(d.places[0].danger.short, 'Strong currents near here.'); assert.equal(d.places[0].danger.link, 'https://example.org/');
+  assert.equal(chooseData(site([spot('river')])).places[0].danger, undefined);
 });

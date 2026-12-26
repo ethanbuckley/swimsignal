@@ -73,8 +73,8 @@ function chooseData(site, rules = {}) {
     if (s.flood_alerts && s.flood_alerts.length) p.flood = s.flood_alerts.map(a => [a.severity, a.area, https(a.url)]);
     if (s.season && Array.isArray(s.season.says)) p.season = s.season.says.map(x => ({ text: x.text, source: x.source || null }));
     const detail = s.detail_file && !String(s.detail_file).includes('..') ? may(path.join('data', s.detail_file)) : null;
-    const died = ((detail && detail.guide && detail.guide.facts) || s.guide && s.guide.facts || []).find(f => f.warning);
-    if (died) p.danger = { short: died.warning, text: died.text, source: died.source_name || null, link: https(died.source) };
+    const named = ((detail && detail.guide && detail.guide.facts) || s.guide && s.guide.facts || []).find(f => f.danger);   // a danger in the water the guide names
+    if (named) p.danger = { short: named.danger, text: named.text, source: named.source_name || null, link: https(named.source) };
 
     const r = s.river_state;
     if (r) { const river = Object.fromEntries((r.ahead || []).map(a => [a.day, a.band]).filter(x => days.includes(x[0]) && BANDS.includes(x[1])));

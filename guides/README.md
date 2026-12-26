@@ -100,9 +100,6 @@ next opening day is not known, write `closed = "from 2026-09-28"`: the place sta
 recheck each of these in early spring. `terms = true`, on a confirmed `hours` or `rules` fact, marks who may swim or only when (members,
 women, booked sessions). It hides nothing: Plan prints the words beside the place.
 
-`warning = "A man drowned at the falls in July 2020"` goes on a confirmed `entry` fact that tells of a death, in 60 characters or
-fewer. It is what "Choose where to swim" puts on the place's card; the fact's own words are on the place's page as before.
-
 `transport` is getting there without a car: a rail or bus operator's own page, or a council's or transport authority's
 timetable. Say what the page says (the station, the route, the usual journey time) and, as for parking, whether it
 names the swim spot; most do not. A journey planner such as Traveline is a link, not a source: it computes a

@@ -205,7 +205,7 @@ def parse_guide(raw: dict, spot_id: str, photos_dir: Path, today: date | None = 
         what = f"fact {i}"
         if not isinstance(f, dict):
             raise GuideError(f"{what} is not a table")
-        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon", "no_paddling", "closed", "terms", "warning"}, what)
+        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon", "no_paddling", "closed", "terms"}, what)
         if f.get("topic") not in TOPICS:
             raise GuideError(f"{what}: topic must be one of {', '.join(TOPICS)}, not {f.get('topic')!r}")
         fact = {"topic": f["topic"], "text": _text(f.get("text"), f"{what}: text", MAX_TEXT), **_provenance(f, what, today)}
@@ -223,10 +223,6 @@ def parse_guide(raw: dict, spot_id: str, photos_dir: Path, today: date | None = 
             if f["terms"] is not True or f["topic"] not in ("hours", "rules") or fact["status"] != "confirmed":
                 raise GuideError(f"{what}: terms is true, on a confirmed fact whose topic is hours or rules, or left out")
             fact["terms"] = True
-        if "warning" in f:   # someone has died here: the fact in a few words, for a card with no room for all of it (choose/)
-            if f["topic"] != "entry" or fact["status"] != "confirmed":
-                raise GuideError(f"{what}: warning goes on a confirmed fact whose topic is entry")
-            fact["warning"] = _text(f["warning"], f"{what}: warning", MAX_LABEL)
         if ("lat" in f) != ("lon" in f):
             raise GuideError(f"{what}: give both lat and lon, or neither")
         if "lat" in f:
