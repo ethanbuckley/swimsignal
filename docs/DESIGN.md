@@ -10852,3 +10852,18 @@ been removed on 13 January, 30 days after the list was last read.
   shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
   older sentence, "could not be read for this build".
 - **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## A spill whose monitor went offline still counts, and the page says so (25 December 2026)
+
+A monitor that went offline during a spill gave no end, so the spill left right now's level at the next build. At Devil's
+Bridge on 25 December that left the page on moderate where the site's own rule gives high (docs/OFFLINE-SPILLS-2026-12.md).
+
+- **It counts as ending when it was last known to be running, then for 48 hours after its water has passed** (**new** for these;
+  **already decided** for every other spill). It cannot hold a level up for as long as the monitor stays offline.
+- **"Monitor offline. It went offline during a spill that began 00:26 GMT on 25 Dec."** (**new**) on the overflow. If the
+  monitor is back: "Not discharging. No end was given for the spill that began ...".
+- **"1 spill upstream has no reported end, so it may have run on unseen. It still counts here."** (**new**) with the count of
+  overflows. It is not counted among the spills that ended or the monitors that report.
+- **River pages list a spill in the last 48 hours at a monitor that is offline now** (**new**); they left it out before.
+- **A beach's page counts it too, among the overflows that reported a spill, and says "reported a spill that began 12:05 on 25
+  Dec. When it stopped is not known"** (**new**). Meols said "None reported" on 25 December.
