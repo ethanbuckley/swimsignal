@@ -10862,3 +10862,11 @@ Behind `DIPCAST_WEBCAMS`, off: [WEBCAMS-2026-12.md](WEBCAMS-2026-12.md).
 - **A link only** (**already decided**, rule 8): no picture or player of anyone else's on our pages.
 - **"No picture" after one failed check, and no row after two or after 21 days without a check** (**new**).
 - **"It cannot show pollution"** stands beside every link (**new**), so a clear picture is not read as clean water.
+
+## A lake's year from space (26 December 2026, off until switched on)
+
+The satellite picture on a lake's page becomes a main feature. **New:** a "From space" section above "In the
+water": one wide picture with the place ringed, the clear pictures of the last twelve months, full screen. **Reverses**,
+on those pages only, the 96 px thumbnail in today's conditions, which was too small to read. The pictures stay what
+LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
+[LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).
