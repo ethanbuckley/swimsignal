@@ -10852,3 +10852,13 @@ been removed on 13 January, 30 days after the list was last read.
   shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
   older sentence, "could not be read for this build".
 - **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## A link to a live webcam (26 December 2026)
+
+Behind `DIPCAST_WEBCAMS`, off: [WEBCAMS-2026-12.md](WEBCAMS-2026-12.md).
+
+- **A "Live webcam" row, first under "In the water", at 24 places** (**new**). It names who has the camera, what it shows and
+  the day it last worked. On a lake or river it is on today's page only.
+- **A link only** (**already decided**, rule 8): no picture or player of anyone else's on our pages.
+- **"No picture" after one failed check, and no row after two or after 21 days without a check** (**new**).
+- **"It cannot show pollution"** stands beside every link (**new**), so a clear picture is not read as clean water.
