@@ -310,7 +310,9 @@ def test_every_guide_that_says_paddlers_may_not_go_is_marked_so():
     # Plan a swim suggested Rydal Water for a paddleboard, where its guide says they are not allowed (25 December 2026).
     guides, _ = gd.load_guides(spot_ids())
     closed = {i for i, g in guides.items() if (gd.boat_note(g) or {}).get("no")}
-    assert closed == {"rydal-water", "brothers-water", "bw-ukk2301-36051", "bw-ukf1400-09750", "buttermere", "crummock-water", "loweswater"}
+    assert closed == {"rydal-water", "brothers-water", "bw-ukk2301-36051", "bw-ukf1400-09750", "buttermere", "crummock-water", "loweswater",
+                      # Dartmoor and Exmoor rivers where the park authority gives no permission to canoe (26 December 2026)
+                      "plym-cadover-bridge", "teign-fingle-bridge", "osm-teign-drogo-weir", "osm-blackaton-shilley-pool", "barle-landacre"}
     craft = re.compile(r"(canoe|kayak|paddle-?board|paddled craft|inflatables)[^.;]*\bnot (allowed|permitted)", re.I)
     # Dovedale is never suggested to anyone (local_advice.py). Whitwell Creek's rule is for Sunday mornings in summer.
     said = {i for i, g in guides.items() if any(craft.search(f["text"]) for f in g["facts"])} - {"dove-dovedale", "bw-ukf2208-09701"}
