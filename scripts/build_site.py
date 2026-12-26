@@ -7794,6 +7794,8 @@ def build(refresh: bool = True) -> dict:
     import lake_algae_weather_shadow   # scripts/, beside this file
     health["algae_weather_shadow"] = lake_algae_weather_shadow.log_day(generated, version=__version__) if refresh else {
         "on": config.ALGAE_WEATHER_SHADOW, "no refresh": True}
+    # The same log's chance on the 18 lake pages, May to September (DIPCAST_ALGAE_OUTLOOK=1).
+    health["algae_outlook"] = lake_algae_weather_shadow.attach_outlook(results, generated)
     # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay

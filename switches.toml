@@ -14,6 +14,11 @@
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LIVE_STATUS = "1"
 
+# The algae log's chance for today on the 18 lake pages, May to September: "about 3 in 10" that a check would see some
+# algae. The model passed on 672 checks of 2025-26 (docs/LAKE-ALGAE-WEATHER-2026-12.md); its prospective read is
+# 31 Jan 2028 (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Needs DIPCAST_ALGAE_WEATHER_SHADOW. "1".
+DIPCAST_ALGAE_OUTLOOK = ""
+
 # Each overflow's own spill record (C1 offsets). Passed twice: -1.1% live, -2.6% on September EA. "1" covers every
 # company the read supports; a list of names covers those named (docs/OWN-RECORD-2026-12-switch.md, PR #965).
 # Changes model_version, so live scores split at that date.
