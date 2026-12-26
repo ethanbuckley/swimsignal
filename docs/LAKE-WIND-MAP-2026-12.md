@@ -11,7 +11,7 @@ and what lies upwind of each part, for the wind at the hour picked above.
 
 ## What it does not say
 
-It gives no wind speed for a part of the lake, no wave height, no shelter figure and no verdict on a swim. The two
+It gives no wind speed for a part of the lake, no wave height, no shelter figure and no verdict on a swim. Since [calmer water](LAKE-CALMER-WATER-2026-12.md), some lakes have a third view that compares parts of the lake with each other. The two
 shapes stay apart, because nothing shows that a figure made from both would hold. The page says that little water upwind does
 not mean shelter or safety: hills can speed the wind up, and wind off the land pushes floats away from the shore.
 Neither shape has been checked as a guide to the wind at a shore.

@@ -493,6 +493,12 @@ These should remain discoverable but do not need “rescuing” as rejected mode
 | Closed [#208 side-arm](https://github.com/ethanbuckley/swimsignal/pull/208), [#219 catchment position](https://github.com/ethanbuckley/swimsignal/pull/219) | #208's successors are recorded above. #219 disagreed with settled positions in 6 of 16 decisive cases, against at most 2 allowed: a substantial correctness problem, not a tiny scientific near miss. Keep its branch `claude/overflow-catchments` and `docs/OVERFLOW-CATCHMENTS-2026-10.md` discoverable for independent source checking; do not deploy its automatic move rule |
 | [Swimmer testing](SWIMMER_TESTING.md), [current comprehension protocol](COMPREHENSION-TEST-2026-10.md), [task 3b wording](CLEAR-TIME-WORDING-2026-11.md) | Earlier plan superseded by current sessions; task 3b added by #465. User-comprehension evidence is still needed; merged materials are not completed sessions |
 
+## Lake wind from radar (26 December 2026)
+
+| Records | Stage, next step |
+|---|---|
+| [Likely calmer water](LAKE-CALMER-WATER-2026-12.md) | Passed its stated radar checks for water upwind and each lake's own record. In a draft pull request, not live. Next: the owner's decision, then a check from the water. |
+
 ## How we know this recovery worked
 
 1. SAT-OBS has a reproducible export/manifest PR and LABS has an integrated, discoverable observation feature.
