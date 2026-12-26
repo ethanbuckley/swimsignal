@@ -24,9 +24,19 @@ test('the line says how long the lake has been hidden, and that an older picture
   assert.strictEqual(L.status({ ...data, since: null }, 1), 'The newest clear picture we hold.');
 });
 
+test('the clearest recent picture comes first, the newest among near equals', () => {
+  const g = (date, clear) => ({ ...f(date), clear });
+  const frames = [g('2026-06-25', 1), g('2026-11-12', 0.91), g('2026-12-19', 0.78)];
+  assert.strictEqual(L.lead(frames, '2026-12-26'), 1);
+  assert.strictEqual(L.lead([g('2026-11-12', 0.91), g('2026-12-19', 0.9)], '2026-12-26'), 1);
+  assert.strictEqual(L.lead(frames, '2027-06-01'), 2);
+  const data = L.read({ frames }, 'p', '2026-12-26');
+  assert.strictEqual(L.status(data, 1), 'The clearest recent picture. The newest clear view of the lake is from 19 December.');
+});
+
 test('the words claim nothing about the water', () => {
   const words = fs.readFileSync(FILE, 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   assert.doesNotMatch(words, /algae (is )?(likely|unlikely)|\bno algae\b|looks (clean|safe)/i);
-  assert.match(words, /None shows whether the water is clean or safe to swim in\./);
+  assert.match(words, /None shows whether the water is clean, free of algae or safe to swim in\./);
   assert.match(words, /it cannot show sewage, bacteria or algae, or say whether it is safe to swim\./);
 });

@@ -14,24 +14,32 @@ const LakeSpace = (() => {
     return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 61 ? `${n} days ago` : `${Math.round(n / 30.4)} months ago`; };
 
   // The file as the page uses it: only what has a date and a well-formed name, oldest first. null if nothing is left.
-  function read(doc, id) {
+  // The picture shown first: of those from the last 60 days, the one with most of the frame clear of cloud (the newest
+  // of any within a hair of each other). With none that recent, the newest.
+  function lead(frames, today) {
+    const near = frames.map((f, i) => [i, f.clear || 0]).filter(([i]) => (noon(today) - noon(frames[i].date)) / 864e5 <= 60);
+    const best = Math.max(...near.map(x => x[1]));
+    return near.length ? near.filter(x => x[1] >= best - .03).pop()[0] : frames.length - 1;
+  }
+  function read(doc, id, today) {
     const frames = ((doc || {}).frames || []).filter(f => f && DATE.test(f.date) && FILE.test(f.img) && FILE.test(f.thumb) && f.w > 0 && f.h > 0)
       .sort((a, b) => a.date.localeCompare(b.date));
     if (!frames.length) return null;
     const m = ((doc.spots || {})[id] || null);
-    return { frames, mark: Array.isArray(m) && m.every(v => v >= 0 && v <= 1) ? m : null,
+    return { frames, lead: today ? lead(frames, today) : frames.length - 1, mark: Array.isArray(m) && m.every(v => v >= 0 && v <= 1) ? m : null,
       since: Number.isInteger(doc.passes_since) ? doc.passes_since : null };
   }
   // What the line under the picture says. The newest picture says how long the lake has been hidden; an older one says
-  // that it is older. Neither says why in more words than the read knows.
+  // that it is older, and why it came first if it did. Neither says why in more words than the read knows.
   function status(data, k) {
     const newest = data.frames[data.frames.length - 1];
+    if (k < data.frames.length - 1 && k === data.lead) return `The clearest recent picture. The newest clear view of the lake is from ${day(newest.date)}.`;
     if (k < data.frames.length - 1) return `An older picture. The newest clear one is from ${day(newest.date)}.`;
     if (data.since === null) return 'The newest clear picture we hold.';
     if (data.since === 0) return 'The newest clear picture. The satellite has not passed since.';
     return `The newest clear picture. The satellite has passed on ${data.since} ${data.since === 1 ? 'day' : 'days'} since, with no clear view of the lake.`;
   }
-  const HOW = 'Sentinel-2 satellites pass over most days of the week here, and cloud hides the lake on most of them. We keep one picture a month, where the lake was clear and most of the land round it was too, and the newest picture with the lake clear. A month with no such picture is left out. The colours are lightened so that dull winter days can be seen. Colour in a picture is not a test of the water: it cannot show sewage, bacteria or algae, or say whether it is safe to swim.';
+  const HOW = 'Sentinel-2 satellites pass over most days of the week here, and cloud hides the lake on most of them. We keep one picture a month, where the lake was clear and most of the land round it was too, and the newest picture with the lake clear. The one shown first is the clearest from the last two months. A month with no such picture is left out. The colours are lightened so that dull winter days can be seen. Colour in a picture is not a test of the water: it cannot show sewage, bacteria or algae, or say whether it is safe to swim.';
 
   const slot = s => s && s.kind === 'lake' && PATH.test(s.lake_space || '') ? `<section class="ls" data-ls="${esc(s.lake_space)}" aria-labelledby="ls-h">
       <h2 id="ls-h">From space</h2>
@@ -50,7 +58,7 @@ const LakeSpace = (() => {
         <p class="ls-status" aria-live="polite"></p>
         ${n > 1 ? `<div class="ls-head"><h3>Through the year</h3><button type="button" class="ls-play" aria-pressed="false">Play</button></div>
         <ul class="ls-strip">${data.frames.map((f, i) => `<li><button type="button" data-i="${i}" aria-pressed="false" aria-label="${esc(long(f.date))}"><img src="${base}${f.thumb}" width="176" height="${Math.round(176 * f.h / f.w)}" alt="" loading="lazy" decoding="async"><span>${esc(said(f.date, { day: 'numeric', month: 'short' }))}</span></button></li>`).join('')}</ul>` : ''}
-        <p class="ls-note">Each picture shows one day. None shows whether the water is clean or safe to swim in.</p>
+        <p class="ls-note">Each picture shows one day. None shows whether the water is clean, free of algae or safe to swim in.</p>
         <details class="ls-how"><summary>How we know</summary><p>${HOW}</p></details>
         <p class="ls-credit"></p>
       </div></div>
@@ -58,7 +66,7 @@ const LakeSpace = (() => {
 
     const $ = q => el.querySelector(q), stage = $('.ls-stage'), over = $('.ls-over'), under = $('.ls-under'), mark = $('.ls-mark');
     const strip = $('.ls-strip'), play = $('.ls-play'), dialog = $('.ls-dialog');
-    let at = n - 1, timer = null;
+    let at = data.lead, timer = null;
     const alt = f => `Satellite picture of ${name} and the land round it, ${long(f.date)}.`;
     // The stage may be narrower than the picture's shape (a phone): the picture then fills it, held so this place stays
     // in view, and the ring goes where the place has landed.
@@ -85,7 +93,7 @@ const LakeSpace = (() => {
     const stop = () => { if (timer) clearInterval(timer); timer = null; if (play) { play.textContent = 'Play'; play.setAttribute('aria-pressed', 'false'); } };
     if (play) play.addEventListener('click', () => {
       if (timer) return stop();
-      play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); show(at === n - 1 ? 0 : at + 1);
+      play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); show(at === n - 1 || at === data.lead ? 0 : at + 1);
       timer = setInterval(() => { if (!el.isConnected) return stop(); show((at + 1) % n); if (at === n - 1) stop(); }, 1400);
     });
     el.addEventListener('click', e => {
@@ -114,7 +122,7 @@ const LakeSpace = (() => {
     const go = () => {
       el.dataset.ready = '1';
       fetch(el.dataset.ls).then(r => (r.ok ? r.json() : null)).then(doc => {
-        const data = read(doc, s.id);
+        const data = read(doc, s.id, today);
         if (!data) return void (el.hidden = true);
         draw(el, data, s.name, today);
       }).catch(() => { el.hidden = true; });
@@ -123,7 +131,7 @@ const LakeSpace = (() => {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '600px 0px' });
     io.observe(el);
   }
-  return { slot, mount, read, status, ago };
+  return { slot, mount, read, lead, status, ago };
 })();
 if (typeof window !== 'undefined') window.LakeSpace = LakeSpace;
 if (typeof module !== 'undefined') module.exports = LakeSpace;

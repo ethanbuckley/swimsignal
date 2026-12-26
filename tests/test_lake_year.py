@@ -93,3 +93,26 @@ def test_a_failed_read_does_not_stop_the_build(tmp_path, monkeypatch):
 
     got = b.attach_lake_space([], tmp_path, read=read)
     assert got["on"] and "no network" in got["error"]
+
+
+def test_a_half_read_lake_is_not_shown_and_keeps_its_pictures(tmp_path, monkeypatch):
+    import geopandas as gpd
+    from shapely.geometry import box
+
+    class Net:
+        def summary(self):
+            return {}
+
+    def half(cogs, lake, items, outline, today, img_dir, wb, until=None):
+        img_dir.mkdir(parents=True, exist_ok=True)
+        for n in ("A.webp", "A-s.webp"):
+            (img_dir / n).write_bytes(b"x")
+        lake["months"] = {"2026-12": {"date": "2026-12-19", "img": "A.webp", "thumb": "A-s.webp"}}
+        raise OSError("connection dropped")
+
+    monkeypatch.setattr(y.sv, "search", lambda *a: [])
+    monkeypatch.setattr(y, "read_lake", half)
+    polys = gpd.GeoDataFrame(geometry=[box(330000, 490000, 331000, 491000)], index=["W1"], crs=27700)
+    got = y.read_day(date(2026, 12, 26), tmp_path, net=Net(), lakes=(polys, {"p": "W1"}))
+    assert got["lakes"] == {} and "connection dropped" in got["stopped"]
+    assert (tmp_path / "img" / "A.webp").is_file() and (tmp_path / "lakes.json").is_file()

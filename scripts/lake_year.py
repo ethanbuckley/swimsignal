@@ -17,6 +17,7 @@ import json
 import logging
 import math
 import sys
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -46,6 +47,7 @@ QUALITY, THUMB_QUALITY = 74, 70
 TILE_M = 109_800.0           # a Sentinel-2 tile's side
 MAX_REQUESTS, MAX_BYTES = 1500, 300 * 1024**2
 LEDGER_DAYS = 14
+MAX_SECONDS = 240            # the read is inside the site build: no new scene is started after this long
 
 
 def months_back(today: date, n: int = MONTHS) -> list[str]:
@@ -149,8 +151,10 @@ def _order(it: dict):
     return (it["properties"].get("eo:cloud_cover") or 0, it["properties"]["datetime"], it["id"])
 
 
-def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, img_dir: Path, wb: str) -> None:
-    """Fill what one lake lacks. `lake` is kept from day to day and changed in place, so a cap loses nothing."""
+def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, img_dir: Path, wb: str,
+              until: float | None = None) -> None:
+    """Fill what one lake lacks. `lake` is kept from day to day and changed in place, so a cap loses nothing.
+    `complete` is set once every month has had its turn: the page shows nothing of a lake before that."""
     frame = lake.get("frame") or choose_frame(items, outline_27700)
     if frame is None:
         return
@@ -168,12 +172,17 @@ def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, i
                 return old["pic"] if old["frame"] >= need_frame else None
             if old["lake"] < sv.CLEAR_SHARE or old["frame"] < need_frame or old.get("refused"):
                 return None
+        if until is not None and time.monotonic() > until:
+            from net import CapReached
+            raise CapReached(f"time budget ({MAX_SECONDS} s)")
         got = read_scene(cogs, it, frame, outline_27700)
         scl = got.pop("scl")
         rec = got | {"date": it["properties"]["datetime"][:10]}
         pic = None
         if rec["n"] >= sv.MIN_INSIDE and rec["lake"] >= sv.CLEAR_SHARE and rec["frame"] >= need_frame:
             pic = picture(cogs, it, frame, outline_27700, scl, img_dir, wb)
+            if pic:
+                pic["clear"] = rec["frame"]   # the share of the whole frame clear: which recent picture to show first
             rec |= {"pic": pic} if pic else {"refused": True}
         tried[it["id"]] = rec
         return pic
@@ -203,6 +212,7 @@ def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, i
                 break
     for m in [m for m in months if m not in wanted]:
         del months[m]
+    lake["complete"] = True
     old = (today - timedelta(days=400)).isoformat()
     lake["tried"] = {k: v for k, v in tried.items() if v["date"] >= old}
 
@@ -232,6 +242,7 @@ def read_day(today: date, folder: Path, net=None, lakes=None) -> dict:
     net = net or sv.capped(folder / f"ledger-{today.isoformat()}.jsonl", MAX_REQUESTS, MAX_BYTES)
     polys_ll = polys.to_crs(4326).geometry
     stopped, items = None, []
+    until = time.monotonic() + MAX_SECONDS
     try:
         first = date.fromisoformat(months_back(today)[-1] + "-01")
         items = sv.search(net, first.isoformat(), today.isoformat(), sv.search_area(polys_ll, {}, False))
@@ -239,14 +250,17 @@ def read_day(today: date, folder: Path, net=None, lakes=None) -> dict:
         # lakes with the fewest pictures first, so a first fill gives every lake something before any lake everything
         for wb in sorted(polys.index, key=lambda w: (len(frames_of(keep.get(w, {}))), w)):
             here = [i for i in items if sv.holds(i, polys_ll[wb])]
-            read_lake(cogs, keep.setdefault(wb, {}), here, polys.geometry[wb], today, img_dir, wb)
+            read_lake(cogs, keep.setdefault(wb, {}), here, polys.geometry[wb], today, img_dir, wb, until)
     except (CapReached, Stop) as e:
         stopped = str(e)[:300]
+    except Exception as e:  # noqa: BLE001 - a dropped connection or a bad file: keep what was read, and no retry today
+        log.warning("lake year from space: %s", e)
+        stopped = f"{type(e).__name__}: {e}"[:300]
     out = {}
     for wb in polys.index:
         lake = keep.get(wb, {})
         shown = frames_of(lake)
-        if not shown:
+        if not shown or not lake.get("complete"):
             continue
         newest = shown[-1]["date"]
         dates = {i["properties"]["datetime"][:10] for i in items if sv.holds(i, polys_ll[wb])}
@@ -256,7 +270,7 @@ def read_day(today: date, folder: Path, net=None, lakes=None) -> dict:
                    # (nor if the newest picture is older than the days every pass was looked at)
                    "passes_since": None if stopped or (today - date.fromisoformat(newest)).days > LOOK_BACK_DAYS
                    else len({d for d in dates if d > newest})}
-    named = {f[k] for lake in out.values() for f in lake["frames"] for k in ("img", "thumb")}
+    named = {f[k] for lake in keep.values() for f in frames_of(lake) for k in ("img", "thumb")}   # half-read lakes too
     for f in img_dir.glob("*.webp") if img_dir.is_dir() else []:
         if f.name not in named:
             f.unlink()

@@ -8,11 +8,13 @@ off.
 A section, **From space**, above "In the water" on a lake place's page:
 
 - One wide picture of the lake and the land round it, with the place ringed and the date over it.
-- The newest picture with the lake clear is shown first. The line under it counts the days the satellite has passed
-  since with no clear view. An older picture says that it is older and names the newest date.
+- The picture shown first is the clearest from the last 60 days (most of the frame clear of cloud), dated. If it is
+  not the newest, the line under it names the newest date. The newest picture's line counts the days the satellite has
+  passed since with no clear view. A newest picture through broken cloud is often hard to make out.
+- A lake shows nothing until all twelve months have had their turn; until then its page is as before.
 - The clear pictures of the last twelve months, one a month, to pick from or play.
 - Full screen, with a zoom.
-- The words: "Each picture shows one day. None shows whether the water is clean or safe to swim in."
+- The words: "Each picture shows one day. None shows whether the water is clean, free of algae or safe to swim in."
 
 The small thumbnail in today's conditions goes on the pages that have this section. The "often appears green" line
 (LAKE-SATVIEW, amendment 2) is unchanged.
@@ -31,20 +33,21 @@ Nothing is measured from the pictures and no algae, chlorophyll or safety word i
 - A picture is refused if the lake looks bright (haze, fog, cloud or ice), as in LAKE-SATVIEW amendment 1.
 - Colour: lightened so that the clear ground's 95th percentile reaches 205 (at most 3.2 times), with a gentle curve.
   One factor a pixel for red, green and blue, so no hue changes.
-- Caps: 1,500 requests and 300 MB a day, on its own ledger. A first fill goes on over several days.
+- Caps: 1,500 requests, 300 MB and 240 s a day, on its own ledger. A 429, a 5xx or any other failure stops the read
+  for that day with nothing retried. A first fill goes on over several days.
 
 ## Measured, 26 December 2026
 
-Three lakes (both Windermere basins and Derwent Water), twelve months, cold: 322 requests, 243 MB. Pictures 80 to
-370 KB each, thumbnails 5 to 8 KB. 10 or 11 pictures a lake. No February picture passed for either Windermere basin.
-The other 14 lakes have not been read. At about 80 MB a lake a first fill of 17 lakes is about 1.4 GB, so about five
-days at the cap (an estimate from three large lakes; small lakes should need less).
+All 17 lakes, twelve months, from nothing: four runs at the daily cap (about 2 minutes each from the development
+container, three at 300 MB and one of 100 MB), 1,642 requests, about 1.06 GB, no refusal from the provider. So a first
+fill takes four days of builds, a few lakes a day (4, 9, 14 then 17 lakes shown). 336 files, 19 MB. 7 to 12 pictures
+a lake.
 
 ## Not checked
 
-Safari or a real phone, a screen reader, a build on the Actions runner with the switch on, and how a swimmer reads it.
-Summer pictures of other lakes may show green or turbid water that a reader takes for algae.
+A real iPhone, a screen reader, and how a swimmer reads it. Summer pictures of Rutland Water and Frensham Great Pond
+show water that looks green, which a reader could take for algae; the words under the pictures say they do not show it.
 
 ## Switching it on
 
-Set `DIPCAST_LAKE_SPACE = "1"` in `switches.toml` in its own PR. Off again: `""`.
+`DIPCAST_LAKE_SPACE = "1"` in `switches.toml`, in its own PR (26 December, on the owner's yes). Off again: `""`.
