@@ -2247,7 +2247,7 @@ function kindLine(s) {
   const lake = s.kind === 'lake' && !/\b(water|mere|tarn|lake|loch|pond|reservoir|llyn)\b/i.test(s.name + ' ' + (s.river || ''));
   return [s.river, lake ? 'Lake' : '', s.area, s.source === 'designated' ? 'Designated bathing water' : ''].filter(Boolean).join(' · ');
 }
-// Under it, or alone, the deaths in the water the place's guide gives (guides.py, danger_note), so that a phone shows them
+// Under it, or alone, the dangers in the water the place's guide gives (guides.py, danger_note), so that a phone shows them
 // without a tap. They are no advice or rule, so they change no level, suggestion or count.
 function officialHtml(o, danger) {
   const d = Array.isArray(danger) ? danger : [];

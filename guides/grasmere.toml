@@ -3,15 +3,14 @@
 checked = 2026-10-03
 how = "desk"
 
-# The warning below was read on 25 December 2026.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A 19-year-old man died after he got into difficulty in the water at Grasmere lake on 8 August 2026. The police page does not say where on the lake."
-danger = "A 19-year-old man died after he got into difficulty in this lake on 8 August 2026."
+text = "The park authority's swimming page warns of cold water shock, and of rocks and other hazards under the water that you cannot see. This is its advice for the lakes; it does not single out Grasmere."
+danger = "The park authority warns of cold water and hidden rocks in the lakes."
 status = "confirmed"
-source = "https://traffic.cumbria.police.uk/news/appeal-for-witnesses-after-incident-at-grasmere"
-source_name = "Cumbria Police"
-source_date = "2026-08"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "parking"

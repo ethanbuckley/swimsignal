@@ -20,11 +20,11 @@ source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 360, with all metadata removed."
 
-# The warning was read on 25 December 2026.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A man who could not swim drowned at Linton Falls on 31 July 2020 after he jumped in. The coroner said the steep banks and rocks give no ready way to safety, and that nobody there seemed to know of any safety warnings. The report lists hidden dangers: cold water, the speed of the water and objects under it."
-danger = "A man who could not swim drowned here on 31 July 2020 after he jumped in."
+text = "A coroner's report says the steep banks and rocks give no ready way to safety. It lists hidden dangers: cold water, the speed of the water and objects under it."
+danger = "Steep banks and rocks make it hard to get out. The water is cold and fast, with objects under it."
 status = "confirmed"
 source = "https://www.judiciary.uk/wp-content/uploads/2021/04/Mohammed-Zeb-2021-0096-Redacted.pdf"
 source_name = "Coroner's report"

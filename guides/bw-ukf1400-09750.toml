@@ -3,16 +3,6 @@
 checked = 2026-10-03
 how = "desk"
 
-# The warning below was read on 25 December 2026.
-[[fact]]
-topic = "entry"
-text = "A 16-year-old boy died after he went into a lake at Colwick Country Park on 30 April 2025. The council asks people not to go into the water unless they are in a supervised open water swimming session."
-danger = "A 16-year-old boy died after he went into a lake at this park on 30 April 2025."
-status = "confirmed"
-source = "https://www.mynottinghamnews.co.uk/?p=20071"
-source_name = "Nottingham City Council"
-source_date = "2025-05"
-
 [[fact]]
 topic = "entry"
 text = "Swimmers get into West Lake from a floating pontoon or a concrete slipway next to the adventure centre. There is no beach, but there is a grassy area around the lake."

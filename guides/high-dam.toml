@@ -3,15 +3,14 @@
 checked = 2026-12-19
 how = "desk"
 
-# The warning below was read on 25 December 2026.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A 17-year-old boy died in High Dam Tarn on 7 April 2026, after police were told someone was in difficulty in the water."
-danger = "A 17-year-old boy died in the water here on 7 April 2026."
+text = "The park authority's swimming page says tarns are generally cooler than lakes and can be very cold even on a hot summer's day. It does not name High Dam."
+danger = "The park authority says tarns can be very cold, even on a hot day."
 status = "confirmed"
-source = "https://www.news.cumbria.police.uk/news/multi-agency-search-at-high-dam-tarn"
-source_name = "Cumbria Police"
-source_date = "2026-04"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
 
 [[fact]]
 topic = "parking"

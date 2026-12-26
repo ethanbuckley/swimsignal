@@ -2,15 +2,14 @@
 checked = 2026-12-23
 how = "desk"
 
-# The warning below was read on 25 December 2026.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A 16-year-old boy died in the water at Balloch Country Park on 23 July 2021."
-danger = "A 16-year-old boy died in the water at Balloch Country Park on 23 July 2021."
+text = "The national park's water safety page says water in lochs can change depth suddenly, sometimes very close to shore, and is very cold even on a hot day. It does not single out Balloch."
+danger = "The national park warns that lochs can drop steeply near the shore, and stay very cold."
 status = "confirmed"
-source = "https://scotland.police.uk/what-s-happening/news/2021/july/statement-on-water-related-incidents-sunday-25-july-2021"
-source_name = "Police Scotland"
-source_date = "2021-07"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+source_name = "National Park Authority"
 
 [[fact]]
 topic = "parking"

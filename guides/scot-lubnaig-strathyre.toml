@@ -2,15 +2,14 @@
 checked = 2026-12-23
 how = "desk"
 
-# The warning below was read on 25 December 2026.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A 34-year-old man died in hospital after he was found unconscious in Loch Lubnaig, by the south car park, on 25 July 2021."
-danger = "A 34-year-old man died after he was found unconscious in this loch, by the south car park, on 25 July 2021."
+text = "The national park's water safety page warns of sudden, steep drops close to shore, and shows Loch Lubnaig as its example."
+danger = "The national park warns of sudden steep drops close to shore here."
 status = "confirmed"
-source = "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/09/Water-safety-issues-.pdf"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
 source_name = "National Park Authority"
-source_date = "2021-09"
 
 [[fact]]
 topic = "parking"

@@ -5195,7 +5195,7 @@ def write_app_data(site: Path, doc: dict) -> int:
                      **({"reach_by_company": by} if (by := reach_by_company(s.get("contributors"))) else {}),
                      **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {}),   # Plan a swim's list, for a boat or a board
                      **({"season": season} if (season := season_note(s.get("guide"))) else {}),   # and when it is closed, or who may swim
-                     **({"danger_note": danger} if (danger := danger_note(s.get("guide"))) else {})})   # deaths in the water, above the forecast
+                     **({"danger_note": danger} if (danger := danger_note(s.get("guide"))) else {})})   # dangers in the water, above the forecast
     # generated_at first: the push Worker reads only the file's first 4 KB for it (push/src/dispatch.js).
     (site / "data" / "spots-lite.json").write_text(json.dumps({"generated_at": doc["generated_at"], **doc, "spots": lite},
                                                               separators=(",", ":"), default=str))
