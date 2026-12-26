@@ -533,13 +533,27 @@ def merge_history(keep: pd.DataFrame) -> pd.DataFrame:
     return keep.drop_duplicates(subset=key, keep="last").drop(columns="_day")
 
 
+def last_seen_spilling(live: pd.DataFrame, history: pd.DataFrame) -> pd.Series:
+    """For each row of `live`, the last poll that saw its latest spill discharging: the newest `fetched_at` among the
+    site's status 1 rows in `history` (merge_history) at or after the row's event start. Missing where no poll did,
+    or where the row has no event start. transport.spill_end reads it for a spill whose monitor went offline before
+    the feed gave an end. Not `status_start`: United Utilities stamps a new one each time a monitor drops out or
+    comes back, so a spill from months ago would look recent."""
+    start = pd.to_datetime(live["latest_event_start"], utc=True)
+    on = history.loc[pd.to_numeric(history["status"], errors="coerce").eq(1), ["site_id", "fetched_at"]]
+    newest = pd.to_datetime(on["fetched_at"], utc=True).groupby(on["site_id"]).max()
+    seen = pd.Series(newest.reindex(live["site_id"]).to_numpy(), index=live.index)
+    seen = pd.to_datetime(seen, utc=True).astype("datetime64[ns, UTC]")
+    return seen.where(seen >= start)
+
+
 def save_live(df: pd.DataFrame, expected: dict[str, float] | None = None) -> None:
     """Store a poll (fetch_live). `expected` is expected_rows, worked out from the poll log
     before this poll is added to it when not given."""
     prev_path = config.state_read("live_latest.parquet")
     previous = pd.read_parquet(prev_path) if prev_path.exists() else None
     expected = expected_rows() if expected is None else expected
-    write_parquet(carry_forward(df, previous, expected=expected), config.state_write("live_latest.parquet"))
+    latest = carry_forward(df, previous, expected=expected)
     hist_read = config.state_read("live_history.parquet")
     keep = df[["site_id", "company", "status", "status_start", "latest_event_start",
                "latest_event_end", "fetched_at"]].copy()
@@ -549,7 +563,10 @@ def save_live(df: pd.DataFrame, expected: dict[str, float] | None = None) -> Non
         if FIRST_SEEN not in old:   # a file from before the column: when those rows were first seen is not known
             old[FIRST_SEEN] = pd.Series(pd.NaT, index=old.index, dtype="datetime64[ns, UTC]")
         keep = pd.concat([old, keep], ignore_index=True)
-    write_parquet(merge_history(keep), config.state_write("live_history.parquet"))
+    history = merge_history(keep)
+    latest["last_seen_spilling"] = last_seen_spilling(latest, history)
+    write_parquet(latest, config.state_write("live_latest.parquet"))
+    write_parquet(history, config.state_write("live_history.parquet"))
     update_coverage(df)
     log_poll(df)
 

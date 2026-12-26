@@ -262,6 +262,9 @@ def bs(monkeypatch, tmp_path):
     from dipcast import reviews
     for k in [k for k in __import__("os").environ if k.startswith("DIPCAST_")]:
         monkeypatch.delenv(k)
+    # conftest.py's two, just cleared: without them each run asked the EA for rain readings and Cefas for wave readings.
+    monkeypatch.setenv("DIPCAST_BEACH_GAUGES", "off")
+    monkeypatch.setenv("DIPCAST_WAVENET", "off")
     monkeypatch.setattr(build_site, "_overflows", lambda: None)   # the river network is not in the repository
     monkeypatch.setattr(reviews, "CACHE", tmp_path / "reviews-cache")
     return build_site

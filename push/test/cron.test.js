@@ -179,11 +179,84 @@ test('a spot going from high to very high alerts, as a water rated poor can rise
   await t.run(alertsJson(T3, [spot('a', 2)]));
   await t.run(alertsJson(T4, [spot('a', 3)]));
   assert.equal(t.pushes.length, 1, 'back to very high the same day');
-  // Told of high this morning: very high within 20 hours is not told again, at most once a day for each.
+  // Told of high this morning, very high within 20 hours, in a build whose pages do not promise a second alert.
   const u = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
   await u.run(alertsJson(T2, [spot('a', 2)]));
   await u.run(alertsJson(T3, [spot('a', 3)]));
   assert.equal(u.pushes.length, 1);
+});
+
+// A second alert when a spot told of as high goes to very high within 20 hours (alerts.json `worse_alerts`).
+// Ranks one build after another, `gap` apart, for one subscriber; what was pushed at each step, as titles and tags.
+async function steps(ranks, { gap = 30 * 60e3, state = { generated_at: T1, ranks: { a: 1 } }, users = { ann: ['a'] }, flag = true } = {}) {
+  const t = await setup({ state, users });
+  const said = [];
+  for (const rank of ranks) {
+    const at = new Date(t.now()).toISOString(), before = t.pushes.length;
+    const build = { ...alertsJson(at, [rank === null ? ['a', { name: 'Spot a', rank: -1, level: null }] : spot('a', rank)]), ...(flag ? { worse_alerts: true } : {}) };
+    await t.stage(build); await t.stage(build);   // found, then sent
+    said.push(t.pushes.slice(before).map((p) => p.payload.tag.replace(at, 'NOW')));
+    t.advance(gap);
+  }
+  return { said, t };
+}
+const FIRST = ['dipspot-a'], SECOND = ['dipspot-a-wNOW'], NONE = [];
+
+test('high, then very high the same day: a second alert, with a tag of its own so that the phone sounds', async () => {
+  assert.deepEqual((await steps([2, 3])).said, [FIRST, SECOND]);
+  assert.deepEqual((await steps([2, 2, 2, 3])).said, [FIRST, NONE, NONE, SECOND]);
+  assert.deepEqual((await steps([2, null, 3])).said, [FIRST, NONE, SECOND], 'across a build with no level');
+  assert.deepEqual((await steps([2, 1, 3])).said, [FIRST, NONE, SECOND], 'they were only ever told of high');
+  assert.deepEqual((await steps([2, 3], { flag: false })).said, [FIRST, NONE], 'not before the pages say so');
+});
+
+test('a level that goes back and forth sends two alerts at most in 20 hours, whatever the order', async () => {
+  // 38 builds, half an hour apart, are 19 hours. Every pattern of four levels, over and over.
+  for (let n = 0; n < 256; n++) {
+    const pattern = [n & 3, (n >> 2) & 3, (n >> 4) & 3, (n >> 6) & 3];
+    const { said } = await steps(Array.from({ length: 38 }, (_, i) => pattern[i % 4]), { state: { generated_at: T1, ranks: { a: 0 } } });
+    const all = said.flat();
+    assert.ok(all.length <= 2 && all.filter((x) => x === 'dipspot-a').length <= 1, `${pattern}: ${JSON.stringify(all)}`);
+    if (all.length === 2) assert.equal(all[1], 'dipspot-a-wNOW');
+  }
+});
+
+test('the 20 hours start again from the second alert, and the next day is a new day', async () => {
+  const h = 3600e3;
+  // High at 0 h, very high at 19 h, moderate, then very high at 21 h: two hours after the second alert, not told.
+  const { said, t } = await steps([2], { gap: 19 * h });
+  const go = async (rank) => { const at = new Date(t.now()).toISOString(), before = t.pushes.length, build = { ...alertsJson(at, [spot('a', rank)]), worse_alerts: true };
+    await t.stage(build); await t.stage(build); return t.pushes.length - before; };
+  assert.deepEqual(said, [FIRST]);
+  assert.equal(await go(3), 1); t.advance(h);
+  assert.equal(await go(1), 0); t.advance(h);
+  assert.equal(await go(3), 0); t.advance(h);
+  assert.equal(await go(1), 0); t.advance(19 * h);
+  assert.equal(await go(3), 1, 'over 20 hours after the second');
+  t.advance(h);
+  assert.equal(await go(2), 0); t.advance(h);
+  assert.equal(await go(3), 0, 'the first alert today was for very high');
+});
+
+test('an alert sent before the level told of was kept gets no second one', async () => {
+  const state = { generated_at: T1, ranks: { a: 2 }, alerted: { a: '2026-09-30T06:00:00.000Z' } };
+  assert.deepEqual((await steps([3], { state })).said, [NONE]);
+});
+
+test('a second alert is dropped if the spot is back at high before it is sent', async () => {
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 }, alerted: { a: T1 }, told: { a: 2 } }, users: { ann: ['a'] } });
+  const build = (at, rank) => ({ ...alertsJson(at, [spot('a', rank)]), worse_alerts: true });
+  assert.deepEqual((await t.stage(build(T2, 3))).risen, ['a']);
+  await t.stage(build(T3, 2));
+  assert.equal(t.pushes.length, 0);
+});
+
+test('second alerts at several saved spots are one message that says very high', async () => {
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2, b: 2, c: 1 }, alerted: { a: T1, b: T1 }, told: { a: 2, b: 2 } }, users: { ann: ['a', 'b'], bob: ['a', 'c'] } });
+  await t.run({ ...alertsJson(T2, [spot('a', 3, 'Aston'), spot('b', 3, 'Bray'), spot('c', 2, 'Cam')]), worse_alerts: true });
+  const to = Object.fromEntries(t.pushes.map((p) => [p.to, p.payload]));
+  assert.deepEqual(to.ann, { title: '2 of your saved spots are now at very high risk', body: 'Aston, Bray', url: `${SITE}saved/`, tag: `dipspot-saved-w${T2}` });
+  assert.equal(to.bob.title, '2 of your saved spots are at high or very high risk');
 });
 
 test('a spot falling from 3 to 1, or staying high, sends nothing', async () => {
@@ -200,6 +273,36 @@ test('a missing rank counts as no level, and a broken record does not stop the r
   assert.equal(result.sent, 2);
   assert.equal(result.failed, 1);
   assert.equal((await t.kv.get('state', 'json')).ranks.b, -1);
+});
+
+test('a spot that stays high through a build with no level for it is not alerted again', async () => {
+  const none = ['a', { name: 'Spot a', rank: -1, level: null }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [none]));
+  assert.equal((await t.kv.get('state', 'json')).ranks.a, 2);   // the level it last had
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 0);
+});
+
+test('a level that is only a lower limit, for want of rain data, is not a fall', async () => {
+  const part = (rank) => ['a', { ...spot('a', rank)[1], at_least: true }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 2 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [part(1)]));
+  assert.equal((await t.kv.get('state', 'json')).ranks.a, 2);
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 0, 'the rain came back, the level did not rise');
+  // A rise is a rise, even as a lower limit.
+  const up = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
+  await up.run(alertsJson(T2, [part(2)]));
+  assert.equal(up.pushes.length, 1);
+});
+
+test('a rise across a build with no level is still alerted', async () => {
+  const none = ['a', { name: 'Spot a', rank: -1, level: null }];
+  const t = await setup({ state: { generated_at: T1, ranks: { a: 1 } }, users: { ann: ['a'] } });
+  await t.run(alertsJson(T2, [none]));
+  await t.run(alertsJson(T3, [spot('a', 2)]));
+  assert.equal(t.pushes.length, 1);
 });
 
 test('a stored subscription on a host no longer allowed is deleted, not sent to', async () => {

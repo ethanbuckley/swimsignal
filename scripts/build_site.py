@@ -747,8 +747,9 @@ EMAIL_PRIVACY = (
     "to that address until you open the link and press Confirm. A request that is not confirmed is deleted after two "
     "days. When you confirm, the service keeps your address, the identifiers of those spots and the time you "
     "confirmed, and nothing else. It uses them only to email you when one of those spots' forecast reaches high or very "
-    "high risk, at most once a day for each spot. To change the spots, you sign up again; the new list replaces the old "
-    "one when you confirm it.</p>\n"
+    "high risk, at most once a day for each spot, and once more if it goes from high "
+    "to very high risk. To change the spots, you sign up again; the new list replaces the old one when you confirm "
+    "it.</p>\n"
     "<p>The emails contain the forecast and nothing to sell. They carry no tracking: no images, no pixels that report "
     "when you open them, and links that go straight to this site. The basis is your consent: you sign up and confirm, "
     "and you can withdraw it at any time with the unsubscribe link in every email, or the unsubscribe button your "
@@ -5112,7 +5113,7 @@ def write_upstream(site: Path, upstream: dict[str, list[dict]], generated: pd.Ti
     for sid, rows in upstream.items():
         if not rows or not SPOT_ID.fullmatch(str(sid)):
             continue
-        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} for r in rows), key=lambda r: -(r["weight"] or 0.0))
+        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} | {k: r[k] for k in ("no_end_since",) if r.get(k)} for r in rows), key=lambda r: -(r["weight"] or 0.0))
         (out / f"{sid}.json").write_text(json.dumps({"id": sid, "generated_at": generated.isoformat(), "overflows": listed,
                                                      "credits": credits}, separators=(",", ":"), default=iso_or_str))
         n += 1

@@ -29,6 +29,14 @@ def test_back_inside_after_a_spell_above():
     assert f["hours_after_peak"] == 0.5
 
 
+def test_a_reading_at_the_top_is_not_above_it_and_the_first_of_equal_peaks_is_named():
+    f = rr.facts(doc([900, 1000, 1200, 1100, 1200, 1000, 900]))
+    assert f["above_from"] == "2026-12-13T12:30:00Z"      # not 12:15, when it read the top itself
+    assert f["back_at"] == "2026-12-13T13:15:00Z"
+    assert f["peak_at"] == "2026-12-13T12:30:00Z"
+    assert rr.facts(doc([900, 1000, 900]))["ever_above"] is False
+
+
 def test_return_across_missing_readings_is_a_span():
     f = rr.facts(doc([800, 1400, 1100, None, None, 900]))
     assert f["back_gap"] is True

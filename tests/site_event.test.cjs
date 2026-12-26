@@ -106,6 +106,11 @@ test('missing data is never a negative', () => {
   assert.match(noLab.mail, /Lab samples: none in SwimSignal's data\. That is not a sign the water is clean\./);
   const unk = river(); unk.flood_alerts = null;
   assert.match(text(pack({day: '2026-12-15'}, unk).html), /Not checked: the Environment Agency did not answer/);
+  // Alerts in force for other water, or that could not be matched to the venue, are never "none in force".
+  for (const k of ['flood_alerts_other', 'flood_alerts_unmatched']) { const near = {...river(), [k]: 2};
+    for (const said of [text(pack({day: '2026-12-15'}, near).html), pack({day: '2026-12-15'}, near).mail]) {
+      assert.match(said, /2 other alerts or warnings are in force for other water or could not be matched to this spot/);
+      assert.doesNotMatch(said, /None in force|no flood alerts or warnings/); } }
   // A lake's spills whose water crosses the lake: the map's own sentence that it cannot draw them goes in the email too.
   const lake = river(); lake.location = {mode: 'lake'}; lake.kind = 'lake';
   const m = pack({day: '2026-12-15', start: '09:00'}, lake, {replay: LAKE_REPLAY}).mail;

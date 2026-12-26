@@ -21,6 +21,10 @@ if (!src || !out || !root || !root.endsWith('/')) {
 }
 const data = JSON.parse(fs.readFileSync(src, 'utf8'));
 L.setToday(data.generated_at.slice(0, 10));
+// A build that runs across midnight dates its file the new day but starts the spots worked out before midnight on
+// the old one. The pages move those spots to the new day (levels.js, fromDay), so the alerts do too: otherwise a
+// spot's level, headline and next days here were yesterday's until the next build.
+for (const s of data.spots || []) L.fromDay(s, L.today(), L.today());
 const PAGE_ID = /^[A-Za-z0-9_-]+$/;   // the page and build_site.py use the same rule
 // The lowest level of the four days after today and the days that have it, for the weekly note
 // (push/src/weekly.js), in the page's words: "Saturday, low risk", "tomorrow and Sunday, moderate
@@ -71,7 +75,8 @@ for (const s of data.spots) {
   // `official` is an official notice only: a change in it sends a message (push/src/index.js, newAdvice), and local advice,
   // which stands all year, is no news. It still leads `action`, and still stops a "back to low" message.
   const official = EA.eaTodayBrief({ official: s.official }), la = { local_advice: s.local_advice }, local = EA.eaTodayBrief(la) && `${EA.eaTodayLead(la)}: ${EA.eaTodayBrief(la)}`;
-  spots[s.id] = { name: s.name, rank: L.rank(level), level, headline: L.headline(s), action: officialAction(s) || L.levelAction(s), ...(clears ? { clears } : {}),
+  // at_least: rain data is missing for today or tomorrow, so the level may be lower than it would be with it (levels.js).
+  spots[s.id] = { name: s.name, rank: L.rank(level), ...(L.atLeast(s) ? { at_least: true } : {}), level, headline: L.headline(s), action: officialAction(s) || L.levelAction(s), ...(clears ? { clears } : {}),
     ...(official ? { official } : {}), ...(local ? { local_advice: local } : {}), ...(EA.eaTodayRestricts(s) ? { official_restricts: true } : {}),
     url: PAGE_ID.test(s.id) ? `${root}spot/${s.id}/` : `${root}?spot=${encodeURIComponent(s.id)}`, ...(b ? { best: b } : {}),
     ...(L.daily(s) ? { days: daysOf(s) } : {}) };
@@ -83,6 +88,9 @@ for (const s of data.spots) {
 // turned on saved-spot alerts for official advice (spots.json push.advice, DIPCAST_PUSH_ADVICE), so the Worker
 // sends them only in the same build that changes the Alerts tile and the privacy notice to say so.
 fs.writeFileSync(out, JSON.stringify({ generated_at: data.generated_at, ...(data.credits ? { credits: data.credits } : {}),
+  // worse_alerts: this build's pages say that a spot going from high to very high within a day is told of once more, so
+  // the Worker sends that second alert only while they do.
+  worse_alerts: true,
   ...(data.push && data.push.advice === true ? { advice_alerts: true } : {}),
   // clear_alerts: the build turned on "back to low risk" (spots.json push.clears, DIPCAST_PUSH_CLEARS), so the Worker
   // sends one only in the same build that offers it on the page and says it in the privacy notice (push/src/clears.js).

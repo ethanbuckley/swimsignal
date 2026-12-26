@@ -14,6 +14,7 @@ if (!Number.isFinite(at)) throw new Error('spots-lite.json has no readable gener
 L.setToday(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(at)));   // the issue's UK day
 const records = {};
 for (const s of doc.spots || []) {
+  L.fromDay(s, L.today(), L.today());   // a spot worked out before midnight in a build that ran past it, as the page moves it
   const r = S.seenRecord(s, doc.generated_at, at);
   if (!r) continue;
   const { id, at: _, ...rest } = r;   // the id is the key; the moment a reader looked means nothing here

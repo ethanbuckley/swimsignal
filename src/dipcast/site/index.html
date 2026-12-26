@@ -2265,7 +2265,7 @@ function alertsCard() {
   // push needs the Home Screen app, so most visitors there could not have alerts at all.
   // Official advice newly shown at a saved spot sends a notification too, once the build turns it on (DATA.push.advice,
   // DIPCAST_PUSH_ADVICE), in the same build that lets the Worker send them (push/README.md). Email sends no such alert.
-  const what = `${DATA.push && DATA.email ? 'A notification or an email' : DATA.push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
+  const what = `${DATA.push && DATA.email ? 'A notification or an email' : DATA.push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.`
     + (DATA.push && DATA.push.advice ? ` ${DATA.email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
   let h = `<section class="sec tile" aria-labelledby="alerts-h" id="alerts" data-perm="${alertPerm()}"><h2 class="sec-h" id="alerts-h">Alerts</h2><p class="sub">${what}</p>`;
   if (DATA.push) {
@@ -2610,8 +2610,8 @@ const week = s => {
     const summary = 'Rain in the 2 days to midday: ' + days.map(x => `${date(x.date)}: ${nil(x.rain_48h_mm) ? 'unavailable' : Math.round(x.rain_48h_mm) + ' mm'}`).join('; ');
     return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label" aria-hidden="true">Rain mm</span><span class="week rain" aria-hidden="true">${days.map((x, i) =>
       `<span class="wk${i ? '' : ' first'}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${day(x.date)}</b></span>`).join('')}</span></span>`; }
-  if (ORDER[level(s)] === undefined) return '';
   const levels = days.map(x => risk(s, x).level);
+  if (!levels.some(Boolean)) return '';
   const summary = 'Daily pollution risk: ' + days.map((x, i) => `${date(x.date)}: ${levels[i] || 'no forecast'}`).join('; ');
   const codes = {low: 'L', moderate: 'M', high: 'H', 'very high': 'VH'};
   return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label risk" aria-hidden="true">Risk L/M/H/VH</span><span class="week" aria-hidden="true">${days.map((x, i) => { const lv = levels[i];
@@ -3071,10 +3071,10 @@ function nowTile(d, total) {
   const few = nowFew(d);
   if (few) return { ...base, fig: 'Unknown',
     say: `${now.recent_upstream ? recentSay(now.recent_upstream, 0, d.assumptions.recent_spill_hours) + ' ' : ''}${mon} of ${total} overflows upstream ${mon === 1 ? 'reports live, and it is not' : 'report live, and none of them is'} discharging.`
-      + ` ${few === 'count' ? 'Too few report to tell whether the rest are.' : 'The ones that matter most here do not report, so whether they are is not known.'}${clearWords(d) ? ' ' + clearWords(d) : ''}`,
+      + ` ${few === 'count' ? 'Too few report to tell whether the rest are.' : 'The ones that matter most here do not report, so whether they are is not known.'}${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,
     note: pollSay() };
   return { ...base, fig: n, unit: mon >= total ? `of ${total} discharging` : 'discharging', figTone: n ? 'hot' : '',
-    say: `${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
+    say: `${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
     note: pollSay() };   // the tile's quiet line, under what it says
 }
 // Every overflow upstream as a dot: discharging, stopped lately (a ring), quiet, or not reporting.
@@ -6048,6 +6048,7 @@ function riverSketch(d, nowMs = Date.parse(DATA.generated_at)) {
   const said = c => { const mins = (Date.parse(c.latest_event_end) - began(c)) / 60000;
     if (drawnStatus(c) === 1) return `${cap(statusSaid(c, nowMs))}.`;
     if (recent(c)) return `Spilled ${new Date(began(c)).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}${mins >= 0 ? `, for ${feedSpan(mins)}` : ''}.`;
+    if (noEndWords(c, feedTime)) return `${cap(statusText(c.status, c))}${noEndWords(c, feedTime)}.`;
     return `${cap(statusText(c.status, c))}.${c.latest_event_end ? ` Last spill ended ${endedOn(c.latest_event_end)}.` : ''}`; };
   const row = c => `<li class="${recent(c) ? 'on' : drawnStatus(c) === -1 ? 'off' : 'quiet'}"><span class="rk">${atSpot(c) ? 'Here' : `${fmt(far(c), 1)}&nbsp;km`}</span><span class="rd" aria-hidden="true"></span>`
     + `<span class="rw"><b>${overflowSaid(c)}</b><span>${way(c)}${esc(said(c))}</span></span></li>`;
@@ -6108,7 +6109,7 @@ function overflowTile(d, total) {
     L.circleMarker([c.lat, c.lon], { radius: 5 + 8*c.weight, color: colourFor(drawnStatus(c)), fillColor: colourFor(drawnStatus(c)), fillOpacity: .5, weight: 2 })
       .bindTooltip(`${esc(nm.plain)}: ${far} km, weight ${reach}%`).addTo(contribLayer);
     return `<li${i >= SHOW ? ' class="extra"' : ''}><span class="sdot s${drawnStatus(c)}" aria-hidden="true"></span><div class="ov-main"><div class="ov-name">${PAGE_ID.test(d.id) && /^[A-Z]{3}\d{5}$/.test(c.site_id) ? `<a href="overflow/${c.site_id}/">${esc(nm.plain)}</a>` : esc(nm.plain)}</div>`
-      + `<div class="ov-meta">${nm.own ? esc(nm.own) + ' · ' : ''}${esc(companyName(c.company))} · ${statusSaid(c)}${c.latest_event_end ? ' · last ended ' + endedOn(c.latest_event_end) : ''}`
+      + `<div class="ov-meta">${nm.own ? esc(nm.own) + ' · ' : ''}${esc(companyName(c.company))} · ${statusSaid(c)}${noEndWords(c, feedTime) || !c.latest_event_end ? noEndWords(c, feedTime) : ' · last ended ' + endedOn(c.latest_event_end)}`
       + `${c.snap_confidence && c.snap_confidence !== 'high' ? ' · river match: ' + esc(c.snap_confidence) : ''} · ${overflowWhere(c)}${travelSaid(c, t => `about ${fmt(t, 0)}&nbsp;h`)}</div>${upgradeNote(c)}${dryWeatherNote(c)}</div>`
       + `<div class="ov-reach"><b>${reach}%<small> weight</small></b><span aria-hidden="true"><i style="width:${reach}%"></i></span><small>${!reach && tooFar(d) ? 'too small to count' : c.status === 1 ? 'discharging now' : `spill ${Math.round(c.p_spill_today * 100)}% today`}</small></div></li>`; }).join('');
   // Folded whole, as the day-by-day numbers are: "Where the risk comes from" and the map say it in brief.

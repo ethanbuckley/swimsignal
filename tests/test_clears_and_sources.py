@@ -70,6 +70,14 @@ def test_a_spill_whose_water_has_not_arrived_counts_from_its_start():
     # fourth does not count. No start time: taken to have arrived.
     assert np.allclose(left[[0, 2]], [4.0, 3.0]) and np.isnan(left[[1, 3]]).all()
     assert np.isnan(still_coming(ov.assign(latest_event_start=pd.NaT), NOW, contrib)).all()
+    # A spill the level does not count gives no arrival time, though its water is 4 h off.
+    assert np.isnan(still_coming(ov, NOW, np.array([0.0, 0.4, 0.3, 0.0]))[0])
+
+
+def test_the_time_a_spot_is_low_is_when_its_score_shows_as_low():
+    """Every risk under CLEAR_CUT is one the page calls low; one a little under LOW_CUT is not (0.146 shows as 15)."""
+    assert transport.risk_label(CLEAR_CUT - 1e-6) == "low"
+    assert transport.risk_label(0.146) == "moderate" and 0.146 < transport.LOW_CUT
 
 
 def test_with_no_travel_time_the_rule_is_the_one_before():

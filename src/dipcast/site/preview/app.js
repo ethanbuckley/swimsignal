@@ -1435,7 +1435,7 @@ function alertsHtml() {
   const push = DATA.push, email = DATA.email; if (!push && !email) return '';
   // Email (DATA.email, DIPCAST_EMAIL_URL) is offered beside push, for browsers that cannot take push, as on the earlier
   // app (index.html, alertsCard), word for word; ported 1 Dec 2026. Email sends no alert for official advice.
-  const what = `${push && email ? 'A notification or an email' : push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
+  const what = `${push && email ? 'A notification or an email' : push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.`
     + (push && push.advice ? ` ${email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '')
     // Days that suit you (lists.js, suitAlert), once the build turns it on.
     + (push && push.suits === true ? ' And, where you set it on a saved place\'s page, one when a coming day there matches what suits you.' : '');

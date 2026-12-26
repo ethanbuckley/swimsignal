@@ -385,7 +385,7 @@ function drawn(route, s) {
 // For a watched day, through the alert service's alerts for a date. Nothing is asked of the browser and nothing is sent
 // until a button here is pressed; where alerts are off, what would be sent is said first.
 const sends = advice => 'This sends SwimSignal\'s alert service your browser\'s push address, your saved places, and this place and day. Nothing else about you. '
-  + 'You get a notification when this day\'s forecast level or the official notice here changes. A change in the weather is shown on the page, not sent. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
+  + 'You get a notification when this day\'s forecast level or the official notice here changes. A change in the weather is shown on the page, not sent. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
   + 'Turn it all off under Saved, Alerts. An alert can be late or not come at all, so no alert does not mean the water is clean. ';
 function notifyHtml(st, on, day, where, id = '') {
   const d = esc(dayName(day)), of = ` data-id="${esc(id)}" data-day="${day}"`;

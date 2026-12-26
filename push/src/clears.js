@@ -42,7 +42,8 @@ export const clearsOf = (record) => (Array.isArray(record?.clears)
 export const withUntil = (ids, old, today) => ids.map((spot) => ({ spot, until: old.find((c) => c.spot === spot)?.until ?? addDays(today, CLEAR_DAYS) }));
 
 // May this spot's request be answered from this alerts.json?
-const lowNow = (alerts, id) => alerts?.clear_alerts === true && alerts.spots?.[id]?.rank === 0 && alerts.spots[id].official_restricts !== true;
+const lowNow = (alerts, id) => alerts?.clear_alerts === true && alerts.spots?.[id]?.rank === 0 && alerts.spots[id].official_restricts !== true
+  && alerts.spots[id].at_least !== true;   // rain data missing for today or tomorrow: it may not be low
 
 // The spots at low risk in this build, with no notice restricting swimming: empty unless the build turned
 // the alert on.

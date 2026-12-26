@@ -207,6 +207,9 @@ def test_same_day_observations_and_scores():
 def test_run_never_raises_and_says_what_happened(tmp_path, monkeypatch):
     monkeypatch.setattr(va.config, "STATE", tmp_path)
     monkeypatch.setattr(va.config, "DUCKDB_PATH", tmp_path / "dipcast.duckdb")
+    from dipcast import sea_temp, waves_ahead
+    monkeypatch.setattr(sea_temp, "load", lambda *a, **k: None)      # the two published files could not be read
+    monkeypatch.setattr(waves_ahead, "load", lambda *a, **k: None)
     out = va.run(NOW, coastal_sites=[])
     assert out["state"] == "ok" and "archived" in out and "report" in out
     assert (tmp_path / va.REPORT_FILE).exists()
