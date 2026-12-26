@@ -101,6 +101,13 @@ LOCAL_ADVICE: dict[str, dict] = {
         "line": "In June 2022 a co-owner of Tellisford Weir told ITV News that people should not swim here, because the water is "
                 "dirty. The report does not mention a ban. We found nothing newer, so whether you may swim today is not confirmed.",
         "link": "https://www.itv.com/news/westcountry/2022-06-18/owner-warns-of-somerset-beauty-spot-that-is-too-polluted-to-swim-in"},
+    "avon-warleigh-weir": {
+        "kind": "advice", "by": "Warleigh Weir Project", "checked": "2026-12-25",
+        "brief": "The Warleigh Weir Project, which manages the site, says swimming here is dangerous",
+        "line": "The Warleigh Weir Project, which manages this private land, says swimming here is dangerous and at your own risk. "
+                "It lists sudden floods, snags under the water and banks that cannot be climbed, and says there are no lifeguards "
+                "and no right of access across the field to the river. This is a warning, not a ban.",
+        "link": "https://warleighweir.co.uk/safety/"},
     "dart-spitchwick": {
         "kind": "request", "by": "Totnes Today",
         "brief": "Signs from the estate asked people in September 2023 not to swim here",

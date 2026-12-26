@@ -10852,3 +10852,60 @@ been removed on 13 January, 30 days after the list was last read.
   shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
   older sentence, "could not be read for this build".
 - **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## Plan leaves out waters closed to paddlers, and lists say when a beach is rated Poor (25 December 2026)
+
+Walked through as a first-time paddleboarder and a parent. Plan with Paddleboard chosen, from Grasmere, put Rydal Water first, where
+boards are not allowed. Scarborough's South Bay was listed in search with its waves and no word that it is rated Poor.
+
+- **With Kayak or canoe, or Paddleboard, chosen, Plan never suggests a place where they are not allowed, where permits are suspended,
+  or where the owner does not encourage them** (**already decided**, `dayplan.js`; the redesign had not carried it over. It read the words of one
+  fact). It is a mark on the guide's own fact now, `no_paddling = true`: Rydal Water, Brothers Water, Farleigh Hungerford and Colwick
+  (not allowed), Buttermere and Crummock Water (suspended), Loweswater (not encouraged).
+- **Those within reach are listed apart, "Boats and boards not allowed or not encouraged", with the guide's words and whose they
+  are** (**new**, in the form of "Swimming advised against or not permitted"). One picked by the reader stays, with the rule on it. None is
+  given as a finish downstream. "Every place within reach" says it on the row. A swimmer's plan does not change.
+- **The first suggestion and plan B give the rule for boats and boards, or say SwimSignal has not found it** (**already decided** for
+  the older list, `outingActLine`: "no guide is not a no"). With Rydal Water gone, Grasmere's first suggestion can be Elter Water,
+  where no rule is known, and saying nothing would read as a yes.
+- **"Rated Poor in 2026" is on every row that names such a water** (**new**): search, Plan, Saved, near a place, and the Beaches page.
+  Plain ink, before the waves, no colour and no order (**already decided**, "A beach rated Poor says what that means"). The advice
+  against bathing that goes with the rating stays on the water's own page, with its dates.
+
+## Plan does not suggest a place that is closed for winter (25 December 2026)
+
+On Christmas Day, Plan's first suggestion from Hyde Park was The Serpentine, where the last public swim of 2026 was on 24 September.
+From Hampstead it was the Mixed Pond, open April to October.
+
+- **A place is never suggested on a day its guide says it is closed to swimmers** (**new**). Six guides give a season: the Mixed Pond,
+  The Serpentine, Cotswold Country Park, Farleigh Hungerford and both Rutland Water places. The days sit on the guide's own fact.
+  Cotswold Country Park and Rutland's Sykes Lane give no opening day for 2027, so they stay out until the guide is changed.
+- **It is listed apart, "Closed to swimmers on this day", with the guide's words and whose they are** (**new**, in the form of the
+  lists for advice and for boats). One the reader picked stays, with the words on it. The full list says it on the row.
+- **In season, the suggestion carries the same words** (**new**). The guide is the only source.
+- **A place open only to some, or only for sessions, is suggested with that said** (**new**): Henleaze Lake, Colwick, Farleigh Hungerford
+  and the Ladies' and Men's Ponds.
+- Search, the map and a place's own page do not change. The guide's words are on the page already.
+
+## Warleigh Weir carries the warning of those who manage it (25 December 2026)
+
+Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's words were in a closed section near the foot of the page.
+
+- **The project's warning stands above the forecast, as local advice** (**new** for this place; the notice itself is **already decided**,
+  "Where someone says not to swim (22 December 2026)"). It is a warning, not a ban, and the notice says so.
+- Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
+- **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
+  example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
+
+## Dangers in the water stand above the forecast (26 December 2026)
+
+Warnings at some places sat under "The place", where a phone reader had to open it to see them.
+
+- **One short line, "Danger in the water", stands above the level, with its source linked** (**new**). It takes the slot and the look of
+  a notice from a council or owner. Where a place has both, they share it: the advice first, then the danger.
+- **It changes nothing else** (**new**). A named danger is not advice or a rule, so the level, Plan, search and the map are as they were.
+  The notice does not say "follow this".
+- **No page mentions a death** (**new**, Ethan, 26 December 2026). Three guides did (PR 1259), as did two older ones. Each now says
+  what its source says is dangerous. A test holds this.
+- The line is written on the guide's own fact (`danger`, guides/README.md). Where a source speaks of lakes or lochs in general and
+  not of the place, the fact says so. Eight places have one. A place without one has not been shown to be safe.
