@@ -1795,6 +1795,13 @@
    "branch": "research/sat-rutland-olci-20261220",
    "branch_exists": true,
    "date": "2026-12-20"
+  },
+  "1271": {
+   "n": 1271,
+   "state": "open",
+   "branch": "claude/project-thread-sa1dwn",
+   "branch_exists": true,
+   "date": "2026-12-26"
   }
  },
  "entries": [
@@ -6302,6 +6309,30 @@
    ],
    "prs": [
     1083
+   ]
+  },
+  {
+   "id": "lake-calmer-water",
+   "title": "Likely calmer water on lakes, from radar pictures",
+   "section": "promising",
+   "topics": [
+    "lakes",
+    "wind",
+    "satellite"
+   ],
+   "verdict": "Passed its stated radar checks. Water with less open water upwind looked calmer at 17 of 18 lakes (pass mark 12), and each lake's own record beat shape alone at 18 of 18. The match is weak: a median correlation of 0.24.",
+   "scope": "Sentinel-1 pictures of 2021 to 2026 in winds of 4 to 12 m/s, near 06:00 and 18:00 UTC. Nothing checked from the water.",
+   "stage": "waiting",
+   "stage_note": "Drafted as a third view on the lake map for 11 lakes; publishing it is the owner's decision.",
+   "next": "The decision, then a check from the water.",
+   "records": [
+    {
+     "doc": "docs/LAKE-CALMER-WATER-2026-12.md",
+     "quote": "The median correlation rose from 0.17 to 0.24"
+    }
+   ],
+   "prs": [
+    1271
    ]
   }
  ],
