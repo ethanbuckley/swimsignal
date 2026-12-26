@@ -2546,7 +2546,7 @@ function placeFactsHtml(s) {
     + (s.ecoli_typical ? ` Of ${s.ecoli_typical.samples} samples from ${s.ecoli_typical.first_year} to ${s.ecoli_typical.last_year}, ${s.ecoli_typical.over_line} were over it.` : '')]);
   const wet = afterRainLine(s, (s.days || []).find(d => d.date === today()));   // levels.js; in season, no overflow upstream
   if (wet) facts.push(['After rain', esc(wet)]);
-  if (s.algae && s.algae.date && s.algae.phrase) facts.push(['Algae', `At the Environment Agency's last check, ${esc(P.shortDate(s.algae.date))}: ${esc(s.algae.phrase)}. The check cannot tell blue-green algae from harmless kinds.`]);
+  if (!isLake(s) && s.algae && s.algae.date && s.algae.phrase) facts.push(['Algae', `At the Environment Agency's last check, ${esc(P.shortDate(s.algae.date))}: ${esc(s.algae.phrase)}. The check cannot tell blue-green algae from harmless kinds.`]);
   const rs = s.river_state;
   if (rs && !P.isNil(rs.level_m) && !rs.stale) { const word = ({ low: 'low water', normal: 'its usual level', high: 'high water', 'very high': 'very high water, above its usual range' })[rs.label];
     facts.push([rs.water === 'lake' ? 'Lake level' : 'River level', `${num(rs.level_m, 2)} m${word ? `, ${word}` : ''}. Gauge at ${esc(rs.station)}, ${esc(rs.distance_km)} km away${rs.same_river === false ? ', on a different watercourse' : ''}. Not part of the level.`]); }
@@ -2675,6 +2675,36 @@ function placeSaid(s) {
   // No rating, guide or access note: nobody has checked who may swim here, in the sheet's own sentence.
   return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
 }
+// Blue-green algae at a lake (docs/LAKE-ALGAE-OUTLOOK-2026-12.md): the EA sampler's last check; at 18 lakes, May to
+// September, the chance a check today would see any algae; what to look for and where to report it. Never says a lake
+// is clear: a check is one visit, and the chance is of any algae a sampler can see, harmless kinds included.
+const isLake = s => s.kind === 'lake' && !s.unlisted;
+const tenths = p => p < 0.05 ? 'fewer than 1 in 10' : p >= 0.95 ? 'more than 9 in 10' : `about ${Math.max(1, Math.round(p * 10))} in 10`;
+const algaeChance = s => { const o = s.algae_outlook; return o && o.date === today() && !P.isNil(o.chance) && !(P.official(s) || {}).restricts ? o.chance : null; };
+function algaeOutlookHtml(s) {
+  const o = s.algae_outlook, p = algaeChance(s);
+  if (!o) return '';
+  if ((P.official(s) || {}).restricts) return '<p>Follow the official advice at the top of this page. We show no algae outlook beside it.</p>';
+  if (p === null) return `<p class="meta">From May to September this page also gives the chance that a check would see algae.${o.date ? ' Today’s figure is out of date.' : ' There is no figure today.'}</p>`;
+  return `<h3>Outlook for today</h3><p>If the Environment Agency checked today, the chance its sampler would see some algae is <b>${tenths(p)}</b>.</p>
+    <p class="meta">Some can mean one or two traces, and harmless kinds count. A low figure does not mean there is no blue-green algae. It is worked out from the month, this lake’s past checks and the past week’s weather, and it does not change the sewage forecast. <a href="lab/algae-weather/">How it was tested</a></p>`;
+}
+function algaeHtml(s) {
+  if (!isLake(s)) return '';
+  const a = s.algae, scot = s.area === 'Scotland';
+  const last = a && a.date && a.phrase
+    ? `<p>At the Environment Agency’s last check, ${esc(P.shortDate(a.date))}: <b>${esc(a.phrase)}</b>.${a.n_checks ? ` Its sampler saw algae on ${num(a.n_seen)} of ${num(a.n_checks)} visits in ${esc(a.season)}.` : ''} The check cannot tell blue-green algae from harmless kinds.</p>`
+    : '<p>We hold no algae check for this water. That does not mean there is none: look before you go in.</p>';
+  return `<section class="lake-algae" id="algae" aria-labelledby="algae-h"><h2 id="algae-h">Blue-green algae</h2>
+    ${last}${algaeOutlookHtml(s)}
+    <h3>Look before you go in</h3>
+    <p>A bloom can turn the water cloudy and green, blue-green or greenish-brown. Scum can look like paint, mousse or small clumps. It can cause rashes and illness, and can kill dogs.</p>
+    <p>If you see it, stay out, keep children and dogs away, and do not touch the scum.</p>
+    <p>Report it with the free <a href="https://www.ceh.ac.uk/our-science/projects/bloomin-algae">Bloomin’ Algae app</a>${scot ? ', which tells SEPA.' : ', or ring the Environment Agency’s incident line, <a href="tel:0800807060">0800 80 70 60</a>.'}</p>
+    <p class="meta">Advice from <a href="https://www.gov.uk/government/publications/algal-blooms-advice-for-the-public-and-landowners">GOV.UK</a>, Open Government Licence v3.0.</p></section>`;
+}
+const algaeSaid = s => { const p = algaeChance(s), a = s.algae;
+  return `<span class="say">${p !== null ? `Some algae at a check today: ${tenths(p)}.` : a && a.date && a.phrase ? `Last check, ${esc(P.shortDate(a.date))}: ${esc(a.phrase)}.` : 'What to look for, and where to report it.'}</span>`; };
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
 // Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
 // getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
@@ -2988,6 +3018,7 @@ function placeHtml() {
     ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${rainDaysTile(s)}
+    ${isLake(s) ? foldSec(algaeHtml(s), 'algae', algaeSaid(s)) : ''}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day)), 'record', recordSaid(s))}
     ${reliabilityFold(s)}
     ${labHas(s) ? foldSec(labHtml(s), 'lab', labSaid(s)) : ''}
@@ -3210,6 +3241,7 @@ function pnPlaceHtml(s) {
       ${share}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
       ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
+      ${isLake(s) ? `<div class="w-why w-algae">${group('Algae', [foldSec(algaeHtml(s), 'algae', algaeSaid(s))])}</div>` : ''}
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
