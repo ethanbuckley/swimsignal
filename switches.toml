@@ -64,6 +64,11 @@ DIPCAST_LAKE_SAT = "1"
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LAKE_SATVIEW = "1"
 
+# A lake's year from space on lake places: one wide picture a month and the newest with the lake clear, the clearest
+# recent one first (docs/LAKE-SPACE-2026-12.md, PR #1269). The first fill takes about four days. "1".
+# On since 26 Dec 2026 (Ethan asked for it to be switched on).
+DIPCAST_LAKE_SPACE = "1"
+
 # --- Waiting on a read or a decision before on ------------------------------------------------------------------------
 
 # Regional spill routing at Northumbrian and Wessex. Passed the unseen 2022 backtest at both, leads 1 and 2; the
