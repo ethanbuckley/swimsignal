@@ -284,3 +284,12 @@ Added 4 December 2026. Every sample on DAERA's yearly results pages, as a fourth
 | Next deliverable | (1) Done 29 Nov 2026 (1.1.0, [record](WALES-SAMPLE-HISTORY-2026-11.md)): the other 112 Welsh bathing waters from NRW's service, 2012 to 2026, in 31 requests (one a water would not have done: the service holds more than one page a water); (2) refresh the Welsh archive part when NRW's December update is out, by downloading the two zips by hand; (3) refresh Ireland after the EPA's December report, as a new dated version |
 | Milestone and budget | (1) and (2) by 31 Dec 2026, under 130 requests, from this Mac. (3) after the EPA's report, 8 requests |
 | Release route | Ethan merges; the next build publishes it. Rollback: delete the two files; the page then says no samples are published for that nation |
+
+## England's coast 1.1.2: 172 enterococci counts corrected [checked, 26 December 2026]
+
+The 2012 to 2021 enterococci counts were joined to the E. coli counts by the archive's sample id. The archive reuses an
+id at different sampling points, so 172 samples at 107 waters showed another water's count (Calshot, 15 July 2021, read
+3000 for a sample the archive gives as below 10). The join is now by sampling point and id
+(`scripts/coastal_baselines/build.py`, `with_enterococci`). Rebuilt from the same raw fetches, whose ledger hashes are
+unchanged: 172 enterococci cells differ and nothing else in the rows. E. coli counts were never affected.
+`coastal_rain_history.v1.json` is rebuilt with it: 11 beaches' enterococci figures and England's pooled counts change.
