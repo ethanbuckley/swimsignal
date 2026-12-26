@@ -101,7 +101,7 @@ struct NextCard: View {
     private func figure(_ v: String, _ n: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(v).font(.fig(20, .semibold)).foregroundStyle(Color(hex: 0x0c2a30))
-            Text(n).font(.fig(13))
+            Text(n).font(.fig(13)).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     var body: some View {
@@ -118,19 +118,20 @@ struct NextCard: View {
                 swim.head.ink(swim.day, false)
             ).padding(.top, 6)
             if let w = swim.weather {
-                LazyVGrid(
-                    columns: Array(
-                        repeating: GridItem(.flexible(), spacing: 8, alignment: .leading),
-                        count: type.isAccessibilitySize ? 2 : 4), alignment: .leading, spacing: 8
-                ) {
-                    figure("\(w.air.whole)°", "air")
-                    figure(w.wind.mph, "mph wind")
-                    figure(w.gust.mph, "mph gusts")
-                    figure(w.rain < 0.05 ? "None" : String(format: "%.1f", w.rain), w.rain < 0.05 ? "rain" : "mm rain")
+                // Not a lazy grid: that left the second row and the line below it short of room when the words grew.
+                let all = [
+                    ("\(w.air.whole)°", "air"), (w.wind.mph, "mph wind"), (w.gust.mph, "mph gusts"),
+                    (w.rain < 0.05 ? "None" : String(format: "%.1f", w.rain), w.rain < 0.05 ? "rain" : "mm rain"),
+                ]
+                let across = type.isAccessibilitySize ? 2 : 4
+                Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
+                    ForEach(Array(stride(from: 0, to: all.count, by: across)), id: \.self) { i in
+                        GridRow { ForEach(all[i..<min(i + across, all.count)], id: \.1) { figure($0.0, $0.1) } }
+                    }
                 }.padding(.vertical, 9)
             }
             if let l = swim.light { Text(l).font(.fig(14.5)) }
-            Text(swim.moved).font(.fig(14.5))
+            Text(swim.moved).font(.fig(14.5)).fixedSize(horizontal: false, vertical: true)
         }.multilineTextAlignment(.leading).foregroundStyle(dim).padding(16).frame(
             maxWidth: .infinity, alignment: .leading
         ).background(Color.foam, in: .rect(cornerRadius: 18)).shadow(color: .black.opacity(0.22), radius: 12, y: 6)

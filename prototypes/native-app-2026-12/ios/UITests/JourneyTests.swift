@@ -24,6 +24,12 @@ final class JourneyTests: XCTestCase {
         add(shot)
     }
 
+    /// Words that can be touched where they are. The screens underneath stay in the tree, and the next swim card there
+    /// gives tomorrow's level, which is high.
+    private func inView(_ text: String) -> Bool {
+        app.staticTexts.matching(identifier: text).allElementsBoundByIndex.contains { $0.isHittable }
+    }
+
     /// The table of changes and watched swims, from the front page of My waters.
     private func openTable() {
         app.tabBars.buttons["My waters"].tap()
@@ -227,7 +233,8 @@ final class JourneyTests: XCTestCase {
         app.swipeRight()
         openTable()
         for day in ["Sunday", "Monday", "Tuesday"] {
-            XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "\(day), no forecast").count, 1, day)
+            // The table's own cells. The next page of My waters waits off screen behind it, with a day button of the same words.
+            XCTAssertEqual(app.otherElements.matching(identifier: "\(day), no forecast").count, 1, day)
         }
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Burnsall'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5))
@@ -236,10 +243,11 @@ final class JourneyTests: XCTestCase {
             XCTAssertTrue(app.staticTexts["No forecast"].waitForExistence(timeout: 3), day)
             XCTAssertTrue(app.staticTexts["No level was made for this day."].exists, day)
             XCTAssertTrue(has("did not arrive, so no level was made.").exists, day)
-            XCTAssertFalse(app.staticTexts["High risk"].exists, day)
+            XCTAssertFalse(inView("High risk"), day)
         }
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sat '")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["High risk"].waitForExistence(timeout: 3))
+        XCTAssertTrue(inView("High risk"))
     }
 
     /// Chosen from the menu. Every screen says how old the forecast is, and the days that have passed are gone.
@@ -275,7 +283,10 @@ final class JourneyTests: XCTestCase {
         // Back to the reading as it is.
         openTable()
         app.buttons["Developer settings"].tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today as it is'")).firstMatch.tap()
+        // The table goes and the menu rises in its place, so wait for the menu as above.
+        let back = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Today as it is'")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
         XCTAssertTrue(app.staticTexts["Friday 25 December"].waitForExistence(timeout: 5))
         XCTAssertFalse(old.exists)
     }

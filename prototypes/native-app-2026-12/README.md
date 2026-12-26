@@ -5,7 +5,7 @@ An experiment. Nothing here is built, linked or served by the live website, and 
 There are two versions of one app, reading one feed:
 
 - **`app/`**: a complete interactive prototype in HTML and JavaScript. It has My waters, Plan, Map, Journal, a page for each place, settings, alerts, Home Screen widgets, Lock Screen ideas, an Apple Watch idea and seven situations (live, returning after a day, official warning, missing forecast, old forecast, slow signal, no signal).
-- **`ios/`**: a SwiftUI project for iOS 18 and later, with the same four tabs, the place page and a WidgetKit extension. No package or service is used. **The changes of 25 December have not been compiled or run.** Their syntax was checked with a parser, which cannot find a wrong type or a layout fault.
+- **`ios/`**: a SwiftUI project for iOS 18 and later, with the same four tabs, the place page and a WidgetKit extension. No package or service is used. Built in Xcode 27.3 on 26 December. On an iPhone 17 simulator all 29 UI tests passed after fixes; a last full run after one spacing change passed 28, and the other (share) passed 3 of 3 alone.
 - **`feed/`**: the script that makes the app feed from published files, and [its contract](feed/FEED.md).
 - **`directions/`**: the three looks that were compared. The chosen one is Waterline, with Night Chart's map and dark appearance and Almanac's five-day table.
 

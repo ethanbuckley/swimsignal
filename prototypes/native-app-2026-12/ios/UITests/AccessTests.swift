@@ -43,7 +43,7 @@ final class AccessTests: XCTestCase {
             case .dynamicType:
                 // The chart's own words are held at a size that fits its columns; the figures beside it grow. "Done" is the
                 // system's. The rest is looked at in testLargeText.
-                let chart = ["Now", "Now 5°", "Sat", "Done"].contains(e.label)
+                let chart = ["Now", "Now 12°", "Sat", "Done"].contains(e.label)
                 (pass, why) = (chart || name.hasPrefix("Official advice"), "held size, or seen to grow in the pictures")
             case .textClipped:
                 // One line of a text field scrolls sideways.

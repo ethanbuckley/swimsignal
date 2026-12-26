@@ -293,7 +293,8 @@ struct Waters: View {
                         ).padding(.vertical, 7)
                     }
                 }
-            }.padding(.horizontal, 20).padding(.bottom, 40)
+            }.padding(.horizontal, 20).padding(.top, 14).padding(
+                .bottom, 40)
         }.font(.fig(16)).foregroundStyle(Color.ink).background(Ground())
     }
 }
