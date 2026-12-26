@@ -121,3 +121,7 @@ DIPCAST_ALGAE_WEATHER_SHADOW = "1"
 # A page for each lake with two or more listed places (lake/windermere/ and four more, and lake/), for search.
 # docs/SEARCH-2026-12.md. "1".
 DIPCAST_LAKE_PAGES = ""
+
+# A link to a live webcam on 24 places' pages, with the day the camera last worked (docs/WEBCAMS-2026-12.md). A link only:
+# no picture or player. A row goes 21 days after its last check, so scripts/check_webcams.cjs must run weekly. "1".
+DIPCAST_WEBCAMS = ""

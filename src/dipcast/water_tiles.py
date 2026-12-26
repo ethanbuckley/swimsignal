@@ -28,7 +28,7 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from dipcast import (amenities, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
-                     tide_stream, typical, water_pages, waves_ahead, wavenet)
+                     tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -519,6 +519,20 @@ def scotland_overflows_tile(site: dict) -> str:
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
 
+def webcam_tile(site_id: str, now: datetime) -> str:
+    """A link to a live webcam near the beach, behind DIPCAST_WEBCAMS (webcams.py)."""
+    w = webcams.said(site_id, now)
+    if not w:
+        return ""
+    return tile("webcam", "Live webcam", _words(escape(w["value"])) + _say(escape(w["line"])),
+                [f'<p><a class="btn primary" href="{escape(w["page"], quote=True)}" target="_blank" rel="noopener noreferrer">{w["button"]}</a></p>',
+                 f'<p class="small">Opens {escape(w["site"])} in a new tab.</p>',
+                 *_ul([escape(w["shows"]), f'The camera is at {escape(w["host"])}.', escape(w["checked"])]),
+                 f'<p>{webcams.LIMITS}</p>',
+                 '<p class="small">Run by others, not by SwimSignal. If it is yours and you would rather we did not link to it, '
+                 '<a href="feedback.html">tell us</a> and we will take the link away.</p>'])
+
+
 def lifeguards_tile(chosen: dict | None, distance: str, fetched: str | None) -> str:
     """The RNLI's lifeguard unit at this beach, or the nearest within 5 miles (lifeguards.py), with its link and what
     the list leaves out in the sheet."""
@@ -839,7 +853,7 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     # without today's rain the last sample's.
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
-    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
+    out = [webcam_tile(site["id"], now), sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
            word_tile(site["id"], at, now) if nation == "england" else "",
            winter_word_tile(site, at, now) if nation == "england" else "",

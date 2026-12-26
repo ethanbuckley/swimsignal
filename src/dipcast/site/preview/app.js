@@ -3059,7 +3059,15 @@ function pnConds(s, day, keep = () => true) {
     else if (c.k === 'Rain') g = gRain(s, day);
     else if (c.k === 'Air' && w) { g = gWind(w.wind_from); if (isNum(w.wind_from)) more = `Wind from the ${WIND_DIRS[Math.round(w.wind_from / 45) % 8]}${isNum(w.gust_kmh) ? `, gusts to ${P.mph(w.gust_kmh)} mph` : ''}`; }
     return `<div class="wl-cond k-${c.k.toLowerCase().replace(/[^a-z]+/g, '-')}${tag === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${tag ? `<span class="pn-tag">${esc(tag)}</span>` : ''}</dt>${conditionValue(c, s)}${more ? `<dd class="wl-x"><span>${more}</span></dd>` : ''}${g ? `<dd class="wl-g">${g}</dd>` : ''}</div>`; };
-  return list.length ? `<dl class="wl-conds n${list.length}">${list.map(one).join('')}</dl>` : '';
+  const got = isToday && keep({ k: 'Water' }) && (details.get(s.id) || {}).detail, cam = got ? pnWebcam(got.webcam) : '', n = list.length + (cam ? 1 : 0);
+  return n ? `<dl class="wl-conds n${n}">${cam}${list.map(one).join('')}</dl>` : '';
+}
+// A link to a live webcam, first in the water on today's page (src/dipcast/webcams.py, DIPCAST_WEBCAMS). Its words are
+// the build's. A link only: nothing here asks the camera's site for anything.
+function pnWebcam(w) {
+  if (!w || !/^https:\/\//.test(w.page || '')) return '';
+  return `<div class="wl-cond k-webcam"><dt>Live webcam</dt><dd>${esc(w.value)}<span>${esc(w.line)}</span></dd><dd class="wl-x"><a class="btn" href="${esc(w.page)}" target="_blank" rel="noopener noreferrer">${esc(w.button)}</a>`
+    + `<span>Opens ${esc(w.site)} in a new tab. Run by others, not by SwimSignal. It cannot show pollution.</span></dd></div>`;
 }
 // What follows the figures in the water: the satellite lines as condsHtml draws them (DIPCAST_LAKE_SAT,
 // DIPCAST_LAKE_SATVIEW), dated, never part of the water figure and never a toxin measurement; cold water; the shore.

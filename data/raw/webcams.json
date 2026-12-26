@@ -1,0 +1,540 @@
+{
+ "terms": {
+  "Camsecure": {
+   "read": "2026-12-25",
+   "link": "Says nothing about linking",
+   "embed": "Only on a site the camera's owner has switched on for it",
+   "copy": "No copying without written consent"
+  }
+ },
+ "cameras": [
+  {
+   "place_id": "ukk3104-33300",
+   "place": "Polzeath",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/polzeath-beach-webcam.html",
+   "site": "Camsecure",
+   "host": "Polzeath Beach House",
+   "host_short": "Polzeath Beach House",
+   "shows": "The beach and the surf, from above.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "polzeath-beach-webcam"
+  },
+  {
+   "place_id": "ukk3105-30700",
+   "place": "Sennen",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/sennen_cove_webcam.html",
+   "site": "Camsecure",
+   "host": "an Atlantic Cottage Holidays cottage in Sennen Cove",
+   "host_short": "Sennen Cove",
+   "shows": "The bay, the surf and part of the beach, from the hillside.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "sennen_cove_webcam"
+  },
+  {
+   "place_id": "ukk3105-30800",
+   "place": "Porthmeor",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/StIvesWebcam.html",
+   "site": "Camsecure",
+   "host": "the Coastwatch lookout, St Ives",
+   "host_short": "St Ives Coastwatch",
+   "shows": "The sea and one end of Porthmeor beach, from the headland.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "stiveswebcam"
+  },
+  {
+   "place_id": "ukk3106-32500",
+   "place": "Mawgan Porth",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/mawgan%20porth%20surf%20webcam.html",
+   "site": "Camsecure",
+   "host": "the Sea Gem holiday let, Mawgan Porth",
+   "host_short": "Mawgan Porth",
+   "shows": "The beach and the surf in the distance, across the dunes.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "mawgan-porth-surf-webcam"
+  },
+  {
+   "place_id": "ukk3103-29800",
+   "place": "Porthleven Sands",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/porthleven_harbour_entrance.html",
+   "site": "Camsecure",
+   "host": "the Chapel Downs cottage, Porthleven",
+   "host_short": "Porthleven harbour",
+   "shows": "The harbour, the clock tower and the sea outside. Not the beach.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "porthleven_harbour_entrance"
+  },
+  {
+   "place_id": "ukk4305-24800",
+   "place": "Blackpool Sands",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/blackpool_sands_webcam.html",
+   "site": "Camsecure",
+   "host": "the Blackpool Sands Cafe",
+   "host_short": "Blackpool Sands Cafe",
+   "shows": "The sea and the sand. The camera turns.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "blackpool_sands_webcam"
+  },
+  {
+   "place_id": "ukk4306-22400",
+   "place": "Dawlish Warren",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/DawlishWarrenWebcam.html",
+   "site": "Camsecure",
+   "host": "Coastguard Cottages, Dawlish Warren",
+   "host_short": "Coastguard Cottages",
+   "shows": "The sea and the shore towards Dawlish.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "dawlishwarrenwebcam"
+  },
+  {
+   "place_id": "ukk4307-33900",
+   "place": "Westward Ho!",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/WestwardHo1.html",
+   "site": "Camsecure",
+   "host": "Beachside Holiday Park, Westward Ho!",
+   "host_short": "Beachside Holiday Park",
+   "shows": "The rocks, the sea pool and the surf, across the coast path.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "westwardho1"
+  },
+  {
+   "place_id": "ukk4100-26500",
+   "place": "Plymouth Hoe West",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/PlymouthSoundAndHoe.html",
+   "site": "Camsecure",
+   "host": "the Marine Biological Association, Plymouth",
+   "host_short": "Plymouth Hoe",
+   "shows": "Plymouth Sound, Tinside Lido and the Hoe, from a distance.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "plymouthsoundandhoe"
+  },
+  {
+   "place_id": "ukj3305-16800",
+   "place": "Lee-on-Solent",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/lee_on_the_solent_webcam.html",
+   "site": "Camsecure",
+   "host": "Lee-on-the-Solent Sailing Club",
+   "host_short": "Sailing club",
+   "shows": "The beach and the Solent, across the grass.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "lee_on_the_solent_webcam"
+  },
+  {
+   "place_id": "ukj2402-15500",
+   "place": "Littlehampton",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/littlehampton_beach.html",
+   "site": "Camsecure",
+   "host": "The Beach Watersports, Littlehampton",
+   "host_short": "Littlehampton beach",
+   "shows": "A wide view of the beach and the sea.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "littlehampton_beach"
+  },
+  {
+   "place_id": "ukj2407-15400",
+   "place": "Worthing",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/worthing_beach_webcam.html",
+   "site": "Camsecure",
+   "host": "Worthing Sailing Club",
+   "host_short": "Worthing Sailing Club",
+   "shows": "The beach and the sea, from the sailing club.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "worthing_beach_webcam"
+  },
+  {
+   "place_id": "ukj4209-11975",
+   "place": "Minster Leas",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/isle_of_sheppey_webcam.html",
+   "site": "Camsecure",
+   "host": "the Isle of Sheppey Sailing Club",
+   "host_short": "Sailing club",
+   "shows": "The beach and the sea, from the sailing club.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "isle_of_sheppey_webcam"
+  },
+  {
+   "place_id": "ukh1305-10200",
+   "place": "Cromer",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/cromer%20pier%20webcam.html",
+   "site": "Camsecure",
+   "host": "the Coastwatch lookout, Cromer",
+   "host_short": "Cromer Coastwatch",
+   "shows": "The beach, the sea and the pier. The camera turns.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "cromer-pier-webcam"
+  },
+  {
+   "place_id": "uke1200-08100",
+   "place": "Bridlington South Beach",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/bridlington_bay_Webcam.html",
+   "site": "Camsecure",
+   "host": "Bridlington Bay Boat Launch",
+   "host_short": "Boat launch",
+   "shows": "The south beach and the sea, from the grass above.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "bridlington_bay_webcam"
+  },
+  {
+   "place_id": "ukc1202-06400",
+   "place": "Redcar Lifeboat Station",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/CoastwatchRedcarWebcam.html",
+   "site": "Camsecure",
+   "host": "Coastwatch Redcar",
+   "host_short": "Coastwatch Redcar",
+   "shows": "The beach, the rocks and the seafront road, from above.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "coastwatchredcarwebcam"
+  },
+  {
+   "place_id": "ukl1100-40050",
+   "place": "Cemaes",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/cemaes_bay_harbour.html",
+   "site": "Camsecure",
+   "host": "Cemaes Bay Dental Practice",
+   "host_short": "Cemaes harbour",
+   "shows": "The harbour, its wall and the bay beyond.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "cemaes_bay_harbour"
+  },
+  {
+   "place_id": "ukl1100-40085",
+   "place": "Traeth Lligwy",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/lligwy-beach-webcam.html",
+   "site": "Camsecure",
+   "host": "Tyddyn Isaf caravan park, Lligwy",
+   "host_short": "Tyddyn Isaf",
+   "shows": "The bay in the distance, across fields.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "lligwy-beach-webcam"
+  },
+  {
+   "place_id": "ukl1200-39960",
+   "place": "Morfa Nefyn",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/morfa%20nefyn%20webcam.html",
+   "site": "Camsecure",
+   "host": "Morfa Nefyn (Jetpower)",
+   "host_short": "Morfa Nefyn",
+   "shows": "The bay and the shore across it. The camera turns.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "morfa-nefyn-webcam"
+  },
+  {
+   "place_id": "ukl1701-36700",
+   "place": "Rest Bay Porthcawl",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/porthcawl-beach-webcam.html",
+   "site": "Camsecure",
+   "host": "Porthcawl Surf, Rest Bay",
+   "host_short": "Porthcawl Surf",
+   "shows": "The surf and the beach, behind the lifeguard building.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "porthcawl-beach-webcam"
+  },
+  {
+   "place_id": "daera-30109",
+   "place": "Ballyholme",
+   "kind": "water",
+   "page": "https://www.camsecure.co.uk/ballyholme_webcam.html",
+   "site": "Camsecure",
+   "host": "Ballyholme Yacht Club",
+   "host_short": "Ballyholme Yacht Club",
+   "shows": "The water of Ballyholme Bay beside the yacht club. Little of the beach.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "ballyholme_webcam"
+  },
+  {
+   "place_id": "bw-ukd1230-45750",
+   "place": "Coniston Water, Boating Centre",
+   "kind": "spot",
+   "page": "https://www.camsecure.co.uk/Coniston_Webcam.html",
+   "site": "Camsecure",
+   "host": "Coniston Sailing Club",
+   "host_short": "Coniston Sailing Club",
+   "shows": "The lake and the jetty at the sailing club.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "coniston_webcam"
+  },
+  {
+   "place_id": "ullswater-glenridding",
+   "place": "Ullswater, Glenridding",
+   "kind": "spot",
+   "page": "https://www.camsecure.co.uk/ullswater_lake_webcam.html",
+   "site": "Camsecure",
+   "host": "the Inn on the Lake, Glenridding",
+   "host_short": "Inn on the Lake",
+   "shows": "The lake beyond the hotel garden.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "ullswater_lake_webcam"
+  },
+  {
+   "place_id": "bw-uki2203-11942",
+   "place": "Ham and Kingston, River Thames",
+   "kind": "spot",
+   "page": "https://www.camsecure.co.uk/kingston_upon_thames_webcam.html",
+   "site": "Camsecure",
+   "host": "the Minima Yacht Club, Kingston",
+   "host_short": "Minima Yacht Club",
+   "shows": "The river, bank to bank, at the yacht club.",
+   "check_by": "script",
+   "checks": [
+    {
+     "day": "2026-12-25",
+     "picture": true
+    },
+    {
+     "day": "2026-12-26",
+     "picture": true
+    }
+   ],
+   "id": "kingston_upon_thames_webcam"
+  }
+ ]
+}
