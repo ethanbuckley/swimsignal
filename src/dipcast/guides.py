@@ -77,6 +77,7 @@ PHOTO_TOPICS = (*TOPICS, "overview")
 LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0"}
 HOW = ("desk", "visit")
 MAX_TEXT, MAX_CAPTION, MAX_LABEL, MAX_LABELS, MAX_PHOTOS = 400, 160, 60, 9, 6
+MAX_DANGER = 170   # a danger in the water, in the line above the forecast
 SPOT_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")   # the site's rule for a spot's id
 PHOTO = re.compile(r"[a-z0-9][a-z0-9-]{0,78}\.jpe?g")
 HTTPS = re.compile(r"https://[^\s<>\"']+")
@@ -150,6 +151,23 @@ def _source_date(v, fact: dict, what: str, today: date) -> str:
     return v
 
 
+def _closed(v, what: str) -> list[str]:
+    """Days a place is closed every year, both ends included ("10-01 to 04-30"), as ["10-01", "04-30"]; or from a date until
+    the guide changes, where the next opening day is not known ("from 2026-09-28"), as ["2026-09-28"]."""
+    if isinstance(v, str) and v.startswith("from "):
+        try:
+            return [date.fromisoformat(v[5:]).isoformat()]
+        except ValueError:
+            raise GuideError(f"{what}: closed needs a real date after from, not {v!r}") from None
+    ends = v.split(" to ") if isinstance(v, str) else []
+    try:
+        if len(ends) != 2 or any(date.fromisoformat(f"2027-{e}").strftime("%m-%d") != e for e in ends):
+            raise ValueError
+    except ValueError:
+        raise GuideError(f'{what}: closed must be two days of the year written as "10-01 to 04-30", or "from" a date, not {v!r}') from None
+    return ends
+
+
 def _photo_provenance(raw: dict, what: str, today: date) -> dict:
     """A photo's who says so: as a fact's (confirmed or suggested), or historical: someone else's published photograph
     under an open licence, with its title, its page, the licence's exact deed link and what was changed in it."""
@@ -188,12 +206,28 @@ def parse_guide(raw: dict, spot_id: str, photos_dir: Path, today: date | None = 
         what = f"fact {i}"
         if not isinstance(f, dict):
             raise GuideError(f"{what} is not a table")
-        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon"}, what)
+        _only(f, {"topic", "text", "status", "source", "source_name", "source_date", "seen", "from", "on", "lat", "lon", "no_paddling", "closed", "terms", "danger"}, what)
         if f.get("topic") not in TOPICS:
             raise GuideError(f"{what}: topic must be one of {', '.join(TOPICS)}, not {f.get('topic')!r}")
         fact = {"topic": f["topic"], "text": _text(f.get("text"), f"{what}: text", MAX_TEXT), **_provenance(f, what, today)}
         if "source_date" in f:
             fact["source_date"] = _source_date(f["source_date"], fact, what, today)
+        if "no_paddling" in f:   # canoes, kayaks and paddleboards not allowed, suspended or not encouraged: never suggested for one
+            if f["no_paddling"] is not True or f["topic"] != "paddle" or fact["status"] != "confirmed":
+                raise GuideError(f"{what}: no_paddling is only ever true, on a confirmed fact whose topic is paddle")
+            fact["no_paddling"] = True
+        if "closed" in f:   # the days of each year the place is closed to swimmers: never suggested on one (plan.js, planClosed)
+            if f["topic"] != "hours" or fact["status"] != "confirmed":
+                raise GuideError(f"{what}: closed goes on a confirmed fact whose topic is hours")
+            fact["closed"] = _closed(f["closed"], what)
+        if "terms" in f:   # who may swim, or only when: said wherever Plan a swim suggests the place
+            if f["terms"] is not True or f["topic"] not in ("hours", "rules") or fact["status"] != "confirmed":
+                raise GuideError(f"{what}: terms is true, on a confirmed fact whose topic is hours or rules, or left out")
+            fact["terms"] = True
+        if "danger" in f:   # a danger in the water, in one short line, shown above the forecast (danger_note)
+            if f["topic"] != "entry" or fact["status"] != "confirmed" or "source" not in fact:
+                raise GuideError(f"{what}: danger goes on a confirmed fact whose topic is entry, with a source")
+            fact["danger"] = _text(f["danger"], f"{what}: danger", MAX_DANGER)
         if ("lat" in f) != ("lon" in f):
             raise GuideError(f"{what}: give both lat and lon, or neither")
         if "lat" in f:
@@ -270,13 +304,33 @@ BOAT_TOPICS = ("launch", "paddle", "carry")
 
 def boat_note(guide: dict | None) -> dict | None:
     """The first confirmed fact for boats and boards, for the plan's list in data/spots-lite.json, which has no guides:
-    {"topic", "text", "source" (its source's name, or None), "more" (the other facts on those topics)}. None if there is none."""
+    {"topic", "text", "source" (its source's name, or None), "more" (the other facts on those topics)}. None if there is none.
+    A fact marked no_paddling comes before the rest and adds "no": True, which Plan a swim reads (plan.js, planNoBoats)."""
     facts = [f for f in (guide or {}).get("facts", []) if f.get("topic") in BOAT_TOPICS]
-    sure = sorted((f for f in facts if f.get("status") == "confirmed"), key=lambda f: BOAT_TOPICS.index(f["topic"]))
+    sure = sorted((f for f in facts if f.get("status") == "confirmed"), key=lambda f: (not f.get("no_paddling"), BOAT_TOPICS.index(f["topic"])))
     if not sure:
         return None
     f = sure[0]
-    return {"topic": f["topic"], "text": f["text"], "source": f.get("source_name"), "more": len(facts) - 1}
+    return {"topic": f["topic"], "text": f["text"], "source": f.get("source_name"), "more": len(facts) - 1,
+            **({"no": True} if f.get("no_paddling") else {})}
+
+
+def season_note(guide: dict | None) -> dict | None:
+    """When a place is closed to swimmers and who may swim there, in its guide's words, for Plan a swim in
+    data/spots-lite.json, which has no guides: {"closed": see _closed, "says": [{"text", "source"}]}. None where the guide
+    marks neither."""
+    facts = [f for f in (guide or {}).get("facts", []) if f.get("closed") or f.get("terms")]
+    if not facts:
+        return None
+    closed = next((f["closed"] for f in facts if f.get("closed")), None)
+    return {**({"closed": closed} if closed else {}), "says": [{"text": f["text"], "source": f.get("source_name")} for f in facts]}
+
+
+def danger_note(guide: dict | None) -> list[dict] | None:
+    """The dangers in the water a guide gives, in its short lines, for the place's own page above the forecast:
+    [{"text", "source", "link"}], in the guide's order. None where it gives none, which does not show the water is safe."""
+    return [{"text": f["danger"], "source": f["source_name"], "link": f["source"]}
+            for f in (guide or {}).get("facts", []) if f.get("danger")] or None
 
 
 def attach_guides(results: list[dict], root: Path = GUIDES, today: date | None = None) -> dict:

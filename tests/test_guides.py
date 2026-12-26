@@ -291,3 +291,78 @@ def test_a_news_report_is_a_dated_source_for_who_can_swim_only():
         for f in tomllib.loads(path.read_text(encoding="utf-8")).get("fact", []):
             if re.search(r"//(www\.)?(itv\.com|bbc\.co\.uk|[a-z]+-today\.co\.uk)/", f.get("source", "")):
                 assert f["topic"] == "rules" and "source_date" in f, (path.name, f["text"])
+
+
+PADDLE = 'checked = 2026-10-03\nhow = "desk"\n[[fact]]\ntopic = "{topic}"\ntext = "{text}"\n{more}\nstatus = "confirmed"\nsource = "https://x.example"\nsource_name = "Owner"\n'
+
+
+def test_a_fact_that_closes_a_place_to_paddlers_leads_its_boat_note():
+    g = parse(PADDLE.format(topic="launch", text="Boats are for hire.", more="") +
+              '[[fact]]\ntopic = "paddle"\ntext = "No boards."\nno_paddling = true\nstatus = "confirmed"\nsource = "https://x.example"\nsource_name = "Owner"\n')
+    assert gd.boat_note(g) == {"topic": "paddle", "text": "No boards.", "source": "Owner", "more": 1, "no": True}
+    assert "no" not in gd.boat_note(parse(PADDLE.format(topic="paddle", text="Boards are allowed.", more="")))
+    for topic, more in (("rules", "no_paddling = true"), ("paddle", "no_paddling = false")):
+        with pytest.raises(gd.GuideError, match="no_paddling"):
+            parse(PADDLE.format(topic=topic, text="No boards.", more=more))
+
+
+def test_every_guide_that_says_paddlers_may_not_go_is_marked_so():
+    # Plan a swim suggested Rydal Water for a paddleboard, where its guide says they are not allowed (25 December 2026).
+    guides, _ = gd.load_guides(spot_ids())
+    closed = {i for i, g in guides.items() if (gd.boat_note(g) or {}).get("no")}
+    assert closed == {"rydal-water", "brothers-water", "bw-ukk2301-36051", "bw-ukf1400-09750", "buttermere", "crummock-water", "loweswater",
+                      # Dartmoor and Exmoor rivers where the park authority gives no permission to canoe (26 December 2026)
+                      "plym-cadover-bridge", "teign-fingle-bridge", "osm-teign-drogo-weir", "osm-blackaton-shilley-pool", "barle-landacre",
+                      # no craft without the owner's consent: Frensham, the Hampstead ponds, the Serpentine, Hatch Mere (26 December 2026)
+                      "bw-ukj2310-11945", "bw-uki1101-11910", "bw-uki1101-11920", "bw-uki1101-11930", "bw-uki1106-11940", "hatchmere"}
+    craft = re.compile(r"(canoe|kayak|paddle-?board|paddled craft|inflatables)[^.;]*\bnot (allowed|permitted)", re.I)
+    # Dovedale is never suggested to anyone (local_advice.py). Whitwell Creek's rule is for Sunday mornings in summer.
+    said = {i for i, g in guides.items() if any(craft.search(f["text"]) for f in g["facts"])} - {"dove-dovedale", "bw-ukf2208-09701"}
+    assert said <= closed, said - closed
+
+
+def test_a_season_gives_the_days_a_place_is_closed():
+    g = parse(PADDLE.format(topic="hours", text="Open May to September.", more='closed = "10-01 to 04-30"'))
+    assert gd.season_note(g) == {"closed": ["10-01", "04-30"], "says": [{"text": "Open May to September.", "source": "Owner"}]}
+    g = parse(PADDLE.format(topic="hours", text="Closed for winter.", more='closed = "from 2026-09-28"'))
+    assert gd.season_note(g)["closed"] == ["2026-09-28"]
+    g = parse(PADDLE.format(topic="rules", text="Members only.", more="terms = true"))
+    assert gd.season_note(g) == {"says": [{"text": "Members only.", "source": "Owner"}]}
+    for topic, value in (("paddle", "true"), ("rules", "false")):
+        with pytest.raises(gd.GuideError, match="terms"):
+            parse(PADDLE.format(topic=topic, text="x", more=f"terms = {value}"))
+    assert gd.season_note(parse(PADDLE.format(topic="hours", text="Open all year.", more=""))) is None
+    for topic, days in (("rules", "10-01 to 04-30"), ("hours", "October to April"), ("hours", "10-01 to 02-30"), ("hours", "10-01"), ("hours", "from May")):
+        with pytest.raises(gd.GuideError, match="closed"):
+            parse(PADDLE.format(topic=topic, text="x", more=f'closed = "{days}"'))
+
+
+def test_every_guide_that_says_a_place_closes_for_part_of_the_year_has_its_days():
+    # Plan a swim suggested The Serpentine on Christmas Day (25 December 2026).
+    guides, _ = gd.load_guides(spot_ids())
+    have = {i for i, g in guides.items() if (gd.season_note(g) or {}).get("closed")}
+    assert have == {"bw-uki1101-11930", "bw-uki1106-11940", "bw-ukf2208-09701", "bw-ukf2208-09702", "bw-ukk1302-11760", "bw-ukk2301-36051"}
+    says = re.compile(r"closed for winter|closed to public swimming|season (ran|runs) from|club is open from", re.I)
+    said = {i for i, g in guides.items() if any(f["topic"] == "hours" and says.search(f["text"]) for f in g["facts"])}
+    assert said <= have, said - have
+
+
+DANGER = 'checked = 2026-12-25\nhow = "desk"\n[[fact]]\ntopic = "{topic}"\ntext = "The council warns of rocks."\ndanger = "The council warns of rocks."\nstatus = "confirmed"\n{more}'
+
+
+def test_a_danger_in_the_water_goes_above_the_forecast_in_one_short_line():
+    sourced = 'source = "https://x.example/page"\nsource_name = "Council"\n'
+    g = gd.parse_guide(tomllib.loads(DANGER.format(topic="entry", more=sourced)), "x", ROOT, date(2026, 12, 26))
+    assert gd.danger_note(g) == [{"text": "The council warns of rocks.", "source": "Council", "link": "https://x.example/page"}]
+    assert gd.danger_note(None) is None and gd.danger_note({"facts": [{"topic": "entry", "text": "A shingle beach."}]}) is None
+    for topic, more in (("rules", sourced), ("entry", "")):
+        with pytest.raises(gd.GuideError):
+            gd.parse_guide(tomllib.loads(DANGER.format(topic=topic, more=more)), "x", ROOT, date(2026, 12, 26))
+
+
+def test_no_guide_mentions_a_death():
+    guides, _ = gd.load_guides(spot_ids())
+    for i, g in guides.items():
+        for f in g["facts"]:
+            for words in (f["text"], f.get("danger", "")):
+                assert not re.search(r"\b(died|dies|dead(?![ -]end)|deaths?|drowned|fatal)\b", words, re.I), (i, words)

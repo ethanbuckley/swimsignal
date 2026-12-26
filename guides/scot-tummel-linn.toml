@@ -1,5 +1,5 @@
 # Linn of Tummel. Desk check of the publishers' own pages, 23 December 2026; none was checked on site.
-# The two warnings were read on 25 December 2026. The deaths are also in The Courier and the Scottish Daily Mail of 19 April 2024.
+# The warning below was read on 25 December 2026.
 checked = 2026-12-23
 how = "desk"
 
@@ -23,14 +23,6 @@ text = "The site is open every day, all year."
 status = "confirmed"
 source = "https://www.nts.org.uk/visit/places/linn-of-tummel/planning-your-visit"
 source_name = "National Trust for Scotland"
-
-[[fact]]
-topic = "entry"
-text = "Two men died at this waterfall on 17 April 2024, after police were told of two men in the water. The report does not say how they came to be in the water."
-status = "confirmed"
-source = "https://www.hellorayo.co.uk/tay/local/news/blair-atholl-waterfall-deaths"
-source_name = "Tay FM"
-source_date = "2024-04"
 
 [[fact]]
 topic = "entry"

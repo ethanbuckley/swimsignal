@@ -347,13 +347,13 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
 
 
 # About's opening place (5 Dec 2026): a river spot as levels.js reads one, low but for a high Thursday.
-ABOUT_SPOT = {"id": "avon-warleigh-weir", "name": "River Avon, Warleigh Weir, Bath", "kind": "river", "source": "curated",
+ABOUT_SPOT = {"id": "cam-grantchester", "name": "River Cam, Grantchester Meadows", "kind": "river", "source": "curated",
               "upstream_summary": {"overflows": 3}, "location": {"mode": "river"}, "now": {"label": "low", "discharging_upstream": 0},
               "contributors": [], "days": [{"date": d, "risk": 0.5 if i == 2 else 0.01, "label": "high" if i == 2 else "low"}
                                            for i, d in enumerate(["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"])]}
-ABOUT_PHOTO = {"file": "geograph-7215142.jpg", "w": 640, "h": 480, "topic": "overview", "status": "historical",
-               "caption": "Warleigh Weir on the River Avon, looking south-south-east.", "credit": "Rod Allday", "taken": "2022-06-21",
-               "source": "https://www.geograph.org.uk/photo/7215142", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
+ABOUT_PHOTO = {"file": "geograph-7512554.jpg", "w": 640, "h": 360, "topic": "overview", "status": "historical",
+               "caption": "River Cam at Grantchester Meadows, looking north-north-east.", "credit": "Sandy Gerrard", "taken": "2023-04-03",
+               "source": "https://www.geograph.org.uk/photo/7512554", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="the prerender runs the page's own scripts in Node")
@@ -367,14 +367,14 @@ def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
     tops, issued = bs.prerender_spots(tmp_path, "https://example.org/"), bs.built_issue_time(tmp_path)
     r = {**ABOUT_SPOT, "guide": {"photos": [ABOUT_PHOTO]}}
     fig = bs.about_place(r, tops[bs.ABOUT_PLACE], issued)
-    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/avon-warleigh-weir/"><img src="guides/photos/geograph-7215142.jpg" '
-                          'width="640" height="480" alt="Warleigh Weir on the River Avon, looking south-south-east."></a>')
+    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/cam-grantchester/"><img src="guides/photos/geograph-7512554.jpg" '
+                          'width="640" height="360" alt="River Cam at Grantchester Meadows, looking north-north-east."></a>')
     assert re.findall(r'<li class="([a-z]+)">', fig) == ["low", "low", "high", "low", "low"]
     assert '<span class="sr">Thursday 1 October: high risk.</span><span aria-hidden="true">Thu</span>' in fig
     assert '<p class="place-head low">Low risk from sewage spills</p>' in fig   # the page's own headline, word for word
     assert "What its page said when the forecast was issued, at 08:00 on Tuesday 29 September 2026." in fig
-    assert ('Photo 21 Jun 2022, Rod Allday, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
-            '<a href="https://www.geograph.org.uk/photo/7215142">Geograph</a>.</figcaption>') in fig
+    assert ('Photo 3 Apr 2023, Sandy Gerrard, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+            '<a href="https://www.geograph.org.uk/photo/7512554">Geograph</a>.</figcaption>') in fig
     bare = bs.about_place(r, None, None)
     assert "wk5" not in bare and "place-head" not in bare and "Its page has the five-day forecast." in bare
     assert bs.about_place(None, None, issued) == "" and bs.about_place(ABOUT_SPOT, tops[bs.ABOUT_PLACE], issued) == ""
