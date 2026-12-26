@@ -85,7 +85,7 @@ LOCAL_ADVICE: dict[str, dict] = {
                 "is from 2013. This is advice, not a ban.",
         "link": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/289771/"
                 "LIT_7923_c83d71.pdf"},
-    # Advice for the whole council area: it does not name this place. The deaths of April 2024 are in the guide.
+    # Advice for the whole council area: it does not name this place.
     "scot-tummel-linn": {
         "kind": "advice", "by": "Perth and Kinross Council", "checked": "2026-12-25",
         "brief": "The council's best advice is not to go into the water",
