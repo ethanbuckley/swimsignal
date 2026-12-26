@@ -10865,3 +10865,5 @@ Bridge on 25 December that left the page on moderate where the site's own rule g
 - **"1 spill upstream has no reported end, so it may have run on unseen. It still counts here."** (**new**) with the count of
   overflows. It is not counted among the spills that ended or the monitors that report.
 - **River pages list a spill in the last 48 hours at a monitor that is offline now** (**new**); they left it out before.
+- **A beach's page counts it too, among the overflows that reported a spill, and says "reported a spill that began 12:05 on 25
+  Dec. When it stopped is not known"** (**new**). Meols said "None reported" on 25 December.

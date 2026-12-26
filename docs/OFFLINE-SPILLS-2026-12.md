@@ -83,6 +83,9 @@ Leaving all of them out, as before, is wrong more often than counting them.
 - River pages list it. They left out any spill in the last 48 hours at a monitor that is offline now, even one with an end
   (16 overflows in the build of 22:39), and could say that none had spilled.
 
+- Beach pages (`coastal_spills.py`, `scotland_spills.py`) use the same rule. On 25 December Meols said "None reported" for the
+  48 hours to 23:51, though a works under 2 km away had reported a spill from 12:05 and then went offline.
+
 ## Limits
 
 - The history keeps the last copy of each state, so an end filled in later is seen at every earlier build. The replay may miss
