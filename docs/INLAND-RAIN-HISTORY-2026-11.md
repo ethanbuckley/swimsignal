@@ -75,3 +75,10 @@ The rain lines counted E. coli alone. A rating counts intestinal enterococci too
   These are counts of past samples on seen data.
 
 768 of the 794 waters have an enterococci line. The page prints it under the E. coli line.
+
+## Version 1.3.1 (26 December 2026)
+
+172 of England's 2012 to 2021 enterococci counts had come from another water
+(`docs/SAMPLE-HISTORY-CONTRACT-v1.md`, "England's coast 1.1.2"). Rebuilt with the corrected counts: 11 beaches' groups
+change, and England's pooled share over 185 is 9.98% after rain (was 10.02%) and 2.09% after 2 dry days (was 2.11%).
+Both still print as 10.0% and 2.1%. E. coli figures are unchanged.
