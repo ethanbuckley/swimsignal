@@ -33,7 +33,7 @@ from dipcast.access import attach_access
 from dipcast.local_advice import attach_local_advice
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
-from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
+from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos, season_note
 from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar, spill_forecast
 from dipcast.samples import attach_measured
@@ -4255,8 +4255,9 @@ def with_counts(html: str, results: list[dict]) -> str:
 
 # The place About opens on (docs/DESIGN.md, "About on the wide frame", 5 December 2026): its photo, and its headline and
 # five days as its own page drew them when the forecast was issued, read from that page's prerendered opening
-# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know.
-ABOUT_PLACE = "avon-warleigh-weir"
+# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know,
+# and no advice or rule against swimming (tests/test_local_advice.py).
+ABOUT_PLACE = "cam-grantchester"
 ABOUT_SLOT = re.compile(r"<!-- ABOUT_PLACE -->.*?<!-- END_ABOUT_PLACE -->", re.DOTALL)
 TOP_HEADLINE = re.compile(r'<h2 class="big(?:-head)? ([a-z]+)" id="risk-headline">(.*?)</h2>', re.DOTALL)
 TOP_DAY = re.compile(r'<button class="drow ([a-z]+)[^"]*"[^>]*\bdata-day="(\d{4}-\d\d-\d\d)"')
@@ -5192,7 +5193,8 @@ def write_app_data(site: Path, doc: dict) -> int:
                                                          "credits": doc.get("credits")}, separators=(",", ":"), default=str))
         lite.append({**{k: v for k, v in s.items() if k not in DETAIL_FIELDS}, "detail_file": f"spot/{s['id']}.json",
                      **({"reach_by_company": by} if (by := reach_by_company(s.get("contributors"))) else {}),
-                     **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {})})   # Plan a swim's list, for a boat or a board
+                     **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {}),   # Plan a swim's list, for a boat or a board
+                     **({"season": season} if (season := season_note(s.get("guide"))) else {})})   # and when it is closed, or who may swim
     # generated_at first: the push Worker reads only the file's first 4 KB for it (push/src/dispatch.js).
     (site / "data" / "spots-lite.json").write_text(json.dumps({"generated_at": doc["generated_at"], **doc, "spots": lite},
                                                               separators=(",", ":"), default=str))

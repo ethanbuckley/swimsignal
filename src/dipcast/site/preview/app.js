@@ -698,15 +698,20 @@ function nxPlanAnswer() {
   // plan B and not in "Also within reach" (Ethan, 19 December 2026). One you chose yourself (the plan's spot or its
   // kept plan B) stays, with the advice on its card. The rest are listed apart, each with its advice.
   const found = planSpots(DATA.spots, p, milesOf), advised = found.groups.flat().filter(o => planAdvised(o.s) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
-  const off = new Set(advised.map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
+  // Nor, for a paddle or a board, a place where they are not allowed or not encouraged (plan.js, planNoBoats): those are
+  // listed apart with the rule. One you chose yourself stays, with the rule on its card.
+  const shore = found.groups.flat().filter(o => planNoBoats(o.s, PLAN.act) && !advised.includes(o) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
+  // Nor a place closed to swimmers on that day, by its guide's season (plan.js, planClosed).
+  const shutNow = found.groups.flat().filter(o => planClosed(o.s, PLAN.day) && !advised.includes(o) && !shore.includes(o) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
+  const off = new Set([...advised, ...shore, ...shutNow].map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
   const A = planAnswer(clear, p, byId, milesOf, 5);
   const official = nxOfficialNear(start, A.best ? A.best.miles : Infinity);
-  if (!A.best && !advised.length) return nxNoneNear(found, f, official);
-  if (!A.best) return advised.length ? `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
-    <p>At every listed place within reach, swimming is advised against or not permitted. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>` : '';
+  if (!A.best && !advised.length && !shore.length && !shutNow.length) return nxNoneNear(found, f, official);
+  if (!A.best) return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
+    <p>${shutNow.length ? 'No listed place within reach is both open and clear of advice against going' : `At every listed place within reach, ${!shore.length ? 'swimming is advised against or not permitted' : advised.length ? 'swimming is advised against, or boats and boards are not allowed or not encouraged' : 'boats and boards are not allowed or not encouraged'}`}. Try a longer distance.</p>${nxClosedList(shutNow, PLAN.day, milesOf)}${nxNoBoatsList(shore, PLAN.day, milesOf)}${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>`;
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(nxWhy(s, day));
-  const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
+  const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId).filter(x => !planNoBoats(byId.get(x.id) || {}, PLAN.act)) : null;
   const fin = fins && (fins.find(x => x.id === PLAN.finish) || fins[0]);
   const finHtml = !fins ? '' : fin ? `<p class="nx-fin"><span class="meta">Finish downstream</span> <a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down ${nxPlaceChip(byId.get(fin.id), day)}</p>`
     : '<p class="meta nx-fin">No listed place downstream that SwimSignal can trace the river to, so no finish is suggested.</p>';
@@ -720,23 +725,25 @@ function nxPlanAnswer() {
   // the same place by the same number. Places under advice are drawn too, ringed, and never numbered.
   const ranked = [best, ...(b ? [b] : []), ...A.others.map(o => o.s)], num = new Map(ranked.map((x, i) => [x.id, i + 1]));
   nxPlanPins = { start, within: PLAN.within || 0, pins: [...ranked.map(x => ({ id: x.id, lat: x.lat, lon: x.lon, cls: P.cls(dayLevel(x, day)), name: x.name, words: nxWords(dayLevel(x, day)), n: num.get(x.id) })),
-    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'swimming advised against or not permitted', advised: true }))] };
+    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'swimming advised against or not permitted', advised: true })),
+    ...shore.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'not for boats or boards', advised: true })),
+    ...shutNow.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'closed to swimmers on this day', advised: true }))] };
   const n = x => `<span class="nx-num" aria-hidden="true">${num.get(x.id)}</span>`;
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
     ${hour ? `<p class="meta jw-kinds">${planGone() ? `${hour}:00 has passed today. Pick a later time, or another day.` : `The pollution level is for the whole day. The weather is for ${hour}:00.`}</p>` : ''}
     <article class="nx-best" data-pin="${esc(best.id)}"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}${n(best)}</a>
       <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
         <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxPlaceChip(best, day)}</div>
-        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
+        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${nxSeason(best, day)}${nxBoats(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
         <a class="nx-cta" href="${link({ id: best.id, day })}">View conditions</a>
         <p class="nx-acts">${swim || !window.PVReturn ? '' : `<button type="button" class="nx-ghost" data-do="plan-watch" data-id="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${NX_IC.bell}Watch this swim</button>`}
           <a class="nx-ghost" href="${link({ view: 'map', day })}#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
     ${swim ? `<section class="ret ret-placebox jw-swim" aria-label="Your swim">${swim}</section>` : ''}<p class="meta jw-said" id="ret-said" role="status">${esc(window.PVReturn ? window.PVReturn.said() : '')}</p>
     ${planShown.length > 1 ? `<button type="button" class="nx-ctl jw-compare-go" data-do="plan-compare">Compare ${planPicked().length} places side by side</button>` : ''}
-    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxPlaceChip(b, day)}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
+    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxPlaceChip(b, day)}${nxNotice(b, true)}${nxSeason(b, day)}${nxBoats(b)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
-    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
-    ${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
+    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: nxSeason(o.s, day) + planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
+    ${nxClosedList(shutNow, day, milesOf)}${nxNoBoatsList(shore, day, milesOf)}${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
 }
 // The weather at the plan's hour beside a place (journey.js fills it once the place's hourly file is read), and whether the
 // place matches what the swimmer chose. With no time picked there is no hour to give, so only the match is said.
@@ -784,7 +791,7 @@ function nxOfficialNear(start, than) {
   const rows = P.watersNear(WATERS.waters, start, PLAN.within || 1000, than === Infinity ? 6 : 3).filter(w => w.km / MILE_KM < than);
   return !rows.length ? '' : `<h3 class="nx-sub">Official bathing waters ${than === Infinity ? 'within reach' : 'nearer to you'}</h3>
     <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and cannot be compared or watched here. ${P.hasVenue(rows) ? `A bathing water's page shows what the official source publishes, with dates, and any pollution warning it gives. ${P.extraPage(rows)}` : 'Each page shows what the official source publishes, with dates, and any pollution warning it gives.'}</p>
-    <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day) || '<span class="jw-none">No SwimSignal forecast</span>'}</span>${NX_IC.chev}</a></li>`).join('')}</ul>${seaNote(rows.map(w => w.id), PLAN.day)}`;
+    <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${poorLine(w.id)}${waveLine(w.id, PLAN.day) || '<span class="jw-none">No SwimSignal forecast</span>'}</span>${NX_IC.chev}</a></li>`).join('')}</ul>${seaNote(rows.map(w => w.id), PLAN.day)}`;
 }
 // Nothing with a forecast within reach: said, with the nearest one, how to reach it, and what is close by.
 function nxNoneNear(found, f, official) {
@@ -803,6 +810,19 @@ function nxPickedFor(o, river) {
 // Places within reach under official advice: listed so they are not missing, never offered, each with its advice.
 const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Swimming advised against or not permitted</h3><ul class="nx-list">${list.map(o =>
   `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxNotice(o.s, true)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
+
+// When a place is open and who may swim, in its guide's words, wherever Plan names one whose guide marks it. The guide is the
+// only source, so a suggestion in season carries the words too.
+const nxSeason = (s, day) => !s.season ? '' : `<p class="${planClosed(s, day) ? 'nx-notice restricts' : 'meta nx-boats'}">${s.season.says.map(nxBoatSaid).join(' ')}</p>`;
+const nxClosedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Closed to swimmers on this day</h3><ul class="nx-list">${list.map(o =>
+  `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxSeason(o.s, day)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
+// The rule on canoes, kayaks and paddleboards, in its guide's words with whose they are. On a place suggested for one, a
+// guide that has none is said too: a place not on the list below is not thereby allowed.
+const nxBoatSaid = n => esc(n.text) + (n.source && !n.text.includes(n.source) ? ` (${esc(n.source)})` : '');
+const nxBoats = s => !OUTING_FINISH_ACTS.includes(PLAN.act) ? '' : planNoBoats(s, PLAN.act) ? `<p class="nx-notice restricts">${nxBoatSaid(s.boat_note)}</p>`
+  : `<p class="meta nx-boats">${s.boat_note ? nxBoatSaid(s.boat_note) : 'SwimSignal has not found the rules for boats and boards here. Check before you go.'}</p>`;
+const nxNoBoatsList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Boats and boards not allowed or not encouraged</h3><ul class="nx-list">${list.map(o =>
+  `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxBoats(o.s)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- map: explore
 // The map fills the screen between the header and the bar. Over it: a search for a place by name, Layers (what is drawn,
@@ -1310,10 +1330,13 @@ function locate(after) {
 
 // The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
 // A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
-const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots), waves: (d && d.waves) || null });
+const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots), waves: (d && d.waves) || null, poor: (d && d.poor) || {} });
 // A beach's waves on the day shown, beside its name wherever it is listed (docs/DESIGN.md, "Beaches through the site"),
 // and the one line that says what the figure is. No order, colour or word here says which beach is better.
-const seaLine = (id, day, next) => { const at = d => WATERS && d ? P.seaWaves(WATERS.waves, id, d) : null, m = at(day), n = at(next);
+// Before it, a rating of Poor with its year (water_pages.index, "poor"): official advice against bathing goes with it.
+const poorLine = id => { const y = WATERS && WATERS.poor && WATERS.poor[id]; return y ? `<span class="sea-w">Rated Poor in ${esc(y)}</span>` : ''; };
+const seaLine = (id, day, next) => poorLine(id) + waveLine(id, day, next);
+const waveLine = (id, day, next) => { const at = d => WATERS && d ? P.seaWaves(WATERS.waves, id, d) : null, m = at(day), n = at(next);
   return m === null ? '' : `<span class="sea-w">${esc(P.seaSaid(m))} ${esc(dayWord(day))}${n === null ? '' : `, ${n < 0.05 ? 'hardly any' : `${n.toFixed(1)} m`} ${esc(dayWord(next))}`}</span>`; };
 const seaNote = (ids, day) => WATERS && ids.some(id => P.seaWaves(WATERS.waves, id, day) !== null) ? `<p class="meta">Wave height is a forecast for open water off the beach, at its highest between 07:00 and 19:00. It is not advice on whether to swim. Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00055">doi.org/10.48670/moi-00055</a>.</p>` : '';
 // Saved bathing waters (their own pages' Save button, water_pages.SAVE_SCRIPT): [[id, name], ...], apart from the saved
@@ -1809,6 +1832,11 @@ function planResultsHtml() {
     return `<section class="block"><h2>No ${PLAN.kind === 'all' ? 'river or lake SwimSignal forecasts' : `listed ${one}`} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>${sea}`; }
   const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
+  // A place not for boats or boards keeps its level here, with that said above it (planNoBoats).
+  const shut = new Set(found.groups.flat().filter(o => planNoBoats(o.s, PLAN.act)).map(o => o.s.id));
+  for (const x of G) for (const r of x.rows) if (shut.has(r.id) && !r.notice) { r.noticeLabel = 'Boats and boards'; r.notice = 'not allowed or not encouraged'; }
+  const closedNow = new Set(found.groups.flat().filter(o => planClosed(o.s, day)).map(o => o.s.id));
+  for (const x of G) for (const r of x.rows) if (closedNow.has(r.id) && !r.notice) { r.noticeLabel = 'Season'; r.notice = 'closed to swimmers on this day'; }
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
   // Which day (11 December 2026): the days-near tile over the same places, in place of the one line naming a better
   // day (betterDay). DESIGN.md, "The days near a town, on Plan and an area".
@@ -3941,6 +3969,7 @@ window.PVBuilt = {
   // waters: water/index.json as read (the tests': tests/site_preview_plan_sea.test.cjs), else the beaches wait for it.
   plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
+  answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 

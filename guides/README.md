@@ -90,6 +90,16 @@ paddling topics are not, since most spots are swim spots, and nor is `transport`
 2026): listing it on every guide written before it would add the same gap to all of them. Write "There are no toilets"
 only when a source says so.
 
+`no_paddling = true` goes on a confirmed `paddle` fact where canoes, kayaks and paddleboards are not allowed, permits are
+suspended, or the owner says they are not encouraged. Plan a swim then never suggests the place for a paddle or a board, and lists
+it apart with the fact's words. Leave it out where a permit is needed and can be had.
+
+`closed = "10-01 to 04-30"` goes on the confirmed `hours` fact that says when a place is closed to swimmers: two days of the year,
+both closed, every year. Plan a swim never suggests the place on one, and lists it apart with the fact's words. Where the
+next opening day is not known, write `closed = "from 2026-09-28"`: the place stays out of suggestions until someone changes the guide, so
+recheck each of these in early spring. `terms = true`, on a confirmed `hours` or `rules` fact, marks who may swim or only when (members,
+women, booked sessions). It hides nothing: Plan prints the words beside the place.
+
 `transport` is getting there without a car: a rail or bus operator's own page, or a council's or transport authority's
 timetable. Say what the page says (the station, the route, the usual journey time) and, as for parking, whether it
 names the swim spot; most do not. A journey planner such as Traveline is a link, not a source: it computes a
