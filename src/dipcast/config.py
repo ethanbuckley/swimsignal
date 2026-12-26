@@ -183,6 +183,11 @@ LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 # DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
 LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
 
+# A lake's year from space on lake places (build_site.attach_lake_space, docs/LAKE-SPACE-2026-12.md): one wide
+# Sentinel-2 picture a month and the newest with the lake clear, with the place ringed. Pictures only; nothing is
+# measured. Off unless DIPCAST_LAKE_SPACE=1. Off, the build reads nothing extra.
+LAKE_SPACE = os.environ.get("DIPCAST_LAKE_SPACE", "") == "1"
+
 # The upstream explorer (build_site.write_upstream_explorer, docs/UPSTREAM-EXPLORER-2026-12.md): 48 hours of rain, river
 # levels and reported spills above a place, played back, from the demonstration's saved records. Off unless
 # DIPCAST_UPSTREAM_EXPLORER=1; Ethan decides whether to set it. Off, no page or file differs.
