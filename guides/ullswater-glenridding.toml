@@ -66,6 +66,16 @@ status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
 
+# The warning below was read on 26 December 2026. The police page gives the day and month; the year is from reports of March 2025. The Old Cumbria Gazetteer puts the bay at NY38761811, 1.2 km north of the spot's pin.
+[[fact]]
+topic = "entry"
+text = "A man in his early 20s died after he got into difficulty in the water in the Mossdale Bay area of Ullswater on 21 March 2025. The bay is about 1 km north of here."
+danger = "A man in his early 20s died after he got into difficulty in Ullswater on 21 March 2025, in the Mossdale Bay area, about 1 km north of here."
+status = "confirmed"
+source = "https://www.news.cumbria.police.uk/news/emergency-services-at-ullswater-recovery-body-of-a-man"
+source_name = "Cumbria Police"
+source_date = "2025-03"
+
 # Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 298 m from the spot's pin, its camera 251 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]
 file = "geograph-3932902.jpg"

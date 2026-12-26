@@ -10906,4 +10906,4 @@ Three guides gave a death in the water (PR 1259), but on a phone a reader had to
 - **It changes nothing else** (**new**). A death is not advice or a rule, so the level, Plan, search and the map are as they were. The
   notice does not say "follow this".
 - The line is written on the guide's own fact (`danger`, guides/README.md), from official pages only, with the year and no name.
-- Eight places have one. The lists of deaths behind it are not complete, so no page says that a place has had none.
+- Nine places have one. The lists of deaths behind it are not complete, so no page says that a place has had none.
