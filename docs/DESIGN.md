@@ -10852,3 +10852,76 @@ been removed on 13 January, 30 days after the list was last read.
   shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
   older sentence, "could not be read for this build".
 - **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## Plan leaves out waters closed to paddlers, and lists say when a beach is rated Poor (25 December 2026)
+
+Walked through as a first-time paddleboarder and a parent. Plan with Paddleboard chosen, from Grasmere, put Rydal Water first, where
+boards are not allowed. Scarborough's South Bay was listed in search with its waves and no word that it is rated Poor.
+
+- **With Kayak or canoe, or Paddleboard, chosen, Plan never suggests a place where they are not allowed, where permits are suspended,
+  or where the owner does not encourage them** (**already decided**, `dayplan.js`; the redesign had not carried it over. It read the words of one
+  fact). It is a mark on the guide's own fact now, `no_paddling = true`: Rydal Water, Brothers Water, Farleigh Hungerford and Colwick
+  (not allowed), Buttermere and Crummock Water (suspended), Loweswater (not encouraged).
+- **Those within reach are listed apart, "Boats and boards not allowed or not encouraged", with the guide's words and whose they
+  are** (**new**, in the form of "Swimming advised against or not permitted"). One picked by the reader stays, with the rule on it. None is
+  given as a finish downstream. "Every place within reach" says it on the row. A swimmer's plan does not change.
+- **The first suggestion and plan B give the rule for boats and boards, or say SwimSignal has not found it** (**already decided** for
+  the older list, `outingActLine`: "no guide is not a no"). With Rydal Water gone, Grasmere's first suggestion can be Elter Water,
+  where no rule is known, and saying nothing would read as a yes.
+- **"Rated Poor in 2026" is on every row that names such a water** (**new**): search, Plan, Saved, near a place, and the Beaches page.
+  Plain ink, before the waves, no colour and no order (**already decided**, "A beach rated Poor says what that means"). The advice
+  against bathing that goes with the rating stays on the water's own page, with its dates.
+
+## Plan does not suggest a place that is closed for winter (25 December 2026)
+
+On Christmas Day, Plan's first suggestion from Hyde Park was The Serpentine, where the last public swim of 2026 was on 24 September.
+From Hampstead it was the Mixed Pond, open April to October.
+
+- **A place is never suggested on a day its guide says it is closed to swimmers** (**new**). Six guides give a season: the Mixed Pond,
+  The Serpentine, Cotswold Country Park, Farleigh Hungerford and both Rutland Water places. The days sit on the guide's own fact.
+  Cotswold Country Park and Rutland's Sykes Lane give no opening day for 2027, so they stay out until the guide is changed.
+- **It is listed apart, "Closed to swimmers on this day", with the guide's words and whose they are** (**new**, in the form of the
+  lists for advice and for boats). One the reader picked stays, with the words on it. The full list says it on the row.
+- **In season, the suggestion carries the same words** (**new**). The guide is the only source.
+- **A place open only to some, or only for sessions, is suggested with that said** (**new**): Henleaze Lake, Colwick, Farleigh Hungerford
+  and the Ladies' and Men's Ponds.
+- Search, the map and a place's own page do not change. The guide's words are on the page already.
+
+## Warleigh Weir carries the warning of those who manage it (25 December 2026)
+
+Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's words were in a closed section near the foot of the page.
+
+- **The project's warning stands above the forecast, as local advice** (**new** for this place; the notice itself is **already decided**,
+  "Where someone says not to swim (22 December 2026)"). It is a warning, not a ban, and the notice says so.
+- Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
+- **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
+  example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
+
+## Choose where to swim (25 December 2026, off until Ethan switches it on)
+
+A full-screen map at `choose/` that starts from the question, not from the forecast: where from, which day, and what wind, waves,
+rain and pollution you would accept. Cards come nearest first. The switch is `DIPCAST_CHOOSE_MAP`; off, nothing of it is written or linked.
+
+- **It is a page of its own, and the Map button still opens Map** (**new**; the four tabs are **already decided**, "Four tabs on a
+  phone"). Only Map has the overflows, the live reports and a forecast for any point. One line on Home, Plan and Map leads to the new page.
+- **It makes no figure of its own** (**new**). `scripts/choose_map.cjs` reads the files the build has just written and takes the levels
+  from levels.js, so it asks no provider for anything. For all 144 listed places on every day shown, the levels, positions and places
+  left out were compared with Map's and Plan's, at eight times of day, and none differed. The first comparison did find a fault:
+  after midnight and before the next build, 13 places read too low, because overflows running now count only towards the reader's
+  own today. Each such day now carries its own answer (`turned`), and a test holds it.
+- **It never offers a place where swimming is advised against, or that is closed that day** (**already decided** for Plan). It calls
+  Plan's own `planAdvised` and `planClosed`. Without them no map is written, and the address opens Map.
+- **It also leaves out a bathing water with official advice on its page, and a Poor one from 15 May to 30 September** (**new**, and
+  stricter than Plan, which still lists a Poor water with its rating).
+- **Places left out are counted and listed with the reason, and stay on the map in grey** (**new** form of Plan's lists). Their page
+  here has no Directions button.
+- **A card carries the worst notice in words** (**new**): closed, advice, a danger in the water a guide names, a flood alert, a Poor rating,
+  or terms. The line is the guide's `danger` (PR 1263). No card mentions a death (Ethan, 26 December 2026). A place without a
+  line has not been shown to be safe.
+- **No score and no "best"** (**already decided**). The order is distance. A place with no figure for a limit is counted apart, not
+  passed. "A place that fits is not a promise that it is safe" stands above the limits.
+- **Up to three side by side, no order of merit** (**already decided**, "Up to three places side by side, from Plan").
+- **Rain, wind and gusts are read from 9am to 4pm; waves are the site's 7am to 7pm highest, today and tomorrow only** (**new** hours;
+  the wave limit is **already decided**).
+- A position from "Near me" is used on the device for the distances, and is neither kept nor sent.
+- Checked in Chrome and in WebKitGTK, Safari's engine, at 390, 320 and 844 px wide. That is not an iPhone.

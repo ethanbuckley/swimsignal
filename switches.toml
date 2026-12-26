@@ -121,3 +121,9 @@ DIPCAST_ALGAE_WEATHER_SHADOW = "1"
 # A page for each lake with two or more listed places (lake/windermere/ and four more, and lake/), for search.
 # docs/SEARCH-2026-12.md. "1".
 DIPCAST_LAKE_PAGES = ""
+
+# --- Ready, off until Ethan says so ------------------------------------------------------------------------------------
+
+# "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
+# link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
+DIPCAST_CHOOSE_MAP = ""

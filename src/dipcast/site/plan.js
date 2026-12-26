@@ -288,6 +288,18 @@ const PLAN_GROUPS = 4;
 const planAdvised = s => { const f = typeof eaTodayRestricts === 'function' ? eaTodayRestricts
   : typeof require === 'function' ? require('./eatoday.js').eaTodayRestricts : null;
   return !!f && f(s); };
+// Whether canoes, kayaks and paddleboards are not allowed at a spot, or its owner has suspended or does not encourage them:
+// a guide's fact marked no_paddling (guides.py, boat_note). For a paddle or a board (OUTING_FINISH_ACTS) it is never suggested.
+const planNoBoats = (s, act) => OUTING_FINISH_ACTS.includes(act) && !!(s.boat_note && s.boat_note.no);
+// Whether a spot is closed to swimmers on a day, by the season its guide gives (guides.py, season_note): two days of the
+// year, both closed, over the new year where the first is the later; or one date, closed from then until the guide changes.
+// Never suggested then.
+function planClosed(s, day) {
+  const c = s.season && s.season.closed, d = String(day || '').slice(5);
+  if (!Array.isArray(c) || !d) return false;
+  if (c.length === 1) return day >= c[0];
+  return c[0] <= c[1] ? d >= c[0] && d <= c[1] : d >= c[0] || d <= c[1];
+}
 function planGroup(level) {
   const R = planRules();
   return level === 'low' ? 0 : R.plainLevel(level) ? 1 : R.rank(level) >= 1 ? 2 : 3;
@@ -453,6 +465,6 @@ function planAnswer(found, p, byId, milesOf, n = 5) {
 
 if (typeof module === 'object' && module.exports) {
   module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
-    planGroup, planAdvised, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
+    planGroup, planAdvised, planNoBoats, planClosed, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
     NEAR_MILES, NEAR_MAX, townsNamed, spotsNear, nearHead, milesFrom };
 }

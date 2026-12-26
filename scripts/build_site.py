@@ -33,7 +33,7 @@ from dipcast.access import attach_access
 from dipcast.local_advice import attach_local_advice
 from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
-from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos
+from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos, season_note
 from dipcast.openings import attach_openings
 from dipcast import hero_photos, official_advice, shadow_radar, spill_forecast
 from dipcast.samples import attach_measured
@@ -3542,6 +3542,58 @@ def redesign_on() -> bool:
 PREVIEW_RULES = ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js")
 
 
+# "Choose where to swim" (docs/DESIGN.md): choose/, a map of every place with a swimmer's own limits. Nothing of it is
+# written, and no page links to it, until the switch is on.
+CHOOSE_ENV = "DIPCAST_CHOOSE_MAP"
+CHOOSE = TEMPLATE.parent / "choose"
+CHOOSE_FILES = ("choose.css", "rules.js", "map.js", "app.js")
+CHOOSE_TITLE = f"Choose where to swim · {BRAND}"
+CHOOSE_DESCRIPTION = ("Pick an area and a day, set your own limits for wind, waves and rain, and see the nearest rivers, lakes and "
+                      "beaches in the UK and Ireland with their forecast.")
+CHOOSE_HEAD = re.compile(r'<title>.*?</title>\n<meta name="description"[^>]*>', re.DOTALL)
+
+
+def choose_map_on() -> bool:
+    """Whether this build publishes "Choose where to swim" (CHOOSE_ENV is exactly "1")."""
+    return os.environ.get(CHOOSE_ENV, "").strip() == "1"
+
+
+def write_choose_map(site: Path, token: str | None = None, root: str | None = None) -> bool:
+    """choose/: the page, its scripts and places.json, which scripts/choose_map.cjs makes in Node from the files this
+    build has written, by Plan a swim's rules for places it never suggests. True if written. Off, there is no choose/.
+    If the places cannot be made, the address opens the Map page: a map without those rules is never published, and a
+    link to it is never dead. It must not stop the site publishing."""
+    out = site / "choose"
+    shutil.rmtree(out, ignore_errors=True)
+    if not choose_map_on():
+        return False
+    out.mkdir(parents=True)
+    try:
+        run = subprocess.run(["node", str(ROOT / "scripts" / "choose_map.cjs"), str(site)], check=True, capture_output=True, text=True, timeout=120)
+        log.info("choose/: %s", run.stdout.strip())
+    except (OSError, subprocess.SubprocessError) as e:
+        announce(f"Choose where to swim not written, so its address opens the Map: {(getattr(e, 'stderr', '') or str(e)).strip()[-300:]}")
+        shutil.rmtree(out)
+        out.mkdir()
+        (out / "index.html").write_text(moved_page("../?view=map"))
+        return False
+    page, h = (CHOOSE / "index.html").read_text(), hashlib.sha256()
+    for name in CHOOSE_FILES:
+        shutil.copy(CHOOSE / name, out / name)
+        h.update((CHOOSE / name).read_bytes())
+    for name in CHOOSE_FILES:   # one build's page never runs with another's script
+        if f'"choose/{name}"' not in page:
+            raise ValueError(f"choose/index.html has lost choose/{name}")
+        page = page.replace(f'"choose/{name}"', f'"choose/{name}?v={h.hexdigest()[:8]}"')
+    root = root or site_url()
+    if not CHOOSE_HEAD.search(page) or '<meta name="robots" content="noindex">\n' not in page:
+        raise ValueError("choose/index.html has lost its title, description or noindex mark, which the build rewrites")
+    page = page.replace('<meta name="robots" content="noindex">\n', "", 1)
+    page = CHOOSE_HEAD.sub(lambda _: page_meta(CHOOSE_TITLE, CHOOSE_DESCRIPTION, f"{root}choose/", root), page, count=1)
+    (out / "index.html").write_text(with_counter(page, token))
+    return True
+
+
 def preview_map(tiles: dict | None, template: str | None = None) -> dict:
     """preview/map.json: the live map's tiles for the preview's maps (preview/map.js). Their address and credit are
     the provider's the build chose (tile_config), or OpenStreetMap's; the colour filter is that provider's, or the
@@ -3610,7 +3662,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)
@@ -4255,8 +4307,9 @@ def with_counts(html: str, results: list[dict]) -> str:
 
 # The place About opens on (docs/DESIGN.md, "About on the wide frame", 5 December 2026): its photo, and its headline and
 # five days as its own page drew them when the forecast was issued, read from that page's prerendered opening
-# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know.
-ABOUT_PLACE = "avon-warleigh-weir"
+# (prerender_spots), so the two cannot differ. A place with spills upstream, a photo and a name a reader may know,
+# and no advice or rule against swimming (tests/test_local_advice.py).
+ABOUT_PLACE = "cam-grantchester"
 ABOUT_SLOT = re.compile(r"<!-- ABOUT_PLACE -->.*?<!-- END_ABOUT_PLACE -->", re.DOTALL)
 TOP_HEADLINE = re.compile(r'<h2 class="big(?:-head)? ([a-z]+)" id="risk-headline">(.*?)</h2>', re.DOTALL)
 TOP_DAY = re.compile(r'<button class="drow ([a-z]+)[^"]*"[^>]*\bdata-day="(\d{4}-\d\d-\d\d)"')
@@ -4813,6 +4866,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     from dipcast import water_pages
     venue_ids = [v["id"] for v in [*(venues or []), *(places or [])] if (site / water_pages.FOLDER / v["id"] / "index.html").exists()]
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
+    chosen = write_choose_map(site, token, root)   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs))   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
@@ -4820,7 +4874,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -5192,7 +5246,8 @@ def write_app_data(site: Path, doc: dict) -> int:
                                                          "credits": doc.get("credits")}, separators=(",", ":"), default=str))
         lite.append({**{k: v for k, v in s.items() if k not in DETAIL_FIELDS}, "detail_file": f"spot/{s['id']}.json",
                      **({"reach_by_company": by} if (by := reach_by_company(s.get("contributors"))) else {}),
-                     **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {})})   # Plan a swim's list, for a boat or a board
+                     **({"boat_note": note} if (note := boat_note(s.get("guide"))) else {}),   # Plan a swim's list, for a boat or a board
+                     **({"season": season} if (season := season_note(s.get("guide"))) else {})})   # and when it is closed, or who may swim
     # generated_at first: the push Worker reads only the file's first 4 KB for it (push/src/dispatch.js).
     (site / "data" / "spots-lite.json").write_text(json.dumps({"generated_at": doc["generated_at"], **doc, "spots": lite},
                                                               separators=(",", ":"), default=str))
