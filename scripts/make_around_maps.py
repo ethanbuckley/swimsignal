@@ -128,7 +128,7 @@ def path(geom, close):
                 pts.pop()
             if len(pts) < (3 if close else 2):
                 continue
-            s, (px, py) = f"M{pts[0][0]} {pts[0][1]}l", pts[0]
+            s = f"M{pts[0][0]} {pts[0][1]}l"
             s += " ".join(f"{x - a} {y - b}" for (a, b), (x, y) in zip(pts, pts[1:]))
             out.append(s.replace(" -", "-") + ("z" if close else ""))
     return "".join(out)
@@ -179,7 +179,7 @@ def draw(place, layers):
     area = lambda gs, tol, least: [p for g in [unary_union(gs).simplify(tol)] for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area >= least] if gs else []
     lines = lambda gs, tol: [x.simplify(tol) for x in joined(gs)]
 
-    wood, green, water, wide, rivers, streams = [], [], [], [], [], []
+    wood, green, water, rivers, streams = [], [], [], [], []
     names = {"water": {}, "road": {}}
     for g, c, *_ in layers["land"].near(*ask):
         if g.geom_type.endswith("Polygon") and (c in WOOD or c in OPEN):
