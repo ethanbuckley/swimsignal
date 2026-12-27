@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#09283b">
+<base href="../">
+<title>Choose where to swim · SwimSignal</title>
+<meta name="description" content="Pick an area and a day, set your own limits, and see the nearest rivers, lakes and beaches with their forecast.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="choose/places.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="choose/choose.css">
+</head>
+<body>
+<!-- Every place comes from this build's own files (scripts/choose_map.cjs). Which places are offered is in rules.js. -->
+<a class="skip" href="choose/#find">Skip the map, search for a place</a>
+<header class="site"><a class="brand" href="./"><img src="icons/icon.svg" alt="" width="24" height="24">SwimSignal</a>
+  <nav aria-label="Main"><a href="./">Home</a><a href="./?view=plan">Plan</a><a href="./?view=map">Map</a><a href="./?view=saved">Saved</a></nav></header>
+<main>
+  <h1 class="sr">Choose where to swim</h1>
+  <div id="map" role="application" aria-label="Map of swimming places. The same places are in the list, which works by keyboard."></div>
+  <section class="top" aria-label="Find a place">
+    <div class="bar">
+      <label class="find"><span class="sr">Search for a place, a beach or a town</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="search" placeholder="Place, beach or town" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list"></label>
+      <button id="near" type="button" aria-label="Places near me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    </div>
+    <ul id="found" role="listbox" aria-label="Places found" hidden></ul>
+    <div id="days" class="chips" role="group" aria-label="Day"></div>
+    <div id="types" class="chips" role="group" aria-label="Kind of water, and your limits"></div>
+  </section>
+  <button id="here" class="here" type="button" hidden>Look round here</button>
+  <section id="deck" aria-label="Places to choose from">
+    <p class="dots" aria-hidden="true"><span><i class="low"></i>Low</span><span><i class="moderate"></i>Moderate</span><span><i class="high"></i>High</span><span><i class="veryhigh"></i>Very high</span><span><i class="none"></i>No forecast</span></p>
+    <div id="ask"><h2 id="ask-h" tabindex="-1">Where do you want to swim?</h2><button type="button" class="main" data-early="near">Near me</button><p class="or">Or search above, or pick an area</p><div class="regions"></div></div>
+    <header id="d-head" hidden></header>
+    <ul id="tiles" hidden></ul>
+    <p class="foot"><span id="made"></span> <button id="about" type="button">Sources and limits</button></p>
+  </section>
+  <div id="tray" class="tray" hidden></div>
+  <aside id="sheet" aria-label="The place opened" tabindex="-1" hidden></aside>
+  <div class="zoom"><button id="in" type="button" aria-label="Zoom in">+</button><button id="out" type="button" aria-label="Zoom out">−</button><button id="all" type="button" aria-label="Show the whole country"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <p id="flash" class="flash" hidden></p>
+  <p id="said" class="sr" role="status" aria-live="polite"></p>
+  <dialog id="more" aria-labelledby="more-h"></dialog>
+</main>
+<noscript><p class="broken">This map needs JavaScript. <a href="spots.html">Every river and lake place</a> and <a href="beaches/">every beach</a> has a page that works without it.</p></noscript>
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script src="choose/rules.js" defer></script>
+<script src="choose/map.js" defer></script>
+<script src="choose/app.js" defer></script>
+</body>
+</html>

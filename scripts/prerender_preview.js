@@ -24,7 +24,7 @@ function context(issuedAt, home) {
   const el = () => ({ innerHTML: '', textContent: '', dataset: {}, addEventListener() {}, setAttribute() {}, hasAttribute: () => false, prepend() {},
     querySelector: () => null, querySelectorAll: () => [], contains: () => false });
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
-  const document = { baseURI: 'https://build.invalid/', documentElement: { dataset: { home } }, head: el(), activeElement: null, addEventListener() {},
+  const document = { baseURI: 'https://build.invalid/', documentElement: { dataset: { home, ...(process.env.DIPCAST_CHOOSE_MAP === '1' ? { choose: '1' } : {}) } }, head: el(), activeElement: null, addEventListener() {},
     getElementById: () => el(), querySelector: () => null, createElement: () => el() };
   const ctx = vm.createContext({ console, URL, URLSearchParams, Intl, setTimeout, clearTimeout, document, localStorage: store, sessionStorage: store,
     location: new URL(document.baseURI), history: { state: null, replaceState() {}, pushState() {} }, navigator: {}, addEventListener() {},

@@ -95,6 +95,7 @@ html.wl.nx .nx-pill { border-color: transparent; background: rgba(255, 255, 255,
 html.wl.nx .nx-pill .ic { color: var(--brand); } html.wl.nx .nx-pill:hover { background: #fff; border-color: transparent; }
 html.wl .w-deep .nx-pill { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); } html.wl .w-deep .nx-pill:hover { background: var(--active); }
 html.wl.nx .nx-quick { margin: 0; } html.wl.nx .nx-pill .nx-w { margin-left: -4px; } html.wl .nx-herenote:empty { display: none; }
+html.wl.nx .nx-choose { margin: 0; } html.wl.nx .nx-choose a { display: inline-block; padding: 8px 0; } html.wl.nx .nx-planl .nx-choose { margin-bottom: 8px; } html.wl.nx .nx-peek > .nx-choose { flex: 1 1 100%; order: 1; } html.wl.nx .nx-peek > .nx-choose a { padding: 6px 0 0; }
 @media (hover: none), (pointer: coarse) { html.wl.nx .nx-pill:active, html.wl .w-lane a:active, html.wl.nx .nx-cta:active, html.wl.nx .nx-ghost:active, html.wl .pn-act:active { transform: scale(.98); } }
 html.wl.nx .nx-cta, html.wl.nx .nx-ghost, html.wl.nx .nx-wide { min-height: var(--ctl); border-radius: var(--r-ctl); font-size: 15px; font-weight: 600; } html.wl.nx .nx-ghost, html.wl.nx .nx-wide { border-color: var(--line); }
 html.wl .w-deep .nx-cta, html.wl .nx-msheet .nx-card:not(.nx-peek) .nx-cta { background: #f2f9f8; color: #07303a; } html.wl .w-deep .nx-cta:hover, html.wl .nx-msheet .nx-card:not(.nx-peek) .nx-cta:hover { background: #fff; }
