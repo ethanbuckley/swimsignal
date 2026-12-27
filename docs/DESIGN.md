@@ -10909,3 +10909,21 @@ Warnings at some places sat under "The place", where a phone reader had to open 
   what its source says is dangerous. A test holds this.
 - The line is written on the guide's own fact (`danger`, guides/README.md). Where a source speaks of lakes or lochs in general and
   not of the place, the fact says so. Eight places have one. A place without one has not been shown to be safe.
+
+## A link to a live webcam (26 December 2026)
+
+Behind `DIPCAST_WEBCAMS`, off: [WEBCAMS-2026-12.md](WEBCAMS-2026-12.md).
+
+- **A "Live webcam" row, first under "In the water", at 24 places** (**new**). It names who has the camera, what it shows and
+  the day it last worked. On a lake or river it is on today's page only.
+- **A link only** (**already decided**, rule 8): no picture or player of anyone else's on our pages.
+- **"No picture" after one failed check, and no row after two or after 21 days without a check** (**new**).
+- **"It cannot show pollution"** stands beside every link (**new**), so a clear picture is not read as clean water.
+
+## A lake's year from space (26 December 2026, off until switched on)
+
+The satellite picture on a lake's page becomes a main feature. **New:** a "From space" section above "In the
+water": one wide picture with the place ringed, the clear pictures of the last twelve months, full screen. **Reverses**,
+on those pages only, the 96 px thumbnail in today's conditions, which was too small to read. The pictures stay what
+LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
+[LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).

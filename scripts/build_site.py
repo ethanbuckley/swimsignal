@@ -1183,12 +1183,14 @@ UNSURE_JOIN_M = 200.0     # an outfall this far from the line it was snapped to 
 UNSURE_MARGIN_M = 300.0   # ...and could join below a spot this much nearer than that distance
 
 
-NEAR_SPOT_M = 50.0   # an overflow this close to a spot's pin is at the spot: it should be counted
+NEAR_SPOT_M = 100.0   # an overflow this close to a spot's pin, or to the point its forecast is traced from, is at the spot
 
 
 def near_uncounted(results: list[dict], upstream: dict[str, list[dict]], ov: pd.DataFrame) -> list[dict]:
-    """Overflows within NEAR_SPOT_M of a spot's pin that the trace did not count. Positions are good to
-    tens of metres, and a swim spot is a stretch of water, so an outfall at the spot should count
+    """Overflows within NEAR_SPOT_M of a spot's pin, or of the point its forecast is traced from
+    (location.snapped), that the trace did not count; `metres` is the smaller distance. It only warns.
+    Both points, because a pin can sit off the water: Burnsall's was 207 m from its car park CSO and the
+    traced point 76 m (25 Dec 2026). Positions are good to tens of metres, and a swim spot is a stretch of water, so an outfall at the spot should count
     whichever side of the pin its snap fell. Wetherby High Street CSO was 5 m from the Wharfe at
     Wilderness Carpark bathing water, snapped onto a stub joining 43 m below it (11 Oct 2026).
     Settle each one in data/raw/overflow_joins.csv. A row there is settled either way, so it is not
@@ -1204,8 +1206,11 @@ def near_uncounted(results: list[dict], upstream: dict[str, list[dict]], ov: pd.
     for r in results:
         if r.get("lat") is None or r.get("lon") is None:
             continue
-        x, y = lonlat_to_bng(r["lon"], r["lat"])
-        d = np.hypot(np.asarray(ox) - x, np.asarray(oy) - y)
+        points = [(r["lon"], r["lat"])]
+        traced = (r.get("location") or {}).get("snapped") or {}
+        if traced.get("lat") is not None and traced.get("lon") is not None:
+            points.append((traced["lon"], traced["lat"]))
+        d = np.min([np.hypot(np.asarray(ox) - x, np.asarray(oy) - y) for x, y in (lonlat_to_bng(*p) for p in points)], axis=0)
         counted = {c.get("site_id") for c in upstream.get(r["id"], [])}
         for i in np.flatnonzero(d <= NEAR_SPOT_M):
             sid = snapped["site_id"].iloc[i]
@@ -3289,6 +3294,54 @@ def attach_lake_satview(results: list[dict], site: Path = SITE, now=None, read=N
                                                                     "requests", "bytes")}
 
 
+# A lake's year from space on lake places (docs/LAKE-SPACE-2026-12.md), behind DIPCAST_LAKE_SPACE: scripts/lake_year.py,
+# once a UK day, one picture a month and the newest with the lake clear, its cache in the state folder.
+LAKE_SPACE_DIR = "lake_year"      # in the state folder: every picture held, what was seen of each scene, a ledger a day
+LAKE_SPACE_SITE = "satyear"       # in the site: a small file a lake, and its pictures
+
+
+def attach_lake_space(results: list[dict], site: Path = SITE, now=None, read=None) -> dict:
+    """With config.LAKE_SPACE on: `lake_space` (the lake's file) on each lake spot with a picture, and site/satyear
+    written whole. Off: nothing read, nothing written. Nothing here can stop a build. Returns the health entry."""
+    if not config.LAKE_SPACE:
+        return {"on": False}
+    today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
+    folder = config.STATE / LAKE_SPACE_DIR
+    dest = site / LAKE_SPACE_SITE
+    out = {"on": True, "places": 0, "pictures": 0}
+    try:
+        import lake_year   # scripts/, beside this file
+        got = (read or lake_year.read_day)(today, folder)
+        shutil.rmtree(dest, ignore_errors=True)
+        spots, lakes = got.get("spots") or {}, got.get("lakes") or {}
+        places = {}
+        for r in results:
+            wb = spots.get(r.get("id"))
+            if r.get("kind") != "lake" or wb not in lakes:
+                continue
+            places.setdefault(wb, []).append(r)
+        for wb, here in places.items():
+            lake = lakes[wb]
+            frames = [f for f in lake["frames"] if all((folder / "img" / Path(f[k]).name).is_file() for k in ("img", "thumb"))]
+            if not frames:
+                continue
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in frames:
+                for k in ("img", "thumb"):
+                    shutil.copyfile(folder / "img" / Path(f[k]).name, dest / Path(f[k]).name)
+            marks = {r["id"]: lake_year.marker(r["lon"], r["lat"], lake["frame"]) for r in here}
+            doc = {"frames": frames, "passes_since": lake.get("passes_since"), "spots": marks}
+            (dest / f"{wb}.json").write_text(json.dumps(doc, separators=(",", ":")))
+            for r in here:
+                r["lake_space"] = f"{LAKE_SPACE_SITE}/{wb}.json"
+            out["places"] += len(here)
+            out["pictures"] += len(frames)
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("lake year from space: %s", e)
+        return out | {"error": str(e)[:300]}
+    return out | {k: got.get(k) for k in ("day", "read", "stopped", "requests", "bytes")}
+
+
 WATER_TEMP_LOG = "water_temp_estimates.parquet"   # in the state directory; the state release carries it (site.yml)
 
 
@@ -3500,7 +3553,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "journey.css", "journey.js", "returning.css", "returning.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -5159,7 +5212,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "water_dates", "how_today")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "water_dates", "how_today", "webcam")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -7557,10 +7610,13 @@ def build(refresh: bool = True) -> dict:
     log.info("water temperature for the time of year: %s", water_season.attach(results))
     from dipcast import water_dates   # where samples near the date fell: a frozen file, no request
     log.info("water sample ranges for the date: %s", water_dates.attach(results))
+    from dipcast import webcams   # links to live webcams, from a file: no request; off unless DIPCAST_WEBCAMS=1
+    log.info("live webcams linked: %d", webcams.attach(results, pd.Timestamp.now(tz="Europe/London")))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
+    space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # A faulty latest reading is held back before anything below compares it (level_history.trusted).
     from dipcast import level_history
@@ -7705,6 +7761,9 @@ def build(refresh: bool = True) -> dict:
     health["lake_sat"] = lake_sat   # docs/LAKE-SAT-READING-2026-12.md; {"on": False} while the switch is off
     if lake_sat.get("error") or lake_sat.get("stopped"):
         health["warnings"].append(f"Lake satellite readings not read this update: {lake_sat.get('error') or lake_sat.get('stopped')}")
+    health["lake_space"] = space   # docs/LAKE-SPACE-2026-12.md; {"on": False} while the switch is off
+    if space.get("error"):
+        health["warnings"].append(f"Lake pictures of the year not read this update: {space['error']}")
     health["lake_satview"] = satview   # docs/LAKE-SATVIEW-2026-12.md; {"on": False} while the switch is off
     if satview.get("error") or satview.get("stopped"):
         health["warnings"].append(f"Lake pictures from space not read this update: {satview.get('error') or satview.get('stopped')}")
@@ -7795,6 +7854,8 @@ def build(refresh: bool = True) -> dict:
     import lake_algae_weather_shadow   # scripts/, beside this file
     health["algae_weather_shadow"] = lake_algae_weather_shadow.log_day(generated, version=__version__) if refresh else {
         "on": config.ALGAE_WEATHER_SHADOW, "no refresh": True}
+    # The same log's chance on the 18 lake pages, May to September (DIPCAST_ALGAE_OUTLOOK=1).
+    health["algae_outlook"] = lake_algae_weather_shadow.attach_outlook(results, generated)
     # How late the EA's live rain gauges are at the first build after 06:00 (docs/COASTAL-C1F-STATEMENT-2026-12.md): one
     # request a day, one row a gauge, to 30 September 2027. A log: nothing reaches the site.
     from dipcast import gauge_feed_delay

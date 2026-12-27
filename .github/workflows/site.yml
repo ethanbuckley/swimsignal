@@ -269,6 +269,9 @@ jobs:
           # The engine trial's automatic end (an ISO time, docs/ENGINE-SHADOW-TRIAL-2026-12.md): from then the build issues
           # nothing even with the switch on. Unset = no end.
           DIPCAST_ENGINE_SHADOW_UNTIL: ${{ vars.DIPCAST_ENGINE_SHADOW_UNTIL }}
+          # The algae log's chance on the 18 lake pages, May to September (docs/LAKE-ALGAE-OUTLOOK-2026-12.md): 1 shows
+          # it; unset = switches.toml decides. The log itself is switched on there.
+          DIPCAST_ALGAE_OUTLOOK: ${{ vars.DIPCAST_ALGAE_OUTLOOK }}
           # Live-status switch (docs/LIVE-STATUS-BACKTEST-2026-11.md): 1 publishes the live-status candidate for the nine
           # English companies' overflows where the polled status is known; unset = off, production published. Ethan
           # decides; its record says to switch only after the 23 Nov 2026 shadow read, which the switch would end.
