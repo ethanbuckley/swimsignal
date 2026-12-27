@@ -2,6 +2,15 @@
 checked = 2026-12-23
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "The national park's water safety page says water in lochs can change depth suddenly, sometimes very close to shore, and is very cold even on a hot day. It does not single out Balloch."
+danger = "The national park warns that lochs can drop steeply near the shore, and stay very cold."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+source_name = "National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "The main car park is in Balloch, at the Moss o' Balloch. A smaller one by the castle has a few disabled bays. Both get very busy in summer."

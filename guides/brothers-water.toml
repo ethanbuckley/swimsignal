@@ -28,6 +28,7 @@ source_name = "Lake District National Park Authority"
 [[fact]]
 topic = "paddle"
 text = "Canoes, kayaks and paddleboards are not allowed on Brothers Water."
+no_paddling = true
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
