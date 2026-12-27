@@ -143,3 +143,8 @@ DIPCAST_LAKE_PAGES = ""
 # "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
 # link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
 DIPCAST_CHOOSE_MAP = "1"
+
+# The latest clear satellite picture of a beach in place of its summer one, on the same frame
+# (docs/BEACH-RECENT-2026-12.md, PR #1279). The first fill takes about two weeks. "1".
+# On since 27 Dec 2026 (Ethan's card, "Yes, switch on").
+DIPCAST_BEACH_RECENT = "1"

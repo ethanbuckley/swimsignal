@@ -1,7 +1,7 @@
 # The latest clear picture of a beach (27 December 2026)
 
 Each English, Welsh, Scottish and Irish beach page with waves already draws its arrows on a satellite picture from a
-lighter month (docs/COAST-HOURS-2026-12.md). Behind `DIPCAST_BEACH_RECENT`, which is off, the newest clear picture
+lighter month (docs/COAST-HOURS-2026-12.md). Behind `DIPCAST_BEACH_RECENT`, on since 27 December, the newest clear picture
 takes its place, on the same frame. The beach list and the map previews use the same file, so they change with it.
 
 ## Rules (`scripts/beach_recent.py`)
