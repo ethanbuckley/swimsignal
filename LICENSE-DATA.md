@@ -70,6 +70,12 @@ so. The build copies a place's map into the `around_map` field of that place's f
 too. If you use, share or adapt either, credit OpenStreetMap's contributors and Overture Maps, keep the licence with
 it, and offer any database you make from it under the ODbL too.
 
+## data/research/lake_year_outlines.v1.json is under the Open Database Licence
+
+Shapes of the ponds, tarns and lochs the "From space" pictures are framed on, from OpenStreetMap by way of Overture
+Maps, cut and simplified (`scripts/make_lake_year_outlines.py`). © OpenStreetMap contributors, ODbL 1.0,
+<https://www.openstreetmap.org/copyright>. They are used to choose and check the pictures and are not drawn on them.
+
 ## data/raw/designations.json is under the Open Government Licence
 
 `scripts/make_designations.py` writes, for each forecast place and each English or Welsh bathing water, the national
