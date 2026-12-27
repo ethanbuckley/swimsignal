@@ -1510,3 +1510,7 @@ table.fd td.fd-c { padding: 10px 3px; }
 .fd-src li { padding: 6px 0; border-top: 1px solid var(--line); }
 .fd-src li > span { display: block; font-weight: 600; }
 .fd-old { color: var(--k-high); }
+
+/* Blue-green algae at a lake (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). */
+.lake-algae h3 { margin: 18px 0 6px; font-size: 1rem; }
+.lake-algae p { margin: 0 0 8px; line-height: 1.45; }
