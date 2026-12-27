@@ -1183,12 +1183,14 @@ UNSURE_JOIN_M = 200.0     # an outfall this far from the line it was snapped to 
 UNSURE_MARGIN_M = 300.0   # ...and could join below a spot this much nearer than that distance
 
 
-NEAR_SPOT_M = 50.0   # an overflow this close to a spot's pin is at the spot: it should be counted
+NEAR_SPOT_M = 100.0   # an overflow this close to a spot's pin, or to the point its forecast is traced from, is at the spot
 
 
 def near_uncounted(results: list[dict], upstream: dict[str, list[dict]], ov: pd.DataFrame) -> list[dict]:
-    """Overflows within NEAR_SPOT_M of a spot's pin that the trace did not count. Positions are good to
-    tens of metres, and a swim spot is a stretch of water, so an outfall at the spot should count
+    """Overflows within NEAR_SPOT_M of a spot's pin, or of the point its forecast is traced from
+    (location.snapped), that the trace did not count; `metres` is the smaller distance. It only warns.
+    Both points, because a pin can sit off the water: Burnsall's was 207 m from its car park CSO and the
+    traced point 76 m (25 Dec 2026). Positions are good to tens of metres, and a swim spot is a stretch of water, so an outfall at the spot should count
     whichever side of the pin its snap fell. Wetherby High Street CSO was 5 m from the Wharfe at
     Wilderness Carpark bathing water, snapped onto a stub joining 43 m below it (11 Oct 2026).
     Settle each one in data/raw/overflow_joins.csv. A row there is settled either way, so it is not
@@ -1204,8 +1206,11 @@ def near_uncounted(results: list[dict], upstream: dict[str, list[dict]], ov: pd.
     for r in results:
         if r.get("lat") is None or r.get("lon") is None:
             continue
-        x, y = lonlat_to_bng(r["lon"], r["lat"])
-        d = np.hypot(np.asarray(ox) - x, np.asarray(oy) - y)
+        points = [(r["lon"], r["lat"])]
+        traced = (r.get("location") or {}).get("snapped") or {}
+        if traced.get("lat") is not None and traced.get("lon") is not None:
+            points.append((traced["lon"], traced["lat"]))
+        d = np.min([np.hypot(np.asarray(ox) - x, np.asarray(oy) - y) for x, y in (lonlat_to_bng(*p) for p in points)], axis=0)
         counted = {c.get("site_id") for c in upstream.get(r["id"], [])}
         for i in np.flatnonzero(d <= NEAR_SPOT_M):
             sid = snapped["site_id"].iloc[i]
