@@ -10987,3 +10987,26 @@ rain and pollution you would accept. Cards come nearest first. The switch is `DI
   the wave limit is **already decided**).
 - A position from "Near me" is used on the device for the distances, and is neither kept nor sent.
 - Checked in Chrome and in WebKitGTK, Safari's engine, at 390, 320 and 844 px wide. That is not an iPhone.
+
+## A guide to one region's waters (25 December 2026)
+
+For someone choosing where to swim, with the Lake District first. On since 27 December 2026 (`DIPCAST_REGION_GUIDES`), with Scotland beside it.
+
+- **It is built round lakes and what matters to the reader** (**new**): no motorboats, a bus, toilets, an accessible path,
+  a good or excellent rating, no overflow found upstream. A choice dims the lakes without it on the map and takes them out of the list. The
+  address keeps the choices. Ratings and overflows are read from the build's own data, never typed into the guide.
+- **Nothing ranks the lakes** (**already decided**). They run from the largest with the most ways in to the least known.
+  Orange marks what the reader chose and nothing else.
+- **A real photograph of the named lake, a white serif heading and dark glass** (**new**, for guides alone). This is the
+  launch pictures' look (Ethan, 25 December). The serif is Newsreader, cut to 12 kB, and only these pages load it. It
+  **reverses** "one family" (page.css, `--font-display`) for the guides' headings and nowhere else.
+- **On a phone each lake's ways in start folded**, with today's level on the fold (**new**). Open, the page ran to 19 screens on a phone, and folded it runs to 14.
+- **A shore is in only where an official page shows a way to the water** (**new**). At Brown Howe and Wastwater the page
+  gives the car park alone, and the guide says so. A notice that
+  restricts swimming, advice against it or a poor rating takes a shore out. The page names the poor site instead.
+- **A reported death in the water is said on the page** (**new**): the place and the year, no name, the source, above the fold.
+  Where it happened at the shore itself, a person should ask first whether the guide shows that shore at all.
+- **A region with its own rules gets a rules section** (`[[rule]]`), linked beside the first button (**new**). A right of access is
+  never worded as a statement about the water.
+- **Spill days by month carry "This is not a test of the water"** (**already decided**), and a level never stands without its
+  day. No reading from 2026 is used for the usual water temperature or rain.

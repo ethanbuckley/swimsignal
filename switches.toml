@@ -148,3 +148,8 @@ DIPCAST_CHOOSE_MAP = "1"
 # (docs/BEACH-RECENT-2026-12.md, PR #1279). The first fill takes about two weeks. "1".
 # On since 27 Dec 2026 (Ethan's card, "Yes, switch on").
 DIPCAST_BEACH_RECENT = "1"
+
+# A guide to one region's waters for someone choosing where to swim, the Lake District first (guide/lake-district/,
+# src/dipcast/region_guide.py). "1" writes guide/ and its link on spots.html; empty, no page.
+# On since 27 Dec 2026 (Ethan's card, "Both guides now").
+DIPCAST_REGION_GUIDES = "1"
