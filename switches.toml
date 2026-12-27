@@ -142,4 +142,4 @@ DIPCAST_LAKE_PAGES = ""
 
 # "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
 # link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
-DIPCAST_CHOOSE_MAP = ""
+DIPCAST_CHOOSE_MAP = "1"
