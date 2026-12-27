@@ -3342,6 +3342,29 @@ def attach_lake_space(results: list[dict], site: Path = SITE, now=None, read=Non
     return out | {k: got.get(k) for k in ("day", "read", "stopped", "requests", "bytes")}
 
 
+# The latest clear picture of each beach in place of its summer one (docs/BEACH-RECENT-2026-12.md), behind
+# DIPCAST_BEACH_RECENT: scripts/beach_recent.py, once a UK day, its pictures in the state folder.
+BEACH_RECENT_DIR = "beach_recent"
+
+
+def attach_beach_recent(site: Path = SITE, now=None, read=None) -> dict:
+    """With config.BEACH_RECENT on: newer pictures over the placed beach ones. Off: nothing read or written. Nothing here
+    can stop a build. Returns the health entry."""
+    if not config.BEACH_RECENT:
+        return {"on": False}
+    from dipcast import beach_pictures
+    today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
+    folder = config.STATE / BEACH_RECENT_DIR
+    try:
+        import beach_recent   # scripts/, beside this file
+        got = (read or beach_recent.read_day)(today, folder)
+        used = beach_pictures.use_recent(site, folder / "img", got.get("waters") or {})
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("recent beach pictures: %s", e)
+        return {"on": True, "used": 0, "error": str(e)[:300]}
+    return {"on": True, "used": used} | {k: got.get(k) for k in ("day", "read", "stopped", "requests", "bytes")}
+
+
 WATER_TEMP_LOG = "water_temp_estimates.parquet"   # in the state directory; the state release carries it (site.yml)
 
 
@@ -7159,6 +7182,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if coast_hours.on():
         n = beach_pictures.place(site)
         log.info("beach pictures: %d", n)
+        if n:
+            log.info("recent beach pictures: %s", attach_beach_recent(site))
         if not n:
             announce("Beach pictures: none on beach pages")
     from dipcast import sample_history as sh

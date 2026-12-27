@@ -188,6 +188,10 @@ LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
 # measured. Off unless DIPCAST_LAKE_SPACE=1. Off, the build reads nothing extra.
 LAKE_SPACE = os.environ.get("DIPCAST_LAKE_SPACE", "") == "1"
 
+# The latest clear satellite picture of a beach in place of its summer one (docs/BEACH-RECENT-2026-12.md;
+# scripts/beach_recent.py). Off unless DIPCAST_BEACH_RECENT=1. Off, the build reads nothing extra.
+BEACH_RECENT = os.environ.get("DIPCAST_BEACH_RECENT", "") == "1"
+
 # The upstream explorer (build_site.write_upstream_explorer, docs/UPSTREAM-EXPLORER-2026-12.md): 48 hours of rain, river
 # levels and reported spills above a place, played back, from the demonstration's saved records. Off unless
 # DIPCAST_UPSTREAM_EXPLORER=1; Ethan decides whether to set it. Off, no page or file differs.
