@@ -144,6 +144,8 @@ LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
 # May to September, the frozen weather and comparator chances at the 18 lake bathing waters, from one Open-Meteo request
 # on spare calls, in the state database. Logs only. Off unless DIPCAST_ALGAE_WEATHER_SHADOW=1, which Ethan sets.
 ALGAE_WEATHER_SHADOW = os.environ.get("DIPCAST_ALGAE_WEATHER_SHADOW", "") == "1"
+# Show that log's W chance on the 18 lake pages (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Needs the log above.
+ALGAE_OUTLOOK = os.environ.get("DIPCAST_ALGAE_OUTLOOK", "") == "1"
 # The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): with this on, a build logs
 # the frozen model's chance over 900 for today at each river bathing water in its file, beside production's, to the
 # state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
@@ -180,6 +182,11 @@ LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 # the latest clear image. The weekly call is read but no longer shown. Off unless
 # DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
 LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
+
+# A lake's year from space on lake places (build_site.attach_lake_space, docs/LAKE-SPACE-2026-12.md): one wide
+# Sentinel-2 picture a month and the newest with the lake clear, with the place ringed. Pictures only; nothing is
+# measured. Off unless DIPCAST_LAKE_SPACE=1. Off, the build reads nothing extra.
+LAKE_SPACE = os.environ.get("DIPCAST_LAKE_SPACE", "") == "1"
 
 # The upstream explorer (build_site.write_upstream_explorer, docs/UPSTREAM-EXPLORER-2026-12.md): 48 hours of rain, river
 # levels and reported spills above a place, played back, from the demonstration's saved records. Off unless

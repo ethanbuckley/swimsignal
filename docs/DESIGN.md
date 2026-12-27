@@ -10897,6 +10897,68 @@ Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's 
 - **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
   example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
 
+## Dangers in the water stand above the forecast (26 December 2026)
+
+Warnings at some places sat under "The place", where a phone reader had to open it to see them.
+
+- **One short line, "Danger in the water", stands above the level, with its source linked** (**new**). It takes the slot and the look of
+  a notice from a council or owner. Where a place has both, they share it: the advice first, then the danger.
+- **It changes nothing else** (**new**). A named danger is not advice or a rule, so the level, Plan, search and the map are as they were.
+  The notice does not say "follow this".
+- **No page mentions a death** (**new**, Ethan, 26 December 2026). Three guides did (PR 1259), as did two older ones. Each now says
+  what its source says is dangerous. A test holds this.
+- The line is written on the guide's own fact (`danger`, guides/README.md). Where a source speaks of lakes or lochs in general and
+  not of the place, the fact says so. Eight places have one. A place without one has not been shown to be safe.
+
+## A link to a live webcam (26 December 2026)
+
+Behind `DIPCAST_WEBCAMS`, off: [WEBCAMS-2026-12.md](WEBCAMS-2026-12.md).
+
+- **A "Live webcam" row, first under "In the water", at 24 places** (**new**). It names who has the camera, what it shows and
+  the day it last worked. On a lake or river it is on today's page only.
+- **A link only** (**already decided**, rule 8): no picture or player of anyone else's on our pages.
+- **"No picture" after one failed check, and no row after two or after 21 days without a check** (**new**).
+- **"It cannot show pollution"** stands beside every link (**new**), so a clear picture is not read as clean water.
+
+## A lake's year from space (26 December 2026, off until switched on)
+
+The satellite picture on a lake's page becomes a main feature. **New:** a "From space" section above "In the
+water": one wide picture with the place ringed, the clear pictures of the last twelve months, full screen. **Reverses**,
+on those pages only, the 96 px thumbnail in today's conditions, which was too small to read. The pictures stay what
+LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
+[LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).
+
+## A drawn map under Around here (27 December 2026)
+
+"Around here" on a place's page was plain distance rings, which say nothing about where the water or the streets are.
+It now sits on a small map of the real ground: water, woods, parks, buildings, roads, paths, the railway, and the names
+of the water and main streets, kept quiet so the signs for the pub, toilets and so on stay the clearest thing.
+
+The maps are drawn once, by `scripts/make_around_maps.py`, into `data/raw/around_maps.json`. The build copies a place's
+map into its own file and `preview/app.js` draws it as SVG. No map service is called when a page is read, and there is
+no key or cost. A place's file grows by about 4 kB compressed, 8 kB at most. Without a map, or if the marked point has
+moved more than 25 m since the map was drawn, the page keeps the rings. Where the marked point is more than 40 m from
+its water, the dot is labelled "Marked point" and the text under the list says so.
+
+Not done: the maps are not updated when the ground changes, so rerun the script about once a year and when places are
+added. Not checked on a real phone or with a screen reader; the drawing is hidden from screen readers, and the list
+beside it carries the same places.
+
+## A spill whose monitor went offline still counts, and the page says so (25 December 2026)
+
+A monitor that went offline during a spill gave no end, so the spill left right now's level at the next build. At Devil's
+Bridge on 25 December that left the page on moderate where the site's own rule gives high (docs/OFFLINE-SPILLS-2026-12.md).
+
+- **It counts as ending when it was last known to be running, then for 48 hours after its water has passed** (**new** for these;
+  **already decided** for every other spill). It cannot hold a level up for as long as the monitor stays offline.
+- **"Monitor offline. It went offline during a spill that began 00:26 GMT on 25 Dec."** (**new**) on the overflow. If the
+  monitor is back: "Not discharging. No end was given for the spill that began ...".
+- **"1 spill upstream has no reported end, so it may have run on unseen. It still counts here."** (**new**) with the count of
+  overflows. It is not counted among the spills that ended or the monitors that report.
+- **River pages list a spill in the last 48 hours at a monitor that is offline now** (**new**); they left it out before.
+- **A beach's page counts it too, among the overflows that reported a spill, and says "reported a spill that began 12:05 on 25
+  Dec. When it stopped is not known"** (**new**). Meols said "None reported" on 25 December.
+
 ## Choose where to swim (25 December 2026, off until Ethan switches it on)
 
 A full-screen map at `choose/` that starts from the question, not from the forecast: where from, which day, and what wind, waves,

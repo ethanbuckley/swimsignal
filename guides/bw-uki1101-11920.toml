@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The rule for boats and boards below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "The byelaws for Hampstead Heath say no one may use a boat on its ponds without written consent. They do not name paddleboards or canoes."
+no_paddling = true
+status = "confirmed"
+source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/hampstead-heath-byelaws"
+source_name = "City of London Corporation"
+
 [[fact]]
 topic = "parking"
 text = "On-street parking on Millfield Lane. Check the parking signs and their restrictions."

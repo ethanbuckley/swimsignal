@@ -179,7 +179,7 @@ WHY = ('<p>We tested what helps to tell when beach samples will come back high. 
        'what was measured, and when.</p>')
 # Which tile stands in which group, in order (water_tiles.tiles). A tile in no group goes in the last one.
 GROUPS = (("quality", "Water quality", ("rating", "samples", "lab", "overflows", "rain", "rain-word", "gauges", "forecast")),
-          ("in-the-water", "In the water", ("sea", "waves", "waves-ahead", "tide-times", "tide", "daylight")),
+          ("in-the-water", "In the water", ("webcam", "sea", "waves", "waves-ahead", "tide-times", "tide", "daylight")),
           ("before", "Before you get in", ("cold", "stings", "lifeguards")),
           ("at-the-place", "Getting in and out", ("toilets", "access", "after")),
           ("nature", "Nature nearby", ("outdoors", "wildlife", "sealife")))

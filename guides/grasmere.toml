@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "The park authority's swimming page warns of cold water shock, and of rocks and other hazards under the water that you cannot see. This is its advice for the lakes; it does not single out Grasmere."
+danger = "The park authority warns of cold water and hidden rocks in the lakes."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "White Moss Upper car park at Rydal is pay in car park; its toilets are beside the lower car park, 100 m across the main road. White Moss Lower is also pay in car park and has toilets. The page does not mention the lake or swimming."

@@ -3,6 +3,14 @@
 checked = 2026-12-22
 how = "desk"
 
+# The canoeing rule below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "The River Dart's owners welcome canoeists from 1 October to 31 March, below Dartmeet. The park authority asks people not to canoe outside those dates. Get in and out only at Dartmeet, Newbridge, Holne Weir or the Dartbridge cafe. The river can rise very quickly after rain. The page does not name paddleboards."
+status = "confirmed"
+source = "https://www.dartmoor.gov.uk/enjoy-dartmoor/outdoor-activities/canoeing"
+source_name = "Dartmoor National Park Authority"
+
 [[fact]]
 topic = "rules"
 text = "In September 2023, signs at Spitchwick asked people not to swim. The estate's owner said it was a request, not a ban, to protect the riverbanks and wildlife, and that the signs would be reworded. We have not checked what the signs say now."

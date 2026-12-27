@@ -1,4 +1,5 @@
 # Coniston Water, Boating Centre. Desk check of the operator's pages and the Environment Agency profile, 3 October 2026. The park authority's rules for boats and boards (paddle) added 30 October 2026; the other facts were not rechecked then, so "checked" stays.
+# Car park charges read again 25 December 2026 (they had gone up); "checked" stays for the same reason.
 # Prices and hours change by season: recheck every confirmed fact before changing "checked".
 checked = 2026-10-03
 how = "desk"
@@ -19,7 +20,7 @@ source_name = "Coniston Boating Centre"
 
 [[fact]]
 topic = "parking"
-text = "Car park charges apply 9am to 6pm: up to 2 hours £5, 3 hours £5, 4 hours £6.50, 5 hours £7, all day (24 hours) £8.50. They apply to all vehicles, including blue badge holders. EV charging points are available."
+text = "Car park charges apply 9am to 6pm: up to 2 hours £5.50, 3 hours £6.50, 4 hours £7, 5 hours £7.50, all day (24 hours) £9. They apply to all vehicles, including blue badge holders. EV charging points are available."
 status = "confirmed"
 source = "https://www.conistonboatingcentre.co.uk/visiting-information/location-and-travel/"
 source_name = "Coniston Boating Centre"

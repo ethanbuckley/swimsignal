@@ -230,3 +230,17 @@ test('a notification button says which place and day it is for', () => {
   const { R } = page(); assert.match(R.notifyHtml('off', false, SAT, {}, HENLEY), new RegExp(`data-id="${HENLEY}" data-day="${SAT}"`));
   assert.match(R.notifyHtml('on', true, SAT, {}, HENLEY), new RegExp(`notify-stop" data-id="${HENLEY}" data-day="${SAT}"`));
 });
+
+test('away five days or more: the level of the day looked is beside today\'s, never "nothing has changed"', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const day = n => new Date(Date.parse(cur.day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const look = (back, level) => ({ ...cur, day: day(-back), at: NOW - back * 864e5, forecast: new Date(Date.parse(cur.forecast) - back * 864e5).toISOString(), days: cur.days.map((d, i) => ({ date: day(i - back), level })), wx: [] });
+  const now = level => ({ ...cur, days: cur.days.map(d => ({ ...d, level })) }), said = (back, a, b) => plain(R.sinceFor(P, { cur: look(back, a), prev: null }, now(b), NOW, [], []));
+  for (const back of [5, 10]) {
+    assert.deepEqual(said(back, 'low', 'very high').items, ['Today: very high risk. It was low risk on the day you looked.']);
+    assert.equal(said(back, 'low', 'very high').top, 1);
+    assert.equal(said(back, 'high', 'low').top, 2);
+    assert.deepEqual(said(back, 'low', 'low').items, []);
+  }
+  assert.deepEqual(said(4, 'low', 'high').items, ['Today: forecast up from low to high risk.']);   // four days away, today was still in the forecast looked at
+});

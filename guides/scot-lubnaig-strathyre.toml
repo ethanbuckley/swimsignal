@@ -2,6 +2,15 @@
 checked = 2026-12-23
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "The national park's water safety page warns of sudden, steep drops close to shore, and shows Loch Lubnaig as its example."
+danger = "The national park warns of sudden steep drops close to shore here."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+source_name = "National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "There is a National Park car park at Loch Lubnaig (South)."
