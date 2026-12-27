@@ -1,6 +1,6 @@
 """docs/LAKE-SPACE-2026-12.md: a lake's year from space, on its place's page. Off unless DIPCAST_LAKE_SPACE=1.
 
-For each lake #964 maps a listed place to: one wide Sentinel-2 true-colour picture a month for the last twelve months,
+For each lake #964 maps a listed place to, and each further water in data/research/lake_year_outlines.v1.json: one wide Sentinel-2 true-colour picture a month for the last twelve months,
 and the newest picture with the lake clear. All pictures of one lake share one frame and one grid, so the page can lay
 one over another. They are pictures of a day. Nothing is measured from them.
 
@@ -29,6 +29,7 @@ if str(HERE) not in sys.path:
 import lake_satview as sv  # noqa: E402 - also puts the reader's folders on the path
 
 log = logging.getLogger(__name__)
+OUTLINES = HERE.parent / "data" / "research" / "lake_year_outlines.v1.json"   # make_lake_year_outlines.py
 
 MONTHS = 12                  # this calendar month and the eleven before it
 FRAME_ASPECT = 1.5           # width over height, before the tile's edge cuts it
@@ -44,10 +45,39 @@ GAIN_MAX, GAIN_TO, GAMMA = 3.2, 205.0, 0.88
 TONE_PCT = 95                # the clear ground's brightest colour at this percentile goes to GAIN_TO
 LAND_SCL = (4, 5)            # vegetation and bare ground: what the brightening is set by, so no cloud sets it
 QUALITY, THUMB_QUALITY = 74, 70
+# The scene classification calls thin cloud and low winter haze clear. Both turn the ground blue, so a picture with
+# this share of its pixels bright and blue is not used (docs/LAKE-SPACE-2026-12.md, "Haze": 0.45 and over was haze on
+# every picture looked at, 0.41 and under could be read). Dark water is blue too, and is not counted.
+HAZE_MAX = 0.43
+HAZE_BRIGHT = 70
 TILE_M = 109_800.0           # a Sentinel-2 tile's side
 MAX_REQUESTS, MAX_BYTES = 1500, 300 * 1024**2
 LEDGER_DAYS = 14
 MAX_SECONDS = 240            # the read is inside the site build: no new scene is started after this long
+
+
+def lakes_to_read(path: Path = OUTLINES):
+    """(outlines by key in EPSG:27700, {spot id: key}): #964's lakes, and the further waters of the outlines file
+    (small waters and Scottish lochs from OpenStreetMap, and two pins just over 300 m from their lake)."""
+    import geopandas as gpd
+    import pandas as pd
+    import shapely
+    polys, spots = sv.picture_lakes()
+    if not path.is_file():
+        return polys, spots
+    doc = json.loads(path.read_text())
+    spots = dict(spots)
+    if set(doc["wfd"].values()) - set(polys.index):   # a lake no other place is on: its outline from the whole file
+        import lake_satellite_temp as sat
+        whole = sat.outlines()
+        polys = whole.loc[sorted(set(polys.index) | (set(doc["wfd"].values()) & set(whole.index)))]
+    spots.update({pid: wb for pid, wb in doc["wfd"].items() if wb in polys.index})
+    extra = gpd.GeoDataFrame(
+        geometry=[shapely.make_valid(shapely.geometry.shape(w["geometry"])) for w in doc["waters"].values()],
+        index=list(doc["waters"]), crs=4326).to_crs(27700)
+    for key, w in doc["waters"].items():
+        spots.update({pid: key for pid in w["places"]})
+    return pd.concat([polys[["geometry"]], extra]), spots
 
 
 def months_back(today: date, n: int = MONTHS) -> list[str]:
@@ -110,6 +140,22 @@ def tone(rgb: np.ndarray, clear: np.ndarray) -> np.ndarray:
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
 
+def haze(rgb: np.ndarray) -> float:
+    """The share of a picture's pixels that are bright and blue: thin cloud, haze or blue winter shadow."""
+    r, g, b = (rgb[..., i].astype(np.int16) for i in range(3))
+    return round(float(((b > r + 8) & (b >= g) & (rgb.max(axis=2) >= HAZE_BRIGHT)).mean()), 4)
+
+
+def clear_enough(pic: dict, img_dir: Path) -> bool:
+    """Whether a picture held is free of haze. One read before the rule is judged from its own file, once."""
+    if "haze" not in pic:
+        from PIL import Image
+        pic["haze"] = haze(np.asarray(Image.open(img_dir / pic["img"]).convert("RGB")))
+        if "clear" in pic:
+            pic["clear"] = round(pic["clear"] * (1 - pic["haze"]), 4)
+    return pic["haze"] <= HAZE_MAX
+
+
 def read_scene(cogs, item: dict, frame: dict, outline_27700) -> dict:
     """The clear shares of one scene: of the lake, and of the whole frame."""
     outline = sv.to_crs(outline_27700, frame["epsg"])
@@ -122,8 +168,8 @@ def read_scene(cogs, item: dict, frame: dict, outline_27700) -> dict:
 
 
 def picture(cogs, item: dict, frame: dict, outline_27700, scl: np.ndarray, img_dir: Path, wb: str) -> dict | None:
-    """The frame's true-colour picture and its thumbnail. None where the frame has no data or the lake looks bright
-    (haze, fog, cloud or ice: lake_satview.py, amendment 1)."""
+    """The frame's true-colour picture and its thumbnail. None where the frame has no data, the lake looks bright
+    (haze, fog, cloud or ice: lake_satview.py, amendment 1) or the picture is hazy (HAZE_MAX)."""
     from PIL import Image
     box = frame["box"]
     lv = 0
@@ -139,12 +185,16 @@ def picture(cogs, item: dict, frame: dict, outline_27700, scl: np.ndarray, img_d
         return None
     h, w = rgb.shape[:2]
     land = Image.fromarray(np.isin(scl, LAND_SCL).astype(np.uint8)).resize((w, h), Image.NEAREST)
-    img = Image.fromarray(tone(rgb, np.asarray(land) == 1), "RGB")
+    toned = tone(rgb, np.asarray(land) == 1)
+    misty = haze(toned)
+    if misty > HAZE_MAX:
+        return None
+    img = Image.fromarray(toned, "RGB")
     img_dir.mkdir(parents=True, exist_ok=True)
     stem = f"{wb}-{item['id']}"
     img.save(img_dir / f"{stem}.webp", "WEBP", quality=QUALITY, method=6)
     img.resize((THUMB_W, round(THUMB_W * h / w)), Image.LANCZOS).save(img_dir / f"{stem}-s.webp", "WEBP", quality=THUMB_QUALITY, method=6)
-    return {"date": item["properties"]["datetime"][:10], "img": f"{stem}.webp", "thumb": f"{stem}-s.webp", "w": w, "h": h}
+    return {"date": item["properties"]["datetime"][:10], "img": f"{stem}.webp", "thumb": f"{stem}-s.webp", "w": w, "h": h, "haze": misty}
 
 
 def _order(it: dict):
@@ -164,12 +214,22 @@ def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, i
     here = [i for i in items if i["properties"]["grid:code"] == frame["grid"]
             and (i["properties"].get("eo:cloud_cover") or 0) < sv.SKIP_CLOUD]
 
+    # a picture held that turns out hazy is let go, and its scene not tried again
+    for key, held in [*months.items(), ("latest", lake.get("latest"))]:
+        if not held or not (img_dir / held["img"]).is_file() or clear_enough(held, img_dir):
+            continue
+        months.pop(key, None) if key != "latest" else lake.pop("latest", None)
+        for rec in tried.values():
+            if (rec.get("pic") or {}).get("img") == held["img"]:
+                del rec["pic"]
+                rec["refused"] = True
+
     def scene(it, need_frame: float) -> dict | None:
         """The picture of a scene that passes, or None. What was seen of each scene is kept, so none is read twice."""
         old = tried.get(it["id"])
         if old is not None:
             if old.get("pic") and (img_dir / old["pic"]["img"]).is_file():
-                return old["pic"] if old["frame"] >= need_frame else None
+                return old["pic"] if old["frame"] >= need_frame and clear_enough(old["pic"], img_dir) else None
             if old["lake"] < sv.CLEAR_SHARE or old["frame"] < need_frame or old.get("refused"):
                 return None
         if until is not None and time.monotonic() > until:
@@ -182,7 +242,8 @@ def read_lake(cogs, lake: dict, items: list[dict], outline_27700, today: date, i
         if rec["n"] >= sv.MIN_INSIDE and rec["lake"] >= sv.CLEAR_SHARE and rec["frame"] >= need_frame:
             pic = picture(cogs, it, frame, outline_27700, scl, img_dir, wb)
             if pic:
-                pic["clear"] = rec["frame"]   # the share of the whole frame clear: which recent picture to show first
+                # which recent picture to show first: the share of the whole frame clear, less the hazy share
+                pic["clear"] = round(rec["frame"] * (1 - pic["haze"]), 4)
             rec |= {"pic": pic} if pic else {"refused": True}
         tried[it["id"]] = rec
         return pic
@@ -234,7 +295,7 @@ def read_day(today: date, folder: Path, net=None, lakes=None) -> dict:
         if d.get("day") == today.isoformat():
             return d | {"read": False}
     folder.mkdir(parents=True, exist_ok=True)
-    polys, spots = lakes if lakes is not None else sv.picture_lakes()
+    polys, spots = lakes if lakes is not None else lakes_to_read()
     keep = json.loads(keep_file.read_text()) if keep_file.is_file() else {}
     for f in folder.glob("ledger-*.jsonl"):
         if f.stem.removeprefix("ledger-") < (today - timedelta(days=LEDGER_DAYS)).isoformat():
@@ -247,8 +308,10 @@ def read_day(today: date, folder: Path, net=None, lakes=None) -> dict:
         first = date.fromisoformat(months_back(today)[-1] + "-01")
         items = sv.search(net, first.isoformat(), today.isoformat(), sv.search_area(polys_ll, {}, False))
         cogs = sv.Cogs(net)
-        # lakes with the fewest pictures first, so a first fill gives every lake something before any lake everything
-        for wb in sorted(polys.index, key=lambda w: (len(frames_of(keep.get(w, {}))), w)):
+        # lakes already shown first (a day's update is small), then the unfinished ones, England's WFD lakes before
+        # the added waters; a lake is shown only once whole, so each is finished before the next is begun
+        order = lambda w: (not keep.get(w, {}).get("complete"), w.startswith("osm-"), w)
+        for wb in sorted(polys.index, key=order):
             here = [i for i in items if sv.holds(i, polys_ll[wb])]
             read_lake(cogs, keep.setdefault(wb, {}), here, polys.geometry[wb], today, img_dir, wb, until)
     except (CapReached, Stop) as e:
@@ -296,7 +359,7 @@ def main() -> None:
     day = date.fromisoformat(a[a.index("--day") + 1]) if "--day" in a else date.today()
     lakes = None
     if "--lakes" in a:
-        polys, spots = sv.picture_lakes()
+        polys, spots = lakes_to_read()
         pick = a[a.index("--lakes") + 1].split(",")
         lakes = polys.loc[pick], {k: v for k, v in spots.items() if v in pick}
     doc = read_day(day, Path(a[1]), lakes=lakes)

@@ -116,3 +116,32 @@ def test_a_half_read_lake_is_not_shown_and_keeps_its_pictures(tmp_path, monkeypa
     got = y.read_day(date(2026, 12, 26), tmp_path, net=Net(), lakes=(polys, {"p": "W1"}))
     assert got["lakes"] == {} and "connection dropped" in got["stopped"]
     assert (tmp_path / "img" / "A.webp").is_file() and (tmp_path / "lakes.json").is_file()
+
+
+def test_haze_counts_bright_blue_and_not_dark_water():
+    rgb = np.zeros((1, 4, 3), np.uint8)
+    rgb[0] = [[120, 140, 170], [20, 25, 60], [90, 120, 60], [200, 200, 200]]   # haze, deep water, field, white
+    assert y.haze(rgb) == 0.25
+
+
+def test_a_hazy_picture_held_is_let_go_and_not_read_again(tmp_path):
+    from PIL import Image
+    Image.new("RGB", (30, 20), (130, 150, 180)).save(tmp_path / "hazy.webp")
+    Image.new("RGB", (30, 20), (90, 120, 60)).save(tmp_path / "fine.webp")
+    hazy, fine = {"img": "hazy.webp", "date": "2026-12-02", "clear": 1.0}, {"img": "fine.webp", "date": "2026-10-18", "clear": 1.0}
+    assert not y.clear_enough(hazy, tmp_path) and y.clear_enough(fine, tmp_path)
+    assert hazy["clear"] == 0.0 and fine["clear"] == 1.0
+    lake = {"frame": {"grid": "G"}, "months": {"2026-10": fine, "2026-12": hazy}, "latest": hazy,
+            "tried": {"S": {"date": "2026-12-02", "lake": 1.0, "frame": 1.0, "pic": dict(hazy)}}}
+    y.read_lake(None, lake, [], None, date(2026, 12, 27), tmp_path, "W")
+    assert list(lake["months"]) == ["2026-10"] and "latest" not in lake
+    assert lake["tried"]["S"]["refused"] and "pic" not in lake["tried"]["S"]
+
+
+def test_the_added_waters_join_the_wfd_lakes():
+    doc = json.loads(y.OUTLINES.read_text())
+    assert "OpenStreetMap" in doc["licence"]
+    polys, spots = y.lakes_to_read()
+    assert spots["buttermere"] == "GB31229052" and spots["ullswater-pooley-bridge"] == "GB30228955"
+    assert set(doc["waters"]) <= set(polys.index) and set(spots.values()) <= set(polys.index)
+    assert spots["scot-lomond-balmaha"] == spots["scot-lomond-milarrochy"] and "carding-mill-reservoir" not in spots
