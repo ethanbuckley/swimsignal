@@ -582,6 +582,9 @@ function testedRows(doc, s, keys) {
 const runningAtLastAnswer = c => c.status === -3 && c.last_status === 1;
 // An overflow's live status in words (index.html, statusText): a reading from a feed over six hours old says when
 // it last updated, never "not discharging".
+// A spill given a start and no end that the forecast still counts (forecast.lost_since): said with the status, since there is
+// no "last spill ended" to give. Nothing without a full time that has passed.
+const noEndSaid = (c, nowMs) => noEndWords(c, t => endSaid(t, nowMs));
 function statusSaid(c, nowMs) {
   const t = Date.parse(c.feed_updated_at), aged = c.status === 0 && c.data_state === 'live' && Number.isFinite(t) && nowMs - t > FEED_CURRENT_MS;
   if (runningAtLastAnswer(c)) return `discharging when the feed last answered${c.feed_down_since ? `, ${feedTime(c.feed_down_since)}` : ''}`;
@@ -597,7 +600,8 @@ function statusSaid(c, nowMs) {
 function statusLine(c, nowMs) {
   // No end beside a spill the feed still gives as running ("discharging when the feed last answered").
   const ended = c.status !== 1 && !runningAtLastAnswer(c) ? endSaid(c.latest_event_end, nowMs) : '';
-  return `${capFirst(statusSaid(c, nowMs))}${ended ? `. Last spill ended ${ended}` : ''}.`;
+  const open = noEndSaid(c, nowMs);
+  return `${capFirst(statusSaid(c, nowMs))}${open || (ended ? `. Last spill ended ${ended}` : '')}.`;
 }
 // When a spill ended, in UK time with its zone ("15:20 GMT on 18 Dec"), from the feed's own time. The minute only
 // where the feed gives a full time with its offset. A date alone, or a time with no offset (whose zone is not known),
@@ -654,8 +658,8 @@ const endedNow = (c, nowMs) => c.status !== 1 && !runningAtLastAnswer(c) ? endSa
 function mapLine(c, nowMs) {
   const live = (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live');
   if (!live || feedNow(c, nowMs)) return statusLine(c, nowMs);
-  const ended = markOf(c, nowMs) === 'spilling' ? '' : endSaid(c.latest_event_end, nowMs);
-  return `${capFirst(statusNow(c, nowMs))}.${ended ? ` Last spill ended ${ended}.` : ''}`;
+  const open = noEndSaid(c, nowMs), ended = open || markOf(c, nowMs) === 'spilling' ? '' : endSaid(c.latest_event_end, nowMs);
+  return `${capFirst(statusNow(c, nowMs))}${open}.${ended ? ` Last spill ended ${ended}.` : ''}`;
 }
 // The map's "Spills in the last 48 hours" (map.js, homeOverflows), from the tiles' index alone, at every zoom
 // (build_site.recent_spills: polled_at, and per stop [site_id, lat, lon, minutes from the stop to the poll, minutes from
@@ -719,8 +723,8 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
     return { kind: 'overflow', id: String(c.site_id ?? ''), km: alongKm(c), kmSaid: kmSaid(alongKm(c)), name: nm.plain, own: nm.own, company: companyName(c.company), into: other ? nameCase(other) : '',
       // Fails closed on the feed's time, as the map does (mapMark, statusNow): a place page never says "not discharging"
       // without a current one. No end beside a spill still given as running, and none after now.
-      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
-      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
+      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
+      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: !noEndSaid(c, nowMs) && endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
       spills: isNil(c.lta_spills) ? null : c.lta_spills, hours: isNil(c.spill_hours) ? null : c.spill_hours, weight: isNil(c.weight) ? null : c.weight,
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
   });
@@ -1215,6 +1219,7 @@ function overflowFact(s, data, nowMs) {
   const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
     : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
   if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
+  if (lostWords(s)) notes.push(lostWords(s));
   const t = feedTimes(s, nowMs), polled = polledMs(data);
   const at = c.kind === 'none' ? '' : t.length ? (t[t.length - 1] - t[0] > 15 * 60e3 ? `Feeds updated ${atWords(t[0], nowMs)} to ${atWords(t[t.length - 1], nowMs)}` : `Feeds updated ${atWords(t[t.length - 1], nowMs)}`)
     : Number.isFinite(polled) ? `Feeds read ${atWords(polled, nowMs)}` : '';
