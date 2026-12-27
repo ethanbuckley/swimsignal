@@ -153,3 +153,8 @@ DIPCAST_BEACH_RECENT = "1"
 # src/dipcast/region_guide.py). "1" writes guide/ and its link on spots.html; empty, no page.
 # On since 27 Dec 2026 (Ethan's card, "Both guides now").
 DIPCAST_REGION_GUIDES = "1"
+
+# The Water Field Guide (field-guide/): three drawings a reader can change, on rivers after rain, storm overflows and
+# why a lake is cold below the surface. Static, no request. docs/DESIGN.md. "1".
+# On since 27 Dec 2026 (Ethan's card, "Publish it").
+DIPCAST_FIELD_GUIDE = "1"

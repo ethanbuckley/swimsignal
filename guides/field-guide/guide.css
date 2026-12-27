@@ -1,0 +1,96 @@
+/* The Water Field Guide. Loaded after page.css (the live site's own, copied unchanged). The waterline idea of the site is
+   kept: the bank above, deep water below, and on these pages the drawing is what crosses from one to the other. */
+body { overflow-x: clip; }
+main.doc.wide.g { max-width: 1304px; margin: 0 auto; padding: 28px 32px 40px; }
+@media (max-width: 959px) { main.doc.wide.g { padding-left: 24px; padding-right: 24px; } }
+@media (max-width: 619px) { main.doc.wide.g { padding: 20px 16px 32px; } }
+.g { --edge: max(32px, calc((100vw - 1240px) / 2)); }
+@media (max-width: 959px) { .g { --edge: 24px; } }
+@media (max-width: 619px) { .g { --edge: 16px; } }
+.g .crumb { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0 4px; font-size: var(--fs-note); font-weight: 600; text-decoration: none; }
+.g .crumb svg { width: 8px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.g .crumb:hover { text-decoration: underline; }
+main.doc.g .lead { max-width: 37em; margin-bottom: 0; }
+
+/* The drawing, and the deep under it */
+.scene { position: relative; margin: 8px calc(50% - 50vw) 0; }
+.scene canvas { display: block; width: 100vw; height: clamp(300px, 34vw, 470px); }
+.scene.lake canvas { height: clamp(400px, 40vw, 560px); touch-action: pan-y; }
+/* On a phone the drawing stays in view while the settings under it are moved. */
+@media (max-width: 719px) and (min-height: 640px) { .try .scene { position: sticky; top: 0; z-index: 5; background: linear-gradient(var(--bg) 60%, var(--deep) 90%); } .scene canvas { height: 264px; } .scene.lake canvas { height: 330px; }
+  .try :is(input, button) { scroll-margin: 290px 0 76px; } .try:has(.lake) :is(input, button) { scroll-margin-top: 356px; } }
+.g-deep { --deeper: #07303a; --ink: #f2f9f8; --muted: #a9cacc; --line: rgba(214, 240, 240, .2); --hover: rgba(214, 240, 240, .1); --brand: #8fdadb; --link: #a9e6e5; --focus: #fff; --hang: rgba(214, 240, 240, .07);
+  margin: -1px calc(50% - 50vw) 0; padding: 18px var(--edge) 44px; background: linear-gradient(var(--deep), var(--deeper)); color: var(--ink); }
+.g-end { display: block; width: 100vw; height: 34px; margin: -1px calc(50% - 50vw) 0; background: #07303a; }
+.g-end path { fill: var(--bg); }
+
+.said { display: grid; gap: 14px 28px; align-items: start; }
+.said output { display: block; font-size: 22px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; max-width: 34em; text-wrap: pretty; min-height: 4.05em; }
+.said output span { display: block; font-size: var(--fs-note); font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+@media (min-width: 720px) { .said { grid-template-columns: minmax(0, 1fr) auto; } .said output { min-height: 2.7em; } }
+@media (max-width: 540px) { .said output { font-size: 19px; min-height: 5.4em; } }
+.play { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 112px; min-height: 44px; padding: 9px 18px 9px 14px; border: 0; border-radius: 10px; background: #f2f9f8; color: #07303a; font: 600 var(--fs-note)/1.2 var(--font-text); cursor: pointer; justify-self: start; }
+.play:hover { background: #fff; } .play svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* Things to move */
+.moves { display: grid; gap: 22px 36px; margin-top: 22px; align-items: start; }
+@media (min-width: 900px) { .moves { grid-template-columns: minmax(280px, 4fr) minmax(0, 8fr); gap: 22px 56px; } }
+.set { border: 0; margin: 0; padding: 0; min-width: 0; } .set + .set { margin-top: 20px; }
+.set legend, .set > label { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin: 0 0 6px; padding: 0; font-size: var(--fs-note); font-weight: 600; line-height: 1.4; }
+.set b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.set .hint { margin: 4px 0 0; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.seg label { position: relative; margin: 0; font-weight: 500; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: grid; place-items: center; min-height: 44px; padding: 4px 6px; border-radius: 8px; font-size: var(--fs-note); line-height: 1.2; text-align: center; }
+.seg label:hover span { background: var(--hover); }
+.seg input:checked + span { background: #f2f9f8; color: #07303a; font-weight: 600; }
+.seg input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+@media (forced-colors: active) { .seg input:checked + span { outline: 2px solid Highlight; } }
+
+.g input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; --at: 50%; }
+.g input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--brand) 0 0) 0 / var(--at) 100% no-repeat var(--line); }
+.g input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--brand) 0 0) 0 / var(--at) 100% no-repeat var(--line); }
+.g input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(4, 34, 42, .35), 0 2px 6px rgba(4, 34, 42, .35); }
+.g input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(4, 34, 42, .35), 0 2px 6px rgba(4, 34, 42, .35); }
+@media (forced-colors: active) { .g input[type=range] { -webkit-appearance: auto; appearance: auto; } }
+
+/* The graph over its own time slider: the two share one width, so the thumb sits under the line */
+.graph h2, main.doc.g .graph h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: var(--fs-note); font-weight: 600; letter-spacing: 0; }
+.graph svg { display: block; width: 100%; height: 230px; overflow: visible; cursor: crosshair; }
+.graph svg text { font: 500 12.5px/1 var(--font-text); fill: var(--muted); } .graph svg text.on { fill: var(--ink); font-weight: 600; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--fs-meta); color: var(--muted); }
+main.doc .key li { display: inline-flex; align-items: center; gap: 7px; margin: 0; } .key i { flex: none; width: 16px; height: 3px; border-radius: 2px; background: var(--c); } .key i.box { height: 10px; } .key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+
+/* The words, on the bank again: a heading beside its text */
+main.doc.wide .part { display: grid; gap: 0 56px; padding-top: 26px; margin-top: 40px; border-top: 1px solid var(--line); }
+main.doc.wide .try + .g-end + .part { margin-top: 0; border-top: 0; }
+main.doc.wide .part > h2 { border: 0; padding: 0; margin: 0 0 12px; text-wrap: balance; }
+.part p, .part ul { max-width: 42em; } .part > div > :last-child { margin-bottom: 0; }
+main.doc.wide .part h3 { margin: 0 0 4px; }
+@media (min-width: 900px) { main.doc.wide .part { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); } }
+.three { display: grid; gap: 22px 36px; } @media (min-width: 720px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); } } .three p { margin: 0; }
+.pair { display: grid; gap: 26px 40px; margin: 4px 0 18px; } @media (min-width: 640px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pair figcaption { font-size: var(--fs-note); margin-bottom: 8px; } .pair figcaption b { display: block; font-size: var(--fs-body); } .pair figure { margin: 0; min-width: 0; }
+.pair svg { display: block; width: 100%; height: 190px; overflow: visible; } .pair svg text { font: 500 12.5px/1 var(--font-text); fill: var(--muted); } .pair svg text.on { fill: var(--ink); font-weight: 600; }
+.pair svg:focus-visible { outline-offset: 6px; border-radius: 4px; }
+.pair .line { min-height: 1.5em; margin: 6px 0 0; font-size: var(--fs-note); color: var(--muted); font-variant-numeric: tabular-nums; }
+.part .src { font-size: var(--fs-note); } .part .src li { margin: 8px 0; }
+
+/* Second thing to move on the overflow page */
+.thin { max-width: 46em; margin: 6px 0 16px; } .thin .set b { font-size: var(--fs-body); }
+.g .part input[type=range] { --brand: #0b6e78; }
+.scale { position: relative; height: 82px; margin: 10px 0 4px; } .scale .bar { position: absolute; left: 0; right: 0; top: 34px; height: 12px; border-radius: 6px; background: var(--active); }
+.scale .fill { position: absolute; top: 34px; height: 12px; border-radius: 6px; background: #8a6a3f; } .scale .mark { position: absolute; top: 28px; width: 2px; height: 24px; background: var(--ink); }
+.scale span { position: absolute; font-size: var(--fs-meta); white-space: nowrap; transform: translateX(-50%); } .scale .up { top: 6px; font-weight: 600; } .scale .down { top: 56px; color: var(--muted); }
+
+/* The front page and the links at the foot */
+.cards { display: grid; gap: 32px; margin: 28px 0 0; padding: 0; list-style: none; } @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+main.doc .cards li { position: relative; margin: 0; } .cards img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--deep); }
+.cards b { display: block; margin: 12px 0 4px; font-size: var(--fs-head); line-height: 1.25; } .cards a { color: var(--ink); text-decoration: none; } .cards a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); } .cards a:focus-visible { outline: 0; } .cards a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 4px; }
+.cards li:hover a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } .cards p { margin: 0; color: var(--muted); font-size: var(--fs-note); }
+.next { list-style: none; margin: 0; padding: 0; } main.doc .next li { margin: 0 0 14px; } .next a { font-weight: 600; } .next span { display: block; font-size: var(--fs-note); color: var(--muted); }
+.site-foot.w { max-width: 1304px !important; margin: 24px auto 0 !important; padding: 0 32px 48px; } @media (max-width: 959px) { .site-foot.w { padding: 0 24px 48px; } } @media (max-width: 619px) { .site-foot.w { padding: 0 16px 48px; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media print { .scene, .moves, .play, .g-end { display: none; } .g-deep { --ink: #000; --muted: #000; background: none; color: #000; } }
+@media (min-width: 900px) { .moves.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

@@ -11010,3 +11010,7 @@ For someone choosing where to swim, with the Lake District first. On since 27 De
   never worded as a statement about the water.
 - **Spill days by month carry "This is not a test of the water"** (**already decided**), and a level never stands without its
   day. No reading from 2026 is used for the usual water temperature or rain.
+
+## The Water Field Guide (field-guide/, 27 December 2026)
+
+Three drawings a reader can change, for someone who wants to know how the water works. On since 27 December 2026 (`DIPCAST_FIELD_GUIDE`). The pages use the site's header, foot and `page.css`; `guides/field-guide/guide.css` adds only what the drawings need. The river, town and lake are invented and each page says so.

@@ -3670,6 +3670,63 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
     return True
 
 
+# The Water Field Guide (field-guide/): a front page and three drawings the reader can change, from guides/field-guide/.
+# Static: no data from the build and no request. docs/DESIGN.md.
+FIELD_GUIDE_ENV = "DIPCAST_FIELD_GUIDE"
+FIELD_GUIDE = ROOT / "guides" / "field-guide"
+FIELD_GUIDE_PAGES = ("index", "rivers", "overflows", "lakes")   # the body files; each names its own folder and script
+FIELD_GUIDE_FILES = ("guide.css", "models.js", "guide.js", "rivers.js", "overflows.js", "lakes.js")
+FIELD_GUIDE_META = re.compile(r"^<!--\n(.*?)-->\n(.*)$", re.DOTALL)
+
+
+def write_field_guide(site: Path, token: str | None = None, root: str | None = None) -> list[str]:
+    """field-guide/ and its pages, with the site's header, foot and phone bar. Returns their addresses, relative to
+    the site's root, for the sitemap. Off (FIELD_GUIDE_ENV is not exactly "1"), there is no field-guide/."""
+    out = site / "field-guide"
+    shutil.rmtree(out, ignore_errors=True)
+    if os.environ.get(FIELD_GUIDE_ENV, "").strip() != "1":
+        return []
+    root = root or site_url()
+    pages = []
+    for name in FIELD_GUIDE_PAGES:
+        meta, body = FIELD_GUIDE_META.match((FIELD_GUIDE / f"{name}.html").read_text()).groups()
+        m = dict(line.split(": ", 1) for line in meta.strip().splitlines())
+        pages.append((m, body.strip()))
+    shutil.copytree(FIELD_GUIDE / "covers", out / "covers")
+    stamp = hashlib.sha256()
+    for f in FIELD_GUIDE_FILES:
+        shutil.copy(FIELD_GUIDE / f, out / f)
+        stamp.update((FIELD_GUIDE / f).read_bytes())
+    v = f"?v={stamp.hexdigest()[:8]}"   # one build's page never runs with another's script
+    others = [(m["slug"], m["heading"], m["teaser"]) for m, _ in pages if "slug" in m]
+    urls = []
+    for m, body in pages:
+        slug = m.get("slug")
+        folder = f"field-guide/{slug}/" if slug else "field-guide/"
+        r, up = "../../" if slug else "../", "../" if slug else ""
+        crumb = ('<a class="crumb" href="../"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5"/></svg>'
+                 'The Water Field Guide</a>\n') if slug else ""
+        more = ('<section class="part"><h2>More in the Field Guide</h2><ul class="next">'
+                + "".join(f'<li><a href="../{s}/">{h}</a><span>{t}</span></li>' for s, h, t in others if s != slug)
+                + "</ul></section>\n") if slug else ""
+        scripts = "".join(f'<script src="{up}{f}{v}"></script>\n' for f in ("models.js", "guide.js", m["script"])) if "script" in m else ""
+        head = page_meta(f'{m["title"]} · {BRAND}', m["desc"], root + folder, root)
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
+            f'<link rel="stylesheet" href="{r}page.css">\n<link rel="stylesheet" href="{up}guide.css{v}">\n'
+            f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"></header>\n'
+            f'<main class="doc wide g" id="main">\n{crumb}{body.replace("{site}", r)}\n{more}</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>\n'
+            f'<p>{foot_links(r)}</p></div></footer>\n{scripts}</body></html>\n')
+        (out / (slug or "")).mkdir(exist_ok=True)
+        (out / (slug or "") / "index.html").write_text(with_counter(with_phone_nav(page, r), token))
+        urls.append(folder)
+    return urls
+
+
 def preview_map(tiles: dict | None, template: str | None = None) -> dict:
     """preview/map.json: the live map's tiles for the preview's maps (preview/map.js). Their address and credit are
     the provider's the build chose (tile_config), or OpenStreetMap's; the colour filter is that provider's, or the
@@ -4945,13 +5002,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     chosen = write_choose_map(site, token, root)   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
+    field_guide = write_field_guide(site, token, root)   # field-guide/, off unless DIPCAST_FIELD_GUIDE=1
     write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs), guides=guides)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
