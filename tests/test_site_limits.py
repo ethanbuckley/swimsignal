@@ -11,6 +11,7 @@ BUILD = WF.split("\n  build:\n", 1)[1].split("\n  deploy:\n", 1)[0]
 
 TESTS_STEP = "Tests (the build does not run if these fail)"
 BUILD_STEP = "Build forecasts and site"
+GAP_STEP = "Leave a gap since the last full build"
 
 
 def _limit(step_name: str) -> int | None:
@@ -29,10 +30,10 @@ def test_the_tests_and_the_build_each_have_their_own_limit():
     assert _limit(BUILD_STEP) is not None
 
 
-def test_the_job_allows_both_steps_their_whole_limit_and_the_rest_of_the_job():
+def test_the_job_allows_the_long_steps_their_whole_limit_and_the_rest_of_the_job():
     # Under the sum, a tests step inside its own limit could still stop the build before the build's limit.
     # The rest (checkout, install, state, artifact) took 88 s at most in the 169 runs that finished, 31 Oct to 24 Nov 2026.
-    assert _job_limit() >= _limit(TESTS_STEP) + _limit(BUILD_STEP) + 3
+    assert _job_limit() >= _limit(TESTS_STEP) + _limit(GAP_STEP) + _limit(BUILD_STEP) + 3
 
 
 def test_the_limits_cover_the_slowest_runs_seen():
