@@ -121,6 +121,8 @@ data/raw/*
 !data/raw/thames_locks.csv
 # Residence times of WFD lakes from HydroLAKES v1.0 (CC BY 4.0), for lake path 'residence' (scripts/make_lake_residence.py).
 !data/raw/lake_residence.csv
+# Live webcams the pages may link to, each with the days it was checked (docs/WEBCAMS-2026-12.md).
+!data/raw/webcams.json
 # The same at spill-time flow (EA Hydrology daily mean flows, OGL v3.0), for lake path 'residence_spill' (scripts/make_lake_spill_ratio.py).
 !data/raw/lake_residence_spill.csv
 # Reasons for not achieving good status per water body, and each spot's water body (EA Catchment Data Explorer, OGL v3.0; scripts/make_rnags.py).

@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The rule for boats and boards below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "No canoe, kayak or paddleboard may be used on Frensham Great Pond. The council says no watercraft of any type are permitted. Only small children's inflatables and floats are allowed. Sailing is for members and guests of the sailing club."
+no_paddling = true
+status = "confirmed"
+source = "https://www.waverley.gov.uk/services/greenspaces-leisure-and-things-to-do/greenspaces-in-waverley/key-sites/frensham-great-pond"
+source_name = "Waverley Borough Council"
+
 [[fact]]
 topic = "parking"
 text = "Main car park: Bacon Lane, Churt, Surrey GU10 2QB, open 8am to 9pm and usually full by 10am. £1.80 for an hour, £3.60 for two, £4.80 for up to four, £7 all day; RingGo (location 16258) or card only. £60.90 to open the gate if you are locked in."

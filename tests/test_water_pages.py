@@ -420,3 +420,13 @@ def test_the_index_gives_each_placed_water_its_kind_and_whether_the_rnli_lists_l
     assert rows["IEWEBWC010_0000_0040"][5:] == ["sea", 0], "the RNLI runs no lifeguards in the Republic"
     assert rows["daera-30203"][5] == "inland" and rows["daera-30061"][5] == "sea"
     assert rows["ukh3304-11906"] == ["Canvey Island Foreshore", "ukh3304-11906", "England"], "no position, nothing more"
+
+
+def test_the_index_names_each_water_whose_latest_rating_is_poor(directories):
+    # Search and the Beaches page listed a beach rated Poor with its waves alone (25 December 2026).
+    import copy
+    d = copy.deepcopy(directories)
+    site = next(s for s in d["england"]["sites"] if s["id"] == "ukd5300-41300")
+    assert "ukd5300-41300" not in water_pages.index(d).get("poor", {})
+    site["rating"] = {"value": "Poor", "year": 2026}
+    assert water_pages.index(d)["poor"]["ukd5300-41300"] == 2026

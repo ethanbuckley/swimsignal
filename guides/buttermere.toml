@@ -97,6 +97,7 @@ source_name = "National Trust"
 [[fact]]
 topic = "paddle"
 text = "The National Trust says boating permits are suspended on Buttermere on Natural England's advice, and that none will be issued until further guidance. Check with the Trust before you bring a canoe, kayak or paddleboard."
+no_paddling = true
 status = "confirmed"
 source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
 source_name = "National Trust"

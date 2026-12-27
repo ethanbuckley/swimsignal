@@ -153,6 +153,7 @@ STYLE = """<style>
   .be-pic img { display:block; width:100%; height:100%; max-width:none; margin:0; border-radius:0; object-fit:cover; }
   .be-text { min-width:0; } .be-text b { display:block; line-height:1.3; overflow-wrap:anywhere; } .be-list a:hover b { text-decoration:underline; }
   .be-text > span { display:block; margin-top:2px; color:var(--muted); font-size:var(--fs-note); line-height:1.4; font-variant-numeric:tabular-nums; }
+  .be-text > .be-poor { color:var(--ink); font-weight:600; }
   @media (min-width:640px) { ul.be-list { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:20px 16px; padding:8px 0 28px; } .be-list a { grid-template-columns:minmax(0, 1fr); gap:8px; align-content:start; } }
   main.doc.wide.be .be-note { margin-top:32px; max-width:720px; }
 </style>
@@ -164,7 +165,7 @@ SCRIPT = """<script>(() => {
   const rows = [...all.querySelectorAll('li[data-id]')].map(li => { const area = li.closest('details').querySelector('summary b').textContent, land = li.closest('section').querySelector('h2').textContent;
     return { li, id: li.dataset.id, area, land, name: flat(li.querySelector('b').textContent), words: flat(li.querySelector('b').textContent + ' ' + area + ' ' + land) }; });
   let index = null, here = null;
-  const wait = fetch('water/index.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { index = new Map(d.waters.map(w => [w[1], w])); waves(d.waves); });
+  const wait = fetch('water/index.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { index = new Map(d.waters.map(w => [w[1], w])); waves(d.waves); poor(d.poor || {}); });
   wait.catch(() => {});
   // The day in Britain, against the file's own dates: a day that is not in it has no figure.
   function waves(w) { if (!w || !Array.isArray(w.days)) return;
@@ -172,6 +173,8 @@ SCRIPT = """<script>(() => {
     const a = w.days.indexOf(day(0)), b = w.days.indexOf(day(1)), high = m => m < 0.05 ? 'hardly any' : m.toFixed(1) + ' m';
     for (const r of rows) { const v = w.waters[r.id], t = v && a >= 0 ? v[a] : null, n = v && b >= 0 ? v[b] : null;
       if (typeof t === 'number') r.li.querySelector('.be-w').textContent = `Waves ${high(t)} today` + (typeof n === 'number' ? `, ${high(n)} tomorrow` : ''); } }
+  // A rating of Poor, with its year, before the waves: the lists are read by people choosing a beach.
+  function poor(p) { for (const r of rows) if (p[r.id]) { const s = document.createElement('span'); s.className = 'be-poor'; s.textContent = `Rated Poor in ${p[r.id]}`; r.li.querySelector('.be-w').before(s); } }
   function show(list, title, extra) { const ul = got.querySelector('ul'); ul.replaceChildren(...list.map(r => { const li = r.li.cloneNode(true), s = document.createElement('span');
       s.textContent = extra ? extra(r) : `${r.area}, ${r.land}`; li.querySelector('b').after(s); return li; }));
     got.querySelector('h2').textContent = title; got.hidden = !list.length; }
