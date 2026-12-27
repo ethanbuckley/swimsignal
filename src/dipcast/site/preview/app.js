@@ -698,15 +698,20 @@ function nxPlanAnswer() {
   // plan B and not in "Also within reach" (Ethan, 19 December 2026). One you chose yourself (the plan's spot or its
   // kept plan B) stays, with the advice on its card. The rest are listed apart, each with its advice.
   const found = planSpots(DATA.spots, p, milesOf), advised = found.groups.flat().filter(o => planAdvised(o.s) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
-  const off = new Set(advised.map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
+  // Nor, for a paddle or a board, a place where they are not allowed or not encouraged (plan.js, planNoBoats): those are
+  // listed apart with the rule. One you chose yourself stays, with the rule on its card.
+  const shore = found.groups.flat().filter(o => planNoBoats(o.s, PLAN.act) && !advised.includes(o) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
+  // Nor a place closed to swimmers on that day, by its guide's season (plan.js, planClosed).
+  const shutNow = found.groups.flat().filter(o => planClosed(o.s, PLAN.day) && !advised.includes(o) && !shore.includes(o) && o.s.id !== PLAN.spot && o.s.id !== PLAN.backup);
+  const off = new Set([...advised, ...shore, ...shutNow].map(o => o.s.id)), clear = { ...found, groups: found.groups.map(g => g.filter(o => !off.has(o.s.id))) };
   const A = planAnswer(clear, p, byId, milesOf, 5);
   const official = nxOfficialNear(start, A.best ? A.best.miles : Infinity);
-  if (!A.best && !advised.length) return nxNoneNear(found, f, official);
-  if (!A.best) return advised.length ? `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
-    <p>At every listed place within reach, swimming is advised against or not permitted. Try a longer distance.</p>${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>` : '';
+  if (!A.best && !advised.length && !shore.length && !shutNow.length) return nxNoneNear(found, f, official);
+  if (!A.best) return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">No place to suggest</h2>
+    <p>${shutNow.length ? 'No listed place within reach is both open and clear of advice against going' : `At every listed place within reach, ${!shore.length ? 'swimming is advised against or not permitted' : advised.length ? 'swimming is advised against, or boats and boards are not allowed or not encouraged' : 'boats and boards are not allowed or not encouraged'}`}. Try a longer distance.</p>${nxClosedList(shutNow, PLAN.day, milesOf)}${nxNoBoatsList(shore, PLAN.day, milesOf)}${nxAdvisedList(advised, PLAN.day, milesOf)}${official}</section>`;
   const day = PLAN.day, best = A.best.s, b = A.backup && A.backup.s, name = f.here ? 'where you are' : f.name;
   const why = s => esc(nxWhy(s, day));
-  const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId) : null;
+  const fins = OUTING_FINISH_ACTS.includes(PLAN.act) && typeof outingFinishes === 'function' ? outingFinishes(best, byId).filter(x => !planNoBoats(byId.get(x.id) || {}, PLAN.act)) : null;
   const fin = fins && (fins.find(x => x.id === PLAN.finish) || fins[0]);
   const finHtml = !fins ? '' : fin ? `<p class="nx-fin"><span class="meta">Finish downstream</span> <a href="${link({ id: fin.id, day })}">${esc(fin.name)}</a>, ${esc(outingKm(fin.km))} down ${nxPlaceChip(byId.get(fin.id), day)}</p>`
     : '<p class="meta nx-fin">No listed place downstream that SwimSignal can trace the river to, so no finish is suggested.</p>';
@@ -720,23 +725,25 @@ function nxPlanAnswer() {
   // the same place by the same number. Places under advice are drawn too, ringed, and never numbered.
   const ranked = [best, ...(b ? [b] : []), ...A.others.map(o => o.s)], num = new Map(ranked.map((x, i) => [x.id, i + 1]));
   nxPlanPins = { start, within: PLAN.within || 0, pins: [...ranked.map(x => ({ id: x.id, lat: x.lat, lon: x.lon, cls: P.cls(dayLevel(x, day)), name: x.name, words: nxWords(dayLevel(x, day)), n: num.get(x.id) })),
-    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'swimming advised against or not permitted', advised: true }))] };
+    ...advised.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'swimming advised against or not permitted', advised: true })),
+    ...shore.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'not for boats or boards', advised: true })),
+    ...shutNow.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'closed to swimmers on this day', advised: true }))] };
   const n = x => `<span class="nx-num" aria-hidden="true">${num.get(x.id)}</span>`;
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
     ${hour ? `<p class="meta jw-kinds">${planGone() ? `${hour}:00 has passed today. Pick a later time, or another day.` : `The pollution level is for the whole day. The weather is for ${hour}:00.`}</p>` : ''}
     <article class="nx-best" data-pin="${esc(best.id)}"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}${n(best)}</a>
       <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
         <div class="nx-bhead"><h3><a href="${link({ id: best.id, day })}">${esc(best.name)}</a></h3>${nxPlaceChip(best, day)}</div>
-        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
+        <p class="meta">${esc([sub(best), capFirst(P.longDate(day))].filter(Boolean).join(' · '))}</p>${wlMarks(best)}${nxNotice(best)}${nxSeason(best, day)}${nxBoats(best)}${planWx(best, day, 'line')}${why(best) ? `<p class="nx-why">${why(best)}</p>` : ''}${finHtml}
         <a class="nx-cta" href="${link({ id: best.id, day })}">View conditions</a>
         <p class="nx-acts">${swim || !window.PVReturn ? '' : `<button type="button" class="nx-ghost" data-do="plan-watch" data-id="${esc(best.id)}"${b ? ` data-backup="${esc(b.id)}"` : ''}${fin ? ` data-finish="${esc(fin.id)}"` : ''}>${NX_IC.bell}Watch this swim</button>`}
           <a class="nx-ghost" href="${link({ view: 'map', day })}#at=${best.lat},${best.lon}" data-do="plan-map" data-id="${esc(best.id)}">${IC.map}Map</a></p></div></article>
     ${swim ? `<section class="ret ret-placebox jw-swim" aria-label="Your swim">${swim}</section>` : ''}<p class="meta jw-said" id="ret-said" role="status">${esc(window.PVReturn ? window.PVReturn.said() : '')}</p>
     ${planShown.length > 1 ? `<button type="button" class="nx-ctl jw-compare-go" data-do="plan-compare">Compare ${planPicked().length} places side by side</button>` : ''}
-    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxPlaceChip(b, day)}${nxNotice(b, true)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
+    ${b ? `<h3 class="nx-sub">Plan B</h3><ul class="nx-list"><li data-pin="${esc(b.id)}"><a class="nx-row" href="${link({ id: b.id, day })}"><span class="nx-tw">${nxPhoto(b.id, 'nx-thumb')}${n(b)}</span><span class="nx-rmain"><b>${esc(b.name)}</b><span class="meta">${esc(sub(b))}</span>${nxPlaceChip(b, day)}${nxNotice(b, true)}${nxSeason(b, day)}${nxBoats(b)}${bWhy ? `<span class="nx-rwhy">${esc(bWhy)}</span>` : ''}${planWx(b, day)}</span></a>${planPickBtn(b)}</li></ul>`
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
-    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
-    ${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
+    ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: nxSeason(o.s, day) + planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
+    ${nxClosedList(shutNow, day, milesOf)}${nxNoBoatsList(shore, day, milesOf)}${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
 }
 // The weather at the plan's hour beside a place (journey.js fills it once the place's hourly file is read), and whether the
 // place matches what the swimmer chose. With no time picked there is no hour to give, so only the match is said.
@@ -784,7 +791,7 @@ function nxOfficialNear(start, than) {
   const rows = P.watersNear(WATERS.waters, start, PLAN.within || 1000, than === Infinity ? 6 : 3).filter(w => w.km / MILE_KM < than);
   return !rows.length ? '' : `<h3 class="nx-sub">Official bathing waters ${than === Infinity ? 'within reach' : 'nearer to you'}</h3>
     <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and cannot be compared or watched here. ${P.hasVenue(rows) ? `A bathing water's page shows what the official source publishes, with dates, and any pollution warning it gives. ${P.extraPage(rows)}` : 'Each page shows what the official source publishes, with dates, and any pollution warning it gives.'}</p>
-    <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day) || '<span class="jw-none">No SwimSignal forecast</span>'}</span>${NX_IC.chev}</a></li>`).join('')}</ul>${seaNote(rows.map(w => w.id), PLAN.day)}`;
+    <ul class="nx-list jw-outside">${rows.map(w => `<li><a class="nx-row" href="water/${encodeURIComponent(w.id)}/"><span class="nx-rmain"><b>${esc(w.name)}</b><span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))}</span>${poorLine(w.id)}${waveLine(w.id, PLAN.day) || '<span class="jw-none">No SwimSignal forecast</span>'}</span>${NX_IC.chev}</a></li>`).join('')}</ul>${seaNote(rows.map(w => w.id), PLAN.day)}`;
 }
 // Nothing with a forecast within reach: said, with the nearest one, how to reach it, and what is close by.
 function nxNoneNear(found, f, official) {
@@ -803,6 +810,19 @@ function nxPickedFor(o, river) {
 // Places within reach under official advice: listed so they are not missing, never offered, each with its advice.
 const nxAdvisedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Swimming advised against or not permitted</h3><ul class="nx-list">${list.map(o =>
   `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxNotice(o.s, true)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
+
+// When a place is open and who may swim, in its guide's words, wherever Plan names one whose guide marks it. The guide is the
+// only source, so a suggestion in season carries the words too.
+const nxSeason = (s, day) => !s.season ? '' : `<p class="${planClosed(s, day) ? 'nx-notice restricts' : 'meta nx-boats'}">${s.season.says.map(nxBoatSaid).join(' ')}</p>`;
+const nxClosedList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Closed to swimmers on this day</h3><ul class="nx-list">${list.map(o =>
+  `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxSeason(o.s, day)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
+// The rule on canoes, kayaks and paddleboards, in its guide's words with whose they are. On a place suggested for one, a
+// guide that has none is said too: a place not on the list below is not thereby allowed.
+const nxBoatSaid = n => esc(n.text) + (n.source && !n.text.includes(n.source) ? ` (${esc(n.source)})` : '');
+const nxBoats = s => !OUTING_FINISH_ACTS.includes(PLAN.act) ? '' : planNoBoats(s, PLAN.act) ? `<p class="nx-notice restricts">${nxBoatSaid(s.boat_note)}</p>`
+  : `<p class="meta nx-boats">${s.boat_note ? nxBoatSaid(s.boat_note) : 'SwimSignal has not found the rules for boats and boards here. Check before you go.'}</p>`;
+const nxNoBoatsList = (list, day, milesOf) => !list.length ? '' : `<h3 class="nx-sub">Boats and boards not allowed or not encouraged</h3><ul class="nx-list">${list.map(o =>
+  `<li><a class="nx-row" href="${link({ id: o.s.id, day })}">${nxPhoto(o.s.id, 'nx-thumb')}<span class="nx-rmain"><b>${esc(o.s.name)}</b><span class="meta">${esc(capFirst(milesAway(milesOf(o.s))))}</span>${nxBoats(o.s)}</span>${NX_IC.chev}</a></li>`).join('')}</ul>`;
 
 // ---------------------------------------------------------------- map: explore
 // The map fills the screen between the header and the bar. Over it: a search for a place by name, Layers (what is drawn,
@@ -1310,10 +1330,13 @@ function locate(after) {
 
 // The bathing waters outside the forecast (water/index.json), asked for once when a position or a place needs them.
 // A water that is a forecast place (the Scotland trial's three SEPA waters) is left out: it is shown as that place.
-const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots), waves: (d && d.waves) || null });
+const outsideDoc = d => ({ waters: P.outsideWaters(d && Array.isArray(d.waters) ? d.waters : [], DATA && DATA.spots), waves: (d && d.waves) || null, poor: (d && d.poor) || {} });
 // A beach's waves on the day shown, beside its name wherever it is listed (docs/DESIGN.md, "Beaches through the site"),
 // and the one line that says what the figure is. No order, colour or word here says which beach is better.
-const seaLine = (id, day, next) => { const at = d => WATERS && d ? P.seaWaves(WATERS.waves, id, d) : null, m = at(day), n = at(next);
+// Before it, a rating of Poor with its year (water_pages.index, "poor"): official advice against bathing goes with it.
+const poorLine = id => { const y = WATERS && WATERS.poor && WATERS.poor[id]; return y ? `<span class="sea-w">Rated Poor in ${esc(y)}</span>` : ''; };
+const seaLine = (id, day, next) => poorLine(id) + waveLine(id, day, next);
+const waveLine = (id, day, next) => { const at = d => WATERS && d ? P.seaWaves(WATERS.waves, id, d) : null, m = at(day), n = at(next);
   return m === null ? '' : `<span class="sea-w">${esc(P.seaSaid(m))} ${esc(dayWord(day))}${n === null ? '' : `, ${n < 0.05 ? 'hardly any' : `${n.toFixed(1)} m`} ${esc(dayWord(next))}`}</span>`; };
 const seaNote = (ids, day) => WATERS && ids.some(id => P.seaWaves(WATERS.waves, id, day) !== null) ? `<p class="meta">Wave height is a forecast for open water off the beach, at its highest between 07:00 and 19:00. It is not advice on whether to swim. Generated using E.U. Copernicus Marine Service Information; <a href="https://doi.org/10.48670/moi-00055">doi.org/10.48670/moi-00055</a>.</p>` : '';
 // Saved bathing waters (their own pages' Save button, water_pages.SAVE_SCRIPT): [[id, name], ...], apart from the saved
@@ -1809,6 +1832,11 @@ function planResultsHtml() {
     return `<section class="block"><h2>No ${PLAN.kind === 'all' ? 'river or lake SwimSignal forecasts' : `listed ${one}`} ${esc(within)} ${esc(name)}</h2>${n ? `<p class="sec-lede">The nearest is <a href="${link({ id: n.s.id, day })}">${esc(n.s.name)}</a>, ${esc(milesAway(n.miles))}.</p>
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : '<p class="sec-lede">No place of that kind is listed.</p>'}</section>${sea}`; }
   const G = P.planRows(found, day, start), g = k => G.find(x => x.key === k), kinds = DATA.spots.filter(s => kindMatch(s, PLAN.kind));
+  // A place not for boats or boards keeps its level here, with that said above it (planNoBoats).
+  const shut = new Set(found.groups.flat().filter(o => planNoBoats(o.s, PLAN.act)).map(o => o.s.id));
+  for (const x of G) for (const r of x.rows) if (shut.has(r.id) && !r.notice) { r.noticeLabel = 'Boats and boards'; r.notice = 'not allowed or not encouraged'; }
+  const closedNow = new Set(found.groups.flat().filter(o => planClosed(o.s, day)).map(o => o.s.id));
+  for (const x of G) for (const r of x.rows) if (closedNow.has(r.id) && !r.notice) { r.noticeLabel = 'Season'; r.notice = 'closed to swimmers on this day'; }
   const low = g('low'), plain = g('plain'), raised = g('raised'), none = g('none');
   // Which day (11 December 2026): the days-near tile over the same places, in place of the one line naming a better
   // day (betterDay). DESIGN.md, "The days near a town, on Plan and an area".
@@ -2219,10 +2247,14 @@ function kindLine(s) {
   const lake = s.kind === 'lake' && !/\b(water|mere|tarn|lake|loch|pond|reservoir|llyn)\b/i.test(s.name + ' ' + (s.river || ''));
   return [s.river, lake ? 'Lake' : '', s.area, s.source === 'designated' ? 'Designated bathing water' : ''].filter(Boolean).join(' · ');
 }
-function officialHtml(o) {
-  return !o ? '' : `<section class="official" aria-labelledby="official-h"><h2 id="official-h">${esc(o.title)}</h2>`
-    + o.items.map(i => `<p class="o-line">${esc(i.line)}</p><p class="o-src">${i.link ? `<a href="${esc(i.link)}">Open the ${esc(i.publisher)} page</a>. ` : ''}${esc(i.checked)}</p>`).join('')
-    + `<p class="o-first">${esc(o.first)}</p></section>`;
+// Under it, or alone, the dangers in the water the place's guide gives (guides.py, danger_note), so that a phone shows them
+// without a tap. They are no advice or rule, so they change no level, suggestion or count.
+function officialHtml(o, danger) {
+  const d = Array.isArray(danger) ? danger : [];
+  if (!o && !d.length) return '';
+  return `<section class="official" aria-labelledby="official-h"><h2 id="official-h">${esc(o ? o.title : 'Danger in the water')}</h2>`
+    + (o ? o.items.map(i => `<p class="o-line">${esc(i.line)}</p><p class="o-src">${i.link ? `<a href="${esc(i.link)}">Open the ${esc(i.publisher)} page</a>. ` : ''}${esc(i.checked)}</p>`).join('') + `<p class="o-first">${esc(o.first)}</p>` : '')
+    + d.map(x => `<p class="o-line">${esc(x.text)}</p><p class="o-src"><a href="${esc(x.link)}">Source: ${esc(x.source)}</a></p>`).join('') + '</section>';
 }
 // The level is the short part ("Low risk"). What it is a risk of goes on its own smaller line under it. The words and
 // their order are the model's, unchanged, so a screen reader hears the same sentence as before.
@@ -2334,10 +2366,10 @@ function condsHtml(s, day) {
     // The lake from space, behind DIPCAST_LAKE_SATVIEW (model.js, lakeSatviewSaid), beside the Landsat line: the
     // newest clear picture, lazy, with its size so nothing moves; at an often-green lake its line and latest clear date;
     // how we know, folded.
-    + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
+    + (a.satview && !(s.lake_space && !a.satview.green) ? `<figure class="satview">${a.satview.img && !s.lake_space ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
       + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
-      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
-      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
+      + (s.lake_space ? '</figure>' : `<figcaption>${esc(a.satview.caption)}</figcaption>`
+      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>`) : '')
     + (a.shore ? `<p class="shore"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '')
     // Under the water figure when it is below 15 °C: the RNLI's advice, cited (model.js, coldSaid).
     + (a.cold ? `<p class="shore cold"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '') + flood + '</section>';
@@ -2546,7 +2578,7 @@ function placeFactsHtml(s) {
     + (s.ecoli_typical ? ` Of ${s.ecoli_typical.samples} samples from ${s.ecoli_typical.first_year} to ${s.ecoli_typical.last_year}, ${s.ecoli_typical.over_line} were over it.` : '')]);
   const wet = afterRainLine(s, (s.days || []).find(d => d.date === today()));   // levels.js; in season, no overflow upstream
   if (wet) facts.push(['After rain', esc(wet)]);
-  if (s.algae && s.algae.date && s.algae.phrase) facts.push(['Algae', `At the Environment Agency's last check, ${esc(P.shortDate(s.algae.date))}: ${esc(s.algae.phrase)}. The check cannot tell blue-green algae from harmless kinds.`]);
+  if (!isLake(s) && s.algae && s.algae.date && s.algae.phrase) facts.push(['Algae', `At the Environment Agency's last check, ${esc(P.shortDate(s.algae.date))}: ${esc(s.algae.phrase)}. The check cannot tell blue-green algae from harmless kinds.`]);
   const rs = s.river_state;
   if (rs && !P.isNil(rs.level_m) && !rs.stale) { const word = ({ low: 'low water', normal: 'its usual level', high: 'high water', 'very high': 'very high water, above its usual range' })[rs.label];
     facts.push([rs.water === 'lake' ? 'Lake level' : 'River level', `${num(rs.level_m, 2)} m${word ? `, ${word}` : ''}. Gauge at ${esc(rs.station)}, ${esc(rs.distance_km)} km away${rs.same_river === false ? ', on a different watercourse' : ''}. Not part of the level.`]); }
@@ -2675,6 +2707,36 @@ function placeSaid(s) {
   // No rating, guide or access note: nobody has checked who may swim here, in the sheet's own sentence.
   return '<span class="fig-k">Who can swim</span><span class="fig words">Not checked here</span><span class="say">A listing is not a right to swim or a check that it is allowed.</span>';
 }
+// Blue-green algae at a lake (docs/LAKE-ALGAE-OUTLOOK-2026-12.md): the EA sampler's last check; at 18 lakes, May to
+// September, the chance a check today would see any algae; what to look for and where to report it. Never says a lake
+// is clear: a check is one visit, and the chance is of any algae a sampler can see, harmless kinds included.
+const isLake = s => s.kind === 'lake' && !s.unlisted;
+const tenths = p => p < 0.05 ? 'fewer than 1 in 10' : p >= 0.95 ? 'more than 9 in 10' : `about ${Math.max(1, Math.round(p * 10))} in 10`;
+const algaeChance = s => { const o = s.algae_outlook; return o && o.date === today() && !P.isNil(o.chance) && !(P.official(s) || {}).restricts ? o.chance : null; };
+function algaeOutlookHtml(s) {
+  const o = s.algae_outlook, p = algaeChance(s);
+  if (!o) return '';
+  if ((P.official(s) || {}).restricts) return '<p>Follow the official advice at the top of this page. We show no algae outlook beside it.</p>';
+  if (p === null) return `<p class="meta">From May to September this page also gives the chance that a check would see algae.${o.date ? ' Today’s figure is out of date.' : ' There is no figure today.'}</p>`;
+  return `<h3>Outlook for today</h3><p>If the Environment Agency checked today, the chance its sampler would see some algae is <b>${tenths(p)}</b>.</p>
+    <p class="meta">Some can mean one or two traces, and harmless kinds count. A low figure does not mean there is no blue-green algae. It is worked out from the month, this lake’s past checks and the past week’s weather, and it does not change the sewage forecast. <a href="lab/algae-weather/">How it was tested</a></p>`;
+}
+function algaeHtml(s) {
+  if (!isLake(s)) return '';
+  const a = s.algae, scot = s.area === 'Scotland';
+  const last = a && a.date && a.phrase
+    ? `<p>At the Environment Agency’s last check, ${esc(P.shortDate(a.date))}: <b>${esc(a.phrase)}</b>.${a.n_checks ? ` Its sampler saw algae on ${num(a.n_seen)} of ${num(a.n_checks)} visits in ${esc(a.season)}.` : ''} The check cannot tell blue-green algae from harmless kinds.</p>`
+    : '<p>We hold no algae check for this water. That does not mean there is none: look before you go in.</p>';
+  return `<section class="lake-algae" id="algae" aria-labelledby="algae-h"><h2 id="algae-h">Blue-green algae</h2>
+    ${last}${algaeOutlookHtml(s)}
+    <h3>Look before you go in</h3>
+    <p>A bloom can turn the water cloudy and green, blue-green or greenish-brown. Scum can look like paint, mousse or small clumps. It can cause rashes and illness, and can kill dogs.</p>
+    <p>If you see it, stay out, keep children and dogs away, and do not touch the scum.</p>
+    <p>Report it with the free <a href="https://www.ceh.ac.uk/our-science/projects/bloomin-algae">Bloomin’ Algae app</a>${scot ? ', which tells SEPA.' : ', or ring the Environment Agency’s incident line, <a href="tel:0800807060">0800 80 70 60</a>.'}</p>
+    <p class="meta">Advice from <a href="https://www.gov.uk/government/publications/algal-blooms-advice-for-the-public-and-landowners">GOV.UK</a>, Open Government Licence v3.0.</p></section>`;
+}
+const algaeSaid = s => { const p = algaeChance(s), a = s.algae;
+  return `<span class="say">${p !== null ? `Some algae at a check today: ${tenths(p)}.` : a && a.date && a.phrase ? `Last check, ${esc(P.shortDate(a.date))}: ${esc(a.phrase)}.` : 'What to look for, and where to report it.'}</span>`; };
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
 // Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
 // getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
@@ -2977,7 +3039,7 @@ function placeHtml() {
     <div class="top">
       ${hero ? `<figure class="hero"><img src="guides/photos/${encodeURIComponent(hero.file)}" width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">${tools}<figcaption>${credit(hero)}</figcaption></figure>` : tools}
       <div class="head"><h1 id="title" tabindex="-1">${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
-      <div class="first">${stale()}${missed}${officialHtml(o)}
+      <div class="first">${stale()}${missed}${officialHtml(o, s.danger_note)}
         <i class="tabs-top" aria-hidden="true"></i>${dayTabsHtml(P.dayTabs(s, DATA), day, 'Day', d => link({ id: s.id, day: d }))}
         ${answerHtml(s, day)}${s.unlisted ? '' : '<div class="clear-line" id="clear-line"></div><p class="meta clear-msg" id="clear-msg" role="status"></p><div class="clear-line suit-line" id="suit-line"></div><p class="meta clear-msg" id="suit-msg" role="status"></p>'}${canPlanHere(s) || !s.unlisted ? `<p class="planhere">${canPlanHere(s) ? `<a class="btn" href="${esc(planHereLink(s, day))}" data-plan-new>${esc(planHereWords())}</a>` : ''}${
           s.unlisted ? '' : `<button type="button" class="btn" data-do="share-picture">Share as a picture</button><button type="button" class="btn" data-do="chat-text">${chatShares() ? 'Share as text' : 'Copy as text'}</button>${typeof outingIcs === 'function' ? '<button type="button" class="btn" data-do="place-ics">Add to calendar</button>' : ''}`}</p>${
@@ -2988,6 +3050,7 @@ function placeHtml() {
     ${window.RiverChart && !s.unlisted ? window.RiverChart.slot(s, day === today(), now()) : ''}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}
     <div class="more">${foldSec(behindHtml(s, day), 'behind', behindSaid(s, day))}${foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day))}${plumeWanted(s) ? '<div id="plume-slot"></div>' : ''}${nearbyHtml(s, day)}${foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))}</div>
     ${rainDaysTile(s)}
+    ${isLake(s) ? foldSec(algaeHtml(s), 'algae', algaeSaid(s)) : ''}
     ${s.unlisted ? testedHtml(s, day) : foldSec(recordHtml(s, testedHtml(s, day)), 'record', recordSaid(s))}
     ${reliabilityFold(s)}
     ${labHas(s) ? foldSec(labHtml(s), 'lab', labSaid(s)) : ''}
@@ -3059,17 +3122,25 @@ function pnConds(s, day, keep = () => true) {
     else if (c.k === 'Rain') g = gRain(s, day);
     else if (c.k === 'Air' && w) { g = gWind(w.wind_from); if (isNum(w.wind_from)) more = `Wind from the ${WIND_DIRS[Math.round(w.wind_from / 45) % 8]}${isNum(w.gust_kmh) ? `, gusts to ${P.mph(w.gust_kmh)} mph` : ''}`; }
     return `<div class="wl-cond k-${c.k.toLowerCase().replace(/[^a-z]+/g, '-')}${tag === 'Reading' ? ' pn-read' : ''}"><dt>${esc(c.k)}${tag ? `<span class="pn-tag">${esc(tag)}</span>` : ''}</dt>${conditionValue(c, s)}${more ? `<dd class="wl-x"><span>${more}</span></dd>` : ''}${g ? `<dd class="wl-g">${g}</dd>` : ''}</div>`; };
-  return list.length ? `<dl class="wl-conds n${list.length}">${list.map(one).join('')}</dl>` : '';
+  const got = isToday && keep({ k: 'Water' }) && (details.get(s.id) || {}).detail, cam = got ? pnWebcam(got.webcam) : '', n = list.length + (cam ? 1 : 0);
+  return n ? `<dl class="wl-conds n${n}">${cam}${list.map(one).join('')}</dl>` : '';
+}
+// A link to a live webcam, first in the water on today's page (src/dipcast/webcams.py, DIPCAST_WEBCAMS). Its words are
+// the build's. A link only: nothing here asks the camera's site for anything.
+function pnWebcam(w) {
+  if (!w || !/^https:\/\//.test(w.page || '')) return '';
+  return `<div class="wl-cond k-webcam"><dt>Live webcam</dt><dd>${esc(w.value)}<span>${esc(w.line)}</span></dd><dd class="wl-x"><a class="btn" href="${esc(w.page)}" target="_blank" rel="noopener noreferrer">${esc(w.button)}</a>`
+    + `<span>Opens ${esc(w.site)} in a new tab. Run by others, not by SwimSignal. It cannot show pollution.</span></dd></div>`;
 }
 // What follows the figures in the water: the satellite lines as condsHtml draws them (DIPCAST_LAKE_SAT,
 // DIPCAST_LAKE_SATVIEW), dated, never part of the water figure and never a toxin measurement; cold water; the shore.
 function pnCondTail(s, day) {
   const a = P.answer(s, day, DATA, now());
   const out = (a.lakeSat ? `<p class="shore sat"><b>Satellite reading.</b> ${esc(a.lakeSat)}</p>` : '')
-    + (a.satview ? `<figure class="satview">${a.satview.img ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
+    + (a.satview && !(s.lake_space && !a.satview.green) ? `<figure class="satview">${a.satview.img && !s.lake_space ? `<img data-src="${esc(a.satview.img)}" width="${a.satview.w}" height="${a.satview.h}" alt="${esc(a.satview.alt)}" loading="lazy" decoding="async">` : ''}`
       + (a.satview.green ? `<p class="sat-green"><b>${esc(a.satview.green)}</b> ${esc(a.satview.greenMeans)}${a.satview.latest ? ` ${esc(a.satview.latest)}` : ''}</p>` : '')
-      + `<figcaption>${esc(a.satview.caption)}</figcaption>`
-      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>` : '')
+      + (s.lake_space ? '</figure>' : `<figcaption>${esc(a.satview.caption)}</figcaption>`
+      + `<details class="satview-how"><summary>How we know</summary><p>${esc(a.satview.how)}</p></details></figure>`) : '')
     + (a.cold ? `<p class="meta"><b>Cold water.</b> ${esc(a.cold)} <a href="${esc(P.COLD_URL)}">RNLI: cold water shock</a></p>` : '')
     + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + floodNotSaid(s);
   return out ? `<div class="wl-condtail">${out}</div>` : '';
@@ -3182,11 +3253,11 @@ function pnPlaceHtml(s) {
   // The nearest things drawn, where there are two or more: a tile the list has a row for is then a sheet that row opens.
   const around = pt ? '' : aroundHtml(s), arTile = (html, k, said) => around.includes(`data-to="${k}"`) ? nxSheetOf(html, k) : foldSec(html, k, said);
   return `${nxBar()}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}${s.error ? ' no-cast' : ''}">
-    <div class="w-stage${o ? ' has-off' : ''}">
+    <div class="w-stage${o || s.danger_note ? ' has-off' : ''}">
       <figure class="w-fig">${fig}${hero ? `<button type="button" class="w-more" data-do="photo" aria-label="See the whole photo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5"/></svg></button>` : ''}<figcaption>${hero ? credit(hero) : pt || !Object.keys(HERO).length ? 'A drawing, not this place.' : 'No photo of this place yet. A drawing, not this place.'}</figcaption></figure>
       <div class="w-bar">${tools}${actions}</div>
       <div class="w-head"><h1 id="title" tabindex="-1"${s.name.length > 22 ? ` class="long${s.name.length > 34 ? ' longer' : ''}"` : ''}>${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
-      ${officialHtml(o)}
+      ${officialHtml(o, s.danger_note)}
       <div class="w-sum">${stale()}${missed}${pnLevel(s, day)}</div>
       ${pnAnswer(s, day)}
       ${d.html}
@@ -3200,8 +3271,10 @@ function pnPlaceHtml(s) {
           ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
         ${pt ? '' : pnMeasured(s)}</div>
       ${share}
+      ${window.LakeSpace && !pt ? window.LakeSpace.slot(s) : ''}
       ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
       ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
+      ${isLake(s) ? `<div class="w-why w-algae">${group('Algae', [foldSec(algaeHtml(s), 'algae', algaeSaid(s))])}</div>` : ''}
       <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
     ${wlWave('w-foot')}
     <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
@@ -3560,7 +3633,7 @@ function draw(opts = {}) {
   if (!s && route.screen === 'find' && app.querySelector('.brief')) noteMorning(briefSpots());
   if (s) { const typing = swim && swim.id === s.id && active && swim.el.contains(active) ? active : null;
     const writing = jlog && jlog.id === s.id && active && jlog.el.contains(active) ? active : null;
-    mountSatview(); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.LakeWind) window.LakeWind.mount(app, s); if (window.SwimHours) window.SwimHours.mount(app, s, { onWind: w => { if (window.LakeWind) window.LakeWind.setWind(s.id, w); }, day: placeDay(s), hour: route.hour, onPick: setWhen, now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); if (typeof reliabilityMount === 'function') reliabilityMount(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
+    mountSatview(); if (window.LakeSpace) window.LakeSpace.mount(app, s, today()); if (window.RiverChart) window.RiverChart.mount(app, s, now); if (window.SinceYesterday) window.SinceYesterday.mount(app, s); if (window.HowToday) window.HowToday.mount(app); if (window.FiveDays) window.FiveDays.mount(app, now()); if (window.LakeWind) window.LakeWind.mount(app, s); if (window.SwimHours) window.SwimHours.mount(app, s, { onWind: w => { if (window.LakeWind) window.LakeWind.setWind(s.id, w); }, day: placeDay(s), hour: route.hour, onPick: setWhen, now: now(), dates: dates(), answer: d => P.answer(s, d, DATA, now()) }); mountPlume(s); mountRecord(s); if (typeof reliabilityMount === 'function') reliabilityMount(s); mountLog(s); mountSwimmers(s); mountClear(s); mountSuits(s); if (typing || writing) (typing || writing).focus({ preventScroll: true }); } else { swim = null; rec = null; jlog = null; plumeGone(); }
   unfold(app.querySelector('section.sec[data-sec].open'));
   if (route.view === 'saved' && !readShared(location.hash, dates())) { mountJournal(); mountCompare(); if (window.SinceYesterday) window.SinceYesterday.mountBriefs(app); } else jsaved = null;
   if (route.view === 'plan') { mountOuting(); if (NEXT) nxMountPlanMap(); }
@@ -3941,6 +4014,7 @@ window.PVBuilt = {
   // waters: water/index.json as read (the tests': tests/site_preview_plan_sea.test.cjs), else the beaches wait for it.
   plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
+  answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 

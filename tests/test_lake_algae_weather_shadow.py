@@ -277,3 +277,27 @@ def test_judge_leaves_out_late_missing_and_unknown_rows_and_says_too_few():
     assert left == {"checks": 4, "no_row_that_day": 1, "issued_after_sample": 1, "no_weather": 1}
     assert len(m) == 1 and m["issue_day"].iloc[0] == date(2027, 6, 3)
     assert sh.judge(c, s, b=0.0037)["verdict"] == "too few to judge"
+
+
+def test_outlook_shows_only_the_logged_chance_and_only_in_season(tmp_path, monkeypatch):
+    """docs/LAKE-ALGAE-OUTLOOK-2026-12.md: the page's number is the log's W chance for today; other days show none."""
+    from dipcast.forecast_log import append_rows
+    db = tmp_path / "s.duckdb"
+    lock, con = sh._db(db)
+    with lock:
+        sh.ensure_tables(con)
+        bw = sh.frozen()[1][0]["bw_id"]
+        row = {c: None for c in sh.columns(sh.LOG)} | {"issued_at": pd.Timestamp("2027-07-01T06:10Z"),
+               "issue_day": pd.Timestamp("2027-07-01").date(), "bw_id": bw, "p_w": 0.3456}
+        append_rows(con, sh.LOG, sh.columns(sh.LOG), [tuple(row.values())])
+        con.close()
+    got = sh.today_chances(pd.Timestamp("2027-07-01T12:00Z"), db)
+    assert len(got) == 18 and got[bw] == {"date": "2027-07-01", "chance": 0.346}
+    assert sh.today_chances(pd.Timestamp("2027-07-02T12:00Z"), db)[bw] == {}
+    assert sh.today_chances(pd.Timestamp("2027-12-01T12:00Z"), db)[bw] == {}
+    spot = [{"id": "bw-" + bw}]
+    monkeypatch.setattr(config, "ALGAE_OUTLOOK", False)
+    assert sh.attach_outlook(spot, pd.Timestamp("2027-07-01T12:00Z"), db) == 0 and "algae_outlook" not in spot[0]
+    monkeypatch.setattr(config, "ALGAE_OUTLOOK", True)
+    assert sh.attach_outlook(spot, pd.Timestamp("2027-07-01T12:00Z"), db) == 1
+    assert spot[0]["algae_outlook"]["chance"] == 0.346

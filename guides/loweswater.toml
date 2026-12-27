@@ -29,6 +29,7 @@ source_name = "Lake District National Park Authority"
 [[fact]]
 topic = "paddle"
 text = "The National Trust says boating on Loweswater is not encouraged, though it knows some visitors launch canoes or paddleboards. Check with the Trust before you go."
+no_paddling = true
 status = "confirmed"
 source = "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"
 source_name = "National Trust"

@@ -188,7 +188,7 @@ def main(argv=None) -> int:
             nations[n]["inland"] = {"waters": int(i["site_id"].nunique()), "samples": int(len(i)),
                                     "after_rain": pooled(i[wet[i.index]], INLAND_LINE),
                                     "dry": pooled(i[dry[i.index]], INLAND_LINE)}
-    doc = {"schema": "swimsignal.coastal-rain-history", "version": "1.3.0",
+    doc = {"schema": "swimsignal.coastal-rain-history", "version": "1.3.1",
            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
            "rule": {"hours": HOURS, "after_rain_mm": WET_MM, "dry_mm": DRY_MM, "min_group": MIN_GROUP},
            "nations": nations,

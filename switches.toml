@@ -14,6 +14,12 @@
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LIVE_STATUS = "1"
 
+# The algae log's chance for today on the 18 lake pages, May to September: "about 3 in 10" that a check would see some
+# algae. The model passed on 672 checks of 2025-26 (docs/LAKE-ALGAE-WEATHER-2026-12.md); its prospective read is
+# 31 Jan 2028 (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Needs DIPCAST_ALGAE_WEATHER_SHADOW. "1".
+# On since 26 Dec 2026 (Ethan, decision card: "Merge and switch outlook on").
+DIPCAST_ALGAE_OUTLOOK = "1"
+
 # Each overflow's own spill record (C1 offsets). Passed twice: -1.1% live, -2.6% on September EA. "1" covers every
 # company the read supports; a list of names covers those named (docs/OWN-RECORD-2026-12-switch.md, PR #965).
 # Changes model_version, so live scores split at that date.
@@ -57,6 +63,11 @@ DIPCAST_LAKE_SAT = "1"
 # "algae likely" line, 15 Dec 2026). "1".
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LAKE_SATVIEW = "1"
+
+# A lake's year from space on lake places: one wide picture a month and the newest with the lake clear, the clearest
+# recent one first (docs/LAKE-SPACE-2026-12.md, PR #1269). The first fill takes about four days. "1".
+# On since 26 Dec 2026 (Ethan asked for it to be switched on).
+DIPCAST_LAKE_SPACE = "1"
 
 # --- Waiting on a read or a decision before on ------------------------------------------------------------------------
 
@@ -115,6 +126,11 @@ DIPCAST_ML_V2_SHADOW = "1"
 # About 12 Open-Meteo calls a day in season, spare calls only. "1".
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_ALGAE_WEATHER_SHADOW = "1"
+
+# A link to a live webcam on 24 places' pages, with the day the camera last worked (docs/WEBCAMS-2026-12.md). A link only:
+# no picture or player. A row goes 21 days after its last check, so scripts/check_webcams.cjs must run weekly. "1".
+# On since 26 Dec 2026 (Ethan, decision card: "Yes, put them live").
+DIPCAST_WEBCAMS = "1"
 
 # --- Pilot, off ------------------------------------------------------------------------------------------------------
 

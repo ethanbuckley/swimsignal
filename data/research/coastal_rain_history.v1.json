@@ -1,14 +1,14 @@
 {
  "credit": "Contains Environment Agency, Natural Resources Wales and DAERA data, OGL v3.0, and data from the Environmental Protection Agency (Ireland), CC BY 4.0. Rain generated using Copernicus Climate Change Service information 2026.",
- "generated_at": "2026-12-04T19:35:19+00:00",
+ "generated_at": "2026-12-26T15:23:42+00:00",
  "nations": {
   "england": {
    "after_rain": {
     "ie": {
      "median": 18.0,
-     "over_185": 1345,
+     "over_185": 1340,
      "samples": 13425,
-     "share_over_185": 0.1002
+     "share_over_185": 0.0998
     },
     "median": 18.0,
     "over_500": 762,
@@ -19,9 +19,9 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 882,
+     "over_185": 874,
      "samples": 41778,
-     "share_over_185": 0.0211
+     "share_over_185": 0.0209
     },
     "median": "<10",
     "over_500": 248,
@@ -7380,7 +7380,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 4,
+     "over_185": 3,
      "samples": 87
     },
     "median": "<10",
@@ -7744,7 +7744,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 2,
+     "over_185": 1,
      "samples": 100
     },
     "median": "<10",
@@ -8488,7 +8488,7 @@
    "after_rain": {
     "ie": {
      "median": 27.0,
-     "over_185": 5,
+     "over_185": 4,
      "samples": 26
     },
     "median": 27.0,
@@ -8498,7 +8498,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 2,
+     "over_185": 1,
      "samples": 114
     },
     "median": "<10",
@@ -8540,7 +8540,7 @@
    "after_rain": {
     "ie": {
      "median": 27.0,
-     "over_185": 3,
+     "over_185": 2,
      "samples": 26
     },
     "median": 18.0,
@@ -8550,7 +8550,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 5,
+     "over_185": 4,
      "samples": 113
     },
     "median": "<10",
@@ -8825,8 +8825,8 @@
   "uke2206-07300": {
    "after_rain": {
     "ie": {
-     "median": 18.0,
-     "over_185": 5,
+     "median": "<10",
+     "over_185": 4,
      "samples": 38
     },
     "median": 27.0,
@@ -9408,7 +9408,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 1,
+     "over_185": 0,
      "samples": 121
     },
     "median": "<10",
@@ -10032,7 +10032,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 1,
+     "over_185": 0,
      "samples": 133
     },
     "median": "<10",
@@ -10360,7 +10360,7 @@
    "after_rain": {
     "ie": {
      "median": "<10",
-     "over_185": 1,
+     "over_185": 0,
      "samples": 34
     },
     "median": "<10",
@@ -10422,7 +10422,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 4,
+     "over_185": 3,
      "samples": 138
     },
     "median": 18.0,
@@ -10682,7 +10682,7 @@
    "dry": {
     "ie": {
      "median": "<10",
-     "over_185": 12,
+     "over_185": 11,
      "samples": 132
     },
     "median": "<10",
@@ -12128,7 +12128,7 @@
    "after_rain": {
     "ie": {
      "median": "<10",
-     "over_185": 2,
+     "over_185": 1,
      "samples": 35
     },
     "median": "<10",
@@ -19834,5 +19834,5 @@
   "northern_ireland": "DAERA bathing water results tables, OGL v3.0",
   "wales": "Natural Resources Wales in-season bathing water samples, OGL v3.0"
  },
- "version": "1.3.0"
+ "version": "1.3.1"
 }
