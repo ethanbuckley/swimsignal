@@ -4944,13 +4944,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
     chosen = write_choose_map(site, token, root)   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
-    write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs))   # spots.html, the spots' pages as plain links
+    guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
+    write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs), guides=guides)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -7120,6 +7121,30 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         return []
 
 
+def write_region_guides(site: Path, spots: list[dict], token: str | None = None, root: str | None = None, day: str | None = None) -> list[tuple[str, str]]:
+    """guide/<slug>/ (src/dipcast/region_guide.py), with DIPCAST_REGION_GUIDES=1 only. Today's levels are read from
+    data/spots-lite.json by levels.js, as the river pages' are. Returns (slug, title) for each page written, for the
+    sitemap and spots.html; with the switch off, or on any failure, none and no guide/ folder."""
+    from dipcast import region_guide, river_pages
+    shutil.rmtree(site / region_guide.FOLDER, ignore_errors=True)
+    if os.environ.get("DIPCAST_REGION_GUIDES", "").strip() != "1":
+        return []
+    try:
+        today = day or pd.Timestamp.now(tz="Europe/London").date().isoformat()
+        run = subprocess.run(["node", str(river_pages.LEVELS_JS), str(site / "data" / "spots-lite.json"), today], check=True,
+                             capture_output=True, text=True, timeout=120)
+        made = region_guide.write(site, spots, json.loads(run.stdout), MARK, root or site_url(),
+                                  wrap=lambda html: with_counter(with_phone_nav(html), token))
+        for g in made:
+            if g["left"]:
+                log.info("guide %s leaves out %s", g["slug"], "; ".join(f"{i} ({why})" for i, why in g["left"]))
+        return [(g["slug"], g["title"]) for g in made]
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Region guides not written: {e}")
+        shutil.rmtree(site / region_guide.FOLDER, ignore_errors=True)
+        return []
+
+
 def waters_outside(directories: dict, results: list[dict]) -> int:
     """How many official bathing waters have no place of their own among the spots: the number the home page gives. A
     water that is a place under its own id, or 'bw-' and it (water_pages.forecast_place's rule), is counted once, as
@@ -7342,7 +7367,7 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
     return rows
 
 
-def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters: int = 0, lakes: bool = False) -> str:
+def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters: int = 0, lakes: bool = False, guides: list[tuple[str, str]] | None = None) -> str:
     """The page's <main>: the opening, the areas as a contents list, then each area's spots, then the river pages
     (write_river_pages' rows), when there are any."""
     by: dict[str, list[dict]] = {}
@@ -7367,6 +7392,9 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters:
                    'and up the streams that feed it, and which spilled in the last 48 hours. The rivers with a listed place:</p>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
                                                    for r in sorted(placed, key=lambda r: r["title"].casefold())) + '</ul>')
+    if guides:
+        out.append('<h2 id="guides">Guides</h2><ul class="spots">'
+                   + "".join(f'<li><a href="guide/{escape(s)}/">Where to swim: {escape(t)}</a></li>' for s, t in guides) + '</ul>')
     if lakes:
         out.append('<h2 id="lakes">Lakes</h2><p><a href="lake/">Lakes with more than one listed place</a>.</p>')
     if waters:
@@ -7377,9 +7405,9 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters:
 
 
 def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None,
-                     waters: int = 0, lakes: bool = False) -> None:
+                     waters: int = 0, lakes: bool = False, guides: list[tuple[str, str]] | None = None) -> None:
     """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote) and the river pages."""
-    slots = {"mark": MARK, "body": every_spot_body(spots, rivers, waters, lakes), "description": escape(EVERY_SPOT_DESCRIPTION)}
+    slots = {"mark": MARK, "body": every_spot_body(spots, rivers, waters, lakes, guides), "description": escape(EVERY_SPOT_DESCRIPTION)}
     page = EVERY_SPOT.read_text()
     missing = set(re.findall(r"\{\{(\w+)\}\}", page)) - slots.keys()
     if missing:
