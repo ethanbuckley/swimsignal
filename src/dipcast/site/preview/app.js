@@ -2888,11 +2888,35 @@ function aroundNear(s) {
   const a = amenitiesOf(s) || {}, gt = gtOf(s) || {}, own = !guideHasAmenity(s);
   return AR_KINDS.map(([k, kind, to, ic]) => { const x = ((k === 'bus' || k === 'rail' ? gt : a)[k] || [])[0];
     return !x || x.m > 1000 || !isNum(x.lat) || !isNum(x.lon) || (to === 'toilets' && !own) ? null
-      : { k, kind, to, ic: glyph(ic), m: x.m, name: k === 'bus' ? stopName(x) : x.name || '', e: (x.lon - s.lon) * Math.cos(s.lat * Math.PI / 180), n: x.lat - s.lat }; }).filter(Boolean).sort((p, q) => p.m - q.m);
+      : { k, kind, to, ic: glyph(ic), m: x.m, lat: x.lat, lon: x.lon, name: k === 'bus' ? stopName(x) : x.name || '', e: (x.lon - s.lon) * Math.cos(s.lat * Math.PI / 180), n: x.lat - s.lat }; }).filter(Boolean).sort((p, q) => p.m - q.m);
 }
-function aroundHtml(s) {
-  const near = s.unlisted ? [] : aroundNear(s); if (near.length < 2) return '';
-  const am = amenitiesOf(s), none = am && !guideHasAmenity(s) && !(am.toilets || []).length && !near.some(x => x.k === 'toilets') ? 'No toilets mapped within 1 km. ' : '';
+// The drawn map under it (the place's own file, around_map; scripts/make_around_maps.py): water, woods, buildings, roads and
+// paths from OpenStreetMap, quiet, with the signs on top. The file gives the middle of the drawing, metres to a unit and
+// the shapes, in half units; the signs are placed here from the same positions the list is made from.
+const AR_W = 440, AR_H = 336;
+const arSign = (x, p) => `<g data-do="jump" data-to="${x.to}" data-say="${esc(`${x.name || x.kind}, ${awaySaid(x.m)}`)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ar-sign" r="15"/><g transform="translate(-10 -10)">${x.ic.replace('<svg', '<svg width="20" height="20"')}</g></g>`;
+function aroundMap(near, map) {
+  const at = p => ({ x: AR_W / 2 + (p.lon - map.at[0]) * 111320 * Math.cos(map.here.lat * Math.PI / 180) / map.s, y: AR_H / 2 - (p.lat - map.at[1]) * 111320 / map.s });
+  const here = at(map.here), dots = near.map(at), signs = dots.map(p => ({ ...p }));
+  // A sign stands on its true position, moved only until it is clear of the others and of the place, with a line back.
+  for (let turn = 0; turn < 200; turn++) { let moved = false;
+    signs.forEach((p, i) => { for (let j = -1; j < i; j++) { const q = j < 0 ? here : signs[j], gap = j < 0 ? 29 : 34, dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
+      if (d >= gap) continue; moved = true; const ux = d ? dx / d : Math.cos(i), uy = d ? dy / d : Math.sin(i), step = j < 0 ? gap - d + .5 : (gap - d) / 2 + .5; p.x += ux * step; p.y += uy * step; if (j >= 0) { q.x -= ux * step; q.y -= uy * step; } }
+      p.x = Math.min(AR_W - 20, Math.max(20, p.x)); p.y = Math.min(AR_H - 20, Math.max(20, p.y)); });
+    if (!moved) break; }
+  const [m, w] = [500, 200, 100].map(v => [v, v / map.s]).find(v => v[1] <= 110) || [100, 100 / map.s];
+  // The place's own label goes on the side with the most room.
+  const lab = [[0, 26], [0, -18], [map.off ? 54 : 46, 4], [map.off ? -54 : -46, 4]].map(([x, y]) => ({ x: here.x + x, y: here.y + y })).map(p => ({ ...p, room: Math.min(...signs.map(q => Math.hypot(Math.max(0, Math.abs(q.x - p.x) - 28), q.y - p.y + 4)), p.x - 30, AR_W - 30 - p.x, p.y - 12, AR_H - 6 - p.y) })).reduce((a, b) => b.room > a.room && a.room < 20 ? b : a);
+  const names = (list, cls) => (list || []).map(([x, y, turn, t]) => `<text class="${cls}" transform="translate(${x} ${y}) rotate(${turn})" dy=".35em">${esc(t)}</text>`).join('');
+  return `<svg class="ar-map" viewBox="0 0 ${AR_W} ${AR_H}" aria-hidden="true" focusable="false" data-marks="xy"><rect class="ar-land" width="${AR_W}" height="${AR_H}"/>
+    <g transform="scale(.5)">${['g', 'f', 'w', 'u', 'v', 'h', 'p', 't0', 't', 'c0', 'b0', 'a0', 'c', 'b', 'a'].map(k => map[k[0]] ? `<path class="ar-l ar-${k}" d="${map[k[0]]}"/>` : '').join('')}</g>
+    ${names(map.n.w, 'ar-nw')}${names(map.n.r, 'ar-nr')}
+    <g class="ar-scale" transform="translate(12 ${AR_H - 12})"><path d="M0-4V0H${w.toFixed(1)}V-4"/><text x="${(w + 6).toFixed(1)}" y="1">${m} m</text></g>
+    ${dots.map((p, i) => Math.hypot(p.x - signs[i].x, p.y - signs[i].y) < 4 ? '' : `<path class="ar-tie" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)}"/><circle class="ar-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3"/>`).join('')}
+    <circle class="ar-here" cx="${here.x.toFixed(1)}" cy="${here.y.toFixed(1)}" r="9"/><text class="ar-nh" x="${lab.x.toFixed(1)}" y="${lab.y.toFixed(1)}">${map.off ? 'Marked point' : 'Swim spot'}</text>${near.map((x, i) => arSign(x, signs[i])).join('')}</svg>`;
+}
+// Without a drawn map: the same signs on plain distance rings.
+function aroundRings(near) {
   const R = 140, far = near[near.length - 1].m, reach = far <= 250 ? 250 : far <= 500 ? 500 : 1000, rings = [reach / 2, reach];
   const at = near.map(x => { const len = Math.hypot(x.e, x.n) || 1, r = x.m / reach * R; return { x: x.e / len * r, y: -x.n / len * r }; });
   // The dot is at the true place. Its sign is moved along until it is clear of the others and of the middle, with a line back to the dot.
@@ -2905,11 +2929,16 @@ function aroundHtml(s) {
   const ringName = m => { const r = m / reach * R, spots = [90, 60, 120, 30, 150, -30, -150, -60, -120].map(d => { const a = d * Math.PI / 180, x = Math.cos(a) * (r + 22), y = Math.sin(a) * (r + 9) + 4;
       return { x, y, clear: Math.min(...signs.map(p => Math.hypot((p.x - x) * .75, p.y - y))) }; });
     const p = spots.find(q => q.clear >= 26) || spots.reduce((q, z) => z.clear > q.clear ? z : q); return `<text class="ar-m" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}">${num(m)} m</text>`; };
-  const draw = `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false" data-marks="xy">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(ringName).join('')}<text class="ar-m" y="${-R - 8}">N</text>
+  return `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false" data-marks="xy">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(ringName).join('')}<text class="ar-m" y="${-R - 8}">N</text>
     ${near.map((x, i) => `<path class="ar-tie" d="M${at[i].x.toFixed(1)} ${at[i].y.toFixed(1)}L${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)}"/><circle class="ar-dot" cx="${at[i].x.toFixed(1)}" cy="${at[i].y.toFixed(1)}" r="3"/>`).join('')}
-    <circle class="ar-here" r="9"/>${near.map((x, i) => `<g data-do="jump" data-to="${x.to}" data-say="${esc(`${x.name || x.kind}, ${awaySaid(x.m)}`)}" transform="translate(${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)})"><circle class="ar-sign" r="15"/><g transform="translate(-10 -10)">${x.ic.replace('<svg', '<svg width="20" height="20"')}</g></g>`).join('')}</svg>`;
-  return `<div class="ar"><figure class="ar-fig">${draw}</figure><div class="ar-side"><ul class="ar-list">${near.map(x => `<li><button type="button" class="ar-row" data-do="jump" data-to="${x.to}"><span class="ar-ic">${x.ic}</span><span class="ar-name"><b>${esc(x.name || x.kind)}</b>${x.name ? `<span class="meta">${esc(x.kind)}</span>` : ''}</span><span class="ar-far">${awaySaid(x.m)}</span>${NX_IC.chev}</button></li>`).join('')}</ul>
-    <p class="meta">${none}The nearest of each within 1 km, in a straight line, not a route. As mapped, not checked. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>; stops from NaPTAN.</p></div></div>`;
+    <circle class="ar-here" r="9"/>${near.map((x, i) => arSign(x, signs[i])).join('')}</svg>`;
+}
+function aroundHtml(s) {
+  const near = s.unlisted ? [] : aroundNear(s); if (near.length < 2) return '';
+  const am = amenitiesOf(s), none = am && !guideHasAmenity(s) && !(am.toilets || []).length && !near.some(x => x.k === 'toilets') ? 'No toilets mapped within 1 km. ' : '';
+  const got = details.get(s.id), map = got && got.detail && got.detail.around_map;
+  return `<div class="ar"><figure class="ar-fig${map ? ' is-map' : ''}">${map ? aroundMap(near, map) : aroundRings(near)}</figure><div class="ar-side"><ul class="ar-list">${near.map(x => `<li><button type="button" class="ar-row" data-do="jump" data-to="${x.to}"><span class="ar-ic">${x.ic}</span><span class="ar-name"><b>${esc(x.name || x.kind)}</b>${x.name ? `<span class="meta">${esc(x.kind)}</span>` : ''}</span><span class="ar-far">${awaySaid(x.m)}</span>${NX_IC.chev}</button></li>`).join('')}</ul>
+    <p class="meta">${none}${map && map.off ? `The point SwimSignal has marked is about ${num(map.off)} m from the water, so distances from the water differ. ` : ''}The nearest of each within 1 km, in a straight line, not a route. As mapped, not checked. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>${map ? ', by way of <a href="https://overturemaps.org/">Overture Maps</a>' : ''}; stops from NaPTAN.</p></div></div>`;
 }
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,

@@ -10928,6 +10928,22 @@ on those pages only, the 96 px thumbnail in today's conditions, which was too sm
 LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
 [LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).
 
+## A drawn map under Around here (27 December 2026)
+
+"Around here" on a place's page was plain distance rings, which say nothing about where the water or the streets are.
+It now sits on a small map of the real ground: water, woods, parks, buildings, roads, paths, the railway, and the names
+of the water and main streets, kept quiet so the signs for the pub, toilets and so on stay the clearest thing.
+
+The maps are drawn once, by `scripts/make_around_maps.py`, into `data/raw/around_maps.json`. The build copies a place's
+map into its own file and `preview/app.js` draws it as SVG. No map service is called when a page is read, and there is
+no key or cost. A place's file grows by about 4 kB compressed, 8 kB at most. Without a map, or if the marked point has
+moved more than 25 m since the map was drawn, the page keeps the rings. Where the marked point is more than 40 m from
+its water, the dot is labelled "Marked point" and the text under the list says so.
+
+Not done: the maps are not updated when the ground changes, so rerun the script about once a year and when places are
+added. Not checked on a real phone or with a screen reader; the drawing is hidden from screen readers, and the list
+beside it carries the same places.
+
 ## A spill whose monitor went offline still counts, and the page says so (25 December 2026)
 
 A monitor that went offline during a spill gave no end, so the spill left right now's level at the next build. At Devil's
