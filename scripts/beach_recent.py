@@ -121,6 +121,11 @@ def read_water(cogs, kept: dict, items: list[dict], f: dict, dest: Path, until: 
         tried[it["id"]] = day
 
 
+def in_england(water_id: str) -> bool:
+    """England's bathing water ids start with a region code, ukc to ukk; ukl is Wales."""
+    return water_id[:3] in {f"uk{c}" for c in "cdefghijk"}
+
+
 def read_day(today: date, folder: Path, net=None, waters=None) -> dict:
     """Once a UK day. Returns {"day", "waters": {id: {"date"}}, "stopped", "requests", "bytes"}."""
     from net import CapReached, Stop
@@ -150,8 +155,8 @@ def read_day(today: date, folder: Path, net=None, waters=None) -> dict:
         items = [i for i in items if (i["properties"].get("eo:cloud_cover") or 0) < sv.SKIP_CLOUD]
         cogs = sv.Cogs(net)
         fresh = (today - timedelta(days=FRESH_DAYS)).isoformat()
-        # none yet first, then the oldest
-        for wid in sorted(waters, key=lambda w: (keep.get(w, {}).get("date", ""), w)):
+        # none yet first, then the oldest; England first among equals
+        for wid in sorted(waters, key=lambda w: (keep.get(w, {}).get("date", ""), not in_england(w), w)):
             if keep.get(wid, {}).get("date", "") >= fresh:
                 break
             here = [i for i in items if on_tile(i, waters[wid]) and sv.holds(i, shapes[wid])]

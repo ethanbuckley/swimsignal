@@ -76,3 +76,10 @@ def test_a_picture_too_old_is_dropped_and_a_day_is_read_once(tmp_path):
     got = br.read_day(date(2026, 12, 27), tmp_path, net=NoNet(), waters={"w": frame})
     assert got["waters"] == {} and "down" in got["stopped"] and not (tmp_path / "img" / "w.webp").exists()
     assert br.read_day(date(2026, 12, 27), tmp_path, waters={"w": frame})["read"] is False
+
+
+def test_england_fills_first():
+    ids = ["BPNBF050000150001", "IEEABWC020_0000_0600", "daer1", "sepa1", "ukl1900-1", "ukc2102-1", "ukk3100-1"]
+    ordered = sorted(ids, key=lambda w: (not br.in_england(w), w))
+    assert ordered[:2] == ["ukc2102-1", "ukk3100-1"]
+    assert "ukl1900-1" in ordered[2:]
