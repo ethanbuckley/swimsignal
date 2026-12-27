@@ -11014,3 +11014,12 @@ For someone choosing where to swim, with the Lake District first. On since 27 De
 ## The Water Field Guide (field-guide/, 27 December 2026)
 
 Three drawings a reader can change, for someone who wants to know how the water works. On since 27 December 2026 (`DIPCAST_FIELD_GUIDE`). The pages use the site's header, foot and `page.css`; `guides/field-guide/guide.css` adds only what the drawings need. The river, town and lake are invented and each page says so.
+
+## Discover (27 December 2026)
+
+On since 27 December 2026 (`DIPCAST_DISCOVER`). The guides could be reached only from the foot of
+spots.html, which Home does not link. discover/ gathers the region guides, the Water Field Guide, the ways to
+find a place and the data pages, and links a page only when the build has it. It has no level and makes no
+request. With the switch on: Discover is in the header and the phone's bar, and Home has a Guides block under its
+first photographs. In the prose pages' phone bar Discover takes About's place, which changes "About in place of
+More" (8 December 2026); About stays on Home's header, in the header from 960 px and in every foot.

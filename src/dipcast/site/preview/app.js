@@ -306,15 +306,18 @@ const NX_IC = {
   bell: glyph('<path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
   book: glyph('<path d="M6 4h9.5A2.5 2.5 0 0 1 18 6.5V20H8.5A2.5 2.5 0 0 1 6 17.5Z"/><path d="M6 17.5A2.5 2.5 0 0 1 8.5 15H18"/>'),
   window: glyph('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h3"/>'),
+  discover: glyph('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'),
   key: glyph('<circle cx="7" cy="8" r="2.2"/><circle cx="7" cy="16" r="2.2"/><path d="M12 8h8M12 16h8"/>'),
   list: glyph('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>'),
 };
-const NX_NAV = [['', 'Home', 'home'], ['plan', 'Plan', 'plan'], ['map', 'Map', 'map'], ['saved', 'Saved', 'save']];
+// Discover (discover/, a page of its own) only while its switch is on (build_site.py, redesign_shell: data-discover).
+const DISCOVER = !!document.documentElement.dataset.discover;
+const NX_NAV = [['', 'Home', 'home'], ...(DISCOVER ? [['discover', 'Discover', 'discover']] : []), ['plan', 'Plan', 'plan'], ['map', 'Map', 'map'], ['saved', 'Saved', 'save']];
 const nxOn = v => route.screen === 'find' && !route.area && (route.view || '') === v;
 // The day being looked at goes with you between Plan, Map and a place's page: Plan's day is in its hash, the others'
 // in ?day=. Home and Saved show all five days, so they take none.
 const nxDay = () => { const d = route.view === 'plan' && PLAN ? PLAN.day : route.day; return dates().includes(d) ? d : null; };
-const nxHref = v => v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
+const nxHref = v => v === 'discover' ? 'discover/' : v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
 // One header on every page: the mark, the four places from 960 px, and About, which lists the rest (decided 8 December
 // 2026: no menu of links behind a button).
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
@@ -436,10 +439,17 @@ function nxHome() {
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
       ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
       <ul class="w-lanes"${own ? ` data-n="${list.length}"` : ''} aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}${by.map((r, i) => wlLane(spotOf(r.id), i + 1, day, false, false, `${P.milesSaid(r.km)} from ${mine[0].name}`)).join('')}</ul>${wlWave('w-top')}</section>
-    <div id="results" class="w-body">${nxResults(day)}</div>
+    ${nxDiscover()}<div id="results" class="w-body">${nxResults(day)}</div>
     ${foot()}
   </main>${nxTabbar()}`;
 }
+// The way into Discover from Home's own page, under the first photographs: the two region guides and the Field Guide,
+// by name. Only with the switch on; the pictures are the guides' own.
+const nxDiscover = () => !DISCOVER ? '' : `<section class="w-disc" aria-labelledby="disc-h"><h2 id="disc-h">Guides</h2><ul>
+  <li><a href="guide/lake-district/"><img src="guide/lake-district/crummock-sm.webp" alt="" loading="lazy" decoding="async"><b>The Lake District</b></a></li>
+  <li><a href="guide/scotland/"><img src="guide/scotland/morlich-sm.webp" alt="" loading="lazy" decoding="async"><b>Scottish lochs and rivers</b></a></li></ul>
+  <p><a href="discover/">Discover more: how rivers, sewers and lakes work</a></p>
+  <p class="w-disc-credit">Photos: Antiquary, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Charlie Marshall, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped.</p></section>`;
 // The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
 const wlBeside = (s, day) => P.nearest(DATA.spots.filter(x => x !== s), s, day, 3);
 const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
