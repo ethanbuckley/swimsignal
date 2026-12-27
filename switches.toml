@@ -158,3 +158,9 @@ DIPCAST_REGION_GUIDES = "1"
 # why a lake is cold below the surface. Static, no request. docs/DESIGN.md. "1".
 # On since 27 Dec 2026 (Ethan's card, "Publish it").
 DIPCAST_FIELD_GUIDE = "1"
+
+# discover/: one page leading to the region guides, the Water Field Guide, the ways to find a place and the data pages,
+# with a Discover link in the header and the phone's bar (in About's place there) and a Guides block on Home.
+# src/dipcast/discover_page.py. "1".
+# On since 27 Dec 2026.
+DIPCAST_DISCOVER = "1"

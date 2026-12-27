@@ -3795,7 +3795,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else "") + (' data-discover="1"' if discover_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)
@@ -4052,18 +4052,62 @@ ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
 ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
+# Discover (discover_page.py), only while its switch is on. It takes About's place in the phone's bar, which holds five;
+# About stays in the header from 960 px, on Home's header at every width and in every page's foot.
+DISCOVER_ENV = "DIPCAST_DISCOVER"
+DISCOVER_LINK = ("discover/", "Discover")
+DISCOVER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'
+
+
+def discover_on() -> bool:
+    return os.environ.get(DISCOVER_ENV, "").strip() == "1"
+
+
+def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None = None, root: str | None = None) -> bool:
+    """discover/index.html. True if written. Off, there is no discover/; a failure says why and the build goes on."""
+    from dipcast import discover_page
+    out = site / discover_page.FOLDER
+    shutil.rmtree(out, ignore_errors=True)
+    if not discover_on():
+        return False
+    try:
+        root = root or site_url()
+        head = page_meta(f"Discover · {BRAND}", "Guides to where to swim, how rivers, sewers and lakes work, and the ways to find a place.", f"{root}discover/", root)
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            '<link rel="icon" href="../icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">\n'
+            '<link rel="stylesheet" href="../page.css">\n'
+            '<link rel="preload" href="../fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            f'<style>{discover_page.CSS}</style>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"><nav><a aria-current="page" href="../discover/">Discover</a></nav></header>\n'
+            f'<main class="doc wide dv" id="main">\n{discover_page.body(site, discover_page.guide_cards(site, guides))}\n</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>\n'
+            f'<p>{foot_links("../")}</p></div></footer></body></html>\n')
+        out.mkdir(parents=True)
+        (out / "index.html").write_text(with_counter(with_phone_nav(page, "../"), token))
+        return True
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Discover page not written: {e}")
+        shutil.rmtree(out, ignore_errors=True)
+        return False
+
+
 def phone_nav(r: str = "", current: str = "") -> str:
     """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
     (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
     on the page says which page this is."""
     here = ' aria-current="page"' if current in ABOUT_PAGES else ""
+    found = ' aria-current="page"' if current == DISCOVER_LINK[0] else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>Home</a>'
+        + (f'<a href="{r}discover/"{found}>{DISCOVER_ICON}Discover</a>' if discover_on() else "") +
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
+        + ("" if discover_on() else f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a>') +
+        '</nav>'
     )
 
 
@@ -4602,7 +4646,7 @@ def site_header(r: str, current: str = "") -> str:
     the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
     prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
     the More menu (6 Nov 2026)."""
-    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
+    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in (SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS))
     return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
@@ -5009,7 +5053,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -5039,6 +5083,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
+    write_discover(site, guides, token, root)   # discover/, off unless DIPCAST_DISCOVER=1: last, as it links only the pages there are
     if support:
         add_support_links(site)   # last, so every page written above has its foot
     return len(ids)

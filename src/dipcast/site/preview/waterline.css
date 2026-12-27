@@ -530,3 +530,16 @@ html.nx .nx-mapwrap .pv-look { top: auto; right: auto; left: 12px; bottom: 126px
 
 /* A built page before its scripts are in: a button pressed says so, and Plan, Map and Saved do not show Home first. */
 html.wl [aria-busy="true"] { opacity: .6; } html.pv-opening #main > * { display: none; } html.pv-opening #main::before { content: "Opening\2026"; display: block; padding: 32px var(--gutter); font-size: 18px; color: var(--muted); }
+
+/* Discover (DIPCAST_DISCOVER): a fifth place in the phone's bar, and Home's way into the guides. */
+html.nx[data-discover] .nx-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+html.wl .w-disc { max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; padding: 28px var(--gutter) 4px; }
+html.wl .w-disc h2 { margin: 0 0 12px; }
+html.wl .w-disc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.wl .w-disc li a { position: relative; display: grid; align-items: end; height: clamp(150px, 24vw, 260px); overflow: hidden; border-radius: var(--ph); isolation: isolate; color: #fff; text-decoration: none; }
+html.wl .w-disc img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+html.wl .w-disc li a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(5, 28, 36, 0) 40%, rgba(5, 28, 36, .85)); }
+html.wl .w-disc b { display: block; padding: 12px; line-height: 1.2; }
+html.wl .w-disc p { margin: 12px 0 0; }
+html.wl .w-disc .w-disc-credit { margin-top: 2px; font-size: 12px; color: var(--muted); }
+html.wl .has-q .w-disc { display: none; }
