@@ -14,7 +14,7 @@ takes its place, on the same frame. The beach list and the map previews use the 
   Winter passes show brown sediment and dark river water off some beaches, which could be taken for sewage.
 - A picture over 60 days old is dropped and the summer one returns.
 - Once a UK day, inside the build: 3,000 requests, 450 MB and 240 s at most. A 429, a 5xx or any other failure stops
-  the day's read with nothing retried. Waters with none are read first, then the oldest; one under 10 days old is left.
+  the day's read with nothing retried. Waters with none are read first, then the oldest, English ones first among equals; one under 10 days old is left.
 
 ## Measured, 27 December 2026
 
