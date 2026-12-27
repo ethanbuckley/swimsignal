@@ -538,7 +538,7 @@ def live_state(j: Join) -> str:
     if not r.get("has_live") or r.get("data_state") == "no_feed":
         return "none"
     if r.get("data_state") == "offline":
-        return "offline"
+        return "recent" if r.get("_recent") else "offline"   # a monitor offline now still reported that spill
     if r.get("data_state") == "live" and r.get("status") == 1:
         return "discharging"
     if r.get("_recent"):
@@ -559,6 +559,8 @@ def latest_spill(row: dict, now: pd.Timestamp) -> list[dict]:
     s, e = _t(row.get("latest_event_start")), _t(row.get("latest_event_end"))
     if row.get("status") == 1 and row.get("data_state") == "live" and s is not None:
         return [{"start": s, "end": None, "running": True, "end_known": False}]
+    if s is not None and (e is None or e < s) and row.get("status") in (-1, 0):   # no end given (transport.lost_spill)
+        return [{"start": s, "end": None, "running": False, "end_known": False, "end_after": _t(row.get("last_seen_spilling")) or s}]
     if s is None or e is None or e < s:
         return []
     return [{"start": s, "end": e, "running": False, "end_known": True}]
@@ -931,6 +933,10 @@ def km_said(km: float) -> str:
     return f"{km:.0f} km" if km >= 10 else f"{km:.1f} km"
 
 
+def monitor_offline(j: Join) -> bool:
+    return bool(j.row.get("has_live")) and j.row.get("data_state") == "offline"
+
+
 def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
     """(name, sentence) for an overflow in the river's list."""
     plain = said_name(j.row.get("site_name"), j.site_id)
@@ -956,6 +962,9 @@ def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
                 f"Spilled {times(len(spills))} in the last {config.RECENT_SPILL_HOURS:.0f} hours. The last {stop}.")
     else:
         said = f"Spilled in the last {config.RECENT_SPILL_HOURS:.0f} hours."
+    if st == "recent" and monitor_offline(j):
+        unended = bool(spills) and not spills[-1].get("end_known") and not spills[-1].get("running")
+        said += " Its monitor went offline during that spill." if unended else " Its monitor is offline now."
     return plain, f"{said} {where}. {j.row.get('company', '')}."
 
 
@@ -1192,7 +1201,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     river_passport.sections' two parts (after the places, and at the foot); empty without it."""
     states = [live_state(j) for j in joins]
     n_dis, n_rec = states.count("discharging"), states.count("recent")
-    n_none = sum(s in ("none", "offline", "stale") for s in states)
+    n_off = sum(s == "recent" and monitor_offline(j) for s, j in zip(states, joins, strict=True))   # spilled, and offline since
+    n_none = sum(s in ("none", "offline", "stale") for s in states) + n_off
     on = sum(1 for j in joins if not j.via)
     as_of = now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B")
     e = html.escape
@@ -1204,7 +1214,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     tiles = [
         ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
          if joins else "No storm overflow on this river in the companies' lists."),
-        ("Spilled in the last 48 hours", f"{n_rec}", "stopped since, by the companies' live feeds."),
+        ("Spilled in the last 48 hours", f"{n_rec}", "stopped since, by the companies' live feeds." if not n_off
+         else f"by the companies' live feeds. {n_off} of them {'has a monitor that is' if n_off == 1 else 'have monitors that are'} offline now, so {'it' if n_off == 1 else 'they'} may have run on unseen."),
         ("Storm overflows", f"{len(joins)}", f"{on} on the river itself, {len(joins) - on} up the streams that feed it, within {config.MAX_UPSTREAM_KM:.0f} km."),
         ("No current reading", f"{n_none}", "offline, out of date or not in a live feed, so a spill there would not show here."),
     ]

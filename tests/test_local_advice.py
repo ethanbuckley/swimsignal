@@ -76,6 +76,17 @@ def test_the_thames_advice_leaves_out_official_bathing_waters():
     assert autopost.held({"days": []}, "thames-henley")
 
 
+def test_warleigh_weir_carries_the_warning_of_those_who_manage_it():
+    a = LOCAL_ADVICE["avon-warleigh-weir"]
+    assert a["kind"] == "advice" and "dangerous" in a["brief"] and "no right of access" in a["line"]
+    assert autopost.held({"days": []}, "avon-warleigh-weir")
+
+
+def test_about_does_not_open_on_a_place_with_advice_against_swimming():
+    place = re.search(r'^ABOUT_PLACE = "([^"]+)"', (ROOT / "scripts" / "build_site.py").read_text(), re.M)[1]
+    assert place not in LOCAL_ADVICE
+
+
 def test_cards_and_posts():
     s = {"id": "dove-dovedale"}
     attach_local_advice([s])

@@ -4,10 +4,11 @@
 checked = 2026-10-29
 how = "desk"
 
-# The warning was read on 25 December 2026; LBC reports the same death.
+# The warning below was read on 26 December 2026.
 [[fact]]
 topic = "entry"
-text = "A 13-year-old girl died in the River Wharfe near Burnsall in the heatwave of May 2026. The council's page warns of strong currents and rocks under the water."
+text = "The council's page warns of strong currents and rocks under the water."
+danger = "North Yorkshire Council warns of strong currents and hidden rocks in the Wharfe near here."
 status = "confirmed"
 source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
 source_name = "North Yorkshire Council"

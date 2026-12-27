@@ -29,7 +29,7 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
 
 test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
   const page = fn('pnPlaceHtml'), answer = fn('pnLevel') + fn('pnAnswer'), drawn = page.slice(page.indexOf('return `${nxBar()}'));
-  const order = ['<h1 id="title"', 'officialHtml(o)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', '${alerts}', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${above}', 'rainDaysTile(s)', '${reviews}', '${foot()}'];
+  const order = ['<h1 id="title"', 'officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', '${alerts}', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${above}', 'rainDaysTile(s)', '${reviews}', '${foot()}'];
   const at = order.map(x => drawn.indexOf(x));
   assert.match(page, /RiverChart\.slot/); assert.match(page, /pnConds\(s, day, inWater\)/); assert.match(page, /pnConds\(s, day, c => !inWater\(c\)\)/, 'every condition is on one side of the line or the other');
   assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
@@ -92,7 +92,7 @@ test('reviews stand open after the conditions, reached from a line after the for
   assert.ok(page.indexOf('${above}`}') > 0 || page.indexOf('${above}') < page.indexOf('${reviews}'));
   assert.ok(page.indexOf('${reviews}') < page.indexOf("'Around here'"), 'before the practical tiles, not at the foot');
   assert.doesNotMatch(page, /foldSec\(swimmersHtml/, 'not folded on this page');
-  for (const part of ['officialHtml(o)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
+  for (const part of ['officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
   assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-stage > \.w-rate \{ grid-area: 7 \/ 2 \/ 8 \/ 3; order: 8;/, 'and after them on screen too');
   assert.match(line, /data-do="jump" data-to="swimmers"/); assert.match(line, /if \(!swimRead \|\| !data \|\| !data\.on\) return '';/);
   assert.match(line, /!!data\.submit && !\(P\.official\(s\) \|\| \{\}\)\.restricts\)/, 'no "Be the first" under advice against swimming');

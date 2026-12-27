@@ -59,3 +59,8 @@ def test_every_coast_homes_search_links_to_is_a_part_of_the_page():
     parts = {bp.slug(a) for k in bp.ORDER for a in bp.order(k)} | {k.replace("_", "-") for k in bp.ORDER}
     assert {c["id"] for c in json.loads(out)} <= parts
     assert "el.open = true" in bp.SCRIPT
+
+
+def test_a_beach_rated_poor_says_so_before_its_waves():
+    h = page()
+    assert "poor(d.poor || {})" in h and "`Rated Poor in ${p[r.id]}`" in h and "querySelector('.be-w').before(s)" in h
