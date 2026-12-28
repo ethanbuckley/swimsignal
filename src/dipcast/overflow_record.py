@@ -179,6 +179,10 @@ def live_said(row: dict, as_of: str) -> str:
         now = f"When this page was updated ({as_of}), its company's live feed listed its monitor as offline."
     else:   # stale: the feed's last reading for it was not current (ingest.live.data_states)
         now = f"When this page was updated ({as_of}), the live feed's last reading for it was not current."
+    start = row.get("no_end_since")
+    if start:
+        return now + (f" It went offline during a spill that began on {day_said(start)}, so when that spill ended is not known." if state == "offline"
+                      else f" The feed gave no end for the last spill it reported, which began on {day_said(start)}.")
     end = row.get("latest_event_end")
     return now + (f" The last spill the feed reported ended on {day_said(end)}." if end else "")
 

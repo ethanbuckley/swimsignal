@@ -148,6 +148,8 @@ data/raw/*
 !data/raw/rnli_lifeguard_units.json
 !data/raw/getting_there.json
 !data/raw/amenities.json
+# The drawn map under "Around here" (OpenStreetMap by way of Overture Maps, ODbL; scripts/make_around_maps.py).
+!data/raw/around_maps.json
 # National parks, National Landscapes, open access land and protected nature sites near each place (Natural England, OGL v3.0; scripts/make_designations.py).
 !data/raw/designations.json
 # Open-licence wildlife records near each place, and hand-checked notes (scripts/make_wildlife.py, wildlife.py)

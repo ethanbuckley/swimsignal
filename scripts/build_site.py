@@ -3342,6 +3342,29 @@ def attach_lake_space(results: list[dict], site: Path = SITE, now=None, read=Non
     return out | {k: got.get(k) for k in ("day", "read", "stopped", "requests", "bytes")}
 
 
+# The latest clear picture of each beach in place of its summer one (docs/BEACH-RECENT-2026-12.md), behind
+# DIPCAST_BEACH_RECENT: scripts/beach_recent.py, once a UK day, its pictures in the state folder.
+BEACH_RECENT_DIR = "beach_recent"
+
+
+def attach_beach_recent(site: Path = SITE, now=None, read=None) -> dict:
+    """With config.BEACH_RECENT on: newer pictures over the placed beach ones. Off: nothing read or written. Nothing here
+    can stop a build. Returns the health entry."""
+    if not config.BEACH_RECENT:
+        return {"on": False}
+    from dipcast import beach_pictures
+    today = (now or pd.Timestamp.now(tz="Europe/London")).tz_convert("Europe/London").date()
+    folder = config.STATE / BEACH_RECENT_DIR
+    try:
+        import beach_recent   # scripts/, beside this file
+        got = (read or beach_recent.read_day)(today, folder)
+        used = beach_pictures.use_recent(site, folder / "img", got.get("waters") or {})
+    except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
+        log.warning("recent beach pictures: %s", e)
+        return {"on": True, "used": 0, "error": str(e)[:300]}
+    return {"on": True, "used": used} | {k: got.get(k) for k in ("day", "read", "stopped", "requests", "bytes")}
+
+
 WATER_TEMP_LOG = "water_temp_estimates.parquet"   # in the state directory; the state release carries it (site.yml)
 
 
@@ -3595,6 +3618,115 @@ def redesign_on() -> bool:
 PREVIEW_RULES = ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js")
 
 
+# "Choose where to swim" (docs/DESIGN.md): choose/, a map of every place with a swimmer's own limits. Nothing of it is
+# written, and no page links to it, until the switch is on.
+CHOOSE_ENV = "DIPCAST_CHOOSE_MAP"
+CHOOSE = TEMPLATE.parent / "choose"
+CHOOSE_FILES = ("choose.css", "rules.js", "map.js", "app.js")
+CHOOSE_TITLE = f"Choose where to swim · {BRAND}"
+CHOOSE_DESCRIPTION = ("Pick an area and a day, set your own limits for wind, waves and rain, and see the nearest rivers, lakes and "
+                      "beaches in the UK and Ireland with their forecast.")
+CHOOSE_HEAD = re.compile(r'<title>.*?</title>\n<meta name="description"[^>]*>', re.DOTALL)
+
+
+def choose_map_on() -> bool:
+    """Whether this build publishes "Choose where to swim" (CHOOSE_ENV is exactly "1")."""
+    return os.environ.get(CHOOSE_ENV, "").strip() == "1"
+
+
+def write_choose_map(site: Path, token: str | None = None, root: str | None = None) -> bool:
+    """choose/: the page, its scripts and places.json, which scripts/choose_map.cjs makes in Node from the files this
+    build has written, by Plan a swim's rules for places it never suggests. True if written. Off, there is no choose/.
+    If the places cannot be made, the address opens the Map page: a map without those rules is never published, and a
+    link to it is never dead. It must not stop the site publishing."""
+    out = site / "choose"
+    shutil.rmtree(out, ignore_errors=True)
+    if not choose_map_on():
+        return False
+    out.mkdir(parents=True)
+    try:
+        run = subprocess.run(["node", str(ROOT / "scripts" / "choose_map.cjs"), str(site)], check=True, capture_output=True, text=True, timeout=120)
+        log.info("choose/: %s", run.stdout.strip())
+    except (OSError, subprocess.SubprocessError) as e:
+        announce(f"Choose where to swim not written, so its address opens the Map: {(getattr(e, 'stderr', '') or str(e)).strip()[-300:]}")
+        shutil.rmtree(out)
+        out.mkdir()
+        (out / "index.html").write_text(moved_page("../?view=map"))
+        return False
+    page, h = (CHOOSE / "index.html").read_text(), hashlib.sha256()
+    for name in CHOOSE_FILES:
+        shutil.copy(CHOOSE / name, out / name)
+        h.update((CHOOSE / name).read_bytes())
+    for name in CHOOSE_FILES:   # one build's page never runs with another's script
+        if f'"choose/{name}"' not in page:
+            raise ValueError(f"choose/index.html has lost choose/{name}")
+        page = page.replace(f'"choose/{name}"', f'"choose/{name}?v={h.hexdigest()[:8]}"')
+    root = root or site_url()
+    if not CHOOSE_HEAD.search(page) or '<meta name="robots" content="noindex">\n' not in page:
+        raise ValueError("choose/index.html has lost its title, description or noindex mark, which the build rewrites")
+    page = page.replace('<meta name="robots" content="noindex">\n', "", 1)
+    page = CHOOSE_HEAD.sub(lambda _: page_meta(CHOOSE_TITLE, CHOOSE_DESCRIPTION, f"{root}choose/", root), page, count=1)
+    (out / "index.html").write_text(with_counter(page, token))
+    return True
+
+
+# The Water Field Guide (field-guide/): a front page and three drawings the reader can change, from guides/field-guide/.
+# Static: no data from the build and no request. docs/DESIGN.md.
+FIELD_GUIDE_ENV = "DIPCAST_FIELD_GUIDE"
+FIELD_GUIDE = ROOT / "guides" / "field-guide"
+FIELD_GUIDE_PAGES = ("index", "rivers", "overflows", "lakes")   # the body files; each names its own folder and script
+FIELD_GUIDE_FILES = ("guide.css", "models.js", "guide.js", "rivers.js", "overflows.js", "lakes.js")
+FIELD_GUIDE_META = re.compile(r"^<!--\n(.*?)-->\n(.*)$", re.DOTALL)
+
+
+def write_field_guide(site: Path, token: str | None = None, root: str | None = None) -> list[str]:
+    """field-guide/ and its pages, with the site's header, foot and phone bar. Returns their addresses, relative to
+    the site's root, for the sitemap. Off (FIELD_GUIDE_ENV is not exactly "1"), there is no field-guide/."""
+    out = site / "field-guide"
+    shutil.rmtree(out, ignore_errors=True)
+    if os.environ.get(FIELD_GUIDE_ENV, "").strip() != "1":
+        return []
+    root = root or site_url()
+    pages = []
+    for name in FIELD_GUIDE_PAGES:
+        meta, body = FIELD_GUIDE_META.match((FIELD_GUIDE / f"{name}.html").read_text()).groups()
+        m = dict(line.split(": ", 1) for line in meta.strip().splitlines())
+        pages.append((m, body.strip()))
+    shutil.copytree(FIELD_GUIDE / "covers", out / "covers")
+    stamp = hashlib.sha256()
+    for f in FIELD_GUIDE_FILES:
+        shutil.copy(FIELD_GUIDE / f, out / f)
+        stamp.update((FIELD_GUIDE / f).read_bytes())
+    v = f"?v={stamp.hexdigest()[:8]}"   # one build's page never runs with another's script
+    others = [(m["slug"], m["heading"], m["teaser"]) for m, _ in pages if "slug" in m]
+    urls = []
+    for m, body in pages:
+        slug = m.get("slug")
+        folder = f"field-guide/{slug}/" if slug else "field-guide/"
+        r, up = "../../" if slug else "../", "../" if slug else ""
+        crumb = ('<a class="crumb" href="../"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5"/></svg>'
+                 'The Water Field Guide</a>\n') if slug else ""
+        more = ('<section class="part"><h2>More in the Field Guide</h2><ul class="next">'
+                + "".join(f'<li><a href="../{s}/">{h}</a><span>{t}</span></li>' for s, h, t in others if s != slug)
+                + "</ul></section>\n") if slug else ""
+        scripts = "".join(f'<script src="{up}{f}{v}"></script>\n' for f in ("models.js", "guide.js", m["script"])) if "script" in m else ""
+        head = page_meta(f'{m["title"]} · {BRAND}', m["desc"], root + folder, root)
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            f'<link rel="icon" href="{r}icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}icons/apple-touch-icon.png">\n'
+            f'<link rel="stylesheet" href="{r}page.css">\n<link rel="stylesheet" href="{up}guide.css{v}">\n'
+            f'<link rel="preload" href="{r}fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"></header>\n'
+            f'<main class="doc wide g" id="main">\n{crumb}{body.replace("{site}", r)}\n{more}</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>\n'
+            f'<p>{foot_links(r)}</p></div></footer>\n{scripts}</body></html>\n')
+        (out / (slug or "")).mkdir(exist_ok=True)
+        (out / (slug or "") / "index.html").write_text(with_counter(with_phone_nav(page, r), token))
+        urls.append(folder)
+    return urls
+
+
 def preview_map(tiles: dict | None, template: str | None = None) -> dict:
     """preview/map.json: the live map's tiles for the preview's maps (preview/map.js). Their address and credit are
     the provider's the build chose (tile_config), or OpenStreetMap's; the colour filter is that provider's, or the
@@ -3663,7 +3795,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""', 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else "") + (' data-discover="1"' if discover_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)
@@ -3920,18 +4052,62 @@ ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
 ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
+# Discover (discover_page.py), only while its switch is on. It takes About's place in the phone's bar, which holds five;
+# About stays in the header from 960 px, on Home's header at every width and in every page's foot.
+DISCOVER_ENV = "DIPCAST_DISCOVER"
+DISCOVER_LINK = ("discover/", "Discover")
+DISCOVER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'
+
+
+def discover_on() -> bool:
+    return os.environ.get(DISCOVER_ENV, "").strip() == "1"
+
+
+def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None = None, root: str | None = None) -> bool:
+    """discover/index.html. True if written. Off, there is no discover/; a failure says why and the build goes on."""
+    from dipcast import discover_page
+    out = site / discover_page.FOLDER
+    shutil.rmtree(out, ignore_errors=True)
+    if not discover_on():
+        return False
+    try:
+        root = root or site_url()
+        head = page_meta(f"Discover · {BRAND}", "Guides to where to swim, how rivers, sewers and lakes work, and the ways to find a place.", f"{root}discover/", root)
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            '<link rel="icon" href="../icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">\n'
+            '<link rel="stylesheet" href="../page.css">\n'
+            '<link rel="preload" href="../fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            f'<style>{discover_page.CSS}</style>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"><nav><a aria-current="page" href="../discover/">Discover</a></nav></header>\n'
+            f'<main class="doc wide dv" id="main">\n{discover_page.body(site, discover_page.guide_cards(site, guides))}\n</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>\n'
+            f'<p>{foot_links("../")}</p></div></footer></body></html>\n')
+        out.mkdir(parents=True)
+        (out / "index.html").write_text(with_counter(with_phone_nav(page, "../"), token))
+        return True
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Discover page not written: {e}")
+        shutil.rmtree(out, ignore_errors=True)
+        return False
+
+
 def phone_nav(r: str = "", current: str = "") -> str:
     """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
     (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
     on the page says which page this is."""
     here = ' aria-current="page"' if current in ABOUT_PAGES else ""
+    found = ' aria-current="page"' if current == DISCOVER_LINK[0] else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
         f'<a href="{r}index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg>Home</a>'
+        + (f'<a href="{r}discover/"{found}>{DISCOVER_ICON}Discover</a>' if discover_on() else "") +
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a></nav>'
+        + ("" if discover_on() else f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a>') +
+        '</nav>'
     )
 
 
@@ -4470,7 +4646,7 @@ def site_header(r: str, current: str = "") -> str:
     the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
     prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
     the More menu (6 Nov 2026)."""
-    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in SITE_LINKS)
+    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in (SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS))
     return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
@@ -4867,14 +5043,17 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     from dipcast import water_pages
     venue_ids = [v["id"] for v in [*(venues or []), *(places or [])] if (site / water_pages.FOLDER / v["id"] / "index.html").exists()]
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
+    chosen = write_choose_map(site, token, root)   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
-    write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs))   # spots.html, the spots' pages as plain links
+    guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
+    field_guide = write_field_guide(site, token, root)   # field-guide/, off unless DIPCAST_FIELD_GUIDE=1
+    write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs), guides=guides)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -4904,6 +5083,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_moved(site)   # the pages folded into others on 8 December 2026: their addresses open the page that holds them
     write_lake_temperatures_page(site, token, root)   # measured lake temperatures (research): the viewer
     write_durations(site, token, root)   # the spill durations viewer, from the files written before the profiles
+    write_discover(site, guides, token, root)   # discover/, off unless DIPCAST_DISCOVER=1: last, as it links only the pages there are
     if support:
         add_support_links(site)   # last, so every page written above has its foot
     return len(ids)
@@ -5166,7 +5346,7 @@ def write_upstream(site: Path, upstream: dict[str, list[dict]], generated: pd.Ti
     for sid, rows in upstream.items():
         if not rows or not SPOT_ID.fullmatch(str(sid)):
             continue
-        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} for r in rows), key=lambda r: -(r["weight"] or 0.0))
+        listed = sorted(({k: r.get(k) for k in UPSTREAM_FIELDS} | {k: r[k] for k in ("no_end_since",) if r.get(k)} for r in rows), key=lambda r: -(r["weight"] or 0.0))
         (out / f"{sid}.json").write_text(json.dumps({"id": sid, "generated_at": generated.isoformat(), "overflows": listed,
                                                      "credits": credits}, separators=(",", ":"), default=iso_or_str))
         n += 1
@@ -5212,7 +5392,7 @@ def write_traces(site: Path, traces: dict[str, list[str]], upstream: dict[str, l
 # spot's page asks for its own data/spot/<id>.json. spots.json itself stays whole, for anyone who
 # reads it, for the organisers' page and the decision record, and for scripts/alerts.js. The lab
 # results an organisation sent (measured) are a spot page's alone too.
-DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "water_dates", "how_today", "webcam")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
+DETAIL_FIELDS = ("contributors", "guide", "measured", "linked", "seasonal", "stretches", "sample_history", "lab", "rise_history", "opening", "getting_there", "amenities", "group_samples", "local_samples", "outdoors", "rain_timeline", "wildlife", "water_season", "lake_season", "water_dates", "how_today", "webcam", "around_map")   # lake_season: a lake's level against the same weeks in past years (water_season.lake_block); water_season: the reading against the same weeks in past years (water_season.py); linked: spot_links, the Nearby card's; seasonal: past spills by month; stretches: an outing's finish (stretches.py); sample_history: the link to every EA sample (attach_sample_history); rain_timeline: the Rain tile's days (rain_timeline.py); wildlife: the Wildlife recorded nearby tile (wildlife.py)
 
 
 def reach_by_company(contributors: list[dict]) -> list[list]:
@@ -7044,6 +7224,30 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         return []
 
 
+def write_region_guides(site: Path, spots: list[dict], token: str | None = None, root: str | None = None, day: str | None = None) -> list[tuple[str, str]]:
+    """guide/<slug>/ (src/dipcast/region_guide.py), with DIPCAST_REGION_GUIDES=1 only. Today's levels are read from
+    data/spots-lite.json by levels.js, as the river pages' are. Returns (slug, title) for each page written, for the
+    sitemap and spots.html; with the switch off, or on any failure, none and no guide/ folder."""
+    from dipcast import region_guide, river_pages
+    shutil.rmtree(site / region_guide.FOLDER, ignore_errors=True)
+    if os.environ.get("DIPCAST_REGION_GUIDES", "").strip() != "1":
+        return []
+    try:
+        today = day or pd.Timestamp.now(tz="Europe/London").date().isoformat()
+        run = subprocess.run(["node", str(river_pages.LEVELS_JS), str(site / "data" / "spots-lite.json"), today], check=True,
+                             capture_output=True, text=True, timeout=120)
+        made = region_guide.write(site, spots, json.loads(run.stdout), MARK, root or site_url(),
+                                  wrap=lambda html: with_counter(with_phone_nav(html), token))
+        for g in made:
+            if g["left"]:
+                log.info("guide %s leaves out %s", g["slug"], "; ".join(f"{i} ({why})" for i, why in g["left"]))
+        return [(g["slug"], g["title"]) for g in made]
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Region guides not written: {e}")
+        shutil.rmtree(site / region_guide.FOLDER, ignore_errors=True)
+        return []
+
+
 def waters_outside(directories: dict, results: list[dict]) -> int:
     """How many official bathing waters have no place of their own among the spots: the number the home page gives. A
     water that is a place under its own id, or 'bw-' and it (water_pages.forecast_place's rule), is counted once, as
@@ -7106,6 +7310,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     if coast_hours.on():
         n = beach_pictures.place(site)
         log.info("beach pictures: %d", n)
+        if n:
+            log.info("recent beach pictures: %s", attach_beach_recent(site))
         if not n:
             announce("Beach pictures: none on beach pages")
     from dipcast import sample_history as sh
@@ -7264,7 +7470,7 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
     return rows
 
 
-def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters: int = 0, lakes: bool = False) -> str:
+def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters: int = 0, lakes: bool = False, guides: list[tuple[str, str]] | None = None) -> str:
     """The page's <main>: the opening, the areas as a contents list, then each area's spots, then the river pages
     (write_river_pages' rows), when there are any."""
     by: dict[str, list[dict]] = {}
@@ -7289,6 +7495,9 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters:
                    'and up the streams that feed it, and which spilled in the last 48 hours. The rivers with a listed place:</p>')
         out.append('<ul class="spots">' + "".join(f'<li><a href="river/{escape(r["slug"])}/">{escape(r["title"])}</a></li>'
                                                    for r in sorted(placed, key=lambda r: r["title"].casefold())) + '</ul>')
+    if guides:
+        out.append('<h2 id="guides">Guides</h2><ul class="spots">'
+                   + "".join(f'<li><a href="guide/{escape(s)}/">Where to swim: {escape(t)}</a></li>' for s, t in guides) + '</ul>')
     if lakes:
         out.append('<h2 id="lakes">Lakes</h2><p><a href="lake/">Lakes with more than one listed place</a>.</p>')
     if waters:
@@ -7299,9 +7508,9 @@ def every_spot_body(spots: list[dict], rivers: list[dict] | None = None, waters:
 
 
 def write_every_spot(site: Path, spots: list[dict], root: str, token: str | None = None, rivers: list[dict] | None = None,
-                     waters: int = 0, lakes: bool = False) -> None:
+                     waters: int = 0, lakes: bool = False, guides: list[tuple[str, str]] | None = None) -> None:
     """spots.html, from the spots with a page of their own (write_pages passes the ones it wrote) and the river pages."""
-    slots = {"mark": MARK, "body": every_spot_body(spots, rivers, waters, lakes), "description": escape(EVERY_SPOT_DESCRIPTION)}
+    slots = {"mark": MARK, "body": every_spot_body(spots, rivers, waters, lakes, guides), "description": escape(EVERY_SPOT_DESCRIPTION)}
     page = EVERY_SPOT.read_text()
     missing = set(re.findall(r"\{\{(\w+)\}\}", page)) - slots.keys()
     if missing:
@@ -7575,6 +7784,10 @@ def build(refresh: bool = True) -> dict:
     if mapped["missing"]:
         announce(f"{len(mapped['missing'])} spot{'' if len(mapped['missing']) == 1 else 's'} not in "
                  f"data/raw/amenities.json (rerun scripts/make_amenities.py): {', '.join(mapped['missing'][:10])}")
+    from dipcast import around_map
+    drawn = around_map.attach(results)   # the drawn map under "Around here", from data/raw/around_maps.json: no request
+    if drawn["moved"]:
+        announce(f"Marked point moved since its map was drawn (rerun scripts/make_around_maps.py): {', '.join(drawn['moved'][:10])}")
     from dipcast import designations
     designations.attach(results)   # national parks, access land and nature sites, from data/raw/designations.json: no request
     from datetime import UTC as _UTC

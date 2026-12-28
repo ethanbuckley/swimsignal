@@ -137,3 +137,30 @@ DIPCAST_WEBCAMS = "1"
 # A page for each lake with two or more listed places (lake/windermere/ and four more, and lake/), for search.
 # docs/SEARCH-2026-12.md. "1".
 DIPCAST_LAKE_PAGES = ""
+
+# --- Ready, off until Ethan says so ------------------------------------------------------------------------------------
+
+# "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
+# link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
+DIPCAST_CHOOSE_MAP = "1"
+
+# The latest clear satellite picture of a beach in place of its summer one, on the same frame
+# (docs/BEACH-RECENT-2026-12.md, PR #1279). The first fill takes about two weeks. "1".
+# On since 27 Dec 2026 (Ethan's card, "Yes, switch on").
+DIPCAST_BEACH_RECENT = "1"
+
+# A guide to one region's waters for someone choosing where to swim, the Lake District first (guide/lake-district/,
+# src/dipcast/region_guide.py). "1" writes guide/ and its link on spots.html; empty, no page.
+# On since 27 Dec 2026 (Ethan's card, "Both guides now").
+DIPCAST_REGION_GUIDES = "1"
+
+# The Water Field Guide (field-guide/): three drawings a reader can change, on rivers after rain, storm overflows and
+# why a lake is cold below the surface. Static, no request. docs/DESIGN.md. "1".
+# On since 27 Dec 2026 (Ethan's card, "Publish it").
+DIPCAST_FIELD_GUIDE = "1"
+
+# discover/: one page leading to the region guides, the Water Field Guide, the ways to find a place and the data pages,
+# with a Discover link in the header and the phone's bar (in About's place there) and a Guides block on Home.
+# src/dipcast/discover_page.py. "1".
+# On since 27 Dec 2026.
+DIPCAST_DISCOVER = "1"

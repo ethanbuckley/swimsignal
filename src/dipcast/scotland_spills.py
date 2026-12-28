@@ -135,6 +135,8 @@ def facts(site: dict) -> list[str]:
         name = escape(x.get("name") or "An overflow with no name on record")
         if x.get("running"):
             said = 'indicating an overflow at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+        elif x.get("end_unknown"):
+            said = f'indicated an overflow that began {when(x["start"])}. When it stopped is not known'
         else:
             lasted = coastal_spills._lasted(x.get("start"), x.get("end"))
             said = (f'indicated an overflow for {lasted}, ending {when(x["end"])}' if lasted and x.get("end")
