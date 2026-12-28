@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
                      tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
@@ -185,6 +185,26 @@ def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
         return tile("sea", "Water temperature", face,
                     [*([cold_html()] if cold else []), f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
+
+
+def buoy_temp_tile(site: dict, at: tuple[float, float] | None, now: datetime) -> str:
+    """The sea temperature measured at the beach's regional wave buoy (buoy_temp.py), up to six hours old."""
+    chosen = buoy_temp.pick(site["id"], now) if at else None
+    if not chosen:
+        return ""
+    r, start = chosen["reading"], chosen["reading"]["t"].astimezone(UK)
+    far = water_pages.miles_said(at, (r["lat"], r["lon"]))
+    until = r["t"] + timedelta(hours=buoy_temp.MAX_AGE_H)
+    face = (_fig(f"{r['temp']:.1f} °C")
+            + _say(f"Measured at the {chosen['name']} buoy, {escape(far)}, at {start:%H:%M} on {start:%A}.")
+            + f'<span class="say" data-aged="{r["t"]:%Y-%m-%dT%H:%M:%SZ}"></span>')
+    sheet = [*([cold_html()] if r["temp"] < COLD_C else []),
+             '<p class="small">This is the sea at the buoy, offshore, not at this beach: the shallows can be warmer or '
+             "colder. The reading is live and not fully checked. Shown for up to "
+             f"{buoy_temp.MAX_AGE_H:.0f} hours after it was measured. It says nothing about whether to swim. "
+             + buoy_temp.CREDIT + "</p>"]
+    return inside(tile("sea-buoy", "Sea temperature at a buoy", face, sheet, f' data-until="{until:%Y-%m-%dT%H:%M:%SZ}"'),
+                  buoy_temp.SCRIPT)
 
 
 def waves_tile(chosen: dict | None, distance: str) -> str:
@@ -853,7 +873,10 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     # without today's rain the last sample's.
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
-    out = [webcam_tile(site["id"], now), sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
+    # Not beside a second buoy's temperature: where the Cefas tile gives one, that one stands.
+    waves = waves_tile(buoy, buoy_far)
+    measured = "" if "°C" in waves.partition('<div class="wt-body"')[0] else buoy_temp_tile(site, at, now)
+    out = [webcam_tile(site["id"], now), sea_tile(site, snapshot, now), measured, waves, waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
            word_tile(site["id"], at, now) if nation == "england" else "",
            winter_word_tile(site, at, now) if nation == "england" else "",
@@ -924,16 +947,22 @@ TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.
 def credits_seen(grid: str) -> list[str]:
     """The credits the licences ask for on a page that shows their data, said once where they are seen without opening
     a sheet: each sheet keeps its own, with its notes."""
+    own_tide = next((c for c in tide_gauge.OWN_CREDITS.values() if c in grid), None)
     marine = [name for name, there in (("Sea temperature", 'id="sea" data-sea-days='), ("tide times", 'id="tide-times"'),
-                                       ("the tide's stream", 'id="tide"')) if there in grid]
+                                       ("the tide's stream", 'id="tide"'))
+              if there in grid and not (name == "tide times" and own_tide)]
     out = []
     if marine:
         said = marine[0] if len(marine) == 1 else ", ".join(marine[:-1]) + " and " + marine[-1]
         out.append(f'<p class="small">{escape(_cap(said))}: generated using E.U. Copernicus Marine Service Information; '
                    f'<a href="{sea_temp.DOI}">doi.org/10.48670/moi-00054</a>.</p>')
+    if own_tide:
+        out.append(f'<p class="small">{own_tide}</p>')
     waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
     if waves:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
+    if 'id="sea-buoy"' in grid:
+        out.append(f'<p class="small">{buoy_temp.CREDIT}</p>')
     if 'id="gauges"' in grid:
         out.append(f'<p class="small">{beach_gauges.CREDIT}</p>')
     if 'id="overflows"' in grid and "Overflow monitoring: Scottish Water" in grid:   # the credit its open licence asks for

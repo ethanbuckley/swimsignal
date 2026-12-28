@@ -11035,6 +11035,17 @@ request. With the switch on: Discover is in the header and the phone's bar, and 
 first photographs. In the prose pages' phone bar Discover takes About's place, which changes "About in place of
 More" (8 December 2026); About stays on Home's header, in the header from 960 px and in every foot.
 
+## Tide times from more gauges (28 December 2026)
+
+On since 28 December 2026 (`DIPCAST_OWN_TIDE_GAUGES`). 12 gauges run by England's regional coastal programmes and the
+Irish Marine Institute, each with a tide fitted to its own readings from June 2023 to May 2025. On the 12 months to May
+2026, which the fit had not used, each gave high water typically within 8 minutes and 9 times in 10 within 20, inside the
+bar of 15 and 30. Four gauges failed (Swanage Pier, Lymington, Kinvara, Castletownbere) and withhold times near them.
+The section is the one in "Tide times at the nearest gauge": the gauge's name and distance, never the beach's time. Its
+note says the times come from the gauge's own readings and leaves out the sentence about carrying a correction 10 km,
+which was not tested for these. Readings: GESLA 4.1 (CC BY 4.0), from data under the Open Government Licence v3.0
+(regional programmes) and CC BY 4.0 (Marine Institute).
+
 ## Windermere's reading (28 December 2026)
 
 Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `tests/test_lake_outflow.py`,
@@ -11048,3 +11059,12 @@ Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `
 - **When the reading is over 24 hours old, the estimate returns.** The estimate and its log are unchanged. The reading is not
   kept with a logged swim, because it was not taken at the swimming place.
 - **The five days keep the estimate and point to the reading** (**new**): "go by that first". The two can differ by a degree or two.
+
+## Sea temperature measured at a buoy (28 December 2026)
+
+On since 28 December 2026 (`DIPCAST_BUOY_TEMPERATURE`, `src/dipcast/buoy_temp.py`). A beach with a regional wave buoy within
+25 km by water gets a tile with the sea temperature that buoy measured, the buoy's name and distance, the time and how long
+ago it was. Up to six hours old, because the sea's temperature moves slowly (0.45 °C or less over six hours 9 times in 10 at
+37 buoys, 14 to 27 December 2026; winter only). It sits beside the modelled figure and does not replace it. No tile where the
+Cefas buoy tile already gives a temperature. Wave heights from these buoys are not shown: the readings arrive too late for
+waves. The build waits at most 30 seconds and stops asking after three failures.
