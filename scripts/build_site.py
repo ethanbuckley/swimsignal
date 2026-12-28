@@ -7288,10 +7288,14 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     placed = [(w["id"], w["name"], where[w["id"]]) for _, w, _ in water_pages.waters(directories) if where[w["id"]]]
     # Each water's samples figure, from the committed sample histories (sample_history.py): no request.
     # The wave buoys' latest readings, one request for every page (wavenet.py); down or off: no section anywhere.
-    from dipcast import wavenet
+    from dipcast import buoy_temp, wavenet
     buoys = wavenet.load()
+    measured_sea = buoy_temp.load()   # the sea's temperature at the regional buoys; off unless its switch is on
     if buoys["state"] != "shown":
         announce(f"Wave buoys {buoys['state']}: no buoy readings on beach pages")
+    log.info("buoy sea temperature: %s", measured_sea)   # the record of use the licence asks for
+    if measured_sea["state"] == "unavailable":
+        announce("Regional wave buoys unavailable: no measured sea temperature on beach pages")
     # Rain at the EA gauges nearest each English beach (beach_gauges.py): fetched in a thread from the start of the
     # build (build() starts it), taken here after at most COLLECT_S; off or down: no gauge tile anywhere.
     from dipcast import beach_gauges

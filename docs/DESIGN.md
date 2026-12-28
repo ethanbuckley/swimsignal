@@ -11059,3 +11059,12 @@ Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `
 - **When the reading is over 24 hours old, the estimate returns.** The estimate and its log are unchanged. The reading is not
   kept with a logged swim, because it was not taken at the swimming place.
 - **The five days keep the estimate and point to the reading** (**new**): "go by that first". The two can differ by a degree or two.
+
+## Sea temperature measured at a buoy (28 December 2026)
+
+On since 28 December 2026 (`DIPCAST_BUOY_TEMPERATURE`, `src/dipcast/buoy_temp.py`). A beach with a regional wave buoy within
+25 km by water gets a tile with the sea temperature that buoy measured, the buoy's name and distance, the time and how long
+ago it was. Up to six hours old, because the sea's temperature moves slowly (0.45 °C or less over six hours 9 times in 10 at
+37 buoys, 14 to 27 December 2026; winter only). It sits beside the modelled figure and does not replace it. No tile where the
+Cefas buoy tile already gives a temperature. Wave heights from these buoys are not shown: the readings arrive too late for
+waves. The build waits at most 30 seconds and stops asking after three failures.
