@@ -554,7 +554,49 @@
     "A": 0.812,
     "C": 0.813
    }
+  },
+  {
+   "source": "pilot",
+   "site": "wqa-AN-ANT160",
+   "item_id": "S2C_T31UCU_20261228T110453_L2A",
+   "tile": "MGRS-31UCU",
+   "acquired": "2026-12-28T11:06:33.849000Z",
+   "read_at": "2026-12-28T16:49:58+00:00",
+   "model_version": "1.0.0",
+   "inputs": {
+    "reading": -0.063481,
+    "core_brightness": 0.03025,
+    "index_iqr": 0.07515,
+    "low_signal": false
+   },
+   "values": {
+    "fallback": 1.0177,
+    "B0": 0.9309,
+    "A": 0.6552,
+    "C": 0.7474
+   }
+  },
+  {
+   "source": "pilot",
+   "site": "wqa-AN-ANT160",
+   "item_id": "S2C_T30UYD_20261228T110453_L2A",
+   "tile": "MGRS-30UYD",
+   "acquired": "2026-12-28T11:06:34.743000Z",
+   "read_at": "2026-12-28T16:49:58+00:00",
+   "model_version": "1.0.0",
+   "inputs": {
+    "reading": -0.065536,
+    "core_brightness": 0.03028,
+    "index_iqr": 0.06826,
+    "low_signal": false
+   },
+   "values": {
+    "fallback": 1.0177,
+    "B0": 0.9276,
+    "A": 0.648,
+    "C": 0.7489
+   }
   }
  ],
- "updated": "2026-12-21T15:36:20+00:00"
+ "updated": "2026-12-28T16:49:58+00:00"
 }
