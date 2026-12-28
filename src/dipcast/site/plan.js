@@ -207,6 +207,15 @@ const placeKey = t => String(t ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').
 const placeIndex = doc => (doc && Array.isArray(doc.places) ? doc.places : [])
   .filter(p => Array.isArray(p) && typeof p[0] === 'string' && inGB(p[1], p[2]))
   .map(([name, lat, lon]) => ({ name, lat, lon, key: placeKey(name), bare: placeKey(name.split(',')[0]) }));
+// England and Wales's places with Scotland's (data/places_scotland.json), as one file. Each runs from cities to villages, so
+// they are joined by how far down its own file a place is: Edinburgh comes before Edington. A Scottish name that England
+// or Wales has too says it is Scotland's.
+function placesJoined(doc, scotland) {
+  const own = (doc && Array.isArray(doc.places) && doc.places) || [], more = (scotland && Array.isArray(scotland.places) && scotland.places) || [];
+  const used = new Set(own.map(p => placeKey(String(p[0]).split(',')[0])));
+  const rank = (list, name) => list.map((p, i) => [i / list.length, [name(p), p[1], p[2]]]);
+  return { places: [...rank(own, p => p[0]), ...rank(more, p => used.has(placeKey(p[0])) ? `${p[0]}, Scotland` : p[0])].sort((a, b) => a[0] - b[0]).map(x => x[1]) };
+}
 // Up to n places for what has been typed: names that begin with it, then names with a later word
 // that does ("Bridge" finds "Pooley Bridge"), each in the file's order.
 function placeMatches(index, text, n = 8) {
@@ -464,7 +473,7 @@ function planAnswer(found, p, byId, milesOf, n = 5) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
+  module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placesJoined, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
     planGroup, planAdvised, planNoBoats, planClosed, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
     NEAR_MILES, NEAR_MAX, townsNamed, spotsNear, nearHead, milesFrom };
 }
