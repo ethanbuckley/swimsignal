@@ -3040,7 +3040,8 @@ function swimsSaid(s) {
 // later day's, nor the last build's figure for yesterday shown after midnight: those are not the water of the swim.
 function journalWaterShown(s, iso) {
   const t = P.waterTemp(s, iso, now()); if (!t || t.ahead || t.dated) return null;
-  const measured = /^Measured/.test(t.note), c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
+  const measured = /^Measured/.test(t.note); if (measured && (s.water_temp || {}).close) return null;   // Windermere's outflow (lake_outflow.py): not the water of the swim
+  const c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
   return typeof c === 'number' ? { c, est: !measured } : null;
 }
 window.journalWaterShown = journalWaterShown;   // journal.js asks for it by this name, outside this file's closure
