@@ -11045,3 +11045,17 @@ The section is the one in "Tide times at the nearest gauge": the gauge's name an
 note says the times come from the gauge's own readings and leaves out the sentence about carrying a correction 10 km,
 which was not tested for these. Readings: GESLA 4.1 (CC BY 4.0), from data under the Open Government Licence v3.0
 (regional programmes) and CC BY 4.0 (Marine Institute).
+
+## Windermere's reading (28 December 2026)
+
+Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `tests/test_lake_outflow.py`,
+`tests/site_lake_outflow.test.cjs`.
+
+- **Six Windermere places show a reading in place of the estimate** (**reversing**, on this one lake, "lakes have no sensor
+  in the water"). It is the Environment Agency sensor at Newby Bridge, where the lake flows out. The build already reads it.
+- **The page says how close it came** (**new**). Against UK Centre for Ecology & Hydrology samples on the same days, April 2017
+  to November 2023, the sensor's daily average was within 1.19 °C in the south basin (123 days) and 1.45 °C in the north (118
+  days), 9 days in 10. The page rounds these to 1.2 and 1.5.
+- **When the reading is over 24 hours old, the estimate returns.** The estimate and its log are unchanged. The reading is not
+  kept with a logged swim, because it was not taken at the swimming place.
+- **The five days keep the estimate and point to the reading** (**new**): "go by that first". The two can differ by a degree or two.

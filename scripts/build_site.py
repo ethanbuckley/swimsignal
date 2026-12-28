@@ -2600,7 +2600,7 @@ def attach_water_temperature(results: list[dict], fetch=None, relate=None, now=N
     (direction, km along the river), or None where the network does not join the two or only one is
     tidal (water_temperature.river_relation); such a sensor is passed over for the next. Never an
     estimate: a spot with no sensor gets no `water_temp`, and lakes get none, since a river sensor is
-    not the lake's water. Returns how many spots got one; nothing here can stop a build."""
+    not the lake's water, except Windermere, where the sensor at the outflow was checked (lake_outflow.py). Returns how many spots got one; nothing here can stop a build."""
     from dipcast.ingest.water_temperature import fetch_sensors, river_relation, sensors_on_river
     try:
         sensors = (fetch or fetch_sensors)(now)
@@ -2633,6 +2633,8 @@ def attach_water_temperature(results: list[dict], fetch=None, relate=None, now=N
                            "station_id": s.station_id, "url": s.url, "distance_km": round(km, 1),
                            "direction": rel[0], "river_km": rel[1]}
         n += 1
+    from dipcast import lake_outflow   # Windermere's sensor is one of those just read: no request of its own
+    log.info("water temperature: %d Windermere places show the sensor where the lake flows out", lake_outflow.attach(results, sensors))
     log.info("water temperature: %d of %d river spots have an EA sensor on their river within %.0f km "
              "(%d sensors read in the last day)", n, len(rivers), max_km, len(sensors))
     return n
@@ -3378,6 +3380,8 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
         e, w = r.get("water_temp_est"), r.get("water_temp")
         if not e:
             continue
+        if (w or {}).get("close"):   # Windermere's outflow (lake_outflow.py): not at the place, so not in this log
+            w = None
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
