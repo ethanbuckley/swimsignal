@@ -10928,6 +10928,17 @@ on those pages only, the 96 px thumbnail in today's conditions, which was too sm
 LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
 [LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).
 
+## A seaside town's own beaches come first, and Plan finds Scottish towns (25 December 2026)
+
+Walked through as first-time visitors. Forty seaside towns were typed on Home. At Margate, Poole, Tynemouth, Southend and Morecambe the
+town's own beaches were one to three phone screens down, under river places miles away. Plan found no Edinburgh, Glasgow or Inverness.
+
+- **A beach found by the town's name counts as near when Home puts the nearer kind first** (**already decided**: "The waters go above
+  the forecast places near a town when one of them is the nearer"). It had no distance, so where every near beach carried the name
+  the rule could not hold.
+- **Plan's start reads Scotland's towns too** (**new**), from the file the wider search already uses, once something is typed there.
+  They sit among England's and Wales's by size. A name used in both says ", Scotland".
+
 ## A drawn map under Around here (27 December 2026)
 
 "Around here" on a place's page was plain distance rings, which say nothing about where the water or the streets are.
