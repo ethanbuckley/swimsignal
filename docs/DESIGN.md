@@ -11034,3 +11034,17 @@ find a place and the data pages, and links a page only when the build has it. It
 request. With the switch on: Discover is in the header and the phone's bar, and Home has a Guides block under its
 first photographs. In the prose pages' phone bar Discover takes About's place, which changes "About in place of
 More" (8 December 2026); About stays on Home's header, in the header from 960 px and in every foot.
+
+## Windermere's reading (28 December 2026)
+
+Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `tests/test_lake_outflow.py`,
+`tests/site_lake_outflow.test.cjs`.
+
+- **Six Windermere places show a reading in place of the estimate** (**reversing**, on this one lake, "lakes have no sensor
+  in the water"). It is the Environment Agency sensor at Newby Bridge, where the lake flows out. The build already reads it.
+- **The page says how close it came** (**new**). Against UK Centre for Ecology & Hydrology samples on the same days, April 2017
+  to November 2023, the sensor's daily average was within 1.19 °C in the south basin (123 days) and 1.45 °C in the north (118
+  days), 9 days in 10. The page rounds these to 1.2 and 1.5.
+- **When the reading is over 24 hours old, the estimate returns.** The estimate and its log are unchanged. The reading is not
+  kept with a logged swim, because it was not taken at the swimming place.
+- **The five days keep the estimate and point to the reading** (**new**): "go by that first". The two can differ by a degree or two.
