@@ -594,27 +594,31 @@ function tileLine(s, kind, iso = null) {
   return (kind === 'spill' && by === 'spill' ? '' : `On its own: ${t} risk. `) + raiser;
 }
 // ------------------------------------------------------------------------------ when it clears
-// "When will it clear?": forecast.py's now.clears_at, the time right now's raised level should be back
-// to low if no new spill starts (transport.clear_time: the spills running now stop now, and each
-// spill's water passes the spot and dies off). Said as a clock time in
-// UK time on the Right now tile and in the alerts (scripts/alerts.js writes it as `clears`): "The
-// spills upstream should have passed and died off by Saturday 22:47." Only while right now is raised
-// (moderate or worse, and known: nowSpill), and never a time already past (an old page, a late alert).
-// The page's "where the risk comes from" says the same time as a part of the day, with its reason.
-const UK_CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-// "Saturday 22:47", the weekday even when it is today or tomorrow: an alert or a page read after midnight
-// would make "tomorrow" wrong (the forecast's today, as in readerDay), and the weekday never is.
-function clockWords(iso) {
-  const p = Object.fromEntries(UK_CLOCK.formatToParts(new Date(iso)).map(x => [x.type, x.value]));
-  return `${p.weekday} ${p.hour}:${p.minute}`;
-}
+// "When will it clear?": not known, and the page says so. Until 25 December 2026 it gave forecast.py's now.clears_at as a
+// clock time ("should have passed and died off by Saturday 22:47"). Three things under that time do not hold it up:
+//  - it moves water at 0.2 m/s on every river, a fitted setting. Measured, the speed could be anywhere from 0.13 to 1.42 m/s
+//    (docs/ARRIVAL-TIME-SONDE-CHECK-2026-11.md: "consistent with 0.2 m/s, not measured");
+//  - it is when the modelled risk falls under the low cut, not when bacteria are gone: 90% take 72 hours to die (T90_HOURS);
+//  - a spill still running was taken to stop now. At a typical hour in 2024, 61% were still running 6 hours later.
+// now.clears_at stays in the data, and still keeps a later low day from being offered before it (backToLow; preview/model.js,
+// clearsDay). Said on the place's page and in the alerts (scripts/alerts.js writes it as `clears`), only while right now is
+// raised (moderate or worse, and known: nowSpill) and the model has that water still to pass.
 function clearWords(s, nowMs = Date.now()) {
   const n = (s && s.now) || {};
   if (!n.clears_at || rank(nowSpill(s)) < 1 || !(Date.parse(n.clears_at) > nowMs)) return '';
-  const k = n.discharging_upstream || 0, one = k + (n.recent_upstream || 0) <= 1;
-  const by = `should have passed and died off by ${clockWords(n.clears_at)}`;
-  if (!k) return `The spill${one ? '' : 's'} upstream ${by}.`;
-  return `If ${k === 1 ? 'the overflow discharging upstream stops' : `the ${k} overflows discharging upstream stop`} now, ${k === 1 && one ? 'its spill' : `the spill${one ? '' : 's'}`} ${by}.`;
+  const one = (n.discharging_upstream || 0) + (n.recent_upstream || 0) + (n.lost_upstream || 0) <= 1;
+  return `It is not known when the water from the spill${one ? '' : 's'} upstream will have passed here.`;
+}
+// The spills right now's level counts that were given a start and no end (transport.lost_spill), most often because the
+// monitor went offline while discharging. Counted from when each was last known to be running, as any other spill, so
+// they are said apart from the spills that ended. Empty where there is none.
+// noEndWords: the same said of one overflow (`no_end_since`, forecast.lost_since), after its status; `when` words the time.
+const noEndWords = (c, when) => { const began = !c.no_end_since || c.status === 1 || (c.status === -3 && c.last_status === 1) ? '' : when(c.no_end_since);
+  return !began ? '' : c.status === -1 ? `. It went offline during a spill that began ${began}` : `. No end was given for the spill that began ${began}`; };
+function lostWords(s) {
+  const n = ((s && s.now) || {}).lost_upstream || 0;
+  return !n ? '' : n === 1 ? '1 spill upstream has no reported end, so it may have run on unseen. It still counts here.'
+    : `${n} spills upstream have no reported end, so they may have run on unseen. They still count here.`;
 }
 // ------------------------------------------------------------------------------ how old the rain is
 // forecast.py's assumptions.rain_issued_at and rain_age_h: when the oldest rain forecast behind the spot
@@ -641,7 +645,7 @@ function rainAgeLine(s) {
 // (a water rated poor never is).
 // Not a day before the water from right now's spills has passed (clears_at, in UK time): Swale above Richmond
 // Falls, 5 Nov 2026, said "Back to low risk tomorrow" beside "should have passed and died off by Saturday
-// 13:02", since only today carries right now's level (risk). Then the clearing time is said instead.
+// 13:02", since only today carries right now's level (risk). Then clearWords is said instead.
 function backToLow(s, nowMs = Date.now()) {
   if (!daily(s)) return '';
   const ls = s.days.slice(0, 5).map(x => ({ x, l: hasData(x) ? risk(s, x).level : null }));
@@ -993,7 +997,7 @@ function shoreSaid(w, shore, short = false) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clockWords, clearWords, RAIN_OLD_H, rainAgeLine, backToLow,
+  module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
     ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,

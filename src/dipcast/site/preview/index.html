@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="preview/waterline.css">
 <link rel="stylesheet" href="preview/hours.css">
 <link rel="stylesheet" href="preview/lakewind.css">
+<link rel="stylesheet" href="preview/space.css">
 <link rel="stylesheet" href="preview/howtoday.css">
 <link rel="stylesheet" href="preview/marks.css">
 <link rel="stylesheet" href="preview/returning.css">
@@ -38,6 +39,20 @@
 <a class="skip" href="#main">Skip to the forecast</a>
 <div id="app"><header class="bar"><a class="brand" href="preview/">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>Where do you swim?</h1><p class="lede">Reading the forecast…</p></section></main></div>
 <p id="said" class="sr" role="status" aria-live="polite"></p>
+<!-- A built page is readable seconds before its scripts are in. A button pressed in that time is kept here and pressed again
+     once the page works (app.js, pressAgain). An address for another view (Plan, Map, Saved) does not show Home first. -->
+<script>window.PVEarly = (function (d) {
+  var E = { press: null, on: true }, app = d.getElementById('app');
+  if (/[?&]view=(plan|map|saved)\b/.test(location.search)) d.documentElement.classList.add('pv-opening');
+  app.addEventListener('click', function (e) {
+    if (!E.on || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
+    var b = e.target.closest('button, a[href^="#"]'); if (!b) return;
+    if (b.tagName === 'A') e.preventDefault();
+    if (E.press) E.press.el.removeAttribute('aria-busy');
+    b.setAttribute('aria-busy', 'true'); E.press = { el: b };
+  }, true);
+  return E;
+})(document);</script>
 <noscript><p class="noscript">This preview needs JavaScript to read the forecast. <a href="./">The current SwimSignal</a> shows each place without it.</p></noscript>
 <!-- The level's rules and the official advice's reviewed words: the live site's own copies, so the two can never disagree. -->
 <script src="levels.js"></script>
@@ -94,6 +109,7 @@
 <!-- The conditions by the hour on a place's page (docs/HOURLY-CONDITIONS-2026-12.md). -->
 <script src="preview/hours.js"></script>
 <script src="preview/lakewind.js"></script>
+<script src="preview/space.js"></script>
 <!-- One swim from start to finish: its hour, and places side by side (docs/SWIM-JOURNEY-2026-12.md). -->
 <script src="preview/journey.js"></script>
 <!-- "Where should I swim this weekend?" (docs/WEEKEND-2026-12.md). -->

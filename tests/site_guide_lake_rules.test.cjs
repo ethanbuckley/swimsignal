@@ -14,7 +14,10 @@ test('no boats or boards where the authority says so', () => {
 });
 test('a permit where one is needed', () => {
   for (const id of ['bassenthwaite', 'buttermere', 'crummock-water', 'loweswater']) assert.match(read(id), /permit/, id);
-  assert.match(read('loweswater'), /under 4 m are allowed on Loweswater with a permit/);
+  assert.match(read('loweswater'), /under 4 m need a permit on Loweswater/);
+  // The National Trust says permits are suspended (its page, 21 October 2026), so no page may say where to buy one.
+  for (const id of ['buttermere', 'crummock-water']) assert.match(read(id), /boating permits are suspended/, id);
+  for (const id of ['buttermere', 'crummock-water', 'loweswater']) assert.doesNotMatch(read(id), /permits are sold|sold as day permits/, id);
 });
 test('Derwentwater says both pages, and that they differ', () => {
   for (const id of ['bw-ukd1101-45800', 'derwent-water-calfclose']) {

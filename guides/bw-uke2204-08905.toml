@@ -3,6 +3,16 @@
 checked = 2026-10-03
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "Warning signs were put up at Richmond Falls in July 2026. The council's page warns of strong currents and rocks under the water. The bathing site is above the falls."
+danger = "North Yorkshire Council warns of strong currents and hidden rocks at the falls below."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
+source_name = "North Yorkshire Council"
+source_date = "2026-08"
+
 [[fact]]
 topic = "path"
 text = "The bathing site lies below the Fosse car park and above the series of waterfalls known as Richmond Falls, on the western side of Richmond."

@@ -167,7 +167,7 @@ function createSearch(data = {}) {
   postcodes = data.postcodes || null;
 
   const result = (x, extra = {}) => ({ key: x.key, type: x.type, id: x.id, name: x.name, kind: x.kind, lat: x.lat, lon: x.lon,
-    group: x.group || '', area: x.area || '', capability: x.kind === 'venue' ? 'Paid venue, no forecast' : CAPABILITY[x.type], ...extra });
+    group: x.group || '', area: x.area || '', capability: x.kind === 'venue' ? 'Paid venue, no forecast' : x.kind === 'place' ? 'Not checked, no forecast' : CAPABILITY[x.type], ...extra });
 
   function postcodeAt(q) {
     const m = /^\s*([a-z]{1,2}\d[a-z\d]?)(?:\s*(\d)([a-z]{2})?)?\s*$/i.exec(q);

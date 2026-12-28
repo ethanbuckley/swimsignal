@@ -218,7 +218,7 @@ def gauge_measures(results: list[dict]) -> dict[str, str]:
     for r in results:
         rs = r.get("river_state") or {}
         ref = ref_of(rs.get("measure"))
-        if ref in gs and rs.get("measure"):
+        if ref in gs and rs.get("measure") and not rs.get("kept"):   # kept: the EA did not answer this build
             out.setdefault(ref, rs["measure"])
     return out
 

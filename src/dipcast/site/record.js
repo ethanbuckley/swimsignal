@@ -221,9 +221,11 @@ const Record = (() => {
       const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
       // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
       // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
+      // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
       // A build before the field: words true of both.
       const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
-        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.'}[s.flood_alerts_search]
+        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
+        outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
         || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
       add('Flood alerts', fl.length ? [...fl.map(f => `${esc(f.severity)} in force here: ${esc(f.area)}.`), others].filter(Boolean).join(' ') + ' A separate hazard, not part of the pollution level.'
         : rest ? others : none,

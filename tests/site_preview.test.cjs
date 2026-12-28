@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/swimwindow.js', 'preview/weekend.js', 'preview/bestwindow.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/space.js', 'preview/journey.js', 'preview/swimwindow.js', 'preview/weekend.js', 'preview/bestwindow.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -223,7 +223,7 @@ test('search finds bathing waters outside the forecast by name, and shows them w
   // The page lists them as plain links under their own heading: no level word, no level class.
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8');
   const block = src.slice(src.indexOf('const outside ='), src.indexOf('// A postcode that is not in the file'));
-  assert.match(block, /Bathing waters SwimSignal does not forecast/);
+  assert.match(block, /Bathing waters with no pollution forecast/);
   assert.match(block, /href="water\/\$\{encodeURIComponent\(w\.id\)\}\/"/);
   assert.doesNotMatch(block, /placeRow|rows\(|cls\(|low risk|high risk/i);
 });
@@ -1176,7 +1176,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => w\[5\] !== 'venue'\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => !P\.isExtra\(w\)\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1422,7 +1422,7 @@ test('on a phone a place\'s sections are headings that open, each with a line th
 test('searched on a phone, the home page gives its room to the field and the results', () => {
   assert.match(JS, /if \(e\.target\.id === 'q' && main\) \{ if \(!main\.classList\.contains\('searching'\)\) countAction\('search'\); main\.classList\.add\('searching'\); \}/);
   assert.match(JS, /fieldToTop\(e\.target\); setTimeout\(\(\) => \{ if \(document\.activeElement === e\.target\) fieldToTop\(e\.target\); \}, 400\);/, 'moved again once the keyboard has settled');
-  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) main\.classList\.remove\('searching'\);/, 'left empty, the opening comes back');
+  assert.match(JS, /if \(main && q && !q\.value && document\.activeElement !== q\) \{ main\.classList\.remove\('searching'\); if \(homeKept\) draw\(\); \}/, 'left empty, the opening comes back');
   assert.match(JS, /if \(main\) main\.classList\.toggle\('has-q', !!v\);/);
   const at = CSS.indexOf('.home.searching .opening > h1'), phone = CSS.lastIndexOf('@media (max-width: 619px) {', at);
   assert.ok(at > 0 && phone > 0 && !CSS.slice(phone, at).includes('}\n}'), 'only below 620 px');
@@ -1623,4 +1623,15 @@ test('a phone held sideways: the gutter clears the camera cut-out at every width
   assert.ok(set.length >= 6);
   for (const g of set) assert.match(g, /^--gutter: max\(\d+px, env\(safe-area-inset-left\), env\(safe-area-inset-right\)\)$/);
   assert.match(all, /\.nx-float, html\.nx \.nx-msheet[^{]*\{ margin-left: env\(safe-area-inset-left\); margin-right: env\(safe-area-inset-right\); \}/);
+});
+
+test('a free swimming place with no official test says so in every list, and is never counted as a bathing water', () => {
+  const venue = ['A Quarry', 'venue-a', 'England', 51, -1, 'venue', 0], place = ['A Tidal Pool', 'swim-a', 'England', 51.01, -1, 'place', 0], beach = ['A Bay', 'b', 'England', 51.02, -1, 'sea', 0];
+  const near = rows => M.watersNear(rows, {lat: 51, lon: -1});
+  assert.deepEqual(near([venue, place, beach]).map(w => w.where), ['Paid venue, England', 'Not checked, England', 'England']);
+  assert.equal(M.hasVenue(near([beach])), false); assert.equal(M.hasVenue(near([place, beach])), true);
+  assert.equal(M.extraWord(near([venue, beach])), 'venues'); assert.equal(M.extraWord(near([venue, place])), 'other places');
+  assert.match(M.extraPage(near([venue])), /^A paid venue's page/); assert.match(M.extraPage(near([place])), /^The other pages/);
+  assert.deepEqual([venue, place, beach].filter(M.isExtra).length, 2);
+  assert.match(JS, /w\[5\] === 'place' \? 'Swimming place'/); assert.doesNotMatch(JS, /w\[5\] === 'venue' \? ' · not forecast/);
 });

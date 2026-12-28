@@ -12,7 +12,8 @@ back to the start of the latest season's year. The list of waters (757 KB) chang
 year and is read once a day; the samples at most every three hours; the restrictions on every build.
 Each part, once read, is kept in the cache. If the EPA does not answer, the kept part is shown with
 its date, for a limited time, and restrictions are never shown from a kept copy: a restriction can
-be lifted or added at any time, so the page says they could not be checked.
+be lifted or added at any time, so the page says they could not be checked, and since when. With no
+kept list the committed one (SAVED) is used.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ CREDIT = ("Contains bathing water data from the Environmental Protection Agency 
 PAGE_URL = "https://www.beaches.ie/find-a-beach/#/beach/{}"   # the EPA's own page for each water
 HOME = "https://www.beaches.ie/"
 CACHE = config.CACHE / "ireland_epa.json"
+SAVED = Path(__file__).resolve().parents[2] / "data" / "research" / "ireland_waters.v1.json"
 ID = re.compile(r"[A-Za-z0-9_]{10,30}\Z")   # "IESHBWL25_191a_0300" (Lough Derg) has a lower-case letter
 COUNT = re.compile(r"([<>]?)(\d+(?:\.\d+)?)\Z")
 RATINGS = {"Excellent Quality": "Excellent", "Good Quality": "Good", "Sufficient Quality": "Sufficient", "Poor Quality": "Poor"}
@@ -48,8 +50,9 @@ SAMPLE_WORDS = {"Excellent", "Good", "Sufficient", "Poor"}
 TYPES = {"Identified Beach": True, "Non-Identified Beach": False}
 PER_PAGE = 1000          # the API takes per_page up to at least 5,000 (checked 4 Oct 2026)
 MAX_PAGES = 4            # in season, 2026 was about 2,200 rows: the last three pages reach back into 2025
-LOCATIONS_TTL_S, LOCATIONS_KEEP_S = 86400, 30 * 86400
+LOCATIONS_TTL_S, LOCATIONS_KEEP_S = 86400, 168 * 86400   # 30 days until 25 Dec 2026; from the list of 14 Dec 2026, to 31 May 2027
 SAMPLES_TTL_S, SAMPLES_KEEP_S = 3 * 3600, 3 * 86400
+RESTRICTIONS_OLD_S = 86400   # restrictions unread for longer: the page gives the date they were last read
 OLD_DAYS = 30            # a sample older than this says so
 # A water's kind, for its water temperature (#492). The EPA's code says it for the designated waters, its seventh
 # letter C (coastal), T (transitional: an estuary), L (lake) or R (river), as in IEWEBWC010_0000_0040 (`kind_from`
@@ -260,7 +263,8 @@ def _part(kept: dict, name: str, now: datetime, ttl: float, keep: float, read):
     return None, "unavailable", error
 
 
-def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache: Path | None = None) -> dict:
+def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache: Path | None = None,
+          saved: Path = SAVED) -> dict:
     """The Republic's list for the build. `state` is "live" when every part is current, "partial"
     when one was kept from an earlier build or could not be read, and "unavailable" when there is
     no list. Never raises."""
@@ -269,6 +273,8 @@ def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache
     own = client is None
     client = client or httpx.Client(headers={"User-Agent": config.USER_AGENT}, follow_redirects=False)
     kept = _load(cache)
+    if not kept.get("locations"):
+        kept = {**kept, **({"locations": copy} if (copy := _load(saved)).get("sites") else {})}
     errors = []
     try:
         def read_locations():
@@ -297,7 +303,8 @@ def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache
             except Exception as e:  # noqa: BLE001
                 e3 = f"HTTP {e.response.status_code}" if isinstance(e, httpx.HTTPStatusError) else type(e).__name__
         errors = [f"{n}: {e}" for n, e in (("locations", e1), ("samples", e2), ("alerts", e3)) if e]
-        to_keep = {k: v for k, v in (("locations", locations), ("samples", samples)) if v}
+        read_at = alerts["fetched_at"] if alerts else kept.get("alerts_read_at") or (locations or {}).get("fetched_at")
+        to_keep = {k: v for k, v in (("locations", locations), ("samples", samples), ("alerts_read_at", read_at)) if v}
         if to_keep and to_keep != {k: kept.get(k) for k in to_keep}:
             try:
                 cache.parent.mkdir(parents=True, exist_ok=True)
@@ -321,7 +328,7 @@ def fetch(now: datetime | None = None, client: httpx.Client | None = None, cache
     return {**snap, "state": state, "sites": sites,
             "locations": {"state": loc_state, "fetched_at": locations["fetched_at"]},
             "samples": {"state": smp_state, **({"fetched_at": samples["fetched_at"], "season": samples.get("season")} if samples else {})},
-            "alerts": {"state": alr_state, **({"fetched_at": alerts["fetched_at"]} if alerts else {})},
+            "alerts": {"state": alr_state, **({"fetched_at": alerts["fetched_at"]} if alerts else {"last_read": read_at})},
             **({"error": "; ".join(errors)} if errors else {})}
 
 
@@ -397,6 +404,9 @@ def restrictions_note(snapshot: dict, names: list[str] | None = None) -> str:
     with HTML in it."""
     alerts = snapshot.get("alerts") or {}
     if alerts.get("state") != "ok":
+        if (last := alerts.get("last_read")) and _age(last, instant(snapshot["fetched_at"])) > RESTRICTIONS_OLD_S:
+            return (f'SwimSignal has not been able to read the EPA\'s list of restrictions since {day(str(instant(last).astimezone(TZ).date()))}, '
+                    f'so one may be in force that is not shown here. Check <a href="{HOME}">beaches.ie</a> before you swim.')
         return (f'The EPA\'s list of restrictions could not be read for this build. Check '
                 f'<a href="{HOME}">beaches.ie</a> before you swim.')
     if names is None:

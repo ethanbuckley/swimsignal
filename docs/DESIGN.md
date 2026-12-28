@@ -1515,6 +1515,11 @@ the line says it in full.
   `src/dipcast/signs.py`), the short address, the caveat in bold under a hairline, and one line of
   credit. It gives no level: printed, a level is out of date within hours. It has no script, and asks
   search engines to leave it out.
+- **Where a place has no forecast (25 December 2026; corrects the sign).** The trace finds no monitored overflow upstream of
+  36 of the 144 places, so they have no five-day forecast. Their signs promised one. They now say that there is none and
+  why, then "Other risks apply", since "none found" alone reads as clean water. The same words were corrected in
+  the every-spot page, the page-not-found page, a place's data for search engines and an official water's page (Loch
+  Morlich). The rule is one function, `spill_forecast.none_here`.
 - **The live sign**, `embed.html?spot=<id>&screen`, is the embed's card in two columns on the paper: the
   answer and the caveat on the left, the five days on the right, the QR code and address at the bottom
   left, when it last checked at the bottom right. It asks for the forecast every 20 minutes and redraws
@@ -10338,6 +10343,11 @@ was read again: 14 listed places have such words. None had an official pollution
   lake". The page listed it with a forecast and no word of that. Its heading is "Swimming is not allowed here", because the
   Peak District's "without a sign that allows it" is not the Trust's rule (`title` in `local_advice.py`).
 
+- **Eight more added** (25 December 2026), after a check of all 144 places. Houghton Mill (National Trust) and Ironbridge
+  (Telford & Wrekin Council) are named by the source. Tonbridge rests on the Environment Agency's 2013 Medway guide. Lechlade,
+  Buscot Weir, Clifton Hampden, Henley and Hurley rest on its 2022 advice for the whole Thames, so each notice gives the year.
+  The Thames places that are official bathing waters have no such notice.
+
 Not covered: a place whose guide says nothing because nobody has found the rule, and signs on site, which nobody has checked.
 
 ## Every page read and used (22 December 2026)
@@ -10524,6 +10534,11 @@ Tests: `tests/test_water_dates.py`, `tests/site_water_dates.test.cjs`.
   an estimate. A river place with the sensor's "for the time of year" tile keeps that alone. Samples are taken in
   working hours near the surface, so the range leans warm. The range is a smooth curve through the year, and 80% of the
   samples it was made from fall inside it.
+- **An estimate above that range says so** (**new**, 25 December 2026): "Today's estimate is above that. On past days like
+  this, the water was mostly colder than the estimate." October to April, for today's estimate only, never beside a reading.
+  The winter estimate follows a week of air, and water warms more slowly than that in a mild week. The estimate is unchanged.
+- **Today's estimate is "typically within 2 °C", not "give or take"** (**reversing**, in the five days' water row). "Give or
+  take" is kept for the days ahead, where it means 9 times in 10.
 
 
 ## Every drawing gives its figures (23 December 2026)
@@ -10736,12 +10751,317 @@ Ethan's choice: list paid open-water lakes and quarries, not lidos or pools. `sr
 - **No prices.** They change. No photos: none is held that may be used.
 - Adding a venue: add an entry to `venues.json` with the day its page was read. Read it again each season.
 
+## Free swimming places at the sea (25 December 2026)
+
+Tidal pools and beaches that no agency tests, where a council, landowner, operator or the RNLI says people swim.
+`src/dipcast/swim_places.py`, facts in `data/raw/swim_places.json`. The paid venues' tiles, address, map ring and search.
+
+- **What to know first comes first** (**new**): one or two wide tiles, for a dated notice and for the
+  place's own warning ("Swim at low tide").
+- **"Lifeguards: Not stated"** (**new**) where the page read does not mention them. It never says there are none.
+- **"Water quality: Not checked"**, as on the venues' pages, then a link to the nearest official bathing water, which says its results are not
+  for this place.
+- The operator's own words "safe" and "sheltered" are left out.
+- Most map positions are OpenStreetMap's, so the file is kept apart from our own data and each page carries the credit.
+- Adding a place: the page must name it and say people swim there. Take a notice out once the council drops it.
+
+## A risk says what it is of, and a phone names its rows (25 December 2026)
+
+Found by opening the live site as a first visitor would, on a phone.
+
+- **Home's cards say "Low risk of sewage pollution"** (**new**). "Low risk" alone, under a photograph on the first page,
+  could be read as "safe to swim". On a phone, the short rows of saved places leave it out: the first card has it.
+- **One line under the places a search finds** (**new**): "Each risk is the forecast for sewage pollution, not a safety
+  check." The words are **already decided**: the lists of low-risk days carry the same line.
+- **On a phone the five days name their last two rows, "Water, est." and "River level"** (**new**), inside the first
+  column. The row names had been left off phones, so a river level of "High" stood alone under a pollution level of
+  "Moderate". The table is 28 px taller where both rows show.
+
+## The first seconds on a slow phone (25 December 2026)
+
+Measured in Chrome slowed to a cheap phone on a weak signal: a built page is readable in 1 to 2 seconds and answers a press
+after 5 to 6. In between, a press did nothing and words typed in Home's search were wiped.
+
+- **A button pressed early is kept and pressed again once the page works** (**new**). It fades meanwhile. Only the last
+  press is kept. Save keeps its own way (**already decided**, 21 December), so it never takes a place off.
+- **Home's search keeps the words, the keyboard and the place on screen** (**new**): while the field is in use the built
+  Home stays and only the results are filled in. Home is drawn afresh once the field is left empty.
+- **A link to Plan, the map or Saved says "Opening…"** (**new**), where it had shown Home first.
+
+## No time for spill water to clear (25 December 2026)
+
+- **"It is not known when the water from the spills upstream will have passed here"** (**reversing**), on a place's page and
+  in the alerts. It had said "should have passed and died off by Saturday 15:18", a choice of 16 October
+  (`docs/REVIEW-2026-10-16.md`, G7). The time rests on one river speed that has not been measured, "died off" overstates
+  it (90% of bacteria take 72 hours in the model), and a spill still running was taken to stop at once
+  (`levels.js`, `clearWords`).
+- **The cards to share and "what changed" drop their clearing time too** (**reversing**).
+- **A later low day is still not offered before that time** (**already decided**). It only holds an offer back.
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
 nine English companies' 2024 records. The pages still said it had learned from United Utilities alone. **Reverses** the
 21 December wording of the evidence line and the 11 October wording of the warnings, only while the switch is on
 (`warning_table.live_status`); with it off the pages read as before.
+
+## A first visit from a phone: search, the sea and the headings (25 December 2026)
+
+Looked at as someone who has tapped a link. "Cornwall" found one beach, Seaton (Cornwall). "Kent" answered for Kentrigg in
+Cumbria, "Wales" for a village by Sheffield, "Hull" for Hullbridge in Essex and "Perth" for Perthy in Shropshire.
+
+- **A county, a country or a coast typed on Home is answered with a link to its beaches** (**new**), opened at that coast.
+  Where the name is also a town's (Cork, Swansea), the town's own answer follows it.
+- **The largest town of a name leads, by the map's list of towns** (**new**), and a place whose name only starts the same is
+  dropped once a town is typed in full. "Newcastle" is Newcastle upon Tyne first. A county with no answer says nothing was
+  found, not a village. Of the 3,673 names on that list, 266 were answered with a place over 25 km away before, and 8 after.
+- **"Bathing waters with no pollution forecast"** (**reversing** "Bathing waters SwimSignal does not forecast"): the rows
+  under it give a wave forecast.
+- **A tap on the open sea, over 60 km from anything listed, no longer zooms the map in on blank water** (**new**). It says
+  "Nothing is listed near there."
+- **"The level here is the same every day" goes where there is no level** (**new**), as at Buttermere.
+- **About's opening says there are beach pages, and that they get no pollution forecast** (**new**).
+
+## River levels stay when the Environment Agency refuses one update (25 December 2026)
+
+At 18:23 on 25 December the Agency answered HTTP 429 ("too many requests") to the build, and every place in England lost its
+river level. Why it refused is not known.
+
+- **The last good reading stays for up to 6 hours, with its own time** (**new**). The row already prints when a reading was
+  taken and how long ago (**already decided**), so no word on the page changes. After 6 hours the row goes, as before.
+- **A kept reading never makes "rising fast"** (**new**), and the build asks the Agency for nothing more about that gauge.
+- **After a 429 the build waits a minute before its one second try** (**new**), or as long as the Agency asks, up to 90 seconds.
+- **Flood warnings are never shown from a kept copy** (**already decided**, unchanged): the page says they were not checked.
+
+## The national flood list stands in for a place's own search (25 December 2026)
+
+In the 20:24 update on 25 December the Environment Agency gave its national list but left 48 of 144 places' own searches
+unanswered, so those pages said "not checked" while the list held 14 alerts in force.
+
+- **A place whose search goes unanswered is checked against the national list and the outline of each area on it** (**new**).
+  The rule for which alert applies is the same (**already decided**), so the page's words do not change.
+- **If any area in force has no outline, the place stays "not checked"** (**new**): that area could be the place's own.
+- **The record says "None of the flood alerts or warnings the Environment Agency listed as in force was for an area within
+  10 km"** (**new**) where that check found none, since the Agency's own 10 km search was not the source.
+
+## A flood check that failed says so (25 December 2026)
+
+The redesign's place page never carried over the quiet line of 16 October ("River high and flood alerts"), so a check the
+Environment Agency did not answer looked the same as no warning in force.
+
+- **"Flood warnings not checked for this forecast. See the Environment Agency."** (**already decided**, restored) under the
+  figures in "In the water", in the muted size, on every day's view. Never in the answer, where in bold it read like a
+  hazard. The row for an alert that could not be matched to the place comes back with it.
+- **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
+  service covers England, so its empty answer there says nothing.
+
+## Irish pages stay when the EPA does not answer, and say since when (25 December 2026)
+
+The Environmental Protection Agency has refused the build (HTTP 403) since 14 December. The pages of all 243 waters would have
+been removed on 13 January, 30 days after the list was last read.
+
+- **The pages stay to 31 May 2027** (**new**), the day before the next bathing season, on the list of 14 December. The places
+  do not move, and the ratings carry their year. A copy of the list is committed, so a build that lost its cache keeps them too.
+- **"SwimSignal has not been able to read the EPA's list of restrictions since 14 Dec 2026, so one may be in force that is not
+  shown here. Check beaches.ie before you swim."** (**new**) once a day has passed without them. One missed build keeps the
+  older sentence, "could not be read for this build".
+- **Restrictions are never shown from a kept copy** (**already decided**, unchanged).
+
+## Plan leaves out waters closed to paddlers, and lists say when a beach is rated Poor (25 December 2026)
+
+Walked through as a first-time paddleboarder and a parent. Plan with Paddleboard chosen, from Grasmere, put Rydal Water first, where
+boards are not allowed. Scarborough's South Bay was listed in search with its waves and no word that it is rated Poor.
+
+- **With Kayak or canoe, or Paddleboard, chosen, Plan never suggests a place where they are not allowed, where permits are suspended,
+  or where the owner does not encourage them** (**already decided**, `dayplan.js`; the redesign had not carried it over. It read the words of one
+  fact). It is a mark on the guide's own fact now, `no_paddling = true`: Rydal Water, Brothers Water, Farleigh Hungerford and Colwick
+  (not allowed), Buttermere and Crummock Water (suspended), Loweswater (not encouraged).
+- **Those within reach are listed apart, "Boats and boards not allowed or not encouraged", with the guide's words and whose they
+  are** (**new**, in the form of "Swimming advised against or not permitted"). One picked by the reader stays, with the rule on it. None is
+  given as a finish downstream. "Every place within reach" says it on the row. A swimmer's plan does not change.
+- **The first suggestion and plan B give the rule for boats and boards, or say SwimSignal has not found it** (**already decided** for
+  the older list, `outingActLine`: "no guide is not a no"). With Rydal Water gone, Grasmere's first suggestion can be Elter Water,
+  where no rule is known, and saying nothing would read as a yes.
+- **"Rated Poor in 2026" is on every row that names such a water** (**new**): search, Plan, Saved, near a place, and the Beaches page.
+  Plain ink, before the waves, no colour and no order (**already decided**, "A beach rated Poor says what that means"). The advice
+  against bathing that goes with the rating stays on the water's own page, with its dates.
+
+## Plan does not suggest a place that is closed for winter (25 December 2026)
+
+On Christmas Day, Plan's first suggestion from Hyde Park was The Serpentine, where the last public swim of 2026 was on 24 September.
+From Hampstead it was the Mixed Pond, open April to October.
+
+- **A place is never suggested on a day its guide says it is closed to swimmers** (**new**). Six guides give a season: the Mixed Pond,
+  The Serpentine, Cotswold Country Park, Farleigh Hungerford and both Rutland Water places. The days sit on the guide's own fact.
+  Cotswold Country Park and Rutland's Sykes Lane give no opening day for 2027, so they stay out until the guide is changed.
+- **It is listed apart, "Closed to swimmers on this day", with the guide's words and whose they are** (**new**, in the form of the
+  lists for advice and for boats). One the reader picked stays, with the words on it. The full list says it on the row.
+- **In season, the suggestion carries the same words** (**new**). The guide is the only source.
+- **A place open only to some, or only for sessions, is suggested with that said** (**new**): Henleaze Lake, Colwick, Farleigh Hungerford
+  and the Ladies' and Men's Ponds.
+- Search, the map and a place's own page do not change. The guide's words are on the page already.
+
+## Warleigh Weir carries the warning of those who manage it (25 December 2026)
+
+Plan suggested Warleigh Weir first from Bath, while the Warleigh Weir Project's words were in a closed section near the foot of the page.
+
+- **The project's warning stands above the forecast, as local advice** (**new** for this place; the notice itself is **already decided**,
+  "Where someone says not to swim (22 December 2026)"). It is a warning, not a ban, and the notice says so.
+- Plan, today's suggestions and automatic posts leave the place out, as for every place with such a notice.
+- **About opens on Grantchester Meadows** (**reversing** "About on the wide frame", 5 December 2026, which chose Warleigh Weir). An
+  example with no warning on it would hide the one its own page now carries. A test keeps such a place out of that slot.
+
+## Dangers in the water stand above the forecast (26 December 2026)
+
+Warnings at some places sat under "The place", where a phone reader had to open it to see them.
+
+- **One short line, "Danger in the water", stands above the level, with its source linked** (**new**). It takes the slot and the look of
+  a notice from a council or owner. Where a place has both, they share it: the advice first, then the danger.
+- **It changes nothing else** (**new**). A named danger is not advice or a rule, so the level, Plan, search and the map are as they were.
+  The notice does not say "follow this".
+- **No page mentions a death** (**new**, Ethan, 26 December 2026). Three guides did (PR 1259), as did two older ones. Each now says
+  what its source says is dangerous. A test holds this.
+- The line is written on the guide's own fact (`danger`, guides/README.md). Where a source speaks of lakes or lochs in general and
+  not of the place, the fact says so. Eight places have one. A place without one has not been shown to be safe.
+
+## A link to a live webcam (26 December 2026)
+
+Behind `DIPCAST_WEBCAMS`, off: [WEBCAMS-2026-12.md](WEBCAMS-2026-12.md).
+
+- **A "Live webcam" row, first under "In the water", at 24 places** (**new**). It names who has the camera, what it shows and
+  the day it last worked. On a lake or river it is on today's page only.
+- **A link only** (**already decided**, rule 8): no picture or player of anyone else's on our pages.
+- **"No picture" after one failed check, and no row after two or after 21 days without a check** (**new**).
+- **"It cannot show pollution"** stands beside every link (**new**), so a clear picture is not read as clean water.
+
+## A lake's year from space (26 December 2026, off until switched on)
+
+The satellite picture on a lake's page becomes a main feature. **New:** a "From space" section above "In the
+water": one wide picture with the place ringed, the clear pictures of the last twelve months, full screen. **Reverses**,
+on those pages only, the 96 px thumbnail in today's conditions, which was too small to read. The pictures stay what
+LAKE-SATVIEW made them: a picture of a day, never a measurement or a word about the water. Record:
+[LAKE-SPACE-2026-12](LAKE-SPACE-2026-12.md).
+
+## A seaside town's own beaches come first, and Plan finds Scottish towns (25 December 2026)
+
+Walked through as first-time visitors. Forty seaside towns were typed on Home. At Margate, Poole, Tynemouth, Southend and Morecambe the
+town's own beaches were one to three phone screens down, under river places miles away. Plan found no Edinburgh, Glasgow or Inverness.
+
+- **A beach found by the town's name counts as near when Home puts the nearer kind first** (**already decided**: "The waters go above
+  the forecast places near a town when one of them is the nearer"). It had no distance, so where every near beach carried the name
+  the rule could not hold.
+- **Plan's start reads Scotland's towns too** (**new**), from the file the wider search already uses, once something is typed there.
+  They sit among England's and Wales's by size. A name used in both says ", Scotland".
+
+## A drawn map under Around here (27 December 2026)
+
+"Around here" on a place's page was plain distance rings, which say nothing about where the water or the streets are.
+It now sits on a small map of the real ground: water, woods, parks, buildings, roads, paths, the railway, and the names
+of the water and main streets, kept quiet so the signs for the pub, toilets and so on stay the clearest thing.
+
+The maps are drawn once, by `scripts/make_around_maps.py`, into `data/raw/around_maps.json`. The build copies a place's
+map into its own file and `preview/app.js` draws it as SVG. No map service is called when a page is read, and there is
+no key or cost. A place's file grows by about 4 kB compressed, 8 kB at most. Without a map, or if the marked point has
+moved more than 25 m since the map was drawn, the page keeps the rings. Where the marked point is more than 40 m from
+its water, the dot is labelled "Marked point" and the text under the list says so.
+
+Not done: the maps are not updated when the ground changes, so rerun the script about once a year and when places are
+added. Not checked on a real phone or with a screen reader; the drawing is hidden from screen readers, and the list
+beside it carries the same places.
+
+## A spill whose monitor went offline still counts, and the page says so (25 December 2026)
+
+A monitor that went offline during a spill gave no end, so the spill left right now's level at the next build. At Devil's
+Bridge on 25 December that left the page on moderate where the site's own rule gives high (docs/OFFLINE-SPILLS-2026-12.md).
+
+- **It counts as ending when it was last known to be running, then for 48 hours after its water has passed** (**new** for these;
+  **already decided** for every other spill). It cannot hold a level up for as long as the monitor stays offline.
+- **"Monitor offline. It went offline during a spill that began 00:26 GMT on 25 Dec."** (**new**) on the overflow. If the
+  monitor is back: "Not discharging. No end was given for the spill that began ...".
+- **"1 spill upstream has no reported end, so it may have run on unseen. It still counts here."** (**new**) with the count of
+  overflows. It is not counted among the spills that ended or the monitors that report.
+- **River pages list a spill in the last 48 hours at a monitor that is offline now** (**new**); they left it out before.
+- **A beach's page counts it too, among the overflows that reported a spill, and says "reported a spill that began 12:05 on 25
+  Dec. When it stopped is not known"** (**new**). Meols said "None reported" on 25 December.
+
+## Choose where to swim (25 December 2026, off until Ethan switches it on)
+
+A full-screen map at `choose/` that starts from the question, not from the forecast: where from, which day, and what wind, waves,
+rain and pollution you would accept. Cards come nearest first. The switch is `DIPCAST_CHOOSE_MAP`; off, nothing of it is written or linked.
+
+- **It is a page of its own, and the Map button still opens Map** (**new**; the four tabs are **already decided**, "Four tabs on a
+  phone"). Only Map has the overflows, the live reports and a forecast for any point. One line on Home, Plan and Map leads to the new page.
+- **It makes no figure of its own** (**new**). `scripts/choose_map.cjs` reads the files the build has just written and takes the levels
+  from levels.js, so it asks no provider for anything. For all 144 listed places on every day shown, the levels, positions and places
+  left out were compared with Map's and Plan's, at eight times of day, and none differed. The first comparison did find a fault:
+  after midnight and before the next build, 13 places read too low, because overflows running now count only towards the reader's
+  own today. Each such day now carries its own answer (`turned`), and a test holds it.
+- **It never offers a place where swimming is advised against, or that is closed that day** (**already decided** for Plan). It calls
+  Plan's own `planAdvised` and `planClosed`. Without them no map is written, and the address opens Map.
+- **It also leaves out a bathing water with official advice on its page, and a Poor one from 15 May to 30 September** (**new**, and
+  stricter than Plan, which still lists a Poor water with its rating).
+- **Places left out are counted and listed with the reason, and stay on the map in grey** (**new** form of Plan's lists). Their page
+  here has no Directions button.
+- **A card carries the worst notice in words** (**new**): closed, advice, a danger in the water a guide names, a flood alert, a Poor rating,
+  or terms. The line is the guide's `danger` (PR 1263). No card mentions a death (Ethan, 26 December 2026). A place without a
+  line has not been shown to be safe.
+- **No score and no "best"** (**already decided**). The order is distance. A place with no figure for a limit is counted apart, not
+  passed. "A place that fits is not a promise that it is safe" stands above the limits.
+- **Up to three side by side, no order of merit** (**already decided**, "Up to three places side by side, from Plan").
+- **Rain, wind and gusts are read from 9am to 4pm; waves are the site's 7am to 7pm highest, today and tomorrow only** (**new** hours;
+  the wave limit is **already decided**).
+- A position from "Near me" is used on the device for the distances, and is neither kept nor sent.
+- Checked in Chrome and in WebKitGTK, Safari's engine, at 390, 320 and 844 px wide. That is not an iPhone.
+
+## A guide to one region's waters (25 December 2026)
+
+For someone choosing where to swim, with the Lake District first. On since 27 December 2026 (`DIPCAST_REGION_GUIDES`), with Scotland beside it.
+
+- **It is built round lakes and what matters to the reader** (**new**): no motorboats, a bus, toilets, an accessible path,
+  a good or excellent rating, no overflow found upstream. A choice dims the lakes without it on the map and takes them out of the list. The
+  address keeps the choices. Ratings and overflows are read from the build's own data, never typed into the guide.
+- **Nothing ranks the lakes** (**already decided**). They run from the largest with the most ways in to the least known.
+  Orange marks what the reader chose and nothing else.
+- **A real photograph of the named lake, a white serif heading and dark glass** (**new**, for guides alone). This is the
+  launch pictures' look (Ethan, 25 December). The serif is Newsreader, cut to 12 kB, and only these pages load it. It
+  **reverses** "one family" (page.css, `--font-display`) for the guides' headings and nowhere else.
+- **On a phone each lake's ways in start folded**, with today's level on the fold (**new**). Open, the page ran to 19 screens on a phone, and folded it runs to 14.
+- **A shore is in only where an official page shows a way to the water** (**new**). At Brown Howe and Wastwater the page
+  gives the car park alone, and the guide says so. A notice that
+  restricts swimming, advice against it or a poor rating takes a shore out. The page names the poor site instead.
+- **A reported death in the water is said on the page** (**new**): the place and the year, no name, the source, above the fold.
+  Where it happened at the shore itself, a person should ask first whether the guide shows that shore at all.
+- **A region with its own rules gets a rules section** (`[[rule]]`), linked beside the first button (**new**). A right of access is
+  never worded as a statement about the water.
+- **Spill days by month carry "This is not a test of the water"** (**already decided**), and a level never stands without its
+  day. No reading from 2026 is used for the usual water temperature or rain.
+
+## The Water Field Guide (field-guide/, 27 December 2026)
+
+Three drawings a reader can change, for someone who wants to know how the water works. On since 27 December 2026 (`DIPCAST_FIELD_GUIDE`). The pages use the site's header, foot and `page.css`; `guides/field-guide/guide.css` adds only what the drawings need. The river, town and lake are invented and each page says so.
+
+## Discover (27 December 2026)
+
+On since 27 December 2026 (`DIPCAST_DISCOVER`). The guides could be reached only from the foot of
+spots.html, which Home does not link. discover/ gathers the region guides, the Water Field Guide, the ways to
+find a place and the data pages, and links a page only when the build has it. It has no level and makes no
+request. With the switch on: Discover is in the header and the phone's bar, and Home has a Guides block under its
+first photographs. In the prose pages' phone bar Discover takes About's place, which changes "About in place of
+More" (8 December 2026); About stays on Home's header, in the header from 960 px and in every foot.
+
+## Windermere's reading (28 December 2026)
+
+Code: `src/dipcast/lake_outflow.py`, `waterTemp` in `preview/model.js`. Tests: `tests/test_lake_outflow.py`,
+`tests/site_lake_outflow.test.cjs`.
+
+- **Six Windermere places show a reading in place of the estimate** (**reversing**, on this one lake, "lakes have no sensor
+  in the water"). It is the Environment Agency sensor at Newby Bridge, where the lake flows out. The build already reads it.
+- **The page says how close it came** (**new**). Against UK Centre for Ecology & Hydrology samples on the same days, April 2017
+  to November 2023, the sensor's daily average was within 1.19 °C in the south basin (123 days) and 1.45 °C in the north (118
+  days), 9 days in 10. The page rounds these to 1.2 and 1.5.
+- **When the reading is over 24 hours old, the estimate returns.** The estimate and its log are unchanged. The reading is not
+  kept with a logged swim, because it was not taken at the swimming place.
+- **The five days keep the estimate and point to the reading** (**new**): "go by that first". The two can differ by a degree or two.
 
 ## Where should I swim this weekend (23 December 2026)
 

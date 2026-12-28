@@ -120,14 +120,12 @@ def test_no_storm_card_when_nothing_is_discharging(tmp_path):
     assert "all clear" not in page.lower()
 
 
-def test_clear_words():
-    later = "2026-10-12T08:24:00+01:00"
-    assert cards.clear_words({"clears_at": later, "label": "high", "discharging_upstream": 2}, GEN) == \
-        "If they stop now, the model expects low risk from spills by about Monday morning."
-    assert cards.clear_words({"clears_at": later, "label": "high", "discharging_upstream": 1}, GEN).startswith("If it stops now,")
-    assert cards.clear_words({"clears_at": later, "label": "low", "discharging_upstream": 1}, GEN) == ""   # low already
-    assert cards.clear_words({"clears_at": "2026-10-11T12:00:00+01:00", "label": "high", "discharging_upstream": 1}, GEN) == ""
-    assert cards.clear_words({"clears_at": None, "label": "high", "discharging_upstream": 1}, GEN) == ""
+def test_a_storm_card_gives_no_time_for_the_water_to_clear():
+    """Not known (levels.js, clearWords, 25 December 2026): the caption gave one until then."""
+    rows = cards.storm_rows([spot("two", 2, 26, clears_at="2026-10-12T08:24:00+01:00", label="high")], GEN)
+    text = cards.storm_caption(rows, GEN, SITE)
+    assert "2 of 26 monitored overflows upstream discharging now." in text
+    assert not any(w in text for w in ("expects", "stop now", "Monday morning"))
 
 
 @pytest.mark.parametrize("iso, words", [

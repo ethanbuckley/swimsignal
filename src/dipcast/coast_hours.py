@@ -449,9 +449,11 @@ def picture(water: str, name: str) -> tuple[dict | None, str]:
     if not p:
         return None, ""
     d, (x, y), w, h = date.fromisoformat(p["date"]), p["at"], beach_pictures.W, beach_pictures.H
+    # a winter pass can show brown or dark water near a beach; that is not a sewage reading
+    note = " It cannot show whether the water is clean." if p.get("recent") else ""
     return {"tilt": p["tilt"], "spots": p["spots"], "at": p["at"]}, f'''<figure class="co-pic"><div class="co-frame"><img src="{beach_pictures.FOLDER}/{escape(water)}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="Satellite picture of {escape(name)} and the sea off it, north at the top">
 <div class="co-over" aria-hidden="true"></div><span class="co-here" style="left:{x / w:.1%};top:{y / h:.1%}"></span><span class="co-scale" aria-hidden="true">1 km</span></div>
-<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.</figcaption></figure>'''
+<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.{note}</figcaption></figure>'''
 
 
 def credits(water: str) -> list[str]:

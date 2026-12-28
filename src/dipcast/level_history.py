@@ -274,7 +274,7 @@ def update(results: list[dict], store_path: Path, out_dir: Path | None, now: dat
         if k and not rs.get("stale"):
             gauges.setdefault(k, rs)
     counts = {"gauges": len(gauges), "requests": 0, "failed": 0, "files": 0, "readings_added": 0}
-    ea = [k for k, rs in gauges.items() if rs.get("source") != "SEPA"]
+    ea = [k for k, rs in gauges.items() if rs.get("source") != "SEPA" and not rs.get("kept")]   # kept: the EA is not answering
     sepa = [k for k, rs in gauges.items() if rs.get("source") == "SEPA"]
     start = clock()
 

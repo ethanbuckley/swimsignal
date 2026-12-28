@@ -107,15 +107,15 @@ def do_fit(a) -> int:
 
 
 def backtest_rows(fetch: Path, fetch_ie: Path) -> tuple[pd.DataFrame, dict]:
-    """C1's backtest rows, each with its enterococci count joined by the archive's sample id (as the sample history's
-    exporter does, scripts/export_sample_history_england.py)."""
+    """C1's backtest rows, each with its enterococci count joined by sampling point and the archive's sample id (as the
+    sample history's exporter does). The read logged on 4 December 2026 joined on the id alone, which gave 172 rows
+    another beach's count (docs/COASTAL-C1E-STATEMENT-2026-12.md, "Correction")."""
     import build
     old, info = bt.backtest_rows(fetch)
     ie, ie_info = build.observations(fetch_ie, "enterococci")
     if ie_info["groups_short_of_total"]:
         raise SystemExit(f"the enterococci fetch is short: {ie_info['groups_short_of_total'][:3]}")
-    ie = ie.sort_values("value").drop_duplicates("sample_id", keep="last").set_index("sample_id")
-    old["ie"], old["ie_qual"] = old["sample_id"].map(ie["value"]), old["sample_id"].map(ie["qual"])
+    old, _ = build.with_enterococci(old, ie)
     info = {"ecoli_rows": int(len(old)), "without_enterococci": int(old["ie"].isna().sum())}
     return as_ecoli(old), info
 

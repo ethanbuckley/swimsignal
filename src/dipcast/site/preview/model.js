@@ -190,19 +190,21 @@ function spillingSaid(x, total, when = '', some = false) {
 const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
 // A line under the water temperature (src/dipcast/water_dates.py): where samples near this date fell. Today only, and only
 // on the day the range was built for.
-function waterDates(d, iso, nowMs) {
+function waterDates(d, iso, nowMs, est) {
   const out = [], today = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
   if (!d || iso !== today) return out;
   if (d.day === iso && typeof d.low === 'number' && Array.isArray(d.years)) {
     const range = d.low === d.high ? `about ${d.low} °C` : `${d.low} to ${d.high} °C`;
     out.push(`Water samples near here around this date, ${d.years[0]} to ${d.years[1]}: 8 in 10 read ${range}.${d.ukceh ? ' Includes UKCEH data, Open Government Licence.' : ''}`);
+    // Past winters, October to April: when the estimate was above this range, the water was mostly colder than the estimate.
+    if (est && /_off_season$/.test(est.route || '') && est.date === iso && est.temp_c > d.high) out.push("Today's estimate is above that. On past days like this, the water was mostly colder than the estimate.");
   }
   return out;
 }
 function waterTemp(s, iso, nowMs) {
   const w = s.water_temp, e = s.water_temp_est;
   if (w && typeof w.temp_c === 'number' && w.observed_at && nowMs - Date.parse(w.observed_at) < 24 * 3600e3 && iso === today())
-    return { value: `${num(w.temp_c, 1)} °C`, note: `Measured ${w.where || 'nearby'}, ${agoWords(Date.parse(w.observed_at), nowMs)} ago.` };
+    return { value: `${num(w.temp_c, 1)} °C`, note: `Measured ${w.where || 'nearby'}, ${agoWords(Date.parse(w.observed_at), nowMs)} ago.${w.close ? ` Within ${num(w.close.within_c, 1)} °C of UKCEH samples from the ${w.close.of} on 9 days in 10, over ${w.close.days} days.` : ''}` };
   const est = e && typeof e.temp_c === 'number' && iso === today() && (WT_ROUTES.has(e.route) || (!e.route && s.kind === 'river' && typeof e.within_c === 'number'));
   const how = !est ? '' : !e.route || e.route === 'river_model' ? `An estimate, typically within ${num(e.within_c ?? 2)} °C.`
     : e.test === 'winter' && typeof e.typical_c === 'number' ? `A provisional estimate, typically within ${num(e.within_c ?? 2)} °C in a test on past winters.`
@@ -580,6 +582,9 @@ function testedRows(doc, s, keys) {
 const runningAtLastAnswer = c => c.status === -3 && c.last_status === 1;
 // An overflow's live status in words (index.html, statusText): a reading from a feed over six hours old says when
 // it last updated, never "not discharging".
+// A spill given a start and no end that the forecast still counts (forecast.lost_since): said with the status, since there is
+// no "last spill ended" to give. Nothing without a full time that has passed.
+const noEndSaid = (c, nowMs) => noEndWords(c, t => endSaid(t, nowMs));
 function statusSaid(c, nowMs) {
   const t = Date.parse(c.feed_updated_at), aged = c.status === 0 && c.data_state === 'live' && Number.isFinite(t) && nowMs - t > FEED_CURRENT_MS;
   if (runningAtLastAnswer(c)) return `discharging when the feed last answered${c.feed_down_since ? `, ${feedTime(c.feed_down_since)}` : ''}`;
@@ -595,7 +600,8 @@ function statusSaid(c, nowMs) {
 function statusLine(c, nowMs) {
   // No end beside a spill the feed still gives as running ("discharging when the feed last answered").
   const ended = c.status !== 1 && !runningAtLastAnswer(c) ? endSaid(c.latest_event_end, nowMs) : '';
-  return `${capFirst(statusSaid(c, nowMs))}${ended ? `. Last spill ended ${ended}` : ''}.`;
+  const open = noEndSaid(c, nowMs);
+  return `${capFirst(statusSaid(c, nowMs))}${open || (ended ? `. Last spill ended ${ended}` : '')}.`;
 }
 // When a spill ended, in UK time with its zone ("15:20 GMT on 18 Dec"), from the feed's own time. The minute only
 // where the feed gives a full time with its offset. A date alone, or a time with no offset (whose zone is not known),
@@ -652,8 +658,8 @@ const endedNow = (c, nowMs) => c.status !== 1 && !runningAtLastAnswer(c) ? endSa
 function mapLine(c, nowMs) {
   const live = (c.status === 0 || c.status === 1) && (!c.data_state || c.data_state === 'live');
   if (!live || feedNow(c, nowMs)) return statusLine(c, nowMs);
-  const ended = markOf(c, nowMs) === 'spilling' ? '' : endSaid(c.latest_event_end, nowMs);
-  return `${capFirst(statusNow(c, nowMs))}.${ended ? ` Last spill ended ${ended}.` : ''}`;
+  const open = noEndSaid(c, nowMs), ended = open || markOf(c, nowMs) === 'spilling' ? '' : endSaid(c.latest_event_end, nowMs);
+  return `${capFirst(statusNow(c, nowMs))}${open}.${ended ? ` Last spill ended ${ended}.` : ''}`;
 }
 // The map's "Spills in the last 48 hours" (map.js, homeOverflows), from the tiles' index alone, at every zoom
 // (build_site.recent_spills: polled_at, and per stop [site_id, lat, lon, minutes from the stop to the poll, minutes from
@@ -717,8 +723,8 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
     return { kind: 'overflow', id: String(c.site_id ?? ''), km: alongKm(c), kmSaid: kmSaid(alongKm(c)), name: nm.plain, own: nm.own, company: companyName(c.company), into: other ? nameCase(other) : '',
       // Fails closed on the feed's time, as the map does (mapMark, statusNow): a place page never says "not discharging"
       // without a current one. No end beside a spill still given as running, and none after now.
-      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
-      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
+      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
+      long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: !noEndSaid(c, nowMs) && endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
       spills: isNil(c.lta_spills) ? null : c.lta_spills, hours: isNil(c.spill_hours) ? null : c.spill_hours, weight: isNil(c.weight) ? null : c.weight,
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
   });
@@ -943,14 +949,46 @@ function postcodeKeys(q) {
   const district = m[1].toUpperCase();
   return { district, sector: m[2] ? `${district} ${m[2]}` : null };
 }
-function findTowns(places, q, max = 2) {
+function findTowns(places, q, max = 2, wider = null) {
   const f = fold(q).trim();
   if (f.length < 3 || !Array.isArray(places)) return [];
   // A name typed in full finds that town alone: "Leeds" found Leedstown too, in Cornwall, and its beaches were listed
   // above the places near Leeds (11 December 2026). Two towns of one name ("St Ives, Dorset", "St Ives, Cornwall") are
   // not typed in full, so both are still found.
   const exact = places.filter(p => fold(p[0]) === f), hit = exact.length ? exact : places.filter(p => fold(p[0]).startsWith(f));
-  return hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).slice(0, max).map(p => ({ name: p[0], lat: p[1], lon: p[2] }));
+  const point = p => ({ name: p[0], lat: p[1], lon: p[2] });
+  const sorted = hit.sort((a, b) => (fold(a[0]) === f ? 0 : 1) - (fold(b[0]) === f ? 0 : 1) || a[0].length - b[0].length).map(point);
+  // The file is mostly England's, so "Hull" found Hullbridge in Essex, "Perth" Perthy in Shropshire, "Waterford" a
+  // village in Hertfordshire and "Newcastle" a hamlet by Bridgend (25 December 2026). `wider` (preview/towns.json: Britain
+  // and Ireland, each with the zoom its name shows from, the bigger the town the lower) says which town of the name is
+  // the largest, "upon" and "on" its river included. That one leads, from this file where it is here within 10 km.
+  // Names that only start the same are dropped then.
+  const top = !hit.length || !Array.isArray(wider) ? null : wider.filter(p => { const n = fold(p[0]); return n === f || (n.startsWith(f) && /^[ -](upon|on)[ -]/.test(n.slice(f.length))); }).sort((a, b) => a[3] - b[3])[0];
+  if (!top) return sorted.slice(0, max);
+  const named = sorted.filter(p => fold(p.name).split(',')[0] === f || fold(p.name) === fold(top[0])), at = point(top);
+  const here = named.find(p => kmBetween(p, at) < 10);
+  return [here || at, ...named.filter(p => p !== here)].slice(0, max);
+}
+// A county, a country or a stretch of coast typed as itself, and the part of the beaches page that lists its beaches
+// (beaches_page.py, slug). "Cornwall" found one beach, Seaton (Cornwall); "Kent" answered for Kentrigg in Cumbria and
+// "Wales" for a village by Sheffield (25 December 2026). [what is typed, the page's part, its name in a sentence];
+// a fourth value marks one that is a town's name too, whose own answer stays under this one.
+const COASTS = [['Northumberland'], ['Tyne and Wear'], ['Durham', 'durham-and-teesside', 'Durham and Teesside', 1], ['Teesside', 'durham-and-teesside', 'Durham and Teesside'],
+  ['Yorkshire'], ['North Yorkshire', 'yorkshire', 'Yorkshire'], ['East Yorkshire', 'yorkshire', 'Yorkshire'], ['Lincolnshire'], ['Norfolk'], ['Suffolk'], ['Essex'], ['Kent'], ['Sussex'], ['East Sussex', 'sussex', 'Sussex'], ['West Sussex', 'sussex', 'Sussex'],
+  ['Hampshire'], ['Isle of Wight', 'isle-of-wight', 'the Isle of Wight'], ['Dorset'], ['Devon'], ['North Devon', 'devon', 'Devon'], ['South Devon', 'devon', 'Devon'], ['Cornwall'], ['Somerset'], ['Merseyside'], ['Lancashire'], ['Cumbria'],
+  ['Anglesey'], ['Ynys Mon', 'anglesey', 'Anglesey'], ['Gwynedd'], ['Snowdonia', 'gwynedd', 'Gwynedd, which has most of Snowdonia'], ['Eryri', 'gwynedd', 'Gwynedd, which has most of Eryri'],
+  ['Conwy', 'conwy-and-denbighshire', 'Conwy and Denbighshire', 1], ['Denbighshire', 'conwy-and-denbighshire', 'Conwy and Denbighshire'], ['Ceredigion'], ['Pembrokeshire'], ['Carmarthenshire'],
+  ['Swansea', 'swansea-and-gower', 'Swansea and Gower', 1], ['Gower', 'swansea-and-gower', 'Swansea and Gower'], ['Vale of Glamorgan', 'vale-of-glamorgan', 'the Vale of Glamorgan'],
+  ['East Lothian', 'borders-east-lothian-and-edinburgh', 'the Borders, East Lothian and Edinburgh'], ['Fife'], ['Angus', 'dundee-and-angus', 'Dundee and Angus'], ['Aberdeenshire', 'aberdeen-and-aberdeenshire', 'Aberdeen and Aberdeenshire'],
+  ['Moray', 'moray-and-the-highlands', 'Moray and the Highlands'], ['Highlands', 'moray-and-the-highlands', 'Moray and the Highlands'], ['Argyll', 'argyll-ayrshire-and-the-clyde', 'Argyll, Ayrshire and the Clyde'], ['Ayrshire', 'argyll-ayrshire-and-the-clyde', 'Argyll, Ayrshire and the Clyde'],
+  ['Dumfries and Galloway'], ['Galloway', 'dumfries-and-galloway', 'Dumfries and Galloway'], ['County Antrim', 'county-antrim-and-the-north-coast', 'County Antrim and the north coast'], ['County Down'],
+  ...['Louth', 'Dublin', 'Wicklow', 'Wexford', 'Waterford', 'Cork', 'Galway', 'Sligo', 'Donegal'].map(n => [n, n.toLowerCase(), `County ${n}`, 1]),
+  ...['Meath', 'Kerry', 'Clare', 'Mayo'].map(n => [n, n.toLowerCase(), `County ${n}`]),
+  ['England'], ['Wales'], ['Scotland'], ['Northern Ireland'], ['Ireland', 'ireland', 'the Republic of Ireland'], ['Republic of Ireland', 'ireland', 'the Republic of Ireland']]
+  .map(([typed, id, name, town]) => ({ typed: fold(typed), id: id || typed.toLowerCase().replace(/[^a-z]+/g, '-'), name: name || typed, town: !!town }));
+function coastNamed(q) {
+  const f = fold(q).replace(/\b(the|best|beach|beaches|in)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return COASTS.find(c => c.typed === f) || COASTS.find(c => `county ${c.typed}` === f || `co ${c.typed}` === f) || null;
 }
 // Bathing waters outside the forecast (water/index.json: [name, id, where]) where every word typed starts a word of the
 // name ("chester" no longer finds Chichester), a name that starts with what was typed first, then A to Z. Three letters
@@ -971,10 +1009,15 @@ function outsideWaters(waters, spots) {
 }
 // The bathing waters outside the forecast nearest a town or a postcode, within `maxMiles` in a straight line, nearest
 // first. A water with no position in the file is left out.
-// A paid venue says so wherever it is listed among the official waters.
-const waterWhere = w => w[5] === 'venue' ? `Paid venue, ${w[2]}` : w[2];
-// Rows that name a venue in `where`: the headings and notes over them then say venues too.
-const hasVenue = rows => rows.some(w => String(w.where).startsWith('Paid venue'));
+// A paid venue, or a free swimming place with no official test (swim_places.py), says so wherever it is listed among
+// the official waters.
+const EXTRA = { venue: 'Paid venue', place: 'Not checked' };
+const isExtra = w => Object.hasOwn(EXTRA, w[5]);
+const waterWhere = w => isExtra(w) ? `${EXTRA[w[5]]}, ${w[2]}` : w[2];
+// Rows that name one in `where`: the headings and notes over them then say so. extraWord: 'venues' where all are paid.
+const hasVenue = rows => rows.some(w => /^(Paid venue|Not checked),/.test(String(w.where)));
+const extraWord = rows => rows.some(w => String(w.where).startsWith('Not checked,')) ? 'other places' : 'venues';
+const extraPage = rows => extraWord(rows) === 'venues' ? "A paid venue's page says what to know before you go." : 'The other pages say what to know before you go.';
 function watersNear(waters, at, maxMiles = 15, n = 4) {
   if (!Array.isArray(waters) || !at) return [];
   return waters.filter(w => Number.isFinite(w[3]) && Number.isFinite(w[4])).map(w => ({ name: w[0], id: w[1], where: waterWhere(w), km: kmBetween(at, { lat: w[3], lon: w[4] }), dir: compass(at, { lat: w[3], lon: w[4] }) }))
@@ -1176,6 +1219,7 @@ function overflowFact(s, data, nowMs) {
   const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
     : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
   if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
+  if (lostWords(s)) notes.push(lostWords(s));
   const t = feedTimes(s, nowMs), polled = polledMs(data);
   const at = c.kind === 'none' ? '' : t.length ? (t[t.length - 1] - t[0] > 15 * 60e3 ? `Feeds updated ${atWords(t[0], nowMs)} to ${atWords(t[t.length - 1], nowMs)}` : `Feeds updated ${atWords(t[t.length - 1], nowMs)}`)
     : Number.isFinite(polled) ? `Feeds read ${atWords(polled, nowMs)}` : '';
@@ -1338,7 +1382,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, findWaters, outsideWaters, watersNear, hasVenue, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

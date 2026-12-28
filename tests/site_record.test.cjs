@@ -120,6 +120,7 @@ test('alerts for other water or not matched to the spot are counted, never named
     .includes("The Environment Agency's search within 10 km returned no flood alerts or warnings in force when the forecast was made."));
   assert.ok(row({flood_alerts: [], flood_alerts_other: 0, flood_alerts_unmatched: 0, flood_alerts_search: 'england'})
     .includes('The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.'));
+  assert.match(row({flood_alerts: [], flood_alerts_search: 'outlines_10km'}), /was for an area within 10 km/);
   assert.ok(!/nearby/i.test(row({flood_alerts: [], flood_alerts_search: 'within_10km'})));
   assert.ok(row({flood_alerts: null, flood_alerts_other: null, flood_alerts_unmatched: null}).includes('Not checked'));   // unchecked stays its own
 });

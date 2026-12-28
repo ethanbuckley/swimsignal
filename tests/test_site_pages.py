@@ -347,13 +347,13 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
 
 
 # About's opening place (5 Dec 2026): a river spot as levels.js reads one, low but for a high Thursday.
-ABOUT_SPOT = {"id": "avon-warleigh-weir", "name": "River Avon, Warleigh Weir, Bath", "kind": "river", "source": "curated",
+ABOUT_SPOT = {"id": "cam-grantchester", "name": "River Cam, Grantchester Meadows", "kind": "river", "source": "curated",
               "upstream_summary": {"overflows": 3}, "location": {"mode": "river"}, "now": {"label": "low", "discharging_upstream": 0},
               "contributors": [], "days": [{"date": d, "risk": 0.5 if i == 2 else 0.01, "label": "high" if i == 2 else "low"}
                                            for i, d in enumerate(["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"])]}
-ABOUT_PHOTO = {"file": "geograph-7215142.jpg", "w": 640, "h": 480, "topic": "overview", "status": "historical",
-               "caption": "Warleigh Weir on the River Avon, looking south-south-east.", "credit": "Rod Allday", "taken": "2022-06-21",
-               "source": "https://www.geograph.org.uk/photo/7215142", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
+ABOUT_PHOTO = {"file": "geograph-7512554.jpg", "w": 640, "h": 360, "topic": "overview", "status": "historical",
+               "caption": "River Cam at Grantchester Meadows, looking north-north-east.", "credit": "Sandy Gerrard", "taken": "2023-04-03",
+               "source": "https://www.geograph.org.uk/photo/7512554", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="the prerender runs the page's own scripts in Node")
@@ -367,14 +367,14 @@ def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
     tops, issued = bs.prerender_spots(tmp_path, "https://example.org/"), bs.built_issue_time(tmp_path)
     r = {**ABOUT_SPOT, "guide": {"photos": [ABOUT_PHOTO]}}
     fig = bs.about_place(r, tops[bs.ABOUT_PLACE], issued)
-    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/avon-warleigh-weir/"><img src="guides/photos/geograph-7215142.jpg" '
-                          'width="640" height="480" alt="Warleigh Weir on the River Avon, looking south-south-east."></a>')
+    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/cam-grantchester/"><img src="guides/photos/geograph-7512554.jpg" '
+                          'width="640" height="360" alt="River Cam at Grantchester Meadows, looking north-north-east."></a>')
     assert re.findall(r'<li class="([a-z]+)">', fig) == ["low", "low", "high", "low", "low"]
     assert '<span class="sr">Thursday 1 October: high risk.</span><span aria-hidden="true">Thu</span>' in fig
     assert '<p class="place-head low">Low risk from sewage spills</p>' in fig   # the page's own headline, word for word
     assert "What its page said when the forecast was issued, at 08:00 on Tuesday 29 September 2026." in fig
-    assert ('Photo 21 Jun 2022, Rod Allday, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
-            '<a href="https://www.geograph.org.uk/photo/7215142">Geograph</a>.</figcaption>') in fig
+    assert ('Photo 3 Apr 2023, Sandy Gerrard, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+            '<a href="https://www.geograph.org.uk/photo/7512554">Geograph</a>.</figcaption>') in fig
     bare = bs.about_place(r, None, None)
     assert "wk5" not in bare and "place-head" not in bare and "Its page has the five-day forecast." in bare
     assert bs.about_place(None, None, issued) == "" and bs.about_place(ABOUT_SPOT, tops[bs.ABOUT_PLACE], issued) == ""
@@ -1161,6 +1161,18 @@ def test_the_event_day_pack_rules():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_a_sign_promises_a_forecast_only_where_there_is_one():
+    from dipcast import signs, spill_forecast
+    for spot, none in [({"upstream_summary": {"overflows": 0}}, True), ({"error": "An isolated lake: the river network"}, True),
+                       ({"upstream_summary": {"overflows": 4}}, False), ({}, False), ({"error": "forecast failed: x"}, False)]:
+        spot = {"id": "a", "name": "A", **spot}
+        assert spill_forecast.none_here(spot) is none
+        sign = signs.sign_page(spot, "https://example.org/", "")
+        assert ("five-day" not in sign.lower()) is none and ("Scan for the forecast" not in sign) is none
+        assert ("Other risks apply" in sign) is none   # "none found" alone reads as clean water
+        assert "Not a safety check" in sign and "{{" not in sign
+
+
 def test_every_spot_with_a_page_gets_a_sign_to_print_that_shows_no_level(tmp_path):
     import segno
     bs = _build_site()
@@ -1635,6 +1647,13 @@ def test_a_spots_page_describes_the_place_and_its_forecast_as_structured_data(tm
     tarn = _ld((tmp_path / "spot" / "tarn" / "index.html").read_text())
     assert [g["@type"] for g in tarn["@graph"]] == ["Place"]   # no forecast here, so no dataset
     assert tarn["@graph"][0]["containedInPlace"]["@type"] == "LakeBodyOfWater" and "image" not in tarn["@graph"][0]
+
+
+def test_a_spot_with_no_overflow_upstream_has_no_forecast_dataset():
+    bs = _build_site()
+    spot = {**SPOTS[0], "lat": 53.9, "lon": -1.8}
+    kinds = lambda s: '"Dataset"' in bs.spot_structured_data(s, "https://example.org/", "x")   # noqa: E731
+    assert kinds({**spot, "upstream_summary": {"overflows": 2}}) and not kinds({**spot, "upstream_summary": {"overflows": 0}})
 
 
 def test_a_spot_page_describes_itself_in_the_words_people_search_with():

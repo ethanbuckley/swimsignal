@@ -18,3 +18,12 @@ source = "https://www.geograph.org.uk/photo/3930127"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."
+
+# The canoeing rule below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "The park authority says there is no general permission to canoe on Dartmoor's inland rivers. The only exception it gives is the River Dart below Dartmeet in winter. The page does not name this place, or paddleboards."
+no_paddling = true
+status = "confirmed"
+source = "https://www.dartmoor.gov.uk/enjoy-dartmoor/outdoor-activities/canoeing"
+source_name = "Dartmoor National Park Authority"
