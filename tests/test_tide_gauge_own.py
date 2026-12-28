@@ -29,7 +29,7 @@ def test_on_a_beach_near_a_new_gauge_gets_its_times_named_and_credited(monkeypat
     assert c["gauge"]["name"] == "Port Isaac" and c["gauge"]["high"]["pass"]
     html = "".join(tg.section(c, "4 miles north-east", "england", NOW))
     assert "gauge's own readings" in html and "sea model" not in html and "10 km" not in html
-    assert "Open Government Licence" in html and re.search(r"high water about \\d\\d:\\d\\d", html)
+    assert "Open Government Licence" in html and re.search(r"high water about \d\d:\d\d", html)
     tile = water_tiles.high_water_tile(c, "4 miles north-east", "england", NOW)
     seen = " ".join(water_tiles.credits_seen(tile))
     assert "Regional Coastal Monitoring" in seen and "Copernicus" not in seen
