@@ -11023,3 +11023,14 @@ find a place and the data pages, and links a page only when the build has it. It
 request. With the switch on: Discover is in the header and the phone's bar, and Home has a Guides block under its
 first photographs. In the prose pages' phone bar Discover takes About's place, which changes "About in place of
 More" (8 December 2026); About stays on Home's header, in the header from 960 px and in every foot.
+
+## Tide times from more gauges (28 December 2026)
+
+On since 28 December 2026 (`DIPCAST_OWN_TIDE_GAUGES`). 12 gauges run by England's regional coastal programmes and the
+Irish Marine Institute, each with a tide fitted to its own readings from June 2023 to May 2025. On the 12 months to May
+2026, which the fit had not used, each gave high water typically within 8 minutes and 9 times in 10 within 20, inside the
+bar of 15 and 30. Four gauges failed (Swanage Pier, Lymington, Kinvara, Castletownbere) and withhold times near them.
+The section is the one in "Tide times at the nearest gauge": the gauge's name and distance, never the beach's time. Its
+note says the times come from the gauge's own readings and leaves out the sentence about carrying a correction 10 km,
+which was not tested for these. Readings: GESLA 4.1 (CC BY 4.0), from data under the Open Government Licence v3.0
+(regional programmes) and CC BY 4.0 (Marine Institute).

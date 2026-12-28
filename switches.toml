@@ -138,6 +138,12 @@ DIPCAST_WEBCAMS = "1"
 # docs/SEARCH-2026-12.md. "1".
 DIPCAST_LAKE_PAGES = ""
 
+# Tide times at beaches near 12 more gauges (England's regional coastal programmes and Ireland's Marine Institute),
+# each tide fitted to the gauge's own past readings. No request: data/raw/tide_gauges_own.json. A beach near a new
+# gauge that failed the check loses its times. docs/DESIGN.md, "Tide times from more gauges". "on".
+# On since 28 Dec 2026 (Ethan, decision card, 25 Dec: "Yes, both, after launch").
+DIPCAST_OWN_TIDE_GAUGES = "on"
+
 # --- Ready, off until Ethan says so ------------------------------------------------------------------------------------
 
 # "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a

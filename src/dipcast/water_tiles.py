@@ -924,13 +924,17 @@ TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.
 def credits_seen(grid: str) -> list[str]:
     """The credits the licences ask for on a page that shows their data, said once where they are seen without opening
     a sheet: each sheet keeps its own, with its notes."""
+    own_tide = next((c for c in tide_gauge.OWN_CREDITS.values() if c in grid), None)
     marine = [name for name, there in (("Sea temperature", 'id="sea" data-sea-days='), ("tide times", 'id="tide-times"'),
-                                       ("the tide's stream", 'id="tide"')) if there in grid]
+                                       ("the tide's stream", 'id="tide"'))
+              if there in grid and not (name == "tide times" and own_tide)]
     out = []
     if marine:
         said = marine[0] if len(marine) == 1 else ", ".join(marine[:-1]) + " and " + marine[-1]
         out.append(f'<p class="small">{escape(_cap(said))}: generated using E.U. Copernicus Marine Service Information; '
                    f'<a href="{sea_temp.DOI}">doi.org/10.48670/moi-00054</a>.</p>')
+    if own_tide:
+        out.append(f'<p class="small">{own_tide}</p>')
     waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
     if waves:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
