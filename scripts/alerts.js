@@ -90,4 +90,6 @@ fs.writeFileSync(out, JSON.stringify({ generated_at: data.generated_at, ...(data
   // suit_alerts: the build turned on days that suit you (spots.json push.suits, DIPCAST_PUSH_SUITS), with the same rule.
   ...(suitsOn ? { suit_alerts: true } : {}),
   // watch_alerts: the build turned on Watch my swims (spots.json push.watch, DIPCAST_PUSH_WATCH), with the same rule.
-  ...(data.push && data.push.watch === true ? { watch_alerts: true } : {}), dates, words, spots }));
+  ...(data.push && data.push.watch === true ? { watch_alerts: true } : {}),
+  // weekend_alerts: the build turned on Your weekend on the water (spots.json push.weekend, DIPCAST_PUSH_WEEKEND), the same.
+  ...(data.push && data.push.weekend === true ? { weekend_alerts: true } : {}), dates, words, spots }));

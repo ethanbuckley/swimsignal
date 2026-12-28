@@ -61,7 +61,7 @@ async function turnOff(push) {
   const res = await fetch(push.url + 'unsubscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
   if (!res.ok) throw new Error(`the alert service answered ${res.status}; try again`);
   await deadline(sub.unsubscribe(), 'the browser could not turn notifications off; try again', 8000);
-  try { localStorage.removeItem(PUSH_KEY); localStorage.removeItem('dipcast.pushclears'); localStorage.removeItem(MY_WATCH_KEY); } catch (e) { /* nothing kept */ }
+  try { localStorage.removeItem(PUSH_KEY); localStorage.removeItem('dipcast.pushclears'); localStorage.removeItem(MY_WATCH_KEY); localStorage.removeItem(WEEKEND_MSG_KEY); } catch (e) { /* nothing kept */ }
   return true;
 }
 async function setWeekly(push, ids, want) { const sub = await subscription(); if (!sub) throw new Error('alerts are off in this browser'); await send(push, sub, ids, want); }
@@ -79,16 +79,30 @@ async function syncWatch(push, again = false) {
   const w = push.watch === true && watching(); if (!w) return;
   if (again || (w.waves && waters().join() !== w.beaches.join())) await setWatch(push, { river: w.river, ease: w.ease, waves: w.waves });
 }
+// Your weekend on the water (lists.js): the limits set on the weekend page, the ones last sent, and turning it on or off.
+const limitsNow = () => { let raw = null; try { raw = localStorage.getItem(WEEKEND_KEY); } catch (e) { /* the defaults */ } return weekendLimits(raw, window.PVWindow.DEFAULTS); };
+const weekendSent = () => { try { return keptWeekend(localStorage.getItem(WEEKEND_MSG_KEY), record().endpoint); } catch (e) { return null; } };
+async function setWeekend(push, on) {
+  const sub = await subscription(); if (!sub) throw new Error('alerts are off in this browser');
+  const limits = on ? limitsNow() : null, { spots = [], weekly = false } = record();
+  await sendWeekend(push.url, sub, { spots, weekly, weekend: limits });
+  try { if (on) localStorage.setItem(WEEKEND_MSG_KEY, JSON.stringify({ endpoint: sub.endpoint, limits })); else localStorage.removeItem(WEEKEND_MSG_KEY); } catch (e) { /* the page asks again */ }
+}
+async function syncWeekend(push, again = false) {
+  const sent = push.weekend === true && window.PVWindow && weekendSent(); if (!sent) return;
+  if (again || !sameLimits(sent, limitsNow())) await setWeekend(push, true);
+}
 // The list changed, or the page opened: sent again if it differs from what the service holds, or once a week.
 async function sync(push, ids) {
   if (!push || can() !== 'yes' || Notification.permission !== 'granted') return;
   const sub = await subscription(); if (!sub) return;
   await syncWatch(push).catch(() => {});
+  await syncWeekend(push).catch(() => {});
   const last = record(), off = turnedOff(), spots = ids.filter(id => !off.includes(id));
   if (last.endpoint === sub.endpoint && Array.isArray(last.spots) && last.spots.join() === spots.join() && Date.now() - last.at < 7 * 864e5) return;
   await send(push, sub, ids);
-  if (!(last.spots || []).length) await syncWatch(push, true);   // with no saved place left, the service had deleted the record
+  if (!(last.spots || []).length) { await syncWatch(push, true); await syncWeekend(push, true); }   // with no saved place left, the service had deleted the record
 }
 const serviceDown = e => !!e && (e.name === 'TypeError' || e.name === 'TimeoutError' || e.name === 'AbortError' || /alert service answered 5/.test(e.message || ''));
-window.PVAlerts = { can, capable: canPush, subscription, isOn, turnOn, turnOff, setWeekly, setWatch, watching, waters, sync, weeklyOn, serviceDown, where: { ios: IOS, app: STANDALONE, safari: SAFARI_MAC, touch: TOUCH, inApp: IN_APP, own: OWN_BROWSER } };
+window.PVAlerts = { can, capable: canPush, subscription, isOn, turnOn, turnOff, setWeekly, setWatch, watching, waters, setWeekend, weekendSent, limitsNow, sync, weeklyOn, serviceDown, where: { ios: IOS, app: STANDALONE, safari: SAFARI_MAC, touch: TOUCH, inApp: IN_APP, own: OWN_BROWSER } };
 })();

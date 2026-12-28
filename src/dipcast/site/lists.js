@@ -423,3 +423,38 @@ function myWatchHtml({ pick, beaches = 0, rivers = false }) {
 if (typeof module === 'object' && module.exports) {
   Object.assign(module.exports, { MY_WATCH_KEY, WATERS_KEY, WATCH_LIMITS, WATCH_BEACHES, WATCH_START, savedWaters, keptWatch, watchBody, sendWatch, myWatchHtml });
 }
+
+// Your weekend on the water (push/README.md, "Your weekend on the water"; push/src/weekend.js): one tick under Alerts on the
+// Saved page, once the build turns it on (DATA.push.weekend, DIPCAST_PUSH_WEEKEND) and alerts are on in this browser. The
+// limits are the ones set on "Where should I swim this weekend?" (swimsignal.weekend), so the message and the pages go by
+// the same ones. swimsignal.weekendmsg keeps the limits last sent, so a change to them is sent when the site is next opened.
+const WEEKEND_MSG_KEY = 'swimsignal.weekendmsg', WEEKEND_KEY = 'swimsignal.weekend', WEEKEND_KEYS = ['level', 'wind', 'gust', 'rain', 'air'];
+// What is sent, from the limits kept (raw) and swimwindow.js's defaults. With no limit on the risk level it is moderate:
+// the message never names a day at high risk.
+const weekendLimits = (raw, defaults) => { const v = watchJson(raw), L = { ...defaults, ...(v && typeof v === 'object' ? v : {}) };
+  const none = k => L[k] === null || L[k] === '' || L[k] === undefined;
+  return { level: L.level === 'low' ? 'low' : 'moderate', wind: none('wind') ? 0 : L.wind, gust: none('gust') ? 0 : L.gust, rain: none('rain') ? null : L.rain, air: none('air') ? null : L.air }; };
+// The limits last sent for this push address, or null while it is off.
+const keptWeekend = (raw, endpoint) => { const v = watchJson(raw);
+  return v && v.endpoint === endpoint && v.limits && typeof v.limits === 'object' ? v.limits : null; };
+const sameLimits = (a, b) => WEEKEND_KEYS.every(k => a[k] === b[k]);
+// spots, weekly: as sendWatch. weekend: the limits, or null to turn it off.
+async function sendWeekend(url, sub, { spots, weekly, weekend }, fetcher = fetch) {
+  const res = await fetcher(url + 'subscribe', { method: 'POST', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscription: sub.toJSON(), spots, weekly, weekend }) }).catch(() => { throw new Error('the alert service could not be reached. Check your connection and try again'); });
+  if (!res.ok) throw new Error(`the alert service answered ${res.status}`);
+}
+// on: whether it is on. said: the limits in words. never: saved places it cannot name. saved: how many places are saved.
+function weekendMsgHtml({ on, said = '', href = '', never = [], saved = 0 }) {
+  const names = never.length > 3 ? `${never.slice(0, 3).join(', ')} and ${never.length - 3} more` : never.join(', ');
+  return '<div class="watch" id="weekend-msg"><label class="tick"><input type="checkbox" data-weekend-msg' + (on ? ' checked' : '') + '>'
+    + '<span>Your weekend on the water: one message on a Friday with the hours on Saturday and Sunday that fit your limits at your saved rivers and lakes, or at places nearby if none does.</span></label>'
+    + (on ? `<div class="watch-more"><p class="meta">Your limits: ${alertEsc(said)}. <a href="${alertEsc(href)}">Change them</a></p>`
+      + '<p class="meta">You get one more message if the hours it named stop fitting. That can fail to reach you, so look at the place\'s page on the day.</p>'
+      + (never.length ? `<p class="meta">${never.length === saved ? 'It has nothing to say yet: ' : ''}It cannot name ${alertEsc(names)}: there the risk level does not change by day, or a poor rating holds it above your limits, or the official advice cannot be read.</p>` : '')
+      + '<p class="meta">Saved beaches are not in it. SwimSignal has no pollution forecast for the sea.</p></div>' : '') + '</div>';
+}
+
+if (typeof module === 'object' && module.exports) {
+  Object.assign(module.exports, { WEEKEND_MSG_KEY, WEEKEND_KEY, WEEKEND_KEYS, weekendLimits, keptWeekend, sameLimits, sendWeekend, weekendMsgHtml });
+}
