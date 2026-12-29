@@ -8227,6 +8227,7 @@ def build(refresh: bool = True) -> dict:
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
            **({"swim_map": True} if config.SWIM_MAP else {}),   # the Saved page's link to swims/
+           **({"swim_compare": True} if config.SWIM_COMPARE else {}),   # "Compared with your last swim" (app.js)
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
            # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
            # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.

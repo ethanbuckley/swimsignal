@@ -11106,3 +11106,12 @@ table with one column a saved beach and a day to pick: waves, wind, sea temperat
 today, the sewage overflows near it, with any official advice above. Plan's beaches gain the chosen day's wind. Every figure
 is from `water/quick.json` and `water/index.json`, which the site already publishes. Waves stay at today and tomorrow. No
 beach is ranked. Test: `tests/site_preview_beach_compare.test.cjs`.
+
+## Compared with your last swim (29 December 2026)
+
+On today's page of a place, first under "Plan your swim": water, wind, rain and, at the same place, river level,
+beside what the swim journal kept with the reader's last swim (`DIPCAST_SWIM_COMPARE`; `preview/model.js`,
+`swimCompare`). On only where a swim before today kept a figure. The journal now keeps the day's strongest forecast
+wind as well. A water gap no bigger than the estimate's usual error reads "Too close to tell"; wind under 3 mph, rain
+under 2 mm and river level under 5 cm read "About the same" (the last three set by judgement, not tested). No level,
+spill or notice is compared: those are today's, shown above. Nothing is sent. Ethan: "Publish it".

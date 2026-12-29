@@ -1382,7 +1382,68 @@ function briefSince(prev, cur, nowMs) {
     : { state: 'quiet', when, text: `No change in ${list(checked)}.` };
 }
 
-const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
+// ------------------------------------------------------------------------------ compared with your last swim
+// Today's water, wind, rain and river against what the swim journal kept with the swimmer's last swim
+// (journal.js, journalSeen; DIPCAST_SWIM_COMPARE). No level, spill or notice is compared: those are today's, shown
+// above, and a gap from another day says nothing about them.
+const isNum = v => typeof v === 'number' && Number.isFinite(v);
+const KEPT_FIGURES = e => !!(e && e.seen && (e.seen.temp || isNum(e.seen.wind) || isNum(e.seen.rain)));
+const daysBetween = (a, b) => Math.round((noon(b) - noon(a)) / 86400e3);
+// The newest swim before `day` that kept a figure, and whether a newer one kept none. A swim logged today is not
+// "last": today's figures against themselves say nothing.
+function lastSwim(entries, day) {
+  const before = (entries || []).filter(e => e && e.date < day)
+    .sort((a, b) => `${b.date} ${b.time || '00:00'} ${b.at}`.localeCompare(`${a.date} ${a.time || '00:00'} ${a.at}`));
+  const at = before.findIndex(KEPT_FIGURES);
+  return at < 0 ? null : { swim: before[at], newer: at > 0 };
+}
+// The gap between two figures as they are shown (each rounded first, so the three numbers on a row always agree).
+// `near`: a gap under this is called about the same.
+function swimGap(nowV, thenV, near, unit, more, less) {
+  if (!isNum(nowV) || !isNum(thenV)) return null;
+  const d = Math.round((nowV - thenV) * 100) / 100;
+  if (Math.abs(d) < near) return 'About the same';
+  return `${num(Math.abs(d), Number.isInteger(d) ? 0 : unit === 'm' ? 2 : 1)} ${unit} ${d > 0 ? more : less}`;
+}
+// s: the place; nowFig: { water: { c, est, within }, wind (km/h), rain (mm), river (m) }, each absent where the page
+// has no figure today. Returns null where there is no swim to compare with or no row with both figures.
+function swimCompare(entries, s, nowFig, day) {
+  const got = lastSwim(entries, day); if (!got) return null;
+  const e = got.swim, then = e.seen, same = e.id === s.id, rows = [], missing = [];
+  const water = w => w ? `${w.est ? 'about ' : ''}${num(w.c, w.est || Number.isInteger(w.c) ? 0 : 1)} °C` : null;
+  const shownC = w => w ? (w.est || Number.isInteger(w.c) ? Math.round(w.c) : Math.round(w.c * 10) / 10) : null;
+  const row = (k, a, b, change, note) => {
+    if (a === null && b === null) return;
+    if (a === null) missing.push(`no ${k.toLowerCase()} figure today`);
+    else if (b === null) missing.push(`no ${k.toLowerCase()} figure was kept with that swim`);
+    rows.push({ k, now: a, then: b, change, note: note || '' });
+  };
+  const w = nowFig.water || null, t = then.temp || null, est = !!((w && w.est) || (t && t.est));
+  // Where either side is an estimate, a gap inside its usual error may not be a real one.
+  const within = est ? (w && isNum(w.within) ? w.within : 2) : 0;
+  const wGap = swimGap(shownC(w), shownC(t), est ? 0.5 : 0.3, '°C', 'warmer', 'colder');
+  const unsure = est && wGap && wGap !== 'About the same' && Math.abs(shownC(w) - shownC(t)) <= within;
+  const close = unsure || (est && wGap === 'About the same');
+  row('Water', water(w), water(t), close ? 'Too close to tell' : wGap, !wGap || !est ? ''
+    : close ? `The gap is no bigger than an estimate's usual error of ${num(within, Number.isInteger(within) ? 0 : 1)} °C.`
+    : 'From an estimate, so the gap is rough.');
+  const mphOf = v => isNum(v) ? mph(v) : null, said = v => v === null ? null : `${v} mph`;
+  const wn = mphOf(nowFig.wind), wt = mphOf(then.wind);
+  row('Wind', said(wn), said(wt), swimGap(wn, wt, 3, 'mph', 'stronger', 'lighter'));
+  const mm = v => isNum(v) ? Math.round(v) : null, mmSaid = v => v === null ? null : `${v} mm`;
+  const rn = mm(nowFig.rain), rt = mm(then.rain);
+  row('Rain', mmSaid(rn), mmSaid(rt), swimGap(rn, rt, 2, 'mm', 'more', 'less'));
+  // A river level is measured from one gauge's own zero: it means something only at the same place.
+  if (same && then.river) {
+    const a = isNum(nowFig.river) ? nowFig.river : null, m = v => v === null ? null : `${num(v, 2)} m`;
+    row('River level', m(a), m(then.river.m), a === null ? null : swimGap(Math.round(a * 100) / 100, Math.round(then.river.m * 100) / 100, 0.05, 'm', 'higher', 'lower'));
+  }
+  if (!rows.some(r => r.now !== null && r.then !== null)) return null;
+  const ago = daysBetween(e.date, day);
+  return { id: e.id, name: e.name || e.id, date: e.date, ago: ago === 1 ? 'yesterday' : `${ago} days ago`, same, newer: got.newer, rows, missing };
+}
+
+const api = { lastSwim, swimCompare, waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
   mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,

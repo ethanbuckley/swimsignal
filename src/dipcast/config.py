@@ -202,6 +202,11 @@ UPSTREAM_EXPLORER = os.environ.get("DIPCAST_UPSTREAM_EXPLORER", "") == "1"
 # print. Off unless set; Ethan decides whether to set it. Off, no page or file differs.
 SWIM_MAP = os.environ.get("DIPCAST_SWIM_MAP", "").strip() if os.environ.get("DIPCAST_SWIM_MAP", "").strip() in ("1", "all") else ""
 
+# "Compared with your last swim" on a place's page (preview/app.js, swimCompareHtml): today's water, wind, rain and
+# river level beside what the swim journal on that device kept with the last swim. The journal then keeps the day's wind
+# too. Nothing is sent. Off unless DIPCAST_SWIM_COMPARE=1; Ethan decides whether to set it. Off, the data says nothing new.
+SWIM_COMPARE = os.environ.get("DIPCAST_SWIM_COMPARE", "") == "1"
+
 # The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
 # read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while
 # RIVER_WINTER_LINE is on too. Ethan decides whether to set it; setting it reverses "Today's day only" in DESIGN's "The
