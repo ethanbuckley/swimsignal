@@ -629,7 +629,7 @@ SCRIPT = r"""<script>(() => {
     return out; };
   let hour = first, day = days.findIndex(d => hour <= d.b), slide;
   const say = () => {
-    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
+    $('.co-when').textContent = hour === now ? 'Now, ' + clock(at(hour)) : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
     const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
     swell.textContent = long ? 'Long swell ' + f.s[hour].toFixed(1) + ' m, every ' + f.q[hour] + ' seconds.' : '';

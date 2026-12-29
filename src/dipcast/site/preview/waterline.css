@@ -597,8 +597,10 @@ html.wl .w-gr2 { margin-top: 48px; }
   html.wl .w-deep .w-gr2 .pn-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 72px; align-items: start; }
   html.wl .w-deep .w-gr2 .pn-gh { grid-column: 1 / -1; }
 }
+html.wl .w-sinceline { margin-top: 20px; }
+@media (max-width: 899px) { html.wl .ret-placebox .ret-ask { margin-top: 16px; } }
 /* The foot's folds wear the site's chevron, not the browser's triangle. */
 html.wl .foot summary { display: inline-flex; align-items: center; list-style: none; }
 html.wl .foot summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
 html.wl .foot details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
-@media (max-width: 959px) { html.wl.nx .nx-home > .foot, html.wl.nx .nx-areapage > .foot, html.wl.nx .pn-place > .foot { padding-bottom: 0; } }
+@media (max-width: 959px) { html.wl.nx .nx-home > .foot, html.wl.nx .nx-areapage > .foot, html.wl.nx .pn-place > .foot, html.wl.nx .nx-main .foot { padding-bottom: 0; } }

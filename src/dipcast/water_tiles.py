@@ -909,15 +909,19 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
             *view, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
-    rest = [*water_pages.near_html(near),
-            '<h2>More waters</h2>',
+    nearby = water_pages.near_html(near)
+    rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
             '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
-            '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid)]
+            '<h2>Sources</h2>', '<div class="wt-credits">', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid), '</div>']
+    # The weather by the hour follows the water quality: it was below the wildlife (docs/DESIGN.md, 29 December 2026).
+    weather = coast_hours.weather(site["id"]) if hours else ""
+    top, mark, under = grid.partition('<section class="bq" ')
+    grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
-                              "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "", today_slot(site, view, place)) if x))
+                              "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
@@ -933,8 +937,8 @@ def today_slot(site: dict, view: list[str], place: dict | None) -> str:
     said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
     advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
-    return (f'<div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
-            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div>')
+    return (f'<div class="wt-talk"><div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
+            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div></div>')
 
 
 # reviews.js reads the list and shrinks a photo; visits.js draws. Both are the site's own, and wait for the page.
@@ -1028,7 +1032,7 @@ SCRIPT = """<script>(() => {
       const P = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
-        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + tt.dataset.where + ' off. In knots: ' + (s * 1.9438).toFixed(1) + '.'; } }
+        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' at ' + at({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format((d.t0 + i * d.step) * 1000) + ', ' + tt.dataset.where + ' off. In knots: ' + (s * 1.9438).toFixed(1) + '.'; } }
   const dl = document.getElementById('daylight');
   if (dl && dl.dataset.light) { const d = JSON.parse(dl.dataset.light).find(x => x[0] === today);
     if (d) { dl.querySelector('.fig').firstChild.textContent = d[2];

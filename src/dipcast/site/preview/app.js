@@ -281,7 +281,7 @@ const footLinks = () => FOOT_LINKS.flatMap(x => x[0] === 'feedback.html' && DATA
 // Home's short support section, last before the foot, with tips on. Its words keep to what the support page says tips
 // pay for (pages/support.html, "What tips pay for"); the tip itself is on that page, which says what Ko-fi passes on.
 const supportHtml = () => !(DATA && DATA.support) ? '' : `<section class="nx-sec nx-support" aria-labelledby="support-h"><h2 id="support-h">Support SwimSignal</h2>
-    <p>SwimSignal is free, with no adverts and no accounts. A one-off tip goes towards its running costs.</p>
+    <p>SwimSignal is free, with no adverts and no accounts, and it stays free whether or not you tip. A one-off tip goes towards its running costs.</p>
     <a class="nx-tip" href="${esc(DATA.support)}">${IC.heart}<span><b>Leave a tip</b><span class="meta">How tipping works, and other ways to help</span></span>${NX_IC.chev}</a></section>`;
 const foot = () => { const c = (DATA && DATA.credits) || {};
   return `<footer class="foot"><p class="foot-links">${footLinks()}</p>

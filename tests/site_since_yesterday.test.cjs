@@ -14,8 +14,8 @@ const ENTRY = { in_previous: true,
   rain: { yesterday: '2026-12-19', yesterday_mm: 7.8, before: '2026-12-18', before_mm: null } };
 const text = e => Y.lines(e, DOC).map(l => l.t).join(' ');
 
-test('the head names both issue times in UK time and the gap between them', () => {
-  assert.equal(Y.head(DOC), 'This forecast (issued 12:10 today) beside the one issued 13:08 yesterday (Saturday 19 December), 23 hours before.');
+test('the head names both issue times in UK time', () => {
+  assert.equal(Y.head(DOC), 'The forecast issued 12:10 today, beside the one issued 13:08 yesterday.');
 });
 
 test('no issue in the window: says so, and names the nearest kept before', () => {
@@ -26,8 +26,8 @@ test('no issue in the window: says so, and names the nearest kept before', () =>
 
 test('a level change says both issued levels and no reason', () => {
   const t = text(ENTRY);
-  assert.match(t, /Today's risk level is very high\. The forecast before said moderate\./);
-  assert.match(t, /17 now, none at the forecast before \(65 of 65 overflows reporting at both\)/);
+  assert.match(t, /Today's risk is very high\. The earlier forecast said moderate\./);
+  assert.match(t, /17 now, none at the forecast before \(65 of 65 monitors reporting\)/);
   assert.doesNotMatch(t, /because|due to|caused by|so the risk/i);
 });
 

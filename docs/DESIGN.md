@@ -11155,7 +11155,7 @@ spill or notice is compared: those are today's, shown above. Nothing is sent. Et
 The app pages (Home, Plan, the map, Saved, river and lake spots) and the built pages (beaches, whole rivers, the lists,
 About) drew the same control in different ways. Each now follows the app pages.
 
-- **The bar at the foot has Home, Discover, Plan, Map and Saved on every page** (Discover joined on 27 December) (**already decided**, "Navigation", 19 December,
+- **The bar at the foot has Home, Discover, Plan, Map and Saved on every page** (Discover joined on 27 December; **already decided**, "Navigation", 19 December,
   which the built pages had not followed). About stands in the header on every width. On a page reached from About, it is
   marked there.
 - **Save on a beach is the river page's button** (**reversing** the outlined pill): the bookmark, on white, with 12 px
@@ -11166,3 +11166,49 @@ About) drew the same control in different ways. Each now follows the app pages.
   Plan and the map do.
 - **Rain is one blue on light and one on dark** (**new**): `#4f88b0` and `#7db4d8`, the two Waterline already had. The
   two shades that part past rain from forecast rain in "Rain day by day" stay, since the difference is the point there.
+
+## Each thing said once, in its place (29 December 2026)
+
+A read of about 35 live pages at 390 and 1,366 px, asking of each part what it is for. It joins the three drafts of
+25 December with the changes below.
+
+**Home**
+
+- **Near me, Beaches and By conditions stand under the search** (**reversing** Plan and Map there, 22 December): the
+  header and the bar at the foot already have Plan and Map on the same screen.
+- **With nothing saved, today's count by area comes before the offer to save a place** (**new**). The count answers a
+  question. The offer asks for something. With places saved, the order is unchanged.
+- **Guides stand on the dark water** (**new**): on the light ground they cut the water in two.
+
+**A river or lake place**
+
+- **No line under the five days when there is no review or note** (**reversing** "No visitor reviews yet. Be the first"
+  and "Been here today? Tell other swimmers", 22 December). The sections below say the same and have the form. A Reviews
+  button beside Hour by hour and The detail now leads there. With a review or a note, the line shows as before.
+- **Today at the water and Reviews stand side by side from 960 px**, and History has two columns (**new**).
+- **"Weather" replaces "Above the water"** (**new**), a plainer name. "Most at low risk" is "Best day along the river".
+- **Samples by a river group are given once**, in The last water test, with a link to the full table (**new**). History
+  repeated them.
+- **Missing figures are still said**, with "That is a gap, not a good sign" (**already decided**).
+
+**A beach**
+
+- **The weather by the hour follows Water quality** (**new**): it was below the wildlife, about six phone screens down.
+- **Nearby and More waters are one part** (**new**).
+- **The credits stay in view** (**already decided**, their licences ask for it) in smaller type (**new**).
+- **"Now" gives its hour** on the waves picture and in the tide's stream tile (**new**). The picture is for the start of
+  the hour and the tile for the last ten minutes, so the two gave different speeds, both called "now".
+
+**The map, Your swims and Choose where to swim**
+
+- **On a phone the map opens with every listed place clear of the controls** (**new**): the south coast was under the
+  card. The card says what a number on the map means.
+- **Your swims and Choose have the site's mark and header** (**already decided**, "Two sites", 1 October). Your swims links
+  back to Saved.
+
+**Every app page**: the folds at the foot have the site's chevron, not the browser's triangle (**new**).
+
+Seen and left: Choose where to swim opens on a phone with Devon and Cornwall under its card. A lake whose water is
+measured can show a different estimate in the five days (Windermere).
+
+Not checked: Safari, a real phone, a screen reader.

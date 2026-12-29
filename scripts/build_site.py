@@ -3682,6 +3682,8 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
         if f'"choose/{name}"' not in page:
             raise ValueError(f"choose/index.html has lost choose/{name}")
         page = page.replace(f'"choose/{name}"', f'"choose/{name}?v={h.hexdigest()[:8]}"')
+    if not discover_on():
+        page = page.replace('<a class="wide" href="discover/">Discover</a>', "")
     root = root or site_url()
     if not CHOOSE_HEAD.search(page) or '<meta name="robots" content="noindex">\n' not in page:
         raise ValueError("choose/index.html has lost its title, description or noindex mark, which the build rewrites")

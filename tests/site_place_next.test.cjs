@@ -96,7 +96,7 @@ test('reviews stand open after the conditions, reached from a line after the for
   for (const part of ['officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
   assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-stage > \.w-rate \{ grid-area: 7 \/ 2 \/ 8 \/ 3; order: 8;/, 'and after them on screen too');
   assert.match(line, /data-do="jump" data-to="swimmers"/); assert.match(line, /if \(!swimRead \|\| !data \|\| !data\.on\) return '';/);
-  assert.match(line, /!!data\.submit && !\(P\.official\(s\) \|\| \{\}\)\.restricts\)/, 'no "Be the first" under advice against swimming');
+  assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-rate:empty \{ display: none; \}/, 'no review, no line and no gap: the section says there is none, once (29 December 2026)');
   assert.match(part, /They are not a test of the water, and they do not change the forecast\./);
   assert.match(part, /raised = rank\(a\.level\) >= 1/); assert.match(part, /Good reviews do not change that\./);
   const css = fs.readFileSync(path.join(DIR, 'preview.css'), 'utf8');
@@ -104,7 +104,7 @@ test('reviews stand open after the conditions, reached from a line after the for
 });
 
 test('a place whose samples are published on a page of their own never says none are held', () => {
-  const make = local => new Function('details', 'P', `const esc = String, num = (v, d = 0) => Number(v).toFixed(d), now = () => 0, groupsSaid = () => '', gsDay = d => d; ${fn('localSaid')}; ${fn('pnMeasured')}; return pnMeasured({ id: 'x' });`)(
+  const make = local => new Function('details', 'P', `const esc = String, num = (v, d = 0) => Number(v).toFixed(d), now = () => 0, groupsSaid = () => '', gsDay = d => d; ${APP.match(/^const samplesOnTop = .*$/m)[0]} ${fn('localSaid')}; ${fn('pnMeasured')}; return pnMeasured({ id: 'x' });`)(
     new Map([['x', { detail: { local_samples: local } }]]), { longDate: d => d, isNil: v => v == null });
   const here = { href: 'waterhead.html', place: 'Waterhead, Windermere', by: 'Ambleside Action for a Future', samples: 59, first: '2025-04-16', last: '2026-10-12' };
   const own = make(here);
