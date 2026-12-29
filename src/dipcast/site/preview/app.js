@@ -3102,6 +3102,27 @@ function journalWaterShown(s, iso) {
   return typeof c === 'number' ? { c, est: !measured } : null;
 }
 window.journalWaterShown = journalWaterShown;   // journal.js asks for it by this name, outside this file's closure
+// The day's strongest forecast wind, km/h, for the journal to keep: only with DIPCAST_SWIM_COMPARE on.
+function journalWindShown(s, iso) { const w = DATA.swim_compare ? skyOf(s, iso) : null; return w && isNum(w.wind_kmh) ? w.wind_kmh : null; }
+window.journalWindShown = journalWindShown;
+// Compared with your last swim (model.js, swimCompare; DIPCAST_SWIM_COMPARE): today's figures against those the
+// journal kept, read and drawn on this device. Only on today's page: the journal's figures are a swim's own day.
+function swimCompareHtml(s, day) {
+  if (!DATA.swim_compare || s.unlisted || day !== today() || typeof journalNow !== 'function') return '';
+  const t = journalWaterShown(s, day), e = estOf(s), w = skyOf(s, day), x = (s.days || []).find(q => q.date === day), rs = s.river_state || {};
+  const c = P.swimCompare(journalNow(), s, {
+    water: t ? { c: t.c, est: !!t.est, within: t.est && e ? e.within_c ?? e.typical_c : undefined } : null,
+    wind: w ? w.wind_kmh : null, rain: x && !(x.rain_missing_share > 0) ? x.rain_48h_mm : null,
+    river: !rs.stale && rs.water !== 'lake' ? rs.level_m : null }, day);
+  if (!c) return '';
+  const name = (spotOf(c.id) || {}).name || c.name, none = '<span class="no">No figure</span>';
+  const label = k => k === 'Wind' ? 'Wind, up to' : k === 'Rain' ? 'Rain, 2 days' : k;
+  return `<section class="lastswim" id="lastswim" aria-labelledby="lastswim-h"><h2 id="lastswim-h">Compared with your last swim</h2>
+    <p class="swc-when">${c.same ? 'Here' : esc(name)}, ${esc(P.shortDate(c.date))}, ${esc(c.ago)}.${c.same ? '' : ' A different place, so part of each gap is the place.'}${c.newer ? ' A later swim kept no figures.' : ''}</p>
+    <table><thead><tr><th scope="col"><span class="sr">Figure</span></th><th scope="col">Today</th><th scope="col">That swim</th></tr></thead>
+    <tbody>${c.rows.map(r => `<tr><th scope="row">${esc(label(r.k))}</th><td><b>${r.now === null ? none : esc(r.now)}</b></td><td>${r.then === null ? none : esc(r.then)}</td></tr>${r.change ? `<tr class="swc-gap"><td></td><td colspan="2">${esc(r.change)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td></tr>` : ''}`).join('')}</tbody></table>
+    <p class="meta">Water, wind${c.rows.some(r => r.k === 'River level') ? ', rain and river level' : ' and rain'} only. Wind and rain are forecasts. This is not a safety check, and does not compare pollution or warnings: see today's level and any notices above. Your journal stays on this device.</p></section>`;
+}
 // From swimmers: the share who would swim here again once three have reviewed it, as the reviews tile has it
 // (reviews.js), else how many reviews; and the notes on a visit still current. Until the list is read, it says so.
 let swimRead = false;
@@ -3389,6 +3410,7 @@ function pnPlaceHtml(s) {
       ${reviews ? `<p class="w-rate" id="rate-line">${rateLine(s)}</p>` : ''}
     </div>
     <div class="w-bank w-plan" id="pn-plan"><h2 class="pn-layer" tabindex="-1">Plan your swim</h2>
+      ${swimCompareHtml(s, day)}
       ${above ? `<section class="w-above" id="hourly" aria-labelledby="abv-h"><h2 id="abv-h" tabindex="-1">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
       ${reviews ? '<div class="td-line" id="today-line"></div>' : ''}
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}

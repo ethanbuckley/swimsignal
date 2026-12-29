@@ -142,6 +142,10 @@ DIPCAST_LAKE_PAGES = ""
 # adds the yearly summary and the A3 print.
 DIPCAST_SWIM_MAP = "1"
 
+# "Compared with your last swim" on a place's page: today's water, wind, rain and river level beside what the swim
+# journal on the reader's device kept with their last swim. "1".
+DIPCAST_SWIM_COMPARE = "1"
+
 # Tide times at beaches near 12 more gauges (England's regional coastal programmes and Ireland's Marine Institute),
 # each tide fitted to the gauge's own past readings. No request: data/raw/tide_gauges_own.json. A beach near a new
 # gauge that failed the check loses its times. docs/DESIGN.md, "Tide times from more gauges". "on".

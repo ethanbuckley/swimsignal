@@ -558,6 +558,19 @@ html.wl .pn-layers a:hover { background: #fff; }
 /* On a phone the photo gives up some height to the figures, so each day's level still shows on the first screen. */
 @media (max-width: 619px) { html.wl .pn-place:has(.pn-glance) .w-fig img { height: clamp(112px, calc(100svh - 716px), 36vw); } html.wl .pn-place:has(.pn-glance) .w-days { --h1: 34px; --h2: 42px; --h3: 40px; --h4: 74px; } }
 html.wl.nx .pn-place h2.pn-layer { margin: 0 0 20px; font-size: var(--t-title); line-height: 1.15; scroll-margin-top: 72px; }
+/* Compared with your last swim (app.js, swimCompareHtml): a small table, today beside that swim, the gap under it. */
+html.wl .lastswim { margin: 0 0 28px; max-width: 460px; }
+html.wl .lastswim h2 { margin: 0 0 2px; font-size: 20px; }
+html.wl .lastswim .swc-when { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+html.wl .lastswim table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+html.wl .lastswim thead th { font-size: 13px; font-weight: 450; color: var(--muted); text-align: left; padding: 0 0 2px; }
+html.wl .lastswim tbody th { text-align: left; font-weight: 450; font-size: 14px; color: var(--muted); width: 34%; vertical-align: baseline; }
+html.wl .lastswim tbody td { padding: 7px 8px 0 0; font-size: 17px; vertical-align: baseline; }
+html.wl .lastswim tbody tr:not(.swc-gap) > * { border-top: 1px solid var(--line); padding-top: 7px; }
+html.wl .lastswim td .no { font-size: 14px; color: var(--muted); }
+html.wl .lastswim tr.swc-gap td { padding: 0 0 7px; font-size: 14px; font-weight: 650; }
+html.wl .lastswim tr.swc-gap small { display: block; font-weight: 450; color: var(--muted); }
+html.wl .lastswim .meta { margin: 8px 0 0; }
 html.wl .pn-place .w-plan > .w-gr { margin-top: 40px; } html.wl .pn-place .w-plan .pn-mine { margin-top: 0; }
 
 /* Saved beaches side by side (app.js, beachCompareHtml). The row names stay put while the beaches scroll. */
