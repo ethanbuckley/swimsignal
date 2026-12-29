@@ -29,7 +29,8 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
 
 test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
   const page = fn('pnPlaceHtml'), answer = fn('pnLevel') + fn('pnAnswer'), drawn = page.slice(page.indexOf('return `${nxBar()}'));
-  const order = ['<h1 id="title"', 'officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', '${alerts}', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${above}', 'rainDaysTile(s)', '${reviews}', '${foot()}'];
+  // Check, plan, detail (29 December 2026): the answer; then the hours, alerts and places; then what is behind them.
+  const order = ['<h1 id="title"', 'officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', 'id="pn-plan"', '${above}', 'rainDaysTile(s)', '${alerts}', '${reviews}', 'id="pn-detail"', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${foot()}'];
   const at = order.map(x => drawn.indexOf(x));
   assert.match(page, /RiverChart\.slot/); assert.match(page, /pnConds\(s, day, inWater\)/); assert.match(page, /pnConds\(s, day, c => !inWater\(c\)\)/, 'every condition is on one side of the line or the other');
   assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
@@ -112,4 +113,13 @@ test('a place whose samples are published on a page of their own never says none
   const along = make({ ...here, href: 'wessex-river-samples.html#a-b', along_m: 51, direction: 'downstream', place: 'the River Avon' });
   assert.match(along, /past samples nearby/); assert.match(along, /about 50 m downstream, on the River Avon/);
   for (const bad of [null, { ...here, samples: 0 }, { ...here, href: 'javascript:alert(1)' }]) assert.match(make(bad), /No water test held here/);
+});
+
+test('the ten-second check: the water, the wind and the level of the water under the level, each with its kind or time (29 December 2026)', () => {
+  const g = fn('pnGlance'), level = fn('pnLevel'), answer = fn('pnAnswer');
+  assert.ok(level.indexOf('pnGlance(s, day, a)') > level.indexOf('id="answer-h"'), 'under the level');
+  for (const k of ["'Water'", "'Wind, up to'", "'Estimate'", "'Measured'", "'No figure'", "'No reading'", "'Forecast'"]) assert.ok(g.includes(k), k);
+  assert.match(g, /if \(s\.unlisted\) return '';/);
+  for (const id of ['pn-plan', 'pn-detail', 'hourly', 'inwater']) assert.ok(fn('pnPlaceHtml').includes(`id="${id}"`), id);
+  assert.match(answer, /data-to="hourly"[\s\S]*data-to="pn-detail"/);
 });
