@@ -11149,3 +11149,20 @@ beside what the swim journal kept with the reader's last swim (`DIPCAST_SWIM_COM
 wind as well. A water gap no bigger than the estimate's usual error reads "Too close to tell"; wind under 3 mph, rain
 under 2 mm and river level under 5 cm read "About the same" (the last three set by judgement, not tested). No level,
 spill or notice is compared: those are today's, shown above. Nothing is sent. Ethan: "Publish it".
+
+## One bar, one Save, one blue for rain (25 December 2026)
+
+The app pages (Home, Plan, the map, Saved, river and lake spots) and the built pages (beaches, whole rivers, the lists,
+About) drew the same control in different ways. Each now follows the app pages.
+
+- **The bar at the foot has Home, Discover, Plan, Map and Saved on every page** (Discover joined on 27 December) (**already decided**, "Navigation", 19 December,
+  which the built pages had not followed). About stands in the header on every width. On a page reached from About, it is
+  marked there.
+- **Save on a beach is the river page's button** (**reversing** the outlined pill): the bookmark, on white, with 12 px
+  corners. Saved fills the bookmark.
+- **The beach search has Home's orange magnifier and 12 px corners** (**new**). The map's stays grey: it sits among
+  other map buttons.
+- **The beach's day buttons have 12 px corners** (**new**), as Plan's do. The hourly weather says "Today" for today, as
+  Plan and the map do.
+- **Rain is one blue on light and one on dark** (**new**): `#4f88b0` and `#7db4d8`, the two Waterline already had. The
+  two shades that part past rain from forecast rain in "Rain day by day" stay, since the difference is the point there.

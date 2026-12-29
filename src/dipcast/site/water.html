@@ -73,8 +73,9 @@
   @media (min-width: 620px) and (max-width: 959px) { .wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; } }
   @media (min-width: 960px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
   .wt-save { margin:0 0 16px; }
-  .wt-save button { min-height:44px; padding:0 20px; border:1.5px solid var(--brand); border-radius:999px; background:none; color:var(--link, var(--brand)); font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
-  .wt-save button[aria-pressed=true] { background:var(--brand); color:var(--card); }
+  .wt-save button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
+  .wt-save svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; }
+  .wt-save button[aria-pressed=true] svg { fill:currentColor; }
   @media print { .wt-save { display:none; } }
   /* A beach: the way back to the list and Save on one row over the name, so its picture is nearer the top of a phone. */
   .wt-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; margin:0 0 8px; min-height:44px; }

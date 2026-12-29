@@ -4066,15 +4066,16 @@ PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 # organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
 # Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
 # is marked, since below 960 px nothing else says where the reader is.
+# Since 25 December 2026 the bar has the four places alone, and About stands in the header on every width, as on the
+# site's own pages (DESIGN.md, "One bar, one Save, one blue for rain").
 # Since 20 December 2026 the same four as the site's own pages (preview/app.js NX_NAV, "The next look" in DESIGN.md):
 # Home, Plan, Map and Saved, in that order, then About.
 SITE_LINKS = (("index.html", "Home"), ("plan/", "Plan"), ("index.html?map=1", "Map"), ("saved/", "Saved"), ("about.html", "About"))
 ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
-ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
-# Discover (discover_page.py), only while its switch is on. It takes About's place in the phone's bar, which holds five;
-# About stays in the header from 960 px, on Home's header at every width and in every page's foot.
+# Discover (discover_page.py), only while its switch is on: in the header and the phone's bar. About is in the header
+# at every width and in every page's foot.
 DISCOVER_ENV = "DIPCAST_DISCOVER"
 DISCOVER_LINK = ("discover/", "Discover")
 DISCOVER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'
@@ -4120,10 +4121,8 @@ def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None 
 
 
 def phone_nav(r: str = "", current: str = "") -> str:
-    """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
-    (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
-    on the page says which page this is."""
-    here = ' aria-current="page"' if current in ABOUT_PAGES else ""
+    """The phone's bar at the foot of a page: Home, Discover while its switch is on, Plan, Map and Saved, as the site's
+    own pages have them (preview/app.js, NX_NAV). About is in the header (site_header)."""
     found = ' aria-current="page"' if current == DISCOVER_LINK[0] else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
@@ -4131,9 +4130,7 @@ def phone_nav(r: str = "", current: str = "") -> str:
         + (f'<a href="{r}discover/"{found}>{DISCOVER_ICON}Discover</a>' if discover_on() else "") +
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
-        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        + ("" if discover_on() else f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a>') +
-        '</nav>'
+        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a></nav>'
     )
 
 
@@ -4661,8 +4658,13 @@ def site_header(r: str, current: str = "") -> str:
     "about.html") marked as the page you are on. The mark goes to the opening: "./" where r is empty, which a page at
     the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
     prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
-    the More menu (6 Nov 2026)."""
-    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in (SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS))
+    the More menu (6 Nov 2026). On a page reached from About (ABOUT_PAGES), About is marked as the part of the site
+    the reader is in: on a phone nothing else says so."""
+    here = {current: ' aria-current="page"'}
+    if current in ABOUT_PAGES:
+        here.setdefault("about.html", ' aria-current="true"')
+    links = SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS
+    nav = "".join(f'<a{here.get(h, "")} href="{r}{h}">{t}</a>' for h, t in links)
     return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
