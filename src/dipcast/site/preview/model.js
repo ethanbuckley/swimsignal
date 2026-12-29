@@ -1037,6 +1037,8 @@ function nextHigh(times, day, now) {
   const t = (Array.isArray(times) ? times : []).map(x => new Date(x * 1000)).find(x => ukDay(x) === day && x > now);
   return t ? ukClock(t) : null;
 }
+// Every high water at a gauge on a day, "01:05, 13:30", from the same times. "" when the list has none that day.
+const highsOn = (times, day) => (Array.isArray(times) ? times : []).map(x => x * 1000).filter(x => ukDay(x) === day).map(ukClock).join(', ');
 // The overflows near a beach, [label, words], from [spilled, monitors reporting, monitors, the reading's unix seconds]:
 // a count, and which monitors it is of. null where none is known or the reading is over 6 hours old.
 function spillsNear(s, now) {
@@ -1382,7 +1384,7 @@ function briefSince(prev, cur, nowMs) {
 
 const api = { waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

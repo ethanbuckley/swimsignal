@@ -3799,7 +3799,7 @@ def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     shell = shell.replace(PREVIEW_BASE, f'<base href="{escape(base)}">', 1)
     if not live:
         return shell
-    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else "") + (' data-discover="1"' if discover_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
+    shell = shell.replace(PREVIEW_HOME, '<html lang="en-GB" data-home=""' + (' data-choose="1"' if choose_map_on() else "") + (' data-discover="1"' if discover_on() else "") + (' data-beach-compare="1"' if beach_compare_on() else ""), 1).replace(PREVIEW_BRAND, '<a class="brand" href="./">', 1)
     for note in (r"<!-- A redesign kept beside the live site.*?-->\n", r"<!-- Every address below is read against.*?-->\n"):
         shell = re.sub(note, "", shell, count=1, flags=re.DOTALL)   # what the preview's file says of being a preview
     shell = shell.replace(PREVIEW_NOINDEX + "\n", "", 1).replace("</title>", "</title>\n" + REDESIGN_HEAD, 1)
@@ -4061,6 +4061,11 @@ ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 DISCOVER_ENV = "DIPCAST_DISCOVER"
 DISCOVER_LINK = ("discover/", "Discover")
 DISCOVER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'
+
+
+def beach_compare_on() -> bool:
+    """DIPCAST_BEACH_COMPARE=1: saved beaches side by side on Saved, and the day's wind in Plan's beaches (app.js)."""
+    return os.environ.get("DIPCAST_BEACH_COMPARE", "").strip() == "1"
 
 
 def discover_on() -> bool:

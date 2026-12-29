@@ -557,6 +557,47 @@ function beachFacts(id, day) {
   const rows = [b.r ? [`Official rating${b.r[1] ? `, ${b.r[1]}` : ''}`, b.r[0]] : b.i ? [`Last official test, ${P.shortDate(b.i[1])}`, b.i[0]] : null, said].filter(Boolean);
   return rows.length ? `<dl class="w-qrows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
 }
+// Saved beaches side by side on one day (Saved page), only while the build's DIPCAST_BEACH_COMPARE switch is on. The
+// figures are water/quick.json's and water/index.json's, so each is one the beach's own page gives: nothing new is
+// fetched or kept. A figure a beach does not have for the day says so. No beach is ranked or called better.
+const COMPARE = !!document.documentElement.dataset.beachCompare;
+let beachesAsked = false;
+const beachesThen = new Set();
+function wantBeaches(then) {
+  if (BEACHES) return; beachesThen.add(then); if (beachesAsked) return; beachesAsked = true;
+  loadJson('water/quick.json').then(d => { BEACHES = d; for (const f of beachesThen) f(); beachesThen.clear(); }).catch(() => { beachesAsked = false; beachesThen.clear(); });
+}
+const WIND_NOTE = 'Wind: contains Met Office data © Crown copyright, from <a href="https://open-meteo.com/">Open-Meteo</a>.';
+function beachCompareHtml(day) {
+  if (!COMPARE) return '';
+  const mine = savedWaters(); if (!mine.length) return '';
+  const again = () => { const el = document.getElementById('beach-compare'); if (el) el.outerHTML = beachCompareHtml(day); };
+  wantWaters(again); wantBeaches(again);
+  if (!WATERS || !BEACHES) return '<section class="nx-sec beach-compare" id="beach-compare"></section>';
+  const ws = mine.map(([id]) => WATERS.waters.find(x => x[1] === id)).filter(w => w && w[5] === 'sea');
+  if (!ws.length) return '<section class="nx-sec beach-compare" id="beach-compare"></section>';
+  const isToday = day === today(), none = '<span class="bc-none">No forecast</span>';
+  const cells = ws.map(w => { const id = w[1], b = beachRow(id), m = P.seaWaves(WATERS.waves, id, day), highs = b.g ? P.highsOn(BEACHES.tides[b.g], day) : '';
+    const spills = isToday ? P.spillsNear(b.s, now()) : null;
+    return {
+      waves: m === null ? (dates().indexOf(day) > 1 ? '<span class="bc-none">Not this far ahead</span>' : none) : m < 0.05 ? 'Hardly any' : `${m.toFixed(1)} m`,
+      wind: b.w && isNum(b.w[day]) ? `${b.w[day]} mph` : none,
+      sea: b.t && isNum(b.t[day]) ? `${b.t[day]}°<small>modelled</small>` : b.e && isNum(b.e[day]) ? `${b.e[day]}°<small>estimate</small>` : none,
+      high: highs ? `${esc(highs)}<small>at ${esc(b.g)}</small>` : '<span class="bc-none">No times</span>',
+      rating: b.r ? `${esc(b.r[0])}${b.r[1] ? `<small>${esc(b.r[1])}</small>` : ''}` : b.i ? `${esc(b.i[0])}<small>tested ${esc(P.shortDate(b.i[1]))}</small>` : '<span class="bc-none">None here</span>',
+      spills: spills ? `${esc(spills[1])}<small>to ${esc(spills[0].replace(/^.* to /, ''))}</small>` : '<span class="bc-none">No count</span>' }; });
+  const rows = [['Waves', 'waves'], ['Wind', 'wind'], ['Sea', 'sea'], ['High water', 'high'], ['Official rating', 'rating'], ...(isToday ? [['Sewage overflows, 48 hours', 'spills']] : [])];
+  const advice = ws.filter(w => beachRow(w[1]).a).map(w => `<p class="w-qadvice"><b>${esc(w[0])}, official advice now.</b> ${esc(beachRow(w[1]).a)}</p>`).join('');
+  return `<section class="nx-sec beach-compare" id="beach-compare" aria-labelledby="bc-h"><h2 id="bc-h">Compare your beaches</h2>
+    ${dayTabsHtml(plainTabs(), day, 'Day to compare', d => link({ view: 'saved', day: d }))}
+    ${advice}
+    <div class="bc-scroll" tabindex="0" role="region" aria-label="Your saved beaches, ${esc(dayWord(day))}"><table>
+    <thead><tr><td></td>${ws.map(w => `<th scope="col"><a href="water/${encodeURIComponent(w[1])}/">${esc(w[0])}</a></th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([name, k]) => `<tr><th scope="row">${name}</th>${cells.map(c => `<td>${c[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${ws.length < 2 ? '<p class="meta">Save another beach to see the two side by side.</p>' : ''}
+    <p class="meta">Waves and wind are the highest forecast from 07:00 to 19:00, for open water off the beach. Waves are given for today and tomorrow only: further ahead did not pass our check. High water is at the gauge named, not at the beach. It is not advice on whether to swim: check the signs at the water.</p>
+    <p class="meta">Waves and sea temperature: generated using E.U. Copernicus Marine Service Information. ${WIND_NOTE} A beach's own page gives each source in full.</p></section>`;
+}
 const waterWord = w => w[5] === 'sea' ? 'Beach' : w[5] === 'venue' ? 'Paid swimming venue' : w[5] === 'place' ? 'Swimming place' : 'Bathing water';
 const beachAdvice = id => { const a = beachRow(id).a; return a ? `<p class="w-qadvice">${esc(a)}</p>` : ''; };
 function beachQuick(w, day) {
@@ -969,6 +1010,7 @@ function nxSaved() {
         <p id="list-said" class="meta" role="status"></p>`
       : savedWaters().length ? '' : nxEmpty(day, many, cur)}
       ${savedWatersHtml(day)}
+      ${beachCompareHtml(day)}
       ${window.PVReturn ? window.PVReturn.savedSlot() : ''}
       <div class="nx-rail">${mine.length > 1 ? `<button type="button" class="nx-wide" data-do="jump" data-to="compare">Compare places</button>` : ''}
       <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
@@ -1368,6 +1410,7 @@ function savedWatersHtml(day, remove = true) {
   const extra = WATERS ? WATERS.waters.filter(w => P.isExtra(w) && mine.some(([id]) => id === w[1])) : [], venue = extra.length > 0, paid = extra.every(w => w[5] === 'venue');
   return `<section class="nx-sec your-waters" id="your-waters" aria-labelledby="yw-h"><h2 id="yw-h" tabindex="-1">${venue ? `Your beaches, bathing waters and ${paid ? 'venues' : 'other places'}` : 'Your beaches and bathing waters'}</h2>
     <ul class="outside-list">${mine.map(row).join('')}</ul>${seaNote(mine.map(x => x[0]), day)}
+    ${COMPARE && !remove ? `<p><a href="${link({ view: 'saved' })}">Compare them day by day</a></p>` : ''}
     <p class="meta">SwimSignal makes no pollution forecast for these, so they have no level and no alerts. ${venue ? `A bathing water's page has the official record. ${paid ? "A paid venue's page says" : 'The other pages say'} what to know before you go.` : 'Each page has the official record.'}</p></section>`;
 }
 let watersAsked = false;
@@ -1897,10 +1940,13 @@ function planSeaHtml(start, name, n) {
     const far = P.seaNear(WATERS.waters, start, 0, 1).rows[0], reach = far ? reachFor(far.km / MILE_KM) : 0;
     return `<section class="block sea"><h2>No beach or sea bathing water ${esc(within)} ${esc(name)}</h2>${far && PLAN.within ? `<p class="sec-lede">The nearest is <a href="water/${encodeURIComponent(far.id)}/">${esc(far.name)}</a>, ${esc(P.milesSaid(far.km, far.dir))}.</p>
       <p><button type="button" class="btn" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : ''}</section>`; }
-  const guards = rows.some(w => w.lifeguards);
+  if (COMPARE) wantBeaches(() => { const box = document.getElementById('results'); if (box && route.view === 'plan') { box.innerHTML = planResultsHtml(); if (NEXT) nxMountPlanMap(); } });
+  const guards = rows.some(w => w.lifeguards), windy = COMPARE ? rows.filter(w => { const b = beachRow(w.id); return b.w && isNum(b.w[PLAN.day]); }) : [];
+  const windLine = id => windy.some(w => w.id === id) ? `<span class="sea-w">Wind up to ${beachRow(id).w[PLAN.day]} mph ${esc(dayWord(PLAN.day))}</span>` : '';
   return `<section class="block sea">${head}<p class="sec-lede">${count === 1 ? 'One official bathing water' : `${count} official bathing waters`}${count > rows.length ? `, the nearest ${rows.length} here` : ''}, nearest first. Miles in a straight line.</p>
-    <ul class="outside-list${PLAN.kind === 'sea' ? ' nx-seapins' : ''}">${rows.map((w, i) => `<li${PLAN.kind === 'sea' ? ` data-pin="water:${esc(w.id)}"` : ''}>${PLAN.kind === 'sea' ? `<i class="nx-seanum" aria-hidden="true">${i + 1}</i>` : ''}<a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${w.km < .1 ? 'your start' : esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day)}${w.lifeguards ? '<span class="guards">RNLI lifeguards in season</span>' : ''}</li>`).join('')}</ul>
+    <ul class="outside-list${PLAN.kind === 'sea' ? ' nx-seapins' : ''}">${rows.map((w, i) => `<li${PLAN.kind === 'sea' ? ` data-pin="water:${esc(w.id)}"` : ''}>${PLAN.kind === 'sea' ? `<i class="nx-seanum" aria-hidden="true">${i + 1}</i>` : ''}<a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${w.km < .1 ? 'your start' : esc(P.milesSaid(w.km, w.dir))}</span>${seaLine(w.id, PLAN.day)}${windLine(w.id)}${w.lifeguards ? '<span class="guards">RNLI lifeguards in season</span>' : ''}</li>`).join('')}</ul>
     ${seaNote(rows.map(w => w.id), PLAN.day) || (WATERS.waves ? '<p class="meta">Wave heights are given for today and tomorrow only: forecasts further ahead did not pass our check.</p>' : '')}
+    ${windy.length ? `<p class="meta">${WIND_NOTE} It is the highest from 07:00 to 19:00 and is not advice on whether to swim.</p>` : ''}
     <p class="meta">SwimSignal makes no pollution forecast for the sea, so these have no level. Each page shows what the official source publishes, with dates, and any pollution warning it gives.${guards ? ` Lifeguards are not on duty all year: a beach's page links the RNLI's dates. From the RNLI's list of its lifeguard units; a council's or a club's are not on it. Contains Open Data licensed under the <a href="${RNLI_LICENCE}">GIS Open Data Licence</a>.` : ''}</p></section>`;
 }
 function planHtml() {
@@ -4065,6 +4111,8 @@ window.PVBuilt = {
   // waters: water/index.json as read (the tests': tests/site_preview_plan_sea.test.cjs), else the beaches wait for it.
   plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
+  // Saved's beaches side by side (the tests': tests/site_preview_beach_compare.test.cjs); the build does not call it.
+  compare(day, waters, beaches) { WATERS = waters; BEACHES = beaches; route = { screen: 'find', view: 'saved', day, q: '', area: '' }; return beachCompareHtml(day); },
   answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
   // Home's search results for some words, with the towns and waters as read (tests/site_preview_seaside_and_scotland.test.cjs).
   search(q, places, waters) { PLACES = places; WATERS = outsideDoc(waters); route = { screen: 'find', view: '', day: null, q, area: '' }; return homeResults(); },

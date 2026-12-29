@@ -543,3 +543,15 @@ html.wl .w-disc b { display: block; padding: 12px; line-height: 1.2; }
 html.wl .w-disc p { margin: 12px 0 0; }
 html.wl .w-disc .w-disc-credit { margin-top: 2px; font-size: 12px; color: var(--muted); }
 html.wl .has-q .w-disc { display: none; }
+
+/* Saved beaches side by side (app.js, beachCompareHtml). The row names stay put while the beaches scroll. */
+.beach-compare:empty { display: none; }
+.beach-compare .bc-scroll { overflow-x: auto; margin: 10px 0; }
+.beach-compare table { border-collapse: collapse; min-width: 100%; font-size: var(--fs-note); }
+.beach-compare th, .beach-compare td { padding: 10px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.beach-compare thead th, .beach-compare thead td { border-top: 0; }
+.beach-compare thead th { min-width: 112px; font-size: 15px; }
+.beach-compare tr > :first-child { position: sticky; left: 0; background: var(--bg); width: 92px; min-width: 92px; padding-left: 0; font-weight: 400; color: var(--muted); }
+.beach-compare td { font-size: 15px; font-weight: 600; }
+.beach-compare small { display: block; font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
+.beach-compare .bc-none { font-weight: 400; color: var(--muted); }
