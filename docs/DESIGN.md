@@ -11071,7 +11071,7 @@ waves. The build waits at most 30 seconds and stops asking after three failures.
 
 ## Saved beaches side by side (29 December 2026)
 
-Off until switched on (`DIPCAST_BEACH_COMPARE`). Planning a sea swim at Hove for a Saturday showed little: Saved listed each
+On since 29 December 2026 (`DIPCAST_BEACH_COMPARE`). Planning a sea swim at Hove for a Saturday showed little: Saved listed each
 beach's waves for today and tomorrow only, and Plan's beaches for Saturday were bare names. With the switch on, Saved has a
 table with one column a saved beach and a day to pick: waves, wind, sea temperature, high water, official rating and, for
 today, the sewage overflows near it, with any official advice above. Plan's beaches gain the chosen day's wind. Every figure

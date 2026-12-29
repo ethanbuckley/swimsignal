@@ -153,7 +153,8 @@ DIPCAST_BUOY_TEMPERATURE = "on"
 
 # Saved beaches compared side by side for a chosen day on Saved, and the chosen day's wind in Plan's list of beaches.
 # Read in the browser from water/quick.json, which the build already writes: no request by the build. docs/DESIGN.md. "1".
-DIPCAST_BEACH_COMPARE = ""
+# On since 29 December 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_BEACH_COMPARE = "1"
 
 # "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
 # link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
