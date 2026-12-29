@@ -47,8 +47,11 @@ test('no group samples: no tile', () => {
   assert.equal(place(spot(), {group_samples: []}).includes('data-sec="groupsamples"'), false);
 });
 
-test('the tile leads with the latest count, its date, the group and the count over 900', () => {
-  assert.equal(words(face(place(spot(), {group_samples: [ENTRY]}))),
+test('the last water test gives the latest count, its date, the group and the count over 900, once, and opens the table', () => {
+  const html = place(spot(), {group_samples: [ENTRY]});
+  assert.equal(face(html), null, 'History does not say it a second time (29 December 2026)');
+  assert.match(html, /data-to="groupsamples">Every sample held here</);
+  assert.equal(words(html.match(/The last water test<\/h2>([\s\S]*?)<p[^>]*><a href="#groupsamples"/)[1]),
     "E. coli at the latest sample, 20 Aug 2026 350 per 100 ml By Example River Group. 14 samples here, 5 of 14 over 900 E. coli. Past samples, not today's water.");
 });
 

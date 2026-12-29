@@ -25,7 +25,7 @@ function browser({store = {}, nav = {}, url = 'https://swimsignal-actions.exampl
 }
 // A beach's own page, with its Save button.
 function beach(b, id) {
-  const {ctx} = b.load(), on = {}, said = {}, button = {dataset: {saveWater: id, name: 'Hove'}, setAttribute() {}, addEventListener: (k, f) => { on[k] = f; }, parentNode: {hidden: true, querySelector: () => said}};
+  const {ctx} = b.load(), on = {}, said = {}, button = {dataset: {saveWater: id, name: 'Hove'}, lastChild: {}, setAttribute() {}, addEventListener: (k, f) => { on[k] = f; }, parentNode: {hidden: true, querySelector: () => said}};
   ctx.document.querySelector = q => (q === '[data-save-water]' ? button : {content: 'https://swimsignal-actions.example.workers.dev/'});
   ctx.addEventListener = () => {};
   vm.runInContext(SAVE, ctx);

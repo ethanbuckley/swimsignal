@@ -537,7 +537,7 @@ STYLE = """<style>
   .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
   .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
   .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
-  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:none; color:inherit;
+  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit;
     font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   p.co-where { color:var(--muted); font-size:var(--fs-note); }
@@ -629,7 +629,7 @@ SCRIPT = r"""<script>(() => {
     return out; };
   let hour = first, day = days.findIndex(d => hour <= d.b), slide;
   const say = () => {
-    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
+    $('.co-when').textContent = hour === now ? 'Now, ' + clock(at(hour)) : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
     const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
     swell.textContent = long ? 'Long swell ' + f.s[hour].toFixed(1) + ' m, every ' + f.q[hour] + ' seconds.' : '';

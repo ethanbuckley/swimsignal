@@ -3682,6 +3682,8 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
         if f'"choose/{name}"' not in page:
             raise ValueError(f"choose/index.html has lost choose/{name}")
         page = page.replace(f'"choose/{name}"', f'"choose/{name}?v={h.hexdigest()[:8]}"')
+    if not discover_on():
+        page = page.replace('<a class="wide" href="discover/">Discover</a>', "")
     root = root or site_url()
     if not CHOOSE_HEAD.search(page) or '<meta name="robots" content="noindex">\n' not in page:
         raise ValueError("choose/index.html has lost its title, description or noindex mark, which the build rewrites")
@@ -4066,15 +4068,16 @@ PAGE_DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">\n?')
 # organisations, and the bar's More menu, a popover of four pages, became one link to About, whose opening links
 # Accuracy, For organisations and Feedback. ABOUT_PAGES are the pages reached that way: on one of them the bar's About
 # is marked, since below 960 px nothing else says where the reader is.
+# Since 25 December 2026 the bar has the four places alone, and About stands in the header on every width, as on the
+# site's own pages (DESIGN.md, "One bar, one Save, one blue for rain").
 # Since 20 December 2026 the same four as the site's own pages (preview/app.js NX_NAV, "The next look" in DESIGN.md):
 # Home, Plan, Map and Saved, in that order, then About.
 SITE_LINKS = (("index.html", "Home"), ("plan/", "Plan"), ("index.html?map=1", "Map"), ("saved/", "Saved"), ("about.html", "About"))
 ABOUT_PAGES = ("about.html", "verification.html", "clubs.html", "feedback.html")
-ABOUT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
 
 
-# Discover (discover_page.py), only while its switch is on. It takes About's place in the phone's bar, which holds five;
-# About stays in the header from 960 px, on Home's header at every width and in every page's foot.
+# Discover (discover_page.py), only while its switch is on: in the header and the phone's bar. About is in the header
+# at every width and in every page's foot.
 DISCOVER_ENV = "DIPCAST_DISCOVER"
 DISCOVER_LINK = ("discover/", "Discover")
 DISCOVER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>'
@@ -4120,10 +4123,8 @@ def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None 
 
 
 def phone_nav(r: str = "", current: str = "") -> str:
-    """The phone's bar at the foot of a page: Home, Plan, Map, Saved and About, as the site's own pages have them. On About or a page reached from it
-    (ABOUT_PAGES) About is marked as where the reader is: below 960 px the header is the mark alone, so nothing else
-    on the page says which page this is."""
-    here = ' aria-current="page"' if current in ABOUT_PAGES else ""
+    """The phone's bar at the foot of a page: Home, Discover while its switch is on, Plan, Map and Saved, as the site's
+    own pages have them (preview/app.js, NX_NAV). About is in the header (site_header)."""
     found = ' aria-current="page"' if current == DISCOVER_LINK[0] else ""
     return (
         '<nav class="phone-nav" aria-label="Main">'
@@ -4131,9 +4132,7 @@ def phone_nav(r: str = "", current: str = "") -> str:
         + (f'<a href="{r}discover/"{found}>{DISCOVER_ICON}Discover</a>' if discover_on() else "") +
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
-        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a>'
-        + ("" if discover_on() else f'<a href="{r}about.html"{here}>{ABOUT_ICON}About</a>') +
-        '</nav>'
+        f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a></nav>'
     )
 
 
@@ -4605,13 +4604,6 @@ def percent(p: float) -> str:
     return f"{int(p * 100 + 0.5)}%"
 
 
-# Said beside the live scores while DIPCAST_LIVE_STATUS is on (forecast_log: warning_table.live_status). The scores
-# run from 29 September, so they mix the first model, fitted on one company, with the one used since 15 December.
-TWO_MODELS = ("The first spill model learned from United Utilities' spills alone. Since 15 December, where an overflow's "
-              "live readings are complete, forecasts for today and the next four days use a model that learned from all "
-              "nine English water companies.")
-
-
 def with_warning_words(html: str, verification: Path) -> str:
     try:
         w = json.loads(verification.read_text())["live"]["warning_table"]
@@ -4638,13 +4630,10 @@ def with_warning_words(html: str, verification: Path) -> str:
     rest = [r for r in rows if r is not own]
     spills = sum(r["hits"] + r["misses"] for r in rest)
     if own and own.get("hits") and w.get("hits") and spills:
-        # Counts with thousands commas: "990 of the 2990 warnings" on About and Clubs (5 Nov 2026).
-        two = bool(w.get("live_status"))   # a second model, from all nine companies, is in use too
-        said += (f" {int(own['hits']):,} of the {int(w['hits']):,} warnings that came true were at {escape(own['company'])}"
-                 f"{'' if two else ', the one company the spill model learned from'}. At the other companies, so far, it warned of "
-                 f"{share_words(sum(r['hits'] for r in rest) / spills)} spills.")
-        if two:
-            said += " " + TWO_MODELS
+        # One comparison in words (25 Dec 2026: a block of about 100 words on About and Clubs). The counts, each
+        # company and which spills each model learned from are on the Accuracy page, which both link beside it.
+        said += (f" It warned of {share_words(own['hits'] / (own['hits'] + own['misses']))} spills at {escape(own['company'])}, and "
+                 f"{share_words(sum(r['hits'] for r in rest) / spills)} at the other companies.")
     if figures:
         html = WARN_FIGS.sub(lambda _: (f'<dl class="figs two"><div style="--share:{percent(hit)}"><dt>{percent(hit)}</dt><dd>of spills warned of, at the {line} risk line</dd></div>'
                                         f'<div style="--share:{percent(true)}"><dt>{percent(true)}</dt><dd>of its warnings followed by a spill</dd></div></dl>'), html, count=1)
@@ -4671,8 +4660,13 @@ def site_header(r: str, current: str = "") -> str:
     "about.html") marked as the page you are on. The mark goes to the opening: "./" where r is empty, which a page at
     the root and a page with a <base> both read as the site's root. with_phone_nav puts it in place of the header a page wrote, so the
     prose pages' own headers are only a fallback. The Research Lab and Feedback are reached from About, the foot and
-    the More menu (6 Nov 2026)."""
-    nav = "".join(f'<a{' aria-current="page"' if h == current else ""} href="{r}{h}">{t}</a>' for h, t in (SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS))
+    the More menu (6 Nov 2026). On a page reached from About (ABOUT_PAGES), About is marked as the part of the site
+    the reader is in: on a phone nothing else says so."""
+    here = {current: ' aria-current="page"'}
+    if current in ABOUT_PAGES:
+        here.setdefault("about.html", ' aria-current="true"')
+    links = SITE_LINKS[:1] + (DISCOVER_LINK,) + SITE_LINKS[1:] if discover_on() else SITE_LINKS
+    nav = "".join(f'<a{here.get(h, "")} href="{r}{h}">{t}</a>' for h, t in links)
     return f'<header class="top"><a class="brand" href="{r or "./"}">{MARK}{BRAND}</a><nav aria-label="Site">{nav}</nav></header>'
 
 
@@ -7006,8 +7000,8 @@ def scorecard_section(m: dict, doc: dict, today: date) -> str:
     if w:
         fields.append(("The rule at the read", escape(w["rule"]) + (f" {escape(w['extension'])}" if w.get("extension") else "")))
     fields.append(("Records", ", ".join(f'<a href="{escape(x["href"])}">{escape(x["title"])}</a>' for x in m["records"])))
-    return (f'<h2 id="{escape(m["id"])}">{escape(m["name"])}</h2>\n<p class="sc-stage">{escape(scorecard_stage(m, today))}</p>\n'
-            '<dl class="fields">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in fields) + "</dl>")
+    return (f'<section>\n<h2 id="{escape(m["id"])}">{escape(m["name"])}</h2>\n<p class="sc-stage">{escape(scorecard_stage(m, today))}</p>\n'
+            '<dl class="fields">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in fields) + "</dl>\n</section>")
 
 
 def scorecard_body(doc: dict, today: date) -> str:

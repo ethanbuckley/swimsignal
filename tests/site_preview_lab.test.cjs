@@ -65,7 +65,7 @@ test('Upstream carries the one finding about its overflows: the model\'s weighti
     a: {id: 'a', lab: {sg: [0, 0, '2023', '2026'], lg: [59, 0.1, 7]}}, b: {id: 'b', lab: {lg: [1, 1, 1]}},
     scot: {id: 'scot', lab: {op: false}}, old: {id: 'old', lab: {lg: [16, 0.15]}}});
   const h = sheet(out, 'a');
-  assert.match(h, /Seven of the 59 upstream overflows our model counts account for at least half of its weighting\./);
+  assert.match(h, /Seven of the 59 overflows upstream that the model counts carry at least half of the weight in this forecast\./);
   assert.match(h, /What each one actually adds to pollution here is unknown\./);
   assert.match(h, /None that we hold, 2023 to 2026\./);
   assert.match(h, /do not use it to time a swim/);
@@ -76,7 +76,7 @@ test('Upstream carries the one finding about its overflows: the model\'s weighti
   for (const id of ['a', 'b']) assert.doesNotMatch(sheet(out, id), /\bsafe\b|clear to swim/i);
   // The line itself is on the tile, whose river is not read in this test.
   const JS = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/preview/app.js'), 'utf8');
-  assert.match(JS, /actual contribution to pollution here is unknown\.<\/span><a href="\$\{esc\(labPath\(s\)\)\}">Explore the river network<\/a>/);
+  assert.match(JS, /actual effect on the water here is not known\.<\/span><a href="\$\{esc\(labPath\(s\)\)\}">Explore the river network<\/a>/);
   assert.match(JS, /\$\{dots\}\$\{labUpstream\(s\)\}`;/);
 });
 

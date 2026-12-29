@@ -16,9 +16,11 @@ ul { padding: 0; list-style: none; }
 .site { position: fixed; z-index: 10; top: 0; left: 0; right: 0; height: calc(var(--head) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--side) 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--mist); }
 .site a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 8px; }
 .site a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.site .brand { gap: 8px; font-size: 18px; font-weight: 700; padding: 0; letter-spacing: -.01em; }
+.site .brand { gap: 10px; font-size: 17px; font-weight: 650; padding: 0; letter-spacing: -.01em; }
 .site .brand img { border-radius: 6px; }
 .site nav { display: flex; margin-right: -9px; }
+.site .wide { display: none; }   /* a phone has room for four */
+@media (min-width: 768px) { .site { justify-content: flex-start; } .site nav { margin-left: 18px; gap: 6px; } .site nav a { color: #48626a; } .site .wide { display: inline-flex; } }
 main { position: fixed; inset: calc(var(--head) + env(safe-area-inset-top)) 0 0; }
 #map { position: absolute; inset: 0; background: #09283b; z-index: 0; }
 .leaflet-container { font: inherit; }

@@ -2,7 +2,7 @@
    colours are the page's variables. The day and hour picked are filled in ink: orange is the search's, and a level's
    colours are a level's. */
 .sw { --sw-ink: var(--ink, #0f1c23); --sw-soft: var(--muted, #56666f); --sw-line: var(--line, #dde4e7); --sw-card: var(--card, #fff); --sw-brand: var(--brand, #0b6e78); --sw-deep: #0b434b; --sw-pale: #dcebea;
-  --sw-rain: #2f77b5; --sw-wind: #007c96; --sw-air: #8a4b2a; color: var(--sw-ink); font-family: var(--font-text, system-ui, sans-serif); }
+  --sw-rain: #4f88b0; --sw-wind: #007c96; --sw-air: #8a4b2a; color: var(--sw-ink); font-family: var(--font-text, system-ui, sans-serif); }
 .sw *, .sw *::before { box-sizing: border-box; } .sw p, .sw figure { margin: 0; }
 .sw button { font: inherit; font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 16px; border: 1px solid var(--sw-line); border-radius: 12px; background: var(--sw-card); color: var(--sw-ink); cursor: pointer; }
 .sw button:hover { border-color: var(--sw-brand); } .sw button[aria-pressed="true"] { background: var(--sw-ink); border-color: var(--sw-ink); color: #fff; }

@@ -94,7 +94,7 @@ html.wl.nx .nx-pill, html.wl .tool, html.wl.nx.pn .pn-place .pn-act, html.wl .bt
 html.wl.nx .nx-pill { border-color: transparent; background: rgba(255, 255, 255, .8); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s, transform .12s; }
 html.wl.nx .nx-pill .ic { color: var(--brand); } html.wl.nx .nx-pill:hover { background: #fff; border-color: transparent; }
 html.wl .w-deep .nx-pill { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); } html.wl .w-deep .nx-pill:hover { background: var(--active); }
-html.wl.nx .nx-quick { margin: 0; } html.wl.nx .nx-pill .nx-w { margin-left: -4px; } html.wl .nx-herenote:empty { display: none; }
+html.wl.nx .nx-quick { margin: 0; } html.wl .nx-herenote:empty { display: none; }
 html.wl.nx .nx-choose { margin: 0; } html.wl.nx .nx-choose a { display: inline-block; padding: 8px 0; } html.wl.nx .nx-planl .nx-choose { margin-bottom: 8px; } html.wl.nx .nx-peek > .nx-choose { flex: 1 1 100%; order: 1; } html.wl.nx .nx-peek > .nx-choose a { padding: 6px 0 0; }
 @media (hover: none), (pointer: coarse) { html.wl.nx .nx-pill:active, html.wl .w-lane a:active, html.wl.nx .nx-cta:active, html.wl.nx .nx-ghost:active, html.wl .pn-act:active { transform: scale(.98); } }
 html.wl.nx .nx-cta, html.wl.nx .nx-ghost, html.wl.nx .nx-wide { min-height: var(--ctl); border-radius: var(--r-ctl); font-size: 15px; font-weight: 600; } html.wl.nx .nx-ghost, html.wl.nx .nx-wide { border-color: var(--line); }
@@ -388,7 +388,7 @@ html.wl .rc-scale { margin-top: 18px; } html.wl .rc-track { position: relative; 
 html.wl .rc-pk, html.wl .rc-nw { top: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; } html.wl .rc-nw, html.wl .rc-k-nw { background: var(--ink); } html.wl .rc-pk { background: var(--deep); box-shadow: inset 0 0 0 2.5px var(--ink); }
 html.wl .rc-legend .rc-k-nw, html.wl .rc-legend .rc-k-pk { width: 11px; height: 11px; border-radius: 50%; } html.wl .rc-legend .rc-k-pk { box-shadow: inset 0 0 0 2px var(--ink); }
 html.wl .rc-ends { position: relative; height: 20px; margin: 4px 0 0; font-size: 13px; color: var(--muted); } html.wl .rc-ends span { position: absolute; white-space: nowrap; } html.wl .rc-ends .end { transform: translateX(-100%); }
-html.wl .rc-since .rc-not { margin: 16px 0 0; padding-left: 12px; border-left: 3px solid var(--muted); font-size: 15px; color: var(--muted); } html.wl .rc-not b { color: var(--ink); font-weight: 600; }
+html.wl .rc-since[data-k="inside"] { margin-top: 0; padding-top: 0; } html.wl .rc-since .rc-not { margin: 16px 0 0; padding-left: 12px; border-left: 3px solid var(--muted); font-size: 15px; color: var(--muted); } html.wl .rc-not b { color: var(--ink); font-weight: 600; }
 html.wl .rc-ahead { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; } html.wl .rc-ahead li + li { margin: 0; } html.wl .rc-day { display: grid; gap: 2px; padding: 10px 14px; border: 1px dashed var(--muted); border-radius: var(--r-ctl); } html.wl .rc-day small { font-size: 14px; color: var(--muted); } html.wl .rc-day b { font-size: 17px; font-weight: 600; }
 html.wl .rc-fc-block .rc-issued { margin: 0; font-size: 14px; color: var(--muted); } html.wl .rc-fc-block .rc-issued b { font-weight: 500; } html.wl .rc-fc-block .rc-warn, html.wl .rc-fc-block .rc-warn b { color: var(--ink); font-weight: 600; }
 @media (max-width: 479px) { html.wl .rc-figs { gap: 12px; } html.wl .rc-figs b { font-size: 18px; } html.wl .rc-figs span, html.wl .rc-figs small { font-size: 13px; } }
@@ -533,7 +533,9 @@ html.wl [aria-busy="true"] { opacity: .6; } html.pv-opening #main > * { display:
 
 /* Discover (DIPCAST_DISCOVER): a fifth place in the phone's bar, and Home's way into the guides. */
 html.nx[data-discover] .nx-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-html.wl .w-disc { max-width: calc(var(--frame) + 2 * var(--gutter)); margin: 0 auto; padding: 28px var(--gutter) 4px; }
+/* On the same dark water as what stands above and below it (29 December 2026): on the page's light ground it cut the
+   water in two with a hard edge each side. */
+html.wl .w-disc.w-deep { margin: -1px 0; padding: 20px max(var(--gutter), calc((100vw - var(--frame)) / 2)) 8px; background: var(--deep); }
 html.wl .w-disc h2 { margin: 0 0 12px; }
 html.wl .w-disc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 html.wl .w-disc li a { position: relative; display: grid; align-items: end; height: clamp(150px, 24vw, 260px); overflow: hidden; border-radius: var(--ph); isolation: isolate; color: #fff; text-decoration: none; }
@@ -584,3 +586,21 @@ html.wl .pn-place .w-plan > .w-gr { margin-top: 40px; } html.wl .pn-place .w-pla
 .beach-compare td { font-size: 15px; font-weight: 600; }
 .beach-compare small { display: block; font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
 .beach-compare .bc-none { font-weight: 400; color: var(--muted); }
+/* Spacing and columns, 29 December 2026 (docs/DESIGN.md, that date). A phone's three ways in fit one row at 360 px. No
+   review yet: no line and no room kept for one, the section says so. Today at the water and Reviews stand side by side
+   where there is room. History has the same room above it as every other part, and two columns on a wide screen. */
+@media (max-width: 419px) { html.wl.nx .w-quick .nx-pill { padding: 0 8px; gap: 5px; font-size: 14px; } }
+html.wl .w-stage > .w-rate:empty { display: none; }
+html.wl .w-gr2 { margin-top: 48px; }
+@media (min-width: 960px) {
+  html.wl .pn-talk { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 72px; align-items: start; }
+  html.wl .w-deep .w-gr2 .pn-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 72px; align-items: start; }
+  html.wl .w-deep .w-gr2 .pn-gh { grid-column: 1 / -1; }
+}
+html.wl .w-sinceline { margin-top: 20px; }
+@media (max-width: 899px) { html.wl .ret-placebox .ret-ask { margin-top: 16px; } }
+/* The foot's folds wear the site's chevron, not the browser's triangle. */
+html.wl .foot summary { display: inline-flex; align-items: center; list-style: none; }
+html.wl .foot summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+html.wl .foot details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+@media (max-width: 959px) { html.wl.nx .nx-home > .foot, html.wl.nx .nx-areapage > .foot, html.wl.nx .pn-place > .foot, html.wl.nx .nx-main .foot { padding-bottom: 0; } }

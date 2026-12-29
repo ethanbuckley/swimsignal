@@ -87,12 +87,12 @@ const SwimHours = (() => {
   // The whole of its day, in the page's own words for that date.
   const plain = h => esc(String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim());
   function allDay(place, h, dates, answer, sea) {
-    const a = dates.includes(h.day) ? answer(h.day) : null, of = re => a && a.conditions.find(c => re.test(c.k)), w = of(/^Water$/), sun = sunOf(place, h.day), more = a ? a.conditions.filter(c => /^(Thunder|UV)/.test(c.k)) : [];
-    const every = a && a.everyDay;
+    const a = dates.includes(h.day) ? answer(h.day) : null, sun = sunOf(place, h.day), more = a ? a.conditions.filter(c => /^(Thunder|UV)/.test(c.k)) : [];
     const known = sea ? place.hourly.uv.filter((v, i) => !nil(v) && hours(place)[i].day === h.day) : [];
     if (sea) return (sun ? card('Daylight', `${sun.sunrise} to ${sun.sunset}`, '', { dark: `Dark at ${h.clock}`, light: `Light at ${h.clock}`, part: `The sun rises or sets in the hour from ${h.clock}` }[light(h.clock, sun)]) : '') + (known.length ? card('Highest UV', `${Math.round(Math.max(...known))}`, 'Forecast', '') : '');
-    return card('Sewage pollution risk', a ? plain(a.head) : 'Not made yet', a && !every ? 'Predicted' : '', !a ? 'The pollution forecast covers five days' : every ? 'The same for every day here' : 'For the whole day, never for one hour')
-      + card('Water', w ? plain(w.v) : 'Not known', w ? (/^Measured/.test(w.note || '') ? 'Reading' : 'Estimate') : '', w ? plain(w.note) : 'No water temperature for this day')
+    // The day's risk and water are at the top of the page and in "In the water"; here only a day with no risk made yet
+    // is said (25 December 2026).
+    return (a ? '' : card('Sewage pollution risk', 'Not made yet', '', 'The pollution forecast covers five days'))
       + (sun ? card('Daylight', `${sun.sunrise} to ${sun.sunset}`, '', { dark: `Dark at ${h.clock}`, light: `Light at ${h.clock}`, part: `The sun rises or sets in the hour from ${h.clock}` }[light(h.clock, sun)]) : '')
       + more.map(c => card(/^UV/.test(c.k) ? 'Highest UV' : esc(c.k), plain(c.v), 'Forecast', plain(c.note))).join('');
   }
@@ -117,7 +117,7 @@ const SwimHours = (() => {
     const all = hours(doc), ds = days(doc), n = all.length, st = { i: Math.min(Math.max(opt.hour || 0, 0), n - 1) }, c = chart(doc, doc), coarse = Math.min(doc.coarse_from, n);
     const dayOf = i => ds.find(d => d.hours[0].i <= i && d.hours[d.hours.length - 1].i >= i), risk = d => { const a = opt.dates.includes(d) ? opt.answer(d) : null; return a && !a.everyDay ? plain(a.head) : ''; };
     el.classList.add('sw');
-    el.innerHTML = `<div class="sw-head"><h3>Pick a day and an hour</h3><div class="sw-days" role="group" aria-label="Day of the hourly forecast">${ds.map(d => `<button type="button" data-hd="${d.day}">${esc(d.label)}</button>`).join('')}</div></div>
+    el.innerHTML = `<div class="sw-head"><h3>Pick a day and an hour</h3><div class="sw-days" role="group" aria-label="Day of the hourly forecast">${ds.map(d => `<button type="button" data-hd="${d.day}">${d.day === isoDay(Date.now()) ? 'Today' : esc(d.label)}</button>`).join('')}</div></div>
       <div class="sw-pick"><button type="button" data-step="-1" aria-label="An hour earlier">‹</button><p class="sw-when" aria-live="polite"></p><button type="button" data-step="1" aria-label="An hour later">›</button></div>
       <div class="sw-cards" data-g="hour"></div>
       <h4 class="sw-g" data-h="day"></h4><div class="sw-cards" data-g="day"></div>

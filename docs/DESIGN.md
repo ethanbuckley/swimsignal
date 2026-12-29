@@ -10784,6 +10784,22 @@ after 5 to 6. In between, a press did nothing and words typed in Home's search w
 - **The cards to share and "what changed" drop their clearing time too** (**reversing**).
 - **A later low day is still not offered before that time** (**already decided**). It only holds an offer back.
 
+## Shorter long pages (25 December 2026)
+
+The long pages were measured on a phone (390 by 844 px). The worst were long because they listed or said things twice.
+
+- **Accuracy.** The two simple rules and the results by company are under the first figures, and no longer a second time
+  under "In short". On a phone the "On this page" list is left out, because the folded sections below it are the same
+  list. The data credits are in a fold. Every result is still on the page, the unfavourable ones among them. (reversing:
+  the 10 November and 11 October lines in "In short")
+- **About and For organisations.** The warning figures are the two shares, how many days they cover, and one comparison:
+  the share of spills warned of at United Utilities and at the other companies. The counts, and which spills each model
+  learned from, stay on Accuracy. (reversing)
+- **"Misses most spills".** For organisations said "many" at the top and "most" further down. It now says "most" in both,
+  as About and Accuracy do. (new)
+- **Data files and the model scorecard** fold their sections on a phone, as Method and Accuracy do. (new, as already
+  decided for those two on 4 December)
+
 ## Which companies the spill model learned from (23 December 2026)
 
 Since 15 December the live-status switch publishes, where an overflow's readings are complete, a model fitted on all
@@ -10840,6 +10856,24 @@ Environment Agency did not answer looked the same as no warning in force.
   hazard. The row for an alert that could not be matched to the place comes back with it.
 - **"Flood warnings are not checked for places in Scotland. See SEPA."** (**new**) at every place in Scotland. The Agency's
   service covers England, so its empty answer there says nothing.
+
+## A place's page says each thing once (25 December 2026)
+
+A place's page on a phone was over 14 screens long. The same river reading was printed nine times on the Burnsall page.
+A repeat makes a page longer without telling the reader more, so each fact now has one home.
+
+- **The river's latest reading** is in the "River level" row of "In the water". The chart's section below it no longer
+  prints it again. (reversing: the chart's section had its own line since it was made)
+- **"Since the highest reading"** is shown only where the river or lake went above its usual range in the week. Where it
+  never did, the figures under the chart say the same. The line that a level is not a measure of water quality stays in
+  both cases. (reversing)
+- **The "Predicted" box** keeps the day, what the forecast is worked out from and "Not a safety check". Its list of the
+  day's rain, river, water and air is one tap away, because the five-day table above has the same figures. (reversing)
+- **"All of Friday"** in the hourly part no longer repeats the day's risk and water temperature. A day with no risk
+  forecast yet still says so. (reversing)
+- **"Since yesterday"** gives the change in river level, not both readings, and leaves out rain where "Rain day by day"
+  is on the page. (reversing)
+- Warnings, official advice, the cold-water advice and the last water test are unchanged. (already decided)
 
 ## Irish pages stay when the EPA does not answer, and say since when (25 December 2026)
 
@@ -11115,3 +11149,66 @@ beside what the swim journal kept with the reader's last swim (`DIPCAST_SWIM_COM
 wind as well. A water gap no bigger than the estimate's usual error reads "Too close to tell"; wind under 3 mph, rain
 under 2 mm and river level under 5 cm read "About the same" (the last three set by judgement, not tested). No level,
 spill or notice is compared: those are today's, shown above. Nothing is sent. Ethan: "Publish it".
+
+## One bar, one Save, one blue for rain (25 December 2026)
+
+The app pages (Home, Plan, the map, Saved, river and lake spots) and the built pages (beaches, whole rivers, the lists,
+About) drew the same control in different ways. Each now follows the app pages.
+
+- **The bar at the foot has Home, Discover, Plan, Map and Saved on every page** (Discover joined on 27 December; **already decided**, "Navigation", 19 December,
+  which the built pages had not followed). About stands in the header on every width. On a page reached from About, it is
+  marked there.
+- **Save on a beach is the river page's button** (**reversing** the outlined pill): the bookmark, on white, with 12 px
+  corners. Saved fills the bookmark.
+- **The beach search has Home's orange magnifier and 12 px corners** (**new**). The map's stays grey: it sits among
+  other map buttons.
+- **The beach's day buttons have 12 px corners** (**new**), as Plan's do. The hourly weather says "Today" for today, as
+  Plan and the map do.
+- **Rain is one blue on light and one on dark** (**new**): `#4f88b0` and `#7db4d8`, the two Waterline already had. The
+  two shades that part past rain from forecast rain in "Rain day by day" stay, since the difference is the point there.
+
+## Each thing said once, in its place (29 December 2026)
+
+A read of about 35 live pages at 390 and 1,366 px, asking of each part what it is for. It joins the three drafts of
+25 December with the changes below.
+
+**Home**
+
+- **Near me, Beaches and By conditions stand under the search** (**reversing** Plan and Map there, 22 December): the
+  header and the bar at the foot already have Plan and Map on the same screen.
+- **With nothing saved, today's count by area comes before the offer to save a place** (**new**). The count answers a
+  question. The offer asks for something. With places saved, the order is unchanged.
+- **Guides stand on the dark water** (**new**): on the light ground they cut the water in two.
+
+**A river or lake place**
+
+- **No line under the five days when there is no review or note** (**reversing** "No visitor reviews yet. Be the first"
+  and "Been here today? Tell other swimmers", 22 December). The sections below say the same and have the form. A Reviews
+  button beside Hour by hour and The detail now leads there. With a review or a note, the line shows as before.
+- **Today at the water and Reviews stand side by side from 960 px**, and History has two columns (**new**).
+- **"Weather" replaces "Above the water"** (**new**), a plainer name. "Most at low risk" is "Best day along the river".
+- **Samples by a river group are given once**, in The last water test, with a link to the full table (**new**). History
+  repeated them.
+- **Missing figures are still said**, with "That is a gap, not a good sign" (**already decided**).
+
+**A beach**
+
+- **The weather by the hour follows Water quality** (**new**): it was below the wildlife, about six phone screens down.
+- **Nearby and More waters are one part** (**new**).
+- **The credits stay in view** (**already decided**, their licences ask for it) in smaller type (**new**).
+- **"Now" gives its hour** on the waves picture and in the tide's stream tile (**new**). The picture is for the start of
+  the hour and the tile for the last ten minutes, so the two gave different speeds, both called "now".
+
+**The map, Your swims and Choose where to swim**
+
+- **On a phone the map opens with every listed place clear of the controls** (**new**): the south coast was under the
+  card. The card says what a number on the map means.
+- **Your swims and Choose have the site's mark and header** (**already decided**, "Two sites", 1 October). Your swims links
+  back to Saved.
+
+**Every app page**: the folds at the foot have the site's chevron, not the browser's triangle (**new**).
+
+Seen and left: Choose where to swim opens on a phone with Devon and Cornwall under its card. A lake whose water is
+measured can show a different estimate in the five days (Windermere).
+
+Not checked: Safari, a real phone, a screen reader.
