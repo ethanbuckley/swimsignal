@@ -544,6 +544,22 @@ html.wl .w-disc p { margin: 12px 0 0; }
 html.wl .w-disc .w-disc-credit { margin-top: 2px; font-size: 12px; color: var(--muted); }
 html.wl .has-q .w-disc { display: none; }
 
+/* Check, plan, detail (29 December 2026). The figures under the level; the page's two further layers, named. */
+html.wl .pn-glance { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 6px 0 0; padding: 5px 0; border-block: 1px solid var(--line); }
+html.wl .pn-glance > div { min-width: 0; padding: 0 10px; } html.wl .pn-glance > div:first-child { padding-left: 0; } html.wl .pn-glance > div + div { border-left: 1px solid var(--line); }
+html.wl .pn-glance dt { font-size: 13px; line-height: 1.3; color: var(--muted); }
+html.wl .pn-glance dd { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+html.wl .pn-glance dd .no { font-size: 15px; font-weight: 600; color: var(--muted); }
+html.wl .pn-glance small { display: block; font-size: 13px; font-weight: 450; line-height: 1.35; letter-spacing: 0; color: var(--muted); }
+html.wl .pn-glance small a { display: inline-block; padding: 6px 2px; margin: -6px -2px; font-weight: 600; }
+html.wl .pn-layers { display: flex; gap: 8px; margin: 12px 0 0; } html.wl .pn-layers a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--r-ctl); box-shadow: inset 0 0 0 1px var(--line); background: rgba(255, 255, 255, .8); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; }
+html.wl .pn-layers a:hover { background: #fff; }
+@media (min-width: 960px) { html.wl .pn-layers { max-width: 420px; } }
+/* On a phone the photo gives up some height to the figures, so each day's level still shows on the first screen. */
+@media (max-width: 619px) { html.wl .pn-place:has(.pn-glance) .w-fig img { height: clamp(112px, calc(100svh - 716px), 36vw); } html.wl .pn-place:has(.pn-glance) .w-days { --h1: 34px; --h2: 42px; --h3: 40px; --h4: 74px; } }
+html.wl.nx .pn-place h2.pn-layer { margin: 0 0 20px; font-size: var(--t-title); line-height: 1.15; scroll-margin-top: 72px; }
+html.wl .pn-place .w-plan > .w-gr { margin-top: 40px; } html.wl .pn-place .w-plan .pn-mine { margin-top: 0; }
+
 /* Saved beaches side by side (app.js, beachCompareHtml). The row names stay put while the beaches scroll. */
 .beach-compare:empty { display: none; }
 .beach-compare .bc-scroll { overflow-x: auto; margin: 10px 0; }

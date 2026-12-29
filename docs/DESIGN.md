@@ -11069,6 +11069,21 @@ ago it was. Up to six hours old, because the sea's temperature moves slowly (0.4
 Cefas buoy tile already gives a temperature. Wave heights from these buoys are not shown: the readings arrive too late for
 waves. The build waits at most 30 seconds and stops asking after three failures.
 
+## Check, plan, detail: a place's page in three depths (29 December 2026, for Ethan's review)
+
+Ethan's brief: a ten-second check, a sixty-second plan, then the scientific deep dive, keeping the Waterline look.
+
+- **Figures under the level** (**new**): water, wind with gusts, and the river or lake level, each with its kind or the time it
+  was read. They are the page's own figures (`answer`, the day's weather, fivedays.js on a later day). A water with no gauge
+  has two. "cold" under the water figure goes to the RNLI's words.
+- **On a phone the photo is shorter and the five days' rows tighter** (**reversing** the heights of 5 and 11 December), so each
+  day's level word stays on the first screen at 390 x 844. At 375 x 667 the level words were below the screen
+  before and still are; less of the five days shows there than before.
+- **Plan your swim** (**new** heading and order): the hours, what changed, your day and alerts, today's notes, reviews, around here.
+- **The detail** (**new** heading and order), below the water: predicted and measured, in the water, how today compares, why this
+  level, history. Nothing is removed or folded that was open before.
+- Two buttons under the advice, "Hour by hour" and "The detail", go to those parts.
+
 ## Saved beaches side by side (29 December 2026)
 
 On since 29 December 2026 (`DIPCAST_BEACH_COMPARE`). Planning a sea swim at Hove for a Saturday showed little: Saved listed each
