@@ -872,6 +872,21 @@ def with_tiles(html: str, name: str, tiles: dict | None) -> str:
     return html
 
 
+# With the swim map on, what it keeps and where. It goes after the swim passport's paragraph.
+SWIM_MAP_PRIVACY_AT = "<p>The swim passport on the Saved page"
+SWIM_MAP_PRIVACY = ("<p>The swim map, linked from the Saved page, reads the same swim journal and passport. A swim you mark "
+                    "there with a day goes into the journal. A swim with only a month, only a year or no date is kept in a "
+                    "separate list in your browser's local storage, sent nowhere. The map's pictures are drawn on your "
+                    "device, and nothing is uploaded. \"Delete all\" on the Saved page does not remove the separate list. "
+                    "You can remove those swims on the map, or clear this site's data.</p>\n")
+
+
+def with_swim_map(html: str) -> str:
+    if html.count(SWIM_MAP_PRIVACY_AT) != 1:
+        raise ValueError("privacy.html has lost its swim passport paragraph, before which the swim map's goes")
+    return privacy_updated(html.replace(SWIM_MAP_PRIVACY_AT, SWIM_MAP_PRIVACY + SWIM_MAP_PRIVACY_AT), "swim map")
+
+
 def privacy_updated(html: str, what: str) -> str:
     """Say after the privacy notice's date what a setting added: "Last updated 29 December 2026
     (page-view counter, tips)"."""
@@ -4978,6 +4993,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
+        if name == "privacy.html" and config.SWIM_MAP:
+            s = with_swim_map(s)
         s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits, push_watch, push_watch_rivers) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
@@ -5066,6 +5083,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_upstream_explorer(site)   # upstream-explorer/, only with DIPCAST_UPSTREAM_EXPLORER=1
+    write_swim_map(site)   # swims/, only with DIPCAST_SWIM_MAP set
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
     write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
     write_samples(site, token, root, results)   # every EA E. coli sample at a bathing water, from the research export: before the data page lists data/research/
@@ -5638,6 +5656,24 @@ def write_upstream_explorer(site: Path, on: bool | None = None) -> int:
     for a, b in files:
         shutil.copyfile(a, b)
     return len(files)
+
+
+# The swim map, published only with DIPCAST_SWIM_MAP set (config.SWIM_MAP). It reads and writes the same journal as the
+# rest of the site (journal.js), in the browser only. The build fetches nothing for it.
+SWIM_MAP_PAGE = TEMPLATE.parent / "swims"
+
+
+def write_swim_map(site: Path, on: str | None = None) -> int:
+    """swims/ beside the app, or, switched off, no such folder. Returns the number of files."""
+    out, on = site / "swims", config.SWIM_MAP if on is None else on
+    shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
+    if not on:
+        return 0
+    shutil.copytree(SWIM_MAP_PAGE, out)
+    if on == "all":
+        page = out / "index.html"
+        page.write_text(page.read_text().replace('data-parts="map lakes picture"', 'data-parts="map lakes year picture print"'))
+    return sum(1 for f in out.rglob("*") if f.is_file())
 
 
 # The Research Lab (docs/RESEARCH-LAB-LIVE-2026-11.md): exploratory exhibits on data already read, written and run
@@ -8184,6 +8220,7 @@ def build(refresh: bool = True) -> dict:
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
+           **({"swim_map": True} if config.SWIM_MAP else {}),   # the Saved page's link to swims/
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
            # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
            # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.

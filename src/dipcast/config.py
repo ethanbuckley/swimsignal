@@ -197,6 +197,11 @@ BEACH_RECENT = os.environ.get("DIPCAST_BEACH_RECENT", "") == "1"
 # DIPCAST_UPSTREAM_EXPLORER=1; Ethan decides whether to set it. Off, no page or file differs.
 UPSTREAM_EXPLORER = os.environ.get("DIPCAST_UPSTREAM_EXPLORER", "") == "1"
 
+# The swim map (build_site.write_swim_map, src/dipcast/site/swims/): a map of the swims in someone's own journal, the
+# eleven Lake District lakes, and a picture to share. "1" gives those three. "all" adds the yearly summary and the A3
+# print. Off unless set; Ethan decides whether to set it. Off, no page or file differs.
+SWIM_MAP = os.environ.get("DIPCAST_SWIM_MAP", "").strip() if os.environ.get("DIPCAST_SWIM_MAP", "").strip() in ("1", "all") else ""
+
 # The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
 # read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while
 # RIVER_WINTER_LINE is on too. Ethan decides whether to set it; setting it reverses "Today's day only" in DESIGN's "The

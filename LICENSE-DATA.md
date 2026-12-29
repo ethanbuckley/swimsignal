@@ -131,3 +131,15 @@ database derived from OpenStreetMap, © OpenStreetMap contributors, under the
 [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each item also carries its own source and
 licence. `data/raw/facilities.json` (`scripts/make_facilities.py`) is from OpenStreetMap and under the same licence.
 None of them feeds `spots.csv`.
+
+## The swim map's pictures and map (`src/dipcast/site/swims/`)
+
+These files are not under this repository's MIT licence.
+
+- `img/lakes.webp` and the outlines in `data.js`: contains OS data © Crown copyright and database right 2026, and
+  © Environment Agency copyright and/or database right. Open Government Licence v3.0.
+- `img/bg-dusk`, `bg-mist`, `bg-sea`, `bg-stream`, `bg-jetty` and their `th-` copies: Pixabay photos by SteveSmith1955,
+  Martincmarais, JamesStevens, Emphyrio and one whose name the page did not show, cropped and recoloured, under the
+  Pixabay Content License. That licence does not allow the photos to be passed on by themselves.
+- `img/bg-ripples`: Ethan Buckley's photo. All rights reserved.
+- `newsreader*.woff2`: SIL Open Font License, `newsreader-LICENSE.txt`.

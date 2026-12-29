@@ -975,6 +975,7 @@ function nxSaved() {
       <section class="nx-sec" aria-labelledby="tools-h"><h2 id="tools-h" class="nx-k">For these places</h2><ul class="nx-settings">
         ${alertFig ? tool('alerts', NX_IC.bell, 'Alerts', alertFig) : ''}
         ${tool('nx-journal', NX_IC.book, 'Swim journal', swims ? `${swims} swim${swims === 1 ? '' : 's'}` : 'None yet')}
+        ${DATA.swim_map ? `<li><a class="nx-setting" href="swims/">${IC.map}<span>Swim map</span><b>${swims ? 'See your places' : 'Mark a place'}</b>${NX_IC.chev}</a></li>` : ''}
         ${fw ? tool('nx-fw', NX_IC.window, 'Low-risk windows', `${fwN} of ${P.forecastPlaces(mine).length}`) : ''}
 </ul></section></div>
     </div>
