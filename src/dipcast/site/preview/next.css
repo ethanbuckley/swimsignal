@@ -362,6 +362,7 @@ html.nx .nx-sum { padding: 10px 12px; background: var(--card); border: 1px solid
 html.nx .nx-settings { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 html.nx .nx-settings li + li { border-top: 1px solid var(--line); }
 html.nx .nx-setting { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; background: none; color: var(--ink); text-align: left; font-size: 16px; cursor: pointer; }
+html.nx a.nx-setting { text-decoration: none; box-sizing: border-box; }
 html.nx .nx-setting:hover { background: #f7f9f9; }
 html.nx .nx-setting > span { flex: 1; font-weight: 600; }
 html.nx .nx-setting > b { font-weight: 600; color: var(--muted); font-size: 15px; }
