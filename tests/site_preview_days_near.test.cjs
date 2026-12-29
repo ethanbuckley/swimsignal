@@ -139,7 +139,7 @@ test('the page draws the tile over the places near a town and near you, with its
   assert.doesNotMatch(fn, /\bsafe\b(?! check)|\bclean\b|\bbest\b/i);
   assert.doesNotMatch(fn, /—/);
   // Another town's beaches are not measured against the first town (Leeds found Leedstown's beaches first).
-  assert.match(JS, /km\(outside\.filter\(w => !w\.from \|\| w\.from === points\[0\]\.name\)\)/);
+  assert.match(JS, /km\(outside\.filter\(w => !w\.from \|\| w\.from === points\[0\]\.name\)\.map\(away\)\)/);
   // Every size in the tile's rules is a token, and nothing the app look bans.
   const css = CSS.slice(CSS.indexOf('/* The days near a town'));
   assert.ok(css.length > 200);

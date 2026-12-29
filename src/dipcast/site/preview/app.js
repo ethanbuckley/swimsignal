@@ -306,15 +306,18 @@ const NX_IC = {
   bell: glyph('<path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
   book: glyph('<path d="M6 4h9.5A2.5 2.5 0 0 1 18 6.5V20H8.5A2.5 2.5 0 0 1 6 17.5Z"/><path d="M6 17.5A2.5 2.5 0 0 1 8.5 15H18"/>'),
   window: glyph('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h3"/>'),
+  discover: glyph('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'),
   key: glyph('<circle cx="7" cy="8" r="2.2"/><circle cx="7" cy="16" r="2.2"/><path d="M12 8h8M12 16h8"/>'),
   list: glyph('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/>'),
 };
-const NX_NAV = [['', 'Home', 'home'], ['plan', 'Plan', 'plan'], ['map', 'Map', 'map'], ['saved', 'Saved', 'save']];
+// Discover (discover/, a page of its own) only while its switch is on (build_site.py, redesign_shell: data-discover).
+const DISCOVER = !!document.documentElement.dataset.discover;
+const NX_NAV = [['', 'Home', 'home'], ...(DISCOVER ? [['discover', 'Discover', 'discover']] : []), ['plan', 'Plan', 'plan'], ['map', 'Map', 'map'], ['saved', 'Saved', 'save']];
 const nxOn = v => route.screen === 'find' && !route.area && (route.view || '') === v;
 // The day being looked at goes with you between Plan, Map and a place's page: Plan's day is in its hash, the others'
 // in ?day=. Home and Saved show all five days, so they take none.
 const nxDay = () => { const d = route.view === 'plan' && PLAN ? PLAN.day : route.day; return dates().includes(d) ? d : null; };
-const nxHref = v => v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
+const nxHref = v => v === 'discover' ? 'discover/' : v === 'plan' ? planTab() : v === 'map' ? link({ view: 'map', day: nxDay() }) : link({ view: v || undefined });
 // One header on every page: the mark, the four places from 960 px, and About, which lists the rest (decided 8 December
 // 2026: no menu of links behind a button).
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
@@ -436,10 +439,17 @@ function nxHome() {
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
       ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
       <ul class="w-lanes"${own ? ` data-n="${list.length}"` : ''} aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}${by.map((r, i) => wlLane(spotOf(r.id), i + 1, day, false, false, `${P.milesSaid(r.km)} from ${mine[0].name}`)).join('')}</ul>${wlWave('w-top')}</section>
-    <div id="results" class="w-body">${nxResults(day)}</div>
+    ${nxDiscover()}<div id="results" class="w-body">${nxResults(day)}</div>
     ${foot()}
   </main>${nxTabbar()}`;
 }
+// The way into Discover from Home's own page, under the first photographs: the two region guides and the Field Guide,
+// by name. Only with the switch on; the pictures are the guides' own.
+const nxDiscover = () => !DISCOVER ? '' : `<section class="w-disc" aria-labelledby="disc-h"><h2 id="disc-h">Guides</h2><ul>
+  <li><a href="guide/lake-district/"><img src="guide/lake-district/crummock-sm.webp" alt="" loading="lazy" decoding="async"><b>The Lake District</b></a></li>
+  <li><a href="guide/scotland/"><img src="guide/scotland/morlich-sm.webp" alt="" loading="lazy" decoding="async"><b>Scottish lochs and rivers</b></a></li></ul>
+  <p><a href="discover/">Discover more: how rivers, sewers and lakes work</a></p>
+  <p class="w-disc-credit">Photos: Antiquary, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Charlie Marshall, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped.</p></section>`;
 // The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
 const wlBeside = (s, day) => P.nearest(DATA.spots.filter(x => x !== s), s, day, 3);
 const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
@@ -455,10 +465,12 @@ function nxOutside() {
 }
 // Under the search: three ways in that need nothing saved and no permission asked first. "Near me" asks for the
 // location only when pressed (the map never moves to where you are on its own: 17 November 2026).
+// The way to "Choose where to swim" (choose/), only while its switch is on (build_site.py, redesign_shell: data-choose).
+const nxChoose = () => document.documentElement.dataset.choose ? '<p class="meta nx-choose"><a href="choose/">Choose a place by wind, waves and rain</a></p>' : '';
 const nxQuick = day => `<div class="w-quick"><nav class="nx-quick" aria-label="Ways to start">${here ? '' : `<button type="button" class="nx-pill" data-do="locate">${NX_IC.near}Near me</button>`}
   <a class="nx-pill" href="${planLink(day)}">${IC.plan}Plan<span class="nx-w"> a swim</span></a><a class="nx-pill" href="${link({ view: 'map', day })}">${IC.map}Map</a>
   <a class="nx-pill" href="beaches/">${IC.water}Beaches</a></nav>
-  ${here ? '' : `<p class="meta nx-herenote" id="here-note" role="status">${esc(hereNote)}</p>`}</div>`;
+  ${here ? '' : `<p class="meta nx-herenote" id="here-note" role="status">${esc(hereNote)}</p>`}${nxChoose()}</div>`;
 // Places to show a first visitor, with nothing saved and no location: real photographs of places at low risk on the day,
 // with no official notice, one from each area first. Where too few are low, places with no monitored overflow upstream
 // fill in, each with its own words. Never a place under official advice: a photo beside it would read as an invitation.
@@ -636,7 +648,7 @@ function nxPlan() {
       <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river, a place or a beach</label>
         <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or beach" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
-      ${f ? `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-nostart">Clear this start</button></p>` : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}</section>
+      ${f ? `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-nostart">Clear this start</button></p>` : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}${nxChoose()}</section>
     ${stale()}
     <div class="nx-body">
       <div class="nx-kinds" role="group" aria-label="Kind of water">${[['all', 'All'], ['river', 'Rivers'], ['lake', 'Lakes'], ['sea', 'Beaches']].map(([k, w]) => `<button type="button" data-do="plan-kind" data-kind="${k}" aria-pressed="${k === PLAN.kind}">${w}</button>`).join('')}</div>
@@ -887,7 +899,7 @@ function nxMapCard(day, t = P.tally(DATA.spots, day)) {
     <div class="nx-cacts"><a class="nx-cta" href="${url}">Open its page</a><button type="button" class="nx-ghost" data-do="water-save" data-id="${esc(w[1])}" data-name="${esc(w[0])}" aria-pressed="${kept}">${IC.save}${kept ? 'Saved' : 'Save'}</button></div>
     ${P.isExtra(w) ? '' : `<details class="w-qabout"><summary>About these figures</summary><p class="meta">Not advice on whether to swim. SwimSignal makes no pollution forecast here. Waves and wind are forecasts for open water off the beach, at their highest between 07:00 and 19:00. High water is the time at the gauge named, not at the beach.</p>${seaNote([w[1]], day)}${pic ? `<p class="meta">The picture is from ${esc(P.longDate(pic))} ${pic.slice(0, 4)}: it shows the place, not today's sea. Contains modified Copernicus Sentinel data ${pic.slice(0, 4)}.</p>` : ''}</details>`}</div>`; }
   const s = mapPick && spotOf(mapPick);
-  if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> forecast places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, a beach, or any river or lake.`)}</p>
+  if (!s) return `<div class="nx-card nx-peek"><p><b>${t.low} of ${t.n}</b> forecast places at low risk ${esc(dayWord(day))}</p><p class="meta" id="map-tip" role="status">${esc(mapSaid || `${TOUCH ? 'Tap' : 'Click'} a place, a beach, or any river or lake.`)}</p>${nxChoose()}
     <button type="button" class="nx-mini" data-do="jump" data-to="nx-layers">${NX_IC.key}Key</button></div>`;
   const sub = [s.river && !s.name.includes(s.river) ? s.river : s.area, here ? milesAway(P.kmBetween(here, s) / MILE_KM) : ''].filter(Boolean).join(' · ');
   const saved = shownList(LISTS).spots.includes(s.id), why = nxWhy(s, day);
@@ -1202,9 +1214,12 @@ function resultsHtml(day) {
     // The waters go above the forecast places near a town when one of them is the nearer: Bude's beaches are under a
     // mile from Bude and the nearest forecast place is 24 miles inland.
     const km = l => Math.min(Infinity, ...l.map(x => x.km).filter(Number.isFinite));
+    // A water found by its name has no distance yet. Where all the nearest ones carry the town's name, as Margate's four
+    // do, none had one, and the river places went above them.
+    const away = w => { if (w.from) return w; const at = WATERS.waters.find(x => x[1] === w.id); return at && isNum(at[3]) && isNum(at[4]) ? { km: P.kmBetween(points[0], { lat: at[3], lon: at[4] }) } : w; };
     // Only the waters by the first town, or whose name matched, are measured against it: another town's beaches are
     // not nearer to this one.
-    const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name)) < km(P.nearest(DATA.spots, points[0], day, 1));
+    const first = points.length && km(outside.filter(w => !w.from || w.from === points[0].name).map(away)) < km(P.nearest(DATA.spots, points[0], day, 1));
     const outsideOut = !outside.length ? '' : `<section class="block outside"><h2>${P.hasVenue(outside) ? `Bathing waters and ${P.extraWord(outside)} with no pollution forecast` : 'Bathing waters with no pollution forecast'}</h2><ul class="outside-list">${outside.map(w =>
       `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)}${w.from ? ` · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.from)}` : ''}</span>${seaLine(w.id, day)}</li>`).join('')}</ul>
       <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(outside)}` : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
@@ -1727,12 +1742,18 @@ function savedHtml() {
 // ------------------------------------------------------------------------------------------------ plan a swim
 // The live site's plan (plan.js): the places within a distance of where you start, on one day, in its groups. Its
 // choices are in the address after the #, in the live site's own form, so a plan's link opens on either.
-let PLACE_INDEX = null;
+// Scotland's towns are a file of their own (data/places_scotland.json), read the first time a start is typed here. Not read,
+// the rest still work, and it is asked for again at the next letter.
+let PLACE_INDEX = null, SCOTLAND = null;
+async function loadScotland(v) {
+  if (SCOTLAND || String(v).trim().length < 2 || looksLikePostcode(v)) return;
+  SCOTLAND = await loadJson('data/places_scotland.json').catch(() => null); PLACE_INDEX = null;
+}
 const planPoint = () => { const f = PLAN.from; return !f ? null : f.here ? here : { lat: f.lat, lon: f.lon }; };
 function planOffers(v) {
   v = String(v || '').trim(); if (v.length < 2) return [];
   if (looksLikePostcode(v)) { const p = POSTCODES ? postcodePlace(postcodeIndex(POSTCODES), v) : null; return p ? [p] : []; }
-  if (!PLACE_INDEX && PLACES) PLACE_INDEX = placeIndex(PLACES);
+  if (!PLACE_INDEX && PLACES) PLACE_INDEX = placeIndex(placesJoined(PLACES, SCOTLAND));
   return PLACE_INDEX ? placeMatches(PLACE_INDEX, v, 6) : [];
 }
 function offersHtml(v) {
@@ -1740,7 +1761,7 @@ function offersHtml(v) {
   // One search for everything a plan can start from (17 Dec 2026): a river, a listed place, a town or a postcode.
   const rivers = looksLikePostcode(v) ? [] : planRivers(DATA.spots, v, 3), places = looksLikePostcode(v) ? [] : planPlaces(DATA.spots, v, 4);
   const sea = looksLikePostcode(v) || !WATERS ? [] : P.findWaters(WATERS.waters.filter(w => w[5] === 'sea' && isNum(w[3]) && isNum(w[4])), v, 4);
-  const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES;
+  const offers = planOffers(v), ready = looksLikePostcode(v) ? POSTCODES : PLACES && planRead;
   const group = (head, items) => items.length ? `<li class="offer-head" aria-hidden="true">${esc(head)}</li>${items.join('')}` : '';
   const html = group('Rivers', rivers.map(r => `<li><button type="button" data-do="plan-river" data-name="${esc(r.name)}" data-lat="${r.lat}" data-lon="${r.lon}">${IC.pin}<span><b>${esc(r.name)}</b> <span class="meta">${r.n === 1 ? 'one place' : `${r.n} places`} SwimSignal forecasts</span></span></button></li>`))
     + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${isAdvised(s) ? '' : P.cls(dayLevel(s, PLAN.day))}">${esc(isAdvised(s) ? P.official(s).mark : P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
@@ -2065,7 +2086,7 @@ function planFocus() { const h = document.getElementById('ans-h') || app.querySe
 function planTyping(v) {
   planTyped = v; const box = document.getElementById('offers'); if (box) box.innerHTML = offersHtml(v);
   planEnter = false;
-  loadNear(v).then(() => { const again = document.getElementById('offers'); if (!again || planTyped !== v) return;
+  Promise.all([loadNear(v), loadScotland(v)]).then(() => { planRead = true; const again = document.getElementById('offers'); if (!again || planTyped !== v) return;
     again.innerHTML = offersHtml(v);
     // Enter pressed before the list of towns had been read: the first offer is taken now, as it would have been then.
     const first = again.querySelector('button'); if (planEnter && first) { planEnter = false; first.click(); return; }
@@ -2073,7 +2094,7 @@ function planTyping(v) {
     hearTimer = setTimeout(() => { const n = again.isConnected && planTyped === v ? again.querySelectorAll('button').length : 0;
       if (n) say(`${n === 1 ? 'One suggestion' : `${n} suggestions`}. First: ${[...again.querySelector('button').childNodes].map(x => x.textContent.trim()).filter(Boolean).join(', ')}.`); }, 900); });
 }
-let planEnter = false;
+let planEnter = false, planRead = false;   // planRead: the towns have been looked for, so "Nothing found" is true
 
 // ------------------------------------------------------------------------------------------------ a picture to share
 // A place's forecast for the day shown, drawn into a picture on the device for a swim group's chat, in the earlier
@@ -2888,11 +2909,35 @@ function aroundNear(s) {
   const a = amenitiesOf(s) || {}, gt = gtOf(s) || {}, own = !guideHasAmenity(s);
   return AR_KINDS.map(([k, kind, to, ic]) => { const x = ((k === 'bus' || k === 'rail' ? gt : a)[k] || [])[0];
     return !x || x.m > 1000 || !isNum(x.lat) || !isNum(x.lon) || (to === 'toilets' && !own) ? null
-      : { k, kind, to, ic: glyph(ic), m: x.m, name: k === 'bus' ? stopName(x) : x.name || '', e: (x.lon - s.lon) * Math.cos(s.lat * Math.PI / 180), n: x.lat - s.lat }; }).filter(Boolean).sort((p, q) => p.m - q.m);
+      : { k, kind, to, ic: glyph(ic), m: x.m, lat: x.lat, lon: x.lon, name: k === 'bus' ? stopName(x) : x.name || '', e: (x.lon - s.lon) * Math.cos(s.lat * Math.PI / 180), n: x.lat - s.lat }; }).filter(Boolean).sort((p, q) => p.m - q.m);
 }
-function aroundHtml(s) {
-  const near = s.unlisted ? [] : aroundNear(s); if (near.length < 2) return '';
-  const am = amenitiesOf(s), none = am && !guideHasAmenity(s) && !(am.toilets || []).length && !near.some(x => x.k === 'toilets') ? 'No toilets mapped within 1 km. ' : '';
+// The drawn map under it (the place's own file, around_map; scripts/make_around_maps.py): water, woods, buildings, roads and
+// paths from OpenStreetMap, quiet, with the signs on top. The file gives the middle of the drawing, metres to a unit and
+// the shapes, in half units; the signs are placed here from the same positions the list is made from.
+const AR_W = 440, AR_H = 336;
+const arSign = (x, p) => `<g data-do="jump" data-to="${x.to}" data-say="${esc(`${x.name || x.kind}, ${awaySaid(x.m)}`)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ar-sign" r="15"/><g transform="translate(-10 -10)">${x.ic.replace('<svg', '<svg width="20" height="20"')}</g></g>`;
+function aroundMap(near, map) {
+  const at = p => ({ x: AR_W / 2 + (p.lon - map.at[0]) * 111320 * Math.cos(map.here.lat * Math.PI / 180) / map.s, y: AR_H / 2 - (p.lat - map.at[1]) * 111320 / map.s });
+  const here = at(map.here), dots = near.map(at), signs = dots.map(p => ({ ...p }));
+  // A sign stands on its true position, moved only until it is clear of the others and of the place, with a line back.
+  for (let turn = 0; turn < 200; turn++) { let moved = false;
+    signs.forEach((p, i) => { for (let j = -1; j < i; j++) { const q = j < 0 ? here : signs[j], gap = j < 0 ? 29 : 34, dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
+      if (d >= gap) continue; moved = true; const ux = d ? dx / d : Math.cos(i), uy = d ? dy / d : Math.sin(i), step = j < 0 ? gap - d + .5 : (gap - d) / 2 + .5; p.x += ux * step; p.y += uy * step; if (j >= 0) { q.x -= ux * step; q.y -= uy * step; } }
+      p.x = Math.min(AR_W - 20, Math.max(20, p.x)); p.y = Math.min(AR_H - 20, Math.max(20, p.y)); });
+    if (!moved) break; }
+  const [m, w] = [500, 200, 100].map(v => [v, v / map.s]).find(v => v[1] <= 110) || [100, 100 / map.s];
+  // The place's own label goes on the side with the most room.
+  const lab = [[0, 26], [0, -18], [map.off ? 54 : 46, 4], [map.off ? -54 : -46, 4]].map(([x, y]) => ({ x: here.x + x, y: here.y + y })).map(p => ({ ...p, room: Math.min(...signs.map(q => Math.hypot(Math.max(0, Math.abs(q.x - p.x) - 28), q.y - p.y + 4)), p.x - 30, AR_W - 30 - p.x, p.y - 12, AR_H - 6 - p.y) })).reduce((a, b) => b.room > a.room && a.room < 20 ? b : a);
+  const names = (list, cls) => (list || []).map(([x, y, turn, t]) => `<text class="${cls}" transform="translate(${x} ${y}) rotate(${turn})" dy=".35em">${esc(t)}</text>`).join('');
+  return `<svg class="ar-map" viewBox="0 0 ${AR_W} ${AR_H}" aria-hidden="true" focusable="false" data-marks="xy"><rect class="ar-land" width="${AR_W}" height="${AR_H}"/>
+    <g transform="scale(.5)">${['g', 'f', 'w', 'u', 'v', 'h', 'p', 't0', 't', 'c0', 'b0', 'a0', 'c', 'b', 'a'].map(k => map[k[0]] ? `<path class="ar-l ar-${k}" d="${map[k[0]]}"/>` : '').join('')}</g>
+    ${names(map.n.w, 'ar-nw')}${names(map.n.r, 'ar-nr')}
+    <g class="ar-scale" transform="translate(12 ${AR_H - 12})"><path d="M0-4V0H${w.toFixed(1)}V-4"/><text x="${(w + 6).toFixed(1)}" y="1">${m} m</text></g>
+    ${dots.map((p, i) => Math.hypot(p.x - signs[i].x, p.y - signs[i].y) < 4 ? '' : `<path class="ar-tie" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)}"/><circle class="ar-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3"/>`).join('')}
+    <circle class="ar-here" cx="${here.x.toFixed(1)}" cy="${here.y.toFixed(1)}" r="9"/><text class="ar-nh" x="${lab.x.toFixed(1)}" y="${lab.y.toFixed(1)}">${map.off ? 'Marked point' : 'Swim spot'}</text>${near.map((x, i) => arSign(x, signs[i])).join('')}</svg>`;
+}
+// Without a drawn map: the same signs on plain distance rings.
+function aroundRings(near) {
   const R = 140, far = near[near.length - 1].m, reach = far <= 250 ? 250 : far <= 500 ? 500 : 1000, rings = [reach / 2, reach];
   const at = near.map(x => { const len = Math.hypot(x.e, x.n) || 1, r = x.m / reach * R; return { x: x.e / len * r, y: -x.n / len * r }; });
   // The dot is at the true place. Its sign is moved along until it is clear of the others and of the middle, with a line back to the dot.
@@ -2905,11 +2950,16 @@ function aroundHtml(s) {
   const ringName = m => { const r = m / reach * R, spots = [90, 60, 120, 30, 150, -30, -150, -60, -120].map(d => { const a = d * Math.PI / 180, x = Math.cos(a) * (r + 22), y = Math.sin(a) * (r + 9) + 4;
       return { x, y, clear: Math.min(...signs.map(p => Math.hypot((p.x - x) * .75, p.y - y))) }; });
     const p = spots.find(q => q.clear >= 26) || spots.reduce((q, z) => z.clear > q.clear ? z : q); return `<text class="ar-m" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}">${num(m)} m</text>`; };
-  const draw = `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false" data-marks="xy">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(ringName).join('')}<text class="ar-m" y="${-R - 8}">N</text>
+  return `<svg class="ar-map" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false" data-marks="xy">${[...rings].reverse().map(m => `<circle class="ar-ring" r="${m / reach * R}"/>`).join('')}${rings.map(ringName).join('')}<text class="ar-m" y="${-R - 8}">N</text>
     ${near.map((x, i) => `<path class="ar-tie" d="M${at[i].x.toFixed(1)} ${at[i].y.toFixed(1)}L${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)}"/><circle class="ar-dot" cx="${at[i].x.toFixed(1)}" cy="${at[i].y.toFixed(1)}" r="3"/>`).join('')}
-    <circle class="ar-here" r="9"/>${near.map((x, i) => `<g data-do="jump" data-to="${x.to}" data-say="${esc(`${x.name || x.kind}, ${awaySaid(x.m)}`)}" transform="translate(${signs[i].x.toFixed(1)} ${signs[i].y.toFixed(1)})"><circle class="ar-sign" r="15"/><g transform="translate(-10 -10)">${x.ic.replace('<svg', '<svg width="20" height="20"')}</g></g>`).join('')}</svg>`;
-  return `<div class="ar"><figure class="ar-fig">${draw}</figure><div class="ar-side"><ul class="ar-list">${near.map(x => `<li><button type="button" class="ar-row" data-do="jump" data-to="${x.to}"><span class="ar-ic">${x.ic}</span><span class="ar-name"><b>${esc(x.name || x.kind)}</b>${x.name ? `<span class="meta">${esc(x.kind)}</span>` : ''}</span><span class="ar-far">${awaySaid(x.m)}</span>${NX_IC.chev}</button></li>`).join('')}</ul>
-    <p class="meta">${none}The nearest of each within 1 km, in a straight line, not a route. As mapped, not checked. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>; stops from NaPTAN.</p></div></div>`;
+    <circle class="ar-here" r="9"/>${near.map((x, i) => arSign(x, signs[i])).join('')}</svg>`;
+}
+function aroundHtml(s) {
+  const near = s.unlisted ? [] : aroundNear(s); if (near.length < 2) return '';
+  const am = amenitiesOf(s), none = am && !guideHasAmenity(s) && !(am.toilets || []).length && !near.some(x => x.k === 'toilets') ? 'No toilets mapped within 1 km. ' : '';
+  const got = details.get(s.id), map = got && got.detail && got.detail.around_map;
+  return `<div class="ar"><figure class="ar-fig${map ? ' is-map' : ''}">${map ? aroundMap(near, map) : aroundRings(near)}</figure><div class="ar-side"><ul class="ar-list">${near.map(x => `<li><button type="button" class="ar-row" data-do="jump" data-to="${x.to}"><span class="ar-ic">${x.ic}</span><span class="ar-name"><b>${esc(x.name || x.kind)}</b>${x.name ? `<span class="meta">${esc(x.kind)}</span>` : ''}</span><span class="ar-far">${awaySaid(x.m)}</span>${NX_IC.chev}</button></li>`).join('')}</ul>
+    <p class="meta">${none}${map && map.off ? `The point SwimSignal has marked is about ${num(map.off)} m from the water, so distances from the water differ. ` : ''}The nearest of each within 1 km, in a straight line, not a route. As mapped, not checked. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>${map ? ', by way of <a href="https://overturemaps.org/">Overture Maps</a>' : ''}; stops from NaPTAN.</p></div></div>`;
 }
 // Samples here by river groups (docs/DESIGN.md, "Samples here by river groups", 14 December 2026): results that
 // river-testing groups have published for the water at this place, from the place's own file (group_samples,
@@ -2999,7 +3049,8 @@ function swimsSaid(s) {
 // later day's, nor the last build's figure for yesterday shown after midnight: those are not the water of the swim.
 function journalWaterShown(s, iso) {
   const t = P.waterTemp(s, iso, now()); if (!t || t.ahead || t.dated) return null;
-  const measured = /^Measured/.test(t.note), c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
+  const measured = /^Measured/.test(t.note); if (measured && (s.water_temp || {}).close) return null;   // Windermere's outflow (lake_outflow.py): not the water of the swim
+  const c = measured ? (s.water_temp || {}).temp_c : (s.water_temp_est || {}).temp_c;
   return typeof c === 'number' ? { c, est: !measured } : null;
 }
 window.journalWaterShown = journalWaterShown;   // journal.js asks for it by this name, outside this file's closure
@@ -4015,6 +4066,8 @@ window.PVBuilt = {
   plan(p, waters) { PLAN = { ...PLAN_DEFAULT, ...p }; route = { screen: 'find', view: 'plan', day: PLAN.day, q: '', area: '' };
     if (waters) WATERS = outsideDoc(waters); return planResultsHtml(); },
   answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
+  // Home's search results for some words, with the towns and waters as read (tests/site_preview_seaside_and_scotland.test.cjs).
+  search(q, places, waters) { PLACES = places; WATERS = outsideDoc(waters); route = { screen: 'find', view: '', day: null, q, area: '' }; return homeResults(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 

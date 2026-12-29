@@ -23,7 +23,9 @@ def test_the_redesign_and_the_prose_pages_carry_one_set_of_links():
     about = _js_pairs("SITE_ABOUT")
     assert about == [["about.html", "About"]]
     # The site's own pages since 20 December 2026: the next look's four (NX_NAV), then About, on both.
-    nav = _js_pairs("NX_NAV")
+    # Discover is in the list only while DIPCAST_DISCOVER is on (tests/test_discover_page.py).
+    assert "DISCOVER ? [['discover', 'Discover', 'discover']] : []" in APP
+    nav = [r for r in _js_pairs("NX_NAV") if r and r[1] != "Discover"]   # r is empty for the spread's []
     assert [r[1] for r in nav] == ["Home", "Plan", "Map", "Saved"]
     assert [t for _, t in bs.SITE_LINKS] == [r[1] for r in nav] + [t for _, t in about] == ["Home", "Plan", "Map", "Saved", "About"]
     assert "Earlier version" not in APP.split("const bar =")[1].split("const tabbar")[0]

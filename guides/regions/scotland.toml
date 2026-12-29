@@ -1,0 +1,218 @@
+# The Scottish guide (src/dipcast/region_guide.py). Every fact was read on the page named beside it on the day in `read`,
+# through a browser or a reading tool, not by a person at the water. Three were stored copies from November: Dores (12 November),
+# Tweed Valley river swims (27 November) and Haylodge Park (28 November). No prices: they change. The access right is not a statement about
+# the water: nothing here may say that swimming is allowed everywhere, or that a swim is safe.
+slug = "scotland"
+title = "Scottish lochs and rivers"
+lead = "{n} waters, from Loch Lomond to the Tweed. Say what matters to you, then read what each one asks of a swimmer."
+description = "Choose a Scottish loch or river to swim in. Compared by boats, buses, toilets, official tests and sewage overflows, with the access rules, where to get in and today's pollution risk."
+read = 2026-12-27
+word = ["loch or river", "lochs and rivers"]
+tester = "The Scottish Environment Protection Agency"
+off = ["Places we left out", "The grey names on the map are waters we looked at and left out. The park authority shows Loch Lubnaig as its example of steep, sudden drops close to the shore. The Tummel and the Garry have planned releases of water from hydro schemes. On the River Almond, the Forth Rivers Trust reports significant pollution from a sewage works further upstream. For Loch Maree and the Spey, we found no official page that describes our spot."]
+off_source = ["Water advice, National Park Authority", "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/", "Hydro scheme releases, Scottish Environment Protection Agency", "https://www.sepa.org.uk/regulation/water/water-levels/hydropower-scheme-water-releases", "River Almond, Forth Rivers Trust", "https://forthriverstrust.org/river-almond-bathing-waters/"]
+data = "Loch and river shapes are from OS open data. Official ratings: Scottish Environment Protection Agency."
+hero = "morlich"
+rules_title = "Read the rules first"
+unsure = "We also left out some spots on waters that are shown. For Balloch, Kelso, Duck Bay, Manse Bay, Sallochy, Rowardennan, Aboyne and Banchory, no official page we read describes the way to the water."
+care = ["Never swim alone. Wear a bright cap and tow a float.", "Get in slowly. Lochs can drop away steeply close to the shore.", "On a river, look at the level and the flow first. Both can change a lot with the weather.", "If you think there is algae in the water, stay out."]
+rules = ["Swimming, Scottish Outdoor Access Code", "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming", "Loch Lomond byelaws, National Park Authority", "https://www.lochlomond-trossachs.org/loch-lomond-byelaws/"]
+
+[[choice]]
+key = "quiet"
+label = "No motorboats"
+say = "Powered craft are not allowed."
+[[choice]]
+key = "bus"
+label = "Reach it by bus or train"
+say = "A bus or train stops near at least one shore. Check the days: some do not run on Sundays."
+[[choice]]
+key = "loos"
+label = "Toilets nearby"
+say = "Some close in winter."
+[[choice]]
+key = "path"
+label = "Accessible path"
+say = "An official page describes an accessible or level path near at least one shore. Read its note before you go."
+[[choice]]
+key = "rated"
+label = "Rated good or excellent"
+say = "The Scottish Environment Protection Agency tests official bathing waters from June to mid-September. Most lochs and rivers have no official site."
+[[choice]]
+key = "clear"
+label = "No sewage overflow found"
+say = "We found no sewage overflow upstream in the public records. Farm runoff, septic tanks and algae can still affect the water."
+
+[[lake]]
+id = "lomond"
+name = "Loch Lomond"
+line = "Two shores with a clear way to the water. It is busy with boats, and it has its own byelaws."
+boats = "Motorboats, ferries, sailing boats, canoes and paddleboards. Inside the buoys at these two shores, boats must stay below 6 km/h. These are slow zones, not boat-free zones."
+boats_source = ["Loch Lomond byelaws, National Park Authority", "https://www.lochlomond-trossachs.org/loch-lomond-byelaws/"]
+has = ["bus", "loos", "path"]
+[[lake.shore]]
+id = "sepa-125079"
+name = "Luss Bay"
+say = "An official bathing water beside the village. Use the southern part of the beach: the northern part is private and closed to the public."
+there = "Council car park, pay and display. Bus 305 from Balloch stops at the visitor centre."
+loos = "In the village, 9am to 4pm. There is a charge."
+source = ["Luss Bay, Scottish Environment Protection Agency", "https://bathingwaters.sepa.org.uk/profiles/profile?location=125079", "Car parks, Argyll and Bute Council", "https://www.argyll-bute.gov.uk/roads-and-travel/car-parks-and-parking/car-parks-helensburgh-and-lomond", "Toilets, National Park Authority", "https://www.lochlomond-trossachs.org/plan-your-visit/toilets-national-park/", "Bus 305", "https://bustimes.org/services/305-alexandria-luss"]
+[[lake.shore]]
+id = "scot-lomond-milarrochy"
+name = "Milarrochy Bay"
+say = "The park authority calls it a popular place to swim. A concrete slipway slopes gently into the water, about 21 m from the Blue Badge bays. Some surfaces are uneven."
+there = "National Park car park with about 20 spaces and two Blue Badge bays. The nearest bus is the 309, which ends at Balmaha."
+loos = "At the car park, 9am to 4pm, with an accessible one."
+source = ["Swimming, National Park Authority", "https://www.lochlomond-trossachs.org/things-to-do/water-activities/swimming/", "Accessibility guide to Milarrochy Bay", "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/04/Accessibility-Guide-for-Milarrochy-Bay.pdf", "Toilets", "https://www.lochlomond-trossachs.org/plan-your-visit/toilets-national-park/", "Bus 309", "https://bustimes.org/services/309-balmaha-alexandria-or-bonhill"]
+[lake.photo]
+file = "lomond.webp"
+caption = "Ben Lomond across the loch from Luss"
+credit = "TitTornade"
+taken = "2008"
+source = "https://commons.wikimedia.org/wiki/File:Vue_de_le_Ben_Lomond_depuis_Luss_en_Ecosse.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/4.0/"
+
+[[lake]]
+id = "morlich"
+name = "Loch Morlich"
+short = "Morlich"
+line = "A shallow loch in the Glenmore forest, with a long natural sandy beach and the Cairngorms behind it."
+boats = "No powered craft, e-foils included. Canoes, paddleboards and sailing boats are welcome."
+boats_source = ["Loch Morlich Beach, Forestry and Land Scotland", "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information"]
+has = ["quiet", "bus", "loos"]
+[[lake.shore]]
+id = "sepa-366986"
+name = "Loch Morlich Beach"
+say = "An official bathing water. The car park is at the beach, but no page says whether the way down is step-free."
+there = "Pay car park, about 6 miles from Aviemore. No parking from 11pm to 6am. Buses between Aviemore and the ski centre pass the beach."
+loos = "At the car park, all day and night from April to October. Glenmore village has toilets all year."
+source = ["Loch Morlich Beach, Forestry and Land Scotland", "https://forestryandland.gov.scot/visit/destinations/loch-morlich-beach/visitor-information", "Loch Morlich, Scottish Environment Protection Agency", "https://bathingwaters.sepa.org.uk/profiles/profile?location=366986"]
+[lake.photo]
+file = "morlich.webp"
+caption = "Loch Morlich and the Cairngorms, early on a May morning"
+credit = "Charlie Marshall"
+taken = "2019"
+source = "https://commons.wikimedia.org/wiki/File:Stepping_Stones_On_Loch_Morlich.jpg"
+licence = "https://creativecommons.org/licenses/by/2.0/"
+
+[[lake]]
+id = "ness"
+name = "Loch Ness"
+line = "A gravel and sand beach by the village of Dores, at the north end of the loch."
+boats = "We found no boat rules for this shore. Expect boats on the loch."
+has = ["bus"]
+[[lake.shore]]
+id = "sepa-200305"
+name = "Dores"
+say = "An official bathing water in a small bay. The beach slopes towards the water, and a public path runs past the inn."
+there = "Bus 302 from Inverness stops at the Dores Inn. We found no Sunday buses. A tourist board page gives parking in the village, near the church."
+loos = "No public toilet found."
+source = ["Dores, Scottish Environment Protection Agency", "https://bathingwaters.sepa.org.uk/profiles/profile?location=200305", "Bus 302", "https://bustimes.org/services/302-inverness-foyers", "Dores beach walk, Visit Inverness Loch Ness", "https://www.visitinvernesslochness.com/listings/dores-beach-and-torr-point-walk"]
+[lake.photo]
+file = "ness.webp"
+caption = "The beach at Dores, on Loch Ness"
+credit = "Dave Conner"
+taken = "2008"
+source = "https://commons.wikimedia.org/wiki/File:Loch_Ness_-_Dores_Bay_-_Great_Glen_Scotland_(2272336826).jpg"
+licence = "https://creativecommons.org/licenses/by/2.0/"
+
+[[lake]]
+id = "dee"
+name = "River Dee"
+line = "A wide river between pines, east of Ballater. The Cairngorms tourism site says it is vital to think about the level and the flow before a river swim here."
+boats = "Canoes and paddleboards. Anglers fish the river, so give them room."
+has = ["bus"]
+about = "About this spot"
+[[lake.shore]]
+id = "scot-dee-cambus-o-may"
+name = "Cambus o' May"
+say = "An old suspension footbridge crosses the river here. The park authority says it has steps and its original turnstiles. We found no official page that describes a way into the water."
+there = "A small car park just off the A93, then a short walk to the bridge. Buses between Aberdeen and Ballater stop at the entrance to Cambus o' May forest."
+loos = "None here. The nearest are in Ballater and Aboyne."
+source = ["Ballater paths, Cairngorms National Park Authority", "https://cairngorms.co.uk/documents/ballater-community-paths-leaflet/html", "Cambus o' May, Forestry and Land Scotland", "https://forestryandland.gov.scot/visit/destinations/cambus-o-may/visitor-information", "On water, Visit Cairngorms", "https://www.visitcairngorms.com/onwater"]
+[lake.photo]
+file = "dee.webp"
+caption = "The River Dee at Cambus o' May"
+credit = "Andrew Wood"
+taken = "2010"
+source = "https://commons.wikimedia.org/wiki/File:River_Dee_at_Cambus_O_May_-_geograph.org.uk_-_2065435.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+
+[[lake]]
+id = "tweed"
+name = "River Tweed"
+line = "A bend of the river below Neidpath Castle, a walk upstream from Peebles."
+boats = "Canoes and paddleboards. There are fishing platforms along the bank, so give anglers room."
+has = ["bus", "loos", "path"]
+[[lake.shore]]
+id = "scot-tweed-neidpath"
+name = "Neidpath, Peebles"
+say = "The local tourism group describes a shingle beach, rocks and deep pools below the castle. Riverside paths start in Haylodge Park: mainly wide tarmac, with some slopes. No page says if they are level all the way to the beach."
+there = "Neidpath (Hay Lodge) car park, with 60 spaces. Bus X62 links Edinburgh and Peebles."
+loos = "In Haylodge Park, in summer only."
+source = ["River swims, Tweed Valley Tourism", "https://go-tweed-valley.squarespace.com/river-swims", "Haylodge Park, Scottish Borders Council", "https://www.scotborders.gov.uk/directory-record/13954/haylodge-park-peebles", "River routes", "https://www.scotborders.gov.uk/downloads/file/702/river-routes-1-4", "Car park", "https://www.scotborders.gov.uk/directory-record/12905/neidpath-hay-lodge-", "Bus X62", "https://www.bordersbuses.co.uk/services/X62"]
+[lake.photo]
+file = "tweed.webp"
+caption = "Kayaks on the River Tweed at Neidpath"
+credit = "Jim Barton"
+taken = "2015"
+source = "https://www.geograph.org.uk/photo/4606090"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+
+# The map: where each name goes, in the picture's own units (map.json), and which way it runs from there.
+[labels]
+lomond = [138, 408, "l"]
+morlich = [276, 172, "r"]
+ness = [160, 140, "l"]
+dee = [350, 212, "r"]
+tweed = [318, 508, "l"]
+[[no]]
+key = "lubnaig"
+name = "Lubnaig"
+label = [198, 368, "r"]
+[[no]]
+key = "maree"
+name = "Maree"
+label = [66, 34, "r"]
+[[no]]
+key = "tummel"
+name = "Tummel"
+label = [240, 288, "l"]
+[[no]]
+key = "garry"
+name = "Garry"
+label = [226, 252, "l"]
+[[no]]
+key = "spey"
+name = "Spey"
+label = [326, 108, "r"]
+[[no]]
+key = "almond"
+name = "Almond"
+label = [300, 466, "r"]
+[[town]]
+name = "Inverness"
+at = [206, 101]
+[[town]]
+name = "Glasgow"
+at = [192, 462]
+[[town]]
+name = "Edinburgh"
+at = [324, 445]
+
+[[rule]]
+title = "You have a right to swim, with conditions"
+say = "Scotland's access right covers swimming in lochs and rivers if you act responsibly and follow any byelaws. The code says never to go close to water intakes or spillways. It asks you to respect anglers, and not to disturb wildlife. The right is about access. It tells you nothing about the water on the day."
+source = ["Swimming, Scottish Outdoor Access Code", "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming", "Rivers, lochs and reservoirs", "https://www.outdooraccess-scotland.scot/practical-guide-all/water/rivers-lochs-and-reservoirs"]
+[[rule]]
+title = "After heavy rain, wait"
+say = "At Luss, Loch Morlich and Dores, the Scottish Environment Protection Agency advises against bathing during heavy rain and for one to two days after it, because of the risk of polluted water."
+source = ["Luss Bay", "https://bathingwaters.sepa.org.uk/profiles/profile?location=125079", "Loch Morlich", "https://bathingwaters.sepa.org.uk/profiles/profile?location=366986", "Dores", "https://bathingwaters.sepa.org.uk/profiles/profile?location=200305"]
+[[rule]]
+title = "Depth and cold"
+say = "Lochs can change depth suddenly, sometimes very close to the shore. The park authority for Loch Lomond says the water is very cold even on a hot day, and that cold water shock can threaten the life of an experienced swimmer."
+source = ["Water advice, National Park Authority", "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"]
+[[rule]]
+title = "Rivers below hydro schemes"
+say = "Dams can release water into a river on a planned day. The Tummel and the Garry in Perthshire are both on the official list, and the National Trust for Scotland calls the Tummel \"crashing, fast-flowing\". We do not suggest a swim in either."
+source = ["Hydro scheme releases, Scottish Environment Protection Agency", "https://www.sepa.org.uk/regulation/water/water-levels/hydropower-scheme-water-releases", "Linn of Tummel, National Trust for Scotland", "https://www.nts.org.uk/linnoftummel"]
