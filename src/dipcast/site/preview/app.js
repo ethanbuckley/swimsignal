@@ -3198,6 +3198,31 @@ function pnCondTail(s, day) {
     + (a.shore ? `<p class="meta"><b>Lake shore.</b> ${esc(a.shore)}</p>` : '') + floodNotSaid(s);
   return out ? `<div class="wl-condtail">${out}</div>` : '';
 }
+// The ten-second check (29 December 2026): the figures a swimmer looks for, under the level and above everything else.
+// Each is the page's own figure (model.js, answer; the day's weather), with its kind or the time it was read. A figure
+// that is missing says so; a water with no gauge has no third box.
+function pnGlance(s, day, a) {
+  if (s.unlisted) return '';
+  const w = skyOf(s, day), isToday = day === today(), wt = a.conditions.find(c => c.k === 'Water'), rs = s.river_state || null;
+  const box = (k, v, note) => `<div><dt>${esc(k)}</dt><dd>${v}${note ? `<small>${note}</small>` : ''}</dd></div>`;
+  const none = v => `<span class="no">${v}</span>`;
+  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '')),
+    (/^Measured/.test(wt.note || '') ? 'Measured' : 'Estimate') + (a.cold ? ' · <a href="#inwater" data-do="jump" data-to="inwater">cold</a>' : ''));
+  const wind = w && isNum(w.wind_kmh) ? box('Wind, up to', `${P.mph(w.wind_kmh)} mph`, isNum(w.gust_kmh) ? `Gusts ${P.mph(w.gust_kmh)}` : 'Forecast') : box('Wind', none('No figure'), '');
+  let level = '';
+  const g = a.conditions.find(c => c.k === 'River level' || c.k === 'Lake level');
+  if (g) {
+    const t = rs ? Date.parse(rs.observed_at) : NaN, read = g.v !== 'No current reading' && Number.isFinite(t) && isNum(rs.level_m);
+    const [word, moving] = String(g.v).replace(/^Usual level/, 'Usual').split(', ');
+    level = box(g.k, g.v === 'No current reading' ? none('No reading') : esc(word),
+      read ? `${moving ? `${esc(capFirst(moving))} · ` : 'Read '}${esc(new Date(t).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }))}` : '');
+  } else {
+    // A later day: the same column's river figure as the five days below (fivedays.js), so the two cannot differ.
+    const m = window.FiveDays && window.FiveDays.model(s, DATA, now(), P), col = m && m.hasRiver && m.cols.find(c => c.date === day), r = col && col.river;
+    if (r) level = box(s.kind === 'lake' ? 'Lake level' : 'River level', r.kind === 'none' ? none(esc(capFirst(r.said))) : esc(capFirst(r.said)), r.kind === 'none' ? '' : 'Forecast');
+  }
+  return `<dl class="pn-glance">${water}${wind}${level}</dl>`;
+}
 // The answer in two parts, so the five days can stand between them on a phone: the level and its date, then the reason
 // and what to do.
 function pnLevel(s, day) {
@@ -3205,7 +3230,7 @@ function pnLevel(s, day) {
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
     <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2></section>`;
+    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>${pnGlance(s, day, a)}</section>`;
 }
 function pnAnswer(s, day) {
   const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
@@ -3230,7 +3255,8 @@ function pnAnswer(s, day) {
     ${unchecked}
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
     ${more.length ? `<details class="pn-more"><summary>More about this level</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
-    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p></div>`;
+    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
+    ${s.unlisted ? '' : '<nav class="pn-layers" aria-label="Further down this page"><a href="#hourly" data-do="jump" data-to="hourly">Hour by hour</a><a href="#pn-detail" data-do="jump" data-to="pn-detail">The detail</a></nav>'}</div>`;
 }
 // The five days across the waterline. Each column is a day and changes the page to it (data-day, setDay); the day shown
 // is lit from the surface down and marked by a white buoy, which is no level's colour. The figures are fivedays.js's.
@@ -3316,27 +3342,29 @@ function pnPlaceHtml(s) {
       ${d.html}
       ${reviews ? `<p class="w-rate" id="rate-line">${rateLine(s)}</p>` : ''}
     </div>
-    ${wlWave('w-edge')}
-    <div class="w-deep"><div class="w-in">
+    <div class="w-bank w-plan" id="pn-plan"><h2 class="pn-layer" tabindex="-1">Plan your swim</h2>
+      ${above ? `<section class="w-above" id="hourly" aria-labelledby="abv-h"><h2 id="abv-h" tabindex="-1">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
       ${reviews ? '<div class="td-line" id="today-line"></div>' : ''}
       ${window.PVReturn && !pt ? window.PVReturn.placeSlot(s, day, route.hour) : ''}
-      <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
-          ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}${alerts}</section>
-        ${pt ? '' : pnMeasured(s)}</div>
-      ${share}
-      ${window.LakeSpace && !pt ? window.LakeSpace.slot(s) : ''}
-      ${under || chart ? `<section class="w-inwater" aria-labelledby="inw-h"><h2 id="inw-h">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
-      ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
-      ${isLake(s) ? `<div class="w-why w-algae">${group('Algae', [foldSec(algaeHtml(s), 'algae', algaeSaid(s))])}</div>` : ''}
-      <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div></div></div>
-    ${wlWave('w-foot')}
-    <div class="w-bank">${above ? `<section class="w-above" aria-labelledby="abv-h"><h2 id="abv-h">Above the water</h2>${pt ? above : `<div id="hours-slot" hidden></div><div id="hours-daily">${above}</div>${window.LakeWind ? window.LakeWind.slot(s) : ''}`}<div class="w-three pn-col">${rainDaysTile(s)}${window.SinceYesterday ? window.SinceYesterday.slot(s, day === today()) : ''}</div></section>` : ''}
+      ${alerts}
       ${reviews ? '<div class="td-slot" id="today-slot"></div>' : ''}
       ${reviews}
       <div class="w-gr${around ? ' has-ar' : ''}">${group(pt ? 'This point' : 'Around here', [around, pt ? `<section class="theplace"><p class="sec-lede">Not one of the listed places: nobody has checked it by hand, and it has no rain forecast of its own and no E.&nbsp;coli estimate.${s.rain_km ? ` Rain is from the forecast for the area next to this point's, about ${esc(s.rain_km)} km away.` : ''}</p>${requestHtml(s)}</section>` : placeSec(s, placeFactsHtml(s)), nearbyHtml(s, day),
         ...(pt ? [] : [arTile(getThereHtml(s), 'getthere', getThereSaid(s)), amenitiesHtml(s) ? arTile(amenitiesHtml(s), 'toilets', amenitiesSaid(s)) : '', accessHtml(s) ? foldSec(accessHtml(s), 'access', accessSaid(s)) : '', afterHtml(s) ? arTile(afterHtml(s), 'after', afterSaid(s)) : '', outdoorsHtml(s) ? foldSec(outdoorsHtml(s), 'outdoors', outdoorsSaid(s)) : '', wildlifeTile(s)])])}
-      <div class="w-gr2">${pt ? group('How it was tested', [testedHtml(s, day)]) : `${group('History', [seasonTile(s), reliabilityFold(s), foldSec(recordHtml(s, testedHtml(s, day)), 'record', recordSaid(s)), foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s)), labHas(s) ? foldSec(labHtml(s), 'lab', labSaid(s)) : ''])}
-        ${log ? `<div class="pn-group pn-mine">${log}</div>` : ''}`}</div></div></div>
+        ${log ? `<div class="pn-group pn-mine">${log}</div>` : ''}</div></div>
+    ${wlWave('w-edge')}
+    <div class="w-deep" id="pn-detail"><div class="w-in"><h2 class="pn-layer" tabindex="-1">The detail</h2>
+      <div class="w-pair"><section class="w-pred" aria-labelledby="pred-h"><h2 id="pred-h"><span class="w-kind">${mark}</span>${esc(capFirst(P.longDate(day)))}</h2>${d.read || (s.error ? `<p>${esc(s.error)}</p>` : '')}
+          ${s.error ? '' : `<p class="w-how">${esc([P.setFrom(s, day), 'Not a safety check.'].filter(Boolean).join(' '))}</p>`}</section>
+        ${pt ? '' : pnMeasured(s)}</div>
+      ${share}
+      ${window.LakeSpace && !pt ? window.LakeSpace.slot(s) : ''}
+      ${under || chart ? `<section class="w-inwater" id="inwater" aria-labelledby="inw-h"><h2 id="inw-h" tabindex="-1">In the water</h2><div class="w-two">${under ? `<div>${under}</div>` : ''}${chart ? `<div class="pn-col">${chart}</div>` : ''}</div></section>` : ''}
+      ${window.HowToday && !pt ? window.HowToday.slot((details.get(s.id) || {}).detail, now()) : ''}
+      ${isLake(s) ? `<div class="w-why w-algae">${group('Algae', [foldSec(algaeHtml(s), 'algae', algaeSaid(s))])}</div>` : ''}
+      <div class="w-why">${group(s.error ? 'Why there is no forecast' : 'Why this level', [foldSec(behindHtml(s, day), 'behind', behindSaid(s, day)), foldSec(upstreamHtml(s, day), 'upstream', upstreamSaid(s, day)), plumeWanted(s) ? '<div id="plume-slot"></div>' : '', foldSec(riverHtml(s, day), 'riverdays', riverSaid(s))])}</div>
+      <div class="w-gr2">${pt ? group('How it was tested', [testedHtml(s, day)]) : group('History', [seasonTile(s), reliabilityFold(s), foldSec(recordHtml(s, testedHtml(s, day)), 'record', recordSaid(s)), foldSec(groupsHtml(s), 'groupsamples', groupsSaid(s)), labHas(s) ? foldSec(labHtml(s), 'lab', labSaid(s)) : ''])}</div></div></div>
+    ${wlWave('w-foot')}
     ${foot()}
   </main>${nxTabbar()}`;
 }
