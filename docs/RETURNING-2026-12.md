@@ -148,3 +148,16 @@ the counter keeps nothing that says who did what.
 - Not checked in Safari, with a screen reader, or on a real phone with a real notification.
 - Places saved in one browser do not follow a swimmer to another.
 - Many places have no water temperature for the days ahead, so a water preference often reads "Cannot say".
+
+## What came and went (December 2026)
+
+Home compared two moments: the last look and now. A spill that began and ended between them was in neither. The build
+now writes `data/since-visit.json` (`src/dipcast/since_visit.py`): each stopped spill of the last 14 days at overflows
+counted (weight 0.1 or more) upstream of a listed place. It is one file for everyone, so asking for it does not say
+which places are saved. It is made from the poll history the build already holds.
+
+- A line appears where an overflow's spills since the look add up to 60 minutes or more. The hour is a judgement.
+- It gives a count and, where the feed gave the end, when the last one stopped.
+- Where a company's feed went unread for 12 hours or more, or the look is older than the file, Home says "No change
+  seen" and that reports are missing, not "Nothing notable has changed".
+- Without the file (offline, or the build could not write it) Home says what it said before.

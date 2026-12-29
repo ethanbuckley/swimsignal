@@ -35,7 +35,7 @@ from dipcast.algae import by_site, refresh_algae
 from dipcast.forecast_log import describe_fetch, latest_samples, load_poll_log, load_verification, samples_status
 from dipcast.guides import GUIDES, attach_guides, boat_note, copy_photos, danger_note, season_note
 from dipcast.openings import attach_openings
-from dipcast import hero_photos, official_advice, shadow_radar, spill_forecast
+from dipcast import hero_photos, official_advice, shadow_radar, since_visit, spill_forecast
 from dipcast.samples import attach_measured
 from dipcast.ingest import rainfall
 from dipcast.ingest.live import expected_rows, is_short, with_data_states
@@ -8203,6 +8203,11 @@ def build(refresh: bool = True) -> dict:
     spot_cards = write_spot_cards(SITE, results, generated.isoformat(), alerts_ok)   # before the pages, which point at them
     health["spot_cards"] = len(spot_cards)
     health["upstream_files"] = write_upstream(SITE, upstream, generated, credits)
+    try:   # what spilled and stopped between visits (Home, returning.js); the page says nothing of it without the file
+        health["since_visit_spills"] = since_visit.write(SITE / "data" / "since-visit.json", upstream, generated,
+            config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"), config.state_read("poll_log.parquet"))
+    except Exception as e:  # noqa: BLE001 - a line on Home must not stop the site
+        announce(f"since-visit.json not written: {e}")
     # GeoJSON allows extra top-level members, so the credits sit beside the features.
     geo = {**overflows_geojson(limit=20000), "credits": credits}
     (SITE / "data" / "overflows.geojson").write_text(json.dumps(geo, default=str))
