@@ -136,8 +136,7 @@ const EventPack = (() => {
     const w = PV && PV.dayWeather ? PV.dayWeather(s, iso) : '';
     const wd = (((s.weather || {}).days) || []).find(d => d.date === iso);
     if (w) c.push(['Weather', `${w}${wd && !nil(wd.gust_kmh) ? `, gusts ${Math.round(wd.gust_kmh * 0.621371)} mph` : ''}.`]);
-    if (Array.isArray(s.flood_alerts)) { const fl = s.flood_alerts.filter(f => f && f.severity);
-      c.push(['Flood alerts', fl.length ? fl.map(f => `${f.severity} in force here: ${f.area}.`).join(' ') : 'None in force within 10 km when the forecast was made.']); }
+    if (Array.isArray(s.flood_alerts)) c.push(['Flood alerts', Rec.floodSaid(s)]);   // the decision record's words
     else if (s.flood_alerts === null) c.push(['Flood alerts', 'Not checked: the Environment Agency did not answer when this forecast was made.']);
     if (s.algae && s.algae.date) c.push(['Algae at the last check', `${cap(s.algae.phrase)}, on ${shortDate(s.algae.date)}. By eye, not a lab test.`]);
     return c;

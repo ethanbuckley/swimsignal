@@ -29,6 +29,11 @@ test('a day matches only when everything asked for is known and met', () => {
   const { P, R, data, spot } = page(), s = spot(HENLEY), p = { days: [6, 0], max: 'low', water: 0, air: 0, wind: 0 }, at = (o, x = s) => R.suits(P, x, SAT, { ...p, ...o }, data, NOW);
   assert.equal(at({}).state, 'match');
   assert.deepEqual(plain(at({ wind: 15, air: 15 })), { state: 'no', why: ['air under 15 °C'] });
+  // The most risk they would look at is met by that level and the ones under it, and by nothing over it.
+  const LV = ['low', 'moderate', 'high', 'very high'], RISK = [0.05, 0.3, 0.5, 0.9];
+  LV.forEach((label, i) => { const x = { ...s, days: s.days.map(d => (d.date === SAT ? { ...d, label, risk: RISK[i] } : d)) };
+    assert.equal(at({}, x).state, i ? 'no' : 'match', `low only: ${label}`);
+    assert.equal(at({ max: 'moderate' }, x).state, i > 1 ? 'no' : 'match', `moderate at most: ${label}`); });
   assert.deepEqual(plain(at({ water: 8 })), { state: 'unknown', why: ['water temperature'] });
   assert.equal(at({}, { ...s, weather: null }).state, 'match');
   assert.deepEqual(plain(at({ air: 5, wind: 40 }, { ...s, weather: null }).why), ['air temperature', 'wind forecast']);

@@ -308,7 +308,7 @@ test('the alerts say what the live page says, and nothing is asked of the browse
     assert.ok(JS.includes(said), `the preview lost: ${said}`); assert.ok(LIVE.includes(said), `the live page no longer says: ${said}`);
   }
   // The two opening sentences are put together on the live page (a notification, or an email): their ends are its own.
-  for (const [mine, end] of [["push ? 'A notification' : 'An email'} when one of your saved spots reaches", ' when one of your saved spots reaches high or very high risk, at most once a day for each.'],
+  for (const [mine, end] of [["push ? 'A notification' : 'An email'} when one of your saved spots reaches", ' when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.'],
     ["email ? 'A notification also' : 'Another'} when official advice is newly shown", ' when official advice is newly shown at one of them, also at most once a day for each.']]) {
     assert.ok(JS.includes(mine) && JS.includes(end), mine); assert.ok(LIVE.includes(end), `the live page no longer says: ${end}`);
   }

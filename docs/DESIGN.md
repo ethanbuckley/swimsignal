@@ -10955,6 +10955,20 @@ Not done: the maps are not updated when the ground changes, so rerun the script 
 added. Not checked on a real phone or with a screen reader; the drawing is hidden from screen readers, and the list
 beside it carries the same places.
 
+## Alerts: once more from high to very high (25 December 2026)
+
+Someone told that a saved spot was at high risk heard nothing more that day if it went to very high. Ethan chose a second
+alert. The Alerts tile, the email sign-up and the email privacy text now say "at most once a day for each, and once more
+if it goes from high to very high risk". The second alert has the same words as the first: the spot's name, its headline
+and what to do. At several spots its title is "2 of your saved spots are now at very high risk". A level that goes back
+and forth sends two alerts at most in 20 hours (`push/README.md`, "A second alert, from high to very high").
+
+## No level for today without today's rain (25 December 2026)
+
+A place with no rain data for today could read "Low risk", because only the spills reported now and tomorrow's rain were
+left to judge it by. It now reads "No forecast for today", with a worse later day still named after it. A raised level
+stands, because the missing rain could only have raised it further.
+
 ## A spill whose monitor went offline still counts, and the page says so (25 December 2026)
 
 A monitor that went offline during a spill gave no end, so the spill left right now's level at the next build. At Devil's
