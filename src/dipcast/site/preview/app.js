@@ -89,6 +89,7 @@ function countAction(event, spotId) {
   if (!ACTIONS_URL) return;
   try { if (localStorage.getItem('dipcast.count') === 'off') return; } catch (e) { /* no storage: no choice kept to honour */ }
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;   // a browser a test or a script is driving
   const body = JSON.stringify(spotId ? { event, spot_id: spotId } : { event });
   try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
@@ -3710,10 +3711,16 @@ function draw(opts = {}) {
     if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }
   if (NEXT) wlMount(key !== lastKey, s);
   if (NEXT && window.PVReturn) window.PVReturn.drawn(route, s);
+  if (NEXT && window.PVBack) watersShown(s);
   if (J) J.mount(app);
   extras(s);
   lastKey = key;
   watchTabs();
+}
+// The saved beaches Home and Saved have just listed, for the count of returns (savedback.js).
+function watersShown(s) {
+  if (s || !DATA || (route.day && route.day !== dates()[0]) || !(route.view === 'saved' || (!route.view && !route.area && !route.q))) return;
+  const ids = savedWaters().map(x => x[0]); if (ids.length) window.PVBack.looked(ids, ids);
 }
 // share.js and keep.js add their own parts to the page just drawn: sharing, the Home Screen, offline.
 function extras(s) {
@@ -3906,7 +3913,9 @@ app.addEventListener('click', e => {
     if (act === 'nx-save') { const id = b.dataset.id, cur = shownList(LISTS), on = cur.spots.includes(id), s = spotOf(id);
       const ok = setLists(on ? removeFromList(LISTS, cur.id, id) : addToList(LISTS, cur.id, id)); if (!on) countAction('save', listed(id) ? id : undefined); draw();
       say(on ? `${s ? s.name : 'That place'} removed from Saved.` : !ok ? 'Saved for this visit only: this browser is not keeping site data.' : `${s ? s.name : 'That place'} saved.`); return; }
-    if (act === 'water-save') { const { id, name } = b.dataset, did = keepWater(id, name); draw();
+    if (act === 'water-save') { const { id, name } = b.dataset, did = keepWater(id, name);
+      if (did === 'saved') { countAction('save', id); if (window.PVBack) window.PVBack.saved(id); }
+      draw();
       say(did === 'removed' ? `${name} removed from Saved.` : did === 'saved' ? `${name} saved in this browser.` : 'This browser is not keeping site data.');
       const to = document.getElementById('yw-h') || document.querySelector('#map-card [data-do="water-save"]'); if (to) to.focus({ preventScroll: true }); return; }
     if (act === 'nx-expand') { nxMapOpen = !nxMapOpen; if (nxShow) nxShow.card(); const g = document.querySelector('#map-card .nx-grab'); if (g) g.focus({ preventScroll: true }); return; }

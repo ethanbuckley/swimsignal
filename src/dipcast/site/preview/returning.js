@@ -405,7 +405,7 @@ function savedSlot() { if (!A || !data()) return ''; noticeSaves(); const places
 function drawn(route, s) {
   if (!A || !data()) return;
   const at = route.day && route.day !== today(), looking = at ? [] : s ? [s].filter(x => A.saved().includes(x.id)) : !route.view && !route.area && !route.q || route.view === 'saved' ? mine() : [];
-  if (!counted && cameBack(OPENED, A.saved(), looking.map(x => x.id), today())) { counted = true; count('savedback'); }
+  if (!counted && cameBack(OPENED, A.saved(), looking.map(x => x.id), today())) { counted = true; if (!window.PVBack || window.PVBack.once()) count('savedback'); }
   if (looking.length) A.note(looking);
   notify();
 }
