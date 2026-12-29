@@ -11077,7 +11077,8 @@ Ethan's brief: a ten-second check, a sixty-second plan, then the scientific deep
   was read. They are the page's own figures (`answer`, the day's weather, fivedays.js on a later day). A water with no gauge
   has two. "cold" under the water figure goes to the RNLI's words.
 - **On a phone the photo is shorter and the five days' rows tighter** (**reversing** the heights of 5 and 11 December), so each
-  day's level word stays on the first screen at 390 x 844. At 375 x 667 the five days now start below it.
+  day's level word stays on the first screen at 390 x 844. At 375 x 667 the level words were below the screen
+  before and still are; less of the five days shows there than before.
 - **Plan your swim** (**new** heading and order): the hours, what changed, your day and alerts, today's notes, reviews, around here.
 - **The detail** (**new** heading and order), below the water: predicted and measured, in the water, how today compares, why this
   level, history. Nothing is removed or folded that was open before.
