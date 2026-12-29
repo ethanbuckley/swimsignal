@@ -11083,3 +11083,12 @@ Ethan's brief: a ten-second check, a sixty-second plan, then the scientific deep
 - **The detail** (**new** heading and order), below the water: predicted and measured, in the water, how today compares, why this
   level, history. Nothing is removed or folded that was open before.
 - Two buttons under the advice, "Hour by hour" and "The detail", go to those parts.
+
+## Saved beaches side by side (29 December 2026)
+
+On since 29 December 2026 (`DIPCAST_BEACH_COMPARE`). Planning a sea swim at Hove for a Saturday showed little: Saved listed each
+beach's waves for today and tomorrow only, and Plan's beaches for Saturday were bare names. With the switch on, Saved has a
+table with one column a saved beach and a day to pick: waves, wind, sea temperature, high water, official rating and, for
+today, the sewage overflows near it, with any official advice above. Plan's beaches gain the chosen day's wind. Every figure
+is from `water/quick.json` and `water/index.json`, which the site already publishes. Waves stay at today and tomorrow. No
+beach is ranked. Test: `tests/site_preview_beach_compare.test.cjs`.

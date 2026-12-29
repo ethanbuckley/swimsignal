@@ -559,3 +559,15 @@ html.wl .pn-layers a:hover { background: #fff; }
 @media (max-width: 619px) { html.wl .pn-place:has(.pn-glance) .w-fig img { height: clamp(112px, calc(100svh - 716px), 36vw); } html.wl .pn-place:has(.pn-glance) .w-days { --h1: 34px; --h2: 42px; --h3: 40px; --h4: 74px; } }
 html.wl.nx .pn-place h2.pn-layer { margin: 0 0 20px; font-size: var(--t-title); line-height: 1.15; scroll-margin-top: 72px; }
 html.wl .pn-place .w-plan > .w-gr { margin-top: 40px; } html.wl .pn-place .w-plan .pn-mine { margin-top: 0; }
+
+/* Saved beaches side by side (app.js, beachCompareHtml). The row names stay put while the beaches scroll. */
+.beach-compare:empty { display: none; }
+.beach-compare .bc-scroll { overflow-x: auto; margin: 10px 0; }
+.beach-compare table { border-collapse: collapse; min-width: 100%; font-size: var(--fs-note); }
+.beach-compare th, .beach-compare td { padding: 10px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.beach-compare thead th, .beach-compare thead td { border-top: 0; }
+.beach-compare thead th { min-width: 112px; font-size: 15px; }
+.beach-compare tr > :first-child { position: sticky; left: 0; background: var(--bg); width: 92px; min-width: 92px; padding-left: 0; font-weight: 400; color: var(--muted); }
+.beach-compare td { font-size: 15px; font-weight: 600; }
+.beach-compare small { display: block; font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
+.beach-compare .bc-none { font-weight: 400; color: var(--muted); }
