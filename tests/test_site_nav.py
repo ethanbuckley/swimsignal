@@ -65,12 +65,12 @@ def test_every_prose_page_gets_the_one_header():
 def test_the_header_and_the_bar_are_drawn_the_same_on_both():
     assert "min-height: 52px" in PREVIEW_CSS.split(".bar {")[1].split("}")[0]
     assert "min-height: 52px" in PAGE_CSS.split(".top {")[1].split("}")[0]
-    # The bar below 960 px on both, four across, 64 px tall, its icons 22 px. The earlier app's own (.tabbar) keeps five.
+    # The bar below 960 px on both, its links sharing the width (four, five with Discover), 64 px tall, its icons 22 px. The earlier app's own (.tabbar) keeps five.
     assert "@media screen and (max-width:959px)" in PAGE_CSS and "max-width:800px) {\n  .top nav" not in PAGE_CSS
     assert any(".tabbar { display: none; }" in part.split("\n}")[0] for part in PREVIEW_CSS.split("@media (min-width: 960px) {")[1:])
     assert "repeat(5, minmax(0, 1fr))" in PREVIEW_CSS.split(".tabbar {")[1].split("}")[0]
     next_css = (ROOT / "src/dipcast/site/preview/next.css").read_text()
-    assert "repeat(4, minmax(0, 1fr))" in PAGE_CSS.split(".phone-nav { position:fixed")[1].split("}")[0]
+    assert "grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr)" in PAGE_CSS.split(".phone-nav { position:fixed")[1].split("}")[0]
     assert "repeat(4, minmax(0, 1fr))" in next_css.split("html.nx .nx-tabs {")[1].split("}")[0]
     assert "min-height:64px" in PAGE_CSS and "--nx-tabs: 64px" in next_css and "min-height: 56px" in PREVIEW_CSS.split(".tabbar > a, .tabbar > button {")[1].split("}")[0]
     assert "width:22px; height:22px" in PAGE_CSS and ".tabbar .ic { width: 22px; height: 22px; }" in PREVIEW_CSS

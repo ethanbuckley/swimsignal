@@ -254,7 +254,7 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
     color:var(--muted); text-decoration:none; font-size:var(--fs-meta); font-weight:600; }
   .phone-nav > a:focus-visible, .phone-nav > button:focus-visible { outline-offset:-3px; border-radius:var(--radius); }
   .phone-nav > a[aria-current] { color:var(--brand-deep); font-weight:700; } .phone-nav > a[aria-current] svg { background:var(--brand-tint); }
-  .phone-nav svg { box-sizing:content-box; width:22px; height:22px; padding:4px 17px; border-radius:15px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+  .phone-nav svg { box-sizing:content-box; width:22px; height:22px; padding:4px 17px; border-radius:999px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 }
 @media screen and (max-width:959px) and (hover: hover) { .phone-nav > a:hover, .phone-nav > button:hover { background:var(--hover); } }
 

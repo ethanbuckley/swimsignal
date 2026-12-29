@@ -15,7 +15,7 @@ def test_off_writes_nothing_and_changes_no_bar(tmp_path, monkeypatch):
     assert not build_site.write_discover(tmp_path, [], None, "https://example.test/")
     assert not (tmp_path / "discover").exists()
     assert "Discover" not in build_site.phone_nav() + build_site.site_header("")
-    assert "About</a></nav>" in build_site.phone_nav()
+    assert "About" not in build_site.phone_nav() and "About</a></nav>" in build_site.site_header("")   # About is in the header at every width
 
 
 def test_on_links_only_the_pages_there_are(tmp_path, monkeypatch):
