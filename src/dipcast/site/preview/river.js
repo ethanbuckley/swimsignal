@@ -114,14 +114,12 @@ function rcWanted(s, isToday, nowMs) {
 // chart of a fixed height, which mount fills, so nothing below it moves.
 function slot(s, isToday, nowMs) {
   if (!rcWanted(s, isToday, nowMs)) return '';
-  const rs = s.river_state, lake = rs.water === 'lake' || s.kind === 'lake', c = rcCond(s, nowMs);
+  const rs = s.river_state, lake = rs.water === 'lake' || s.kind === 'lake';
   const what = lake ? 'Lake level' : 'River level';
   const where = `${rs.station ? `at ${rcEsc(rs.station)}` : 'at the nearest gauge'}${rs.same_river === false ? ', on a different watercourse' : ''}`;
-  const t = Date.parse(rs.observed_at);
   return `<div class="more rc-more"><section class="rc" id="rc" aria-labelledby="rc-h" data-spot="${rcEsc(s.id)}">
     <h2 id="rc-h">${what}</h2>
-    <p class="sec-lede">The water level measured ${where}${Number.isFinite(rs.distance_km) ? `, ${rcEsc(rs.distance_km)} km away` : ''}.</p>
-    <p class="rc-now"><b>${rcEsc(c.v)}</b> <span>${rcEsc(rcM(rs.level_m * 1000))} m, measured ${rcEsc(rcWhen(t))}<span data-rc-age></span></span></p>
+    <p class="sec-lede">Measured ${where}${Number.isFinite(rs.distance_km) ? `, ${rcEsc(rs.distance_km)} km away` : ''}. The latest reading is in the row above.</p>
     <p class="chips rc-views" role="group" aria-label="How far back">${RC_VIEWS.map(([k, w]) => `<button type="button" class="chip${k === RC_DEFAULT ? ' on' : ''}" data-rc="${k}" aria-pressed="${k === RC_DEFAULT}">${w}</button>`).join('')}</p>
     <p class="rc-read" id="rc-read" aria-live="polite">Touch the chart, or focus it and use the arrow keys, to read a level.</p>
     <div class="rc-chart" id="rc-chart" tabindex="0" role="group" aria-label="Level chart. Left and right arrow keys step through the readings." aria-describedby="rc-note rc-said"></div>
@@ -162,9 +160,10 @@ function rcSinceWords(f, lake) {
 function rcSince(rs, lake) {
   const w = rcSinceWords(rs && rs.recovery, lake), what = lake ? 'lake' : 'river';
   if (!w) return '';
-  return `<div class="rc-since" data-k="${w.k}"><h3>Since the highest reading</h3><p class="sr">${rcEsc(w.said)}</p>${rcScale(rs.recovery)}`
-    + `<p class="rc-not"><b>The ${what} level is not a measure of water quality.</b> A ${what} back inside its usual range can still carry `
-    + 'sewage or farm run-off: the level says nothing about bacteria in the water.</p></div>';
+  // Inside its range all week, the figures under the chart already say it: only the caution stays (25 December 2026).
+  return `<div class="rc-since" data-k="${w.k}">${w.k === 'inside' ? '' : `<h3>Since the highest reading</h3><p class="sr">${rcEsc(w.said)}</p>${rcScale(rs.recovery)}`}`
+    + `<p class="rc-not"><b>The ${what} level is not a measure of water quality.</b> A ${what} at its usual level can still carry `
+    + 'sewage or farm run-off.</p></div>';
 }
 // Figures in a row, each with what it is above it and when, or against what, under it. A screen reader is given the
 // sentence these came from instead (rcSinceWords, chartSvg's `said`), so each fact is said once.
