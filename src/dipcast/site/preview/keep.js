@@ -24,6 +24,7 @@ const COUNT = true;
 function count(event) {
   const url = (document.querySelector('meta[name="swimsignal-actions"]') || {}).content || '';
   if (!COUNT || !url || get('dipcast.count') === 'off' || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;   // as countAction
   const body = JSON.stringify({ event });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }

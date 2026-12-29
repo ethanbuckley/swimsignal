@@ -5618,6 +5618,7 @@ function countAction(event, spotId) {
   if (!ACTIONS_URL) return;
   try { if (localStorage.getItem('dipcast.count') === 'off') return; } catch (e) { /* no storage: no choice kept to honour */ }
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;   // a browser a test or a script is driving
   const body = JSON.stringify(spotId ? { event, spot_id: spotId } : { event });
   try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }

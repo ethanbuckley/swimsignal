@@ -16,7 +16,7 @@ on how many browser-days a saved place was looked at again (docs/RETURNING-2026-
 |----------|---------------------------------------------------------------------------|--------------|
 | `spot`   | a spot's page opens (`openSpot`: a link, a marker, a list row, Back to it) | yes |
 | `day`    | a day is picked in the five-day strip on a spot's page (not the summary put back) | yes |
-| `save`   | Save is pressed and the spot goes into a list (not when it is removed)    | yes |
+| `save`   | Save is pressed and the spot goes into a list, or a bathing water is saved (not when either is removed) | yes (a water's id for a beach) |
 | `plan`   | Plan a swim shows results for a starting place; once per place per page load, so a new day or distance is the same plan | no |
 | `alerts` | alerts are turned on in the Alerts tile, or the email sign-up is accepted | no |
 | `dayalert` | on a spot's page, "Alert me if Saturday's forecast changes" is pressed and the alert service accepts it (`mountClear`, kind `date`); not on the press alone, not when stopped | no |
@@ -113,7 +113,8 @@ on 24 November 2026 without it, so from then until 8 December nothing but page v
 in the earlier app's `src/dipcast/site/index.html`, and a test holds the two the same. The spill feed's `feed` has no
 place in the redesign. The page side sends nothing where the browser has objected: the
 "Don't count my visits" choice on the home page (`dipcast.count`, the same key as the page-view counter), Global
-Privacy Control or Do Not Track. It stores nothing on the device. It uses `navigator.sendBeacon` with a text body
+Privacy Control or Do Not Track, and, since 29 December 2026, where a test or a script drives the browser. It stores
+nothing on the device (a saved beach's last-shown day is kept by `preview/savedback.js`). It uses `navigator.sendBeacon` with a text body
 (about 50 bytes), so there is no CORS preflight, and falls back to `fetch` with `keepalive` and no credentials.
 
 **Anyone can inflate the totals.** The Worker refuses posts whose `Origin` is not `https://swimsignal.co.uk`, which

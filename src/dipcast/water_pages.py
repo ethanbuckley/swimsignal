@@ -739,14 +739,18 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
 SAVED_KEY = "swimsignal.waters"
 SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
                '<span class="small" role="status"></span></p>')
-SAVE_SCRIPT = """<script>(() => {
+SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
+<script>(() => {
   const b = document.querySelector('[data-save-water]'); if (!b) return;
   const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
   const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
   try { localStorage.getItem(KEY); } catch (e) { return; }
+  const count = () => window.PVBack, ids = () => read().map(x => x[0]);   // counting (preview/savedback.js), where it loaded
+  if (count() && ids().includes(id)) count().looked([id], ids());
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
-    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.';
+      if (!on && count()) { count().send('save', id); count().saved(id); } }
     catch (e) { said.textContent = 'This browser is not keeping site data.'; }
     show(); });
   addEventListener('storage', show); show(); b.parentNode.hidden = false;
