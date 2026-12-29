@@ -167,8 +167,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 22 December 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 22 December 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 29 December 2026.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 29 December 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -449,17 +449,18 @@ ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
     '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often seventeen '
-    "things are done on it: a spot's page opened, a day picked on a spot's page, a spot saved, a plan made on Plan a "
+    "things are done on it: a spot's page opened, a day picked on a spot's page, a spot or a beach saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
     "pressed, a shared link opened, and SwimSignal added to a Home Screen where the browser says so. Your browser works out "
-    "that you came back from the saved places it keeps, and does not send which place or when you last looked. When you do one, your browser sends SwimSignal's counting service, which runs on "
-    "Cloudflare Workers, the name of the action and, for the first three, which spot. The service adds one to that "
+    "that you came back from the saved places it keeps, and does not send which place or when you last looked. For saved "
+    "beaches it keeps the date each was last shown to you, and the date it last counted a return; neither is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
+    "Cloudflare Workers, the name of the action and, for the first three, which spot or beach. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
-    "so it cannot tell whether two actions came from the same person or the same device. Nothing is stored on your "
-    "device for it. The daily totals hold nothing about anyone, and are kept to compare one week with another. "
+    "so it cannot tell whether two actions came from the same person or the same device. Apart from those dates, nothing "
+    "is stored on your device for it. The daily totals hold nothing about anyone, and are kept to compare one week with another. "
     "Cloudflare sees your IP address when the count is sent, as any web server would; "
     '<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare\'s privacy policy</a> applies to that. Your actions '
     "are not counted if you choose \"Don't count my visits\" under \"Saved spots, offline use and your data\" at the "
@@ -872,7 +873,7 @@ def with_tiles(html: str, name: str, tiles: dict | None) -> str:
 
 
 def privacy_updated(html: str, what: str) -> str:
-    """Say after the privacy notice's date what a setting added: "Last updated 22 December 2026
+    """Say after the privacy notice's date what a setting added: "Last updated 29 December 2026
     (page-view counter, tips)"."""
     return re.sub(r"(Last updated [^.<(]*?)(?: \(([^)]*)\))?\.", lambda m: f"{m[1]} ({m[2] + ', ' if m[2] else ''}{what}).",
                   html, count=1)
@@ -3580,7 +3581,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "savedback.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -7276,7 +7277,7 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     index.json. places: the free swimming places at the sea with no official test (swim_places.py), in the same way.
     Returns the official waters' ids written, in the directories' order, for the sitemap."""
     from dipcast import water_pages
-    root = root or site_url()
+    root, actions = root or site_url(), actions_url()
     shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
     template, ids, failed = water_pages.TEMPLATE.read_text(), [], []
     try:
@@ -7355,6 +7356,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         if card:
             html = water_cards.with_card(html, root, card[0], card[1])
         n_cards["drawn" if card and card[2] else "kept" if card else "none"] += 1
+        if actions and "data-save-water=" in html:   # the counter's address, for a save and a return (preview/savedback.js)
+            html = html.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
         (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
         ids.append(water["id"])

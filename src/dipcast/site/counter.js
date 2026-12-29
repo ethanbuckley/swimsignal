@@ -7,8 +7,13 @@
 // document.currentScript, which a script added this way still has.
 (function () {
   var COUNT_KEY = 'dipcast.count';
+  // ?count=off on any page's address is the same choice as the button, for a phone or a browser used to test the site.
+  // There is no ?count=on: a link must not be able to undo someone's objection.
+  try { if (/[?&]count=off(&|$)/.test(location.search)) localStorage.setItem(COUNT_KEY, 'off'); } catch (e) { /* no storage, or no address */ }
   try { if (localStorage.getItem(COUNT_KEY) === 'off') return; } catch (e) { /* no storage: no choice kept to honour */ }
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  // A browser a test or a script is driving is not a visit.
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;
   var s = document.createElement('script');
   s.defer = true;
   s.src = 'https://static.cloudflareinsights.com/beacon.min.js';

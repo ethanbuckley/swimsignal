@@ -34,3 +34,20 @@ test('Global Privacy Control and Do Not Track count as objecting', () => {
 test('blocked storage does not break the page', () => {
   assert.equal(run({storage: false}).length, 1);   // no choice can have been kept, so none is honoured
 });
+test('a browser a test or a script drives loads nothing', () => {
+  for (const nav of [{webdriver: true}, {userAgent: 'Mozilla/5.0 HeadlessChrome/131.0'}]) {
+    const added = [];
+    const document = {createElement: () => ({setAttribute() {}}), head: {appendChild: el => added.push(el)}};
+    vm.runInNewContext(src, {localStorage: {getItem: () => null}, document, navigator: nav});
+    assert.equal(added.length, 0);
+  }
+});
+test('?count=off keeps the choice the button keeps, and nothing in an address undoes it', () => {
+  for (const [search, stored, want] of [['?count=off', {}, 0], ['?a=1&count=off', {}, 0], ['?count=on', {'dipcast.count': 'off'}, 0], ['?discount=off', {}, 1]]) {
+    const added = [], localStorage = {getItem: k => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; }};
+    const document = {createElement: () => ({setAttribute() {}}), head: {appendChild: el => added.push(el)}};
+    vm.runInNewContext(src, {localStorage, document, navigator: {}, location: {search}});
+    assert.equal(added.length, want, search);
+    if (search.endsWith('count=off') && !search.includes('discount')) assert.equal(stored['dipcast.count'], 'off', search);
+  }
+});
