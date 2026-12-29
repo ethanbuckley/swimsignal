@@ -32,7 +32,7 @@ def test_the_redesign_and_the_prose_pages_carry_one_set_of_links():
     bar = bs.phone_nav()
     # The bar is the four places on both, and About is in the header on every width (25 December 2026).
     assert re.findall(r"</svg>([A-Za-z]+)</a>", bar) == [r[1] for r in nav]
-    assert '<a class="nx-about" href="about.html">About</a></header>' in APP and '">About</a></nav></header>' in bs.site_header("")
+    assert '<a class="nx-about" href="about.html">About</a>${themeButton()}</header>' in APP and '">About</a></nav></header>' in bs.site_header("")
     assert ".top nav a:not(:last-child) { display:none; }" in PAGE_CSS
     assert 'aria-label="Saved places"' in bar and 'aria-label="Saved spots"' not in bar
     # No menu in the bar (8 December 2026): About is a link, on both.

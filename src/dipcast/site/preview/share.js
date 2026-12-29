@@ -74,7 +74,7 @@ async function draw(s, day, data, photo, format, nowMs = Date.now()) {
   const w = ((s.weather || {}).days || []).find(d => d.date === day), wt = P.waterTemp(s, day, nowMs);
   p.extra = [wt ? `Water: ${wt.value}.` : '', w && w.tmax != null ? `Air up to ${w.tmax}°.` : '', w && w.wind_kmh != null ? `Wind ${mph(w.wind_kmh)} mph.` : ''].filter(Boolean);
   p.made = stamp(nowMs); p.url = placeUrl(s, day).replace(/^https?:\/\//, '').replace(/[?&]via=share/, '');
-  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const css = getComputedStyle(document.documentElement), v = n => window.lightToken ? window.lightToken(n) : css.getPropertyValue(n).trim();   // a card is light whoever sends it
   if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load(`700 62px ${v('--font-display')}`), document.fonts.load(`500 30px ${v('--font-text')}`)]).catch(() => {});
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = size.w; c.height = size.h;
   // A photo whose licence cannot be named is not put on a card.

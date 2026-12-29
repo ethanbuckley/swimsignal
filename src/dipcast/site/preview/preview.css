@@ -1513,3 +1513,10 @@ table.fd td.fd-c { padding: 10px 3px; }
 /* Blue-green algae at a lake (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). */
 .lake-algae h3 { margin: 18px 0 6px; font-size: 1rem; }
 .lake-algae p { margin: 0 0 8px; line-height: 1.45; }
+
+/* The light and dark switch (pages/dark.js), at the header's right; page.css draws the same. */
+.theme-btn { display: none; } .th .theme-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; } .theme-btn[aria-pressed="true"] svg { fill: currentColor; }
+.th .theme-btn:hover { color: var(--ink); background: var(--bar-hover); }
+@media print { .th .theme-btn { display: none; } }
+html.nx.th .nx-about { margin-right: -4px; }

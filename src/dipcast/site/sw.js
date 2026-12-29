@@ -27,7 +27,7 @@
 const BUILD = 'dev';
 const CACHE = `dipcast-${BUILD}`;
 const TIMEOUT_MS = 4000;
-const SHELL = ['./', `app.js?v=${BUILD}`, `levels.js?v=${BUILD}`, `experience.js?v=${BUILD}`, `anypoint.js?v=${BUILD}`, `plan.js?v=${BUILD}`, `lists.js?v=${BUILD}`, 'feedback.html', 'page.css', 'data/spots-lite.json', 'manifest.webmanifest',
+const SHELL = ['./', `app.js?v=${BUILD}`, `levels.js?v=${BUILD}`, `experience.js?v=${BUILD}`, `anypoint.js?v=${BUILD}`, `plan.js?v=${BUILD}`, `lists.js?v=${BUILD}`, 'feedback.html', 'page.css', 'dark.css', 'data/spots-lite.json', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/fells.webp', 'icons/fells-wide.webp',
   `since.js?v=${BUILD}`,   // what changed at a saved spot since you last looked
   `outing.js?v=${BUILD}`,   // a plan's outing: when, the spot and a backup
@@ -57,7 +57,7 @@ const PAGE_FILES = [];
 // Where the redesign is the site, its pages ask for PAGE_FILES, by those addresses, and never for the earlier app's
 // scripts and typefaces above. Storing those too had a first visit fetch about 1 MB it could not use, while the
 // page was still being read (measured 22 December 2026). Kept from the list above: what both versions use.
-const REDESIGN_ALSO = ['./', 'feedback.html', 'page.css', 'data/spots-lite.json', 'manifest.webmanifest',
+const REDESIGN_ALSO = ['./', 'feedback.html', 'page.css', 'dark.css', 'data/spots-lite.json', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/fells.webp', 'icons/fells-wide.webp', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js'];
 if (PAGE_FILES.length) SHELL.splice(0, SHELL.length, ...REDESIGN_ALSO, ...PAGE_FILES);
 

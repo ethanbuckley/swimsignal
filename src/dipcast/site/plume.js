@@ -218,7 +218,7 @@ function plumeBind(host, d, doc, replay, trace, gen, start) {
   map.attributionControl.setPrefix(false);
   (typeof tiles === 'function' ? tiles() : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })).addTo(map);
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const css = n => window.lightToken ? window.lightToken(n) : getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const brick = css('--veryhigh') || '#a32d2d', grey = css('--unknown') || '#98a2aa', teal = css('--brand') || '#0f5a61', river = css('--muted') || '#5a6166';
   const bounds = L.latLngBounds([doc.pin]);
   for (const s of (trace && trace.lines) || []) { const p = plumeDecode(s); L.polyline(p, { color: river, weight: 1.5, opacity: 0.45, interactive: false }).addTo(map); p.forEach(x => bounds.extend(x)); }
