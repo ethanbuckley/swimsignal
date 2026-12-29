@@ -236,7 +236,7 @@ test('11 Oct 2026: the coverage check reads the right way round', async () => {
   const l = text((await render({live: OCT11})).live.innerHTML);
   assert.match(l, /If the looser rule let unobserved spills through as "no spill", it would show the lower spill rate\. It does not: 2\.8% against 1\.6% under the stricter rule\./);
   const leak = {...OCT11, coverage_sensitivity: {...OCT11.coverage_sensitivity, strict: {...OCT11.coverage_sensitivity.strict, base_rate: 0.05}}};
-  assert.match(text((await render({live: leak})).live.innerHTML), /It does: 2\.8% against 5\.0% under the stricter rule, so some spills may be counted as dry days\./);
+  assert.match(text((await render({live: leak})).live.innerHTML), /The spill rate is higher under the stricter rule: 5\.0% against 2\.8%\. This is mainly because the two rules keep different days\..*we had recorded 2% of their spill days as having no spill\./);
 });
 
 test('11 Oct 2026: the offline counts agree with their tables, and the reanalysis row is not called an upper bound', async () => {

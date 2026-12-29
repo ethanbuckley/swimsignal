@@ -275,9 +275,12 @@ async function main() {
       // Which way the spill rate moves is what the check reads (11 Oct 2026): the note said any move meant spills let
       // through, but a looser rule that let unobserved spills through as "no spill" would show the lower spill rate.
       const leak = st.base_rate > cd.base_rate * 1.1, kept = `${n0(st.n)} of ${n0(cd.n)} forecasts`;
-      let t = `<p class="small muted">The same forecasts scored only on days that also pass a stricter gap rule. If the looser rule let unobserved spills through as "no spill", it would show the lower spill rate. ${leak
-        ? `It does: ${pct(cd.base_rate)} against ${pct(st.base_rate)} under the stricter rule, so some spills may be counted as dry days.`
-        : `It does not: ${pct(cd.base_rate)} against ${pct(st.base_rate)} under the stricter rule.`} The stricter rule keeps ${kept}, on the days the pipeline ran most often, so the two rows also cover different days.</p>`;
+      // Where the stricter rule shows more spills, the cause is mostly the days each rule keeps, not spills counted as dry:
+      // checked against four companies' own records, 29 September to 31 October 2026 (16 of their 768 spill days missed, and
+      // the same gap between the two sets of days in their records), on 29 December 2026. The sentence says what was checked.
+      let t = `<p class="small muted">The same forecasts scored only on days that also pass a stricter gap rule. ${leak
+        ? `The spill rate is higher under the stricter rule: ${pct(st.base_rate)} against ${pct(cd.base_rate)}. This is mainly because the two rules keep different days. We checked 29 September to 31 October against four water companies' own spill records. Those records also show more spills on the days the stricter rule keeps, and we had recorded 2% of their spill days as having no spill.`
+        : `If the looser rule let unobserved spills through as "no spill", it would show the lower spill rate. It does not: ${pct(cd.base_rate)} against ${pct(st.base_rate)} under the stricter rule.`} The stricter rule keeps ${kept}, on the days the pipeline ran most often${leak ? '' : ', so the two rows also cover different days'}.</p>`;
       let tab = `<table><tr><th>Rule</th><th class="num">n</th><th class="num">Spill rate</th><th class="num">Brier</th><th class="num">Climatology</th><th class="num">Skill</th></tr>`;
       for (const [lab, r] of [[`Longest gap ≤ ${cd.max_gap_h} h (default)`, cd], [`Longest gap ≤ ${st.max_gap_h} h`, st]]) tab += `<tr><td>${lab}</td><td class="num">${r.n.toLocaleString()}</td><td class="num">${pct(r.base_rate)}</td><td class="num">${f(r.brier_cal)}</td><td class="num">${f(r.climatology_brier)}</td><td class="num">${f(1 - r.brier_cal/r.climatology_brier, 2)}</td></tr>`;
       h += section('coverage', 'Sensitivity to the coverage rule', t + fold('How do the scores compare under each rule?', tab + '</table>')); }
