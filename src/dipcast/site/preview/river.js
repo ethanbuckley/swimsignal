@@ -121,7 +121,7 @@ function slot(s, isToday, nowMs) {
     <h2 id="rc-h">${what}</h2>
     <p class="sec-lede">Measured ${where}${Number.isFinite(rs.distance_km) ? `, ${rcEsc(rs.distance_km)} km away` : ''}. The latest reading is in the row above.</p>
     <p class="chips rc-views" role="group" aria-label="How far back">${RC_VIEWS.map(([k, w]) => `<button type="button" class="chip${k === RC_DEFAULT ? ' on' : ''}" data-rc="${k}" aria-pressed="${k === RC_DEFAULT}">${w}</button>`).join('')}</p>
-    <p class="rc-read" id="rc-read" aria-live="polite">Touch the chart, or focus it and use the arrow keys, to read a level.</p>
+    <p class="rc-read" id="rc-read" aria-live="polite">Touch the line to read a level, or use the arrow keys.</p>
     <div class="rc-chart" id="rc-chart" tabindex="0" role="group" aria-label="Level chart. Left and right arrow keys step through the readings." aria-describedby="rc-note rc-said"></div>
     <p class="rc-legend" id="rc-legend" aria-hidden="true"></p>
     <p class="rc-note" id="rc-note"></p>

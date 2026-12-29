@@ -30,8 +30,7 @@ const levelWord = l => LEVEL[l] || null;
 function head(doc) {
   const now = when(doc.issued_at, doc.today);
   if (doc.previous) {
-    const h = Math.round((Date.parse(doc.issued_at) - Date.parse(doc.previous.issued_at)) / 36e5);
-    return `This forecast (issued ${now}) beside the one issued ${when(doc.previous.issued_at, doc.today)}, ${plural(h, 'hour', 'hours')} before.`;
+    return `The forecast issued ${now}, beside the one issued ${when(doc.previous.issued_at, doc.today).replace(/ \(.*\)$/, '')}.`;
   }
   const near = doc.nearest_before ? ` The nearest kept before then was issued ${when(doc.nearest_before, doc.today)}.` : '';
   return `No forecast was kept from 20 to 28 hours before this one (issued ${now}), so there is no issued forecast to compare it with.${near}`;
@@ -44,10 +43,10 @@ function lines(e, doc) {
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
   if (e.today) {
     const was = levelWord(e.today.was), now = levelWord(e.today.now);
-    if (!e.today.was_in) add('today', `Today's risk level is ${now || 'not forecast'}. The forecast before did not cover today.`);
-    else if (!now || !was) add('today', `Today's risk level: ${now || 'not forecast'} now, ${was || 'not forecast'} in the forecast before.`);
-    else if (now === was) add('today', `Today's risk level is ${now}, as the forecast before said.`);
-    else add('today', `Today's risk level is ${now}. The forecast before said ${was}.`);
+    if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
+    else if (!now || !was) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast said ${was || 'nothing for today'}.`);
+    else if (now === was) add('today', `Today's risk is ${now}, as the earlier forecast said.`);
+    else add('today', `Today's risk is ${now}. The earlier forecast said ${was}.`);
   }
   const o = e.overflows;
   if (o) {
@@ -56,9 +55,9 @@ function lines(e, doc) {
     const a = n(o.was, o.was_gap), b = n(o.now, o.now_gap), up = Number.isInteger(o.upstream) ? o.upstream : null;
     const rep = (r, gap) => gap || !Number.isInteger(r) ? null : `${r}${up !== null ? ` of ${up}` : ''}`;
     const ra = rep(o.was_reporting, o.was_gap), rb = rep(o.now_reporting, o.now_gap);
-    const cover = rb && ra ? (ra === rb ? ` (${rb} overflows reporting at both)` : ` (${rb} overflows reporting now, ${ra} before)`) : rb ? ` (${rb} overflows reporting now)` : ra ? ` (${ra} overflows reporting before)` : '';
+    const cover = rb && ra ? (ra === rb ? ` (${rb} monitors reporting)` : ` (${rb} overflows reporting now, ${ra} before)`) : rb ? ` (${rb} overflows reporting now)` : ra ? ` (${ra} overflows reporting before)` : '';
     if (a !== null || b !== null || o.was_gap || o.now_gap)
-      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? `Overflows upstream reporting a spill: ${b} at both issues${cover}.` : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`);
+      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? (b === 'none' ? `No overflow upstream was reporting a spill at either time${cover}.` : `Overflows upstream reporting a spill: ${b} at both times${cover}.`) : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`);
   }
   if (e.official) add('official', `Official advice changed. Before: ${e.official.was || 'none shown'}. Now: ${e.official.now || 'none shown'}.`);
   if (e.rating) add('rating', `The bathing water rating changed from ${e.rating.was || 'none'} to ${e.rating.now || 'none'}.`);

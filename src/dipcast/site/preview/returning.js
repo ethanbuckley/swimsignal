@@ -359,9 +359,9 @@ function watchHtml(s, day, hour = null) {
     ${J() ? `<label class="ret-sel">At<select id="ret-hour">${J().options(hour, day)}</select></label>` : ''}${cur || !dates.includes(day) || watches().length >= MAX_WATCH ? '' : act('watch', 'Watch this swim', 'btn', ` data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour || ''}"`)}</div>
     ${hour && J() ? `<p class="jw-wx" data-jwx="line" data-id="${esc(s.id)}" data-day="${day}" data-hour="${hour}"><b>${J().clock(hour)}</b> Reading the weather…</p>` : ''}`;
   const more = cur ? '' : watches().length >= MAX_WATCH ? `<p class="meta">You are watching ${MAX_WATCH} swims, the most there can be.</p>`
-    : '<p class="meta">Watching it keeps the day and time in this browser. Home, this page and Plan then say what has changed, up to the day.</p>';
+    : '<p class="meta">Home, this page and Plan then say what has changed for that day. Kept in this browser.</p>';
   const others = rest.length ? `<p class="meta">Also watching here: ${rest.map(w => `<a href="${A.link({ id: s.id, day: w.day, hour: w.hour || null })}">${esc(P().longDate(w.day))}${atTime(w.hour)}</a>`).join(', ')}.</p>` : '';
-  return `<div class="ret-watch"><h2>Planning a swim here?</h2>${when}${more}${cur ? swimHtml(s, cur, hour, false) : ''}${others}<p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></div>`;
+  return `<div class="ret-watch"><h2>Watch a day here</h2>${when}${more}${cur ? swimHtml(s, cur, hour, false) : ''}${others}<p class="meta" id="ret-said" role="status">${esc(watchSaid)}</p></div>`;
 }
 // Begins a watch, or moves one already on to another hour: what the place showed when it began stays, and the weather is
 // noted afresh for the new hour, once its file is read. { ok: it is watched, kept: this browser kept it }.
@@ -396,7 +396,7 @@ function placeSlot(s, day, hour = null) {
   if (!A || !data() || !s || s.unlisted) return ''; noticeSaves(); lastOpened = s.id;
   const kept = A.saved().includes(s.id);
   const first = kept ? (justSaved === s.id ? `<div class="ret-saved">${savedNote(s)}</div>` : '')
-    : `<div class="ret-ask"><p><b>Swim here often?</b> Save it, and Home says what has changed here since you last looked. No account.</p><p class="ret-do">${act('save', 'Save this place', 'btn', ` data-id="${esc(s.id)}"`)}</p></div>`;
+    : `<div class="ret-ask"><p><b>Swim here often?</b> Save it, and Home opens on it, with what has changed since you last looked. No account.</p><p class="ret-do">${act('save', 'Save this place', 'btn', ` data-id="${esc(s.id)}"`)}</p></div>`;
   return wrap(`<section class="ret ret-placebox" aria-label="Plan, watch or save this place">${watchHtml(s, day, hour)}${first}</section>`);
 }
 function savedSlot() { if (!A || !data()) return ''; noticeSaves(); const places = mine(); return wrap(watchedHtml() + (places.length ? daysHtml(places) : ''), true); }
