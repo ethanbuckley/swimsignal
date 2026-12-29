@@ -167,8 +167,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 22 December 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 22 December 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 29 December 2026.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 29 December 2026 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -449,17 +449,18 @@ ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
     '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often seventeen '
-    "things are done on it: a spot's page opened, a day picked on a spot's page, a spot saved, a plan made on Plan a "
+    "things are done on it: a spot's page opened, a day picked on a spot's page, a spot or a beach saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
     "pressed, a shared link opened, and SwimSignal added to a Home Screen where the browser says so. Your browser works out "
-    "that you came back from the saved places it keeps, and does not send which place or when you last looked. When you do one, your browser sends SwimSignal's counting service, which runs on "
-    "Cloudflare Workers, the name of the action and, for the first three, which spot. The service adds one to that "
+    "that you came back from the saved places it keeps, and does not send which place or when you last looked. For saved "
+    "beaches it keeps the date each was last shown to you, and the date it last counted a return; neither is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
+    "Cloudflare Workers, the name of the action and, for the first three, which spot or beach. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
-    "so it cannot tell whether two actions came from the same person or the same device. Nothing is stored on your "
-    "device for it. The daily totals hold nothing about anyone, and are kept to compare one week with another. "
+    "so it cannot tell whether two actions came from the same person or the same device. Apart from those dates, nothing "
+    "is stored on your device for it. The daily totals hold nothing about anyone, and are kept to compare one week with another. "
     "Cloudflare sees your IP address when the count is sent, as any web server would; "
     '<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare\'s privacy policy</a> applies to that. Your actions '
     "are not counted if you choose \"Don't count my visits\" under \"Saved spots, offline use and your data\" at the "
@@ -871,8 +872,23 @@ def with_tiles(html: str, name: str, tiles: dict | None) -> str:
     return html
 
 
+# With the swim map on, what it keeps and where. It goes after the swim passport's paragraph.
+SWIM_MAP_PRIVACY_AT = "<p>The swim passport on the Saved page"
+SWIM_MAP_PRIVACY = ("<p>The swim map, linked from the Saved page, reads the same swim journal and passport. A swim you mark "
+                    "there with a day goes into the journal. A swim with only a month, only a year or no date is kept in a "
+                    "separate list in your browser's local storage, sent nowhere. The map's pictures are drawn on your "
+                    "device, and nothing is uploaded. \"Delete all\" on the Saved page does not remove the separate list. "
+                    "You can remove those swims on the map, or clear this site's data.</p>\n")
+
+
+def with_swim_map(html: str) -> str:
+    if html.count(SWIM_MAP_PRIVACY_AT) != 1:
+        raise ValueError("privacy.html has lost its swim passport paragraph, before which the swim map's goes")
+    return privacy_updated(html.replace(SWIM_MAP_PRIVACY_AT, SWIM_MAP_PRIVACY + SWIM_MAP_PRIVACY_AT), "swim map")
+
+
 def privacy_updated(html: str, what: str) -> str:
-    """Say after the privacy notice's date what a setting added: "Last updated 22 December 2026
+    """Say after the privacy notice's date what a setting added: "Last updated 29 December 2026
     (page-view counter, tips)"."""
     return re.sub(r"(Last updated [^.<(]*?)(?: \(([^)]*)\))?\.", lambda m: f"{m[1]} ({m[2] + ', ' if m[2] else ''}{what}).",
                   html, count=1)
@@ -3580,7 +3596,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "savedback.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -4982,6 +4998,8 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         # each water has its own page (water/<id>/), found by the search and on the map. It keeps the official links.
         if name == "privacy.html" and ask:
             s = with_ask(s)
+        if name == "privacy.html" and config.SWIM_MAP:
+            s = with_swim_map(s)
         s = with_counter(with_push(s, push, email, push_dates, push_advice, push_clears, push_suits, push_watch, push_watch_rivers) if name == "privacy.html" else s, token)
         s = with_actions(s, name, actions)   # after the counter, whose sentence it changes
         s = with_share_meta(with_tiles(s, name, tiles), name, root)
@@ -5070,6 +5088,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_upstream_explorer(site)   # upstream-explorer/, only with DIPCAST_UPSTREAM_EXPLORER=1
+    write_swim_map(site)   # swims/, only with DIPCAST_SWIM_MAP set
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
     write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
     write_samples(site, token, root, results)   # every EA E. coli sample at a bathing water, from the research export: before the data page lists data/research/
@@ -5642,6 +5661,24 @@ def write_upstream_explorer(site: Path, on: bool | None = None) -> int:
     for a, b in files:
         shutil.copyfile(a, b)
     return len(files)
+
+
+# The swim map, published only with DIPCAST_SWIM_MAP set (config.SWIM_MAP). It reads and writes the same journal as the
+# rest of the site (journal.js), in the browser only. The build fetches nothing for it.
+SWIM_MAP_PAGE = TEMPLATE.parent / "swims"
+
+
+def write_swim_map(site: Path, on: str | None = None) -> int:
+    """swims/ beside the app, or, switched off, no such folder. Returns the number of files."""
+    out, on = site / "swims", config.SWIM_MAP if on is None else on
+    shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
+    if not on:
+        return 0
+    shutil.copytree(SWIM_MAP_PAGE, out)
+    if on == "all":
+        page = out / "index.html"
+        page.write_text(page.read_text().replace('data-parts="map lakes picture"', 'data-parts="map lakes year picture print"'))
+    return sum(1 for f in out.rglob("*") if f.is_file())
 
 
 # The Research Lab (docs/RESEARCH-LAB-LIVE-2026-11.md): exploratory exhibits on data already read, written and run
@@ -7281,7 +7318,7 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     index.json. places: the free swimming places at the sea with no official test (swim_places.py), in the same way.
     Returns the official waters' ids written, in the directories' order, for the sitemap."""
     from dipcast import water_pages
-    root = root or site_url()
+    root, actions = root or site_url(), actions_url()
     shutil.rmtree(site / water_pages.FOLDER, ignore_errors=True)   # a water a source drops loses its page
     template, ids, failed = water_pages.TEMPLATE.read_text(), [], []
     try:
@@ -7360,6 +7397,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         if card:
             html = water_cards.with_card(html, root, card[0], card[1])
         n_cards["drawn" if card and card[2] else "kept" if card else "none"] += 1
+        if actions and "data-save-water=" in html:   # the counter's address, for a save and a return (preview/savedback.js)
+            html = html.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
         (site / water_pages.FOLDER / water["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / water["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
         ids.append(water["id"])
@@ -8186,6 +8225,7 @@ def build(refresh: bool = True) -> dict:
     doc = {"generated_at": generated.isoformat(), "version": __version__, "n": len(results), "build": health,
            "lead_skill": lead_skill(), "ecoli_check": ecoli_check(),
            **({"live_status": status_switch} if status_switch else {}),
+           **({"swim_map": True} if config.SWIM_MAP else {}),   # the Saved page's link to swims/
            **({"push": push} if push else {}), **({"email": email} if email else {}), **({"ask": ask} if ask else {}),
            # Tips on: the app's foot links Support SwimSignal and Home shows its short section (app.js supportHtml),
            # since the app draws its own foot over the one add_support_links fills in. The page, not Ko-fi's address.
