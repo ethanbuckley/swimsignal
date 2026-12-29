@@ -244,3 +244,17 @@ test('away five days or more: the level of the day looked is beside today\'s, ne
   }
   assert.deepEqual(said(4, 'low', 'high').items, ['Today: forecast up from low to high risk.']);   // four days away, today was still in the forecast looked at
 });
+
+test('a spill that began and ended between two looks is said, and a hole in the record stops "nothing has changed"', () => {
+  const { R } = page(), m = t => Math.floor(t / 6e4), h = 36e5, since = NOW - 72 * h;
+  const file = (spills, holes = [], from = NOW - 336 * h) => ({ from: m(from), to: m(NOW), spills, places: { [HENLEY]: { o: spills.map((x, i) => i), h: holes.map(([a, b]) => [m(a), m(b)]) } } });
+  const said = f => plain(R.between(f, HENLEY, since, NOW));
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 28 * h), 1]]])).line, /^Overflows upstream that spilled and stopped in between: 1, the last /);
+  assert.equal(said(file([[[m(NOW - 80 * h), m(NOW - 70 * h), 1]]])).line, '');                                   // began before the look
+  assert.equal(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 59, 1]]])).line, '');                              // under an hour
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 30, 1], [m(NOW - 20 * h), m(NOW - 20 * h) + 30, 0]]])).line, /: 1\.$/);   // two pieces; the last end not exact
+  assert.equal(said(file([], [[NOW - 40 * h, NOW - 20 * h]])).gap, true);
+  assert.equal(said(file([], [[NOW - 100 * h, NOW - 90 * h]])).gap, false);
+  assert.equal(said(file([], [], NOW - 48 * h)).gap, true);                                                        // the record starts after the look
+  assert.deepEqual(said(null), { line: '', gap: false });
+});
