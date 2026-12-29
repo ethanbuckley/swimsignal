@@ -286,8 +286,7 @@ function whyFacts(was, now, date) {
     if (Number.isInteger(r) && Number.isInteger(q) && r !== q) fact('reported', `Overflows upstream whose spills ended in the last 48 hours: ${r} then, ${q} now.`);
     const p = was.nowScore, n = now.nowScore;
     if (Number.isInteger(p) && Number.isInteger(n) && p !== n) {
-      const back = was.clears && n < p && Date.parse(was.clears) <= Date.parse(now.forecast) ? ` The model expected it back to low risk by ${issuedWords(was.clears)}.` : '';
-      fact('time', `Right now, as modelled from spills upstream while their water moves on and dies off, was ${p} of 100 then and is ${n} now.${back}`);
+      fact('time', `Right now, as modelled from spills upstream while their water moves on and dies off, was ${p} of 100 then and is ${n} now.`);
     }
     const c = was.reporting, d = now.reporting;
     if (Number.isInteger(c) && Number.isInteger(d) && (c !== d || was.upstream !== now.upstream))

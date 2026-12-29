@@ -14,8 +14,8 @@ const ENTRY = { in_previous: true,
   rain: { yesterday: '2026-12-19', yesterday_mm: 7.8, before: '2026-12-18', before_mm: null } };
 const text = e => Y.lines(e, DOC).map(l => l.t).join(' ');
 
-test('the head names both issue times in UK time and the gap between them', () => {
-  assert.equal(Y.head(DOC), 'This forecast (issued 12:10 today) beside the one issued 13:08 yesterday (Saturday 19 December), 23 hours before.');
+test('the head names both issue times in UK time', () => {
+  assert.equal(Y.head(DOC), 'The forecast issued 12:10 today, beside the one issued 13:08 yesterday.');
 });
 
 test('no issue in the window: says so, and names the nearest kept before', () => {
@@ -26,13 +26,13 @@ test('no issue in the window: says so, and names the nearest kept before', () =>
 
 test('a level change says both issued levels and no reason', () => {
   const t = text(ENTRY);
-  assert.match(t, /Today's risk level is very high\. The forecast before said moderate\./);
-  assert.match(t, /17 now, none at the forecast before \(65 of 65 overflows reporting at both\)/);
+  assert.match(t, /Today's risk is very high\. The earlier forecast said moderate\./);
+  assert.match(t, /17 now, none at the forecast before \(65 of 65 monitors reporting\)/);
   assert.doesNotMatch(t, /because|due to|caused by|so the risk/i);
 });
 
-test('the gauge change is worked from the rounded readings it shows', () => {
-  assert.match(text(ENTRY), /0\.52 m at 11:30 today, 0\.55 m lower than the 1\.07 m at 11:30 yesterday/);
+test('the gauge line says the change, worked from the rounded readings', () => {
+  assert.match(text(ENTRY), /0\.55 m lower than 24 hours before/);
 });
 
 test('missing rain is said as no estimate, never zero', () => {
@@ -58,10 +58,10 @@ test('a place missing from the earlier issue, and a day it did not cover', () =>
   assert.match(text({ in_previous: true, today: { was: null, now: 'low', was_in: false } }), /did not cover today/);
 });
 
-test('the foot says coincidence is not cause and level is not water quality', () => {
+test('the foot says coincidence is not cause', () => {
   const h = Y.html(ENTRY, DOC);
-  assert.match(h, /not evidence that one caused the other/);
-  assert.match(h, /says nothing about bacteria/);
+  assert.match(h, /data-yd="rain"/); assert.doesNotMatch(Y.html(ENTRY, DOC, true), /data-yd="rain"/);   // its bars stand above
+  assert.match(h, /do not show that one caused the other/);
   assert.doesNotMatch(h, /\bsafe\b|\bclean/i);
 });
 

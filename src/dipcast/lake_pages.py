@@ -165,8 +165,8 @@ def page(lake: dict, upstream: dict[str, list[dict]], returns: dict, temps: dict
     desc = f"{name}: {n} swimming places, {traced} and past water temperatures. Not a water test."
     body = [f"<h1>{escape(name)}</h1>",
             f'<p class="lead">The {n} places on {escape(name)} that SwimSignal lists, the storm overflows traced upstream '
-            'of them, and water temperatures measured in past years. Each place\'s page has its five-day sewage spill '
-            'risk forecast. It is a forecast, not a water test.</p>',
+            'of them, and water temperatures measured in past years. Where a place has an overflow upstream, its page has '
+            'a five-day sewage spill risk forecast. It is a forecast, not a water test.</p>',
             '<h2 id="places">Places on this lake</h2>',
             '<ul class="places">' + "".join(_place_row(r) for r in places) + "</ul>",
             '<p class="small">A rating is a summary of samples from earlier seasons. It does not describe the water '

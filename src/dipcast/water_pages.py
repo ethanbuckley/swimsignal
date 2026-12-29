@@ -22,7 +22,7 @@ from html import escape, unescape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, tide_gauge,
+from dipcast import (coastal, coastal_spills, ireland, lifeguards, northern_ireland, rain_history, scotland, scotland_spills, sea_temp, spill_forecast, tide_gauge,
                      tide_stream, typical, wales, wavenet)
 from dipcast.coastal import when
 from dipcast.profile import share_tags
@@ -129,6 +129,12 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
+    if spill_forecast.none_here(place):   # listed, with a page of its own, and nothing to forecast there (Loch Morlich)
+        return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
+                '<p>SwimSignal has a page for this water, '
+                f'<a href="spot/{escape(place["id"], quote=True)}/">{escape(place["name"])}</a>, but no pollution forecast: '
+                'it found no monitored storm overflow upstream. Other risks apply: algae, wildlife, runoff and bathers.</p>',
+                f'<p>{below}</p>']
     trial = place.get("trial") == "scotland"
     return [f'<p class="dateline">{kind} in {escape(n["place"])} · {TRIAL_FORECAST if trial else FORECAST}</p>',
             '<p>SwimSignal forecasts this water. The pollution risk for the next five days is on its page, '
@@ -433,7 +439,8 @@ def nearby(at: tuple[float, float] | None, own_id: str, spots: list[dict], place
                if p.get("id") not in own and _number(p.get("lat")) and _number(p.get("lon")))
     w = sorted((km_between(at, pos), i, name, pos) for i, name, pos in placed if i != own_id)
     return {"at": at,
-            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"]))}
+            "spots": [{"id": p["id"], "name": p["name"], "said": miles_said(at, (p["lat"], p["lon"])),
+                       **({"none": True} if spill_forecast.none_here(p) else {})}
                       for km, p in s[:3] if km <= NEAR_SPOTS_MILES * KM_PER_MILE],
             "waters": [{"id": i, "name": name, "said": miles_said(at, pos)}
                        for km, i, name, pos in w[:5] if km <= NEAR_WATERS_MILES * KM_PER_MILE]}
@@ -450,9 +457,11 @@ def near_html(near: dict | None) -> list[str]:
         out.append(f'<p><a href="?view=map#at={lat:.4f},{lon:.4f}">See this water on the map</a>, with the places '
                    'SwimSignal forecasts and the other bathing waters around it.</p>')
     if near["spots"]:
-        out += ['<p>The nearest rivers and lakes SwimSignal does forecast. Each page has its pollution risk for the next five days.</p>',
+        # A place listed with no forecast (spill_forecast.none_here) is named as one, so the line promises it nothing.
+        out += [f'<p>The nearest rivers and lakes {"on SwimSignal" if any(p.get("none") for p in near["spots"]) else "SwimSignal does forecast"}. '
+                'Each forecast is the pollution risk for the next five days.</p>',
                 '<ul class="lines">' + "".join(
-                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}</li>'
+                    f'<li><a href="spot/{escape(p["id"], quote=True)}/">{escape(p["name"])}</a>, {escape(p["said"])}{" (no forecast)" if p.get("none") else ""}</li>'
                     for p in near["spots"]) + '</ul>']
     if near["waters"]:
         out += ['<p>Other bathing waters SwimSignal does not forecast, each with its own page of official records.</p>',
@@ -703,9 +712,10 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     search (by name, and nearest to a town or postcode) and Plan a swim's beaches and sea. A position is the site's
     own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
     and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
-    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
+    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page).
+    "poor": {id: year} for each water whose latest official rating is Poor, so every list that names it can say so."""
     from dipcast import coast_hours
-    out = []
+    out, poor = [], {}
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
@@ -716,24 +726,32 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
             row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
                     1 if guard and guard["here"] else 0]
         out.append(row)
+        r = site.get("rating") or {}
+        if nation != "northern_ireland" and designated(nation, site) and r.get("value") == "Poor" and r.get("year"):
+            poor[site["id"]] = r["year"]
     waves = coast_hours.daily(datetime.now(UTC))   # with its days' dates, so a kept copy never passes for today's
-    return {"waters": out, **({"waves": waves} if waves else {})}
+    return {"waters": out, **({"waves": waves} if waves else {}), **({"poor": poor} if poor else {})}
 
 
 # Saving a water (22 December 2026): the page's own button, kept in this browser under SAVED_KEY as [[id, name], ...],
 # the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
 # alert service when alerts are on: these waters have no forecast, so no alert.
 SAVED_KEY = "swimsignal.waters"
-SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">'
+               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Save</span></button> '
                '<span class="small" role="status"></span></p>')
-SAVE_SCRIPT = """<script>(() => {
+SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
+<script>(() => {
   const b = document.querySelector('[data-save-water]'); if (!b) return;
   const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
-  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Saved' : 'Save'; };
   try { localStorage.getItem(KEY); } catch (e) { return; }
+  const count = () => window.PVBack, ids = () => read().map(x => x[0]);   // counting (preview/savedback.js), where it loaded
+  if (count() && ids().includes(id)) count().looked([id], ids());
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
-    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.';
+      if (!on && count()) { count().send('save', id); count().saved(id); } }
     catch (e) { said.textContent = 'This browser is not keeping site data.'; }
     show(); });
   addEventListener('storage', show); show(); b.parentNode.hidden = false;

@@ -5,14 +5,13 @@ Two kinds, each drawn at 1080 x 1350 (Instagram's portrait) and 1080 x 1080 (squ
 - A weekend card for each area in AREAS: a row for each spot, its level on the two days. The days
   are the coming Saturday and Sunday, or today and tomorrow when the forecast was issued on a
   Saturday or a Sunday. Before Wednesday the five days do not reach Sunday, so there is no card.
-- A storm card: the spots with monitored overflows upstream discharging now, most first, with when
-  right now's risk from spills should be back to low if they stop. With none discharging there is
-  no card, never an "all clear" one: an overflow with no current reading is not a quiet one.
+- A storm card: the spots with monitored overflows upstream discharging now, most first, and
+  never when their water will have passed, which is not known. With none discharging there is no card, never an "all clear" one: an overflow with no current reading is not a quiet one.
 
 The levels are the page's own. They come from alerts.json, which scripts/alerts.js writes by running
 src/dipcast/site/levels.js, so a card says what the spot's page says on that day. Nothing here works
 a level out. The storm card reads each spot's `now` block from spots.json, as the "Right now" tile
-does, and words its clearing time as that tile's sentence does (index.html, clearSentence).
+does.
 
 scripts/build_site.py writes them to site/cards/ with an unlisted page, cards/index.html, that shows
 them with their captions and download links.
@@ -323,20 +322,6 @@ class StormRow:
     name: str
     discharging: int
     monitored: int
-    clears: str   # when right now's risk from spills should be low if they stop, or ""
-
-
-def clear_words(now: dict, generated_at: str) -> str:
-    """index.html's clearSentence, first part, for a card: only while right now is above low and
-    the time is still ahead."""
-    at, label = now.get("clears_at"), now.get("label")
-    if not at or label not in LEVELS[1:]:
-        return ""
-    if datetime.fromisoformat(at) <= datetime.fromisoformat(generated_at):
-        return ""
-    k = now.get("discharging_upstream") or 0
-    who = "If it stops now" if k == 1 else "If they stop now" if k else "If no new spill starts"
-    return f"{who}, the model expects low risk from spills {part_of_day(at)}."
 
 
 def storm_rows(spots: list[dict], generated_at: str) -> list[StormRow]:
@@ -351,7 +336,7 @@ def storm_rows(spots: list[dict], generated_at: str) -> list[StormRow]:
         mon = n.get("monitored_upstream")
         if mon is None:
             mon = (s.get("upstream_summary") or {}).get("overflows") or k
-        rows.append(StormRow(s["id"], s["name"], min(k, mon), mon, clear_words(n, generated_at)))
+        rows.append(StormRow(s["id"], s["name"], min(k, mon), mon))
     return sorted(rows, key=lambda r: (-r.discharging, -r.discharging / max(r.monitored, 1), r.name))
 
 
@@ -408,7 +393,7 @@ def storm_caption(rows: list[StormRow], generated_at: str, root: str) -> str:
     lines = [(f"Storm overflows discharging upstream of {len(rows)} swim spot{'s' if len(rows) != 1 else ''} "
              f"at {t:%H:%M} on {t:%A} {t.day} {t:%B}:"), ""]
     for r in rows[:20]:
-        lines.append(f"{r.name}: {r.discharging} {storm_count(r)}." + (f" {r.clears}" if r.clears else ""))
+        lines.append(f"{r.name}: {r.discharging} {storm_count(r)}.")
     if len(rows) > 20:
         lines.append(f"And {len(rows) - 20} more.")
     lines += ["", f"Each spot's forecast: {root.removeprefix('https://').rstrip('/')}",
@@ -626,17 +611,16 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
     foot_top = footer(draw, w, h, [OVERFLOW_CREDIT, f"{issued(generated_at)}. {CAVEAT}"])
     draw.rectangle((M, y, w - M, y + 1), fill=LINE)
 
-    name_f, count_f, clear_f = font("serif", st.name), font("sans", 30, 700), font("sans", 28, 400)
+    name_f, count_f = font("serif", st.name), font("sans", 30, 700)
     more_f = font("sans", 30, 600)
     text_w = w - 2 * M
 
     def row_lines(r: StormRow):
-        return (wrap(draw, r.name, name_f, text_w), wrap(draw, f"{r.discharging} {storm_count(r)}", count_f, text_w),
-                wrap(draw, r.clears, clear_f, text_w) if r.clears else [])
+        return (wrap(draw, r.name, name_f, text_w), wrap(draw, f"{r.discharging} {storm_count(r)}", count_f, text_w))
 
     def row_h(r: StormRow) -> int:
-        n, c, k = row_lines(r)
-        return len(n) * lh(name_f) + 4 + len(c) * lh(count_f) + len(k) * lh(clear_f) + 2 * st.pad
+        n, c = row_lines(r)
+        return len(n) * lh(name_f) + 4 + len(c) * lh(count_f) + 2 * st.pad
 
     shown: list[StormRow] = []
     used = 0
@@ -650,7 +634,7 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
     if not shown:
         raise Overflow(f"no storm row fits the {size} card")
     for r in shown:
-        n, c, k = row_lines(r)
+        n, c = row_lines(r)
         ty = y + st.pad
         for ln in n:
             draw.text((M, ty), ln, font=name_f, fill=INK)
@@ -659,9 +643,6 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
         for ln in c:   # an overflow discharging now is the very-high brick (docs/DESIGN.md, Colour)
             draw.text((M, ty), ln, font=count_f, fill=TEXTS["very high"])
             ty += lh(count_f)
-        for ln in k:
-            draw.text((M, ty), ln, font=clear_f, fill=MUTED)
-            ty += lh(clear_f)
         y += row_h(r)
         draw.rectangle((M, y, w - M, y), fill=LINE)
     rest = len(rows) - len(shown)

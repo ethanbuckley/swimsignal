@@ -538,21 +538,18 @@ test('Not known here: a row for each gap, in the words it had, and no tile witho
 });
 
 // ------------------------------------------------------------------------------ G7: when will it clear
-// docs/REVIEW-2026-10-16.md, G7: now.clears_at said as a clock time on the Right now tile and in the
-// alerts (levels.js clearWords, written to alerts.json as `clears`), and the first day back at low in the
-// sentence over the five days (backToLow).
+// docs/REVIEW-2026-10-16.md, G7, said now.clears_at as a clock time. Since 25 December 2026 the page and the alerts say the time
+// is not known (levels.js clearWords, written to alerts.json as `clears`): it rests on a speed nobody has measured.
 const spilt = (now, labels = ['high', 'moderate', 'low', 'low', 'low']) => week(labels, {
   now: { label: 'high', risk: 0.5, discharging_upstream: 0, recent_upstream: 3, monitored_upstream: 3, clears_at: '2026-10-13T22:47:00+01:00', clears_by: 'die-off', ...now } });
 
-test('after a spill, the time it should have cleared, in UK time, while right now is raised', () => {
-  assert.equal(L.clearWords(spilt({}), NOW), 'The spills upstream should have passed and died off by Tuesday 22:47.');
-  assert.equal(L.clearWords(spilt({ recent_upstream: 1 }), NOW), 'The spill upstream should have passed and died off by Tuesday 22:47.');
-  assert.equal(L.clearWords(spilt({ clears_at: '2026-10-11T23:05:00+01:00' }), NOW), 'The spills upstream should have passed and died off by Sunday 23:05.');   // the weekday, never today
-  assert.equal(L.clearWords(spilt({ clears_at: '2026-10-11T23:05:00Z' }), NOW), 'The spills upstream should have passed and died off by Monday 00:05.');   // UK time, not UTC
-  assert.equal(L.clearWords(spilt({ discharging_upstream: 1, recent_upstream: 0, clears_by: 'travel' }), NOW),
-    'If the overflow discharging upstream stops now, its spill should have passed and died off by Tuesday 22:47.');
-  assert.equal(L.clearWords(spilt({ discharging_upstream: 2, recent_upstream: 1 }), NOW),
-    'If the 2 overflows discharging upstream stop now, the spills should have passed and died off by Tuesday 22:47.');
+test('after a spill, when its water will have passed is said to be not known, and no time is given', () => {
+  const MANY = 'It is not known when the water from the spills upstream will have passed here.', ONE = MANY.replace('spills', 'spill');
+  assert.equal(L.clearWords(spilt({}), NOW), MANY);
+  assert.equal(L.clearWords(spilt({ recent_upstream: 1 }), NOW), ONE);
+  assert.equal(L.clearWords(spilt({ discharging_upstream: 1, recent_upstream: 0, clears_by: 'travel' }), NOW), ONE);
+  assert.equal(L.clearWords(spilt({ discharging_upstream: 2, recent_upstream: 1 }), NOW), MANY);
+  for (const by of ['travel', 'die-off', 'window']) assert.doesNotMatch(L.clearWords(spilt({ clears_by: by }), NOW), /\d|day\b|died off/);
   // Nothing to say: right now low, no time, a time already past, right now not known.
   assert.equal(L.clearWords(spilt({ label: 'low', risk: 0.1 }), NOW), '');
   assert.equal(L.clearWords(spilt({ clears_at: null }), NOW), '');
@@ -564,8 +561,8 @@ test('the Right now tile and the alerts say it; the five days name the first day
   const s = spilt({});
   const ctx = page(['esc', 'glyph', 'ICON', 'nowTile', 'polledMs', 'pollAt', 'pollSay', 'feedDown', 'feedStale', 'liveSay', 'recentSay', 'overflowDots', 'feedTime', 'fmt',
     'tone', 'initial', 'week', 'spilling', 'summary', 'daysSentence'], { DATA: { generated_at: GEN } });
-  assert.match(text(vm.runInContext('nowTile', ctx)(s, 3).say), /3 report live\. The spills upstream should have passed and died off by Tuesday 22:47\.$/);
-  assert.doesNotMatch(text(vm.runInContext('nowTile', ctx)(spilt({ label: 'low', risk: 0.1 }), 3).say), /died off/);
+  assert.match(text(vm.runInContext('nowTile', ctx)(s, 3).say), /3 report live\. It is not known when the water from the spills upstream will have passed here\.$/);
+  assert.doesNotMatch(text(vm.runInContext('nowTile', ctx)(spilt({ label: 'low', risk: 0.1 }), 3).say), /not known when/);
   assert.equal(L.backToLow(s), 'Back to low risk on Tuesday.');
   assert.match(text(vm.runInContext('daysSentence', ctx)(s)), / Back to low risk on Tuesday\.$/);
   assert.equal(L.backToLow(week(['moderate', 'low', 'low', 'high', 'low'])), 'Back to low risk tomorrow.');   // the first raised day's
@@ -573,8 +570,8 @@ test('the Right now tile and the alerts say it; the five days name the first day
   assert.equal(L.backToLow(week(['low', 'high', 'high', 'moderate', 'moderate'])), '');   // not back within the five days
   assert.equal(L.backToLow(week(['high', 'low', 'low', 'low', 'low'], { classification: { class: 'poor', year: 2025 } })), '');   // rated poor: never low
   // Right now raises today, and its spills' water passes after the clocks: not "back to low tomorrow" (Monday) beside
-  // "died off by Tuesday 22:47" (Swale above Richmond Falls, 5 Nov 2026), but the clearing time.
-  assert.equal(L.backToLow(spilt({}, ['low', 'low', 'low', 'low', 'low']), NOW), 'The spills upstream should have passed and died off by Tuesday 22:47.');
+  // water still to pass on Tuesday (Swale above Richmond Falls, 5 Nov 2026), but that the time is not known.
+  assert.equal(L.backToLow(spilt({}, ['low', 'low', 'low', 'low', 'low']), NOW), 'It is not known when the water from the spills upstream will have passed here.');
   // Once that time has passed, the forecast's own first low day.
   assert.equal(L.backToLow(spilt({}, ['low', 'low', 'low', 'low', 'low']), Date.parse('2026-10-14T09:00:00+01:00')), 'Back to low risk tomorrow.');
   // Back on the day it clears: as before.
@@ -586,7 +583,7 @@ test('the Right now tile and the alerts say it; the five days name the first day
   fs.writeFileSync(path.join(dir, 'spots.json'), JSON.stringify({ generated_at: gen, spots: [mk('a', { clears_at: later }), mk('b', { label: 'low', risk: 0.1, clears_at: later })] }));
   require('node:child_process').execFileSync('node', [path.join(__dirname, '../scripts/alerts.js'), path.join(dir, 'spots.json'), path.join(dir, 'alerts.json'), 'https://example.org/']);
   const out = JSON.parse(fs.readFileSync(path.join(dir, 'alerts.json'), 'utf8')).spots;
-  assert.match(out.a.clears, /^The spills upstream should have passed and died off by (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d\d:\d\d\.$/);
+  assert.equal(out.a.clears, 'It is not known when the water from the spills upstream will have passed here.');
   assert.equal(out.b.clears, undefined);
   fs.rmSync(dir, { recursive: true });
 });

@@ -224,7 +224,7 @@ test('11 Oct 2026: the warnings by company, and plainly that outside United Util
   // Each company's share of its spill days warned of (5 Dec 2026), then the counts it comes from: 208 of 697 is 30%.
   assert.match(a, /Company Spills warned of Spill days Warned of Warnings False alarms United Utilities 30% 697 208 474 266 Yorkshire Water 4% 220 8 23 15 Anglian Water 0% 127 0 8 8/);
   assert.match(a, /Southern Water 0% 10 0 16 16/);
-  assert.match(s, /Live warnings, mostly at one company: 208 of the 223 warnings that came true were at United Utilities, where the spill model was trained\. At the other companies, 15 of 638 forecasts for a day with a spill were warnings\./);
+  assert.ok(!/Live warnings/.test(s), s);   // the companies are said at the top and under Warnings
   // The summary's one line: shares warned of, and the range among companies with 100 or more spill forecasts.
   assert.match(text(els.top.innerHTML), /By company, it warned of 30% of spills at United Utilities, the one company the spill model learned from, and 2% at the other 8 companies, from 0% at Anglian Water to 4% at Yorkshire Water\./);
   // Without the by-company rows (a file from before 11 Oct 2026) the section renders as before.
@@ -323,7 +323,7 @@ test('24 Oct 2026: by company says what the data says, and the row with no compa
   assert.match(top, /By company, it warned of 40% of spills at United Utilities, the one company the spill model learned from, and 26% at the other 8 companies, from 5% at Anglian Water to 44% at Southern Water\./);
   assert.match(a, /At the other 8 companies, 4,162 forecasts were for a day with a spill, and 1,095 of them were warnings\./);
   assert.ok(!/caught few spills/.test(a), a);
-  assert.match(s, /Live warnings, by company: 507 of the 1,602/);
+  assert.ok(!/Live warnings/.test(s), s);   // the companies are said at the top and under Warnings
   assert.ok(!/mostly at one company/.test(s), s);
 });
 
@@ -430,8 +430,9 @@ test('the simple rules sit beside the forecast, and a rule it does not beat is n
   // The live table comes first, then the rules, then the by-lead table.
   const h = els.live.innerHTML;
   assert.ok(h.indexOf('id="live-scoring"') < h.indexOf('id="simple-rules"'));
-  const short = text(els.short.innerHTML);
-  assert.match(short, /Live, against two simple rules \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule; in advance, it does worse than both rules\./);
+  // Said under the tiles at the top, and since 25 December 2026 not a second time in In short.
+  assert.match(text(els.top.innerHTML), /Against two simple rules anyone could use \(spilling now or in the last 48 hours; over 10 mm of rain forecast in two days\): on the same day, SwimSignal is not shown to be better or worse than the spilling-now rule and beats the rain rule; in advance, it does worse than both rules\./);
+  assert.ok(!text(els.short.innerHTML).includes('simple rules'));
 });
 
 test('without simple rules in the data, the page has no such section or line', async () => {

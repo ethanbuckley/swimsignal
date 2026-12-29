@@ -72,7 +72,7 @@ const under = (m, limit) => m < limit - EASE_M + 1e-9;
 //   beaches: {id: {over: [limit...], under: [limit...]}}
 // With no earlier state, and for a place not seen before, it records and says nothing.
 // A place's row in state.spots: r, the level last taken note of (0 when below high); s, 1 while a rise has been told and
-// not eased; at, when it was last told; v and vat, the same for the river. Only what is not at rest is kept.
+// not eased; at, when it was last told, and l, the level it told of; v and vat, the same for the river. Only what is not at rest is kept.
 export function compareWatch(prev, alerts, watch, t) {
   const first = !isObject(prev), out = { spots: {}, beaches: {} };
   const state = { generated_at: alerts.generated_at, seen: {}, spots: {}, notices: {}, advised: {}, floods: {}, beaches: {} };
@@ -80,7 +80,7 @@ export function compareWatch(prev, alerts, watch, t) {
   const say = (id, what) => { out.spots[id] = { ...(out.spots[id] ?? {}), ...what }; };
   for (const [id, spot] of Object.entries(alerts.spots)) {
     const fresh = first || !prev.seen?.[id], was = (!fresh && prev.spots?.[id]) || {};
-    const row = { r: was.r ?? 0, s: was.s ?? 0, at: was.at, v: was.v ?? 0, vat: was.vat };
+    const row = { r: was.r ?? 0, s: was.s ?? 0, at: was.at, l: was.l, v: was.v ?? 0, vat: was.vat };
     state.seen[id] = 1;
     const rank = Number.isInteger(spot?.rank) ? spot.rank : -1;
     if (fresh) row.r = rank >= HIGH ? rank : 0;
@@ -88,8 +88,9 @@ export function compareWatch(prev, alerts, watch, t) {
       if (rank < HIGH) row.r = 0;
       if (row.s && rank === 0 && spot.official_restricts !== true) { say(id, { low: true }); row.s = 0; }
       if (rank >= HIGH && rank > row.r) {
-        const worse = row.r >= HIGH;
-        if (worse || !recent(row.at)) { say(id, { up: true }); row.at = t; row.s = 1; }
+        // Within the quiet hours only a level worse than the one last told of, so one that goes back and forth between
+        // moderate and very high is not told of at every turn.
+        if (!recent(row.at) || rank > (row.l ?? (row.r || HIGH + 1))) { say(id, { up: true }); row.at = t; row.l = rank; row.s = 1; }
         row.r = rank;
       }
     }
@@ -107,7 +108,7 @@ export function compareWatch(prev, alerts, watch, t) {
     if (floods.length) state.floods[id] = floods;
     const newer = floods.filter((f) => !(prev?.floods?.[id] ?? []).includes(f));
     if (!fresh && newer.length) say(id, { flood: newer });
-    if (!recent(row.at)) delete row.at;
+    if (!recent(row.at)) { delete row.at; delete row.l; }
     if (!recent(row.vat)) delete row.vat;
     if (row.r || row.s || row.at || row.v || row.vat) state.spots[id] = row;
   }

@@ -133,17 +133,29 @@ def test_when_the_epa_is_down_the_kept_list_shows_with_its_date_and_restrictions
     snap = fetch(tmp_path, now=later, down=everything)
     assert snap["state"] == "partial" and len(snap["sites"]) == 11
     assert snap["locations"]["state"] == "kept" and snap["samples"]["state"] == "kept"
-    assert snap["alerts"] == {"state": "unavailable"}
+    assert snap["alerts"] == {"state": "unavailable", "last_read": NOW.isoformat()}
     assert all(s["alerts"] is None for s in snap["sites"])
     html = ireland.render(snap)
-    assert "could not be read for this build" in html and "in force" not in html
+    assert "since <time datetime=\"2026-10-04\">4 Oct 2026</time>, so one may be in force that is not shown here" in html
+    assert "Restrictions in force" not in html
+    soon = ireland.render(fetch(tmp_path, now=NOW + timedelta(hours=6), down=everything))
+    assert "list of restrictions could not be read for this build" in soon and "has not been able" not in soon   # one missed build
     assert "kept from an earlier build because the EPA did not answer" in html
     assert 'The list of waters is from <time datetime="2026-10-04T19:30:00+01:00">4 Oct 2026, 19:30</time>, kept' in html
-    gone = fetch(tmp_path, now=NOW + timedelta(days=40), down=everything)
+    gone = fetch(tmp_path, now=NOW + timedelta(days=169), down=everything)
     assert gone["state"] == "unavailable" and gone["sites"] == []
     assert "could not be loaded for this build" in ireland.render(gone)
     first = fetch(tmp_path / "empty", down=everything)
     assert first["state"] == "unavailable" and "locations: HTTP 503" in first["error"]
+
+
+def test_with_no_kept_list_the_committed_one_keeps_every_page_until_the_next_season(tmp_path):
+    everything = (ireland.LOCATIONS, ireland.ALERTS, ireland.IN_SEASON, ireland.OUT_SEASON)
+    late = datetime(2027, 5, 30, 12, tzinfo=ireland.TZ)
+    snap = fetch(tmp_path, now=late, down=everything)
+    assert snap["locations"]["state"] == "kept" and len({s["id"] for s in snap["sites"]}) == 243
+    assert "since <time datetime=\"2026-12-14\">14 Dec 2026</time>" in ireland.restrictions_note(snap)
+    assert fetch(tmp_path / "june", now=late + timedelta(days=2), down=everything)["sites"] == []
 
 
 def test_samples_that_reach_back_too_far_are_unavailable_never_part_shown(tmp_path, monkeypatch):

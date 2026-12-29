@@ -20,7 +20,7 @@
 main.doc .toc h2 { font:600 var(--fs-note)/1.3 var(--font-text); color:var(--muted); margin:0 0 6px; }
 .toc ol { columns:2; column-gap:24px; margin:0; font-size:var(--fs-note); }
 .toc li { margin:3px 0; break-inside:avoid; }
-@media (max-width: 480px) { .toc ol { columns:1; } }
+@media (max-width: 619px) { .toc { display:none; } }   /* a phone has the sections as folds, which are the list */
 .mono { font:var(--fs-meta) var(--font-mono); }
 /* The version stamp breaks after each part, and a day is never split: unbroken, the stamp took the width and
    the issue days wrapped to five lines while the table scrolled sideways at 1440 px. */
@@ -101,7 +101,10 @@ main.doc .toc h2 { border-top:0; padding-top:0; }
 <div id="live"></div>
 <div id="offline"></div>
 
-<p class="note">Model and verification code: open source under MIT. Live scores use the water companies' published overflow status; an overflow counts as spilling on a day if any published event overlaps it. An overflow-day counts as "no spill" only if that overflow was observed with a known status at least six times that day and once the next day; a poll gap, an offline monitor or a dead feed is a missing observation, not a dry day. The forecast scored for each day is the one available at 08:00 local time on the day it was issued.<br><br>Data: storm overflow status and United Utilities' event history from the water companies via the National Storm Overflow Hub and Stream, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bathing water ratings, in-season samples and daily risk predictions © Environment Agency copyright and/or database right 2016, and E. coli results from the Water Quality Explorer © Environment Agency copyright and/or database right 2025, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">OGL v3.0</a>. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0, from Met Office forecasts © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and ERA5-Land reanalysis (<a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>): contains modified Copernicus Climate Change Service information 2026; neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Scores are SwimSignal's; none of these bodies endorses it. <a href="/terms#data">All credits and licences</a>.</p>
+<p class="note">Model and verification code: open source under MIT. Live scores use the water companies' published overflow status; an overflow counts as spilling on a day if any published event overlaps it. An overflow-day counts as "no spill" only if that overflow was observed with a known status at least six times that day and once the next day; a poll gap, an offline monitor or a dead feed is a missing observation, not a dry day. The forecast scored for each day is the one available at 08:00 local time on the day it was issued.</p>
+<details class="fold" id="credits"><summary>Data credits and licences</summary>
+<p class="note">Storm overflow status and United Utilities' event history from the water companies via the National Storm Overflow Hub and Stream, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Bathing water ratings, in-season samples and daily risk predictions © Environment Agency copyright and/or database right 2016, and E. coli results from the Water Quality Explorer © Environment Agency copyright and/or database right 2025, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">OGL v3.0</a>. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0, from Met Office forecasts © Crown copyright, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and ERA5-Land reanalysis (<a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>): contains modified Copernicus Climate Change Service information 2026; neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Scores are SwimSignal's; none of these bodies endorses it. <a href="/terms#data">All credits and licences</a>.</p>
+</details>
 </div></div>
 </main>
 <footer class="site-foot"><div class="rule"><p>SwimSignal is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>
@@ -731,7 +734,6 @@ function inShort(d) {
   const short = n !== null && n >= 1 && n < 14 ? n : 0;
   const O = L.overall || {};
   const flatWords = flatBy && `${flatBy} than a flat forecast at this period's own rate`;
-  const WT = L.warning_table || {}, own = (WT.by_company || []).find(r => r.company === WT.trained_on);
   const eo = E.overall, eSkill = eo && eo.climatology_brier > 0 ? 1 - eo.brier / eo.climatology_brier : null;
   const ecoliVerdict = eSkill === null ? 'scored' : eSkill <= 0 ? 'no better than the average rate' : eSkill < 0.05 ? 'about the same as the average rate' : `${Math.round(100 * eSkill)}% lower error than the average rate`;
   const pairs = ho ? `${Math.round(100 * ho.auc)} times in 100` : '';
@@ -741,12 +743,7 @@ function inShort(d) {
   if (hi) offline.push(`<b>Offline, over-confident at the top end:</b> days forecast at about ${Math.round(100 * hi.forecast)}% had a spill ${Math.round(100 * hi.observed)}% of the time.`);
   if (L.n_scored && L.overall) {
     pts.push(`<b>Live, against what the overflows then did:</b> ${scoredWords(L)}. The error is ${liveSkill}% lower than each overflow's long-run rate${O.climatology_mean !== undefined ? `, which ran high: ${pct(O.climatology_mean)} a day against ${pct(O.calibrated.base_rate)} observed` : ''}.${flatWords ? ` It is ${flatWords}.` : ''}${short ? ` ${short} day${short === 1 ? ' is' : 's are'} too few to judge across different weather.` : ''} <a href="#live-scoring">Details</a>`);
-    // Against the two simple rules (10 Nov 2026): said in words, whichever way they fall.
-    const R = L.simple_refs, r0 = R && ruleCell(R, '0'), r1 = R && ruleCell(R, '1-4');
-    if (r0 || r1) pts.push(`<b>Live, against two simple rules</b> (spilling now or in the last ${R.settings.recent_spill_hours} hours; over ${R.settings.rain_mm} mm of rain forecast in two days): ${rulesSaid(r0, r1)}. <a href="#simple-rules">Details</a>`);
-    // Whose spills the warnings caught (11 Oct 2026): the headline figures are mostly the training company's.
-    if (own && WT.hits) { const rest = WT.by_company.filter(r => r !== own && r.company !== NO_COMPANY), sp = rest.reduce((a, r) => a + r.hits + r.misses, 0), h = rest.reduce((a, r) => a + r.hits, 0);
-      pts.push(`<b>Live warnings${own.hits > WT.hits / 2 ? ', mostly at one company' : ', by company'}:</b> ${n0(own.hits)} of the ${n0(WT.hits)} warnings that came true were at ${own.company}${WT.live_status ? '' : ', where the spill model was trained'}.${sp ? ` At the other companies, ${n0(h)} of ${n0(sp)} forecasts for a day with a spill were warnings.` : ''} <a href="#warnings">Warnings by company</a>`); }
+    // The simple rules and the companies are said under the tiles at the top (rulesLine, companyLine), and not again here.
     const flat = `a flat forecast at this period's own spill rate scored better (Brier ${f(L.overall.period_base_rate_brier)} against ${f(L.overall.calibrated.brier)})`;
     if (runsHigh) pts.push(`<b>Live, the forecast runs high:</b> days forecast at ${Math.round(100 * runsHigh.lo)}–${Math.round(100 * runsHigh.hi)}% had a spill ${Math.round(100 * runsHigh.observed)}% of the time${flatWins ? `, and ${flat}` : ''}. <a href="#reliability">Reliability</a>`);
     else if (flatWins) pts.push(`<b>Live, the forecast is pitched at the wrong level:</b> ${flat}. <a href="#live-scoring">Details</a>`);

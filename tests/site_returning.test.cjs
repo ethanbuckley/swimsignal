@@ -29,6 +29,11 @@ test('a day matches only when everything asked for is known and met', () => {
   const { P, R, data, spot } = page(), s = spot(HENLEY), p = { days: [6, 0], max: 'low', water: 0, air: 0, wind: 0 }, at = (o, x = s) => R.suits(P, x, SAT, { ...p, ...o }, data, NOW);
   assert.equal(at({}).state, 'match');
   assert.deepEqual(plain(at({ wind: 15, air: 15 })), { state: 'no', why: ['air under 15 °C'] });
+  // The most risk they would look at is met by that level and the ones under it, and by nothing over it.
+  const LV = ['low', 'moderate', 'high', 'very high'], RISK = [0.05, 0.3, 0.5, 0.9];
+  LV.forEach((label, i) => { const x = { ...s, days: s.days.map(d => (d.date === SAT ? { ...d, label, risk: RISK[i] } : d)) };
+    assert.equal(at({}, x).state, i ? 'no' : 'match', `low only: ${label}`);
+    assert.equal(at({ max: 'moderate' }, x).state, i > 1 ? 'no' : 'match', `moderate at most: ${label}`); });
   assert.deepEqual(plain(at({ water: 8 })), { state: 'unknown', why: ['water temperature'] });
   assert.equal(at({}, { ...s, weather: null }).state, 'match');
   assert.deepEqual(plain(at({ air: 5, wind: 40 }, { ...s, weather: null }).why), ['air temperature', 'wind forecast']);
@@ -229,4 +234,32 @@ test('ten places: six rows and a way to the rest; another day picked is named an
 test('a notification button says which place and day it is for', () => {
   const { R } = page(); assert.match(R.notifyHtml('off', false, SAT, {}, HENLEY), new RegExp(`data-id="${HENLEY}" data-day="${SAT}"`));
   assert.match(R.notifyHtml('on', true, SAT, {}, HENLEY), new RegExp(`notify-stop" data-id="${HENLEY}" data-day="${SAT}"`));
+});
+
+test('away five days or more: the level of the day looked is beside today\'s, never "nothing has changed"', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const day = n => new Date(Date.parse(cur.day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const look = (back, level) => ({ ...cur, day: day(-back), at: NOW - back * 864e5, forecast: new Date(Date.parse(cur.forecast) - back * 864e5).toISOString(), days: cur.days.map((d, i) => ({ date: day(i - back), level })), wx: [] });
+  const now = level => ({ ...cur, days: cur.days.map(d => ({ ...d, level })) }), said = (back, a, b) => plain(R.sinceFor(P, { cur: look(back, a), prev: null }, now(b), NOW, [], []));
+  for (const back of [5, 10]) {
+    assert.deepEqual(said(back, 'low', 'very high').items, ['Today: very high risk. It was low risk on the day you looked.']);
+    assert.equal(said(back, 'low', 'very high').top, 1);
+    assert.equal(said(back, 'high', 'low').top, 2);
+    assert.deepEqual(said(back, 'low', 'low').items, []);
+  }
+  assert.deepEqual(said(4, 'low', 'high').items, ['Today: forecast up from low to high risk.']);   // four days away, today was still in the forecast looked at
+});
+
+test('a spill that began and ended between two looks is said, and a hole in the record stops "nothing has changed"', () => {
+  const { R } = page(), m = t => Math.floor(t / 6e4), h = 36e5, since = NOW - 72 * h;
+  const file = (spills, holes = [], from = NOW - 336 * h) => ({ from: m(from), to: m(NOW), spills, places: { [HENLEY]: { o: spills.map((x, i) => i), h: holes.map(([a, b]) => [m(a), m(b)]) } } });
+  const said = f => plain(R.between(f, HENLEY, since, NOW));
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 28 * h), 1]]])).line, /^Overflows upstream that spilled and stopped in between: 1, the last /);
+  assert.equal(said(file([[[m(NOW - 80 * h), m(NOW - 70 * h), 1]]])).line, '');                                   // began before the look
+  assert.equal(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 59, 1]]])).line, '');                              // under an hour
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 30, 1], [m(NOW - 20 * h), m(NOW - 20 * h) + 30, 0]]])).line, /: 1\.$/);   // two pieces; the last end not exact
+  assert.equal(said(file([], [[NOW - 40 * h, NOW - 20 * h]])).gap, true);
+  assert.equal(said(file([], [[NOW - 100 * h, NOW - 90 * h]])).gap, false);
+  assert.equal(said(file([], [], NOW - 48 * h)).gap, true);                                                        // the record starts after the look
+  assert.deepEqual(said(null), { line: '', gap: false });
 });

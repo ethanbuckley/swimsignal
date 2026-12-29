@@ -89,6 +89,27 @@ def test_summary_counts_running_and_recent_spills_and_who_can_see():
                  "spilled_ids": ["RUN", "ENDED", "STALE_RUN"]}
 
 
+def test_a_spill_whose_monitor_went_offline_is_counted_and_its_end_is_not_guessed():
+    # Meols, 25 Dec 2026: a works 1.1 km away began to spill at 12:05 and its monitor went offline. The beach's page
+    # said "None reported" that night.
+    row = {"data_state": "offline", "status": -1, "site_name": "Meols Works"}
+    ov = overflows([
+        place("LOST", 0, 1100, latest_event_start="2026-11-21T12:05:00Z", **row),
+        place("SEEN", 0, 1200, latest_event_start="2026-11-19T10:00:00Z", last_seen_spilling="2026-11-20T10:00:00Z", **row),
+        place("LONG_AGO", 0, 1300, latest_event_start="2026-11-19T10:00:00Z", **row),
+        place("QUIET", 0, 1400)])
+    sites = [{"id": "s"}]
+    coastal_spills.attach(sites, {"s": list(SITE)}, ov, None, NOW)
+    s = sites[0]["spills_nearby"]
+    assert (s["spilled_ids"], s["running"], s["reporting"]) == (["LOST", "SEEN"], 0, 3)
+    assert s["spilled_list"][0]["end"] is None and s["spilled_list"][0]["end_unknown"] is True
+    assert "2 of 4 sewage overflows" in coastal_spills.line(sites[0])
+    said = coastal_spills.facts(sites[0])[0]
+    assert "reported a spill that began" in said and "When it stopped is not known" in said and "ended" not in said
+    from dipcast import scotland_spills
+    assert "indicated an overflow that began" in scotland_spills.facts(sites[0])[0]
+
+
 def test_line_words():
     """Ethan's review (15 Dec 2026): never an unqualified "none"; the reporting monitors' count after every line."""
     base = {"window_h": 48, "to": "2026-11-21T22:46:00+00:00"}

@@ -33,6 +33,10 @@ def test_the_issue_nearest_24_hours_before_inside_20_to_28_hours():
     # The nearest to 24 hours, not the latest: 19:00 is 17 hours before, outside.
     meta, _ = Y.pick(hist("2026-12-18T12:00Z", "2026-12-19T19:00Z"), now)
     assert meta == {"why": "none in window", "nearest_before": "2026-12-18T12:00:00+00:00"}
+    # The window's two ends are in it; a minute past either is out.
+    for hours, inside in ((20, True), (28, True), (20 - 1 / 60, False), (28 + 1 / 60, False)):
+        meta, _ = Y.pick(hist((now - pd.Timedelta(hours=hours)).isoformat()), now)
+        assert ("issued_at" in meta) is inside, hours
     assert Y.pick(hist(), now)[0] == {"why": "none kept"}
     # This issue itself, and any after it, are never the comparison.
     assert Y.pick(hist("2026-12-20T12:00Z"), now)[0]["why"] == "none in window"

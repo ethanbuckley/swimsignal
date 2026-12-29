@@ -10,6 +10,7 @@ better.
 
 from __future__ import annotations
 
+import re
 from html import escape
 
 from dipcast import beach_pictures
@@ -60,6 +61,11 @@ def coast(nation: str, site: dict, at: tuple[float, float] | None) -> str:
     return "Aberdeen and Aberdeenshire" if lon > -2.7 else "Moray and the Highlands"
 
 
+def slug(area: str) -> str:
+    """The part of the page a stretch of coast is, as Home's search links it (preview/model.js, COASTS)."""
+    return re.sub(r"[^a-z]+", "-", area.lower()).strip("-")
+
+
 def order(nation: str) -> tuple[str, ...]:
     return (*(name for name, _ in AREAS[nation]), OTHER) if nation in AREAS else (
         *{"scotland": SCOTLAND, "northern_ireland": NORTHERN_IRELAND, "ireland": IRELAND}[nation], OTHER)
@@ -85,7 +91,7 @@ def page(directories: dict, written: set[str], points: dict, mark: str, root: st
     parts = []
     for k, name, m in said:
         folds = "".join(
-            f'<details class="be-coast"><summary><b>{escape(area)}</b> <span>{len(by[k][area])}</span></summary><ul class="be-list">'
+            f'<details class="be-coast" id="{slug(area)}"><summary><b>{escape(area)}</b> <span>{len(by[k][area])}</span></summary><ul class="be-list">'
             + "".join(_row(s) for s in sorted(by[k][area], key=lambda s: str(s["name"]).casefold())) + "</ul></details>"
             for area in order(k) if by[k].get(area))
         parts.append(f'<section class="be-land" aria-labelledby="{k.replace("_", "-")}"><h2 id="{k.replace("_", "-")}">{escape(name)}</h2>{folds}</section>')
@@ -103,7 +109,7 @@ def page(directories: dict, written: set[str], points: dict, mark: str, root: st
 <h1>Beaches</h1>
 <p class="lead">{n} beaches and sea bathing waters in the UK and Ireland. Most have waves and wind by the hour, a satellite view and six days of weather. SwimSignal makes no pollution forecast for them.</p>
 <div class="be-tools" hidden><label class="be-find"><span class="be-sr">Find a beach by name or coast</span>
-<input id="be-q" type="search" placeholder="Beach or coast, such as Cornwall" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="be-q" type="search" placeholder="Beach or coast, such as Cornwall" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
 <button type="button" id="be-near">Near me</button><a class="be-map" href="?view=map">Map</a></div>
 <p class="be-said" role="status"></p>
 <section id="be-got" aria-labelledby="be-got-h" hidden><h2 id="be-got-h"></h2><ul class="be-list"></ul></section>
@@ -124,7 +130,8 @@ STYLE = """<style>
   .be [hidden] { display:none !important; }
   main.doc.wide.be > .lead { max-width:720px; }
   .be-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0; max-width:720px; }
-  .be-find { flex:1 1 100%; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px; border:1px solid var(--line); border-radius:14px; background:var(--card); color:inherit; font:400 16px/1.2 var(--font-text); }
+  .be-find { position:relative; flex:1 1 100%; } .be-find svg { position:absolute; left:7px; top:7px; box-sizing:border-box; width:38px; height:38px; padding:10px; border-radius:8px; background:#fe782e; color:#1c1006; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; pointer-events:none; }
+  .be-find input::placeholder { color:var(--muted); opacity:1; text-overflow:ellipsis; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px 0 56px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; font:400 16px/1.2 var(--font-text); }
   .be-tools button, .be-tools .be-map { flex:1; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; padding:0 20px; border:1px solid var(--line); border-radius:12px;
     background:var(--card); color:var(--ink); font:600 var(--fs-note)/1 var(--font-text); text-decoration:none; cursor:pointer; }
   @media (min-width:640px) { .be-find { flex:1 1 300px; } .be-tools button, .be-tools .be-map { flex:none; min-height:52px; } }
@@ -147,6 +154,7 @@ STYLE = """<style>
   .be-pic img { display:block; width:100%; height:100%; max-width:none; margin:0; border-radius:0; object-fit:cover; }
   .be-text { min-width:0; } .be-text b { display:block; line-height:1.3; overflow-wrap:anywhere; } .be-list a:hover b { text-decoration:underline; }
   .be-text > span { display:block; margin-top:2px; color:var(--muted); font-size:var(--fs-note); line-height:1.4; font-variant-numeric:tabular-nums; }
+  .be-text > .be-poor { color:var(--ink); font-weight:600; }
   @media (min-width:640px) { ul.be-list { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:20px 16px; padding:8px 0 28px; } .be-list a { grid-template-columns:minmax(0, 1fr); gap:8px; align-content:start; } }
   main.doc.wide.be .be-note { margin-top:32px; max-width:720px; }
 </style>
@@ -158,7 +166,7 @@ SCRIPT = """<script>(() => {
   const rows = [...all.querySelectorAll('li[data-id]')].map(li => { const area = li.closest('details').querySelector('summary b').textContent, land = li.closest('section').querySelector('h2').textContent;
     return { li, id: li.dataset.id, area, land, name: flat(li.querySelector('b').textContent), words: flat(li.querySelector('b').textContent + ' ' + area + ' ' + land) }; });
   let index = null, here = null;
-  const wait = fetch('water/index.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { index = new Map(d.waters.map(w => [w[1], w])); waves(d.waves); });
+  const wait = fetch('water/index.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { index = new Map(d.waters.map(w => [w[1], w])); waves(d.waves); poor(d.poor || {}); });
   wait.catch(() => {});
   // The day in Britain, against the file's own dates: a day that is not in it has no figure.
   function waves(w) { if (!w || !Array.isArray(w.days)) return;
@@ -166,6 +174,8 @@ SCRIPT = """<script>(() => {
     const a = w.days.indexOf(day(0)), b = w.days.indexOf(day(1)), high = m => m < 0.05 ? 'hardly any' : m.toFixed(1) + ' m';
     for (const r of rows) { const v = w.waters[r.id], t = v && a >= 0 ? v[a] : null, n = v && b >= 0 ? v[b] : null;
       if (typeof t === 'number') r.li.querySelector('.be-w').textContent = `Waves ${high(t)} today` + (typeof n === 'number' ? `, ${high(n)} tomorrow` : ''); } }
+  // A rating of Poor, with its year, before the waves: the lists are read by people choosing a beach.
+  function poor(p) { for (const r of rows) if (p[r.id]) { const s = document.createElement('span'); s.className = 'be-poor'; s.textContent = `Rated Poor in ${p[r.id]}`; r.li.querySelector('.be-w').before(s); } }
   function show(list, title, extra) { const ul = got.querySelector('ul'); ul.replaceChildren(...list.map(r => { const li = r.li.cloneNode(true), s = document.createElement('span');
       s.textContent = extra ? extra(r) : `${r.area}, ${r.land}`; li.querySelector('b').after(s); return li; }));
     got.querySelector('h2').textContent = title; got.hidden = !list.length; }
@@ -186,7 +196,7 @@ SCRIPT = """<script>(() => {
     navigator.geolocation.getCurrentPosition(p => wait.then(() => { here = [p.coords.latitude, p.coords.longitude]; box.value = ''; near.disabled = false; said.textContent = ''; all.hidden = false; nearest(); })
       .catch(() => fail('The list of positions could not be read just now. Try again in a moment.')), () => fail('No location was given. Type a name instead.'), { maximumAge: 600000, timeout: 15000 }); });
   box.addEventListener('input', find);
-  const open = () => { const h = location.hash.slice(1), el = h && document.getElementById(h); if (el) el.scrollIntoView(); };
-  addEventListener('hashchange', open); $('.be-tools').hidden = false; if (box.value) find();
+  const open = () => { const h = location.hash.slice(1), el = h && document.getElementById(h); if (!el) return; if (el.matches('details')) el.open = true; el.scrollIntoView(); };
+  addEventListener('hashchange', open); $('.be-tools').hidden = false; if (box.value) find(); else open();
 })();</script>
 """

@@ -229,13 +229,13 @@ function visitsBySpot(list, data) {
   }
   return out;
 }
-// The line under the five days: what swimmers have warned of, or the way to say so. Nobody is asked where swimming is
-// advised against.
+// The line under the five days: what swimmers have warned of or noted today. With no note there is no line: the section
+// below asks for one, once (29 December 2026). Nobody is asked where swimming is advised against.
 function drawTodayLine(d, data, rows) {
   const line = document.getElementById('today-line'); if (!line) return;
   const said = visitTop(rows, vnLocal(), d.sea), n = rows.filter(v => !v.waiting).length;
   const read = n ? `<button type="button" class="linkbtn" data-today="read">${n === 1 ? 'Read the note' : `Read ${n} notes`}</button>` : '';
-  const write = visitRestricted(d) ? '' : `<button type="button" class="linkbtn" data-today="write">${said ? 'Add yours' : 'Been here today? Tell other swimmers'}</button>`;
+  const write = !n || visitRestricted(d) ? '' : `<button type="button" class="linkbtn" data-today="write">Add yours</button>`;
   line.innerHTML = (said ? `<p><span class="td-k">Swimmers say</span> ${said} <span class="td-not">Not checked.</span></p>` : '') + (read || write ? `<p class="td-acts">${read}${write}</p>` : '');
   line.onclick = e => { const b = e.target.closest('[data-today]'), sec = document.getElementById('visits'); if (!b || !sec) return;
     if (b.dataset.today === 'write') { if (!sec.querySelector('#vn-form')) visitOpenForm(sec, d, data); sec.querySelector('#vn-form').scrollIntoView({ block: 'start' }); }

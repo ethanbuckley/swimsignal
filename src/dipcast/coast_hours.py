@@ -449,9 +449,11 @@ def picture(water: str, name: str) -> tuple[dict | None, str]:
     if not p:
         return None, ""
     d, (x, y), w, h = date.fromisoformat(p["date"]), p["at"], beach_pictures.W, beach_pictures.H
+    # a winter pass can show brown or dark water near a beach; that is not a sewage reading
+    note = " It cannot show whether the water is clean." if p.get("recent") else ""
     return {"tilt": p["tilt"], "spots": p["spots"], "at": p["at"]}, f'''<figure class="co-pic"><div class="co-frame"><img src="{beach_pictures.FOLDER}/{escape(water)}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="Satellite picture of {escape(name)} and the sea off it, north at the top">
 <div class="co-over" aria-hidden="true"></div><span class="co-here" style="left:{x / w:.1%};top:{y / h:.1%}"></span><span class="co-scale" aria-hidden="true">1 km</span></div>
-<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.</figcaption></figure>'''
+<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.{note}</figcaption></figure>'''
 
 
 def credits(water: str) -> list[str]:
@@ -535,7 +537,7 @@ STYLE = """<style>
   .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
   .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
   .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
-  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:none; color:inherit;
+  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit;
     font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   p.co-where { color:var(--muted); font-size:var(--fs-note); }
@@ -627,7 +629,7 @@ SCRIPT = r"""<script>(() => {
     return out; };
   let hour = first, day = days.findIndex(d => hour <= d.b), slide;
   const say = () => {
-    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
+    $('.co-when').textContent = hour === now ? 'Now, ' + clock(at(hour)) : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
     const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
     swell.textContent = long ? 'Long swell ' + f.s[hour].toFixed(1) + ' m, every ' + f.q[hour] + ' seconds.' : '';

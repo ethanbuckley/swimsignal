@@ -85,14 +85,17 @@ def link(points: dict[str, tuple[float, float]], ov: pd.DataFrame, net=None) -> 
 def summarise(ov: pd.DataFrame, now: pd.Timestamp, point: tuple[float, float] | None = None) -> dict:
     """What the overflows in `ov` reported: how many there are, how many report live, and which spilled in the
     WINDOW_H hours to `now` (a spill running at the last poll, counted as forecast.live_counts does whatever the
-    feed's state, or one that ended inside the window). A quiet overflow counts as reporting only on a current
+    feed's state, one that ended inside the window, or one whose monitor went quiet before giving an end and that was
+    last known to be running inside it: transport.spill_end). A quiet overflow counts as reporting only on a current
     feed (data_state live): a stale, offline or unfed monitor cannot say there was no spill."""
     from dipcast.ingest.live import LIVE
-    from dipcast.model.transport import running
+    from dipcast.model.transport import lost_spill, running, spill_end
     if ov.empty:
         return {"overflows": 0, "reporting": 0, "spilled": 0, "running": 0}
     run = running(ov)
-    end = pd.to_datetime(ov["latest_event_end"], utc=True, errors="coerce")
+    ov = ov.assign(**{c: pd.to_datetime(ov[c], utc=True, errors="coerce") for c in ("latest_event_start", "latest_event_end")})
+    lost = lost_spill(ov) & ~run
+    end = spill_end(ov)
     start = pd.to_datetime(ov["latest_event_start"], utc=True, errors="coerce")
     since = now - pd.Timedelta(hours=WINDOW_H)
     ended = (end >= since) & (start <= now)
@@ -102,13 +105,14 @@ def summarise(ov: pd.DataFrame, now: pd.Timestamp, point: tuple[float, float] | 
     out = {"overflows": int(len(ov)), "reporting": int((live | spilled).sum()), "spilled": int(spilled.sum()),
            "running": int(run.sum()), "spilled_ids": ids}
     if point is not None and spilled.any() and "site_name" in ov:
-        out["spilled_list"] = listed(ov[spilled], run[spilled], start[spilled], end[spilled], point)
+        out["spilled_list"] = listed(ov[spilled], run[spilled], start[spilled], end[spilled], point, lost[spilled])
     return out
 
 
-def listed(ov: pd.DataFrame, run, start, end, point: tuple[float, float]) -> list[dict]:
+def listed(ov: pd.DataFrame, run, start, end, point: tuple[float, float], lost=None) -> list[dict]:
     """The overflows that spilled, nearest the sampling point first, LISTED at most: each one's plain name
-    (overflow_names.plain_name, as the spot pages print it), its straight-line distance, and its latest spill."""
+    (overflow_names.plain_name, as the spot pages print it), its straight-line distance, and its latest spill. A spill
+    lost sight of (`lost`) has no end and says so (`end_unknown`): the time it left the count by is not when it stopped."""
     from dipcast.overflow_names import plain_name
     km = np.hypot((ov["lat"].to_numpy(float) - point[0]) * 111.2,
                   (ov["lon"].to_numpy(float) - point[1]) * 111.2 * np.cos(np.radians(point[0])))
@@ -118,7 +122,8 @@ def listed(ov: pd.DataFrame, run, start, end, point: tuple[float, float]) -> lis
         raw = str(ov["site_name"].iloc[i])   # three beaches read "nan" on 23 December 2026: a feed row with no name
         rows.append({"name": plain_name(raw) if raw.lower() not in ("nan", "none", "") else None, "km": round(float(km[i]), 1), "running": bool(run[i]),
                      "start": None if pd.isna(a) else a.isoformat(),
-                     "end": None if run[i] or pd.isna(b) else b.isoformat()})
+                     "end": None if run[i] or pd.isna(b) or (lost is not None and lost[i]) else b.isoformat(),
+                     **({"end_unknown": True} if lost is not None and lost[i] else {})})
     return rows
 
 
@@ -210,6 +215,8 @@ def facts(site: dict) -> list[str]:
         name = escape(x.get("name") or "An overflow with no name on record")
         if x.get("running"):
             said = 'spilling at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+        elif x.get("end_unknown"):
+            said = f'reported a spill that began {when(x["start"])}. When it stopped is not known'
         else:
             lasted = _lasted(x.get("start"), x.get("end"))
             said = (f'spilled for {lasted}, ending {when(x["end"])}' if lasted and x.get("end")
