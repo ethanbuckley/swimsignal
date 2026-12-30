@@ -45,7 +45,7 @@ If one set ever passes 25 MB it stops growing and the build log says so.
 - **Requests:** none. It reads files the build has already written. A test refuses any connection.
 - **Time:** 0.1 seconds at the start and about 0.6 seconds after 11 months, on a test machine.
 - **Failure:** every step catches its own errors, says so in the build log and lets the build go on. A log file that cannot be
-  read is left alone, because starting again would call old figures new.
+  read is left alone, because starting again would call old figures new. A crash of Python itself, or the build running out of time, would not be caught.
 - **Visitors:** see no difference. Nothing is written to the site.
 
 ## Limits
