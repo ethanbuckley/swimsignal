@@ -338,6 +338,8 @@ test('the redesign tells the journal the water its tile shows today, and nothing
   assert.equal(shown({ value: 'About 8 °C', ahead: true, note: '' }, s), null);
   assert.equal(shown({ value: 'About 8 °C, estimated for Sunday', dated: '2026-10-03', note: '' }, s), null);
   assert.equal(shown(null, s), null);
+  // Windermere's reading is taken where the lake flows out, not where the swim was (lake_outflow.py).
+  assert.equal(shown({ value: '7.7 °C', note: 'Measured at Newby Bridge, 1 hour ago.' }, { water_temp: { temp_c: 7.7, close: { within_c: 1.2 } } }), null);
 });
 
 // A cell of the spreadsheet's text, read back as a spreadsheet would: quoted, "" for a quote.

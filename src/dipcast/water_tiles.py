@@ -27,8 +27,8 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
-                     tide_stream, typical, water_pages, waves_ahead, wavenet)
+from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+                     tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
 # The close button's cross: the swimmer pages' own (preview/app.js, IC.x).
@@ -185,6 +185,26 @@ def sea_tile(site: dict, snapshot: dict, now: datetime) -> str:
         return tile("sea", "Water temperature", face,
                     [*([cold_html()] if cold else []), f"<p>{escape(coastal.water_line(site))}</p>"])
     return ""
+
+
+def buoy_temp_tile(site: dict, at: tuple[float, float] | None, now: datetime) -> str:
+    """The sea temperature measured at the beach's regional wave buoy (buoy_temp.py), up to six hours old."""
+    chosen = buoy_temp.pick(site["id"], now) if at else None
+    if not chosen:
+        return ""
+    r, start = chosen["reading"], chosen["reading"]["t"].astimezone(UK)
+    far = water_pages.miles_said(at, (r["lat"], r["lon"]))
+    until = r["t"] + timedelta(hours=buoy_temp.MAX_AGE_H)
+    face = (_fig(f"{r['temp']:.1f} °C")
+            + _say(f"Measured at the {chosen['name']} buoy, {escape(far)}, at {start:%H:%M} on {start:%A}.")
+            + f'<span class="say" data-aged="{r["t"]:%Y-%m-%dT%H:%M:%SZ}"></span>')
+    sheet = [*([cold_html()] if r["temp"] < COLD_C else []),
+             '<p class="small">This is the sea at the buoy, offshore, not at this beach: the shallows can be warmer or '
+             "colder. The reading is live and not fully checked. Shown for up to "
+             f"{buoy_temp.MAX_AGE_H:.0f} hours after it was measured. It says nothing about whether to swim. "
+             + buoy_temp.CREDIT + "</p>"]
+    return inside(tile("sea-buoy", "Sea temperature at a buoy", face, sheet, f' data-until="{until:%Y-%m-%dT%H:%M:%SZ}"'),
+                  buoy_temp.SCRIPT)
 
 
 def waves_tile(chosen: dict | None, distance: str) -> str:
@@ -519,6 +539,20 @@ def scotland_overflows_tile(site: dict) -> str:
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
 
+def webcam_tile(site_id: str, now: datetime) -> str:
+    """A link to a live webcam near the beach, behind DIPCAST_WEBCAMS (webcams.py)."""
+    w = webcams.said(site_id, now)
+    if not w:
+        return ""
+    return tile("webcam", "Live webcam", _words(escape(w["value"])) + _say(escape(w["line"])),
+                [f'<p><a class="btn primary" href="{escape(w["page"], quote=True)}" target="_blank" rel="noopener noreferrer">{w["button"]}</a></p>',
+                 f'<p class="small">Opens {escape(w["site"])} in a new tab.</p>',
+                 *_ul([escape(w["shows"]), f'The camera is at {escape(w["host"])}.', escape(w["checked"])]),
+                 f'<p>{webcams.LIMITS}</p>',
+                 '<p class="small">Run by others, not by SwimSignal. If it is yours and you would rather we did not link to it, '
+                 '<a href="feedback.html">tell us</a> and we will take the link away.</p>'])
+
+
 def lifeguards_tile(chosen: dict | None, distance: str, fetched: str | None) -> str:
     """The RNLI's lifeguard unit at this beach, or the nearest within 5 miles (lifeguards.py), with its link and what
     the list leaves out in the sheet."""
@@ -839,7 +873,10 @@ def tiles(nation: str, site: dict, snapshot: dict, history: dict | None, now: da
     # without today's rain the last sample's.
     held = re.search(r'<h2 class="wt-name">(.*?)</h2>', rain or latest or "")
     lab = lab_tile(site, snapshot, held.group(1) if held else "Last sample")
-    out = [sea_tile(site, snapshot, now), waves_tile(buoy, buoy_far), waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
+    # Not beside a second buoy's temperature: where the Cefas tile gives one, that one stands.
+    waves = waves_tile(buoy, buoy_far)
+    measured = "" if "°C" in waves.partition('<div class="wt-body"')[0] else buoy_temp_tile(site, at, now)
+    out = [webcam_tile(site["id"], now), sea_tile(site, snapshot, now), measured, waves, waves_ahead_tile(site), high_water_tile(gauge, gauge_far, nation, now),
            stream_tile(site["id"], now), daylight_tile(at, now), rain,
            word_tile(site["id"], at, now) if nation == "england" else "",
            winter_word_tile(site, at, now) if nation == "england" else "",
@@ -872,15 +909,19 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
             *view, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
-    rest = [*water_pages.near_html(near),
-            '<h2>More waters</h2>',
+    nearby = water_pages.near_html(near)
+    rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
             '<a href="spots.html">The river and lake spots SwimSignal does forecast</a>.'
             + (' <a href="ratings.html">This year\'s ratings in England and Wales, and what changed</a>.'
                if nation in ("england", "wales") else "") + '</p>',
-            '<h2>Sources</h2>', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid)]
+            '<h2>Sources</h2>', '<div class="wt-credits">', water_pages.credit(nation, snapshot), *(coast_hours.credits(site["id"]) if hours else []), *credits_seen(grid), '</div>']
+    # The weather by the hour follows the water quality: it was below the wildlife (docs/DESIGN.md, 29 December 2026).
+    weather = coast_hours.weather(site["id"]) if hours else ""
+    top, mark, under = grid.partition('<section class="bq" ')
+    grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
-                              "\n".join(x for x in (hours, grid, coast_hours.weather(site["id"]) if hours else "", today_slot(site, view, place)) if x))
+                              "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
@@ -896,8 +937,8 @@ def today_slot(site: dict, view: list[str], place: dict | None) -> str:
     said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
     advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
-    return (f'<div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
-            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div>')
+    return (f'<div class="wt-talk"><div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
+            f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div></div>')
 
 
 # reviews.js reads the list and shrinks a photo; visits.js draws. Both are the site's own, and wait for the page.
@@ -910,16 +951,22 @@ TODAY_SCRIPT = """<link rel="stylesheet" href="visits.css"><script src="reviews.
 def credits_seen(grid: str) -> list[str]:
     """The credits the licences ask for on a page that shows their data, said once where they are seen without opening
     a sheet: each sheet keeps its own, with its notes."""
+    own_tide = next((c for c in tide_gauge.OWN_CREDITS.values() if c in grid), None)
     marine = [name for name, there in (("Sea temperature", 'id="sea" data-sea-days='), ("tide times", 'id="tide-times"'),
-                                       ("the tide's stream", 'id="tide"')) if there in grid]
+                                       ("the tide's stream", 'id="tide"'))
+              if there in grid and not (name == "tide times" and own_tide)]
     out = []
     if marine:
         said = marine[0] if len(marine) == 1 else ", ".join(marine[:-1]) + " and " + marine[-1]
         out.append(f'<p class="small">{escape(_cap(said))}: generated using E.U. Copernicus Marine Service Information; '
                    f'<a href="{sea_temp.DOI}">doi.org/10.48670/moi-00054</a>.</p>')
+    if own_tide:
+        out.append(f'<p class="small">{own_tide}</p>')
     waves = re.search(r'id="waves" data-until="(\d{4})', grid)   # the reading's year, for "© Crown copyright"
     if waves:
         out.append(f'<p class="small">{wavenet.CREDIT.format(year=waves.group(1))}</p>')
+    if 'id="sea-buoy"' in grid:
+        out.append(f'<p class="small">{buoy_temp.CREDIT}</p>')
     if 'id="gauges"' in grid:
         out.append(f'<p class="small">{beach_gauges.CREDIT}</p>')
     if 'id="overflows"' in grid and "Overflow monitoring: Scottish Water" in grid:   # the credit its open licence asks for
@@ -985,7 +1032,7 @@ SCRIPT = """<script>(() => {
       const P = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
       f.classList.toggle('words', still); f.innerHTML = still ? 'Hardly moving' : (s * 2.2369).toFixed(1) + '<small>mph</small>';
       tt.querySelector('.say').textContent = still ? 'Now, ' + tt.dataset.where + ' off this beach.'
-        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' now, ' + tt.dataset.where + ' off. In knots: ' + (s * 1.9438).toFixed(1) + '.'; } }
+        : 'Moving ' + P[Math.round(d.b[i] / 45) % 8] + ' at ' + at({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format((d.t0 + i * d.step) * 1000) + ', ' + tt.dataset.where + ' off. In knots: ' + (s * 1.9438).toFixed(1) + '.'; } }
   const dl = document.getElementById('daylight');
   if (dl && dl.dataset.light) { const d = JSON.parse(dl.dataset.light).find(x => x[0] === today);
     if (d) { dl.querySelector('.fig').firstChild.textContent = d[2];

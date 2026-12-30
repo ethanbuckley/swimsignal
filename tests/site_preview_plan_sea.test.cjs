@@ -105,3 +105,11 @@ test('the plan form keeps the field and its button in one row, the towns that ma
   assert.match(css, /\.view-plan \.ask \.field \{ grid-column: 1; grid-row: 1; \}/);
   assert.match(css, /#offers:empty \{ display: none; \}/);
 });
+
+test('a beach rated Poor says so with its year wherever it is listed, and no other does', () => {
+  const ctx = context(Date.parse(GEN), '');
+  ctx.IN = {data: {generated_at: GEN, build: {live_feeds: {polled_at: '2026-12-10 23:00:00+00:00'}}, spots: SPOTS}, waters: {...WATERS, poor: {'ukk3101-17900': 2026}}};
+  const h = vm.runInContext(`PVBuilt.load(IN.data, {}, null); PVBuilt.plan({ day: '${DAY}', within: 20, kind: 'sea', from: { name: 'Bude', lat: ${BUDE.lat}, lon: ${BUDE.lon} } }, IN.waters)`, ctx);
+  assert.match(words(h), /Widemouth Sand England · [^·]*? Rated Poor in 2026/);
+  assert.equal(h.split('Rated Poor').length, 2);
+});

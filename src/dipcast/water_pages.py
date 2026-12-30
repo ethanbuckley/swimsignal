@@ -712,9 +712,10 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     search (by name, and nearest to a town or postcode) and Plan a swim's beaches and sea. A position is the site's
     own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
     and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
-    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
+    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page).
+    "poor": {id: year} for each water whose latest official rating is Poor, so every list that names it can say so."""
     from dipcast import coast_hours
-    out = []
+    out, poor = [], {}
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
@@ -725,24 +726,32 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
             row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
                     1 if guard and guard["here"] else 0]
         out.append(row)
+        r = site.get("rating") or {}
+        if nation != "northern_ireland" and designated(nation, site) and r.get("value") == "Poor" and r.get("year"):
+            poor[site["id"]] = r["year"]
     waves = coast_hours.daily(datetime.now(UTC))   # with its days' dates, so a kept copy never passes for today's
-    return {"waters": out, **({"waves": waves} if waves else {})}
+    return {"waters": out, **({"waves": waves} if waves else {}), **({"poor": poor} if poor else {})}
 
 
 # Saving a water (22 December 2026): the page's own button, kept in this browser under SAVED_KEY as [[id, name], ...],
 # the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
 # alert service when alerts are on: these waters have no forecast, so no alert.
 SAVED_KEY = "swimsignal.waters"
-SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">'
+               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Save</span></button> '
                '<span class="small" role="status"></span></p>')
-SAVE_SCRIPT = """<script>(() => {
+SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
+<script>(() => {
   const b = document.querySelector('[data-save-water]'); if (!b) return;
   const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
-  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Saved' : 'Save'; };
   try { localStorage.getItem(KEY); } catch (e) { return; }
+  const count = () => window.PVBack, ids = () => read().map(x => x[0]);   // counting (preview/savedback.js), where it loaded
+  if (count() && ids().includes(id)) count().looked([id], ids());
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
-    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.';
+      if (!on && count()) { count().send('save', id); count().saved(id); } }
     catch (e) { said.textContent = 'This browser is not keeping site data.'; }
     show(); });
   addEventListener('storage', show); show(); b.parentNode.hidden = false;

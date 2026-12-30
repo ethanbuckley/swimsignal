@@ -30,8 +30,7 @@ const levelWord = l => LEVEL[l] || null;
 function head(doc) {
   const now = when(doc.issued_at, doc.today);
   if (doc.previous) {
-    const h = Math.round((Date.parse(doc.issued_at) - Date.parse(doc.previous.issued_at)) / 36e5);
-    return `This forecast (issued ${now}) beside the one issued ${when(doc.previous.issued_at, doc.today)}, ${plural(h, 'hour', 'hours')} before.`;
+    return `The forecast issued ${now}, beside the one issued ${when(doc.previous.issued_at, doc.today).replace(/ \(.*\)$/, '')}.`;
   }
   const near = doc.nearest_before ? ` The nearest kept before then was issued ${when(doc.nearest_before, doc.today)}.` : '';
   return `No forecast was kept from 20 to 28 hours before this one (issued ${now}), so there is no issued forecast to compare it with.${near}`;
@@ -44,10 +43,10 @@ function lines(e, doc) {
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
   if (e.today) {
     const was = levelWord(e.today.was), now = levelWord(e.today.now);
-    if (!e.today.was_in) add('today', `Today's risk level is ${now || 'not forecast'}. The forecast before did not cover today.`);
-    else if (!now || !was) add('today', `Today's risk level: ${now || 'not forecast'} now, ${was || 'not forecast'} in the forecast before.`);
-    else if (now === was) add('today', `Today's risk level is ${now}, as the forecast before said.`);
-    else add('today', `Today's risk level is ${now}. The forecast before said ${was}.`);
+    if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
+    else if (!now || !was) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast said ${was || 'nothing for today'}.`);
+    else if (now === was) add('today', `Today's risk is ${now}, as the earlier forecast said.`);
+    else add('today', `Today's risk is ${now}. The earlier forecast said ${was}.`);
   }
   const o = e.overflows;
   if (o) {
@@ -56,9 +55,9 @@ function lines(e, doc) {
     const a = n(o.was, o.was_gap), b = n(o.now, o.now_gap), up = Number.isInteger(o.upstream) ? o.upstream : null;
     const rep = (r, gap) => gap || !Number.isInteger(r) ? null : `${r}${up !== null ? ` of ${up}` : ''}`;
     const ra = rep(o.was_reporting, o.was_gap), rb = rep(o.now_reporting, o.now_gap);
-    const cover = rb && ra ? (ra === rb ? ` (${rb} overflows reporting at both)` : ` (${rb} overflows reporting now, ${ra} before)`) : rb ? ` (${rb} overflows reporting now)` : ra ? ` (${ra} overflows reporting before)` : '';
+    const cover = rb && ra ? (ra === rb ? ` (${rb} monitors reporting)` : ` (${rb} overflows reporting now, ${ra} before)`) : rb ? ` (${rb} overflows reporting now)` : ra ? ` (${ra} overflows reporting before)` : '';
     if (a !== null || b !== null || o.was_gap || o.now_gap)
-      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? `Overflows upstream reporting a spill: ${b} at both issues${cover}.` : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`);
+      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? (b === 'none' ? `No overflow upstream was reporting a spill at either time${cover}.` : `Overflows upstream reporting a spill: ${b} at both times${cover}.`) : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`);
   }
   if (e.official) add('official', `Official advice changed. Before: ${e.official.was || 'none shown'}. Now: ${e.official.now || 'none shown'}.`);
   if (e.rating) add('rating', `The bathing water rating changed from ${e.rating.was || 'none'} to ${e.rating.now || 'none'}.`);
@@ -72,7 +71,7 @@ function lines(e, doc) {
     else if (g.why) add('gauge', `River level at ${at}: the readings could not be read, so there is no comparison.`);
     else {
       const cm = v => Math.round(v / 10), d = (cm(g.now_mm) - cm(g.then_mm)) * 10, by = d === 0 ? 'the same as' : `${metres(Math.abs(d))} ${d < 0 ? 'lower than' : 'higher than'}`;
-      add('gauge', `River level at ${at}: ${metres(g.now_mm)} at ${when(g.now_at, doc.today)}, ${by} the ${metres(g.then_mm)} at ${when(g.then_at, doc.today)}.`);
+      add('gauge', `River level at ${at}: ${by} 24 hours before.`);
     }
   }
   const r = e.rain;
@@ -83,10 +82,11 @@ function lines(e, doc) {
   return out;
 }
 
-const FOOT = 'Issued forecasts are compared with issued forecasts and readings with readings. Changes seen at the same time are not evidence that one caused the other, and the river level says nothing about bacteria in the water.';
+const FOOT = 'Two changes at the same time do not show that one caused the other.';
 
-function html(e, doc) {
-  const ls = lines(e, doc);
+// `rainAbove`: the page shows "Rain day by day" just above, so the rain is not said a second time.
+function html(e, doc, rainAbove) {
+  const ls = lines(e, doc).filter(l => !(rainAbove && l.k === 'rain'));
   return `<h2 id="yd-h">Since yesterday</h2><p class="meta">${esc(head(doc))}</p>`
     + (ls.length ? `<ul class="yd-list">${ls.map(l => `<li data-yd="${l.k}">${esc(l.t)}</li>`).join('')}</ul>` : '<p>Nothing to compare for this place.</p>')
     + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
@@ -124,7 +124,7 @@ function slot(s, isToday) { return s && !s.unlisted && isToday ? '<div class="mo
 function mount(root, s) {
   const sec = root && root.querySelector && root.querySelector('#yd-slot');
   if (!sec || !s) return;
-  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
+  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d, !!root.querySelector('#raindays')); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
 }
 
 // Saved places: an empty line under each row, filled with brief() once the file is read; left hidden where nothing

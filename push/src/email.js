@@ -209,7 +209,7 @@ async function confirm(request, env, url, { now }) {
   // A GET only shows the button: mail scanners open links in emails on their own, and that must not confirm.
   if (request.method === 'GET') {
     return page(env, 200, 'Confirm email alerts', 'Confirm email alerts',
-      `<p class="lead">Email alerts to <b>${esc(pending.email)}</b> when ${which} reaches high or very high risk, at most once a day for each.</p>`
+      `<p class="lead">Email alerts to <b>${esc(pending.email)}</b> when ${which} reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.</p>`
       + '<form method="post"><p><button class="btn primary" type="submit">Confirm email alerts</button></p></form>'
       + '<p>Every alert has a link to unsubscribe, which deletes your address at once. '
       + `<a href="${esc(env.SITE_URL)}privacy.html#email-alerts">Privacy notice</a>.</p>`);
@@ -368,13 +368,13 @@ export function confirmEmail(env, to, link, names) {
     ...list.map((n) => `- ${n}`), ...(more > 0 ? [`- and ${more} more`] : []), '',
     'To confirm, open this link and press Confirm:', link, '',
     'The link works for two days. If you did not ask, ignore this email: nothing more will be sent, and the request is deleted.', '',
-    'An alert comes when one of these spots reaches high or very high risk, at most once a day for each. Every alert has a link to unsubscribe.',
+    'An alert comes when one of these spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk. Every alert has a link to unsubscribe.',
     '', `SwimSignal · ${env.SITE_URL}`].join('\n');
   const inner = `<h1 style="margin:0 0 8px;font:600 20px/1.25 ${SERIF};">Confirm your email alerts</h1>`
     + '<p style="margin:0 0 8px;">Someone, probably you, asked for SwimSignal email alerts at this address for these spots:</p>'
     + `<ul style="margin:0 0 16px;padding-left:20px;">${list.map((n) => `<li>${esc(n)}</li>`).join('')}${more > 0 ? `<li>and ${more} more</li>` : ''}</ul>`
     + `<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#0f5a61;color:#fff;font-weight:600;text-decoration:none;">Confirm email alerts</a></p>`
-    + '<p style="margin:0;">An alert comes when one of these spots reaches high or very high risk, at most once a day for each. Every alert has a link to unsubscribe.</p>';
+    + '<p style="margin:0;">An alert comes when one of these spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk. Every alert has a link to unsubscribe.</p>';
   const foot = 'The link works for two days. If you did not ask, ignore this email: nothing more will be sent, and the request is deleted.';
   return { to, subject, text, html: htmlShell(subject, inner, foot) };
 }
@@ -416,13 +416,15 @@ export function alertEmail(env, to, ids, spots, issuedAt, unsubscribe) {
 // One email per confirmed address that saved a spot in risen, merged into what is already queued for
 // it. Called by index.js with the spots it found rising, the same list push is queued from. Returns
 // how many addresses were queued (0 writes nothing).
-export async function queueEmails(env, alerts, risen) {
+// worse: the risen spots an alert in the last 20 hours told of as high, now very high. Their entry carries the least
+// level it may be sent at, so one back at high before its email goes says nothing twice.
+export async function queueEmails(env, alerts, risen, worse = new Set()) {
   const fresh = [];
   for (const { name: key, metadata } of await listKeys(env.PUSH, 'mail:')) {
     let spots = metadata?.s;
     if (!Array.isArray(spots)) spots = (await env.PUSH.get(key, 'json').catch(() => null))?.spots ?? [];
     const hits = spots.filter((id) => risen.has(id));
-    if (hits.length) fresh.push({ id: key.slice(5), at: alerts.generated_at, spots: Object.fromEntries(hits.map((id) => [id, alerts.spots[id]])) });
+    if (hits.length) fresh.push({ id: key.slice(5), at: alerts.generated_at, spots: Object.fromEntries(hits.map((id) => [id, worse.has(id) ? { ...alerts.spots[id], least: HIGH + 1 } : alerts.spots[id]])) });
   }
   if (!fresh.length) return 0;
   const queued = (await env.PUSH.get('mailq', 'json')) ?? { items: [] };
@@ -431,6 +433,8 @@ export async function queueEmails(env, alerts, risen) {
   // the earlier spot that may have gone already can repeat, but the new spot is never lost.
   for (const item of fresh) {
     const old = byId.get(item.id);
+    // The first email for a spot still waiting: this one replaces it, so it goes out at high too.
+    for (const id of Object.keys(old?.spots ?? {})) if (item.spots[id] && old.spots[id]?.least === undefined) delete item.spots[id].least;
     byId.set(item.id, old ? { id: item.id, at: item.at, spots: { ...old.spots, ...item.spots } } : item);
   }
   await env.PUSH.put('mailq', JSON.stringify({ ...queued, items: [...byId.values()] }));
@@ -470,7 +474,7 @@ export async function drainEmails(env, alerts, expires, { fetch = globalThis.fet
     try { record = await env.PUSH.get(`mail:${item.id}`, 'json'); }
     catch { tally.failed++; log(`email ${short}: record read unavailable`); retry(); continue; }
     if (!record?.email) continue;   // unsubscribed
-    const ids = Object.keys(item.spots ?? {}).filter((id) => record.spots?.includes(id) && alerts.spots[id]?.rank >= HIGH);
+    const ids = Object.keys(item.spots ?? {}).filter((id) => record.spots?.includes(id) && alerts.spots[id]?.rank >= (item.spots[id]?.least ?? HIGH));
     if (!ids.length) continue;
     const msg = alertEmail(env, record.email, ids, alerts.spots, alerts.generated_at, await unsubscribeUrl(env, item.id));
     msg.idempotencyKey = `alert-${item.id}-${item.at}`;

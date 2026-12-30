@@ -352,12 +352,18 @@ function risk(s, x, isNow = false) {
 const near = s => [[risk(s, s.now, true), 'right now'], [risk(s, s.days[0]), 'today'], [risk(s, s.days[1]), 'tomorrow']];
 const worstNear = s => near(s).reduce((a, b) => rank(b[0].level) > rank(a[0].level) ? b : a);
 const worst = s => worstNear(s)[0].level;
+// No level for today from the rain forecast, and nothing else that raises it: right now's spills and tomorrow being low do
+// not make today low. A raised level stands, as at least that. Without this a build whose rain data was missing for a
+// spot called it "Low risk on every day with a forecast", with no such day, and counted it as back to low risk.
+const todayUnseen = s => daily(s) && rank(worst(s)) <= 0 && !(s.days || []).slice(0, 1).some(hasData);
+// Whether today's or tomorrow's level could be higher than shown, for want of rain data: the alerts keep the level before it.
+const atLeast = s => daily(s) && (s.days || []).slice(0, 2).some(x => !hasData(x));
 const level = s => {
   if (s.error && String(s.error).startsWith('forecast failed')) return NO_FORECAST;
   if (!daily(s)) { const raised = standingLevel(s).level;
     if (s.error && !isolated(s)) return raised || NOT_COVERED;   // no water within reach: not covered
     return rank(raised) >= 1 ? raised : isolated(s) ? NO_RIVER : NO_OVERFLOWS; }
-  return worst(s) ?? NO_FORECAST;
+  return todayUnseen(s) ? NO_FORECAST : worst(s) ?? NO_FORECAST;
 };
 // A later day (2 to 4 days ahead) worse than now, today and tomorrow: [its risk, the day]; the worst
 // of them, the first where two are as bad.
@@ -494,6 +500,7 @@ const coverage = s => COVER[String(s.error).startsWith('forecast failed') ? NO_F
 // high Tuesday would otherwise leave nothing above the five days to say so.
 function headParts(s) {
   const l = level(s);
+  if (l === NO_FORECAST && daily(s)) return ['No forecast for today', '', laterWords(s)];   // a worse later day is still named
   if (COVER[l]) return [COVER[l], '', ''];
   if (!daily(s)) { const by = standingLevel(s).by;
     return [`${cap(l)} risk`, by === 'algae' ? 'algae at the last check' : by === 'sample' ? because({ by })
@@ -606,8 +613,19 @@ function tileLine(s, kind, iso = null) {
 function clearWords(s, nowMs = Date.now()) {
   const n = (s && s.now) || {};
   if (!n.clears_at || rank(nowSpill(s)) < 1 || !(Date.parse(n.clears_at) > nowMs)) return '';
-  const one = (n.discharging_upstream || 0) + (n.recent_upstream || 0) <= 1;
+  const one = (n.discharging_upstream || 0) + (n.recent_upstream || 0) + (n.lost_upstream || 0) <= 1;
   return `It is not known when the water from the spill${one ? '' : 's'} upstream will have passed here.`;
+}
+// The spills right now's level counts that were given a start and no end (transport.lost_spill), most often because the
+// monitor went offline while discharging. Counted from when each was last known to be running, as any other spill, so
+// they are said apart from the spills that ended. Empty where there is none.
+// noEndWords: the same said of one overflow (`no_end_since`, forecast.lost_since), after its status; `when` words the time.
+const noEndWords = (c, when) => { const began = !c.no_end_since || c.status === 1 || (c.status === -3 && c.last_status === 1) ? '' : when(c.no_end_since);
+  return !began ? '' : c.status === -1 ? `. It went offline during a spill that began ${began}` : `. No end was given for the spill that began ${began}`; };
+function lostWords(s) {
+  const n = ((s && s.now) || {}).lost_upstream || 0;
+  return !n ? '' : n === 1 ? '1 spill upstream has no reported end, so it may have run on unseen. It still counts here.'
+    : `${n} spills upstream have no reported end, so they may have run on unseen. They still count here.`;
 }
 // ------------------------------------------------------------------------------ how old the rain is
 // forecast.py's assumptions.rain_issued_at and rain_age_h: when the oldest rain forecast behind the spot
@@ -986,7 +1004,7 @@ function shoreSaid(w, shore, short = false) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, RAIN_OLD_H, rainAgeLine, backToLow,
+  module.exports = { nameCase, plainName, overflowNames, ORDER, atLeast, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
     ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,

@@ -3,6 +3,15 @@
 checked = 2026-12-19
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "The park authority's swimming page says tarns are generally cooler than lakes and can be very cold even on a hot summer's day. It does not name High Dam."
+danger = "The park authority says tarns can be very cold, even on a hot day."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "High Dam has a pay and display car park north of Finsthwaite village, with 28 spaces. The listing does not mention swimming."

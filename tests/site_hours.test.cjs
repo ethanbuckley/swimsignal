@@ -31,17 +31,18 @@ test('the hour has weather only; the pollution level is the page\'s own and is s
   H.hours(d).forEach(h => {
     const hour = plain(H.atHour(d, d, h)), day = plain(H.allDay(d, h, dates, answer));
     assert.doesNotMatch(hour, /risk|spill|pollut|undefined|NaN|null/i); assert.doesNotMatch(day, /undefined|NaN|null/);
-    assert.match(day, dates.includes(h.day) ? /Low risk from sewage spills For the whole day, never for one hour/ : /Not made yet The pollution forecast covers five days/);
+    // The day's level is at the top of the page, once; here only a day with none made yet is said.
+    if (dates.includes(h.day)) assert.doesNotMatch(day, /spill|Sewage pollution risk/); else assert.match(day, /Not made yet The pollution forecast covers five days/);
   });
 });
-test('thunder and the water are the page\'s, for that day only', () => {
+test('thunder is the page\'s, for that day only, and the water is not said twice', () => {
   const d = H.fromNow(file(), now), on = day => plain(H.allDay(d, H.hours(d).find(h => h.day === day), dates, answer));
   assert.match(on('2026-12-23'), /Thunder Forecast Possible/); assert.doesNotMatch(on('2026-12-22'), /Thunder/);
-  assert.match(on('2026-12-21'), /About 6 °C/); assert.match(on('2026-12-22'), /Water Not known/);
+  for (const x of ['2026-12-21', '2026-12-22']) assert.doesNotMatch(on(x), /°C|Water /);   // the water is said in its own section
 });
-test('a place with one level for every day says so and is not called predicted', () => {
+test('a place with one level for every day has no forecast of its own here', () => {
   const d = H.fromNow(file(), now), t = plain(H.allDay(d, H.hours(d)[0], dates, () => ({ head: 'No daily level', everyDay: true, conditions: [] })));
-  assert.match(t, /No daily level The same for every day here/); assert.doesNotMatch(t, /Predicted/);
+  assert.doesNotMatch(t, /Predicted|Sewage pollution risk|Not made yet/);
 });
 test('later hours say what they lack', () => {
   const d = H.fromNow(file(), now), hs = H.hours(d), t = i => plain(H.atHour(d, d, hs[i]));

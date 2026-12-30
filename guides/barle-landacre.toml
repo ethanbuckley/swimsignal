@@ -18,3 +18,12 @@ source = "https://www.geograph.org.uk/photo/6185352"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
 changes = "Reduced to 960 x 640 and re-encoded as a JPEG, with all metadata removed."
+
+# The canoeing rule below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "Canoeing is not permitted on the River Barle above Tarr Steps, and Landacre Bridge is above it. The page does not name kayaks or paddleboards."
+no_paddling = true
+status = "confirmed"
+source = "https://www.exmoor-nationalpark.gov.uk/exmoor-for-everyone/things-to-do/canoeing-and-kayaking/canoeing-on-the-river-barle"
+source_name = "Exmoor National Park Authority"

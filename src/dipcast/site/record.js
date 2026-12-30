@@ -174,6 +174,23 @@ const Record = (() => {
     return h + (rows.length ? `<dl class="fields">${rows.join('')}</dl>` : '');
   }
 
+  // What a checked spot's flood alerts say, here and on the event-day pack. q escapes what the Agency wrote, for HTML.
+  function floodSaid(s, q = t => t) {
+    // Those whose area covers the spot are named, "in force here". Alerts for other water
+    // (flood_alerts_other) or not matched to this spot (flood_alerts_unmatched) are not "none in force"
+    // either: said as a count, never by name, and then nothing says "none".
+    const fl = s.flood_alerts.filter(f => f && f.severity), rest = (s.flood_alerts_other || 0) + (s.flood_alerts_unmatched || 0);
+    const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
+    // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
+    // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
+    // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
+    // A build before the field: words true of both.
+    const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
+      within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
+      outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
+      || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
+    return fl.length ? [...fl.map(f => `${q(f.severity)} in force here: ${q(f.area)}.`), others].filter(Boolean).join(' ') : rest ? others : none;
+  }
   // ------------------------------------------------------------------ 3. the inputs, their ages and sources
   // Each: what, what it said, when (a time or a day), and whose. Ages are counted from when the page is
   // read (now), as the spot page's are, so a printed record says how old each part was when printed.
@@ -213,24 +230,8 @@ const Record = (() => {
     if (wt && !nil(wt.temp_c) && wt.observed_at) add('Water temperature', `${Math.round(wt.temp_c)}°C, measured ${esc(wt.where || '')}${wt.river ? ` on the ${esc(wt.river)}` : ''}`
       + `${nil(wt.river_km) ? '' : `, ${wt.river_km} km ${esc(wt.direction || 'away')}`}. Not part of the pollution level.`, when(wt.observed_at), 'the Environment Agency\'s water-quality sensor');
     if (s.flood_alerts === null) add('Flood alerts', 'Not checked: the Environment Agency did not answer when this forecast was made. Check flood warnings.', '', 'the Environment Agency');
-    else if (Array.isArray(s.flood_alerts)) {
-      // Those whose area covers the spot are named, "in force here". Alerts for other water
-      // (flood_alerts_other) or not matched to this spot (flood_alerts_unmatched) are not "none in force"
-      // either: said as a count, never by name, and then nothing says "none".
-      const fl = s.flood_alerts.filter(f => f && f.severity), rest = (s.flood_alerts_other || 0) + (s.flood_alerts_unmatched || 0);
-      const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
-      // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
-      // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
-      // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
-      // A build before the field: words true of both.
-      const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
-        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
-        outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
-        || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
-      add('Flood alerts', fl.length ? [...fl.map(f => `${esc(f.severity)} in force here: ${esc(f.area)}.`), others].filter(Boolean).join(' ') + ' A separate hazard, not part of the pollution level.'
-        : rest ? others : none,
-        `Checked with the forecast, ${at(data.generated_at)}`, 'the Environment Agency');
-    }
+    else if (Array.isArray(s.flood_alerts)) add('Flood alerts', floodSaid(s, esc) + ((s.flood_alerts || []).some(f => f && f.severity) ? ' A separate hazard, not part of the pollution level.' : ''),
+      `Checked with the forecast, ${at(data.generated_at)}`, 'the Environment Agency');
     return `<dl class="fields r-inputs">${out.join('')}</dl>`;
   }
 
@@ -305,7 +306,7 @@ const Record = (() => {
     draw();
   }
 
-  return { view, opening, accuracy, levelBlock, inputs, topOverflows, fromHash, toHash, gauge, start, CANNOT_SEE, cannotSee };
+  return { view, opening, accuracy, levelBlock, inputs, floodSaid, topOverflows, fromHash, toHash, gauge, start, CANNOT_SEE, cannotSee };
 })();
 
 if (typeof module === 'object' && module.exports) module.exports = Record;
