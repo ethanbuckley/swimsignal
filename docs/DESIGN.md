@@ -11234,3 +11234,9 @@ search for a river's name linked to its page for none of them; 49 could be reach
 - A river's name goes above the places, unless a listed place's name starts with what was typed.
 - A row gives no risk level: the river's page does.
 - Where nothing matches, the page links to every river, the map and the request form.
+
+## Text follows the browser's text size (31 December 2026, new)
+
+Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
+At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
+pages this way; pinch and the page zoom work as before.
