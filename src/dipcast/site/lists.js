@@ -274,7 +274,7 @@ function clearDay(d) {
 //   all-clear"; Ethan chose to offer this one, asked for spot by spot. So the line under the button says it is the
 //   forecast's level, not a test of the water, and the message ends with the page's own caveat.
 // - Otherwise, where a low day is ahead (clearDay), alerts for that date (spotdate.js; the Worker's dates.js), which
-//   the organisers' page and a plan's outing already ask for: a message each time that day's level here changes.
+//   the organisers' page and a plan's outing already ask for: a message if that day here moves to or from high risk.
 // With alerts not yet on in this browser it points to the Saved page, where what turning them on sends is said; where
 // this browser cannot have notifications it says nothing, as a saved card does (the Alerts tile says why, once).
 const ALERT_BELL = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5h4"/></svg>';
@@ -290,9 +290,9 @@ function clearAlert({ state, kind = 'date', date, on, saved }) {
   }
   const full = at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   if (state === 'off') return `<p class="small muted">To hear if ${day}'s forecast here changes, first turn on alerts in this browser, from the Saved page. ${go}</p>`;
-  return on ? `<p class="clear-on">Alerts are on for ${full} here: a message each time that day's level changes.</p><button type="button" class="btn quiet" data-clear="stop">Stop alerts for ${day}</button>`
-    : `<button type="button" class="btn" data-clear="add">${ALERT_BELL}Alert me if ${day}'s forecast changes</button>`
-      + `<p class="small muted">Forecast low risk ${dayWord(date)}. A message each time that day's level here changes, up or down.</p>`;
+  return on ? `<p class="clear-on">Alerts are on for ${full} here: a message if that day moves to or from high or very high risk, or an official notice changes.</p><button type="button" class="btn quiet" data-clear="stop">Stop alerts for ${day}</button>`
+    : `<button type="button" class="btn" data-clear="add">${ALERT_BELL}Alert me if ${day} turns high risk</button>`
+      + `<p class="small muted">Forecast low risk ${dayWord(date)}. A message if it rises to high or very high risk, and if it comes back down.</p>`;
 }
 // The spots this browser asked to hear about, kept to show which are on (dipcast.pushclears): {endpoint, clears: [{spot,
 // until}]}, each with the day it lapses, as the Worker keeps it. The Worker deletes a request when it answers it and

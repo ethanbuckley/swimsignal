@@ -12,7 +12,7 @@ import {
 import { overSignupLimit } from './limit.js';
 import { drainEmails, emailOn, handleEmail, queueEmails } from './email.js';
 import { runWeekly } from './weekly.js';
-import { cleanDates, dateFor, dateNews, datesOf, dayLevels, londonToday, noticeTag, noticesOf, pairKey } from './dates.js';
+import { addDays, cleanDates, dateFor, dateNews, datesOf, dayLevels, eveningOf, londonToday, noticeTag, noticesOf, pairKey } from './dates.js';
 import { DISPATCH_CRON, runDispatch } from './dispatch.js';
 import { cleanClears, clearFor, clearedNow, clearsOf, withUntil } from './clears.js';
 import { cleanWatch, runWatch, watchMeta, watchOf } from './watch.js';
@@ -288,8 +288,13 @@ async function runPush(env, { fetch, log, now }, seen) {
   const alerted = Object.fromEntries(Object.entries(prev?.alerted ?? {}).filter(([, at]) => t - Date.parse(at) < QUIET_MS));
   const told = Object.fromEntries(Object.entries(prev?.told ?? {}).filter(([id]) => alerted[id]));
   const adviceAt = Object.fromEntries(Object.entries(prev?.advised ?? {}).filter(([, at]) => t - Date.parse(at) < QUIET_MS));
-  // Each spot's level on each day, and its official notice (dates.js): what the next build's are compared with.
-  const days = dayLevels(alerts, prev?.days), notices = noticesOf(alerts);
+  // Each spot's official notice, and, for alerts for a date (dates.js), whether this build is the evening check: the
+  // first from 18:00 UK time. A state from before `checked` only records it.
+  const notices = noticesOf(alerts), checked = eveningOf(issued);
+  const evening = typeof prev?.checked === 'string' && checked > prev.checked;
+  const news = prev ? dateNews(alerts, prev.days, prev.notices, { evening, soon: addDays(londonToday(t), 1) }) : null;
+  // The level held for each spot and day: the one last told (dates.js).
+  const days = dayLevels(alerts, prev?.days, news);
   let risen = [], advised = [], items = [], tidy = [];
   if (!prev) {
     // A first run has nothing to compare with; alerting now would alert everyone.
@@ -307,7 +312,6 @@ async function runPush(env, { fetch, log, now }, seen) {
     advised = fresh.filter((id) => !risen.includes(id) && !adviceAt[id]);
     for (const id of fresh) if (risen.includes(id) || advised.includes(id)) adviceAt[id] = new Date(t).toISOString();
     const advice = Object.fromEntries(advised.map((id) => [id, noticeKey(alerts.spots[id])]));
-    const news = dateNews(alerts, prev.days, prev.notices);
     // Back to low risk (clears.js): the spots at low risk in this build, for whoever asked to hear of one. Empty
     // unless the build turned the alert on, so nothing more is read until then.
     const cleared = clearedNow(alerts);
@@ -321,7 +325,7 @@ async function runPush(env, { fetch, log, now }, seen) {
     log(`cron: ${alerts.generated_at}: ${risen.length} spots rose to high${worse.length ? ` (${worse.length} from high to very high within 20 hours)` : ''}${advised.length ? `, ${advised.length} with new official advice` : ''}, ${items.length - dated - lows - suited} alerts to send${dated ? `, ${dated} date notices` : ''}${lows ? `, ${lows} back to low risk` : ''}${suited ? `, ${suited} days that suit` : ''}${seen.emailsQueued ? `, ${seen.emailsQueued} emails queued` : ''}`);
   }
   const state = { generated_at: alerts.generated_at, ranks, ...(Object.keys(alerted).length ? { alerted } : {}), ...(Object.keys(told).length ? { told } : {}), ...(Object.keys(adviceAt).length ? { advised: adviceAt } : {}),
-    ...(Object.keys(days).length ? { days } : {}), ...(notices ? { notices } : {}) };
+    ...(Object.keys(days).length ? { days, checked } : {}), ...(notices ? { notices } : {}) };
   // Persist the complete queue BEFORE advancing the comparison state. If this write fails,
   // the previous ranks remain and the next run can discover the rise again. Sending begins
   // next run: putting and then checkpointing the same KV key within a second is rate-limited.

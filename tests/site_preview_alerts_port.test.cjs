@@ -53,7 +53,7 @@ test('a raised place with a low day ahead offers alerts for that day, in the ear
   const s = spot('a', ['very high', 'high', 'moderate', 'low', 'low']), st = stage();
   await st.mount(s);
   assert.equal(st.slot.html, clearAlert({ state: 'on', kind: 'date', date: DAYS[3], on: false, saved: 'saved/#alerts' }), 'lists.js draws it, as on the earlier app');
-  assert.match(text(st.slot.html), /^Alert me if Saturday's forecast changes Forecast low risk on Saturday\. A message each time that day's level here changes, up or down\.$/);
+  assert.match(text(st.slot.html), /^Alert me if Saturday turns high risk Forecast low risk on Saturday\. A message if it rises to high or very high risk, and if it comes back down\.$/);
   assert.equal(st.sent.length, 0, 'nothing is sent until the button is pressed');
   await st.slot.buttons[0].press();
   assert.deepEqual(st.sent, [{ url: 'https://push.example/', dates: [{ spot: 'a', date: DAYS[3] }] }], 'the date alert, the same list and request as the outing');

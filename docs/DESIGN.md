@@ -11212,3 +11212,24 @@ Seen and left: Choose where to swim opens on a phone with Devon and Cornwall und
 measured can show a different estimate in the five days (Windermere).
 
 Not checked: Safari, a real phone, a screen reader.
+
+## Date alerts: fewer messages (31 December 2026)
+
+This reverses "again each time its level changes" from the alerts for a date (The day it is forecast low, and
+the sections on the organisers' page and a plan's outing). A level often moves back within hours, so a message for
+every change was often out of date by the swim. The Worker now sends the first forecast for the day, then:
+
+- a move to or from high or very high (or between the two), once a day, at the first build from 18:00 UK time;
+- a rise to high or very high for today or tomorrow, without waiting, so a warning is not held past the swim;
+- a change of official notice, without waiting, as before.
+
+A move between low and moderate sends nothing. The rule is `push/src/dates.js`; `push/README.md`, "Alerts for a
+date", has the detail and the deploy step. The words follow it:
+
+- Organisers' page and a plan's outing: "... moves to or from high or very high ... Risk changes are sent once a
+  day, from about 6pm. A rise for today or tomorrow, or a notice change, does not wait."
+- A raised spot's button: "Alert me if Saturday turns high risk". It was "if Saturday's forecast changes", which
+  would now promise a message for low to moderate.
+- The preview's watched day: "Notify me about high risk on Saturday".
+
+**Not checked:** the words on a real phone with alerts on.
