@@ -44,7 +44,7 @@ test('the page keeps every part: advice first, the dated forecast, alerts, shari
   assert.match(answer, /<b>Forecast for \$\{esc\(a\.dateLabel\.replace\(\/\^Today\/, 'today'\)\)\}<\/b><span class="sep"> · <\/span>\$\{esc\(P\.issuedWords\(DATA, now\(\)\)\.text\)\}/);
   assert.match(answer, /\$\{flowHtml\(s\)\}/, 'the river-high hazard stays in the answer');
   assert.match(answer, /\$\{unchecked\}/, 'unchecked official advice stays in the answer');
-  assert.match(answer, /<details class="pn-more"><summary>More about this level<\/summary>/);
+  assert.match(answer, /<details class="pn-more"><summary>\$\{moreLabel\}<\/summary>/);
   assert.match(answer, /A forecast, not a water test\./);
 });
 

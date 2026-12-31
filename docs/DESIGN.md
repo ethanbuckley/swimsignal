@@ -11353,3 +11353,18 @@ Ethan asked for a full pass over prose, layout and UI, with screenshots of a Yor
 - On a phone's satellite map the credit is small light text on a dark ground, not a pale band under the day buttons.
 - water/ (900 names) has a find box, and its nation links run in a row without numbers. Five official names held a
   backtick for an apostrophe ("Norman`s Bay").
+
+## Polish pass, second round (31 December 2026)
+
+Refinements from a page-by-page look. None adds a feature, and no level, advice or warning changes.
+
+- **Place with no photo, laptop** (**new**): the level and advice on the left, the five days on the right, in place of one
+  column stretched across the page.
+- **Warning sources** (**new**): each source link is smaller and grey, so the warning reads first.
+- **The reason under the level** (**reversing** the wording of 4 October on this line only): "Sewage has spilled upstream
+  recently." in place of "Recent sewage spills.". The fold under it is named for what it holds ("About the spill water",
+  "Other reasons for this level") in place of "More about this level".
+- **River pages** (**new**): the opening is one sentence. The note on where overflows are placed sits under the river map.
+- **Venue pages** (**new**): a tile about an age under which something applies is headed "Children", not "Age". Bray Lake's
+  swim tile says the 250 m is unaided.
+- **Search and Plan** (**new**): a river found is a two-line row, as a place is; Plan's area counts stay on the right.

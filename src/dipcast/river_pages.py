@@ -1283,13 +1283,13 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
                 f'updated {e(as_of)}')
     intro = (f'{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow '
              f'on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water '
-             f"may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}")
+             f"may be now.")
     if stem.slug == york_page.OUSE:   # York's opens with the river itself; what the page counts follows in one row
         opening = (york_page.river_section(stem.slug, places, day_bar, day_word, york)
                    + '<section class="rv"><h2>Sewage overflows on the Ouse</h2>'
                    + york_page.overflow_stats([(str(n_dis), "spilling now"), (str(n_rec), "more in the last 48 hours"),
                                                (str(len(joins)), "overflows in all")])
-                   + f'<details class="more"><summary>What this counts</summary><p>{intro} {n_none} have no current reading.</p>'
+                   + f'<details class="more"><summary>What this counts</summary><p>{intro} {PLACED_NOTE} {n_none} have no current reading.</p>'
                    f'<p>{dateline}</p></details></section>')
     else:
         opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n<p>{intro}</p>\n</div></div>\n'
@@ -1320,7 +1320,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 {play_note}
 <div class="rl-sec"{' id="rp"' if play["o"] else ""}>{control}{svg}
 <p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be</span>{unsure_key}{place_key}</p>
-{('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
+{('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}
+{"" if stem.slug == york_page.OUSE else f'<p class="rl-note">{PLACED_NOTE}</p>'}</section>
 {spills_section}{possible}
 {places_section}
 {passport[0]}{passport[1]}

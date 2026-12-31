@@ -34,6 +34,7 @@ ICONS = {
     "Booking": '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/>',
     "Swimming": '<circle cx="16" cy="7" r="2"/><path d="m5 12 5-3 4 4M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
     "Age": '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+    "Children": '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
     "Kit": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
     "Near": '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
     "Water": '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
