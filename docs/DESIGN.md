@@ -11346,7 +11346,7 @@ Ethan asked for a full pass over prose, layout and UI, with screenshots of a Yor
 - **A place with no photo has no picture.** This reverses the 21 December premium pass ("the site's drawn fells,
   said to be a drawing, so the page keeps its shape"). Drawn as large as a photo, the fells read as a view of the
   place, and Clifton Ings in York is flat. The page now says "No photo of this place yet." under the five days, and
-  the answer takes the whole width. 12 of 146 places had no photo. Home's cards and the list's thumbnails are unchanged.
+  the answer takes the whole width. 12 of 146 places had no photo (Clifton Ings has since got one). Home's cards and the list's thumbnails are unchanged.
 - Two warnings in "Danger in the water" have a gap between them, and each source sits under its own.
 - "Choose a lower day or spot" is now "choose a lower-risk day or spot". The meaning is the same.
 - Past 30 overflows upstream, the small river line draws only those discharging: 156 quiet rings ran into one bar.
