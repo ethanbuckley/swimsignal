@@ -11240,3 +11240,18 @@ date", has the detail and the deploy step. The words follow it:
 - The preview's watched day: "Notify me about high risk on Saturday".
 
 **Not checked:** the words on a real phone with alerts on.
+
+## Search finds river pages (31 December 2026)
+
+A swimmer asked about the Ouse and the Foss in York. Both had river pages, and no words typed into the search led to
+either: the search read places, towns and bathing waters, never river pages. On the live list of 498 river pages, a
+search for a river's name linked to its page for none of them; 49 could be reached through a listed place on them.
+
+- The build writes `river/find.json` (`river_pages.find_index`): each page's name, length, overflow count and a point
+  about every 2 km down the river. Home, the map and Plan read it with their first search.
+- A river's name finds its page. Two rivers of one name are all listed, and the town in the title, or a town on the
+  river, picks one ("Ouse York", "Ouse Selby").
+- A town or a postcode lists the rivers within 4 km of it, "Rivers at York".
+- A river's name goes above the places, unless a listed place's name starts with what was typed.
+- A row gives no risk level: the river's page does.
+- Where nothing matches, the page links to every river, the map and the request form.
