@@ -32,6 +32,19 @@ $('ask').addEventListener('click', e => { const b = e.target.closest('[data-earl
 Promise.all([json('choose/places.json'), json('preview/satellite/index.json').catch(() => ({})), json('preview/towns.json').catch(() => [])]).then(([d, index, towns]) => start(d, index, towns))
   .catch(e => { $('deck').hidden = true; const p = el('p', 'broken', 'The map could not be read. Check the connection and reload the page, or '); p.append(link('open Plan a swim', './?view=plan'), '.'); p.lastElementChild.style.color = '#fff'; document.querySelector('main').append(p); if (window.console) console.error(e); });
 
+// How often Choose is used for the first time and again on a later day: two names to the site's counter, with no place
+// and no figure. The date last used stays on the device. countAction's rules (preview/app.js).
+function countUse() {
+  const url = (document.querySelector('meta[name="swimsignal-actions"]') || {}).content, today = R.ukNow(Date.now()).day, last = store.get('used');
+  if (!url || last === today) return;
+  try { if (localStorage.getItem('dipcast.count') === 'off') return; } catch (e) { /* no storage */ }
+  if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;
+  store.set('used', today); if (store.get('used') !== today) return;   // nothing can be kept: not counted, rather than counted as new each time
+  const body = JSON.stringify({ event: last ? 'finderback' : 'finder' });
+  try { if (navigator.sendBeacon && navigator.sendBeacon(url, body)) return; } catch (e) { /* try fetch */ }
+  try { fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
+}
+
 function start(d, index, towns) {
   d.byId = new Map(d.places.map(p => [p.id, p]));
   R.turnTo(d, Date.now());
@@ -39,6 +52,12 @@ function start(d, index, towns) {
   if (!all.length) throw new Error('the figures are for days that are over');
   const S = { from: store.get('from'), day: all[0], kind: 'all', limits: { ...NONE, ...store.get('limits') }, shown: PAGE, gaps: false, open: null, sel: null, versus: [] };
   let res = { fit: [], gap: [], off: [] }, quiet = 0;
+  // swim hours (d.hours, the build's switch): read after the page is up, which works without them until they are here
+  let H = null;
+  const swim = (p, day, f = S.limits) => H && R.swimHours(window.PVWindow, p, day, (H[p.id] || {})[day], f, Date.now());
+  const rowOf = (p, day) => H && (H[p.id] || {})[day];
+  const HOUR = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', hourCycle: 'h12' });
+  const hour = t => HOUR.format(t).replace(/\s/g, '').toLowerCase();
   const today = R.ukNow(Date.now()).day, deck = $('deck'), sheet = $('sheet'), hours = day => day === today && R.ukNow(Date.now()).hour >= d.from ? 'until 4pm' : '9am to 4pm';
   const dayName = day => day === today ? 'Today' : (noon(day) - noon(today)) === 864e5 ? 'Tomorrow' : shortDay(day);
   const map = new SwimMap($('map'), d, index, towns, { moved, pick: id => id ? open(id) : close() });
@@ -79,6 +98,33 @@ function start(d, index, towns) {
     if (p.kind === 'sea') add('Waves', s.waves === null ? null : s.waves.toFixed(1), 'm'); else if (s.temp !== null) add('Water', String(Math.round(s.temp)), '°C');
     return dl;
   }
+  const mph = v => window.PVWindow.mph(v);
+  // one bar an hour of daylight: its height the wind, a blue foot for rain, dark the hours that fit
+  function strip(row, w, large) {
+    const box = el('div', 'strip' + (large ? ' large' : '')), bars = el('div', 'bars'), on = w && w.start && R.active(S.limits) && R.timedLimits(S.limits);
+    box.setAttribute('aria-hidden', 'true');
+    for (const h of R.hoursOf(row)) { const col = el('span', on && h.t >= w.start && h.t < w.end ? 'on' : ''), bar = el('i');
+      bar.style.height = h.wind === null ? '2px' : `${Math.max(12, Math.min(100, mph(h.wind) / 25 * 100))}%`; if (h.rain >= 0.2) col.classList.add('wet');
+      if (large) col.append(el('b', '', h.wind === null ? '–' : String(mph(h.wind))), bar, el('small', '', hour(h.t))); else col.append(bar); bars.append(col); }
+    box.append(bars); if (!large) { const hs = R.hoursOf(row), ends = el('p', 'ends'); ends.append(el('span', '', hour(hs[0].t)), el('span', '', hour(hs[hs.length - 1].t + 36e5))); box.append(ends); }
+    return box;
+  }
+  const span = w => `${hour(w.start)} to ${hour(w.end)}`;
+  // [the hours, what they hold] in words. With no weather limit set nothing "fits": the day's wind and rain are said.
+  function hoursSaid(p, row, w) {
+    const hs = R.hoursOf(row), all = (k, f) => hs.every(h => h[k] !== null) ? f(hs.map(h => h[k])) : null;
+    const rainSaid = v => v === null ? '' : v < 0.3 ? 'dry' : `${v < 10 ? v.toFixed(1) : Math.round(v)} mm rain`;
+    if (!R.timedLimits(S.limits)) { const wind = all('wind', v => [mph(Math.min(...v)), mph(Math.max(...v))]), rain = all('rain', v => v.reduce((a, b) => a + b, 0));
+      return [wind ? `Wind ${wind[0] === wind[1] ? wind[1] : `${wind[0]} to ${wind[1]}`} mph` : 'No wind figure', rainSaid(rain)]; }
+    if (w.state === 'window') { const f = w.figures; return [span(w), [f.wind != null ? `wind to ${f.wind} mph` : '', p.kind === 'sea' && f.waves != null ? `waves ${f.waves.toFixed(1)} m` : '', rainSaid(f.rain ?? null)].filter(Boolean).join(', ')]; }
+    if (w.state === 'none') return ['No hours fit', w.outside[0] || ''];
+    return ['Can\u2019t say', w.missing[0] ? `no ${w.missing[0].replace(/^current /, '')} figure` : ''];
+  }
+  function hoursBlock(p, day, w, large) {
+    const row = rowOf(p, day); if (!row) return null;
+    const box = el('div', 'window'), [a, b] = hoursSaid(p, row, w || swim(p, day)), said = el('p', 'said');
+    said.append(el('b', '', a)); if (b) said.append(` ${b}`); box.append(said, strip(row, w || swim(p, day), large)); return box;
+  }
   function versus(p) {
     const b = btn('vs', '', () => { if (S.versus.includes(p.id)) S.versus = S.versus.filter(i => i !== p.id); else if (S.versus.length > 2) return flash('Three places at most. Take one out first.'); else S.versus.push(p.id); marked(); tray(); });
     b.dataset.id = p.id; b.dataset.name = p.name; mark1(b); return b; }
@@ -86,9 +132,10 @@ function start(d, index, towns) {
   const marked = () => document.querySelectorAll('.vs').forEach(mark1);
 
   // ---- the cards. A safety notice is on the card itself, in a band of its own, never only behind a tap.
-  function tile({ p, s, m }) {
-    const li = el('li', 'tile'), go = btn('go', null, () => open(p.id)), t = el('div', 't-b'), told = R.warnings(p, S.day); li.dataset.id = p.id;
-    t.append(el('h3', '', p.name), el('p', 't-w', `${kindOf(p)}, ${R.farSaid(m).toLowerCase()} away`), pill(p, s), figures(p, s));
+  function tile({ p, s, m, w }) {
+    const hours = hoursBlock(p, S.day, w), li = el('li', 'tile'), go = btn('go', null, () => open(p.id)), t = el('div', 't-b'), told = R.warnings(p, S.day); li.dataset.id = p.id;
+    t.append(el('h3', '', p.name), el('p', 't-w', `${kindOf(p)}, ${R.farSaid(m).toLowerCase()} away${hours && s.temp !== null ? `, water ${Math.round(s.temp)} °C` : ''}`), pill(p, s), hours || figures(p, s));
+    if (hours) li.classList.add('timed');
     const foot = el('div', 't-f' + (told.length ? ' told' : '')); if (told.length) foot.append(el('p', '', told[0].short + (told.length > 1 ? `. ${told.length - 1} more to read` : '')));
     go.append(picture(p, 132, 220), t); foot.append(versus(p)); li.append(go, foot); return li;
   }
@@ -105,7 +152,7 @@ function start(d, index, towns) {
   function head() {
     const n = res.fit.length, lim = R.active(S.limits), h = $('d-head'), t = el('div'), off = R.offNear(res);
     t.append(el('h2', '', lim ? n ? `${n} ${n === 1 ? 'place fits' : 'places fit'} your limits` : 'No place fits your limits' : `Nearest to ${S.from.name}`),
-      el('p', '', `${longDay(S.day)}, ${hours(S.day)}. ${lim ? `Nearest to ${S.from.name} first` : S.from.area ? 'Miles are from the middle of the area' : 'In order of distance only'}.`));
+      el('p', '', `${longDay(S.day)}, ${H ? 'daylight hours' : hours(S.day)}. ${lim ? `Nearest to ${S.from.name} first` : S.from.area ? 'Miles are from the middle of the area' : 'In order of distance only'}.`));
     h.replaceChildren(t, btn('ghost', 'Change start', () => { S.from = null; store.set('from', null); run(true); $('ask-h').focus(); }));
     if (off.length) t.append(btn('apart', `${off.length} left out near here. See why`, () => apart(off)));   // closed, or advised against
   }
@@ -133,9 +180,9 @@ function start(d, index, towns) {
   function run(fresh, move) {
     if (fresh) { S.shown = PAGE; S.gaps = false; }
     chips(); const from = S.from; $('ask').hidden = !!from; $('d-head').hidden = !from; $('tiles').hidden = !from;
-    res = R.choose(d, { from: from || { lat: 54, lon: -2 }, day: S.day, kind: S.kind, limits: S.limits });
+    res = R.choose(d, { from: from || { lat: 54, lon: -2 }, day: S.day, kind: S.kind, limits: S.limits, hours: swim });
     const state = new Map([...res.fit.map(x => [x.p.id, 'yes']), ...res.gap.map(x => [x.p.id, 'unknown'])]);
-    if (from) { head(); cards(fresh); }
+    if (from) { head(); cards(fresh); countUse(); }
     if (fresh && !S.open) S.sel = null;
     map.set({ state, kind, day: S.day, sel: S.open || S.sel }); tray(); layout();
     if (from && move) { quiet = Date.now() + 1600; map.fit([from, ...res.fit.slice(0, 7).map(x => x.p)]); }
@@ -174,6 +221,15 @@ function start(d, index, towns) {
       cols.forEach(([, f], i) => { const v = f(row), c = el(i ? 'td' : 'th', v ? '' : 'no'); if (!i) c.scope = 'row'; if (v && v[1] && !out(row[0])) c.append(dot(v[1])); if (v) c.append(v[0]); else { gap = true; const n = el('span', '', '–'); n.setAttribute('aria-hidden', 'true'); c.append(n, el('span', 'sr', 'No figure')); } tr.append(c); }); tb.append(tr); }
     t.append(th, tb); if (!gap) return t; const w = el('div'); w.append(t, el('p', 'c-foot', 'A dash means we hold no figure for that day.')); return w;
   }
+  // the other days, one row each: tap one to move to it
+  function daysList(p) {
+    const ul = el('ul', 'daylist');
+    for (const day of all) { const row = rowOf(p, day); if (!row) continue; const s = R.daySum(d, p, day), w = swim(p, day), out = R.leftOut(p, day), [a] = hoursSaid(p, row, w);
+      const li = el('li'), go = btn(day === S.day ? 'on' : '', null, () => { S.day = day; run(true); }), head = el('span', 'dl-h'), lvl = el('span', 'dl-l');
+      if (out) lvl.append('Not offered'); else if (s.level) lvl.append(dot(s.level), LEVELS[s.level][0]); else lvl.append(p.kind === 'sea' && s.waves !== null ? `${s.waves.toFixed(1)} m waves` : '');
+      head.append(el('b', '', dayName(day)), el('span', '', out ? '' : a), lvl); go.append(head, strip(row, out ? null : w).firstChild); go.setAttribute('aria-pressed', day === S.day); li.append(go); ul.append(li); }
+    return ul;
+  }
   function place(fresh) {
     const p = d.byId.get(S.open), s = R.daySum(d, p, S.day), why = R.leftOut(p, S.day), m = R.miles(S.from, p), top = sheet.scrollTop, e = p.photo; sheet.hidden = false; under(true);
     const pic = picture(p, wide.matches ? 420 : Math.min(innerWidth, 700), 210, true), x = btn('shut', '×', close); x.setAttribute('aria-label', 'Close this place');
@@ -183,7 +239,11 @@ function start(d, index, towns) {
     for (const w of R.warnings(p, S.day)) { const box = el('p', 'warn ' + w.kind); if (w.kind === 'closed') box.append(el('b', '', 'Closed to swimmers on this day. ')); if (w.kind === 'advice' && p.notice) box.append(el('b', '', `${p.notice.title}. `)); box.append(w.text); if (w.kind === 'advice' && p.notice) box.append(` ${p.notice.checked}`);
       if (w.link) box.append(' ', link(w.by ? `Read it at ${w.by}` : 'Read it', w.link)); else if (w.by) box.append(` Source: ${w.by}.`); b.append(box); }
     if (!why) act.append(link('Directions', `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`, 'main'));   // not to a place we do not offer that day
-    act.append(versus(p)); b.append(act, el('h3', '', 'The next days, 9am to 4pm'), table(p));
+    act.append(versus(p)); b.append(act);
+    if (rowOf(p, S.day)) { const set = R.timedLimits(S.limits);
+      b.append(el('h3', '', set ? `Your hours on ${longDay(S.day)}` : `Hour by hour, ${longDay(S.day)}`), hoursBlock(p, S.day, null, true),
+        el('p', 'c-foot', `Bars are wind in mph. A blue foot marks rain.${set ? ' Dark hours fit your wind, rain and wave limits.' : ''} Pollution risk is for the whole day.`), daysList(p)); }
+    else b.append(el('h3', '', 'The next days, 9am to 4pm'), table(p));
     if (s.level && (p.why || {})[S.day]) foot(`Pollution on ${longDay(S.day)}: ${p.why[S.day]}.`);
     if (p.near && Date.now() - p.near[3] * 1000 < 6 * 36e5) foot(`${p.near[0] || 'None'} of ${p.near[1]} sewage ${p.near[1] === 1 ? 'overflow' : 'overflows'} near here with a live feed ${p.near[0] === 1 || p.near[1] === 1 ? 'was' : 'were'} reported spilling in the two days to ${CLOCK.format(p.near[3] * 1000)} on ${longDay(R.ukNow(p.near[3] * 1000).day)}.`);
     foot(p.kind === 'sea' ? 'We make no pollution forecast for beaches. Waves are for open water, not the break on the beach, and are the highest from 7am to 7pm. Nothing here covers rip currents.'
@@ -199,27 +259,28 @@ function start(d, index, towns) {
 
   function limits() {
     const f = { ...S.limits }, count = el('p', 'count'); count.setAttribute('role', 'status');
-    const redo = () => { if (!S.from) { count.textContent = ''; return; } const r = R.choose(d, { from: S.from, day: S.day, kind: S.kind, limits: f }), n = r.fit.length;
+    const redo = () => { if (!S.from) { count.textContent = ''; return; } const r = R.choose(d, { from: S.from, day: S.day, kind: S.kind, limits: f, hours: (p, day) => swim(p, day, f) }), n = r.fit.length;
       count.textContent = !R.active(f) ? 'No limits set.' : `${n} ${n === 1 ? 'place fits' : 'places fit'} on ${longDay(S.day)}.${r.gap.length ? ` ${r.gap.length} more ${r.gap.length === 1 ? 'lacks' : 'lack'} a figure.` : ''}`; };
     const one = (name, key, opts) => { const s = el('fieldset'), w = el('div', 'opts'); s.append(el('legend', '', name), w); for (const [v, t] of opts) { const l = el('label'), i = el('input'); i.type = 'radio'; i.name = key; i.checked = f[key] === v; i.addEventListener('change', () => { f[key] = v; redo(); }); l.append(i, el('span', '', t)); w.append(l); } return s; };
     const tick = (key, t, sub) => { const l = el('label', 'tick'), i = el('input'), x = el('span'); i.type = 'checkbox'; i.checked = f[key]; i.addEventListener('change', () => { f[key] = i.checked; redo(); }); x.append(el('b', '', t), el('small', '', sub)); l.append(i, x); return l; };
     const keep = () => { S.limits = f; store.set('limits', f); $('more').close(); run(true); }, foot = el('div', 'acts'); foot.append(btn('main', 'Show places', keep), btn('ghost', 'Clear all', () => { Object.assign(f, NONE); keep(); }));
-    dialog('Your limits', el('p', '', 'You set the limits. We only check the figures against them, from 9am to 4pm. A place that fits is not a promise that it is safe.'),
+    dialog('Your limits', el('p', '', H ? 'A place fits if at least two daylight hours in a row are within your limits. That is not a promise that it is safe.' : 'You set the limits. We only check the figures against them, from 9am to 4pm. A place that fits is not a promise that it is safe.'),
+      ...(d.hours ? [one('Water at least', 'temp', [[0, 'Any'], [6, '6 °C'], [10, '10 °C'], [15, '15 °C']]), el('p', 'c-foot', 'River and lake temperatures are estimates, mostly for today only.'), one('Within', 'far', [[0, 'Any'], [10, '10 miles'], [25, '25 miles'], [50, '50 miles']])] : []),
       one('Pollution risk', 'pollution', [['any', 'Any'], ['moderate', 'Moderate or lower'], ['low', 'Low only']]), one('Wind, up to', 'wind', [[0, 'Any'], [10, '10 mph'], [15, '15 mph'], [20, '20 mph']]), one('Waves at beaches, up to', 'waves', [[0, 'Any'], [0.5, '0.5 m'], [1, '1 m']]),
-      tick('dry', 'Under 1 mm of rain', 'Added up over the day'), tick('calmAdvice', 'Leave out places with a warning', 'A notice, a flood alert, a Poor rating or a danger in the water we know of'), count, foot); redo();
+      tick('dry', 'Under 1 mm of rain', H ? 'Added up over those hours' : 'Added up over the day'), tick('calmAdvice', 'Leave out places with a warning', 'A notice, a flood alert, a Poor rating or a danger in the water we know of'), count, foot); redo();
   }
 
   // ---- side by side
   function tray() { const t = $('tray'), n = S.versus.length; t.hidden = !n; if (!n) return; const go = btn('main', n < 2 ? '1 picked. Pick one more' : `Compare ${n} places`, side), x = btn('clear', '×', () => { S.versus = []; marked(); tray(); }); go.disabled = n < 2; x.setAttribute('aria-label', 'Clear the comparison'); t.replaceChildren(go, x); }
   function side() {
     const ps = S.versus.map(i => d.byId.get(i)), ss = ps.map(p => R.daySum(d, p, S.day)), t = el('table', 'side'), th = el('tr');
-    const rows = [['Read first', p => { const w = R.warnings(p, S.day)[0]; return w ? w.short : 'No notice held'; }], ['Distance', p => R.farSaid(R.miles(S.from, p))], ['Pollution risk', (p, s) => R.leftOut(p, S.day) ? 'Not offered on this day' : s.level ? [LEVELS[s.level][0], s.level] : null], ['Rain', (p, s) => wet(s)],
+    const rows = [['Read first', p => { const w = R.warnings(p, S.day)[0]; return w ? w.short : 'No notice held'; }], ['Distance', p => R.farSaid(R.miles(S.from, p))], ...(H && R.timedLimits(S.limits) ? [['Your hours', p => { const w = swim(p, S.day); return R.leftOut(p, S.day) || !w ? null : w.state === 'window' ? span(w) : w.state === 'none' ? 'None' : 'Can\u2019t say'; }]] : []), ['Pollution risk', (p, s) => R.leftOut(p, S.day) ? 'Not offered on this day' : s.level ? [LEVELS[s.level][0], s.level] : null], ['Rain', (p, s) => wet(s)],
       ['Wind', (p, s) => wind(s) && `${wind(s)} mph`], ['Gusts', (p, s) => s.gust === null ? null : `${s.gust} mph`], ['Waves', (p, s) => p.kind !== 'sea' ? 'Not the sea' : s.waves === null ? null : `${s.waves.toFixed(1)} m`],
       ['River level', (p, s) => s.river ? BANDS[s.river] : p.kind === 'river' ? null : 'Not a river'], ['Water', (p, s) => s.temp === null ? null : `${Math.round(s.temp)} °C`]];
     th.append(el('td')); for (const p of ps) { const c = el('th'); c.scope = 'col'; c.append(picture(p, 180, 90), btn('name', p.name, () => { $('more').close(); open(p.id); })); th.append(c); } t.append(th);
     for (const [n, f] of rows) { const vals = ps.map((p, i) => f(p, ss[i])); if (vals.every(v => v === null || /^Not (the sea|a river)$/.test(v))) continue; const tr = el('tr'), k = el('th', '', n); k.scope = 'row'; tr.append(k);
       for (const v of vals) { const c = el('td', v ? '' : 'no'); if (Array.isArray(v)) c.append(dot(v[1]), v[0]); else c.append(v || 'No figure'); tr.append(c); } t.append(tr); }
-    dialog('Side by side', el('p', '', `${longDay(S.day)}, ${hours(S.day)}. No place is marked as better: a figure we lack may be the one that matters.`), t);
+    dialog('Side by side', el('p', '', `${longDay(S.day)}, ${H ? 'rain and wind from ' : ''}${hours(S.day)}. No place is marked as better: a figure we lack may be the one that matters.`), t);
   }
 
   // ---- search
@@ -242,6 +303,10 @@ function start(d, index, towns) {
   $('near').addEventListener('click', near);
   $('in').addEventListener('click', () => map.map.zoomIn()); $('out').addEventListener('click', () => map.map.zoomOut()); $('all').addEventListener('click', () => map.home());
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('more').open && document.activeElement !== find) close(); });
+
+  // temperature and distance limits kept from a visit while the switch was on are dropped once it is off
+  if (!d.hours) S.limits = { ...S.limits, temp: 0, far: 0 };
+  else json('choose/hours.json').then(h => { if (h.made !== d.made) return; H = h.places; run(true); }).catch(() => { /* the page as it was: whole days */ });
 
   // ---- what it is made from
   const madeSaid = `${longDay(R.ukNow(made).day)}, ${CLOCK.format(made)}`; $('made').textContent = `Forecast made ${madeSaid}`;

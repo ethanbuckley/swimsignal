@@ -8,8 +8,9 @@ const BANDS = { low: 'Low', normal: 'Normal', high: 'High', 'very high': 'Very h
 const REGIONS = [['Lake District', 54.48, -3.05], ['Yorkshire', 54.05, -1.85], ['Eryri', 53.02, -3.98], ['Peak District', 53.3, -1.75], ['Cornwall', 50.35, -4.95],
   ['Devon', 50.65, -3.75], ['Thames', 51.6, -1.1], ['South coast', 50.85, -0.6], ['Loch Lomond', 56.12, -4.55], ['East Anglia', 52.4, 1.1]];
 const inWords = n => ['Lake District', 'Peak District', 'Thames'].includes(n) ? `the ${n}` : n === 'South coast' ? 'the south coast' : n;
-const NONE = { pollution: 'any', wind: 0, waves: 0, dry: false, calmAdvice: false };
-const active = f => (f.pollution !== 'any') + !!f.wind + !!f.waves + !!f.dry + !!f.calmAdvice;
+const NONE = { pollution: 'any', wind: 0, waves: 0, dry: false, calmAdvice: false, temp: 0, far: 0 };
+const active = f => (f.pollution !== 'any') + !!f.wind + !!f.waves + !!f.dry + !!f.calmAdvice + !!f.temp + !!f.far;
+const timedLimits = f => !!(f.wind || f.waves || f.dry);   // the limits that are asked hour by hour
 const poor = p => !!(p.rating && /poor/i.test(p.rating[0]));
 
 // The UK day and hour of a moment (ms), on whatever clock the phone keeps.
@@ -38,9 +39,22 @@ function daySum(d, p, day) {
 // leave out the same places. null: it is offered.
 const leftOut = (p, day) => (p.off || {})[day] || null;
 const RANK = ['low', 'moderate', 'high', 'very high'];
-// 'yes' fits, 'no' does not, 'unknown' has no figure for a limit that is set.
-function fits(p, s, f) {
+// The place's daylight hours on a day, as preview/swimwindow.js reads them. rows: [first hour, wind, gust, rain, waves].
+const hoursOf = row => row ? row[1].map((wind, i) => ({ t: (row[0] + i) * 36e5, wind, gust: row[2][i], rain: row[3][i], air: null, waves: row[4][i] })) : [];
+// The hours of a day that fit the weather limits (wind, waves, rain): at least two in a row. The rule is swimwindow.js's
+// (W); pollution, water temperature, distance and notices stay with fits(). null: no hours are held for the place.
+function swimHours(W, p, day, row, f, now) {
+  if (!row) return null;
+  const limits = { level: '', wind: f.wind || 0, gust: 0, rain: f.dry ? 0.9 : null, air: null, waves: p.kind === 'sea' ? f.waves || 0 : 0 };
+  const place = { advice: 'none', levels: p.kind !== 'sea', staleLevels: false, days: [{ date: day, level: null, sunrise: '00:00', sunset: '23:59' }], hours: hoursOf(row), madeAt: null };
+  return W.find(place, limits, now).days[0];
+}
+// 'yes' fits, 'no' does not, 'unknown' has no figure for a limit that is set. w: the place's swim hours, where they are
+// held: the weather limits are then met by any two daylight hours, not by the whole day.
+function fits(p, s, f, w) {
   let gap = false;
+  if (w && timedLimits(f)) { if (w.state === 'none') return 'no'; if (w.state === 'cannot') gap = true; f = { ...f, wind: 0, waves: 0, dry: false }; }
+  if (f.temp) { if (s.temp === null) gap = true; else if (s.temp < f.temp) return 'no'; }
   if (f.pollution !== 'any') { if (!s.level) gap = true; else if (RANK.indexOf(s.level) > RANK.indexOf(f.pollution)) return 'no'; }
   if (f.wind) { if (!s.wind) gap = true; else if (s.wind[1] > f.wind) return 'no'; }
   if (f.waves && p.kind === 'sea') { if (s.waves === null) gap = true; else if (s.waves > f.waves + 1e-9) return 'no'; }
@@ -53,13 +67,14 @@ const farSaid = m => m < 1 ? 'Under a mile' : m < 1.5 ? '1 mile' : `${Math.round
 const ofKind = (p, kind) => kind === 'all' || (kind === 'lake' ? ['lake', 'inland', 'venue'].includes(p.kind) : p.kind === kind);
 // Every place of the kind asked for, nearest first. gap: those that lack a figure for a limit. off: those not offered
 // that day, however good their figures are.
-function choose(d, { from, day, kind = 'all', limits = NONE }) {
+function choose(d, { from, day, kind = 'all', limits = NONE, hours = () => null }) {
   const fit = [], gap = [], off = [];
   for (const p of d.places) {
     if (!ofKind(p, kind)) continue;
     const s = daySum(d, p, day), m = miles(from, p), why = leftOut(p, day);
+    if (limits.far && m > limits.far) continue;
     if (why) { off.push({ p, s, m, why }); continue; }
-    const k = fits(p, s, limits); if (k !== 'no') (k === 'yes' ? fit : gap).push({ p, s, m });
+    const w = hours(p, day), k = fits(p, s, limits, w); if (k !== 'no') (k === 'yes' ? fit : gap).push({ p, s, m, w });
   }
   const near = (a, b) => a.m - b.m;
   return { fit: fit.sort(near), gap: gap.sort(near), off: off.sort(near) };
@@ -80,6 +95,6 @@ function warnings(p, day) {
   if (why !== 'closed') for (const s of said) add('terms', s.text.length <= 60 ? s.text : 'Only open to some swimmers, or at set times', s.text, s.source);
   return w;
 }
-const API = { LEVELS, BANDS, REGIONS, NONE, inWords, active, poor, ukNow, openDays, turnTo, daySum, leftOut, fits, miles, farSaid, ofKind, choose, offNear, warnings };
+const API = { LEVELS, BANDS, REGIONS, NONE, timedLimits, hoursOf, swimHours, inWords, active, poor, ukNow, openDays, turnTo, daySum, leftOut, fits, miles, farSaid, ofKind, choose, offNear, warnings };
 if (typeof module === 'object' && module.exports) module.exports = API; else window.ChooseRules = API;
 })();

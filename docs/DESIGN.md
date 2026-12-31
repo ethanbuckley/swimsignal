@@ -11255,3 +11255,19 @@ Saved and listed places still draw from the saved copy, as before.
 Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
 At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
 pages this way; pinch and the page zoom work as before.
+
+## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
+
+`DIPCAST_SWIM_WINDOW`. Ethan asked for "find my perfect swim" and "the swim window" as one phone experience. It is the
+live Choose page with hours added, not a second planner.
+
+- **A place fits if two daylight hours in a row are within the wind, wave and rain limits** (**reversing** "rain, wind and
+  gusts are read from 9am to 4pm" while the switch is on). The rule is `preview/swimwindow.js`, taken unchanged from the
+  held weekend pull request (#1191). Rain is added up over those hours only.
+- **Pollution risk stays a figure for the whole day**, on its own, apart from the hours. Notices, advice and places left out
+  are as before.
+- **A card shows the hours and one bar an hour** (**new**): the bar's height is the wind, a blue foot marks rain, dark bars mark
+  the hours that fit, never green, which on this page means Low pollution. With no weather limit set no bar is dark.
+- **Water temperature and distance limits** (**new**). A place with no temperature figure is counted apart.
+- **No "sheltered" limit** (**already decided**, 21 December): the evidence does not support it.
+- **Two counts** (`finder`, `finderback`): first use on a device and use on a later day. No place, no figure.
