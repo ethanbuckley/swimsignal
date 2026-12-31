@@ -174,7 +174,7 @@ To turn it off, delete the variable: the next build removes the words and the fl
 
 ## Alerts for a date
 
-"Tell me when 12 June enters the forecast, and again if its level or an official notice changes." An event organiser picks a spot and a day on the organisers' page. A browser that already has alerts on can then ask for a notification when that day first enters the forecast, four days before it, and one more each time that day's level changes or official advice at the spot appears, lifts or changes. It may ask about up to 10 pairs of a spot and a date. Each pair is forgotten once its date has passed. The code is `src/dates.js`; the page's side is in `src/dipcast/site/organisers.js`.
+"Tell me when 12 June enters the forecast, and again if it goes to or from high risk or an official notice changes." An event organiser picks a spot and a day on the organisers' page. A browser that already has alerts on can then ask for a notification when that day first enters the forecast, four days before it, and after that only when the day goes to or from high or very high, or official advice at the spot appears, lifts or changes. It may ask about up to 10 pairs of a spot and a date. Each pair is forgotten once its date has passed. The code is `src/dates.js`; the page's side is in `src/dipcast/site/organisers.js`.
 
 ### What it says
 
@@ -186,15 +186,22 @@ Moderate risk: sewage spills. Take more care: young children, older people and a
 weakened immune system may want a lower day or spot. This is the first forecast for this day, and it can change.
 ```
 
-A change says what it was: `High risk: sewage spills. Was moderate risk. Better to choose a lower day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
+A change says what the reader was last told: `High risk: sewage spills. Was moderate risk. Better to choose a lower day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
 
 An official notice (`official` in `alerts.json`: today the EA's advice against bathing at Frensham Great Pond) holds for the spot, not one day, so a notice that appears, lifts or changes is news on every asked-for day already in the forecast, whether or not the level moved. The line says which: `An official notice is new since the last forecast.`, `The official notice shown before is no longer shown.` or `The official notice has changed since the last forecast.` While a notice shows, the body starts with its marker and what to do is the notice, as for a level change: "Follow it first" only where `alerts.json` marks it `official_restricts` (its reviewer said it restricts swimming), else "Read the official notice first". Its tag carries a short mark of the notice, so it does not silently replace the earlier notification for the same level on the device.
 
 ### How it decides
 
-Once a build, for everyone at once, as the high-risk alerts are. `alerts.json` now carries the forecast's five `dates`, and at each spot whose level changes from day to day each day's `[level, headline, action]` (the sentences as places in `words`, to keep the file small: 45 KB against 38 KB on 6 Oct 2026's data). `state` keeps each spot's level on each day, and each spot's official notice (`notices`). When a new build arrives and the queue is empty, a day whose level is new or different, or whose spot's notice appeared, lifted or changed, is news, and each browser that asked about that pair gets one notice in the alerts' own queue. Sending checks the latest `alerts.json` again, as an alert does: a pair no longer asked for, or a day back at the level and notice it had, sends nothing.
+Once a build, for everyone at once, as the high-risk alerts are. `alerts.json` now carries the forecast's five `dates`, and at each spot whose level changes from day to day each day's `[level, headline, action]` (the sentences as places in `words`, to keep the file small: 45 KB against 38 KB on 6 Oct 2026's data). `state` keeps, for each spot and day, the level last told or first seen (`days`), each spot's official notice (`notices`), and the date of the last evening check (`checked`). When a new build arrives and the queue is empty, a day is news if:
 
-A day with no level in one build (its rain forecast late) keeps its last level in `state`, so it is not "new" again in the next. A pair asked for while its day is already in the forecast hears only of changes after that: the page already shows the day.
+- it is new to the forecast;
+- its spot's notice appeared, lifted or changed;
+- it has risen to high or very high, or from high to very high, and it is today or tomorrow; or
+- it has moved to or from high or very high (or between the two) and this build is the evening check, the first one from 18:00 UK time (`EVENING_HOUR`).
+
+Low and moderate count as the same step, so a move between them sends nothing. Each build is compared with the level last told, not with the build before, so a rise that falls back before the evening check sends nothing. A level often moves back within hours, and a message for every change was often out of date by the swim. Each browser that asked about a pair with news gets one notice in the alerts' own queue. Sending checks the latest `alerts.json` again, as an alert does: a pair no longer asked for, or a day back at the step and notice it had, sends nothing.
+
+A day with no level in one build (its rain forecast late) keeps its last level in `state`, so it is not "new" again in the next. A pair asked for while its day is already in the forecast hears only of changes after that: the page already shows the day. The changes are measured from the level last told, which can differ from what the page showed when the browser asked, if a change was waiting for the evening.
 
 A notice is compared without its check (`noticeKey` in `src/shared.js`): the daily "checked 26 Oct" moving on, or the check going stale ("not re-checked since"), is the same notice and not news. A `state` from before notices has no `notices`, so the first build after deploying compares none and only records them; notices are news from the build after.
 
@@ -234,6 +241,8 @@ How you will know it worked:
 - `curl -s https://swimsignal.co.uk/data/spots.json | python3 -c "import json,sys; print(json.load(sys.stdin)['push'])"` prints a dictionary with `'dates': True`.
 - On the organisers' page, in a browser with alerts on, pick a spot and a day more than five days ahead: "Alert me about this date" appears under the dates to plan for. Press it: the page says "Alerts are on for this date."
 - When that day enters the forecast, `npx wrangler tail` shows `cron: ...: 0 spots rose to high, 0 alerts to send, 1 date notices`, and two minutes later `cron: sent 1, removed 0, failed 0; 0 still queued`.
+
+A later change to when date alerts are sent ([How it decides](#how-it-decides)) needs the Worker deployed again. Merge first, because the site's words change with the merge, then at once `git switch main && git pull`, `cd push`, `grep -c EVENING_HOUR src/dates.js` (a number above 0; `0` means the pull did not bring the change) and `npx wrangler deploy`. The first build after that only records the day in `state` (`checked`), so the first evening check is the first build after the next 18:00. To check, after one new build: `npx wrangler kv key get state --binding PUSH --remote | grep -c '"checked"'` prints `1`. To undo, revert the merge and `npx wrangler rollback`. The old Worker then compares with the levels held, so browsers may get one notice for changes that were waiting.
 
 The most likely mistake is setting the variable before step 3. It happens because the variable takes effect at the next build, which can come before you have deployed, and an old Worker cannot read a request with dates alone. The page then says "Could not change alerts for this date: spots must be an array." Deploy, and the same button works.
 

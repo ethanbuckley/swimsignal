@@ -414,13 +414,13 @@ function drawn(route, s) {
 // For a watched day, through the alert service's alerts for a date. Nothing is asked of the browser and nothing is sent
 // until a button here is pressed; where alerts are off, what would be sent is said first.
 const sends = advice => 'This sends SwimSignal\'s alert service your browser\'s push address, your saved places, and this place and day. Nothing else about you. '
-  + 'You get a notification when this day\'s forecast level or the official notice here changes. A change in the weather is shown on the page, not sent. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
+  + 'You get a notification if this day\'s forecast moves to or from high or very high risk, or the official notice here changes. A rise for today or tomorrow comes without waiting; other risk changes are sent once a day, from about 6pm. A change in the weather is shown on the page, not sent. Your saved places\' alerts come on too: one when a saved place reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk' + (advice ? ', and one when official advice is newly shown at one' : '') + '. '
   + 'Turn it all off under Saved, Alerts. An alert can be late or not come at all, so no alert does not mean the water is clean. ';
 function notifyHtml(st, on, day, where, id = '') {
   const d = esc(dayName(day)), of = ` data-id="${esc(id)}" data-day="${day}"`;
-  if (st === 'on') return on ? `<p class="meta">A notification is on for ${d}. ${act('notify-stop', 'Stop it', 'textbtn', of)}</p>` : act('notify', `Notify me if ${d}'s forecast changes`, 'btn', of);
+  if (st === 'on') return on ? `<p class="meta">A notification is on for ${d}, for changes to or from high risk. ${act('notify-stop', 'Stop it', 'textbtn', of)}</p>` : act('notify', `Notify me about high risk on ${d}`, 'btn', of);
   if (st === 'off') return asking === `${id} ${day}` ? `<div class="ret-consent"><p>${sends(where.advice === true)}<a href="privacy.html">Privacy notice</a>.</p><p class="ret-do">${act('notify-on', 'Allow notifications', 'btn', of)}${act('notify-no', 'Not now', 'textbtn', of)}</p></div>`
-    : act('notify-ask', `Notify me if ${d}'s forecast changes`, 'btn', of);
+    : act('notify-ask', `Notify me about high risk on ${d}`, 'btn', of);
   if (st === 'none') return '';
   const why = st === 'ios' ? 'On iPhone and iPad, notifications work only from the Home Screen app.' : st === 'inapp' ? `Notifications do not work in the ${esc(where.inApp)} app's browser.`
     : st === 'blocked' ? 'Notifications are blocked for this site in your browser settings.' : 'This browser cannot show notifications from websites.';

@@ -44,7 +44,7 @@ function best(s) {
 }
 // The forecast's five days (`dates`), and at each spot whose level changes from day to day each
 // day's level, headline and what to do, as a picked day shows them, for alerts about a date
-// (push/src/dates.js): "tell me when 14 June enters the forecast, and again if its level changes".
+// (push/src/dates.js): "tell me when 14 June enters the forecast, and again if it goes to or from high risk".
 // Compact, since the alert service reads this file every 2 minutes on a 10 ms budget: `days` follows
 // `dates`, each day [level, headline, action] with the two sentences as places in `words`, or null
 // for a day with no level (no rain forecast yet). Elsewhere the level is the spot's own on every

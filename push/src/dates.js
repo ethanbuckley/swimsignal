@@ -1,13 +1,19 @@
 // Alerts for a date (README.md, "Alerts for a date"): a browser with alerts on asks about up to
 // MAX_DATES pairs of a spot and a date, from the organisers' page or an outing on Plan a swim. The cron tells it when that day
-// first enters the forecast, and again each time the day's level or the spot's official notice
-// changes; a pair is forgotten once its date has passed.
+// first enters the forecast, and after that only of what could change a plan; a pair is forgotten
+// once its date has passed. After the first forecast:
+//  - a move to or from high or very high waits for the evening check, the first build from 18:00 UK time
+//    (EVENING_HOUR). Low and moderate count as the same step, so moving between them is not sent;
+//  - a rise to high or very high for today or tomorrow does not wait;
+//  - a change of official notice does not wait either.
+// A level often moves back within hours, so a message for every change was often out of date by the swim.
 //
 // Who to tell is decided once a build, for everyone at once, as the high-risk alerts are: `state`
-// keeps each spot's level on each of the forecast's days (`days`) and each spot's official notice
-// (`notices`, shared.js noticeKey), and a day whose level is new or different in the next build, or
-// whose spot's notice appeared, lifted or changed, is news to everyone who asked about it. A notice
-// holds for the spot, so it is news on every day of the forecast already seen. So the cron writes nothing
+// keeps, for each spot and each of the forecast's days, the level last told (or first seen) (`days`), each
+// spot's official notice (`notices`, shared.js noticeKey) and the day of the last evening check
+// (`checked`). Each build is compared with the level last told, not with the build before, so a rise that
+// falls back before the evening check sends nothing. A notice holds for the spot, so it is news on every
+// day of the forecast already seen. So the cron writes nothing
 // for a subscriber it tells, and nothing more than it already wrote for `state`. One consequence: a
 // pair asked for while its day is already in the forecast hears only of changes after that.
 //
@@ -19,17 +25,25 @@ import { check, isObject, noticeKey, officialMark, officialWords } from './share
 
 export const MAX_DATES = 10;        // pairs a browser may ask about
 export const MAX_AHEAD_DAYS = 400;  // about a year ahead, and a season's bookings
+export const EVENING_HOUR = 18;     // UK time: the first build from then is the day's evening check
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 // The levels a day can be told in: the four, and the two plain ones ("No monitored overflow found
 // upstream", "No river connection"), which do not change but do answer "what will it be".
 const ORDER = { low: 0, moderate: 1, high: 2, 'very high': 3 };
 const KNOWN = new Set([...Object.keys(ORDER), 'no overflows', 'no river connection']);
+// The steps a date alert tells apart: high is 1, very high 2, everything else 0. Very high is its own step
+// so that a place never shown below high (a water rated poor) can still warn of getting worse.
+export const alertStep = (level) => Math.max((ORDER[level] ?? 0) - 1, 0);
 
 const realDate = (iso) => { if (typeof iso !== 'string' || !ISO.test(iso)) return false; const d = new Date(iso + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === iso; };
 export const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const london = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
 export const londonToday = (t) => london.format(t);
+const londonHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' });
+// The date of the latest EVENING_HOUR at or before t, UK time. A build whose eveningOf differs from the last
+// one compared is the first since that hour, so it is the evening check.
+export const eveningOf = (t) => (Number(londonHour.format(t)) >= EVENING_HOUR ? londonToday(t) : addDays(londonToday(t), -1));
 export const pairKey = (spot, date) => `${spot} ${date}`;   // a spot id has no space
 
 // What a page sends, checked: [{spot, date}], none passed (UK time) and none more than
@@ -67,17 +81,21 @@ export function dayOf(alerts, id, date) {
   return KNOWN.has(spot.level) ? { level: spot.level, headline: spot.headline ?? '', action: spot.action ?? '' } : null;
 }
 
-// Every spot's level on each day of this build, {id: {date: level}}, for `state`. A day that has
-// no level in this build keeps the last one it had, so a day missing from one build (its rain
-// forecast late) is not "new" again in the next; days before this build's first are dropped.
-export function dayLevels(alerts, prev = {}) {
+// The level kept for each spot and day, {id: {date: level}}, for `state`. With `news` (dateNews's), a day
+// already held keeps its level unless it is news now, so what is held is what was last told; without it,
+// this build's level is taken. A day with no level in this build keeps the one held, so a day missing from
+// one build (its rain forecast late) is not "new" again in the next; days before this build's first are dropped.
+export function dayLevels(alerts, prev = {}, news = null) {
   const out = {};
   if (!Array.isArray(alerts.dates) || !alerts.dates.length) return out;
   const first = alerts.dates[0];
   for (const id of Object.keys(alerts.spots)) {
     const levels = {};
     for (const [date, level] of Object.entries(isObject(prev[id]) ? prev[id] : {})) if (date >= first) levels[date] = level;
-    for (const date of alerts.dates) { const d = dayOf(alerts, id, date); if (d) levels[date] = d.level; }
+    for (const date of alerts.dates) {
+      const d = dayOf(alerts, id, date);
+      if (d && (!news || levels[date] === undefined || news.has(pairKey(id, date)))) levels[date] = d.level;
+    }
     if (Object.keys(levels).length) out[id] = levels;
   }
   return out;
@@ -92,10 +110,12 @@ export function noticesOf(alerts) {
   return out;
 }
 
-// The days that are news in this build: Map of pairKey -> {from: the level before (null: first seen)},
+// The days that are news in this build: Map of pairKey -> {from: the level last told (null: first seen)},
 // with `notice`, the notice before ('' for none), where the spot's notice changed on a day already seen.
-// notices: the last build's noticesOf; undefined in a state from before notices, which compares none.
-export function dateNews(alerts, prev = {}, notices = undefined) {
+// prev: `state.days`. notices: the last build's noticesOf; undefined in a state from before notices, which
+// compares none. evening: this build is the evening check. soon: tomorrow's date; a rise on it or before is
+// told without waiting.
+export function dateNews(alerts, prev = {}, notices = undefined, { evening = false, soon = '' } = {}) {
   const news = new Map();
   if (!Array.isArray(alerts.dates)) return news;
   for (const id of Object.keys(alerts.spots)) {
@@ -105,7 +125,9 @@ export function dateNews(alerts, prev = {}, notices = undefined) {
       const d = dayOf(alerts, id, date), before = isObject(prev[id]) ? prev[id][date] ?? null : null;
       if (!d) continue;
       const notice = moved && before !== null ? { notice: was } : {};
-      if (d.level !== before || 'notice' in notice) news.set(pairKey(id, date), { from: before, ...notice });
+      const step = alertStep(d.level), held = alertStep(before);
+      const tell = before === null || 'notice' in notice || (step !== held && evening) || (step > held && date <= soon);
+      if (tell) news.set(pairKey(id, date), { from: before, ...notice });
     }
   }
   return news;
@@ -163,13 +185,13 @@ export function datePayload(lines, spots, siteUrl, issued) {
 }
 
 // The notice for a queued item ({key, dates: [{spot, date, from, notice?}]}), from this run's forecast:
-// only the pairs still asked for, still in the forecast, and whose level or official notice is still
+// only the pairs still asked for, still in the forecast, and new, or whose step or official notice is still
 // different from what it was; null when none is left.
 export const dateFor = (alerts, siteUrl) => (record, item) => {
   const asked = new Set(datesOf(record).map((d) => pairKey(d.spot, d.date)));
   const lines = (item.dates ?? []).filter((p) => asked.has(pairKey(p.spot, p.date)))
     .map((p) => ({ ...p, day: dayOf(alerts, p.spot, p.date) }))
-    .filter((p) => p.day && (p.day.level !== p.from || noticeMoved(alerts.spots[p.spot], p)))
+    .filter((p) => p.day && (p.from === null || alertStep(p.day.level) !== alertStep(p.from) || noticeMoved(alerts.spots[p.spot], p)))
     .sort((a, b) => a.date.localeCompare(b.date) || a.spot.localeCompare(b.spot));
   return lines.length ? datePayload(lines, alerts.spots, siteUrl, alerts.generated_at) : null;
 };
