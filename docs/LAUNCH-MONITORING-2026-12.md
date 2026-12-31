@@ -41,6 +41,7 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | data: river readings | under 70 places with a river level (usually about 98), or flood alerts not checked at over half the places |
 | data: weather and waves | Rydal Water's hourly weather over 12 hours old, or Hove's waves from a forecast two days old |
 | data: forecast archive | the build could not save the day's forecasts for later scoring |
+| forecast log copy | the copy of the forecast log on the `state` release is over 30 hours old or missing, the last publish failed, or a file there is over 1.6 GB (the limit is 2 GiB). To get the state back: `python scripts/state_release.py restore DIR` |
 | links and assets | in launch week once a day after 07:00 UTC, else every round: a link or file on the main and example pages that does not load |
 
 Six hours is the limit for the forecast because builds are asked for about every three hours. The checks read
