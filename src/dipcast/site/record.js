@@ -69,6 +69,7 @@ const Record = (() => {
   const CANNOT_SEE = [
     'The sewage spill risk covers monitored storm overflows only. It knows nothing about a particular farm, road, boat, misconnected drain or incident. On rivers, the E. coli estimate allows for rain washing in pollution from other sources, but only on average.',
     'It does not count the treated sewage that sewage works let into rivers every day, only their storm overflows.',
+    'It does not count private sewage, from septic tanks and small treatment plants at properties off the mains. Nothing records when it flows.',
     'It does not count wildlife or other bathers. On a lake it does not use the wind, which decides where river water goes. The method page says what you can do instead.',
     WALES_CANNOT_SEE,
     'Its level does not include the Environment Agency\'s short-notice advice against bathing after pollution or an algal bloom. On a bathing water\'s page, opening "Today\'s EA advice" loads the Agency\'s own panel, which has it.',
