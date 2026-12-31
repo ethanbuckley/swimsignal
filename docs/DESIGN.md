@@ -11305,3 +11305,15 @@ a green "low on its own" and "That is lower than usual here." Where the figure t
 - **The top button** reads "I was here" and asks: tell others what you saw, or just log my swim.
 - Paddled, like swam, is never in the line under the five days and is not shown where swimming is advised against.
 
+
+## Weeks with no low day (31 December 2026, new)
+
+"Lowest pollution risk" could read as good news when every saved spot is high risk.
+
+- **The weekly note** (**new**). Where the lowest level at every spot in the note is high or worse, the title is
+  "High pollution risk, Friday to Monday" ("Very high" where every one is very high) and the first line is "No
+  day in the forecast is below high risk at any of these places." Any other week keeps "Lowest pollution risk
+  this week". The note is still sent in bad weeks, as before.
+- **Saved's best-day line** (**new**). Where none of your spots is low on any day, it says "None of your 2 spots
+  is at low risk on any day in the forecast." and names no day. Before, it named the first day as lowest even
+  when a later day was moderate and the first was very high.
