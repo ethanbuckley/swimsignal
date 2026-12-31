@@ -31,6 +31,12 @@
    "measure": "051250-rainfall-tipping_bucket_raingauge-t-15_min-mm",
    "name": "Ivelet Grainsholme Farm"
   },
+  "05973": {
+   "name": null,
+   "lat": 53.96665,
+   "lon": -1.11509,
+   "measure": "05973-rainfall-tipping_bucket_raingauge-t-15_min-mm"
+  },
   "062046": {
    "lat": 54.07144,
    "lon": -1.91362,
@@ -847,6 +853,10 @@
   "ouse-barcombe-mills": [
    "E8530",
    1.18
+  ],
+  "ouse-york-blue-bridge": [
+   "05973",
+   2.94
   ],
   "plym-cadover-bridge": [
    "47112",
