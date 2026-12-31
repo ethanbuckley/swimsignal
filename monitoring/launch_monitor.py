@@ -347,6 +347,32 @@ def check_archive(site, at):
     return [] if got.get("state") == "ok" else [f"the forecast archive did not save: {got.get('error') or got.get('state')}"]
 
 
+# The `state` release holds the second copy of the forecast log, which every future test of the forecast reads
+# (scripts/state_release.py puts it there about twice a day). A release file must be under 2 GiB.
+STATE_COPY_MAX_AGE_H = 30          # published once over 12 h old, at a build; builds are at most about 10 h apart
+STATE_FILE_MAX_BYTES = 1_600_000_000
+
+
+def check_state_copy(site, at, api=None):
+    if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
+        return None                # no way to ask GitHub from here
+    api = api or github
+    release = api("GET", "releases/tags/state")["id"]
+    assets = {a["name"]: a for a in api("GET", f"releases/{release}/assets?per_page=100")}
+    problems = []
+    if "state-publish-failed.json" in assets:
+        problems.append("the last copy of the state to the `state` release failed: see the step "
+                        "'Publish state to the rolling release' in the build's log")
+    copy = assets.get("dipcast.duckdb.manifest.json") or assets.get("dipcast.duckdb")
+    if copy is None:
+        problems.append("the `state` release has no copy of the forecast log")
+    elif age_h(copy["updated_at"], at) > STATE_COPY_MAX_AGE_H:
+        problems.append(f"the release's copy of the forecast log is {age_h(copy['updated_at'], at):.0f} hours old")
+    problems += [f"{n} is {a['size'] / 1e9:.1f} GB; a release file must be under 2 GiB"
+                 for n, a in sorted(assets.items()) if a["size"] > STATE_FILE_MAX_BYTES]
+    return problems
+
+
 def check_counter(site, at):
     url, token = os.environ.get("ACTIONS_URL"), os.environ.get("ACTIONS_READ_TOKEN")
     if not url or not token:
@@ -405,6 +431,7 @@ CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_p
           "data: soil moisture": check_soil, "data: river readings": check_rivers,
           "data: weather and waves": check_weather,
           "data: forecast archive": check_archive,
+          "forecast log copy": check_state_copy,
           "visit counter": check_counter, "links and assets": check_links}
 
 
