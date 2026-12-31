@@ -10704,6 +10704,33 @@ What could go wrong, and what is done about it:
 **Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
 summer, take the line under the five days off, because an empty invitation on every page is worse than none.
 
+## I swam here today (31 December 2026)
+
+Quick condition reports, as the Oak mountain app has them. SwimSignal already had them ("Today at the
+water"), with none sent, so this makes the same note quick to send. No second system, and no change to what is kept
+about anyone.
+
+- **Two buttons** (**new**): "I swam here today" and "I looked, didn't swim". The second is so that a high river can be
+  reported without anyone getting in. Neither is filled where the forecast warns. Where swimming is advised against
+  there is one button, as before, and no question about getting in.
+- **The form opens with what most reports need** (**reversing** the three questions of 23 December): did you get in, how
+  it looked (clear, brown or murky, scum or algae, polluted, rough), the temperature and a photo. Everything else is
+  folded. A temperature in the box is its own tick.
+- **"Swam" is never news and never an all-clear** (**new**): good news under the caveat, not in the line under the five
+  days, not shown where swimming is advised against.
+- **A link ending `#report` opens the form** (**new**), for a swimming group's own message.
+- **One way in from the top** (**new**, same day, after a review of the pictures). The button by Share was "Log a swim",
+  private, and the report was far below. Where a report can be sent it reads "I swam here" and asks: tell other
+  swimmers, just keep it in my log, or I looked and didn't swim. Nothing is shared unless chosen. After a swim is logged
+  there is a "Tell other swimmers" button, which carries over no note or photo; after a report, "Also keep this swim in
+  my log". The log's stored format is unchanged.
+- **After a report goes, its buttons stay away** until the page is opened again (**new**).
+- **The photo box** also says no child can be recognised (**new**).
+- **The line of what swimmers say follows the five days** (**already decided**, 23 December). In the redesigned page it
+  had ended up after the weather, screens down.
+- The three new ticks need the Worker deployed (no migration). Until then the pages do not offer them.
+- The temperature is still a thermometer's only (**already decided**, 23 December), so how it was measured is known.
+
 ## Reviews on beach pages (23 December 2026)
 
 Ethan, 23 December 2026: "can we have beach reviews too". Every bathing water's page gets the reviews a river or lake

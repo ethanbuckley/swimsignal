@@ -65,3 +65,5 @@ dialog.rv-view { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
 dialog.rv-view::backdrop { background: var(--scrim, rgba(12, 42, 48, .55)); } dialog.rv-view img { display: block; max-width: 100%; max-height: 80dvh; }
 dialog.rv-view .rv-close { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; } .rv-close .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; } dialog.rv-view figure { margin: 0; overflow: hidden; border-radius: var(--radius); background: var(--card); } dialog.rv-view figcaption { padding: 8px 12px; font-size: var(--fs-meta); color: var(--muted); }
 @media print { .td-slot, .td-line, .rv-slot, .rv-rate { display: none; } }
+/* The quick report (31 December 2026): an odd last choice takes the row. */
+.vn-kinds label:last-child:nth-child(odd) { grid-column: 1 / -1; }
