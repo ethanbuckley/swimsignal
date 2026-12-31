@@ -119,6 +119,12 @@ test('a place with no daily forecast is its own answer, never low, and still fol
   assert.deepEqual(M.nextSteps(t, SAT, [s, t]), [], 'nothing to steer away from');
 });
 
+// 31 Dec 2026: Loweswater has no overflow upstream, so no levelScope line; its note sits under "Not covered".
+test('a lake with no daily forecast still says what is known about private sewage there', () => {
+  const t = {...tarn(), location: {mode: 'lake', watercourse: 'Loweswater'}}, d = data([t]);
+  assert.match(M.ledger(t, SAT, d, NOW).find(r => r.key === 'cover').lines.join(' '), /private sewage as a reason Loweswater is not in good condition/);
+});
+
 test('official advice comes first, is kept apart from the level and is never listed as low', () => {
   const adv = spot(['low', 'low', 'low', 'low', 'low'], {id: 'adv', official: NOTICE}), ok = spot(['low', 'low', 'low', 'low', 'low'], {id: 'ok', lat: 53.95}), d = data([adv, ok]);
   const o = M.official(adv), a = M.answer(adv, SAT, d, NOW);
