@@ -9,7 +9,7 @@
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
 let DATA = null, HERO = {}, FIGS = null, PLACES = null, TOWNS = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, RIVER_LIST = null, here = null, hereNote = '', route = null;
-let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
+let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0, weeklyWanted = false;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
 // places, and "Elsewhere" alone ran to 2,854 px. Below 620 px the line upstream is cut after the nearest three, and
@@ -48,7 +48,7 @@ function shutSec(sec) { secOpen.delete(sec.dataset.sec); sec.classList.remove('o
 // then. Printed, every section is whole already.
 function unfold(sec) {
   if (!sec || !sec.classList.contains('open')) return;
-  for (const d of sec.querySelectorAll('.sec-body details')) { if (!d.open) d.open = true; const sm = d.querySelector(':scope > summary'); if (sm) sm.tabIndex = -1; }
+  for (const d of sec.querySelectorAll('.sec-body details:not(.consent)')) { if (!d.open) d.open = true; const sm = d.querySelector(':scope > summary'); if (sm) sm.tabIndex = -1; }
 }
 // An area's waters as drawn (11 December 2026): the places alone on their water share one list after the named groups,
 // so they fill the card rows. Each had a list of its own, one card to a row: at 375 px a column of cards with the
@@ -1578,15 +1578,19 @@ function pushAlertsHtml(push, email) {
   const body = can === 'offline' ? '<p class="meta">Alerts need the offline copy, which is turned off in this browser. <a href="' + (PREVIEW ? classic('#your-data') : '#your-data') + '" data-do="to-data">Turn it back on</a> to use them.</p>'
     : can === 'blocked' ? `<p class="meta" id="alerts-blocked" tabindex="-1">Notifications are blocked for this site in your browser settings, so alerts cannot be turned on. ${esc(unblockHow(w))}${orEmail}</p>`
     : can === 'yes' ? `<p class="alerts-go"><button type="button" class="btn" data-do="alerts"${alertsOn === null ? ' disabled' : ''}>${alertsOn ? 'Turn off alerts' : 'Turn on alerts'}</button></p>`
-      + `<label class="tick"${alertsOn ? '' : ' hidden'}><input type="checkbox" id="alerts-week"${alertsOn && A.weeklyOn() ? ' checked' : ''}><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>`
+      + `<label class="tick"><input type="checkbox" id="alerts-week"${(alertsOn ? A.weeklyOn() : weeklyWanted) ? ' checked' : ''}><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>`
       + (alertsOn && push.watch === true ? myWatchHtml({ pick: A.watching(), beaches: A.waters().length, rivers: push.watch_rivers === true }) : '')
     : can === 'inapp' ? `<p class="meta">Alerts cannot be turned on in the ${esc(w.inApp)} app's browser. Open this page in ${esc(w.own)} (the ${esc(w.inApp)} app's menu has an option for it) and save your places there.${orEmail}</p>`
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
     : can === 'ios' ? (PREVIEW ? '<p class="meta">On iPhone and iPad, alerts work only in the Home Screen app, which opens the current site and keeps its own saved places. <a href="' + classic('saved/') + '">Set them up there</a>.</p>'
-      : `<p class="meta">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
+      : `<p class="alerts-how">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
     : `<p class="meta">This browser cannot show notifications from websites.${email ? ' You can have alerts by email.' : ''}</p>`;
-  return `<details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>${body}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p>`;
+  // The controls, or what to do where there are none, come first, then what is sent, closed. Before alerts are on, one
+  // line above the button says what pressing it sends. Until 31 December 2026 the whole text stood open above the button.
+  const said = `<details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>`;
+  const short = can === 'yes' && !alertsOn ? '<p class="meta alerts-short">Turning this on sends your browser\'s push address and your saved spots to SwimSignal\'s alert service.</p>' : '';
+  return `${short}${body}${said}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p>`;
 }
 // The email sign-up (push/src/email.js, POST email/subscribe): the address and the saved places' ids, nothing kept in
 // this browser. The words are the earlier app's (index.html, alertsCard and bindEmailAlerts). The field's name
@@ -1616,6 +1620,14 @@ async function emailSignUp(f) {
   } catch (err) { say('Could not reach the alert service. Check your connection and try again.'); }
   button.disabled = false;
 }
+// Alerts offered where a place is saved (31 December 2026). Nothing where they are on already or cannot be had.
+async function offerAlerts(into) {
+  const A = window.PVAlerts, can = DATA.push && into ? A.can() : '';
+  if (can !== 'yes' && !(can === 'ios' && !PREVIEW)) return;
+  if (can === 'yes' && await A.isOn().catch(() => false)) return;
+  if (!into.isConnected || into.querySelector('.alerts-offer')) return;
+  into.insertAdjacentHTML('beforeend', ` <button type="button" class="textbtn alerts-offer" data-do="alerts-offer">${can === 'yes' ? 'Get alerts for your saved places' : 'How to get alerts on iPhone'}</button>`);
+}
 const redrawAlerts = () => { const sec = document.getElementById('alerts'); if (!sec) return; const open = [...sec.querySelectorAll('details')].map(d => d.open);
   const typed = (document.getElementById('alert-email') || {}).value || ''; sec.outerHTML = NEXT ? nxSheetOf(alertsHtml(), 'alerts') : alertsHtml();
   document.querySelectorAll('#alerts details').forEach((d, i) => { d.open = !!open[i]; });
@@ -1631,7 +1643,7 @@ async function watchChanged(el) {
 }
 async function alertsToggle() {
   const A = window.PVAlerts, on = !alertsOn; alertsOn = null; alertsSaid = ''; redrawAlerts();
-  try { if (on) await A.turnOn(DATA.push, knownSaved()); else await A.turnOff(DATA.push);
+  try { if (on) await A.turnOn(DATA.push, knownSaved(), weeklyWanted); else await A.turnOff(DATA.push);
     alertsOn = on; alertsSaid = on ? 'Alerts are on for your saved spots.' : 'Alerts are off.'; if (on) countAction('alerts'); }
   catch (e) { alertsOn = !on;
     alertsSaid = e.answer && A.can() === 'blocked' ? '' : e.answer ? notAllowedSaid({ answer: e.answer, again: alertsRefused++ > 0, ...A.where })
@@ -3951,7 +3963,10 @@ app.addEventListener('change', async e => {
     const n = cmpIds.length; say(n < 2 ? 'Choose at least two different places.' : `${n} places side by side.`); return; }
   if (e.target.dataset.watch) { watchChanged(e.target); return; }
   if (e.target.id !== 'alerts-week') return;
-  const box = e.target, want = box.checked; box.disabled = true;
+  const box = e.target, want = box.checked;
+  // Before alerts are on the tick is only a choice, sent when the button is pressed. It asks the browser for nothing.
+  if (!alertsOn) { weeklyWanted = want; return; }
+  box.disabled = true;
   try { await window.PVAlerts.setWeekly(DATA.push, knownSaved(), want); alertsSaid = want ? 'The weekly note is on: Thursday evenings.' : 'The weekly note is off.'; }
   catch (err) { alertsSaid = `Could not change the weekly note: ${err.message}.`; }
   redrawAlerts(); const again = document.getElementById('alerts-week'); if (again) again.focus({ preventScroll: true });
@@ -4049,7 +4064,9 @@ app.addEventListener('click', e => {
     // The next look's own controls (above, "the next look").
     if (act === 'nx-save') { const id = b.dataset.id, cur = shownList(LISTS), on = cur.spots.includes(id), s = spotOf(id);
       const ok = setLists(on ? removeFromList(LISTS, cur.id, id) : addToList(LISTS, cur.id, id)); if (!on) countAction('save', listed(id) ? id : undefined); draw();
-      say(on ? `${s ? s.name : 'That place'} removed from Saved.` : !ok ? 'Saved for this visit only: this browser is not keeping site data.' : `${s ? s.name : 'That place'} saved.`); return; }
+      say(on ? `${s ? s.name : 'That place'} removed from Saved.` : !ok ? 'Saved for this visit only: this browser is not keeping site data.' : `${s ? s.name : 'That place'} saved.`);
+      if (!on && ok) offerAlerts(document.querySelector('#map-card .nx-cacts'));
+      return; }
     if (act === 'water-save') { const { id, name } = b.dataset, did = keepWater(id, name);
       if (did === 'saved') { countAction('save', id); if (window.PVBack) window.PVBack.saved(id); }
       draw();
@@ -4079,7 +4096,10 @@ app.addEventListener('click', e => {
       if (!on) countAction('save', listed(route.id) ? route.id : undefined);
       const t = document.getElementById('tool-said'); if (t) t.textContent = on ? `Removed from ${many ? `“${cur.name}”` : 'your saved places'}.`
         : !ok ? 'Saved for this visit only: this browser is not keeping site data.'
-        : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved${DATA.push && window.PVAlerts.can() === 'yes' ? ', where alerts can be turned on' : ''}.`; return; }
+        : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved.`;
+      if (!on && ok) offerAlerts(t);
+      return; }
+    if (act === 'alerts-offer') { history.pushState(null, '', link({ view: 'saved', day: route.day })); draw({ focus: true }); jump('alerts'); return; }
     if (act === 'up') { upView = b.dataset.up === 'map' ? 'map' : 'line'; draw(); return; }
     if (act === 'map-close') { mapPick = null; draw(); const m = document.querySelector('#home-map .pv-map'); if (m) m.focus({ preventScroll: true }); return; }
     if (act === 'unsave') { const cur = shownList(LISTS), s = spotOf(b.dataset.id); setLists(removeFromList(LISTS, cur.id, b.dataset.id)); draw();
