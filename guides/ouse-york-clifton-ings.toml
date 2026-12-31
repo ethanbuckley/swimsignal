@@ -32,3 +32,18 @@ text = "The University of York's river safety advice to students says never to e
 status = "confirmed"
 source = "https://www.york.ac.uk/students/news/2026/river-safety/"
 source_name = "University of York"
+
+[[photo]]
+file = "geograph-7206015.jpg"
+width = 1024
+height = 683
+topic = "overview"
+caption = "The Ouse at Clifton Short Reach, near our pin, looking upstream in June 2022. The river may look very different today."
+credit = "DS Pugh"
+taken = 2022-06-14
+status = "historical"
+title = "Clifton Short Reach"
+source = "https://www.geograph.org.uk/photo/7206015"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Re-encoded as a JPEG at the same size, 1024 x 683, with all metadata removed."

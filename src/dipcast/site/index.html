@@ -3304,7 +3304,7 @@ function actGo(d, iso) {
   const after = daily(d) ? d.days.slice(0, 5).filter(x => x.date > shown && hasData(x) && ORDER[risk(d, x).level] !== undefined
     && rank(risk(d, x).level) < Math.min(mine, rank('high'))) : [];
   const day = after.find(x => risk(d, x).level === 'low') || after[0];
-  return day ? `<a class="btn primary" href="#day=${day.date}" data-act-day="${day.date}">${cap(risk(d, day).level)} risk ${dayWord(day.date)}</a>` : ''; }
+  return day ? `<a class="btn primary" href="#day=${day.date}" data-act-day="${day.date}">${cap(risk(d, day).level)} sewage risk ${dayWord(day.date)}</a>` : ''; }
 // The live status's counts (levels.js, liveLine) at the foot of the five days, where they say how much of the week the
 // feeds can see. Over the level they put a grey sentence before the answer (Medway at Tonbridge, 31 Oct 2026). "Live
 // sewage spill status unavailable" stays over the level (answerWords), since it makes the level the modelled forecast.
