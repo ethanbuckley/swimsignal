@@ -920,6 +920,8 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     weather = coast_hours.weather(site["id"]) if hours else ""
     top, mark, under = grid.partition('<section class="bq" ')
     grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
+    if hours:   # a beach's name, its picture and the day's figures first (bold_top)
+        hours, head = bold_top(hours, head), []
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
                               "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
 
@@ -958,6 +960,18 @@ def _stuck(s: dict) -> str:
         return ""
     who = "One has" if k == 1 else f"{k} have"
     return f' {who} read that way for over {coastal_spills.LONG_D} days, so {"its monitor" if k == 1 else "their monitors"} may be faulty.'
+
+
+def bold_top(hours: str, head: list[str]) -> str:
+    """A beach's opening and its waves section as one block: the name and its lines, the satellite picture, then the
+    day's figures. On a wide screen the picture stands beside the words. The picture stays inside the section, where
+    the section's script draws on it."""
+    figure = re.search(r'<figure class="co-pic">.*?</figure>', hours, re.DOTALL)
+    pic = figure.group(0) if figure else ""
+    hours = hours.replace(pic, "", 1) if pic else hours
+    top = '<div class="bh-head">\n' + "\n".join(head) + "\n</div>\n" + pic + "\n"
+    hours = hours.replace('<div class="co-top">', top + '<div class="co-top">', 1)
+    return hours.replace('<section class="co"', f'<section class="co bh{"" if pic else " bh-nopic"}"', 1)
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
