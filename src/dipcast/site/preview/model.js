@@ -451,6 +451,7 @@ function setFrom(s, iso) {
     : r.by === 'water' ? 'The level is set by the E. coli estimate, a model of the river and not a count.'
     : r.by === 'sample' ? 'The level is set by a recent Environment Agency sample over 900 E. coli per 100 ml.'
     : r.by === 'algae' ? "The level is set by algae at the Environment Agency's last check."
+    : r.now && r.old ? `The level is set by ${nowBecause(s, r)}. ${oldSpills(s.now).stopped}. It is not a test of the water.`
     : r.now ? `The level is set by ${nowBecause(s, r)}, from the overflows' live readings. It is not a test of the water.`
     : 'Worked out from the rain and the storm overflows upstream, not from a test of the water.';
 }
@@ -533,13 +534,14 @@ function ledger(s, iso, data, nowMs) {
   const cover = liveCover(s), n = s.now || {}, gaps = [];
   if (cover) {
     const rest = cover.total - cover.mon, k = Math.min(cover.mon, n.discharging_upstream || 0), at = pollAt(data);
-    const value = cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'The one overflow reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
+    const value = oldSpills(n) ? 'A feed has stopped updating' : cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'The one overflow reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
     const lines = [];
     if (cover.kind === 'none') lines.push(`${cover.total === 1 ? 'The overflow upstream does not report live' : `None of the ${cover.total} overflows upstream reports live`}, so a spill would not be seen. The level is modelled from rain and past spills.`);
+    else if (oldSpills(n)) lines.push(`${oldSpillWords(oldSpills(n))}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
     else lines.push(`${k ? `${k} spilling` : cover.total === 1 ? 'Not spilling' : 'None spilling'} at the last poll${at ? ` (${at})` : ''}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
     if (!isToday) lines.push(laterFrom(s, iso, data));
     if (n.aged && n.aged.length) lines.push(`${list(n.aged)}'s feed is over six hours old, so its readings are not counted as current.`);
-    rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' ? 'lv-ink' : 'lv-gap', lines });
+    rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' && !oldSpills(n) ? 'lv-ink' : 'lv-gap', lines });
   }
   if (walesWords(s)) gaps.push(walesWords(s));
   if (tooFarSaid(s)) gaps.push(tooFarSaid(s));
@@ -724,7 +726,7 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
     return { kind: 'overflow', id: String(c.site_id ?? ''), km: alongKm(c), kmSaid: kmSaid(alongKm(c)), name: nm.plain, own: nm.own, company: companyName(c.company), into: other ? nameCase(other) : '',
       // Fails closed on the feed's time, as the map does (mapMark, statusNow): a place page never says "not discharging"
       // without a current one. No end beside a spill still given as running, and none after now.
-      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
+      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c) || (c.status === 1 && c.data_state === 'stale'),
       long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: !noEndSaid(c, nowMs) && endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
       spills: isNil(c.lta_spills) ? null : c.lta_spills, hours: isNil(c.spill_hours) ? null : c.spill_hours, weight: isNil(c.weight) ? null : c.weight,
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
@@ -1271,9 +1273,11 @@ function overflowFact(s, data, nowMs) {
   const k = Math.min(c.mon, n.discharging_upstream || 0), rest = c.total - c.mon, recent = Number.isInteger(n.recent_upstream) ? n.recent_upstream : 0;
   // Under partial coverage a quiet count is never said as "none": only the reporting monitors indicate no spill, and
   // the overflows that do not report could be spilling unseen (Ethan's review of PR 1009, 15 December 2026).
-  const v = c.kind === 'none' ? 'Live status unavailable' : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
+  const o = oldSpills(n);
+  const v = c.kind === 'none' ? 'Live status unavailable' : o ? `${o.k} spilling at the last update` : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
   const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
     : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
+  if (o) notes.unshift(`${oldSpillWords(o)}.`);
   if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
   if (lostWords(s)) notes.push(lostWords(s));
   const t = feedTimes(s, nowMs), polled = polledMs(data);
@@ -1351,7 +1355,7 @@ function briefing(s, data, nowMs) {
 // added on 22 December 2026: a note kept before then has neither, and is not compared on them.
 function briefNote(s, data, nowMs) {
   const n = s.now || {}, c = liveCover(s), rs = s.river_state, wt = waterTemp(s, today(), nowMs);
-  const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
+  const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream)) && !oldSpills(n);
   const cl = s.classification, o = eaTodayBrief({ official: s.official });   // not local advice: it stands all year
   return { id: s.id, day: today(), at: nowMs, forecast: String(data.generated_at),
     days: daily(s) ? dayRows(s).map(r => ({ date: r.date, level: r.level || null })) : [],

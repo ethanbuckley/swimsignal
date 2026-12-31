@@ -437,6 +437,8 @@ const Organisers = (() => {
   function orgNow(now, total) {
     const mon = Math.min(total, now.monitored_upstream ?? total), k = Math.min(mon, now.discharging_upstream || 0), off = total - mon;
     if (!mon) return `None of the ${total} report live, so whether they are spilling is not known.`;
+    const f = now.old_spills || [], old = f.reduce((a, x) => a + x.overflows, 0);
+    if (old) return `${f.map(x => x.company).join(' and ')}'s live feed has stopped updating: ${old} of the ${total} ${old === 1 ? 'was' : 'were'} discharging at its last update, and whether ${old === 1 ? 'it is' : 'they are'} now is not known.`;
     return `${k ? `<b>${k}</b> of the ${mon} that report live ${k === 1 ? 'was' : 'were'} discharging` : `None of the ${mon} that report live was discharging`}`
       + `${off ? `; ${off} ${off === 1 ? 'gives' : 'give'} no live reading, so could be spilling unseen` : ''}. A spill's water takes hours to days to arrive, so look again the evening before and on the morning.`;
   }

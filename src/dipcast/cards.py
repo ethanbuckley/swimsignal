@@ -330,7 +330,8 @@ def storm_rows(spots: list[dict], generated_at: str) -> list[StormRow]:
     rows = []
     for s in spots:
         n = s.get("now") or {}
-        k = n.get("discharging_upstream") or 0
+        # A discharge from a feed that has stopped is not "discharging now" (forecast.live_counts, old_spills).
+        k = (n.get("discharging_upstream") or 0) - sum(f["overflows"] for f in n.get("old_spills") or [])
         if s.get("error") or k <= 0:
             continue
         mon = n.get("monitored_upstream")
