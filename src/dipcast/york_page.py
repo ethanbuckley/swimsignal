@@ -169,23 +169,34 @@ def read_saved(path: Path, now: datetime | None = None, ask=_ask) -> dict:
 
 
 def fill_level(results: list[dict], path: Path, read=read_saved, now: datetime | None = None) -> None:
-    """Give York's Ouse spots the Viking Recorder's reading where the build's own gauge lookup gave them none: the
-    lookup waits only four seconds, and a place new to it has no earlier answer to fall back on (31 December 2026)."""
+    """Give York's Ouse spots the Viking Recorder's reading where the build's own gauge lookup gave them none, or gave
+    a level without the gauge's usual range (the pages then say "No reading"). The lookup waits only four seconds, and
+    a place new to it has no earlier answer to fall back on (31 December 2026)."""
     from dipcast.ingest.flows import RiverState, reading_fields
 
-    wanting = [r for r in results if r.get("id") in KM_TO_VIKING and not r.get("river_state")]
+    def wants(state: dict | None) -> bool:
+        return not state or (state.get("rloi") == CITY[2] and state.get("typical_high_m") is None
+                             and state.get("level_m") is not None)
+
+    wanting = [r for r in results if r.get("id") in KM_TO_VIKING and wants(r.get("river_state"))]
     if not wanting:
         return
-    got = read(path).get(CITY[0])
-    if not got:
-        return
-    at, level = got["readings"][-1]
-    st = RiverState(station="Viking Recorder", river="River Ouse", lat=53.958791, lon=-1.085536, level_m=level,
-                    typical_low=got["scale"].get("typicalRangeLow"), typical_high=got["scale"].get("typicalRangeHigh"),
-                    observed_at=at, rloi=CITY[2], measure=CITY[1], record_low=-0.082, record_high=5.4)
+    got = read(path).get(CITY[0]) or {"readings": [], "scale": {}}
+    scale = got["scale"]
     for spot in wanting:
-        spot["river_state"] = {**reading_fields(st, now or datetime.now(UTC)), "rloi": st.rloi, "measure": st.measure,
-                               "record_low_m": st.record_low, "record_high_m": st.record_high,
+        old = spot.get("river_state")
+        if old:
+            at, level = old["observed_at"], old["level_m"]
+        elif got["readings"]:
+            at, level = got["readings"][-1]
+        else:
+            continue
+        st = RiverState(station="Viking Recorder", river="River Ouse", lat=53.958791, lon=-1.085536, level_m=level,
+                        typical_low=scale.get("typicalRangeLow", 0.045),   # the Agency's figures on 31 December 2026
+                        typical_high=scale.get("typicalRangeHigh", 1.9), observed_at=at, rloi=CITY[2],
+                        measure=CITY[1], record_low=-0.082, record_high=5.4)
+        spot["river_state"] = {**(old or {}), **reading_fields(st, now or datetime.now(UTC)), "rloi": st.rloi,
+                               "measure": st.measure, "record_low_m": st.record_low, "record_high_m": st.record_high,
                                "distance_km": KM_TO_VIKING[spot["id"]], "station_lat": st.lat, "station_lon": st.lon,
                                "same_river": True}
 
