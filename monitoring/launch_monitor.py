@@ -197,6 +197,37 @@ def check_live_status(site, at):
     return [f"the forecast uses live readings at only {got['known']} of {got['live']} overflows that report them"]
 
 
+# Each company's usual share of overflows with a live feed whose readings the forecast uses, measured on 31 December
+# 2026 and on the forecast log of the week before. One company is a few per cent of the total, so check_live_status
+# cannot see it lose all of them.
+STATUS_NORMAL = {"Anglian Water": 0.95, "Northumbrian Water": 0.93, "Severn Trent Water": 0.98, "South West Water": 0.98,
+                 "Southern Water": 0.97, "Thames Water": 0.95, "United Utilities": 0.95, "Wessex Water": 0.97,
+                 "Yorkshire Water": 0.95}
+STATUS_OF_NORMAL = 0.75   # alert under three quarters of the company's usual share
+STALE_GRACE_H = 12        # a feed stale for under this has mostly caught up by the next build
+
+
+def check_company_status(company):
+    """One company's live readings have dropped out of the forecast, because its feed stopped or had a gap over 8
+    hours. A check per company, so that one open alert cannot hide another company's."""
+    def check(site, at):
+        data = site.json("data/spots.json")
+        if company not in (data.get("live_status") or {}).get("companies", []):
+            return []
+        got = ((data["build"].get("live_status") or {}).get("companies") or {}).get(company)
+        if got is None or not got["total"]:
+            return None
+        share, age = got["known"] / got["total"], got.get("feed_age_h")
+        if share >= STATUS_OF_NORMAL * STATUS_NORMAL[company]:
+            return []
+        if age is not None and 6 < age <= STALE_GRACE_H:
+            return None     # neither a fault yet nor a recovery
+        why = f": its feed last updated {age:.0f} hours ago" if age is not None and age > 6 else ""
+        return [f"the forecast uses {company}'s live readings at only {got['known']} of {got['total']} overflows "
+                f"(usually about {STATUS_NORMAL[company]:.0%}){why}"]
+    return check
+
+
 def check_warnings(site, at, approved=None):
     """Every approved official notice must be in the forecast data and on the place's page."""
     approved = approved if approved is not None else json.loads(APPROVED.read_text())["approvals"]
@@ -422,6 +453,7 @@ def check_links(site, at):
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
           "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
+          **{f"live status: {c}": check_company_status(c) for c in STATUS_NORMAL},
           "official warnings": check_warnings,
           "beach waves": check_beach,
           "data: sea temperature": check_sea_temperature, "data: Irish EPA": check_ireland,
