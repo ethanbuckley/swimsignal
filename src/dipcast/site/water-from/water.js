@@ -130,7 +130,7 @@ function render(doc) {
     <ul class="story">
       ${rain === null ? '' : `<li>The ${s.rain.length} rain gauges in and beside this area caught <b>${num(Math.min(...totals))} to ${num(Math.max(...totals))} mm</b> in ${s.hours / 24} days. If they are typical of the whole area, about <b>${num(water)} million tonnes</b> of water fell on it.</li>`}
       <li>The river at ${esc(g.name)} went from <b>${lo.toFixed(2)} m to ${hi.toFixed(2)} m</b>${g.high !== null && hi > g.high ? `, above the top of its usual range (${g.high.toFixed(2)} m)` : ''}.</li>
-      <li><b>${c.spilled} of the ${c.known} overflows</b> with a usable record reported a spill.${c.all > c.known ? ` The other ${c.all - c.known} sent no usable record, which does not mean they were quiet.` : ''}</li>
+      <li><b>${c.spilled} of the ${c.known} overflows</b> with a usable record reported a spill.${c.all > c.known ? ` ${c.all - c.known} more sent no usable record, which does not mean they were quiet.` : ''}</li>
     </ul>
     <h2>The ones that run longest</h2>
     <p class="note">Hours each overflow above you discharged in 2025, from the water company's yearly return. A long total is not a measure of how much reached your spot.</p>
