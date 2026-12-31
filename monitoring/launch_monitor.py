@@ -37,6 +37,9 @@ PLACES = ["bw-uke4100-08901", "rydal-water", "bw-ukj2310-11945", "scot-lomond-ro
 BEACH = "ukj2100-15000"  # Hove
 MIN_LISTED = 140       # places with a forecast: 142 on 22 December
 MAX_AGE_H = 6          # forecast, overflow poll and alerts file: builds normally run at least every 3 hours
+# The overflow feeds are read when the site builds, at most about 3.25 hours apart from 5 to 31 December 2026. A gap over
+# 8 hours stops the forecast using live readings for a week (model.live_status.MAX_GAP_H), so warn with time to act.
+POLL_MAX_AGE_H = 4.5
 MIN_STATUS_SHARE = 0.6  # live overflows whose readings the forecast can use: about 0.89 from 12 to 22 December
 APPROVED = pathlib.Path(__file__).resolve().parents[1] / "data" / "advisories" / "approved.json"
 
@@ -162,9 +165,6 @@ def check_feeds(site, at):
     build = site.json("data/spots.json")["build"]
     feeds = build["live_feeds"]
     out = []
-    h = age_h(feeds["polled_at"], at)
-    if h > MAX_AGE_H:
-        out.append(f"overflow feeds were last read {h:.1f} hours ago (limit {MAX_AGE_H})")
     down, short = feeds.get("down") or [], feeds.get("short") or {}
     if not in_launch_week(at):
         # About 1 build in 15 has one company's feed empty or short, and the next build is usually whole again.
@@ -179,6 +179,15 @@ def check_feeds(site, at):
     if build.get("river_levels_stale", 0) > 20:
         out.append(f"{build['river_levels_stale']} river gauges are stale")
     return out
+
+
+def check_polls(site, at):
+    """An alert of its own, so that an open "overflow feeds" alert about one company cannot hide it."""
+    h = age_h(site.json("data/spots.json")["build"]["live_feeds"]["polled_at"], at)
+    if h <= POLL_MAX_AGE_H:
+        return []
+    return [f"overflow feeds were last read {h:.1f} hours ago (limit {POLL_MAX_AGE_H}). After 8 hours the forecast "
+            "stops using live readings for a week. To act: Actions, \"Build and publish site\", Run workflow"]
 
 
 def check_live_status(site, at):
@@ -452,7 +461,7 @@ def check_links(site, at):
 
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
-          "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
+          "forecast age": check_forecast, "overflow feeds": check_feeds, "overflow polls": check_polls, "live status": check_live_status,
           **{f"live status: {c}": check_company_status(c) for c in STATUS_NORMAL},
           "official warnings": check_warnings,
           "beach waves": check_beach,
