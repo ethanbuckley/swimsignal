@@ -148,8 +148,8 @@ test('the answer puts the line under where the week goes, for today and for a pi
 // Added 11 Oct 2026: nothing near "Low risk" said that runoff, wildlife, bathers and a lake's wind are not counted.
 const COUNTS = 'This forecast counts sewage from the monitored storm overflows upstream, and the rain that makes them spill.';
 // 11 Oct 2026: treated sewage from sewage works added, a source of its own that neither counted.
-const NOT_COUNTED = 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers.';
-const AVERAGE = 'It counts treated sewage from sewage works, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.';
+const NOT_COUNTED = 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers. Nor does it count private sewage, from septic tanks and small treatment plants.';
+const AVERAGE = 'It counts treated sewage from sewage works, private sewage, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.';
 const WIND = 'In a lake, the wind decides where river water goes. The forecast does not use wind.';
 test('the answer says what the level counts: the overflows and their rain, not runoff, wildlife, bathers or a lake\'s wind', () => {
   const river = week(['low', 'low', 'low', 'low', 'low']);
@@ -178,6 +178,16 @@ test('the answer says what the level counts: the overflows and their rain, not r
     for (const s of t.split(/(?<=\.) /)) assert.ok(s.split(' ').length <= 25, s);
   }
 });
+// 31 Dec 2026: private sewage is named at every spot, and Windermere and Grasmere say what a public source says there.
+test('the lakes a public source names for private sewage say so, and no other spot does', () => {
+  const at = watercourse => L.levelScope(week(['low', 'low', 'low', 'low', 'low'], {kind: 'lake', location: {mode: 'lake', watercourse}}));
+  assert.match(at('Windermere (N Basin)'), /north basin's phosphorus.*10 to 13%.*5 to 9%.*not bacteria\.$/);
+  assert.match(at('Windermere (S Basin)'), /south basin's phosphorus.*10 to 14%.*6 to 10%/);
+  assert.match(at('Grasmere'), /Grasmere are not on mains sewers/);
+  for (const w of ['Rydal Water', 'Coniston Water', undefined]) assert.doesNotMatch(at(w), /Windermere|Grasmere|phosphorus/);
+  for (const w of ['Windermere (N Basin)', 'Grasmere']) for (const s of at(w).split(/(?<=\.) /)) assert.ok(s.split(' ').length <= 25, s);
+});
+
 test('the scope line follows a picked day, and sits once, under the five days', () => {
   const ctx = pageContext(PAGE, {DATA: {generated_at: '2026-09-30T08:00:00+01:00'}});
   const words = (d, iso = null) => vm.runInContext('answerAfter', ctx)(d, iso);
