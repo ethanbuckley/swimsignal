@@ -3366,11 +3366,14 @@ function pnAnswer(s, day) {
     : st.kind === 'day' ? `<a class="btn${primary ? ' primary' : ''}" href="${link({ id: s.id, day: st.date })}" data-day="${st.date}">${esc(st.label)}</a>`
     : st.nearest ? `<p class="act-none">${esc(st.label)}. Nearest at lower risk: <a href="${link({ id: st.nearest.id, day })}">${esc(st.nearest.name)}</a>, ${esc(st.nearest.said)}.</p>`
     : `<p class="act-none">${esc(st.label)}.</p>`;
-  const why = a.why.length ? nxWhy(s, day) : '';
+  // The reason as a whole sentence: "Recent sewage spills." alone under the level read as a heading that had lost its page.
+  const why = a.why.length ? nxWhy(s, day).replace(/^Recent sewage spills\./, 'Sewage has spilled upstream recently.') : '';
   // Folded: only the other reasons and when it clears. What the review of 20 December 2026 found material stays in
   // view: the lead (live status not known, in pnLevel), "modelled, not from live readings", the whole action at every
   // level, that official advice is separate, and the notes (other risks, Wales, trials).
   const more = [...a.why.slice(1), a.clears].filter(Boolean);
+  // The fold is named for what is in it.
+  const moreLabel = !a.clears ? 'Other reasons for this level' : more.length > 1 ? 'Other reasons, and the spill water' : 'About the spill water';
   const unchecked = a.unchecked ? `<p class="unchecked">${esc(a.unchecked.text)} ${a.unchecked.link ? `<a href="${esc(a.unchecked.link)}">${esc(a.unchecked.words)}</a>.` : ''}</p>` : '';
   return `<div class="answer w-say">
     ${a.modelled ? `<p class="why">${esc(a.modelled)}</p>` : ''}
@@ -3381,7 +3384,7 @@ function pnAnswer(s, day) {
       : a.act ? `<p class="act-plain">${esc(a.act)}</p>` : ''}
     ${unchecked}
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
-    ${more.length ? `<details class="pn-more"><summary>More about this level</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
+    ${more.length ? `<details class="pn-more"><summary>${moreLabel}</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
     <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
     ${s.unlisted ? '' : `<nav class="pn-layers" aria-label="Further down this page"><a href="#hourly" data-do="jump" data-to="hourly">Hour by hour</a>${reviewsPart(s, day) ? '<a href="#swimmers" data-do="jump" data-to="swimmers">Reviews</a>' : ''}<a href="#pn-detail" data-do="jump" data-to="pn-detail">The detail</a></nav>`}</div>`;
 }
