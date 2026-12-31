@@ -11375,3 +11375,15 @@ Refinements from a page-by-page look. None adds a feature, and no level, advice 
 - **Venue pages** (**new**): a tile about an age under which something applies is headed "Children", not "Age". Bray Lake's
   swim tile says the 250 m is unaided.
 - **Search and Plan** (**new**): a river found is a two-line row, as a place is; Plan's area counts stay on the right.
+
+## What a newcomer could not answer (31 December 2026)
+
+Walked through in WebKit at phone size. Two answers were missing from the first screen.
+
+- A place's level set by the rating, the E. coli estimate, a sample or algae now says so beside it ("High risk rated
+  poor"), as a spill level says "from sewage spills". The reason's sentence stays below the five days.
+- Plan's first suggestion can be a high-risk place, when nothing low is within reach. It now says so above the card,
+  with the first day that has a low-risk place within reach, the nearest low-risk place on the day picked, and a button
+  to look that far (`nxNoLow`). Places under advice, closed or barred to the craft are never counted.
+- A place's page links "What the levels mean" (About). An iPhone's Saved page says alerts need the Home Screen app.
+
