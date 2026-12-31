@@ -11218,3 +11218,9 @@ Seen and left: Choose where to swim opens on a phone with Devon and Cornwall und
 measured can show a different estimate in the five days (Windermere).
 
 Not checked: Safari, a real phone, a screen reader.
+
+## A page not saved for offline says so (31 December 2026, new)
+
+Offline, a page the device had not kept was answered with Home: the address said beaches and the screen said Home. It now
+says "This page is not saved on this device", with links to Home and Saved places and a button to try again. Home, Plan,
+Saved and listed places still draw from the saved copy, as before.
