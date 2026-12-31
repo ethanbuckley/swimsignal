@@ -143,3 +143,9 @@ These files are not under this repository's MIT licence.
   Pixabay Content License. That licence does not allow the photos to be passed on by themselves.
 - `img/bg-ripples`: Ethan Buckley's photo. All rights reserved.
 - `newsreader*.woff2`: SIL Open Font License, `newsreader-LICENSE.txt`.
+
+## guides/place-photos/ is other people's photographs
+
+Each picture there is from Wikimedia Commons under the Creative Commons licence named in the place's entry in
+data/raw/venues.json or data/raw/swim_places.json, with the photographer's name and the source page. Each is a resized
+copy. The page that shows it gives the same credit and licence link.

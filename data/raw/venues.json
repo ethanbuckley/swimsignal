@@ -1169,6 +1169,216 @@
      "Adults only."
     ]
    ]
+  },
+  {
+   "id": "venue-debdale",
+   "name": "Debdale Outdoor Centre",
+   "town": "Gorton, Manchester",
+   "country": "England",
+   "postcode": "M18 7LJ",
+   "lat": 53.4615,
+   "lon": -2.1587,
+   "url": "https://www.better.org.uk/leisure-centre/manchester/debdale-outdoor-centre/debdale-ows",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Sundays",
+     "10am to noon, in one-hour slots. Winter times not given."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Book before you go."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat. Both compulsory."
+    ],
+    [
+     "Age",
+     "16+",
+     "Confident swimmers only."
+    ]
+   ],
+   "photo": {
+    "file": "venue-debdale.jpg",
+    "w": 960,
+    "h": 532,
+    "credit": "Peter McDermott",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gorton_Lower_Reservoir_-_geograph.org.uk_-_6803943.jpg",
+    "taken": "2021-04-11"
+   }
+  },
+  {
+   "id": "venue-pinkston",
+   "name": "Pinkston Watersports",
+   "town": "Port Dundas, Glasgow",
+   "country": "Scotland",
+   "postcode": "G4 9XP",
+   "lat": 55.8727,
+   "lon": -4.2486,
+   "url": "https://pinkston.co.uk/swim-session-1-hour/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Four days a week",
+     "Monday, Wednesday, Saturday and Sunday. Fewer sessions in winter."
+    ],
+    [
+     "Booking",
+     "Online",
+     "One-hour sessions."
+    ],
+    [
+     "Swimming",
+     "Not coached",
+     "Be confident in water. No buoyancy aids."
+    ],
+    [
+     "Age",
+     "12+",
+     "12 to 16 with an adult at the waterside."
+    ]
+   ],
+   "photo": {
+    "file": "venue-pinkston.jpg",
+    "w": 960,
+    "h": 669,
+    "credit": "Richard Sutcliffe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pinkston_Water_Sports_-_geograph.org.uk_-_6549884.jpg",
+    "taken": "2020-07-24"
+   }
+  },
+  {
+   "id": "venue-lets-go-hydro",
+   "name": "Let's Go Hydro",
+   "town": "Carryduff, Belfast",
+   "country": "Northern Ireland",
+   "postcode": "BT8 8GB",
+   "lat": 54.5262,
+   "lon": -5.895,
+   "url": "https://letsgohydro.com/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Back in 2027",
+     "The 2026 season is over. No dates given yet."
+    ],
+    [
+     "Booking",
+     "Online",
+     "60-minute sessions. Arrive 30 minutes early."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "With a tow float or buoyancy aid."
+    ],
+    [
+     "Age",
+     "16+",
+     "16 and 17-year-olds with an adult."
+    ]
+   ],
+   "photo": {
+    "file": "venue-lets-go-hydro.jpg",
+    "w": 960,
+    "h": 458,
+    "credit": "Eric Jones",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_sports_facilities_at_Knockbrackan_Reservoir_-_geograph.org.uk_-_5828870.jpg",
+    "taken": "2018-06-29"
+   }
+  },
+  {
+   "id": "venue-sywell-reservoir",
+   "name": "Sywell Reservoir",
+   "town": "Sywell Country Park, Northampton",
+   "country": "England",
+   "postcode": "NN6 0QX",
+   "lat": 52.27695,
+   "lon": -0.77904,
+   "url": "https://www.sywellopenwater.co.uk/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "From April 2027",
+     "In 2026 swims stopped early because the water was low."
+    ],
+    [
+     "Booking",
+     "Online",
+     "See the club's booking page."
+    ],
+    [
+     "Swimming",
+     "600 m course",
+     "With safety cover, when there is enough water."
+    ]
+   ],
+   "photo": {
+    "file": "venue-sywell-reservoir.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Philip Jeffrey",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sywell_Reservoir_-_geograph.org.uk_-_6361859.jpg",
+    "taken": "2020-01-05"
+   }
+  },
+  {
+   "id": "venue-bewl-water",
+   "name": "Bewl Water",
+   "town": "Lamberhurst, Kent",
+   "country": "England",
+   "postcode": "TN3 8JH",
+   "lat": 51.07897,
+   "lon": 0.39112,
+   "url": "https://www.bewlwater.co.uk/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Back in 2027",
+     "Session times not out yet. No New Year's Day swim in 2027."
+    ],
+    [
+     "Kit",
+     "Hat and float",
+     "Both compulsory. A wetsuit below 16°C."
+    ],
+    [
+     "Age",
+     "14+",
+     "Under-18s with an adult in the water."
+    ],
+    [
+     "Booking",
+     "Newsletter",
+     "Times are announced there."
+    ]
+   ],
+   "photo": {
+    "file": "venue-bewl-water.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Peter Jeffery",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_Sports,_Bewl_Water_-_geograph.org.uk_-_7782680.jpg",
+    "taken": "2024-05-18"
+   }
   }
  ]
 }

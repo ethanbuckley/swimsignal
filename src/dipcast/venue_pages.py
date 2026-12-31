@@ -57,7 +57,13 @@ STYLE = """<style>
   .vt-say { margin:0; font-size:var(--fs-note); line-height:1.4; color:var(--muted); }
   .vt-fig a { color:var(--link); }
   .vt-foot { font-size:var(--fs-meta); color:var(--muted); max-width:720px; }
+  .vt-photo { margin:0 0 16px; max-width:720px; }
+  .vt-photo img { display:block; width:100%; height:auto; max-height:360px; object-fit:cover; border-radius:18px; }
+  .vt-photo figcaption { margin-top:6px; font-size:var(--fs-meta); color:var(--muted); }
+  .vt-photo a { color:inherit; }
 </style>"""
+
+PHOTOS = Path(__file__).resolve().parents[2] / "guides" / "place-photos"   # one picture a venue or free place may carry, with its credit
 
 
 def _tile(name: str, figure: str, say: str, key: str = "", wide: bool = False) -> str:
@@ -66,6 +72,18 @@ def _tile(name: str, figure: str, say: str, key: str = "", wide: bool = False) -
             f'stroke-linejoin="round" aria-hidden="true">{ICONS[key or name]}</svg>')
     return (f'<div class="vt{" wide" if wide else ""}"><p class="vt-name">{icon}{escape(name)}</p>'
             f'<p class="vt-fig">{figure}</p>' + (f'<p class="vt-say">{say}</p>' if say else "") + '</div>')
+
+
+def figure(v: dict) -> str:
+    """The place's photo with the credit its licence asks for, or nothing. The build copies the file beside the page."""
+    p = v.get("photo")
+    if not p:
+        return ""
+    taken = f', {p["taken"][:4]}' if p.get("taken", "")[:4].isdigit() else ""
+    return (f'<figure class="vt-photo"><img src="{water_pages.FOLDER}/{escape(v["id"], quote=True)}/photo.jpg" '
+            f'width="{int(p["w"])}" height="{int(p["h"])}" alt="{escape(v["name"], quote=True)}">'
+            f'<figcaption>Photo: <a href="{escape(p["source"], quote=True)}">{escape(p["credit"])}</a>{taken}, '
+            f'<a href="{escape(p["licence_url"], quote=True)}">{escape(p["licence"])}</a>. Resized.</figcaption></figure>')
 
 
 def body(v: dict, near: dict | None) -> str:
@@ -86,6 +104,7 @@ def body(v: dict, near: dict | None) -> str:
         f'<h1>{escape(v["name"])}</h1>',
         f'<p class="vt-sub">Paid swimming venue · {escape(v["town"])}</p>',
         f'<p class="vt-acts"><a class="go" href="{url}">Book or check times</a>{on_map}</p>',
+        figure(v),
         f'<div class="vt-grid">{facts}</div>',
         f'<div class="vt-grid">{"".join(rest)}</div>',
         f'<p class="vt-foot">From <a href="{url}">{escape(host)}</a>, read {day}. Check there before you travel.{where}</p>',
