@@ -20,6 +20,7 @@ def test_on_writes_the_page_with_ranges_for_rivers_only(tmp_path, monkeypatch):
     assert build_site.write_warmup(tmp_path, results, root="https://example.test/") == ["warm-up/"]
     page = (tmp_path / "warm-up" / "index.html").read_text()
     assert "When will my water warm up?" in page and "Beaches are not covered" in page
+    assert "../spot/${p.id}/`" in page   # a place page is a folder: spot/<id>.html is not there
     assert '"where":"\\u003c/script>"' in page
     data = json.loads(warmup_page.DATA.read_text())
     assert data["allowed"]["lake"] == [] and data["allowed"]["river"]
