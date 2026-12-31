@@ -42,7 +42,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 from shapely.geometry import Point
 
-from dipcast import config, river_passport
+from dipcast import config, river_passport, york_page
 from dipcast.network.rivers import RiverNetwork, bng_to_lonlat, lonlat_to_bng
 from dipcast.overflow_names import overflow_names
 
@@ -1015,6 +1015,11 @@ def short_label(s: str, n: int = 40) -> str:
 UNKNOWN_END = "Where it flows next is not in the map data"
 
 
+# A downstream channel the map names for a place rather than a river. The Ouse and the Trent meet at Trent Falls and
+# become the Humber, so "joins the Trent Falls" is wrong.
+MOUTH_SAID = {"Trent Falls": "Trent at Trent Falls"}
+
+
 def end_said(stem: Stem) -> str:
     if stem.end_kind == "unknown":
         return UNKNOWN_END
@@ -1022,7 +1027,7 @@ def end_said(stem: Stem) -> str:
         return "Reaches the sea"
     if not stem.into:
         return "Below here the map data gives the channel no name"
-    return f"Meets the {stem.into}" if stem.end_kind == "meets" else f"Then {stem.into}"
+    return f"Meets the {MOUTH_SAID.get(stem.into, stem.into)}" if stem.end_kind == "meets" else f"Then {stem.into}"
 
 
 PLACE_CHAR_W = 7.0   # a place name's width per character, in drawing units (Figtree 700 at 15 px measures about 6.7)
@@ -1209,7 +1214,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     end = end_said(stem)
     # "49 km long, joins the River Mersey": until 20 December 2026 "49 km from the top to the River Mersey", which read
     # as a distance to somewhere rather than the river's length.
-    into = (f", joins the {e(stem.into)}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
+    into = (f", joins the {e(MOUTH_SAID.get(stem.into, stem.into))}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
             else f", then {e(stem.into)}" if stem.into else "")
     tiles = [
         ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
@@ -1261,6 +1266,33 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     head = stem.title or stem.name
     title = page_title(head)
     desc = description(stem, joins, n_dis, n_rec, as_of, bool(along))
+    dateline = (f'{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · '
+                f'updated {e(as_of)}')
+    intro = (f'{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow '
+             f'on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water '
+             f"may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}")
+    if stem.slug == york_page.OUSE:   # York's opens with the river itself; what the page counts follows in one row
+        place = next((p for p in places if p["id"] == york_page.SPOT), None)
+        opening = (york_page.river_section(stem.slug, place, day_bar, day_word)
+                   + '<section class="rv"><h2>Sewage overflows on the Ouse</h2>'
+                   + york_page.overflow_stats([(str(n_dis), "spilling now"), (str(n_rec), "more in the last 48 hours"),
+                                               (str(len(joins)), "overflows in all")])
+                   + f'<details class="more"><summary>What this counts</summary><p>{intro} {n_none} have no current reading.</p>'
+                   f'<p>{dateline}</p></details></section>')
+    else:
+        opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n<p>{intro}</p>\n</div></div>\n'
+                   f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug)}')
+    play_note = (f'<p class="rl-note">{e(NOTICE)} It moves down at the forecast\'s one speed for every river, '
+                 f'{config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>')
+    spills_section = f'<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>'
+    places_section = f'<section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>'
+    if stem.slug == york_page.OUSE:   # York's page keeps its long parts behind a tap, and shows its one place at the top
+        play_note = (f'<p class="rl-note">A model estimate of where spill water may be, not a measurement.</p>'
+                     f'<details class="more"><summary>How it is estimated</summary>{play_note}</details>')
+        spills_section = (f'<section class="rv"><h2>Which overflows spilled</h2><details class="more"><summary>'
+                          f'{len(items)} in the last 48 hours, one by one</summary><ul class="ovs">{"".join(items)}</ul></details></section>'
+                          if items else spills_section)
+        places_section = ""
     url = f"{root}{FOLDER}/{stem.slug}/"
     return f"""<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1270,19 +1302,15 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}{PASSPORT_CSS if passport[0] or passport[1] else ""}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
-<div class="opening"><div><h1>{e(head)}</h1>
-<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · updated {e(as_of)}</p>
-<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
-</div></div>
-<div class="wt-grid">{tile_html}</div>
+{opening}
 {along_section(stem, along, places)}
 <section class="rv"><h2>Down the river</h2>
-<p class="rl-note">{e(NOTICE)} It moves down at the forecast's one speed for every river, {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>
+{play_note}
 <div class="rl-sec"{' id="rp"' if play["o"] else ""}>{control}{svg}
 <p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be</span>{unsure_key}{place_key}</p>
 {('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
-<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>{possible}
-<section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
+{spills_section}{possible}
+{places_section}
 {passport[0]}{passport[1]}
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
 </main>
@@ -1581,7 +1609,7 @@ def structured_data(stem: Stem, url: str, now: pd.Timestamp, root: str, title: s
     and no count: nothing a reader could take for a measurement of the water."""
     place = {"@type": "RiverBodyOfWater", "@id": f"{url}#place", "name": stem.name, "url": url,
              "description": f"A river in the OS Open Rivers network, {km_said(stem.length_km)} from its top"
-                            + (f" to the {stem.into}." if stem.end_kind == "meets" and stem.into else "."),
+                            + (f" to the {MOUTH_SAID.get(stem.into, stem.into)}." if stem.end_kind == "meets" and stem.into else "."),
              "containedInPlace": {"@type": "Country", "name": "United Kingdom"}}
     if stem.welsh:
         place["alternateName"] = stem.welsh
@@ -2065,6 +2093,8 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
     (out / FOLDER / "index.html").write_text(wrap(index_page(rows, now, foot), f"{FOLDER}/"))
     import shutil
     shutil.copy(PLAY_JS, out / PLAY_JS.name)   # the time control, beside page.css (a page's base is the site's root)
+    if any(r["slug"] in york_page.GAUGES for r in rows):   # the script that reads York's gauges, on the Ouse's and Foss's pages
+        shutil.copy(Path(__file__).with_name("site") / york_page.JS, out / york_page.JS)
     return rows
 
 

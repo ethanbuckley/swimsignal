@@ -1989,6 +1989,13 @@ def lake_gauge(r: dict, state: dict | None) -> dict | None:
     return {**state, "same_river": True, "water": "lake"}
 
 
+# A place whose level is read from a gauge other than the closest on its river: the point the gauge is looked for from.
+# Blue Bridge's closest is the Foss Barrier's Ouse side, a metre-above-sea gauge whose usual range is wide enough to
+# call 31 December 2026's water usual while the city's own gauge, the Viking Recorder 1 km up (the point here), had it
+# near the top of its range. the Ouse's page reads the Viking Recorder, so the place does too.
+GAUGE_FROM = {"ouse-york-blue-bridge": (53.95900, -1.08600)}
+
+
 def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=None) -> int:
     """The Environment Agency's nearest level gauge, on the spot's own river where it has one, as
     an observation beside the forecast: the latest level, the gauge's usual range and a word for
@@ -2016,7 +2023,7 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
             return None
         river = r.get("river") or (r.get("location") or {}).get("watercourse")
         try:
-            st = lookup(r["lat"], r["lon"], 15, river)
+            st = lookup(*GAUGE_FROM.get(r.get("id"), (r["lat"], r["lon"])), 15, river)
         except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
             log.warning("river level for %s: %s", r["name"], e)
             return None
