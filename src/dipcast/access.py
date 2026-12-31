@@ -41,7 +41,7 @@ LARK_MILDENHALL = "https://brecks.org/events/guided-river-history-walk-with-a-tw
 # point named and no owner or authority page saying no found.
 DEC23_SPOTS = {"windermere-beech-hill", "high-dam"}
 # Listed on 31 December 2026 (docs/SPOT-ADDITIONS-2026-12-31.md).
-DEC31_SPOTS = {"ouse-york-blue-bridge"}
+DEC31_SPOTS = {"ouse-york-blue-bridge", "ouse-york-clifton-ings"}
 DEC31_CHECKED = "2026-12-31"
 YORK_BYELAWS = ("https://canalrivertrust.org.uk/media/document/xpWSvbjHYerOKpumu85Yig/aEmD9JnJ5ak7Bxpgk3XmgvIdb-cFML5W8Xm_"
                 "-QOF1dk/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/"
@@ -110,6 +110,9 @@ def access_note(spot: dict) -> dict | None:
     elif spot["id"] == "ouse-york-blue-bridge":
         note.update(url=YORK_BYELAWS,
                     text="City of York Council's 1979 navigation byelaws forbid swimming here only where it causes a nuisance or gets in the way of boats. That is not permission to get in from the bank, and we found no owner's statement. This is a city-centre river with moving boats. Permission at this point has not been confirmed: check current signs.")
+    elif spot["id"] == "ouse-york-clifton-ings":
+        note.update(url=YORK_BYELAWS,
+                    text="City of York Council's 1979 navigation byelaws forbid swimming here only where it causes a nuisance or gets in the way of boats. That is not permission to get in from the bank, and we found no owner's statement. Boats use this river. Permission at this point has not been confirmed: check current signs.")
     return note
 
 

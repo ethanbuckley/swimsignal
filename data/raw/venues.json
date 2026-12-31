@@ -976,6 +976,199 @@
      "Compulsory."
     ]
    ]
+  },
+  {
+   "id": "venue-pool-bridge-farm",
+   "name": "Pool Bridge Farm",
+   "town": "Crockey Hill, York",
+   "country": "England",
+   "postcode": "YO19 4SQ",
+   "lat": 53.9064,
+   "lon": -1.0195,
+   "url": "https://poolbridge.co.uk/swimming-rules",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Daily",
+     "7.30am to 7.30pm in winter."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Ticket and signed waiver first."
+    ],
+    [
+     "Swimming",
+     "50 m",
+     "Swimming on your own, you must manage it."
+    ],
+    [
+     "Age",
+     "18+",
+     "In winter. Under-18s in warm water only."
+    ]
+   ]
+  },
+  {
+   "id": "venue-princes-dock",
+   "name": "Princes Dock",
+   "town": "Liverpool",
+   "country": "England",
+   "postcode": "L3 1BG",
+   "lat": 53.4093,
+   "lon": -3.0002,
+   "url": "https://www.weswimrun.org/liverpool.html",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Mondays",
+     "4.30 to 6.30pm, and some daytime swims."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Compulsory."
+    ],
+    [
+     "Age",
+     "Under 16",
+     "With a parent, and wear a tow float."
+    ]
+   ]
+  },
+  {
+   "id": "venue-queens-dock",
+   "name": "Queens Dock (Liverpool Watersports Centre)",
+   "town": "Liverpool",
+   "country": "England",
+   "postcode": "L3 4DG",
+   "lat": 53.393,
+   "lon": -2.9834,
+   "url": "https://eola.co/m2suf/activities/open-water-swimming-a8c3be92-5a14-4d94-bb0d-84319f40cfb5",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Tue to Thu, weekends",
+     "Weekends 9.30 to 11.30am."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Swimming",
+     "500 m",
+     "You must be able to swim it."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "Required. Wetsuit hire."
+    ]
+   ]
+  },
+  {
+   "id": "venue-dock-9-salford-quays",
+   "name": "Dock 9, Salford Quays",
+   "town": "Salford, Manchester",
+   "country": "England",
+   "postcode": "M50 3AZ",
+   "lat": 53.4707,
+   "lon": -2.2941,
+   "url": "https://www.uswimopenwater.com/salford-quays",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Wed and Sat",
+     "In summer. Some Saturdays in February and March."
+    ],
+    [
+     "Booking",
+     "Optional",
+     "Pay on the day in summer. Book winter swims online."
+    ],
+    [
+     "Age",
+     "7 and under",
+     "With an adult in the water."
+    ],
+    [
+     "Kit",
+     "Cap or float",
+     "A tow float from 750 m."
+    ]
+   ]
+  },
+  {
+   "id": "venue-qe2-lake-woodhorn",
+   "name": "QE2 Lake, Woodhorn",
+   "town": "Ashington",
+   "country": "England",
+   "postcode": "NE63 9AT",
+   "lat": 55.1972,
+   "lon": -1.5542,
+   "url": "https://vo2maxracingevents.co.uk/swimming",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Thursdays",
+     "6pm, 6 May to 15 July 2027."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Register first, pay on the night."
+    ],
+    [
+     "Age",
+     "15 and under",
+     "A parent's consent and an adult in the water."
+    ],
+    [
+     "Kit",
+     "Wetsuit",
+     "Required."
+    ]
+   ]
+  },
+  {
+   "id": "venue-willen-lake",
+   "name": "Willen Lake",
+   "town": "Milton Keynes",
+   "country": "England",
+   "postcode": "MK15 0DS",
+   "lat": 52.0516,
+   "lon": -0.7226,
+   "url": "https://www.willenlake.org.uk/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Saturdays",
+     "8 to 11am."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Before you go."
+    ],
+    [
+     "Age",
+     "18+",
+     "Adults only."
+    ]
+   ]
   }
  ]
 }

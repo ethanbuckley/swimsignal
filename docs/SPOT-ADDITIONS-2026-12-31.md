@@ -78,3 +78,20 @@ May, at Blue Bridge); we have not seen the results or the method.
 - Fourth pass: photo replaced by DS Pugh, 30 January 2022 (https://www.geograph.org.uk/photo/7084957, CC BY-SA 2.0); the level is a filled curve of five days over usual, above-usual and flood bands; long text on the Ouse page sits behind taps.
 - Before merging: the separate `york/` page was dropped (it mostly repeated the Ouse's page). Where the notes above say york/, only the Ouse's and Foss's pages now carry that work.
 - After launch: the Agency took up to 60 s to answer and the build's 4 s gauge lookup timed out. The build now saves the York gauges' readings into the two river pages (york_page.read_saved), drawn at once with their time, and gives Blue Bridge the Viking Recorder's reading where the lookup gave none (fill_level).
+
+## Second York spot: Clifton Ings (approved on 31 December)
+
+`ouse-york-clifton-ings`, 53.9687, -1.1054, on the Ouse about 180 m above Clifton Bridge. The first pin (53.9697, -1.1050) was
+about 100 m from the bank. The pin is now on the water beside a path mapped by OpenStreetMap. Nobody has visited it.
+
+- **Swimming happens here.** [YorkMix, June 2024](https://yorkmix.com/man-exposes-himself-to-woman-swimming-in-york-river/)
+  reports a person swimming at Clifton Sands, off Water End. A [2018 oral history](https://mycastlegateway.org/2018/03/23/swimming-in-yorks-rivers-an-oral-history-call-for-memories/)
+  remembers swimming across the river at Clifton Ings.
+- **Way in.** The [Environment Agency's flood works notes](https://consult.environment-agency.gov.uk/yorkshire/yorkfas/user_uploads/clifton-faqs-2022-final-august-22-1.pdf)
+  name an entrance to the Ings at Water End and a path along the Ouse.
+- **Rules.** The same byelaws as Blue Bridge. No owner's statement found, so permission is not confirmed.
+- 156 monitored overflows upstream. No new rain cells, about 5 Open-Meteo calls a day.
+- Data: `place_rain_gauges.v1.json` (gauge 05973, as Blue Bridge) and `getting_there.json` entries; `rnags.json` null.
+- Needs a local check, not listed: Poppleton (one interview, no named way in), Maddy's Landing and the "Mansion House"
+  bend (no public page found; position, access and a second source needed).
+

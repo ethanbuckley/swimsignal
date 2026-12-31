@@ -97,7 +97,7 @@ def test_the_committed_file_holds_the_contract(doc):
     listed = {r["id"] for f in ("spots.csv", "spots-osm.csv") for r in __import__("csv").DictReader(open(ROOT / f))}
     # The ledger is an account of 17 Nov 2026, and its season figure (stage 2, run once) is bound to it overflow for
     # overflow, so a spot listed later is named here rather than the two files remade (docs/SPOT-ADDITIONS-2026-12.md, -12-23.md, -12-31.md).
-    listed_after = {"lark-mildenhall", "windermere-beech-hill", "high-dam", "ouse-york-blue-bridge"}
+    listed_after = {"lark-mildenhall", "windermere-beech-hill", "high-dam", "ouse-york-blue-bridge", "ouse-york-clifton-ings"}
     assert {s["id"] for s in doc["spots"]} == listed - listed_after and doc["coverage"]["spots_error"] == 0
 
 
