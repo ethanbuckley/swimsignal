@@ -11295,3 +11295,13 @@ a green "low on its own" and "That is lower than usual here." Where the figure t
 - It says instead: "Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on
   days with estimates like this."
 - The level, the figure, the cut-offs and the frozen cut-points do not change. The winter word is not touched.
+
+### "I was here", for people who only walked by (31 December 2026, a draft until approved)
+
+- **One button** (**reversing** the two above): "I was here today". Someone who walks the bank every day may be a more
+  regular reporter than someone who swims once a month.
+- **First question** (**new**): what did you do: visited, paddled or swam. Nothing is chosen for them.
+- **"Not sure"** for how it looked (**new**), so nobody has to guess. It is not sent.
+- **The top button** reads "I was here" and asks: tell others what you saw, or just log my swim.
+- Paddled, like swam, is never in the line under the five days and is not shown where swimming is advised against.
+

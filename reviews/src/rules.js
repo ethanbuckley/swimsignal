@@ -46,6 +46,7 @@ export const VISIT_KINDS = {
   good: { days: 1, tone: 'good' },
   // The quick report: whether the swimmer got in, and a look the list did not have.
   swam: { days: 1, tone: 'good' },
+  paddled: { days: 1, tone: 'good' },
   looked: { days: 1, tone: 'info' },
   murky: { days: 1, tone: 'info' },
   // Wildlife a swimmer saw (docs/DESIGN.md, "Wildlife notes from swimmers"): a sighting, not news about the water, so
