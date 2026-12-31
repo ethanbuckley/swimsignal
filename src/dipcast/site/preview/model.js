@@ -491,7 +491,7 @@ function ledger(s, iso, data, nowMs) {
     const lr = lakeRangeRow(s, (s.days || []).find(d => d.date === iso), when);
     if (lr) rows.push(lr);
     rows.push({ key: 'cover', label: 'Not covered', value: 'Everything else', cls: 'lv-none',
-      lines: ['Unmonitored outfalls, treated sewage from sewage works, septic tanks and other private sewage, runoff from farmland and roads, wildlife and other bathers.'] });
+      lines: ['Unmonitored outfalls, treated sewage from sewage works, septic tanks and other private sewage, runoff from farmland and roads, wildlife and other bathers.', privateSewageHere(s)].filter(Boolean) });
     return rows;
   }
   const row = dayRows(s).find(d => d.date === iso), r = row ? row.r : { level: null }, total = upstreamCount(s);
