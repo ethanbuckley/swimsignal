@@ -373,9 +373,12 @@ jobs:
           for f in "${files[@]#state/}"; do
             case "$f" in *.duckdb) names+=("$f.manifest.json") ;; *) names+=("$f") ;; esac
           done
+          # Unchanged files are not uploaded again, so their dates stay old: the age that counts is the forecast log's.
           stale=$(jq -r --argjson h "$max_h" --args '
               (now - $h*3600 | todate) as $cutoff | (.assets | map({(.name): .updatedAt}) | add // {}) as $up
-              | [$ARGS.positional[] | select(($up[.] // "") < $cutoff)] | join(" ")
+              | [($ARGS.positional[] | select($up[.] == null)),
+                 ("dipcast.duckdb.manifest.json" | select(($up[.] // "") < $cutoff and $up[.] != null)),
+                 ("state-publish-failed.json" | select($up[.] != null))] | join(" ")
             ' "${names[@]}" <<<"$assets") || stale="(could not read the release's assets)"
           manual=false
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$CHAIN" != true ]; then manual=true; fi

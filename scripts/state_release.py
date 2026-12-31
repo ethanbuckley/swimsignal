@@ -12,7 +12,8 @@ parts go up first and each is checked against GitHub's own digest. Only then doe
 snapshot before this one stays on the release. A database with fewer rows in any table than the release's copy is
 refused: the logs only grow, so that means a lost or partial state.
 
-Any other file goes up as NAME.next, is checked, and is renamed into place (as scripts/sea_temp_upload.sh does).
+Any other file goes up as NAME.next, is checked, and is renamed into place (as scripts/sea_temp_upload.sh does); one
+the release already has, byte for byte, is left alone.
 
 A failure leaves the old copy, puts state-publish-failed.json on the release (monitoring/launch_monitor.py alerts on
 it) and exits 1.
@@ -62,28 +63,41 @@ class Release:
 
     def __init__(self, repo: str = REPO, tag: str = TAG):
         self.repo, self.tag = repo, tag
+        self._id = self._listed = None   # one listing serves until something on the release changes
+
+    def forget(self) -> None:
+        self._listed = None
 
     def _gh(self, *args: str) -> str:
         return subprocess.run(["gh", *args], check=True, capture_output=True, text=True, timeout=900).stdout
 
     def assets(self) -> dict[str, dict]:
-        release = json.loads(self._gh("api", f"repos/{self.repo}/releases/tags/{self.tag}"))["id"]
+        if self._listed is not None:
+            return self._listed
+        self._id = self._id or json.loads(self._gh("api", f"repos/{self.repo}/releases/tags/{self.tag}"))["id"]
         found, page = {}, 1
         while True:     # 100 a page: the monthly files add up
-            batch = json.loads(self._gh("api", f"repos/{self.repo}/releases/{release}/assets?per_page=100&page={page}"))
+            batch = json.loads(self._gh("api", f"repos/{self.repo}/releases/{self._id}/assets?per_page=100&page={page}"))
             found.update({a["name"]: a for a in batch})
             if len(batch) < 100:
+                self._listed = found
                 return found
             page += 1
 
+    def _change(self, *args: str) -> None:
+        try:
+            self._gh(*args)
+        finally:
+            self.forget()
+
     def upload(self, path: Path) -> None:
-        self._gh("release", "upload", self.tag, str(path), "--repo", self.repo)
+        self._change("release", "upload", self.tag, str(path), "--repo", self.repo)
 
     def rename(self, asset: dict, name: str) -> None:
-        self._gh("api", "-X", "PATCH", f"repos/{self.repo}/releases/assets/{asset['id']}", "-f", f"name={name}")
+        self._change("api", "-X", "PATCH", f"repos/{self.repo}/releases/assets/{asset['id']}", "-f", f"name={name}")
 
     def delete(self, asset: dict) -> None:
-        self._gh("api", "-X", "DELETE", f"repos/{self.repo}/releases/assets/{asset['id']}")
+        self._change("api", "-X", "DELETE", f"repos/{self.repo}/releases/assets/{asset['id']}")
 
     def fetch(self, asset: dict, dest: Path) -> None:
         with urllib.request.urlopen(asset["browser_download_url"], timeout=120) as r, open(dest, "wb") as f:
@@ -91,7 +105,7 @@ class Release:
                 f.write(block)
 
 
-def _retry(what: str, do, done) -> None:
+def _retry(rel, what: str, do, done) -> None:
     """Call do() until done() says the release has what was asked for. A request can succeed on GitHub and still
     report a dropped connection, so done() is asked after every try, failed or not."""
     last = None
@@ -107,6 +121,7 @@ def _retry(what: str, do, done) -> None:
             last = str(e)
         if i < TRIES - 1:
             time.sleep(WAIT)
+            getattr(rel, "forget", lambda: None)()   # ask GitHub again, not the listing from before the wait
     raise Refused(f"{what} failed: {(last or 'the release does not show it').strip()[:300]}")
 
 
@@ -116,16 +131,19 @@ def download(rel, asset: dict, dest: Path) -> Path:
         if not dest.is_file() or dest.stat().st_size != asset["size"]:
             return False
         return not asset.get("digest") or asset["digest"] == f"sha256:{sha256(dest)}"
-    _retry(f"download of {asset['name']}", lambda: rel.fetch(asset, dest), whole)
+    _retry(rel, f"download of {asset['name']}", lambda: rel.fetch(asset, dest), whole)
     return dest
 
 
 def remove(rel, name: str) -> None:
+    if name not in rel.assets():
+        return
+
     def do():
         a = rel.assets().get(name)
         if a:
             rel.delete(a)
-    _retry(f"delete of {name}", do, lambda: name not in rel.assets())
+    _retry(rel, f"delete of {name}", do, lambda: name not in rel.assets())
 
 
 def rename(rel, name: str, new: str) -> None:
@@ -136,7 +154,7 @@ def rename(rel, name: str, new: str) -> None:
     def done():
         have = rel.assets()
         return new in have and name not in have
-    _retry(f"rename of {name} to {new}", do, done)
+    _retry(rel, f"rename of {name} to {new}", do, done)
 
 
 def upload(rel, path: Path) -> None:
@@ -159,7 +177,7 @@ def upload(rel, path: Path) -> None:
         if path.name in rel.assets():
             remove(rel, path.name)
         rel.upload(path)
-    _retry(f"upload of {path.name}", do, arrived)
+    _retry(rel, f"upload of {path.name}", do, arrived)
 
 
 def replace(rel, path: Path, name: str, keep_prev: bool = False) -> None:
@@ -292,6 +310,8 @@ def publish(rel, files: list[Path]) -> None:
     for f in files:
         if f.suffix == ".duckdb":
             publish_database(rel, f)
+        elif (have := rel.assets().get(f.name)) and have.get("digest") == f"sha256:{sha256(f)}":
+            print(f"{f.name}: unchanged, already on the release")   # past months: 17 files and counting
         else:
             replace(rel, f, f.name)
             print(f"{f.name}: replaced")
