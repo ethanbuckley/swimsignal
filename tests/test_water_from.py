@@ -1,0 +1,19 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import build_site  # noqa: E402
+
+
+def test_off_by_default_leaves_no_folder(tmp_path):
+    (tmp_path / "water-from").mkdir()
+    assert build_site.write_water_from(tmp_path, on=False) == 0
+    assert not (tmp_path / "water-from").exists()
+
+
+def test_on_copies_the_page_and_each_place(tmp_path):
+    n = build_site.write_water_from(tmp_path, on=True)
+    assert n >= 1
+    out = tmp_path / "water-from"
+    assert (out / "index.html").is_file() and (out / "water.js").is_file()
+    assert (out / "data" / "bw-uke4100-08901.v1.json").is_file() and (out / "data" / "bw-uke4100-08901.webp").is_file()
