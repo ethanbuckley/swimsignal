@@ -96,3 +96,18 @@ terms = true
 status = "confirmed"
 source = "https://www.henleazeswimmingclub.org/swimming/swimming-opening-times-2026/"
 source_name = "Henleaze Swimming Club"
+
+[[photo]]
+file = "commons-henleaze-lake.jpg"
+width = 640
+height = 336
+topic = "overview"
+caption = "Henleaze Lake and its clubhouse."
+credit = "Nick"
+taken = 2019-05-20
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:Henleaze_Lake,_Bristol_(47849525842).jpg"
+source_name = "Wikimedia Commons"
+title = "Henleaze Lake, Bristol"
+licence = "https://creativecommons.org/licenses/by/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

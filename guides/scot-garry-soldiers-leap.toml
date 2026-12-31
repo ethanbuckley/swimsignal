@@ -29,3 +29,18 @@ text = "The site is open every day, all year. The visitor centre and café are c
 status = "confirmed"
 source = "https://nts.org.uk/visit/places/killiecrankie/planning-your-visit?lang="
 source_name = "National Trust for Scotland"
+
+[[photo]]
+file = "geograph-5676710.jpg"
+width = 640
+height = 360
+topic = "overview"
+caption = "The River Garry at Killiecrankie, near the Soldier's Leap."
+credit = "Alan Walker"
+taken = 2015-06-18
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:The_River_Garry_-_geograph.org.uk_-_5676710.jpg"
+source_name = "Wikimedia Commons"
+title = "The River Garry"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

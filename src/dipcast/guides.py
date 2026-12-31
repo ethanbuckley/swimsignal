@@ -73,8 +73,10 @@ STATUSES = ("confirmed", "suggested")
 # the whole place. A step's photo is then only ever that step's: an overview never stands in for the way in.
 PHOTO_TOPICS = (*TOPICS, "overview")
 # The licences a historical photo may come under, by the deed's exact link, with the name the page gives. CC BY-SA 2.0
-# is Geograph's: reuse with the photographer's credit, and an adaptation under the same licence (guides/README.md).
-LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0"}
+# is Geograph's. The others came with Wikimedia Commons (31 December 2026). Each allows commercial use with the
+# photographer's credit; the BY-SA ones also ask that an adaptation stays under the same licence (guides/README.md).
+LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0", "https://creativecommons.org/licenses/by/2.0/": "CC BY 2.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/": "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0"}
 HOW = ("desk", "visit")
 MAX_TEXT, MAX_CAPTION, MAX_LABEL, MAX_LABELS, MAX_PHOTOS = 400, 160, 60, 9, 6
 MAX_DANGER = 170   # a danger in the water, in the line above the forecast

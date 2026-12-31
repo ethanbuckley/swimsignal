@@ -200,7 +200,7 @@ def test_a_historical_photo_carries_its_photographer_page_date_licence_and_chang
 
 
 @pytest.mark.parametrize("change, message", [
-    (('licence = "https://creativecommons.org/licenses/by-sa/2.0/"', 'licence = "https://creativecommons.org/licenses/by-sa/4.0/"'), "exact deed link"),
+    (('licence = "https://creativecommons.org/licenses/by-sa/2.0/"', 'licence = "https://creativecommons.org/licenses/by-nc/2.0/"'), "exact deed link"),
     (('licence = "https://creativecommons.org/licenses/by-sa/2.0/"\n', ""), "exact deed link"),
     (('changes = "Re-encoded as a JPEG at the same size, with all metadata removed."\n', ""), "changes"),
     (('title = "Foot suspension bridge over the River Wharfe"\n', ""), "title"),

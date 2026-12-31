@@ -110,3 +110,18 @@ text = "Competent swimmers only, with lifeguards on duty. Children must be 8 or 
 status = "confirmed"
 source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/where-to-go-at-hampstead-heath/kenwood-ladies-pond"
 source_name = "City of London Corporation"
+
+[[photo]]
+file = "geograph-1841422.jpg"
+width = 640
+height = 480
+topic = "overview"
+caption = "The Ladies' Bathing Pond on Hampstead Heath, through the trees."
+credit = "Peter"
+taken = 2010-04-21
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:Kenwood_Ladies_Bathing_Pond_-_geograph.org.uk_-_1841422.jpg"
+source_name = "Wikimedia Commons"
+title = "Kenwood Ladies Bathing Pond"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."
