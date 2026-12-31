@@ -483,11 +483,15 @@ function ecoliNotes(s, check, x) {
 // names it; where a public source says it matters at that lake, one more line says so. Keyed on the lake the forecast
 // places the spot in (location.watercourse). The figures and links are in methods.html#private-sewage; check both
 // together. The Environment Agency's figures are of phosphorus, never to be read as bacteria.
+// The lakes where the Environment Agency's Catchment Data Explorer lists private sewage treatment as a confirmed
+// reason the water body is not in good status (data/raw/rnags.json, read 1 Dec 2026). About plants, algae and oxygen.
+const PRIVATE_LISTED = ['Ullswater', 'Derwent Water', 'Loweswater'];
 const PRIVATE_BASIN = { 'Windermere (N Basin)': ['north', '10 to 13%', '5 to 9%'], 'Windermere (S Basin)': ['south', '10 to 14%', '6 to 10%'] };
 function privateSewageHere(s) {
   const lake = (s.location || {}).watercourse, b = PRIVATE_BASIN[lake];
   if (b) return `Private sewage reaches Windermere. The Environment Agency estimated in 2023 where the ${b[0]} basin's phosphorus came from. Private treatment works gave ${b[1]} and septic tanks ${b[2]}. Phosphorus is a nutrient, not bacteria.`;
   if (lake === 'Grasmere') return 'Many properties around Grasmere are not on mains sewers. In 2025 the South Cumbria Rivers Trust chose it for work on private sewage.';
+  if (PRIVATE_LISTED.includes(lake)) return `The Environment Agency lists private sewage as a reason ${lake} is not in good condition. That is about the lake's ecology, not a measure of bacteria.`;
   return '';
 }
 function levelScope(s, iso = null) {

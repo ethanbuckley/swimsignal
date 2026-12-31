@@ -7506,6 +7506,7 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
                               spills=spills, anypoint=site, root=root, say=log.info,
                               passport=rp.river_passport.Inputs.read(site))
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
+        (out / "find.json").write_text(json.dumps(rp.find_index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
             (out / old).mkdir(parents=True, exist_ok=True)
             (out / old / "index.html").write_text(moved_page(f"{root}{rp.FOLDER}/{new}/"))

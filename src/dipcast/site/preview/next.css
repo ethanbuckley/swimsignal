@@ -272,9 +272,9 @@ html.nx .nx-moffers:empty { display: none; }
 /* The places offered are over the day buttons and the card below, which hid the first one's name (22 December 2026). */
 html.nx .nx-mtop { position: relative; z-index: 2; } html.nx .nx-float:has(.nx-moffers:not(:empty)) { z-index: 960; }
 html.nx .nx-moffers li + li { border-top: 1px solid var(--line); }
-html.nx .nx-moffers button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
-html.nx .nx-moffers button:hover { background: #f4f7f7; }
-html.nx .nx-moffers button > span { display: grid; gap: 1px; min-width: 0; }
+html.nx .nx-moffers button, html.nx .nx-moffers a { color: var(--ink); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
+html.nx .nx-moffers button:hover, html.nx .nx-moffers a:hover { background: #f4f7f7; }
+html.nx .nx-moffers button > span, html.nx .nx-moffers a > span { display: grid; gap: 1px; min-width: 0; }
 html.nx .nx-moffer-none { padding: 14px; }
 html.nx .nx-fab { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: var(--r-ctl); background: var(--card); box-shadow: var(--float-shadow); color: var(--ink); cursor: pointer; }
 html.nx .nx-fab:hover { background: #f4f7f7; }
