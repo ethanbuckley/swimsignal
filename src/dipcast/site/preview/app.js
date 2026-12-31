@@ -1254,8 +1254,9 @@ function resultsHtml(day) {
   if (q.length >= 2) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
     // the Yorkshire places. Until the towns file is read, word starts.
-    const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
-    const placesOut = !hits.length ? '' : `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
+    const found = P.rankSpots(P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)), q), hits = found.slice(0, 8).map(p => P.placeRow(p, day));
+    const placesHead = hits.length === 1 ? 'One place matches' : found.length > hits.length ? `${hits.length} of ${found.length} places that match` : `${hits.length} places match`;
+    const placesOut = () => !hits.length ? '' : `<section class="block"><h2>${placesHead}</h2>${riverJump}${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
@@ -1264,18 +1265,18 @@ function resultsHtml(day) {
     const coast = pc ? null : P.coastNamed(q), county = coast ? !coast.town : /[a-z]shire$/i.test(q) && !(PLACES && P.townNamed(PLACES.places, q));
     if (!points.length && PLACES && !county) points = P.findTowns(PLACES.places, q, 2, TOWNS);
     if (coast) out += `<section class="block outside"><h2>Beaches in ${esc(coast.name)}</h2><p><a class="btn primary" href="beaches/#${coast.id}">See them all</a></p><p class="meta">By name, with today's waves. SwimSignal makes no pollution forecast for beaches.</p></section>`;
-    // River pages by name, and those through a town or a postcode found. Named ones go above the places unless a
-    // place's own name holds what was typed ("Janet's Foss" is not the River Foss).
+    // River pages by name, and those through a town or a postcode found. They come after the places, whatever is typed:
+    // an order that turned on the name being typed whole swapped the two lists on the last letter of "river ouse".
     const named = pc ? [] : P.riversNamed(RIVER_LIST, q, PLACES && PLACES.places).slice(0, 8);
     const namedOut = riverSection(named.length === 1 ? 'The river' : 'Rivers', named);
-    const whole = P.riversNamed(RIVER_LIST, q).some(r => r.name.toLowerCase() === q.toLowerCase());
-    const placeFirst = !whole && hits.some(h => h.name.toLowerCase().startsWith(q.toLowerCase()));
+    // More than two places put the rivers below the screen on a phone: their pages are linked over the places too.
+    const riverJump = !named.length || hits.length < 3 ? '' : `<p class="meta river-jump">Whole ${named.length === 1 ? 'river' : 'rivers'}: ${named.slice(0, 3).map(r => `<a href="river/${encodeURIComponent(r.slug)}/">${esc(r.title)}</a>`).join(', ')}${named.length > 3 ? ` and ${named.length - 3} more below` : ''}</p>`;
     const seenRivers = new Set(named.map(r => r.slug));
     let riversOut = '';
     // A town only guessed from the start of what was typed ("Foss" as Fosse Park) adds no rivers beside a river's name.
     for (const t of named.length && !P.townNamed(PLACES && PLACES.places, q) && !pc ? [] : points) { const list = P.riversNear(RIVER_LIST, t).filter(r => !seenRivers.has(r.slug)); for (const r of list) seenRivers.add(r.slug);
       riversOut += riverSection(`Rivers at ${t.name}`, list, ' near-rivers'); }
-    out += placeFirst ? placesOut + namedOut : namedOut + placesOut;
+    out += placesOut() + namedOut;
     out += riversOut;
     const shown = new Set(hits.map(p => p.id));
     let nearOut = points.length ? daysNearHtml(points[0], points[0].name, day) : '';

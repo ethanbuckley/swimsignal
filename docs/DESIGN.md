@@ -11279,7 +11279,14 @@ search for a river's name linked to its page for none of them; 49 could be reach
 - A river's name finds its page. Two rivers of one name are all listed, and the town in the title, or a town on the
   river, picks one ("Ouse York", "Ouse Selby").
 - A town or a postcode lists the rivers within 4 km of it, "Rivers at York".
-- A river's name goes above the places, unless a listed place's name starts with what was typed.
+- Listed places that match go first and rivers second, whatever is typed (**reversing** "a river's name goes above the
+  places": the two lists swapped sides between "river ous" and "river ouse", which Ethan saw on 31 December).
+- Among the places, those on the river typed, or whose name starts with it, lead; then others with the words; then
+  those found by area alone. Among equals a place where swimming is advised against or not permitted comes after the
+  rest, with its notice (**new**). A level never moves a result.
+- With three places or more and a river of that name, the river's page is linked above the places (**new**), so it is
+  in reach on a phone. Where more than eight places match, the heading says how many of how many.
+- The river page for the Sussex Ouse is titled "River Ouse (Sussex)", as its listed place is. Its address is unchanged.
 - A row gives no risk level: the river's page does.
 - Where nothing matches, the page links to every river, the map and the request form.
 
