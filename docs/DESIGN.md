@@ -11244,6 +11244,12 @@ search for a river's name linked to its page for none of them; 49 could be reach
 - **Saving a place offers alerts** (**new**), where they are off and can be had.
 - **On an iPhone in Safari the Home Screen steps come first** (**new**).
 
+## A page not saved for offline says so (31 December 2026, new)
+
+Offline, a page the device had not kept was answered with Home: the address said beaches and the screen said Home. It now
+says "This page is not saved on this device", with links to Home and Saved places and a button to try again. Home, Plan,
+Saved and listed places still draw from the saved copy, as before.
+
 ## Text follows the browser's text size (31 December 2026, new)
 
 Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
