@@ -21,7 +21,7 @@ source_name = "Environment Agency"
 [[fact]]
 topic = "entry"
 text = "The North Yorkshire Local Resilience Forum's open water advice warns of strong currents, cold water shock and riverbanks that can give way."
-danger = "Strong currents, cold water and banks that can give way. Do not get in when the river is high or fast."
+danger = "Strong currents, cold water and banks that can give way. Our advice: do not get in when the river is high or fast."
 status = "confirmed"
 source = "https://www.northyorks.gov.uk/north-yorkshire-local-resilience-forum-0/north-yorkshire-local-resilience-forum-news-and-incidents/understanding-dangers-open-water"
 source_name = "North Yorkshire Local Resilience Forum"

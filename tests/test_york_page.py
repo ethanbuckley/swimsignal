@@ -46,6 +46,14 @@ def test_blue_bridge_reads_the_same_gauge_as_yorks_pages():
     assert asked == [build_site.GAUGE_FROM[york_page.SPOT]]
 
 
+def test_both_ouse_spots_get_the_saved_reading_when_the_build_finds_no_gauge(tmp_path):
+    rows = [{"id": spot} for spot, _ in york_page.SPOTS]
+    saved = york_page.read_saved(tmp_path / "york.json", now=NOW, ask=_ask)
+    york_page.fill_level(rows, tmp_path / "york.json", read=lambda path: saved, now=NOW)
+    assert [r["river_state"]["level_m"] for r in rows] == [1.79, 1.79]
+    assert rows[0]["river_state"]["distance_km"] == 1.7
+
+
 def _ask(path, **params):
     if "readings" in path:
         return [{"dateTime": "2026-12-31T15:00:00Z", "value": 1.79}, {"dateTime": "2026-12-31T14:45:00Z", "value": 1.8}]
