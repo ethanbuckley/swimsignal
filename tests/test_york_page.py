@@ -54,6 +54,16 @@ def test_both_ouse_spots_get_the_saved_reading_when_the_build_finds_no_gauge(tmp
     assert rows[0]["river_state"]["distance_km"] == 1.7
 
 
+def test_a_level_without_its_usual_range_gets_the_range(tmp_path):
+    bare = {"station": "Viking Recorder", "rloi": "8208", "level_m": 1.78, "observed_at": "2026-12-31T15:15:00Z",
+            "typical_high_m": None, "label": "unknown", "history": "levels/x.json"}
+    rows = [{"id": york_page.SPOT, "river_state": bare}]
+    york_page.fill_level(rows, tmp_path / "none.json", read=lambda path: {}, now=NOW)
+    got = rows[0]["river_state"]
+    assert got["level_m"] == 1.78 and got["typical_high_m"] == 1.9 and got["label"] != "unknown"
+    assert got["history"] == "levels/x.json"
+
+
 def _ask(path, **params):
     if "readings" in path:
         return [{"dateTime": "2026-12-31T15:00:00Z", "value": 1.79}, {"dateTime": "2026-12-31T14:45:00Z", "value": 1.8}]
