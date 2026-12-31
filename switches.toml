@@ -188,3 +188,8 @@ DIPCAST_FIELD_GUIDE = "1"
 # src/dipcast/discover_page.py. "1".
 # On since 27 Dec 2026.
 DIPCAST_DISCOVER = "1"
+
+# warm-up/: "When will my water warm up?", the usual year at river and lake spots and, for rivers, the range of dates a
+# temperature has usually been reached. No request by the build. src/dipcast/warmup_page.py. "1".
+# On since 31 December 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_WARMUP = "1"

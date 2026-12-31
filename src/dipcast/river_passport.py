@@ -490,5 +490,5 @@ CSS = """
 .pp-gap { color:var(--muted); font-style:italic; }
 .pp-ex { list-style:none; padding:0; margin:8px 0 0; } .pp-ex li { padding:8px 0; border-top:1px solid var(--line); }
 .pp-ex a { display:inline-block; min-height:24px; }
-.pp-srcs td, .pp-srcs th { font-size:13px; }
+.pp-srcs td, .pp-srcs th { font-size:0.8125rem; }
 """

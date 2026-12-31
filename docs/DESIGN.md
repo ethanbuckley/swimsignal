@@ -612,6 +612,13 @@ five days, in their tile, after what to do; see "A tighter opening".)
 - Treated sewage, which a works lets out every day, was added to both on 11 October 2026, and to the Method
   page's limits and About's "What it cannot see": it is a source of its own, apart from the storm spills.
 - A lake adds "In a lake, the wind decides where river water goes. The forecast does not use wind."
+- Private sewage (31 December 2026, after a reader's point about Grasmere and Windermere): the second sentence
+  is followed by "Nor does it count private sewage, from septic tanks and small treatment plants." (in season it
+  joins the list counted as an average). Grasmere and the two Windermere basins add what a public source says of
+  private sewage there (`privateSewageHere`; sources in Method, "Septic tanks and other private sewage"), as do
+  Ullswater, Derwent Water and Loweswater, where the Catchment Data Explorer lists it as a confirmed reason. It is in
+  no level: no record says when a private system flows. No map of them: the Environment Agency's permit register
+  may not be published (conditional licence), and most small systems need no permit.
 - A plain level keeps its own line, "Other risks apply: ...", which says the same in its place.
 - "This forecast", not "the level": at a bathing water the level also takes in the Environment Agency's
   rating and the algae check, which are not forecasts. The words do not rename the level: whether to call
@@ -11212,3 +11219,52 @@ Seen and left: Choose where to swim opens on a phone with Devon and Cornwall und
 measured can show a different estimate in the five days (Windermere).
 
 Not checked: Safari, a real phone, a screen reader.
+
+## Search finds river pages (31 December 2026)
+
+A swimmer asked about the Ouse and the Foss in York. Both had river pages, and no words typed into the search led to
+either: the search read places, towns and bathing waters, never river pages. On the live list of 498 river pages, a
+search for a river's name linked to its page for none of them; 49 could be reached through a listed place on them.
+
+- The build writes `river/find.json` (`river_pages.find_index`): each page's name, length, overflow count and a point
+  about every 2 km down the river. Home, the map and Plan read it with their first search.
+- A river's name finds its page. Two rivers of one name are all listed, and the town in the title, or a town on the
+  river, picks one ("Ouse York", "Ouse Selby").
+- A town or a postcode lists the rivers within 4 km of it, "Rivers at York".
+- A river's name goes above the places, unless a listed place's name starts with what was typed.
+- A row gives no risk level: the river's page does.
+- Where nothing matches, the page links to every river, the map and the request form.
+
+## Alerts that can be found (31 December 2026, new)
+
+- **The weekly note's tick shows before alerts are on** (**new**). It is sent when "Turn on alerts" is pressed. Ticking it
+  alone asks the browser for nothing.
+- **What is sent is closed, below the controls** (**reversing**, for this one fold, "no fold inside a sheet"). One line
+  above the button says what pressing it sends. The full words are unchanged.
+- **Saving a place offers alerts** (**new**), where they are off and can be had.
+- **On an iPhone in Safari the Home Screen steps come first** (**new**).
+
+## A page not saved for offline says so (31 December 2026, new)
+
+Offline, a page the device had not kept was answered with Home: the address said beaches and the screen said Home. It now
+says "This page is not saved on this device", with links to Home and Saved places and a button to try again. Home, Plan,
+Saved and listed places still draw from the saved copy, as before.
+
+## Text follows the browser's text size (31 December 2026, new)
+
+Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
+At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
+pages this way; pinch and the page zoom work as before.
+
+## A low E. coli figure at a water rated poor (31 December 2026, new; partly reverses 17 November)
+
+At a river water rated poor, the level is high every day from the rating, but the estimate's own row could still show
+a green "low on its own" and "That is lower than usual here." Where the figure there is in the low or moderate band
+(under 25%) in season:
+
+- The figure stays. No band word, colour or scale beside it (the row, the older tile, the organisers' page, the record).
+- "Lower than usual" and "about usual" are not said. "Higher than usual" stays. This narrows "Higher or lower than
+  usual, at river spots" (17 November 2026) at these waters only.
+- It says instead: "Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on
+  days with estimates like this."
+- The level, the figure, the cut-offs and the frozen cut-points do not change. The winter word is not touched.

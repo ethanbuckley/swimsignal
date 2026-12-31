@@ -75,3 +75,15 @@ Southern Water is 0 of 118 known: its feed was not updated for about 11 hours on
 known. If no feed stalls again, Southern is known from issue day 17 Dec (its 8.5-hour stretch leaves the seven-day
 window) and the share is about 86.5% (inferred); the window would then open on target day 17 Dec, run to 13 Jan 2027,
 and be read on or after 15 Jan 2027.
+
+## Closed as superseded (31 December 2026)
+
+This window will not be read. No shadow value in it has been compared with an outcome.
+
+**Why.** `DIPCAST_LIVE_STATUS` has been on since 15 December. Where a status is known, the published `p_cal` is the
+candidate's own figure, so the window compares the candidate with itself. In the log the two are identical from
+16 December. A result of "no difference" would say nothing about live status, so it must not be reported as a fail.
+
+**What replaces it.** The question, whether live status holds up on the site's own forecasts, gets a new test that
+rebuilds the forecast without status from the log. Its rules were written on 31 December, before any outcome of its
+window, and it is read after 21 March 2027.

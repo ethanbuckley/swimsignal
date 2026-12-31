@@ -224,7 +224,7 @@ STYLE = """<style>
   @media (max-width:619px) { .bq-deep .wt-grid { grid-template-columns:minmax(0, 1fr); } }
   @media (min-width:620px) { .bq-deep .wt-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (min-width:960px) { .bq-deep .wt-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  .bq-scale { display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; margin-top:8px; font-size:13px; line-height:1.3; }
+  .bq-scale { display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; margin-top:8px; font-size:0.8125rem; line-height:1.3; }
   .bq-scale span { padding-top:14px; color:var(--soft, var(--muted)); background:linear-gradient(var(--rule, var(--line)) 0 0) 0 0/100% 8px no-repeat; }
   .bq-scale .on { color:inherit; font-weight:600; background-image:linear-gradient(currentColor 0 0); }
   .bq-years { display:block; width:100%; max-width:340px; height:auto; margin-top:10px; font:400 11px/1 var(--font-text); fill:var(--soft, var(--muted)); }
@@ -234,7 +234,7 @@ STYLE = """<style>
   .bq-deep .wt-face .wf-dot { fill:#8cc4cc; } .bq-deep .wt-face .wf-lim { fill:none; stroke:#8cc4cc; } .bq-deep .wt-face :is(.wf-ax, .wf-yr) { fill:var(--soft); } .bq-deep .wt-face .wf-ax-line { fill:var(--on); }
   .bq-bars { display:grid; gap:10px; margin-top:8px; } .bq-bar { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:var(--fs-note); }
   .bq-bar > i { grid-column:1 / -1; height:8px; border-radius:4px; background:var(--rule, var(--line)); overflow:hidden; } .bq-bar i i { display:block; height:100%; background:#8cc4cc; }
-  .bq-ahead { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; max-width:340px; margin-top:6px; text-align:center; font-size:13px; color:var(--soft, var(--muted)); }
+  .bq-ahead { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; max-width:340px; margin-top:6px; text-align:center; font-size:0.8125rem; color:var(--soft, var(--muted)); }
   .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#7db4d8; }
   .bq-deep summary:focus-visible { outline-color:#fff; }
   @media (min-width:960px) { main.doc.wide section.bq:not(.bq-deep) .wt-grid { grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); } main.doc.wide section.bq:not(.bq-deep) + section.co { margin-top:40px; } }
