@@ -187,7 +187,7 @@ function spillingSaid(x, total, when = '', some = false) {
     : `a spill${w} is possible but not expected from ${total === 1 ? `the overflow ${some ? up : 'upstream'}` : `any of the ${total} overflows ${up}`}`;
 }
 // The water temperature estimate, worded by what was measured for its route and nothing more (index.html, waterEstHow).
-const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
+const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'lake_weather']);
 // A line under the water temperature (src/dipcast/water_dates.py): where samples near this date fell. Today only, and only
 // on the day the range was built for.
 function waterDates(d, iso, nowMs, est) {
@@ -201,12 +201,15 @@ function waterDates(d, iso, nowMs, est) {
   }
   return out;
 }
+// The range a weather estimate at a lake came with (lake_weather.py): 8 readings in 10 fell inside it in the test.
+const likely = e => e.low_c === e.high_c ? `about ${e.low_c} °C` : `${e.low_c} to ${e.high_c} °C`;
 function waterTemp(s, iso, nowMs) {
   const w = s.water_temp, e = s.water_temp_est;
   if (w && typeof w.temp_c === 'number' && w.observed_at && nowMs - Date.parse(w.observed_at) < 24 * 3600e3 && iso === today())
     return { value: `${num(w.temp_c, 1)} °C`, note: `Measured ${w.where || 'nearby'}, ${agoWords(Date.parse(w.observed_at), nowMs)} ago.${w.close ? ` Within ${num(w.close.within_c, 1)} °C of UKCEH samples from the ${w.close.of} on 9 days in 10, over ${w.close.days} days.` : ''}` };
   const est = e && typeof e.temp_c === 'number' && iso === today() && (WT_ROUTES.has(e.route) || (!e.route && s.kind === 'river' && typeof e.within_c === 'number'));
   const how = !est ? '' : !e.route || e.route === 'river_model' ? `An estimate, typically within ${num(e.within_c ?? 2)} °C.`
+    : e.route === 'lake_weather' ? `A provisional estimate from the forecast weather. Likely ${likely(e)}.`
     : e.test === 'winter' && typeof e.typical_c === 'number' ? `A provisional estimate, typically within ${num(e.within_c ?? 2)} °C in a test on past winters.`
     : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'A provisional estimate, not yet checked in these months.'
     : `A provisional estimate; typical error ${num(e.typical_c, 1)} °C at ${e.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test.`;
@@ -570,7 +573,7 @@ function figuresShown(s, iso, nowMs) {
   const e = s.water_temp_est, wt = waterTemp(s, iso, nowMs);
   if (wt && wt.ahead) keys.push('water-temp-days');
   else if (wt && e && !/^Measured/.test(wt.note))   // the same order of tests as waterTemp's wording
-    keys.push(!e.route || e.route === 'river_model' ? 'water-temp-river' : e.test === 'winter' && typeof e.typical_c === 'number' ? 'water-temp-winter'
+    keys.push(!e.route || e.route === 'river_model' ? 'water-temp-river' : e.route === 'lake_weather' ? 'water-temp-weather' : e.test === 'winter' && typeof e.typical_c === 'number' ? 'water-temp-winter'
       : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'water-temp-untested' : 'water-temp-lake');
   return keys;
 }

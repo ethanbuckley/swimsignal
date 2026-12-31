@@ -3408,6 +3408,8 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
             w = None
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
+                     # the weather method (lake_weather, only with its switch on): its range, and the figure it replaced
+                     **({"low_c": e["low_c"], "high_c": e["high_c"], "formula_temp_c": e["formula_temp_c"]} if "formula_temp_c" in e else {}),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
                      "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
                      # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
@@ -7987,6 +7989,14 @@ def build(refresh: bool = True) -> dict:
     log.info("live webcams linked: %d", webcams.attach(results, pd.Timestamp.now(tz="Europe/London")))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
+    if config.LAKE_WEATHER and refresh:   # English lakes with no thermometer: today's figure from the weather; off unless DIPCAST_LAKE_WEATHER=1
+        from dipcast import lake_weather
+        try:
+            water_est["lake_weather"] = lake_weather.apply(results, config.state_write(lake_weather.CACHE_NAME), pd.Timestamp.now(tz="UTC").to_pydatetime())
+        except Exception as e:  # noqa: BLE001 - the air-curve figure stands
+            log.warning("lake weather estimate: %s", e)
+            water_est["lake_weather"] = {"failed": str(e)[:200]}
+        log.info("lake water from the weather: %s", water_est["lake_weather"])
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
