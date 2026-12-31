@@ -11375,3 +11375,12 @@ Refinements from a page-by-page look. None adds a feature, and no level, advice 
 - **Venue pages** (**new**): a tile about an age under which something applies is headed "Children", not "Age". Bray Lake's
   swim tile says the 250 m is unaided.
 - **Search and Plan** (**new**): a river found is a two-line row, as a place is; Plan's area counts stay on the right.
+
+## A real photo at the top of busy beach pages (31 December 2026)
+
+- **New.** Twelve much-visited beach pages show one photo under the name (`water_photos.py`,
+  `data/raw/water_photos.json`), with its year, "not today", the photographer and the licence. The satellite picture
+  further down is unchanged. The twelve are a judgement of which beaches are well known, not visit counts.
+- No photo where the page says advice against bathing or a raised risk (`water_tiles.advised_against`), so
+  Scarborough South Bay (rated Poor) has none. A spill monitor's reading does not hide it.
+- A band of 21:9 (16:9 on a phone), cropped by the browser, so the warnings stay near the top.

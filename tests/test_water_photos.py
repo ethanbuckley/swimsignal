@@ -1,0 +1,34 @@
+"""The real photo on a few beach pages (water_photos.py): the list is sound, and no page invites a swim with it."""
+import re
+import sys
+from pathlib import Path
+
+from dipcast import water_photos
+
+sys.path.insert(0, str(Path(__file__).parent))
+from test_water_tiles import SITE, page  # noqa: E402
+
+
+def test_every_listed_photo_has_its_file_credit_and_licence(tmp_path):
+    table = water_photos.table()
+    assert table
+    for water, p in table.items():
+        assert (water_photos.PICTURES / f"{water}.webp").is_file(), water
+        assert p["licence"] in water_photos.LICENCES and p["source"].startswith("https://"), water
+        assert p["credit"] and p["caption"] and len(p["caption"]) <= 160, water
+    assert {f.stem for f in water_photos.PICTURES.glob("*.webp")} == set(table)
+    assert water_photos.place(tmp_path) == len(table)
+
+
+def test_the_photo_is_under_the_name_with_its_credit():
+    html = page()
+    assert re.search(r'<h1>Porthmeor</h1>(?!.*<h1)', html, re.S)
+    other = page({**SITE, "id": "ukk3105-31000", "name": "Porthminster"})
+    assert 'src="water-photos/ukk3105-31000.webp"' in other and "Chris Morgan" in other and "CC BY-SA 2.0" in other
+    assert 'class="wt-photo"' not in html   # a water not on the list has none
+
+
+def test_no_photo_where_the_rating_is_poor_or_the_risk_is_raised():
+    site = {**SITE, "id": "ukk3105-31000", "name": "Porthminster"}
+    for worse in ({"rating": {"value": "Poor", "year": 2026}}, {"advice": {"state": "increased"}}):
+        assert 'class="wt-photo"' not in page({**site, **worse})

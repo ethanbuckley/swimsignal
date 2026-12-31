@@ -7464,6 +7464,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
     n = coast_hours.write_weather(site / coast_hours.WEATHER_FOLDER)
     log.info("beach weather: %d files", n)
+    # A real photo at the top of a few much-visited beach pages (water_photos.py).
+    from dipcast import water_photos
+    log.info("water photos: %d", water_photos.place(site))
     # The satellite picture under that section's arrows (beach_pictures.py); none held: the section without it.
     from dipcast import beach_pictures
     if coast_hours.on():

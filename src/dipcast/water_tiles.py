@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife, water_photos,
                      tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
@@ -904,6 +904,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
+            *([] if advised_against(site, view) or not water_photos.figure(site["id"]) else [water_photos.figure(site["id"])]),
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
@@ -929,13 +930,18 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
 ADVISED = ("<b>", "<strong>")
 
 
+def advised_against(site: dict, view: list[str]) -> bool:
+    """Whether what stays above the tiles says not to swim, or that the risk is raised."""
+    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
+    return (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+
+
 def today_slot(site: dict, view: list[str], place: dict | None) -> str:
     """Where visits.js draws "Today at the water" (docs/DESIGN.md) and reviews.js the reviews after it, each empty until
     the service has it on. A water that is a forecast place takes that place's notes and reviews, so one beach never has two lists. data-advised: no "good swim" is asked for
     or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
     the next build."""
-    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
-    advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+    advised = advised_against(site, view)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
     return (f'<div class="wt-talk"><div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
             f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div></div>')
