@@ -12,6 +12,14 @@ source = "https://canalrivertrust.org.uk/media/document/xpWSvbjHYerOKpumu85Yig/a
 source_name = "City of York navigation byelaws"
 
 [[fact]]
+topic = "entry"
+text = "The North Yorkshire Local Resilience Forum's open water advice warns of strong currents, cold water shock and riverbanks that can give way."
+danger = "Strong currents, cold water and banks that can give way. Do not get in when the river is high or fast."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/north-yorkshire-local-resilience-forum-0/north-yorkshire-local-resilience-forum-news-and-incidents/understanding-dangers-open-water"
+source_name = "North Yorkshire Local Resilience Forum"
+
+[[fact]]
 topic = "rules"
 text = "The University of York's river safety advice to students says never to enter York's rivers, especially after drinking alcohol."
 status = "confirmed"

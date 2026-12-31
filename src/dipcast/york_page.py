@@ -117,7 +117,8 @@ main.doc .yk-now details p { margin:0 0 8px; font-size:var(--fs-note); line-heig
 @media (min-width:900px) { .yk-hero img { height:340px; } .yk-hero + .yk-now { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:32px; align-items:start; } .yk-hero + .yk-now { padding-left:24px; padding-right:24px; } .yk-now .yk-days-col { padding-top:4px; } }
 """
 
-DANGER = "City river: moving boats, fast water after rain, very cold. The University of York says never go in."
+DANGER = ("City river: moving boats, strong currents, cold water and banks that can give way. Do not get in when it is "
+          "high or fast. The University of York says never go in.")
 def _ask(path: str, **params) -> object:
     from dipcast import config
     r = httpx.get(f"{config.EA_FLOOD_MONITORING}/{path}", params=params, headers=config.EA_HEADERS, timeout=SAVED_TIMEOUT_S)
