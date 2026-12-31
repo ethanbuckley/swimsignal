@@ -7,7 +7,7 @@ from dipcast import york_page
 
 def test_each_rivers_own_page_gets_its_view_and_no_other_river_does():
     ouse = york_page.river_section(york_page.OUSE)
-    assert 'class="yk-now" data-station' in ouse and f'data-up-station="{york_page.UPSTREAM[0]}"' in ouse
+    assert 'class="yk-now yk-strip" data-station' in ouse and f'data-up-station="{york_page.UPSTREAM[0]}"' in ouse
     foss = york_page.river_section(york_page.FOSS)
     assert 'data-station="F2470"' in foss and "F2470" not in ouse
     assert all(f'<script src="{york_page.JS}" defer></script>' in h and york_page.CREDIT in h for h in (ouse, foss))
