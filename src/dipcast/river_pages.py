@@ -1285,8 +1285,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
              f'on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water '
              f"may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}")
     if stem.slug == york_page.OUSE:   # York's opens with the river itself; what the page counts follows in one row
-        place = next((p for p in places if p["id"] == york_page.SPOT), None)
-        opening = (york_page.river_section(stem.slug, place, day_bar, day_word, york)
+        opening = (york_page.river_section(stem.slug, places, day_bar, day_word, york)
                    + '<section class="rv"><h2>Sewage overflows on the Ouse</h2>'
                    + york_page.overflow_stats([(str(n_dis), "spilling now"), (str(n_rec), "more in the last 48 hours"),
                                                (str(len(joins)), "overflows in all")])

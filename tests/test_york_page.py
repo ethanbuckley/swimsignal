@@ -7,7 +7,7 @@ from dipcast import york_page
 
 def test_each_rivers_own_page_gets_its_view_and_no_other_river_does():
     ouse = york_page.river_section(york_page.OUSE)
-    assert 'class="yk-now" data-station' in ouse and f'data-up-station="{york_page.UPSTREAM[0]}"' in ouse
+    assert 'class="yk-now yk-strip" data-station' in ouse and f'data-up-station="{york_page.UPSTREAM[0]}"' in ouse
     foss = york_page.river_section(york_page.FOSS)
     assert 'data-station="F2470"' in foss and "F2470" not in ouse
     assert all(f'<script src="{york_page.JS}" defer></script>' in h and york_page.CREDIT in h for h in (ouse, foss))
@@ -17,13 +17,16 @@ def test_each_rivers_own_page_gets_its_view_and_no_other_river_does():
 def test_only_the_lowest_days_are_marked_and_none_when_all_are_alike():
     days = [{"day": "Fri", "level": "very high"}, {"day": "Sat", "level": "high"}, {"day": "Sun", "level": "high"}]
     row = york_page.tiles(days, lambda lv: "#000", str)
-    assert "Lowest" not in row and row.count('class="vh"') == 1   # no day below high: none is picked out
+    assert "owest" not in row and row.count('class="vh"') == 1   # no day below high: none is picked out
     low = days + [{"day": "Mon", "level": "moderate"}]
-    assert york_page.tiles(low, lambda lv: "#000", str).count("Lowest") == 1
+    assert york_page.tiles(low, lambda lv: "#000", str).count("Outlined: the lowest risk") == 1
 
 
-def test_the_ouses_page_opens_with_the_river_and_keeps_the_warnings_in_view():
-    html = york_page.river_section(york_page.OUSE, {"days": [{"day": "Fri", "level": "high"}]}, lambda lv: "#000", str)
+def test_the_ouses_page_opens_with_its_swim_spots_and_keeps_the_warnings_in_view():
+    places = [{"id": spot, "days": [{"day": "Fri", "level": "high"}]} for spot, _ in york_page.SPOTS]
+    html = york_page.river_section(york_page.OUSE, places, lambda lv: "#000", str)
+    assert all(f'href="spot/{spot}/"' in html for spot, _ in york_page.SPOTS)
+    assert html.index("yk-spots") < html.index('class="yk-now')
     before_tap = html.split("<details>")[0]
     assert york_page.DANGER in before_tap and "not a safety check" in before_tap and "yk-tiles" in before_tap
     assert html.count("<h1>") == 1
