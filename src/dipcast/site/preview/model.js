@@ -946,6 +946,20 @@ function findSpots(spots, q, whole = false) {
   if (!words.length) return [];
   return spots.filter(p => wordsMatch(words, wordsOf(`${p.name} ${p.river || ''} ${p.area || ''}`), whole));
 }
+// The order of findSpots' matches, best first: a place on the river typed, or whose name starts with what was typed
+// ("river ouse" is a River Ouse before the Great Ouse); then one with the words in its name or its river's; then one
+// found by its area alone. Among equals, a place where swimming is advised against or not permitted comes after the
+// rest, still listed with its notice. A level never moves a result. Otherwise the order stays the file's.
+function rankSpots(spots, q) {
+  const words = wordsOf(q), typed = fold(q).trim(), need = meaning(q).filter(w => !RIVER_GENERIC.has(w));
+  const tier = p => {
+    const core = meaning(p.river || '').filter(w => !RIVER_GENERIC.has(w));
+    if (fold(p.name).startsWith(typed) || (need.length && need.every((w, i) => (core[i] || '').startsWith(w)))) return 0;
+    return wordsMatch(words, wordsOf(`${p.name} ${p.river || ''}`), false) ? 1 : 2;
+  };
+  return spots.map((p, i) => ({ p, i, tier: tier(p), held: official(p)?.restricts ? 1 : 0 }))
+    .sort((a, b) => a.tier - b.tier || a.held - b.held || a.i - b.i).map(x => x.p);
+}
 // Whether what was typed is a town's whole name (findTowns' exact hit): "York", not "Yor".
 const townNamed = (places, q) => Array.isArray(places) && fold(q).trim().length >= 3 && places.some(p => fold(p[0]) === fold(q).trim());
 // A postcode typed in full or in part, as the keys of data/postcodes.json: its sector ("LS29 9") and district ("LS29").
@@ -1035,7 +1049,9 @@ function riversNamed(doc, q, places = null) {
   if (!need.length || need.join('').length < 3) return [];
   const said = typed.join(' ');
   const rank = (r, words) => {
-    if (r.full.includes(said) || r.core.join(' ') === words.join(' ')) return 0;
+    // The whole name, its last letters perhaps still to come: "Ous" ranks the two River Ouses as "Ouse" does, so the
+    // list does not reorder on the last letter. "Ouse Burn" has a word more, and waits.
+    if (r.full.includes(said) || (r.core.length === words.length && words.every((w, i) => r.core[i] === w || (w.length >= 3 && r.core[i].startsWith(w))))) return 0;
     if (!words.some(w => r.core.some(c => c === w || (w.length >= 3 && c.startsWith(w))))) return null;
     if (words.every(w => r.own.includes(w) || r.told.includes(w))) return 1;
     return words.every(w => w.length >= 3 && (r.own.some(c => c.startsWith(w)) || r.told.some(c => c.startsWith(w)))) ? 2 : null;
@@ -1506,7 +1522,7 @@ function swimCompare(entries, s, nowFig, day) {
 
 const api = { lastSwim, swimCompare, waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, riversNamed, riversNear, riverKm, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, rankSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, riversNamed, riversNear, riverKm, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

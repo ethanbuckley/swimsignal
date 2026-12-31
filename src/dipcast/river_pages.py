@@ -1938,9 +1938,14 @@ def plan_rivers(net: RiverNetwork, eidx, names, levels: dict, table: pd.DataFram
             r.stem.slug = f"{slug(r.stem.title)}-{n}"
             n += 1
         used.add(r.stem.slug)
+        r.stem.title = TITLE_SAID.get(r.stem.slug, r.stem.title)
         r.stem.on_links = len(r.on_links)
         out.append((r.stem, r.places))
     return out
+
+
+# A page's name said another way than the town it was told apart by. The address is made from the town, and stays.
+TITLE_SAID = {"river-ouse-haywards-heath": "River Ouse (Sussex)"}   # as its listed place says it, "River Ouse (Sussex)"
 
 
 def qualify(stems: list[Stem]) -> None:
