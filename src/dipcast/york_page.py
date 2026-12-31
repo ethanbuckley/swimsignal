@@ -221,7 +221,7 @@ def now_box(days_html: str = "", button: str = "", title: str = "") -> str:
             f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a></div>'
             f'<details><summary>How we know this</summary>'
             f'<p>Level: the Environment Agency\'s Viking Recorder gauge. You see the reading saved at our last update, then a newer one if the Agency answers. The usual range is the Agency\'s. '
-            f'As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
+            f'"Near the top" means the upper two fifths of that range. '
             f'The Agency says low-lying land can flood from {FLOOD_FROM_M:.2f} m. We forecast no level here.</p>'
             f'<p>Upstream: over 1 to 31 December 2026 the Ure at Boroughbridge moved about six hours before York. One month is little evidence.</p>'
             f'<p>Sewage risk: our spill forecast. It does not test the water or count farm runoff, and we cannot say when spill water will have passed.</p>'

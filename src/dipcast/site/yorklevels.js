@@ -34,18 +34,39 @@
     return then ? last.v - then.v : null;
   }
 
-  // What the river is doing, from summarise(): the band (the site's own, flows.RiverState.label: where the level sits
-  // in the Environment Agency's usual range), the direction over six hours, and the level a day before.
+  // What the river is doing, from summarise(). The words follow the bands the chart draws: the Environment Agency's
+  // usual range, and above it the level from which the Agency says low land can flood.
   const direction = c => c === null ? null : Math.abs(c) < STEADY_M ? "Steady" : c > 0 ? "Rising" : "Falling";
 
-  function plain(s, scale) {
-    if (!s) return { word: "No reading in two days", moving: null, was: null };
-    if (s.stale) return { word: "No recent reading", moving: null, was: null };
+  // A river falling yet higher than a day ago has peaked in between, and one rising yet lower has bottomed out:
+  // that turn, {kind, value, at}, so the page says it and never "falling" beside "up since yesterday".
+  function turned(s, was, moving) {
+    if (was === null) return null;
+    const peak = moving === "Falling" && s.value - was >= STEADY_M, low = moving === "Rising" && was - s.value >= STEADY_M;
+    if (!peak && !low) return null;
+    const day = s.points.filter(p => p.t >= s.at - 24 * H);
+    const p = day.reduce((best, q) => (peak ? q.v > best.v : q.v < best.v) ? q : best, day[0]);
+    return { kind: peak ? "peak" : "low", value: p.v, at: p.t };
+  }
+
+  function plain(s, scale, flood) {
+    const none = word => ({ word, moving: null, was: null, turn: null });
+    if (!s) return none("No reading in two days");
+    if (s.stale) return none("No recent reading");
     const lo = scale && scale.typicalRangeLow, hi = scale && scale.typicalRangeHigh;
-    const i = Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? (s.value - lo) / (hi - lo) : null;
-    const band = i === null ? null : i < 0.15 ? "Low" : i < 0.6 ? "Usual" : i < 1 ? "High" : "Very high";
-    const d = sinceYesterday(s.points);
-    return { word: band || s.value.toFixed(2) + " m", moving: direction(s.change), was: d === null ? null : s.value - d };
+    let band = s.value.toFixed(2) + " m";
+    if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo)
+      band = s.value >= flood ? "Flood" : s.value > hi ? "Above" : s.value < lo ? "Below" : (s.value - lo) / (hi - lo) >= 0.6 ? "Top" : "Usual";
+    const d = sinceYesterday(s.points), was = d === null ? null : s.value - d, moving = direction(s.change);
+    return { word: band, moving, was, turn: turned(s, was, moving) };
+  }
+
+  // The words under the figure for how it has moved in the last day.
+  function movedWords(w, s, clock) {
+    if (s.stale || w.was === null) return "";
+    if (w.turn) return (w.turn.kind === "peak" ? " Peaked at " : " Lowest was ") + w.turn.value.toFixed(2) + " m, " + clock(w.turn.at) + ".";
+    const d = s.value - w.was;
+    return Math.abs(d) < STEADY_M ? " About the same as yesterday." : (d > 0 ? " Up " : " Down ") + Math.abs(d).toFixed(2) + " m since this time yesterday.";
   }
 
   // The filled curve: readings {t, v} on a chart w by h, with room for the flood line above them. Days start at
@@ -64,11 +85,13 @@
     return { x, y, line, days };
   }
 
-  // "River high and falling": the answer in one line.
+  // The answer in one line, as in "River near the top of its usual range, now dropping".
   function headline(w) {
-    const band = { "Low": "low", "Usual": "at a usual level", "High": "high", "Very high": "very high" }[w.word];
+    const band = { "Below": "below its usual range", "Usual": "at a usual level", "Top": "near the top of its usual range",
+      "Above": "above its usual range", "Flood": "high enough to flood low land" }[w.word];
     if (!band) return w.word;
-    return "River " + band + (w.moving ? " and " + w.moving.toLowerCase() : "");
+    const move = w.turn ? (w.turn.kind === "peak" ? "now dropping" : "now rising") : w.moving && "and " + w.moving.toLowerCase();
+    return "River " + band + (move ? (w.turn ? ", " : " ") + move : "");
   }
 
   function path(points) {
@@ -80,10 +103,10 @@
   }
 
   // Said first when the river is high: the water is a danger of its own, ahead of anything the sewage figures say.
-  const force = w => w.word === "High" || w.word === "Very high" ?
+  const force = w => w.word === "Above" || w.word === "Flood" ?
     "High water runs faster and stronger. That is a danger whatever the sewage forecast says." : "";
 
-  const api = { force, summarise, changeWords, sinceYesterday, direction, plain, shape, headline, path };
+  const api = { force, movedWords, summarise, changeWords, sinceYesterday, direction, plain, shape, headline, path };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const BASE = "https://environment.data.gov.uk/flood-monitoring/id/";
@@ -177,14 +200,12 @@
     const now = Date.now(), flood = Number(box.dataset.flood);
     // The level, its chart and the headline. An old saved reading gives no headline about the river now.
     const level = (r, note) => {
-      const w = plain(r.s, r.scale);
+      const w = plain(r.s, r.scale, flood);
       q(".yk-word").textContent = note && r.s.stale ? "Checking the river…" : headline(w);
       q(".yk-force").textContent = force(w);
       q(".yk-card").hidden = false;
       q(".yk-fig").textContent = r.s.value.toFixed(2) + " m";
-      const d = w.was === null ? null : r.s.value - w.was;
-      q(".yk-when").textContent = "Viking Recorder, " + clock(r.s.at) + (d === null || r.s.stale ? "." : Math.abs(d) < STEADY_M ?
-        ". About the same as yesterday." : ". " + (d > 0 ? "Up " : "Down ") + Math.abs(d).toFixed(2) + " m since this time yesterday.") + note;
+      q(".yk-when").textContent = "Viking Recorder, " + clock(r.s.at) + "." + movedWords(w, r.s, clock) + note;
       if (Number.isFinite(r.scale && r.scale.typicalRangeHigh)) draw(q(".yk-chart"), r.s, r.scale, flood);
       return w;
     };
