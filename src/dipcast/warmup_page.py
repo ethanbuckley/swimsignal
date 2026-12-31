@@ -129,7 +129,7 @@ function draw(){
   const n=D.now[p.id];
   if(n)out.append(el('p',`Sensor reading: ${n.c.toFixed(1)} °C ${n.where}, ${new Date(n.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'Europe/London'})}. It may differ from the water where you swim.`));
   out.append(el('p',p.samples?`Built from ${p.samples} sampling days here${p.years?`, ${p.years[0]} to ${p.years[1]}`:''}.`:'No sampling days here.','wu-note'));
-  const a=$('#wu-link');a.href=`../spot/${p.id}.html`;a.textContent=`Today at ${p.name}`;
+  const a=$('#wu-link');a.href=`../spot/${p.id}/`;a.textContent=`Today at ${p.name}`;
 }
 let width=innerWidth;
 addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;redraw();}});
