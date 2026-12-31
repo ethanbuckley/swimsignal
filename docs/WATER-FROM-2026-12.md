@@ -5,7 +5,7 @@ past storm that can be played. First place: the Wharfe at Cromwheel, Ilkley, wit
 On since 31 December 2026 (`DIPCAST_WATER_FROM="1"` in switches.toml) for Ilkley.
 
 Page: `src/dipcast/site/water-from/`. Data: `data/research/water_from/`, made by `scripts/make_water_from.py`.
-The build copies the files and asks no service for anything. In the browser the page also reads the site's own
+A place's committed file holds what stays put, and the first storm. In the browser the page also reads the site's own
 `data/upstream/<id>.json` for each overflow's state at the last read.
 
 ## The drainage line
@@ -50,6 +50,21 @@ river tests score. The page shows them. No model is fitted, scored or tuned on t
 
 The build writes the place's rating, official notices and local advice into the data file, and the page words them as
 the place page does (`levels.js`, `poorAdvice`; `eatoday.js`, `eaTodayAdvice`).
+
+## The replay that updates itself
+
+`scripts/water_from.py`. In a real build, each place's own river gauge is read once a day. A peak above the top of the
+gauge's usual range, the highest reading for 12 hours each side, that climbed at least half that range, starts a new
+storm: its day and the two before it. The build records it in `state/water_from/` three hours after that window ends.
+
+- Requests to the Environment Agency: one a day for each place, about 12 more for each new storm, at most 5 new storms
+  and about 90 seconds of new places in one build. The flood-monitoring service publishes no request limit; it asks
+  callers not to crawl every station every 15 minutes (its API reference, read 31 December 2026).
+- A failed read keeps the last storm and never stops the build.
+- A place with no storm yet has no page and no link. It gets one after its next big rise.
+- The state release does not copy `state/water_from/`. If the build's cache is lost, the page falls back to the
+  committed storm until the river next rises.
+- To make the 51 places: run `make_water_from.py` for them without `--from`.
 
 ## Release
 
