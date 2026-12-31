@@ -1,5 +1,5 @@
 # River Ouse at Clifton Ings, York. Desk check of the publishers' pages, 31 December 2026.
-# DRAFT: not approved, not live. The pin is about 250 m upstream of Clifton Bridge and was not surveyed.
+# Listed on 31 December. The pin is on the river about 180 m upstream of Clifton Bridge; nobody has visited it.
 checked = 2026-12-31
 how = "desk"
 
@@ -20,7 +20,7 @@ source_name = "Environment Agency"
 
 [[fact]]
 topic = "rules"
-text = "The University of York's river safety advice to students says York's rivers can be deadly, and never to enter the water, especially after drinking alcohol."
+text = "The University of York's river safety advice to students says never to enter York's rivers, especially after drinking alcohol."
 status = "confirmed"
 source = "https://www.york.ac.uk/students/news/2026/river-safety/"
 source_name = "University of York"

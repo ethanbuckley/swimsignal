@@ -17,9 +17,9 @@ def test_each_rivers_own_page_gets_its_view_and_no_other_river_does():
 def test_only_the_lowest_days_are_marked_and_none_when_all_are_alike():
     days = [{"day": "Fri", "level": "very high"}, {"day": "Sat", "level": "high"}, {"day": "Sun", "level": "high"}]
     row = york_page.tiles(days, lambda lv: "#000", str)
-    assert "Lowest" not in row and row.count('class="vh"') == 1   # no day below high: none is picked out
+    assert "owest" not in row and row.count('class="vh"') == 1   # no day below high: none is picked out
     low = days + [{"day": "Mon", "level": "moderate"}]
-    assert york_page.tiles(low, lambda lv: "#000", str).count("Lowest") == 1
+    assert york_page.tiles(low, lambda lv: "#000", str).count("Outlined: the lowest risk") == 1
 
 
 def test_the_ouses_page_opens_with_its_swim_spots_and_keeps_the_warnings_in_view():

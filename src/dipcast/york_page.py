@@ -56,7 +56,8 @@ main.doc .yk-g h3 { margin:0; padding:0; border:0; font-size:var(--fs-note); }
 .yk-g path { fill:none; stroke:var(--brand); stroke-width:2; vector-effect:non-scaling-stroke; }
 .yk-spots ul { list-style:none; margin:12px 0 8px; padding:0; display:grid; gap:12px; }
 main.doc .yk-spots li { margin:0; }
-.yk-spots li a { display:block; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 14px 6px; text-decoration:none; color:var(--ink); }
+.yk-spots .yk-tiles { gap:3px; }
+.yk-spots li a { display:block; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 10px 6px; text-decoration:none; color:var(--ink); }
 .yk-name { display:block; font-weight:700; margin:0 0 10px; }
 main.doc .yk-spots h1 { margin:0; }
 .yk-now.yk-strip { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:2px 16px 10px; margin-top:16px; }
@@ -99,10 +100,11 @@ main.doc .yk-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr
 main.doc .yk-tiles li { display:flex; flex-direction:column; gap:5px; margin:0; padding:2px 0; border:2px solid transparent; border-radius:10px; }
 main.doc .yk-tiles li.best { border-color:var(--ink); }
 .yk-tiles .dn { font-size:var(--fs-note); }
-.yk-tiles .bar { display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:8px; padding:2px; font-size:13px; font-weight:700; line-height:1.15; color:#10181c; }
+.yk-tiles .bar { display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:8px; padding:2px; font-size:12px; letter-spacing:-.01em; font-weight:700; line-height:1.15; color:#10181c; }
 .yk-tiles .vh .bar { color:#fff; }
-.yk-tiles .tag { font-size:12px; font-weight:700; }
-.yk-tiles .tag:empty { display:none; }
+.yk-tiles .vh-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+main.doc .yk-spots .yk-low { margin:2px 0 8px; font-size:var(--fs-meta); line-height:1.35; color:var(--muted); }
+main.doc .yk-spots .yk-key { margin:6px 0 0; font-size:var(--fs-note); line-height:1.4; }
 main.doc .yk-now .yk-danger { margin:12px 0 0; font-size:var(--fs-note); font-weight:600; line-height:1.45; }
 main.doc .yk-now a.yk-go { display:block; margin:16px 0 10px; padding:14px; border-radius:var(--radius); background:var(--brand); color:var(--on-fill); text-align:center; font-weight:700; text-decoration:none; }
 .yk-links { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:var(--fs-note); font-weight:600; }
@@ -235,13 +237,12 @@ def spot_list(places: list[dict], day_bar, day_word) -> str:
                    f'{tiles(by[spot].get("days", []), day_bar, day_word)}</a></li>')
     if not out:
         return ""
-    return (f'<div class="yk-spots"><h1>Swimming the Ouse at York</h1><ul>{"".join(out)}</ul>'
-            f'<p class="yk-note">Sewage spill risk by day. A forecast about sewage, not a safety check.</p>'
+    return (f'<div class="yk-spots"><h1>Swimming the Ouse at York</h1><p class="yk-key">Sewage spill risk by day. A forecast about sewage, not a safety check.</p><ul>{"".join(out)}</ul>'
             f'<p class="yk-danger">{DANGER}</p></div>')
 
 
 def tiles(days: list[dict], day_bar, day_word) -> str:
-    """The five days as one row. The lowest of them are outlined and labelled, where a day is below high and not all are alike."""
+    """The five days as one row. The lowest of them are outlined, with a line saying what that means, where a day is below high and not all are alike."""
     known = [ORDER.index(d["level"]) for d in days if d["level"] in ORDER]
     # Only a day below high is picked out: an outline on a high day reads as advice to swim then.
     best = min(known) if known and len(set(known)) > 1 and min(known) < ORDER.index("high") else None
@@ -252,8 +253,9 @@ def tiles(days: list[dict], day_bar, day_word) -> str:
         word = d["level"].capitalize() if d["level"] in ORDER else day_word(d["level"])
         out.append(f'<li class="{cls}"><span class="dn">{html.escape(d["day"])}</span>'
                    f'<span class="bar" style="background:{day_bar(d["level"])}">{html.escape(word)}</span>'
-                   f'<span class="tag">{"Lowest" if low else ""}</span></li>')
-    return f'<ol class="yk-tiles" aria-label="Sewage spill risk by day">{"".join(out)}</ol>' if out else ""
+                   f'{"<span class=vh-only> lowest risk of these days</span>" if low else ""}</li>')
+    said = '<p class="yk-low">Outlined: the lowest risk of these five days. It can still be unsafe.</p>' if best is not None else ""
+    return f'<ol class="yk-tiles" aria-label="Sewage spill risk by day">{"".join(out)}</ol>{said}' if out else ""
 
 
 def river_section(slug: str, places: list[dict] | None = None, day_bar=None, day_word=None, saved: dict | None = None) -> str:
