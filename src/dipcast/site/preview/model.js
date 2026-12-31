@@ -491,7 +491,7 @@ function ledger(s, iso, data, nowMs) {
     const lr = lakeRangeRow(s, (s.days || []).find(d => d.date === iso), when);
     if (lr) rows.push(lr);
     rows.push({ key: 'cover', label: 'Not covered', value: 'Everything else', cls: 'lv-none',
-      lines: ['Unmonitored outfalls, treated sewage from sewage works, runoff from farmland and roads, wildlife and other bathers.'] });
+      lines: ['Unmonitored outfalls, treated sewage from sewage works, septic tanks and other private sewage, runoff from farmland and roads, wildlife and other bathers.'] });
     return rows;
   }
   const row = dayRows(s).find(d => d.date === iso), r = row ? row.r : { level: null }, total = upstreamCount(s);
@@ -544,7 +544,8 @@ function ledger(s, iso, data, nowMs) {
   if (walesWords(s)) gaps.push(walesWords(s));
   if (tooFarSaid(s)) gaps.push(tooFarSaid(s));
   if (trialWords(s)) gaps.push(trialWords(s));
-  gaps.push(levelScope(s, iso).replace(/^This forecast counts[^.]*\.\s*/, ''));
+  const here = privateSewageHere(s);   // levelScope ends with it; here it is a line of its own
+  gaps.push(levelScope(s, iso).replace(/^This forecast counts[^.]*\.\s*/, '').replace(here, '').trim(), here);
   rows.push({ key: 'gaps', label: 'Not counted', value: '', cls: 'lv-none', lines: gaps.filter(Boolean) });
   return rows;
 }

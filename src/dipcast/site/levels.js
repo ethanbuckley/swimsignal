@@ -478,14 +478,31 @@ function ecoliNotes(s, check, x) {
 // estimate does count the other sources, as an average from the rain at the spot and the time of year,
 // so that day says so. iso is a picked day; without it, today. methods.html#limits has each limit and
 // what a swimmer can do instead.
+// Private sewage (septic tanks and small treatment plants) has no record of when it flows, so it is in no level
+// (31 December 2026, after a reader's point about Grasmere and Windermere). Every spot's list of what is not counted
+// names it; where a public source says it matters at that lake, one more line says so. Keyed on the lake the forecast
+// places the spot in (location.watercourse). The figures and links are in methods.html#private-sewage; check both
+// together. The Environment Agency's figures are of phosphorus, never to be read as bacteria.
+// The lakes where the Environment Agency's Catchment Data Explorer lists private sewage treatment as a confirmed
+// reason the water body is not in good status (data/raw/rnags.json, read 1 Dec 2026). About plants, algae and oxygen.
+const PRIVATE_LISTED = ['Ullswater', 'Derwent Water', 'Loweswater'];
+const PRIVATE_BASIN = { 'Windermere (N Basin)': ['north', '10 to 13%', '5 to 9%'], 'Windermere (S Basin)': ['south', '10 to 14%', '6 to 10%'] };
+function privateSewageHere(s) {
+  const lake = (s.location || {}).watercourse, b = PRIVATE_BASIN[lake];
+  if (b) return `Private sewage reaches Windermere. The Environment Agency estimated in 2023 where the ${b[0]} basin's phosphorus came from. Private treatment works gave ${b[1]} and septic tanks ${b[2]}. Phosphorus is a nutrient, not bacteria.`;
+  if (lake === 'Grasmere') return 'Many properties around Grasmere are not on mains sewers. In 2025 the South Cumbria Rivers Trust chose it for work on private sewage.';
+  if (PRIVATE_LISTED.includes(lake)) return `The Environment Agency lists private sewage as a reason ${lake} is not in good condition. That is about the lake's ecology, not a measure of bacteria.`;
+  return '';
+}
 function levelScope(s, iso = null) {
   if (!daily(s)) return '';
   const x = (s.days || []).slice(0, 5).find(d => d.date === (iso || today()));
   const out = ['This forecast counts sewage from the monitored storm overflows upstream, and the rain that makes them spill.',
     // Treated sewage from sewage works, let out every day, is a source of its own (11 Oct 2026: it was missing here).
-    ecoliLevel(s, x) ? 'It counts treated sewage from sewage works, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.'
-      : 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers.'];
+    ecoliLevel(s, x) ? 'It counts treated sewage from sewage works, private sewage, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.'
+      : 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers. Nor does it count private sewage, from septic tanks and small treatment plants.'];
   if ((s.location || {}).mode === 'lake') out.push('In a lake, the wind decides where river water goes. The forecast does not use wind.');
+  if (privateSewageHere(s)) out.push(privateSewageHere(s));
   return out.join(' ');
 }
 // A spot whose forecast could not be made (s.error): failed in this update, an isolated lake, or out of the model's reach.
@@ -1004,7 +1021,7 @@ function shoreSaid(w, shore, short = false) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { nameCase, plainName, overflowNames, ORDER, atLeast, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
+  module.exports = { nameCase, plainName, overflowNames, ORDER, atLeast, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, privateSewageHere, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
     ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
