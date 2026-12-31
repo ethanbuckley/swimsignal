@@ -427,6 +427,7 @@ button { font: inherit; color: inherit; }
 .alerts { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 720px; }
 .alerts h2 { font: 600 var(--fs-head)/1.2 var(--font-display); }
 .alerts .sec-lede { margin-top: 6px; }
+.alerts-how { max-width: 44em; }
 .consent { margin-top: 8px; font-size: var(--fs-note); }
 .consent summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--link); }
 .consent p { color: var(--ink); max-width: 44em; }

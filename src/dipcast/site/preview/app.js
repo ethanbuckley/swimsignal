@@ -1548,9 +1548,12 @@ function pushAlertsHtml(push, email) {
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
     : can === 'ios' ? (PREVIEW ? '<p class="meta">On iPhone and iPad, alerts work only in the Home Screen app, which opens the current site and keeps its own saved places. <a href="' + classic('saved/') + '">Set them up there</a>.</p>'
-      : `<p class="meta">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
+      : `<p class="alerts-how">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
     : `<p class="meta">This browser cannot show notifications from websites.${email ? ' You can have alerts by email.' : ''}</p>`;
-  return `<details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>${body}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p>`;
+  // Where the button is, what pressing it sends comes first. Where there is no button, what to do instead comes first:
+  // on an iPhone the steps sat under some 15 lines about a button that was not there (31 December 2026).
+  const said = `<details class="consent"><summary>What turning alerts on sends</summary><p>${sends}</p></details>`;
+  return `${can === 'yes' ? said + body : body + said}<p class="meta" id="alerts-msg" role="status">${esc(alertsSaid)}</p>`;
 }
 // The email sign-up (push/src/email.js, POST email/subscribe): the address and the saved places' ids, nothing kept in
 // this browser. The words are the earlier app's (index.html, alertsCard and bindEmailAlerts). The field's name
