@@ -59,3 +59,10 @@ The spot adds 16 rain cells, at most 178 calls a day. The busiest of the ledgers
 ## 7. For a human
 
 At Blue Bridge: where people get in and out, any sign, boat traffic, and the flow at the mouth of the Foss.
+
+## 8. York page and level cards
+
+`york/` (`src/dipcast/york_page.py`) puts both rivers on one page, and the Ouse and Foss river pages carry the same
+level cards. The visitor's browser reads the levels from the Environment Agency flood-monitoring API (Open Government
+Licence v3.0, credited on the page). Castle Mills Sluices (L2471) is left out: it stayed between 7.56 and 7.59 mAOD
+over 1 to 31 December. The page quotes a sampling figure that a campaign group gave to the press; we have not checked it.

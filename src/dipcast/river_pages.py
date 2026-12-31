@@ -42,7 +42,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 from shapely.geometry import Point
 
-from dipcast import config, river_passport
+from dipcast import config, river_passport, york_page
 from dipcast.network.rivers import RiverNetwork, bng_to_lonlat, lonlat_to_bng
 from dipcast.overflow_names import overflow_names
 
@@ -1275,6 +1275,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
 </div></div>
 <div class="wt-grid">{tile_html}</div>
+{york_page.river_section(stem.slug)}
 {along_section(stem, along, places)}
 <section class="rv"><h2>Down the river</h2>
 <p class="rl-note">{e(NOTICE)} It moves down at the forecast's one speed for every river, {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>
@@ -2055,6 +2056,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
                          places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
                          spills_in_window=sum(len(window_spills(j, now)) for j in joins if live_state(j) in ("discharging", "recent")),
                          water=[w for w in water if w["from_km"] is not None or w["eta_h"] is not None],
+                         **({"york": york_page.upstream(joins, places, live_state)} if stem.slug == york_page.OUSE else {}),
                          along=None if along is None else {lv: round(sum(s["to_km"] - s["from_km"] for s in stretches(along, 0) if s["key"][0] == lv), 1)
                                                            for lv in {r["days"][0] for r in along if r["days"]}}))
     t3 = time.perf_counter()
@@ -2064,6 +2066,11 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
     (out / FOLDER / "index.html").write_text(wrap(index_page(rows, now, foot), f"{FOLDER}/"))
     import shutil
     shutil.copy(PLAY_JS, out / PLAY_JS.name)   # the time control, beside page.css (a page's base is the site's root)
+    if york_page.SPOT in levels:   # york/, the Ouse and the Foss on one page, and its level cards' script
+        (out / york_page.PATH).mkdir(parents=True, exist_ok=True)
+        (out / york_page.PATH / "index.html").write_text(wrap(york_page.page(
+            rows, levels[york_page.SPOT], now, foot, BRAND_SVG, day_bar, day_word), f"{york_page.PATH}/"))
+        shutil.copy(Path(__file__).with_name("site") / york_page.JS, out / york_page.JS)
     return rows
 
 
