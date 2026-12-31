@@ -207,7 +207,8 @@ const visitsEmpty = (index, spot, mine, today) => Boolean(index) && index.comple
 
 // ------------------------------------------------------------------------------ the page
 
-let visitTurn = 0, visitLinked = false;
+let visitTurn = 0, visitLinked = false, visitHere = null;   // the place drawn: { sec, d, data }
+const visitSent = new Map();   // places a report has gone from since the page was opened: { swam, seenOn, time, logged }
 const visitAsked = new Map();
 const visitsNow = () => { try { return visitsMine(localStorage.getItem(VISIT_KEY)); } catch (e) { return []; } };
 const visitsKeep = list => { try { localStorage.setItem(VISIT_KEY, JSON.stringify(list.slice(-100))); return true; } catch (e) { return false; } };
@@ -246,7 +247,7 @@ function drawTodayLine(d, data, rows) {
   const line = document.getElementById('today-line'); if (!line) return;
   const said = visitTop(rows, vnLocal(), d.sea), n = rows.filter(v => !v.waiting).length;
   const read = n ? `<button type="button" class="linkbtn" data-today="read">${n === 1 ? 'Read the note' : `Read ${n} notes`}</button>` : '';
-  const write = !n || visitRestricted(d) ? '' : `<button type="button" class="linkbtn" data-today="write">Add yours</button>`;
+  const write = !n || visitRestricted(d) || visitSent.has(d.id) ? '' : `<button type="button" class="linkbtn" data-today="write">Add yours</button>`;
   line.innerHTML = (said ? `<p><span class="td-k">Swimmers say</span> ${said} <span class="td-not">Not checked.</span></p>` : '') + (read || write ? `<p class="td-acts">${read}${write}</p>` : '');
   line.onclick = e => { const b = e.target.closest('[data-today]'), sec = document.getElementById('visits'); if (!b || !sec) return;
     if (b.dataset.today === 'write') { if (!sec.querySelector('#vn-form')) visitOpenForm(sec, d, data); sec.querySelector('#vn-form').scrollIntoView({ block: 'start' }); }
@@ -299,6 +300,72 @@ async function mountVisits(d) {
   drawVisits(sec, d, data, gone.size ? 'A note you sent was not published, or has since been removed.' : '');
 }
 
+// ---- one way in: "I swam here" (31 December 2026, docs/DESIGN.md)
+// The button near the top of a place's page was "Log a swim", for a swimmer alone, and the report others can read was
+// far below. Where a report can be sent, that button asks which. Nothing is shared unless the swimmer chooses it.
+// Run again whenever the redesign draws the page afresh with this part kept (preview/app.js, mountSwimmers).
+function visitTopButton() {
+  if (!visitHere || !visitToday(visitHere.data)) return;
+  const { d, data } = visitHere, advised = visitRestricted(d);
+  const a = document.querySelector('.pn-actions [data-to="yourswims"], .pn-actions [data-do="swamhere"]');
+  if (!a || !visitHere.sec.isConnected || advised || !visitOffered(data).some(([k]) => k === 'swam')) return;
+  a.dataset.do = 'swamhere'; delete a.dataset.to;
+  const words = a.querySelector('span'); if (words) words.textContent = 'I swam here';
+  a.onclick = e => { e.preventDefault(); e.stopPropagation(); visitChoose(a); };
+}
+function visitChoose(from) {
+  const at = visitHere; if (!at) return;
+  document.getElementById('vn-choose')?.remove();
+  const box = document.createElement('dialog');
+  box.id = 'vn-choose'; box.className = 'vn-choose'; box.setAttribute('aria-labelledby', 'vn-choose-h');
+  const again = visitSent.has(at.d.id);
+  box.innerHTML = '<h2 id="vn-choose-h">You were here</h2>'
+    + (again ? '' : '<button type="button" class="btn primary" data-pick="swam">Tell other swimmers</button>')
+    + '<button type="button" class="btn" data-pick="log">Just keep it in my log</button>'
+    + (again ? '' : '<button type="button" class="btn" data-pick="looked">I looked, didn\u2019t swim</button>')
+    + '<p class="t-key">Your log stays on this device. A report is shown to everyone, with no name.</p>'
+    + '<button type="button" class="linkbtn" data-pick="">Cancel</button>';
+  if (visitSpotWarns(at.d)) box.querySelector('.btn.primary')?.classList.remove('primary');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if (!b && e.target !== box) return;
+    const pick = b ? b.dataset.pick : '';
+    box.close(); box.remove();
+    if (pick === 'log') document.getElementById('swam')?.click();
+    else if (pick) visitReportHere(pick);
+    else from.focus();
+  });
+  box.addEventListener('cancel', () => box.remove());
+  document.body.append(box); box.showModal();
+}
+// The report form, opened from elsewhere on the page. when: 'yesterday' for a swim logged as yesterday's.
+function visitReportHere(got, when = '') {
+  const at = visitHere; if (!at || !at.sec.isConnected) return;
+  if (!at.sec.querySelector('#vn-form')) visitOpenForm(at.sec, at.d, at.data, got);
+  const radio = when && at.sec.querySelector(`input[name=when][value="${when}"]`); if (radio) radio.checked = true;
+  at.sec.querySelector('#vn-form').scrollIntoView({ block: 'start' });
+}
+const visitSwimLogged = (spot, day) => typeof journalNow === 'function' && journalNow().some(e => e.id === spot && e.date === day);
+function visitKeepSwim(sec, d, data) {
+  const sent = visitSent.get(d.id); if (!sent) return;
+  const today = vnLocal(), issued = typeof DATA !== 'undefined' && DATA ? DATA.generated_at : '';
+  const entry = journalNew(d, { date: sent.seenOn, time: '', minutes: '', note: '' },
+    typeof journalSeen === 'function' ? journalSeen(d, sent.seenOn, today, issued, '') : null);
+  const ok = !journalProblem({ date: sent.seenOn }, today, journalNow().length) && journalKeep([...journalNow(), entry]);
+  sent.logged = ok;
+  drawVisits(sec, d, data, ok ? '' : 'Your swim log could not take it: this browser is not keeping site data, or the log is full.');
+  sec.querySelector('#vn-write').scrollIntoView({ block: 'center' });
+}
+// A swim just kept in the log, today's or yesterday's: offer to tell others. A new report: nothing of the log goes with it.
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('jn-kept', () => setTimeout(() => {
+  const at = visitHere, msg = document.getElementById('swam-msg');
+  if (!at || !msg || visitSent.has(at.d.id) || !visitToday(at.data) || visitRestricted(at.d) || !visitOffered(at.data).some(([k]) => k === 'swam')) return;
+  const e = journalNow().filter(x => x.id === at.d.id).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+  const today = vnLocal(); if (!e || (e.date !== today && e.date !== vnAdd(today, -1))) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Tell other swimmers';
+  b.onclick = () => visitReportHere('swam', e.date === today ? '' : 'yesterday');
+  msg.append(document.createElement('br'), b);
+}), true);
+
 function visitSection() {
   const sec = document.createElement('section');
   sec.className = 'tile rv-tile'; sec.id = 'visits'; sec.tabIndex = -1; sec.setAttribute('aria-labelledby', 'vn-h');
@@ -324,24 +391,30 @@ function drawVisits(sec, d, data, say = '') {
       + visitItem(v, today, { hidden: i >= VISIT_SHOW, iConfirmed: Boolean(mineConfirmed[v.id]), iDenied: visitDenied.has(v.id), now, sea: d.sea })).join('') + '</ol>'
       + (rows.length > VISIT_SHOW ? `<button type="button" class="btn quiet" id="vn-all" aria-expanded="false">Show all ${rows.length}</button>` : '');
   }
+  const sent = now && visitSent.get(d.id);
   h += `<div class="rv-write" id="vn-write">${say ? `<p class="rv-said" id="vn-said" tabindex="-1">${say}</p>` : ''}`
-    + (now && !advised && visitOffered(data).some(([k]) => k === 'swam')
+    // A report has just gone: the buttons stay away until the page is opened again, or it reads as if nothing was sent.
+    + (sent ? (sent.swam && !sent.logged && typeof journalNew === 'function' ? '<button type="button" class="btn" id="vn-keep">Also keep this swim in my log</button><p class="t-key">Your log stays on this device.</p>' : sent.logged ? '<p class="t-key">Kept in your swim log, only on this device.</p>' : '')
+    : (now && !advised && visitOffered(data).some(([k]) => k === 'swam')
       // Where the forecast warns, the same two buttons with neither one filled: nothing here may urge a swim.
       ? `<div class="rv-send"><button type="button" class="btn${visitSpotWarns(d) ? '' : ' primary'}" id="vn-open" data-got="swam">I swam here today</button><button type="button" class="btn" data-got="looked">I looked, didn\u2019t swim</button></div>`
       : `<button type="button" class="btn${advised ? '' : ' primary'}" id="vn-open">Say what it's like today</button>`)
-    + '<p class="t-key">Most notes end after a few days; closures after two weeks, damage and signs after a month.</p></div>'
+    + '<p class="t-key">Most notes end after a few days; closures after two weeks, damage and signs after a month.</p>') + '</div>'
     + '<details class="t-more"><summary><span class="sr">Recent visits: what this means</span></summary><p>Swimmers say what they found on the day: '
     + 'getting in, parking, how busy it was, what the water looked like. Each thing ends by itself: how busy it was after a day, algae after a week, '
     + 'closures after two weeks, damage and signs after a month, unless another swimmer confirms it is still so. A note of pollution or algae is what one swimmer '
     + 'saw, not a test, until the site verifies it from an official source, which it names. Notes do not change the forecast, and a good one does not cancel a warning. '
     + 'Notes of ticks alone appear without being read first; words, photos and wildlife are checked. A wildlife note is what one swimmer saw, not a recorder\'s check.</p></details>';
   sec.innerHTML = h;
+  visitHere = { sec, d, data };
+  if (now) visitTopButton();
   sec.onclick = e => visitClick(e, sec, d, data);
 }
 
 function visitClick(e, sec, d, data) {
   const t = e.target.closest('button'); if (!t || !sec.contains(t)) return;
   if (t.id === 'vn-all') { reviewRest(sec.querySelectorAll('.rv-list > [hidden]'), t); return; }
+  if (t.id === 'vn-keep') return visitKeepSwim(sec, d, data);
   if (t.id === 'vn-open' || t.dataset.got) return visitOpenForm(sec, d, data, t.dataset.got || '');
   if (t.classList.contains('rv-pic') && typeof reviewShow === 'function') return reviewShow(t);
   if (t.dataset.confirm) return visitConfirm(t, sec, d, data);
@@ -528,6 +601,7 @@ function visitOpenForm(sec, d, data, got = '') {
       photos: photo ? 1 : 0, published: Boolean(published), sent_at: new Date().toISOString() }]);
     if (photo) URL.revokeObjectURL(photo.url);
     if (typeof draftForget === 'function') draftForget(f, d.id);
+    if (now) visitSent.set(d.id, { swam: draft.kinds.includes('swam'), seenOn, logged: visitSwimLogged(d.id, seenOn) });
     if (now && published) data = await visitsRead(data, true);
     drawVisits(sec, d, data, (published && now ? 'Thanks. Your note is up. Other swimmers can see it within a minute or two.' : published ? 'Thanks. Your note is on this page for everyone at the site\'s next update, within a few hours.'
       : 'Thanks. Your note appears here once it has been checked, usually within a day.')

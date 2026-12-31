@@ -3677,7 +3677,7 @@ function mountSwimmers(s) {
   const slot = document.getElementById('swimmers-slot'); if (!slot) return;
   // "Today at the water" (visits.js) draws into two places of its own, kept and put back in the same way.
   const own = ['today-line', 'today-slot'].map(id => document.getElementById(id));
-  if (swim && swim.id === s.id) { slot.replaceWith(swim.el); own.forEach((el, i) => { if (el && swim.own[i]) el.replaceWith(swim.own[i]); }); return; }
+  if (swim && swim.id === s.id) { slot.replaceWith(swim.el); own.forEach((el, i) => { if (el && swim.own[i]) el.replaceWith(swim.own[i]); }); if (typeof visitTopButton === 'function') visitTopButton(); return; }
   const el = document.createElement('div'); el.id = 'result';
   el.innerHTML = '<div class="stack"><div class="tiles" data-reviews="own" hidden></div><p class="meta swim-wait">Reading what swimmers have sent…</p></div>';
   slot.replaceWith(el); swim = { id: s.id, el, own };

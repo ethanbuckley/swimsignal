@@ -10719,6 +10719,12 @@ about anyone.
 - **"Swam" is never news and never an all-clear** (**new**): good news under the caveat, not in the line under the five
   days, not shown where swimming is advised against.
 - **A link ending `#report` opens the form** (**new**), for a swimming group's own message.
+- **One way in from the top** (**new**, same day, after a review of the pictures). The button by Share was "Log a swim",
+  private, and the report was far below. Where a report can be sent it reads "I swam here" and asks: tell other
+  swimmers, just keep it in my log, or I looked and didn't swim. Nothing is shared unless chosen. After a swim is logged
+  there is a "Tell other swimmers" button, which carries over no note or photo; after a report, "Also keep this swim in
+  my log". The log's stored format is unchanged.
+- **After a report goes, its buttons stay away** until the page is opened again (**new**).
 - **The photo box** also says no child can be recognised (**new**).
 - **The line of what swimmers say follows the five days** (**already decided**, 23 December). In the redesigned page it
   had ended up after the weather, screens down.

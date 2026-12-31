@@ -613,3 +613,9 @@ html.wl .foot summary::after { content: ""; flex: none; width: 7px; height: 7px;
 html.wl .foot details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 @media (max-width: 959px) { html.wl.nx .nx-home > .foot, html.wl.nx .nx-areapage > .foot, html.wl.nx .pn-place > .foot, html.wl.nx .nx-main .foot { padding-bottom: 0; } }
 @media (max-width: 12.5em) { html.wl .nx-kinds { grid-template-columns: 1fr 1fr; } }
+/* The quick report (31 December 2026): an odd last choice takes the row, and "I swam here" asks which. */
+html.wl .vn-kinds label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html.wl .vn-choose { width: min(360px, calc(100vw - 32px)); margin: auto; padding: 20px; border: 0; border-radius: 16px; background: var(--surface); color: var(--ink); }
+html.wl .vn-choose::backdrop { background: rgba(12, 42, 48, .55); }
+html.wl .vn-choose h2 { margin: 0 0 12px; font-size: 1.25rem; } html.wl .vn-choose .btn { display: flex; width: 100%; justify-content: center; align-items: center; margin: 0 0 8px; } html.wl .vn-choose .t-key { margin: 6px 0 2px; font-size: 0.875rem; color: var(--muted); }
+html.wl .td-slot #vn-add { margin-bottom: 18px; }
