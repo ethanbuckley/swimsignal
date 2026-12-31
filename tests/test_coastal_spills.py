@@ -138,7 +138,7 @@ def test_attach_skips_sites_without_a_point_and_reports_counts():
     sites = [{"id": "s"}, {"id": "nowhere"}]
     ov = overflows([place("A", 500, 0, status=1, latest_event_start="2026-11-21T21:00:00Z"), place("B", 900, 0)])
     health = coastal_spills.attach(sites, {"s": list(SITE)}, ov, None, NOW)
-    assert health == {"sites": 1, "with_overflows": 1, "with_spill": 1, "no_point": 1}
+    assert health == {"sites": 1, "with_overflows": 1, "with_spill": 1, "no_point": 1, "added_by_return": 0}
     assert sites[0]["spills_nearby"]["spilled_ids"] == ["A"] and sites[0]["spills_nearby"]["to"] == NOW.isoformat()
     assert "spills_nearby" not in sites[1]
 
@@ -211,3 +211,24 @@ def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_t
                 spills_nearby={"overflows": 0, "reporting": 0, "spilled": 0, "running": 0, "window_h": 48, "to": NOW.isoformat()})]
     plain = water_pages.body("england", none[0], snapshot(none))
     assert "Sewage overflows near this water" not in plain and "No sewage overflow on our map" in plain
+
+
+def test_an_overflow_the_return_lists_for_the_water_counts_too_and_the_page_says_so():
+    sites = [row(id="ukc1101-06000", name="West Beach, Whitstable")]
+    ov = overflows([place("NEAR", 300, 0),
+                    place("LISTED", 9000, 0, bathing_water="Ventnor; West Beach, Whitstable"),
+                    place("OTHER", 9000, 100, bathing_water="West Beach"),            # another name: no near matches
+                    place("WRONG", 90000, 0, bathing_water="West Beach, Whitstable")])  # too far to be believed
+    health = coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
+    s = sites[0]["spills_nearby"]
+    assert (s["overflows"], s["listed_only"], s["listed_far_km"], health["added_by_return"]) == (2, 1, 9.0, 1)
+    assert "near or upstream of the sampling point, or listed for this beach" in coastal_spills.line(sites[0])
+    sec = "\n".join(coastal_spills.section(sites[0]))
+    assert "lists it for this beach. It is 9 km" in sec and "does not show that sewage from them reached" in sec
+
+
+def test_nothing_listed_leaves_the_words_as_they_were():
+    sites = [row(id="ukc1101-06000", name="Seaton Carew")]
+    coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, overflows([place("A", 300, 0, bathing_water=None)]), None, NOW)
+    assert "listed_only" not in sites[0]["spills_nearby"] and "listed for this beach" not in coastal_spills.line(sites[0])
+    assert coastal_spills.listed_note(sites[0]["spills_nearby"]) == ""
