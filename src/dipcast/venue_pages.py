@@ -52,7 +52,7 @@ STYLE = """<style>
   .vt.wide, .vt:nth-child(odd):last-child { grid-column:1 / -1; }
   .vt-name { display:flex; align-items:center; gap:6px; margin:0 0 2px; font-size:var(--fs-note); color:var(--muted); }
   .vt-name svg { width:18px; height:18px; flex:none; color:var(--brand); }
-  .vt-fig { margin:0; font-size:22px; font-weight:700; letter-spacing:-.015em; line-height:1.2; }
+  .vt-fig { margin:0; font-size:1.375rem; font-weight:700; letter-spacing:-.015em; line-height:1.2; }
   .vt-say { margin:0; font-size:var(--fs-note); line-height:1.4; color:var(--muted); }
   .vt-fig a { color:var(--link); }
   .vt-foot { font-size:var(--fs-meta); color:var(--muted); max-width:720px; }

@@ -11249,3 +11249,9 @@ search for a river's name linked to its page for none of them; 49 could be reach
 Offline, a page the device had not kept was answered with Home: the address said beaches and the screen said Home. It now
 says "This page is not saved on this device", with links to Home and Saved places and a button to try again. Home, Plan,
 Saved and listed places still draw from the saved copy, as before.
+
+## Text follows the browser's text size (31 December 2026, new)
+
+Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
+At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
+pages this way; pinch and the page zoom work as before.

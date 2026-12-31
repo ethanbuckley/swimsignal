@@ -534,7 +534,7 @@ STYLE = """<style>
   main.doc.wide section.co .co-top h2 { margin:0; padding:0; border:0; }
   p.co-now { margin:0 0 10px; color:var(--muted); font-size:var(--fs-note); } .co-now .co-when { color:var(--ink); font-weight:600; }
   .co-figs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:16px; margin:0; } .co-figs dt { color:var(--muted); font-size:var(--fs-note); }
-  .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .co-figs dd { margin:0; font-size:1.625rem; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
   .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
   .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
   .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit;
@@ -548,7 +548,7 @@ STYLE = """<style>
   .co-night { fill:var(--ink); opacity:.07; } .co-fill { fill:var(--brand); opacity:.16; }
   .co-curve { fill:none; stroke:var(--brand); stroke-width:2; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; }
   .co-mark { stroke:var(--ink); stroke-width:2; vector-effect:non-scaling-stroke; }
-  .co-turn { position:absolute; top:0; transform:translateX(-50%); font-size:var(--fs-note); line-height:20px; white-space:nowrap; }
+  .co-turn { position:absolute; top:0; transform:translateX(-50%); font-size:var(--fs-note); line-height:1.25rem; white-space:nowrap; }
   .co-turn.first { transform:none; } .co-turn.last { transform:translateX(-100%); }
   .co-slide { display:block; box-sizing:border-box; width:calc((100% - 28px) * 23 / 24 + 28px); height:44px; margin:0; padding:0; border:0; border-radius:0;
     appearance:none; -webkit-appearance:none; background:linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat; cursor:pointer; }
@@ -566,7 +566,7 @@ STYLE = """<style>
   .co-plot:not(:has(.co-turn)) { height:104px; } .co-plot:not(:has(.co-turn)) svg { top:0; }
   .co-near li span { grid-column:1; color:var(--muted); font-size:var(--fs-note); } .co-near li b { grid-column:2; grid-row:1 / 3; align-self:center; font-variant-numeric:tabular-nums; }
   section.co-weather details { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
-  section.co-weather summary { min-height:44px; display:list-item; line-height:44px; font-weight:600; cursor:pointer; }
+  section.co-weather summary { min-height:44px; display:list-item; line-height:2.75rem; font-weight:600; cursor:pointer; }
   section.co details h3 { margin:16px 0 6px; } section.co details p { max-width:720px; }
   .co-near[hidden], .co-all[hidden] { display:none; }
   .co-hours { position:relative; overflow-x:auto; }
@@ -578,16 +578,16 @@ STYLE = """<style>
   .co-frame img, .co-over, .co-over svg { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; margin:0; border-radius:0; }
   .co-over path { fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; } .co-over path.halo { stroke:rgba(4, 28, 34, .6); stroke-width:15; }
   .co-tag { position:absolute; transform:translateX(-50%); padding:3px 8px; border-radius:8px; background:rgba(4, 28, 34, .82); text-align:center;
-    font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
+    font-size:0.8125rem; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
   .co-tag.above { transform:translate(-50%, -100%); }
   .co-here { position:absolute; width:16px; height:16px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px rgba(4, 28, 34, .8), inset 0 0 0 2px rgba(4, 28, 34, .8); }
-  .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:12px; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
+  .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:0.75rem; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
   .co-pic figcaption { margin:8px 0 0; color:var(--muted); font-size:var(--fs-note); line-height:1.45; }
   @media (min-width: 900px) { .co-view:has(.co-pic) { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); column-gap:28px; align-items:start; } }
-  @media (max-width: 619px) { section.co-weather { padding:16px; } .co-figs { gap:12px; } .co-figs dd { font-size:22px; } .co-figs dd.co-sub { font-size:var(--fs-meta); } .co-days button { padding:0 12px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
-    .co-pic { margin:0 -16px 12px; } .co-frame { border-radius:0; } .co-pic figcaption { margin:6px 16px 0; } .co-tag { padding:2px 7px; font-size:12px; line-height:1.2; }
+  @media (max-width: 619px) { section.co-weather { padding:16px; } .co-figs { gap:12px; } .co-figs dd { font-size:1.375rem; } .co-figs dd.co-sub { font-size:var(--fs-meta); } .co-days button { padding:0 12px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
+    .co-pic { margin:0 -16px 12px; } .co-frame { border-radius:0; } .co-pic figcaption { margin:6px 16px 0; } .co-tag { padding:2px 7px; font-size:0.75rem; line-height:1.2; }
     .co-plot { height:148px; } .co-plot svg { top:44px; } section.co-weather summary { line-height:1.4; padding:12px 0; } }
-  .co-weather[hidden] { display:none; } main.doc.wide .co-weather > h2 { margin:0 0 12px; padding:0; border:0; } main.doc.wide .co-weather h3 { margin:0; font-size:17px; }
+  .co-weather[hidden] { display:none; } main.doc.wide .co-weather > h2 { margin:0 0 12px; padding:0; border:0; } main.doc.wide .co-weather h3 { margin:0; font-size:1.0625rem; }
   @media print { .co-days, .co-strip, .co-all, .co-near { display:none; } }
 </style>"""
 

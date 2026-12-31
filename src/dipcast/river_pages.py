@@ -1328,7 +1328,7 @@ BRAND_SVG = ('<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" he
 RIVER_CSS = """
 /* The tiles: water.html's (an English beach's tiles), so a river page's tiles are a beach page's. */
 :root { --river:#b9d3dc; --veryhigh:#c2302f; --ov-quiet:#5b6470; --ov-none:#7b848c; }
-.wt-grid { --radius-tile:18px; --fs-fig:30px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 8px; }
+.wt-grid { --radius-tile:18px; --fs-fig:1.875rem; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 8px; }
 @media (min-width: 620px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
 section.wt { position:relative; display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px 16px;
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius-tile); }
@@ -1353,7 +1353,7 @@ p.wt-face { display:grid; gap:4px; margin:0; }
 .rl .place { fill:var(--card); stroke:var(--brand); stroke-width:3; } .rl .pl { font-size:15px; font-weight:700; fill:var(--ink); }
 .rl a:hover .pl, .rl a:focus .pl { fill:var(--brand); text-decoration:underline; } .rl .lv { font-size:13px; font-weight:600; }
 .rl-note { font-size:var(--fs-note); color:var(--muted); margin:0; max-width:640px; }
-.key { font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:10px 0 0; }
+.key { font-size:0.8125rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:10px 0 0; }
 .key span { display:inline-flex; align-items:center; gap:6px; }
 .key i { display:inline-block; width:11px; height:11px; border-radius:50%; box-sizing:border-box; }
 .k-dis { background:var(--veryhigh); } .k-rec { border:2.4px solid var(--veryhigh); } .k-q { background:var(--ov-quiet); width:7px !important; height:7px !important; }
@@ -1368,8 +1368,8 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .dot-dis { background:var(--veryhigh); } .dot-rec { border:2.4px solid var(--veryhigh); }
 .pls li { padding:12px 0; border-top:1px solid var(--line); } .pls .o-tag { display:block; margin:3px 0 4px; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-note); color:var(--ink); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
-.d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:13px; color:var(--muted); } .bar { height:6px; border-radius:3px; }
-.dw { font-size:13px; font-weight:600; }
+.d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:0.8125rem; color:var(--muted); } .bar { height:6px; border-radius:3px; }
+.dw { font-size:0.8125rem; font-weight:600; }
 /* Under 360 px five columns are narrower than "Moderate" or "upstream" (57 px at 13 px), so the word ran out of its
    cell. There the days go in rows of three: the words stay whole and keep "risk". */
 @media (max-width: 359px) { .days { grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:8px; } }
@@ -1607,12 +1607,12 @@ ALONG_CSS = """
 .fa .fa-nc { opacity:.55; }
 .fa-lead { margin:6px 0 0; max-width:640px; }
 #along .key span i { border-radius:2px; }   /* the along key's level swatches only: the river line's marks are round */
-table.fa-t { border-collapse:collapse; width:100%; max-width:720px; font-size:13px; margin:8px 0; }
+table.fa-t { border-collapse:collapse; width:100%; max-width:720px; font-size:0.8125rem; margin:8px 0; }
 .fa-t caption { text-align:left; color:var(--muted); padding:4px 0; }
 .fa-t th, .fa-t td { text-align:left; padding:6px 6px 6px 0; border-top:1px solid var(--line); vertical-align:top; }
 .fa-t th[scope=row] { font-weight:600; } .fa-t th[scope=row] span { display:block; font-weight:400; color:var(--muted); }
 .fa-t td i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; }
-@media (max-width: 619px) { .fa-t td { font-size:12px; } .fa-t td i { display:block; width:100%; height:5px; margin:0 0 3px; } }
+@media (max-width: 619px) { .fa-t td { font-size:0.75rem; } .fa-t td i { display:block; width:100%; height:5px; margin:0 0 3px; } }
 """
 
 

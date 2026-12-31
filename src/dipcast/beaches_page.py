@@ -131,7 +131,7 @@ STYLE = """<style>
   main.doc.wide.be > .lead { max-width:720px; }
   .be-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:16px 0 0; max-width:720px; }
   .be-find { position:relative; flex:1 1 100%; } .be-find svg { position:absolute; left:7px; top:7px; box-sizing:border-box; width:38px; height:38px; padding:10px; border-radius:8px; background:#fe782e; color:#1c1006; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; pointer-events:none; }
-  .be-find input::placeholder { color:var(--muted); opacity:1; text-overflow:ellipsis; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px 0 56px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; font:400 16px/1.2 var(--font-text); }
+  .be-find input::placeholder { color:var(--muted); opacity:1; text-overflow:ellipsis; } .be-find input { box-sizing:border-box; width:100%; height:52px; padding:0 16px 0 56px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit; font:400 1rem/1.2 var(--font-text); }
   .be-tools button, .be-tools .be-map { flex:1; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; padding:0 20px; border:1px solid var(--line); border-radius:12px;
     background:var(--card); color:var(--ink); font:600 var(--fs-note)/1 var(--font-text); text-decoration:none; cursor:pointer; }
   @media (min-width:640px) { .be-find { flex:1 1 300px; } .be-tools button, .be-tools .be-map { flex:none; min-height:52px; } }
