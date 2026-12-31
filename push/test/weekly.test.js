@@ -208,3 +208,21 @@ test('one line a spot, the lowest level and earliest day first, at most five', (
   assert.equal(url, `${SITE}saved/`);
   assert.ok(new TextEncoder().encode(JSON.stringify(weeklyPayload(Object.keys(spots), spots, SITE))).length < 1000);
 });
+
+test('a week with nothing below high says so in the title and the first line, not "lowest"', () => {
+  const spot = (name, level) => ({ name, best: best('2026-10-09', level, `tomorrow, ${level} risk`) });
+  const S = { h: spot('Hay', 'high'), v: spot('Vale', 'very high'), w: spot('Wem', 'very high'), m: spot('Mere', 'moderate'), l: spot('Lode', 'low') };
+  const note = (...ids) => weeklyPayload(ids, S, SITE);
+  assert.equal(note('v', 'h').title, 'High pollution risk, Friday to Monday');
+  assert.equal(note('v', 'h').body, 'No day in the forecast is below high risk at any of these places.\nHay: tomorrow, high risk.\nVale: tomorrow, very high risk.');
+  assert.equal(note('h').body, 'No day in the forecast is below high risk at this place.\nHay: tomorrow, high risk.');
+  assert.equal(note('v', 'w').title, 'Very high pollution risk, Friday to Monday');
+  // One place below high is enough for the usual words: its line comes first.
+  for (const ids of [['h', 'm'], ['v', 'l'], ['m'], ['l']]) {
+    assert.equal(note(...ids).title, 'Lowest pollution risk this week');
+    assert.doesNotMatch(note(...ids).body, /No day in the forecast/);
+  }
+  // More than five: the count line stays last, and the places it stands for are high too.
+  const many = Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`s${i}`, spot(`S${i}`, 'high')]));
+  assert.match(weeklyPayload(Object.keys(many), many, SITE).body, /^No day in the forecast[^]*And 1 more on your Saved page\.$/);
+});

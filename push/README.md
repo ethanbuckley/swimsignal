@@ -56,7 +56,7 @@ A notification on Thursday evenings, for those who ask: at each saved spot, the 
 
 ### What it says
 
-The title is "Lowest pollution risk this week", the Saved page's own words. Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
+The title is "Lowest pollution risk this week", the Saved page's own words. Where the lowest level at every spot in the note is high or worse, the title is "High pollution risk, Friday to Monday" ("Very high" where every one is very high) and a first line says "No day in the forecast is below high risk at any of these places." Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
 
 ```
 Nidd at the Lido, Knaresborough: low risk every day from tomorrow to Monday.
@@ -66,7 +66,7 @@ Wharfe at Cromwheel, Ilkley: at least high risk every day.
 
 The device adds the forecast's issue time, as it does for an alert. Tapping opens the spot, or the Saved page when there are several. The words are made in the build: `scripts/alerts.js` gives each spot in `alerts.json` a `best` (`date`, `level`, `words`) with levels.js's day words and level words, so the note says what the page says. A water rated poor says "at least high risk every day". A spot whose level is the same every day (no monitored overflow upstream, an isolated lake) has no `best`, so no line; a browser with no line to send gets no note.
 
-When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", so a high day cannot read as a good one.
+When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", and in a week with nothing below high the title and first line say so, so a high day cannot read as a good one.
 
 ### When
 
