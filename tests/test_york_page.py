@@ -1,4 +1,7 @@
 """York on the river pages (src/dipcast/york_page.py): the Ouse's river view and the Foss's gauge card."""
+import os
+from datetime import UTC, datetime, timedelta
+
 from dipcast import york_page
 
 
@@ -38,3 +41,47 @@ def test_blue_bridge_reads_the_same_gauge_as_yorks_pages():
     rows = [{"id": york_page.SPOT, "name": "Blue Bridge", "lat": 53.95095, "lon": -1.07887, "river": "River Ouse"}]
     build_site.attach_river_levels(rows, lookup=lambda lat, lon, km, river: asked.append((lat, lon)))
     assert asked == [build_site.GAUGE_FROM[york_page.SPOT]]
+
+
+def _ask(path, **params):
+    if "readings" in path:
+        return [{"dateTime": "2026-12-31T15:00:00Z", "value": 1.79}, {"dateTime": "2026-12-31T14:45:00Z", "value": 1.8}]
+    return {"stageScale": {"typicalRangeLow": 0.045, "typicalRangeHigh": 1.9, "maxOnRecord": {}}}
+
+
+def _down(path, **params):
+    raise TimeoutError("slow")
+
+
+NOW = datetime(2026, 12, 31, 15, 30, tzinfo=UTC)
+
+
+def test_the_last_readings_are_saved_and_kept_while_the_agency_does_not_answer(tmp_path):
+    path = tmp_path / "york.json"
+    got = york_page.read_saved(path, now=NOW, ask=_ask)
+    assert got["L2406"]["readings"][-1] == ["2026-12-31T15:00:00Z", 1.79] and got["L2406"]["scale"]["typicalRangeHigh"] == 1.9
+    os.utime(path, (0, 0))
+    assert york_page.read_saved(path, now=NOW, ask=_down) == got
+    os.utime(path, (0, 0))
+    assert york_page.read_saved(path, now=NOW + timedelta(days=3), ask=_down) == {}   # too old to keep
+
+
+def test_the_saved_readings_are_in_both_pages(tmp_path):
+    saved = york_page.read_saved(tmp_path / "y.json", now=NOW, ask=_ask)
+    for slug in (york_page.OUSE, york_page.FOSS):
+        html = york_page.river_section(slug, saved=saved)
+        assert 'id="yk-saved"' in html and "2026-12-31T15:00:00Z" in html
+    assert 'id="yk-saved"' not in york_page.river_section(york_page.OUSE)
+
+
+def test_blue_bridge_gets_a_level_when_the_builds_lookup_gave_none(tmp_path):
+    saved = lambda path: york_page.read_saved(path, now=NOW, ask=_ask)
+    rows = [{"id": york_page.SPOT, "river_state": None}, {"id": "other", "river_state": None}]
+    york_page.fill_level(rows, tmp_path / "y.json", read=saved, now=NOW)
+    st = rows[0]["river_state"]
+    assert (st["level_m"], st["label"], st["rloi"], st["observed_at"]) == (1.79, "high", "8208", "2026-12-31T15:00:00Z")
+    assert rows[1]["river_state"] is None
+    kept = [{"id": york_page.SPOT, "river_state": {"level_m": 1.0}}]
+    york_page.fill_level(kept, tmp_path / "y.json", read=saved, now=NOW)
+    assert kept[0]["river_state"] == {"level_m": 1.0}
+

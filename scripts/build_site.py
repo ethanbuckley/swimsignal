@@ -7611,10 +7611,12 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
         if spills is None:
             announce("river pages: no poll history in the state, so each overflow's latest spill alone is drawn")
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        from dipcast import york_page
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
                               wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
                               spills=spills, anypoint=site, root=root, say=log.info,
-                              passport=rp.river_passport.Inputs.read(site))
+                              passport=rp.river_passport.Inputs.read(site),
+                              york=york_page.read_saved(config.CACHE / "york_readings.json") if york_page.SPOT in levels else None)
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
         (out / "find.json").write_text(json.dumps(rp.find_index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
@@ -7990,6 +7992,9 @@ def build(refresh: bool = True) -> dict:
     space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
     attach_water_from(results)   # the link from a place to its water-from/ page; off unless DIPCAST_WATER_FROM=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
+    if refresh:
+        from dipcast import york_page
+        york_page.fill_level(results, config.CACHE / "york_readings.json")   # Blue Bridge, where the lookup gave none
     # A faulty latest reading is held back before anything below compares it (level_history.trusted).
     from dipcast import level_history
     level_history.screen(results, config.state_write(level_history.STORE_NAME))
