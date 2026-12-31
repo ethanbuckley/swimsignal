@@ -192,3 +192,8 @@ DIPCAST_DISCOVER = "1"
 # water-from/: where a place's water comes from, the land that drains to it and one past storm, Ilkley first
 # (docs/WATER-FROM-2026-12.md). Made from committed files; no request by the build. "1" since 31 December 2026.
 DIPCAST_WATER_FROM = "1"
+
+# warm-up/: "When will my water warm up?", the usual year at river and lake spots and, for rivers, the range of dates a
+# temperature has usually been reached. No request by the build. src/dipcast/warmup_page.py. "1".
+# On since 31 December 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_WARMUP = "1"

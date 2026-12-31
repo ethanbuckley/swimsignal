@@ -2532,8 +2532,9 @@ function water(d, days) {
     const wq = off ? null : ds.map(x => ecoliBand(d, x)).reduce(higher, null);
     if (ds.length && off) return factorRow(ecoliName(true), null, ECOLI_OFF, ecoliOffSaid(d, ecoliCheck(), ds[0]) + ecoliFold(d, ds, true));
     // The value is a risk, said so: a bare "Very high" read as very good water.
-    return factorRow('E.&nbsp;coli estimate', wq, !ds.length ? 'No data' : `${cap(wq)} risk`, !ds.length ? 'No rainfall forecast has arrived, so there is no estimate.'
-      : `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml: ${ds.map(x => `<b>${Math.round(x.p_ecoli_gt900 * 100)}%</b> ${dayWord(x.date)}`).join(', ')}. ${ecoliSaid(d, ds[0])}`
+    const quiet = ds.length > 0 && ds.every(x => poorLowEcoli(d, x));   // no band over a low figure at a water rated poor
+    return factorRow('E.&nbsp;coli estimate', quiet ? null : wq, !ds.length ? 'No data' : quiet ? `${Math.round(ds[0].p_ecoli_gt900 * 100)}%` : `${cap(wq)} risk`, !ds.length ? 'No rainfall forecast has arrived, so there is no estimate.'
+      : `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml: ${ds.map(x => `<b>${Math.round(x.p_ecoli_gt900 * 100)}%</b> ${dayWord(x.date)}`).join(', ')}. ${quiet ? `${ECOLI_POOR_SAID} ` : ''}${ecoliSaid(d, ds[0])}`
       + explain('About this estimate', ecoliMore()),
       days.length === 1 ? tileLine(d, 'water', days[0].date) : '');
   }
@@ -3165,9 +3166,9 @@ function facts(d, iso = null) {
   else if (!d.error && ecoliTested(d) && x0 && !nil(x0.p_ecoli_gt900)) { const off = untested(x0), b = off ? null : ecoliBand(d, x0);
     if (off) out.push({ wide: true, late: true, icon: ICON.water, label: ecoliName(true), fig: ECOLI_OFF, say: ecoliOffSaid(d, ecoliCheck(), x0),
       fold: ecoliFold(d, [x0, x1].filter(x => x && !nil(x.p_ecoli_gt900))), more: ecoliMore() });
-    else out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli estimate', fig: pct(x0.p_ecoli_gt900) + '%', word: `${cap(b)} risk`, wordTone: tone(b),
-      vis: scaleBar(x0.p_ecoli_gt900, ECOLI_CUTS, b), rel: tileLine(d, 'water', iso),
-      say: `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml ${when}${x1 && !nil(x1.p_ecoli_gt900) && !untested(x1) ? `; ${pct(x1.p_ecoli_gt900)}% tomorrow` : ''}.${riverUsual(x0) ? ` ${riverUsual(x0)}` : ''} ${ecoliSaid(d, x0)}`,
+    else out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli estimate', fig: pct(x0.p_ecoli_gt900) + '%', word: poorLowEcoli(d, x0) ? '' : `${cap(b)} risk`, wordTone: tone(b),
+      vis: poorLowEcoli(d, x0) ? '' : scaleBar(x0.p_ecoli_gt900, ECOLI_CUTS, b), rel: tileLine(d, 'water', iso),
+      say: `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml ${when}${x1 && !nil(x1.p_ecoli_gt900) && !untested(x1) ? `; ${pct(x1.p_ecoli_gt900)}% tomorrow` : ''}.${riverUsualAt(d, x0) ? ` ${riverUsualAt(d, x0)}` : ''}${poorLowEcoli(d, x0) ? ` ${ECOLI_POOR_SAID}` : ''} ${ecoliSaid(d, x0)}`,
       more: ecoliMore() }); }
   else if (d.ecoli_typical && !daily(d)) { const t = d.ecoli_typical;
     out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli in past samples', fig: t.median === '<10' ? 'Under 10' : ecoliReading(t.median),

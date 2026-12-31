@@ -11255,3 +11255,16 @@ Saved and listed places still draw from the saved copy, as before.
 Font sizes and line heights are in rem (16px is 1rem), so a larger text size set in the browser makes the words larger.
 At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
 pages this way; pinch and the page zoom work as before.
+
+## A low E. coli figure at a water rated poor (31 December 2026, new; partly reverses 17 November)
+
+At a river water rated poor, the level is high every day from the rating, but the estimate's own row could still show
+a green "low on its own" and "That is lower than usual here." Where the figure there is in the low or moderate band
+(under 25%) in season:
+
+- The figure stays. No band word, colour or scale beside it (the row, the older tile, the organisers' page, the record).
+- "Lower than usual" and "about usual" are not said. "Higher than usual" stays. This narrows "Higher or lower than
+  usual, at river spots" (17 November 2026) at these waters only.
+- It says instead: "Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on
+  days with estimates like this."
+- The level, the figure, the cut-offs and the frozen cut-points do not change. The winter word is not touched.

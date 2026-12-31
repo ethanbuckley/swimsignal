@@ -524,8 +524,8 @@ function ledger(s, iso, data, nowMs) {
   if (ecoliBand(s, x)) rows.push(ecoliUntested(x)
     ? { key: 'ecoli', label: 'E. coli estimate, experimental', ...(WINTER_VALUE[riverUsualWinter(x) ? x.ecoli_usual_winter : ''] ? { value: WINTER_VALUE[x.ecoli_usual_winter], cls: 'lv-ink' } : { value: 'Out of season', cls: 'lv-none' }),
         lines: [riverUsualWinter(x) ? `${riverUsualWinter(x)} ${riverUsualWinterSaid(x)}` : 'Tested only for May to September, so it is not counted in the level now.'] }
-    : { key: 'ecoli', label: 'E. coli estimate, experimental', value: `${Math.round(x.p_ecoli_gt900 * 100)}%`, word: ecoliBand(s, x), cls: cls(ecoliBand(s, x)),
-        lines: [`Chance a water sample would show over 900 E. coli per 100 ml ${when}. ${riverUsual(x)}`.trim(), tileLine(s, 'water', iso)].filter(Boolean) });
+    : { key: 'ecoli', label: 'E. coli estimate, experimental', value: `${Math.round(x.p_ecoli_gt900 * 100)}%`, word: poorLowEcoli(s, x) ? '' : ecoliBand(s, x), cls: poorLowEcoli(s, x) ? 'lv-ink' : cls(ecoliBand(s, x)),
+        lines: [`Chance a water sample would show over 900 E. coli per 100 ml ${when}. ${riverUsualAt(s, x)}`.trim(), poorLowEcoli(s, x) ? ECOLI_POOR_SAID : '', tileLine(s, 'water', iso)].filter(Boolean) });
   // At a lake the chance stays unshown (no skill there); the likely reading and its 8-in-10 range instead (levels.js).
   const lr = lakeRangeRow(s, x, when);
   if (lr) rows.push(lr);

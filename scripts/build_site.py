@@ -4122,6 +4122,44 @@ def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None 
         return False
 
 
+# "When will my water warm up?" (warmup_page.py), only while its switch is on.
+WARMUP_ENV = "DIPCAST_WARMUP"
+
+
+def warmup_on() -> bool:
+    return os.environ.get(WARMUP_ENV, "").strip() == "1"
+
+
+def write_warmup(site: Path, results: list[dict], token: str | None = None, root: str | None = None) -> list[str]:
+    """warm-up/index.html; its address for the sitemap. Off, there is no warm-up/; a failure says why and the build goes on."""
+    from dipcast import warmup_page
+    out = site / warmup_page.FOLDER
+    shutil.rmtree(out, ignore_errors=True)
+    if not warmup_on():
+        return []
+    try:
+        root = root or site_url()
+        head = page_meta(f"{warmup_page.TITLE} · {BRAND}", warmup_page.DESCRIPTION, f"{root}{warmup_page.FOLDER}/", root)
+        data = json.loads(warmup_page.DATA.read_text())
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            '<link rel="icon" href="../icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">\n'
+            '<link rel="stylesheet" href="../page.css">\n'
+            '<link rel="preload" href="../fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            f'<style>{warmup_page.CSS}</style>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"><nav></nav></header>\n'
+            f'<main class="doc wu" id="main">\n{warmup_page.body(results, data)}\n</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{foot_links("../")}</p></div></footer></body></html>\n')
+        out.mkdir(parents=True)
+        (out / "index.html").write_text(with_counter(with_phone_nav(page, "../"), token))
+        return [f"{warmup_page.FOLDER}/"]
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Warm-up page not written: {e}")
+        shutil.rmtree(out, ignore_errors=True)
+        return []
+
+
 def phone_nav(r: str = "", current: str = "") -> str:
     """The phone's bar at the foot of a page: Home, Discover while its switch is on, Plan, Map and Saved, as the site's
     own pages have them (preview/app.js, NX_NAV). About is in the header (site_header)."""
@@ -5069,13 +5107,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
     field_guide = write_field_guide(site, token, root)   # field-guide/, off unless DIPCAST_FIELD_GUIDE=1
+    warm_up = write_warmup(site, results, token, root)   # warm-up/, off unless DIPCAST_WARMUP=1
     write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs), guides=guides)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + warm_up + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))

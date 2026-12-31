@@ -12,7 +12,7 @@
 // `Organisers`, so no name here can clash with one of levels.js's.
 const Organisers = (() => {
   const R = typeof module === 'object' && module.exports ? require('./levels.js')
-    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice,
+    : { ORDER, COVER, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, daily, ecoliBand, poorLowEcoli, ECOLI_POOR_SAID, ecoliUntested, ECOLI_OFF_SAID, poorAdvice,
       overflowNames, overflowWhere, companyName, allUpstream, tooFarSaid, WEIGHT_SAID };   // levels.js's globals
   // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
   // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
@@ -113,7 +113,7 @@ const Organisers = (() => {
       const band = R.ecoliBand(s, x);
       // Out of season no figure: the words the spot's page gives in its place (levels.js, ECOLI_OFF).
       if (band && R.ecoliUntested(x)) rows.push(row('Water quality', esc(R.ECOLI_OFF_SAID)));
-      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${cap(band)} risk.`));
+      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${R.poorLowEcoli(s, x) ? R.ECOLI_POOR_SAID : `${cap(band)} risk.`}`));
       else if ((s.location || {}).mode === 'lake') rows.push(row('Water quality', 'Not estimated: the E. coli model showed no skill on lakes.'));
       if (!nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday.`));
     } else if (R.daily(s)) rows.push(row('Sewage spills upstream', 'No forecast for this day in this update.'));

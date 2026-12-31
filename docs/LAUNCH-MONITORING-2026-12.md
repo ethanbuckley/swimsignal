@@ -30,6 +30,7 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | forecast age | the forecast or the alerts file over 6 hours old, over 5 failed forecasts, or a past first day |
 | overflow feeds | last read over 6 hours ago, a company feed down or short (outside launch week, only when the build before had it too), or over 20 stale river gauges |
 | live status | the forecast uses live readings at under 60% of the overflows that report them: after a pause of over 8 hours in site builds this lasts up to seven days |
+| live status: (company) | one company's readings are used at under three quarters of its usual share of overflows. A stale feed alerts once it is over 12 hours old. Added 31 December 2026 |
 | official warnings | a notice in `data/advisories/approved.json` missing from the data or from its page |
 | beach waves | Hove's page has no waves by the hour, or they have all passed |
 | data: sea temperature | the daily file is missing, over 30 hours old at the last build, or shown at under 330 of 368 beaches. The site drops it at 48 hours |
@@ -41,6 +42,7 @@ When the check passes twice, it comments "recovered" and closes the issue. The i
 | data: river readings | under 70 places with a river level (usually about 98), or flood alerts not checked at over half the places |
 | data: weather and waves | Rydal Water's hourly weather over 12 hours old, or Hove's waves from a forecast two days old |
 | data: forecast archive | the build could not save the day's forecasts for later scoring |
+| forecast log copy | the copy of the forecast log on the `state` release is over 30 hours old or missing, the last publish failed, or a file there is over 1.6 GB (the limit is 2 GiB). To get the state back: `python scripts/state_release.py restore DIR` |
 | links and assets | in launch week once a day after 07:00 UTC, else every round: a link or file on the main and example pages that does not load |
 
 Six hours is the limit for the forecast because builds are asked for about every three hours. The checks read
