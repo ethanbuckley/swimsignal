@@ -10,8 +10,8 @@ const vapid = await makeVapidEnv();
 
 // The sentences as scripts/alerts.js writes them: `words`, and each day [level, headline, action].
 const WORDS = ['Low risk', 'Usual care: cover cuts, try not to swallow water and wash your hands before eating.',
-  'Moderate risk: sewage spills', 'Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.',
-  'High risk: sewage spills', 'Better to choose a lower day or spot. If you do swim, try not to swallow any water.'];
+  'Moderate risk: sewage spills', 'Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot.',
+  'High risk: sewage spills', 'Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.'];
 const DAY = { low: ['low', 0, 1], moderate: ['moderate', 2, 3], high: ['high', 4, 5] };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // A build issued at 06:00 UK time on `first`, whose five days start then. levels: {spot: [five levels or null]}.

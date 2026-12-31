@@ -16,7 +16,7 @@ const vapid = await makeVapidEnv();
 // Thursday 17 December 2026 to Monday 21 December: today, Friday, Saturday, Sunday, Monday.
 const DATES = ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21'];
 const WORDS = ['Low risk', 'Usual care: cover cuts, try not to swallow water and wash your hands before eating.', 'Moderate risk: sewage spills',
-  'Take more care.', 'High risk: sewage spills', 'Better to choose a lower day or spot.'];
+  'Take more care.', 'High risk: sewage spills', 'Better to choose a lower-risk day or spot.'];
 const DAY = { low: ['low', 0, 1], moderate: ['moderate', 2, 3], high: ['high', 4, 5] };
 const WINTER = ['08:10', '15:50'], SPRING = ['06:40', '19:20'];
 // A place with a daily forecast: its level each day, its sunrise and sunset, and the water estimate for days ahead.
