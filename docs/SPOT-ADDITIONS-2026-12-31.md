@@ -67,3 +67,10 @@ level cards. The visitor's browser reads the levels from the Environment Agency 
 Licence v3.0, credited on the page). Castle Mills Sluices (L2471) is left out: it stayed between 7.56 and 7.59 mAOD
 over 1 to 31 December. The page quotes the group's sampling average as BBC News reported it on 26 October 2026 (21 weekly rounds from
 May, at Blue Bridge); we have not seen the results or the method.
+
+## The plain answer at the top (31 December, second pass)
+
+- york/ and the Ouse's page open with the Viking Recorder in words: the band (the site's own, from the Environment Agency's usual range), rising or falling over six hours, the change since yesterday, the 2.20 m "low-lying land flooding possible" line from the gauge's check-for-flooding page, and any flood alert within 3 km of Blue Bridge.
+- Upstream, only the Ure at Boroughbridge is named. Over 1 to 31 December its hourly changes led York's by about six hours (correlation 0.75). The Swale at Crakehill and the Nidd at Skip Bridge led by none. One month is thin evidence, and the page says December.
+- We forecast no level here: these gauges were not in the river-level-ahead test. The page links the Agency's 36-hour forecast.
+- Blue Bridge's level comes from the Viking Recorder (GAUGE_FROM in build_site.py), not the closer Foss Barrier gauge, which would have called the same water usual.

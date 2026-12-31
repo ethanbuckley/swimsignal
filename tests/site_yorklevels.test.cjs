@@ -28,3 +28,15 @@ test("small moves read as little change", () => {
   assert.equal(Y.changeWords(0.01), "Little change in six hours.");
   assert.equal(Y.changeWords(-0.5), "Down 0.50 m in six hours.");
 });
+
+test("the plain sentence names the band, the direction, yesterday and the flood level", () => {
+  const sc = { typicalRangeLow: 0.045, typicalRangeHigh: 1.9 };
+  const s = Y.summarise([at(0, 1.82), at(6, 1.9), at(24, 1.2)], sc, NOW);
+  const w = Y.plain(s, sc, 2.2);
+  assert.equal(w.head, "The Ouse in York is high and falling.");
+  assert.match(w.detail, /0\.62 m higher than this time yesterday/);
+  assert.match(w.detail, /can flood from 2\.20 m/);
+  assert.match(Y.plain(Y.summarise([at(0, 2.5)], sc, NOW), sc, 2.2).head, /is very high\.$/);
+  assert.match(Y.plain(Y.summarise([at(9, 1)], sc, NOW), sc, 2.2).head, /can't say/);
+  assert.equal(Y.upstreamWords(null), "");
+});

@@ -15,8 +15,8 @@ def _page(level=None):
 def test_the_page_has_every_gauge_and_loads_the_script_that_reads_them():
     html = _page()
     assert f'<script src="{york_page.JS}" defer></script>' in html and york_page.CREDIT in html
-    for gauges in york_page.GAUGES.values():
-        assert all(f'data-station="{g[0]}"' in html for g in gauges)
+    assert all(f'data-station="{g[0]}"' in html for g in (york_page.CITY,) + york_page.GAUGES[york_page.FOSS])
+    assert 'class="rv yk-now"' in html and f'data-up-station="{york_page.UPSTREAM[0]}"' in html
 
 
 def test_each_rivers_own_page_gets_its_cards_and_no_other_river_does():
@@ -36,3 +36,24 @@ def test_the_blue_bridge_days_are_shown_and_their_absence_is_said():
     with_days = _page({"days": [{"day": "Today", "level": "high"}]})
     assert "Today" in with_days and "No forecast for this place" not in with_days
     assert "No forecast for this place at this update." in _page({"days": []})
+
+
+def test_the_least_bad_day_is_named_and_never_called_safe():
+    days = [{"day": "Fri", "level": "very high"}, {"day": "Sat", "level": "high"}, {"day": "Sun", "level": "high"}]
+    assert york_page.least_bad(days) == "Lowest of the next 3 days: Sat and Sun, at high risk."
+    assert "none stands out" in york_page.least_bad(days[1:])
+    assert york_page.least_bad([{"day": "Fri", "level": "no forecast"}]) == ""
+
+
+def test_blue_bridge_reads_the_same_gauge_as_yorks_pages():
+    """The build looks for Blue Bridge's gauge from beside the Viking Recorder, not from the Foss Barrier by the place."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import build_site
+
+    asked = []
+    rows = [{"id": york_page.SPOT, "name": "Blue Bridge", "lat": 53.95095, "lon": -1.07887, "river": "River Ouse"}]
+    build_site.attach_river_levels(rows, lookup=lambda lat, lon, km, river: asked.append((lat, lon)))
+    assert asked == [build_site.GAUGE_FROM[york_page.SPOT]]
