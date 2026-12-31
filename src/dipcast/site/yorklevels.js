@@ -34,31 +34,29 @@
     return then ? last.v - then.v : null;
   }
 
-  // The river in plain words, from summarise(): {head, detail}. The bands are the site's own (flows.RiverState.label):
-  // where the level sits in the Environment Agency's usual range.
-  function plain(s, scale, floodFrom) {
-    if (!s) return { head: "The city gauge has not reported in the last two days.", detail: "" };
-    if (s.stale) return { head: "The city gauge has not reported recently, so we can't say what the river is doing.", detail: "" };
+  // What the river is doing, from summarise(): the band (the site's own, flows.RiverState.label: where the level sits
+  // in the Environment Agency's usual range), the direction over six hours, and the level a day before.
+  const direction = c => c === null ? null : Math.abs(c) < STEADY_M ? "Steady" : c > 0 ? "Rising" : "Falling";
+
+  function plain(s, scale) {
+    if (!s) return { word: "No reading in two days", moving: null, was: null };
+    if (s.stale) return { word: "No recent reading", moving: null, was: null };
     const lo = scale && scale.typicalRangeLow, hi = scale && scale.typicalRangeHigh;
     const i = Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? (s.value - lo) / (hi - lo) : null;
-    const band = i === null ? null : i < 0.15 ? "low" : i < 0.6 ? "at a usual level" : i <= 1 ? "high" : "very high";
-    const moving = s.change === null ? null : Math.abs(s.change) < STEADY_M ? "steady" : s.change > 0 ? "rising" : "falling";
-    const head = "The Ouse in York is " + ([band, moving].filter(Boolean).join(" and ") || "being measured") + ".";
+    const band = i === null ? null : i < 0.15 ? "Low" : i < 0.6 ? "Usual" : i <= 1 ? "High" : "Very high";
     const d = sinceYesterday(s.points);
-    const bits = [s.value.toFixed(2) + " m at the Viking Recorder" + (d === null ? "" : Math.abs(d) < STEADY_M ?
-      ", about the same as this time yesterday" : ", " + Math.abs(d).toFixed(2) + " m " + (d > 0 ? "higher" : "lower") + " than this time yesterday") + "."];
-    if (Number.isFinite(hi)) bits.push("Its usual range goes up to " + hi.toFixed(2) + " m" +
-      (i >= 0.6 && i <= 1 ? ", so it is near the top of it." : "."));
-    if (Number.isFinite(floodFrom)) bits.push(s.value >= floodFrom ?
-      "It is above " + floodFrom.toFixed(2) + " m, where the Environment Agency says low-lying land can flood." :
-      "The Environment Agency says low-lying land can flood from " + floodFrom.toFixed(2) + " m.");
-    return { head, detail: bits.join(" ") };
+    return { word: band || s.value.toFixed(2) + " m", moving: direction(s.change), was: d === null ? null : s.value - d };
   }
 
-  function upstreamWords(s) {
-    if (!s || s.stale || s.change === null) return "";
-    const moving = Math.abs(s.change) < STEADY_M ? "steady" : s.change > 0 ? "rising" : "falling";
-    return "Upstream at Boroughbridge the Ure is " + moving + ". In December 2026 it tended to move about six hours before York did.";
+  // Where each mark of the scale sits, in pixels from the bottom of a scale `height` tall.
+  function scaleMarks(s, scale, was, floodFrom, height) {
+    const lo = scale.typicalRangeLow, hi = scale.typicalRangeHigh, other = was === null ? s.value : was;
+    const bottom = Math.min(0, lo, s.value, other), top = Math.max(floodFrom, hi, s.value, other) + 0.2;
+    const y = v => Math.round((v - bottom) / (top - bottom) * height);
+    const out = { now: y(s.value), lo: y(lo), hi: y(hi), flood: y(floodFrom), was: was === null ? null : y(was) };
+    // Yesterday's words move clear of today's where the two levels are close; its line stays where it is.
+    out.wasWords = out.was === null ? null : Math.abs(out.now - out.was) >= 40 ? out.was : out.was <= out.now ? out.now - 40 : out.now + 40;
+    return out;
   }
 
   function path(points) {
@@ -69,7 +67,7 @@
       (22 - 36 * (p.v - mid) / span).toFixed(1)).join("");
   }
 
-  const api = { summarise, changeWords, sinceYesterday, plain, upstreamWords, path };
+  const api = { summarise, changeWords, sinceYesterday, direction, plain, scaleMarks, path };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const BASE = "https://environment.data.gov.uk/flood-monitoring/id/";
@@ -111,21 +109,64 @@
     return { s: summarise(readings, st.stageScale, now), scale: st.stageScale };
   }
 
+  const ARROW = { Rising: "M12 20V5M6 11l6-6 6 6", Falling: "M12 4v15M6 13l6 6 6-6", Steady: "M4 12h15M13 6l6 6-6 6" };
+  const el = (tag, cls, words) => { const n = document.createElement(tag); if (cls) n.className = cls; if (words) n.textContent = words; return n; };
+
+  function arrow(into, moving) {
+    into.replaceChildren();
+    if (!moving) return;
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), line = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    line.setAttribute("d", ARROW[moving]);
+    svg.append(line);
+    into.append(svg, document.createTextNode(moving));
+  }
+
+  function draw(box, s, scale, was, flood) {
+    const m = scaleMarks(s, scale, was, flood, 220);
+    const at = (cls, y, words) => { const n = el("div", cls, words); n.style.bottom = y + "px"; return n; };
+    const tube = el("div", "yk-tube"), usual = at("yk-usual", m.lo), water = el("div", "yk-water");
+    usual.style.height = m.hi - m.lo + "px";
+    water.style.height = m.now + "px";
+    tube.append(usual, water);
+    const now = at("yk-mark yk-left", m.now);
+    now.append(el("b", "", s.value.toFixed(2) + " m"), document.createTextNode("now"));
+    // The two right-hand labels are one line each and hang above and below their lines, so they never meet.
+    const floods = at("yk-right", m.flood - 6, flood.toFixed(2) + " m: low land floods");
+    const top = at("yk-right", m.hi - 18, scale.typicalRangeHigh.toFixed(2) + " m: top of usual");
+    const parts = [tube, at("yk-flood", m.flood), at("yk-top", m.hi), floods, top, now];
+    if (was !== null) parts.push(at("yk-was", m.was), at("yk-mark yk-left", m.wasWords, was.toFixed(2) + " m yesterday"));
+    box.replaceChildren(...parts);
+    box.setAttribute("aria-label", "River level " + s.value.toFixed(2) + " metres" + (was === null ? "" : ", " + was.toFixed(2) + " this time yesterday") +
+      ". Top of the usual range " + scale.typicalRangeHigh.toFixed(2) + " metres. Low land can flood from " + flood.toFixed(2) + " metres.");
+    box.hidden = false;
+  }
+
   async function answer(box) {
-    const set = (cls, words) => { box.querySelector(cls).textContent = words; };
-    const now = Date.now();
-    read(box.dataset.station, box.dataset.measure, now).then(r => {
-      const w = plain(r.s, r.scale, Number(box.dataset.flood));
-      set(".head", w.head); set(".detail", w.detail);
-    }).catch(() => set(".head", "The river gauge could not be read just now."));
-    read(box.dataset.upStation, box.dataset.upMeasure, now).then(r => set(".up", upstreamWords(r.s))).catch(() => {});
+    const q = cls => box.querySelector(cls);
+    const now = Date.now(), flood = Number(box.dataset.flood);
+    const city = read(box.dataset.station, box.dataset.measure, now).then(r => {
+      const w = plain(r.s, r.scale);
+      q(".yk-word").textContent = w.word;
+      arrow(q(".yk-head .yk-move"), w.moving);
+      if (r.s) q(".yk-when").textContent = "Ouse at the Viking Recorder, " + clock(r.s.at);
+      if (r.s && !r.s.stale && Number.isFinite(r.scale && r.scale.typicalRangeHigh)) draw(q(".yk-scale"), r.s, r.scale, w.was, flood);
+      return w;
+    }).catch(() => { q(".yk-word").textContent = "Gauge not read"; return null; });
+    Promise.all([city, read(box.dataset.upStation, box.dataset.upMeasure, now)]).then(([w, r]) => {
+      if (!w || !w.moving || !r.s || r.s.stale || r.s.change === null) return;
+      const node = (place, moving) => { const n = el("div", "node", place), a = el("span", "yk-move"); arrow(a, moving); n.append(a); return n; };
+      const strip = q(".yk-strip");
+      strip.replaceChildren(node("Boroughbridge", direction(r.s.change)), el("div", "gap", "about 6 hours ahead"), node("York", w.moving));
+      strip.hidden = false;
+    }).catch(() => {});
     get(BASE + "floods?lat=53.95095&long=-1.07887&dist=3").then(items => {
       const on = items.filter(f => f.severityLevel <= 3);
-      set(".warn", on.length ? "Environment Agency, within 3 km of Blue Bridge: " + on.map(f => f.severity + " for " + f.description).join("; ") + "." :
-        "No Environment Agency flood alert or warning is in force within 3 km of Blue Bridge.");
-    }).catch(() => set(".warn", "Flood warnings could not be read just now."));
+      q(".yk-warn").textContent = on.length ? on.map(f => f.severity + ": " + f.description).join(". ") : "No flood alert or warning within 3 km";
+    }).catch(() => { q(".yk-warn").textContent = "Flood warnings could not be read"; });
   }
 
   document.querySelectorAll(".yk-g").forEach(fill);
-  document.querySelectorAll(".yk-now").forEach(answer);
+  document.querySelectorAll(".yk-now[data-station]").forEach(answer);
 })(typeof window === "undefined" ? globalThis : window);

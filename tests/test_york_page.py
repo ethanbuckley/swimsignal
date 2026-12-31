@@ -16,7 +16,7 @@ def test_the_page_has_every_gauge_and_loads_the_script_that_reads_them():
     html = _page()
     assert f'<script src="{york_page.JS}" defer></script>' in html and york_page.CREDIT in html
     assert all(f'data-station="{g[0]}"' in html for g in (york_page.CITY,) + york_page.GAUGES[york_page.FOSS])
-    assert 'class="rv yk-now"' in html and f'data-up-station="{york_page.UPSTREAM[0]}"' in html
+    assert 'class="yk-now" data-station' in html and f'data-up-station="{york_page.UPSTREAM[0]}"' in html
 
 
 def test_each_rivers_own_page_gets_its_cards_and_no_other_river_does():
@@ -38,11 +38,17 @@ def test_the_blue_bridge_days_are_shown_and_their_absence_is_said():
     assert "No forecast for this place at this update." in _page({"days": []})
 
 
-def test_the_least_bad_day_is_named_and_never_called_safe():
+def test_only_the_lowest_days_are_marked_and_none_when_all_are_alike():
     days = [{"day": "Fri", "level": "very high"}, {"day": "Sat", "level": "high"}, {"day": "Sun", "level": "high"}]
-    assert york_page.least_bad(days) == "Lowest of the next 3 days: Sat and Sun, at high risk."
-    assert "none stands out" in york_page.least_bad(days[1:])
-    assert york_page.least_bad([{"day": "Fri", "level": "no forecast"}]) == ""
+    row = york_page.tiles(days, lambda lv: "#000", str)
+    assert row.count("Lowest") == 2 and row.count('class="vh"') == 1
+    assert "Lowest" not in york_page.tiles(days[1:], lambda lv: "#000", str)
+
+
+def test_the_ouses_page_opens_with_the_river_and_keeps_the_warnings_in_view():
+    html = york_page.river_section(york_page.OUSE, {"days": [{"day": "Fri", "level": "high"}]}, lambda lv: "#000", str)
+    before_tap = html.split("<details>")[0]
+    assert york_page.DANGER in before_tap and "not a safety check" in before_tap and "yk-tiles" in before_tap
 
 
 def test_blue_bridge_reads_the_same_gauge_as_yorks_pages():

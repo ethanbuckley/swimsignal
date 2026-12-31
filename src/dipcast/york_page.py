@@ -43,12 +43,56 @@ main.doc .yk-g h3 { margin:0; padding:0; border:0; font-size:var(--fs-note); }
 .yk-g .fig { display:block; margin:8px 0 2px; font-size:30px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
 .yk-g svg { display:block; width:100%; height:44px; margin:8px 0 6px; }
 .yk-g path { fill:none; stroke:var(--brand); stroke-width:2; vector-effect:non-scaling-stroke; }
-.yk-now h2 { margin-top:0; }
-.yk-now .head { font-size:24px; font-weight:700; line-height:1.3; margin:0 0 8px; }
-.yk-days { margin:8px 0; padding:0; list-style:none; }
-.yk-days li { display:grid; grid-template-columns:3.5em 28px 1fr; gap:10px; align-items:center; margin:6px 0; }
-.yk-days .bar { display:block; height:10px; border-radius:5px; }
+.yk-now { max-width:560px; margin:8px 0 20px; }
+.opening .yk-credit { margin-bottom:24px; }
+main.doc .yk-now p { margin:0; }
+.yk-photo { max-width:560px; margin:0 0 14px; }
+.yk-photo img { display:block; width:100%; height:170px; object-fit:cover; border-radius:18px; }
+.yk-photo figcaption, main.doc .yk-now .yk-note { font-size:var(--fs-note); line-height:1.4; color:var(--muted); margin-top:4px; }
+main.doc .yk-now .yk-note strong { color:var(--ink); }
+.yk-head { display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px; }
+.yk-word { font-size:36px; font-weight:700; line-height:1.15; }
+.yk-move { display:inline-flex; align-items:center; gap:4px; font-size:22px; font-weight:600; }
+.yk-move svg { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.yk-scale { position:relative; height:220px; margin:20px 0 16px; font-size:var(--fs-note); line-height:1.2; font-variant-numeric:tabular-nums; }
+.yk-scale[hidden], .yk-strip[hidden] { display:none; }
+.yk-scale div { position:absolute; }
+.yk-tube { left:36%; width:22%; top:0; bottom:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }
+.yk-usual { left:0; right:0; background:#d5e6e4; }
+.yk-water { left:0; right:0; bottom:0; background:rgba(34,118,160,.75); border-top:3px solid #0f4a69; }
+.yk-mark { transform:translateY(50%); }
+.yk-left { right:68%; text-align:right; white-space:nowrap; }
+.yk-left b { display:block; font-size:22px; }
+.yk-right { left:62%; right:0; }
+.yk-flood { left:34%; right:40%; border-top:2px dashed #a33a1f; }
+.yk-top { left:36%; right:40%; border-top:2px solid #56666f; }
+.yk-was { left:32%; width:30%; border-top:3px dotted #17242b; }
+main.doc .yk-now .yk-warn { padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-weight:600; }
+main.doc .yk-now .yk-warn:empty { display:none; }
+.yk-strip { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin:14px 0; }
+.yk-strip .node { font-weight:700; line-height:1.3; }
+.yk-strip .node .yk-move { display:flex; font-size:var(--fs-note); }
+.yk-strip .gap { border-bottom:2px dashed #7d8f97; text-align:center; font-size:var(--fs-note); color:var(--muted); padding-bottom:2px; }
+main.doc .yk-now h2 { margin:22px 0 8px; padding:0; border:0; font-size:20px; }
+main.doc .yk-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:3px; margin:0 0 6px; padding:0; list-style:none; text-align:center; }
+main.doc .yk-tiles li { display:flex; flex-direction:column; gap:5px; margin:0; padding:5px 1px; border:2px solid transparent; border-radius:12px; }
+main.doc .yk-tiles li.best { border-color:#17242b; }
+.yk-tiles .dn { font-weight:700; }
+.yk-tiles .bar { display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:8px; padding:2px; font-size:13px; font-weight:700; line-height:1.15; color:#10181c; }
+.yk-tiles .vh .bar { color:#fff; }
+.yk-tiles .tag { font-size:12px; font-weight:700; min-height:1.3em; }
+.yk-links { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.yk-links a { flex:1 1 200px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); text-align:center; font-weight:700; text-decoration:none; }
+.yk-now summary { cursor:pointer; font-weight:700; color:var(--brand); padding:8px 0; }
+main.doc .yk-now details p { margin:0 0 8px; font-size:var(--fs-note); line-height:1.45; }
 """
+
+DANGER = "City river: moving boats, fast water after rain, very cold. The University of York says never go in."
+# The opening photo (also the place's, guides/ouse-york-blue-bridge.toml).
+PHOTO = ('<figure class="yk-photo"><img src="guides/photos/geograph-1790742.jpg" width="640" height="480" '
+         'alt="The blue footbridge over the mouth of the River Foss, seen across the water of the Ouse">'
+         '<figcaption>Photo from 3 April 2010 · David Dixon · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>'
+         ' · <a href="https://www.geograph.org.uk/photo/1790742">Geograph</a></figcaption></figure>')
 
 
 def cards(slug: str, gauges: tuple | None = None) -> str:
@@ -66,35 +110,54 @@ def _script() -> str:
     return f'<p class="yk-credit">{CREDIT}</p><script src="{JS}" defer></script>'
 
 
-def now_box() -> str:
-    """The plain answer at the top: filled by the script, and honest where it cannot be."""
+def now_box(days_html: str = "", links: str = "") -> str:
+    """The river at York in pictures: the script draws the gauge, its direction and the strip from upstream. The days
+    at Blue Bridge (`days_html`) are written by the build."""
     station, measure, rloi = CITY[:3]
-    return (f'<section class="rv yk-now" data-station="{station}" data-measure="{measure}" data-flood="{FLOOD_FROM_M}" '
+    days = (f'<h2>Sewage spill risk at Blue Bridge</h2>{days_html}<p class="yk-note">A forecast about sewage, not a safety check.</p>'
+            if days_html else "")
+    return (f'<div class="yk-now" data-station="{station}" data-measure="{measure}" data-flood="{FLOOD_FROM_M}" '
             f'data-up-station="{UPSTREAM[0]}" data-up-measure="{UPSTREAM[1]}">'
-            f'<p class="head">Reading the river…</p><p class="detail"></p><p class="warn"></p><p class="up"></p>'
-            f'<p><a href="{EA}{rloi}">The Environment Agency forecasts this level 36 hours ahead</a>. We don\'t forecast it.</p></section>')
+            f'<p class="yk-head"><span class="yk-word">Reading the river…</span><span class="yk-move"></span></p>'
+            f'<p class="yk-note yk-when"></p><div class="yk-scale" role="img" hidden></div><p class="yk-warn"></p>'
+            f'<div class="yk-strip" hidden></div>{days}'
+            f'<p class="yk-note"><strong>{DANGER}</strong></p>'
+            f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a>{links}</div>'
+            f'<details><summary>How we know this</summary>'
+            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. '
+            f'The Agency says low-lying land can flood from {FLOOD_FROM_M:.2f} m. We forecast no level here.</p>'
+            f'<p>Upstream: over 1 to 31 December 2026 the Ure at Boroughbridge moved about six hours before York. One month is little evidence.</p>'
+            f'<p>Sewage risk: our spill forecast. It does not test the water or count farm runoff, and we cannot say when spill water will have passed.</p>'
+            f'</details></div>')
 
 
-def least_bad(days: list[dict]) -> str:
-    """Which of the days has the lowest forecast level, without calling any of them safe."""
-    known = [d for d in days if d["level"] in ORDER]
-    if not known:
-        return ""
-    best = min(ORDER.index(d["level"]) for d in known)
-    names = [d["day"] for d in known if ORDER.index(d["level"]) == best]
-    if len(names) == len(known) > 1:
-        return f"All {len(known)} days are {ORDER[best]} risk, so none stands out."
-    joined = names[0] if len(names) == 1 else f'{", ".join(names[:-1])} and {names[-1]}'
-    return f"Lowest of the next {len(known)} days: {joined}, at {ORDER[best]} risk."
+def tiles(days: list[dict], day_bar, day_word) -> str:
+    """The five days as one row. The lowest of them are outlined and labelled, unless all are the same."""
+    known = [ORDER.index(d["level"]) for d in days if d["level"] in ORDER]
+    best = min(known) if known and len(set(known)) > 1 else None
+    out = []
+    for d in days:
+        low = best is not None and d["level"] in ORDER and ORDER.index(d["level"]) == best
+        cls = " ".join(c for c, on in (("best", low), ("vh", d["level"] == "very high")) if on)
+        word = d["level"].capitalize() if d["level"] in ORDER else day_word(d["level"])
+        out.append(f'<li class="{cls}"><span class="dn">{html.escape(d["day"])}</span>'
+                   f'<span class="bar" style="background:{day_bar(d["level"])}">{html.escape(word)}</span>'
+                   f'<span class="tag">{"Lowest" if low else ""}</span></li>')
+    return f'<ol class="yk-tiles" aria-label="Sewage spill risk by day">{"".join(out)}</ol>' if out else ""
 
 
-def river_section(slug: str) -> str:
-    """The level cards on the Ouse's and the Foss's own pages, with the way to york/."""
+def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=None) -> str:
+    """What the Ouse's and the Foss's own pages add for York. The Ouse's opens with the photo and the river in
+    pictures; the Foss's has its gauge's card."""
     if slug not in GAUGES:
         return ""
-    answer, gauges = (now_box(), (CITY,)) if slug == OUSE else ("", None)
-    return (f'<style>{CSS}</style>{answer}<section class="rv"><h2>River level at York</h2>{cards(slug, gauges)}'
-            f'<p><a href="{PATH}/">York: both rivers on one page</a></p>{_script()}</section>')
+    link = f'<a href="{PATH}/">York: both rivers</a>'
+    if slug == OUSE:
+        row = tiles(place.get("days", []), day_bar, day_word) if place else ""
+        spot = f'<a href="spot/{SPOT}/">Blue Bridge page</a>' if place else ""
+        return f'<style>{CSS}</style>{PHOTO if place else ""}{now_box(row, spot + link)}{_script()}'
+    return (f'<style>{CSS}</style><section class="rv"><h2>River level at York</h2>{cards(slug)}'
+            f'<p>{link}</p>{_script()}</section>')
 
 
 def upstream(joins: list, places: list[dict], state) -> dict | None:
@@ -115,16 +178,11 @@ def page(rows: list[dict], level: dict | None, now: pd.Timestamp, foot: str, bra
     as_of = now.tz_convert("Europe/London").strftime("%H:%M on %A %-d %B")
     place = ""
     if level:
-        days = "".join(f'<li class="d"><span class="dn">{e(d["day"])}</span> <span class="bar" style="background:{day_bar(d["level"])}">'
-                       f'</span> <span class="dw">{e(day_word(d["level"]))}</span></li>' for d in level.get("days", []))
+        row = tiles(level.get("days", []), day_bar, day_word)
         notice = f'<p><strong>{e(level["official"])}</strong></p>' if level.get("official") else ""
-        best = least_bad(level.get("days", []))
-        shown = ((f'<p><strong>{e(best)}</strong></p>' if best else "")
-                 + f'<p>Sewage spill risk by day. Low is a forecast about sewage, not a safety check. We can\'t say when '
-                 f'water from today\'s spills will have passed.</p><ul class="yk-days">{days}</ul>'
-                 if days else "<p>No forecast for this place at this update.</p>")
-        place = (f'<section class="rv"><h2>Sewage risk at Blue Bridge</h2>{notice}'
-                 f'{shown}'
+        shown = (f'{row}<p class="yk-note">A forecast about sewage, not a safety check.</p>' if row
+                 else "<p>No forecast for this place at this update.</p>")
+        place = (f'<section class="rv yk-now"><h2>Sewage spill risk at Blue Bridge</h2>{notice}{shown}'
                  f'<p><a href="spot/{SPOT}/">The full forecast and what is known about swimming here</a></p></section>')
     up = (by.get(OUSE) or {}).get("york")
     spills = ""
@@ -148,8 +206,7 @@ def page(rows: list[dict], level: dict | None, now: pd.Timestamp, foot: str, bra
 <main class="doc wide">
 <div class="opening"><div><h1>York's rivers</h1>
 <p class="dateline">River Ouse and River Foss · spills updated {e(as_of)} · river level read as you open the page</p></div></div>
-{now_box()}
-<p>This is a city-centre river with moving boats, fast water after rain and very cold water. The University of York tells students never to enter York's rivers.</p>{place}{why}
+{now_box()}{place}{why}
 <section class="rv"><h2>Reported spills</h2>{spills or "<p>No count at this update.</p>"}
 <p class="small">From the water companies' live feeds. A spill at a monitor that is offline does not show.</p>{links}</section>
 {rivers}

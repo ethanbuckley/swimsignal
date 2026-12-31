@@ -1258,6 +1258,8 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     place_key = (('<span><i class="k-at"></i>Place it may be reaching</span>' if "at" in marks else "")
                  + ('<span><i class="k-past"></i>Place it may have passed, in the last 48 hours</span>' if "past" in marks else ""))
     control = play_control(play, n_none, len(joins))
+    york_top = (york_page.river_section(stem.slug, next((p for p in places if p["id"] == york_page.SPOT), None), day_bar, day_word)
+                if stem.slug == york_page.OUSE else "")
     head = stem.title or stem.name
     title = page_title(head)
     desc = description(stem, joins, n_dis, n_rec, as_of, bool(along))
@@ -1272,10 +1274,10 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <main class="doc wide">
 <div class="opening"><div><h1>{e(head)}</h1>
 <p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · updated {e(as_of)}</p>
-<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
+{york_top}<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
 </div></div>
 <div class="wt-grid">{tile_html}</div>
-{york_page.river_section(stem.slug)}
+{york_page.river_section(stem.slug) if stem.slug != york_page.OUSE else ""}
 {along_section(stem, along, places)}
 <section class="rv"><h2>Down the river</h2>
 <p class="rl-note">{e(NOTICE)} It moves down at the forecast's one speed for every river, {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>

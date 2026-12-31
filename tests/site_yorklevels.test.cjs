@@ -29,14 +29,19 @@ test("small moves read as little change", () => {
   assert.equal(Y.changeWords(-0.5), "Down 0.50 m in six hours.");
 });
 
-test("the plain sentence names the band, the direction, yesterday and the flood level", () => {
+test("the band, the direction and yesterday's level", () => {
   const sc = { typicalRangeLow: 0.045, typicalRangeHigh: 1.9 };
   const s = Y.summarise([at(0, 1.82), at(6, 1.9), at(24, 1.2)], sc, NOW);
-  const w = Y.plain(s, sc, 2.2);
-  assert.equal(w.head, "The Ouse in York is high and falling.");
-  assert.match(w.detail, /0\.62 m higher than this time yesterday/);
-  assert.match(w.detail, /can flood from 2\.20 m/);
-  assert.match(Y.plain(Y.summarise([at(0, 2.5)], sc, NOW), sc, 2.2).head, /is very high\.$/);
-  assert.match(Y.plain(Y.summarise([at(9, 1)], sc, NOW), sc, 2.2).head, /can't say/);
-  assert.equal(Y.upstreamWords(null), "");
+  const w = Y.plain(s, sc);
+  assert.deepEqual([w.word, w.moving], ["High", "Falling"]);
+  assert.ok(Math.abs(w.was - 1.2) < 1e-9);
+  assert.equal(Y.plain(Y.summarise([at(0, 2.5)], sc, NOW), sc).word, "Very high");
+  assert.equal(Y.plain(Y.summarise([at(9, 1)], sc, NOW), sc).word, "No recent reading");
+});
+
+test("the scale keeps its marks in order and yesterday's words clear of today's", () => {
+  const sc = { typicalRangeLow: 0.045, typicalRangeHigh: 1.9 };
+  const m = Y.scaleMarks({ value: 1.82 }, sc, 1.8, 2.2, 220);
+  assert.ok(m.lo < m.now && m.now < m.hi && m.hi < m.flood && m.flood < 220);
+  assert.ok(Math.abs(m.now - m.wasWords) >= 40);
 });
