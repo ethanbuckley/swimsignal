@@ -691,7 +691,7 @@ function nxPlan() {
     <div class="nx-planl">
     <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
       <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river, a place or a beach</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or beach" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode or river" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
       ${f ? `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-nostart">Clear this start</button></p>` : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}${nxChoose()}</section>
     ${stale()}
@@ -787,6 +787,7 @@ function nxPlanAnswer() {
     ...shutNow.map(o => ({ id: o.s.id, lat: o.s.lat, lon: o.s.lon, cls: P.cls(dayLevel(o.s, day)), name: o.s.name, words: 'closed to swimmers on this day', advised: true }))] };
   const n = x => `<span class="nx-num" aria-hidden="true">${num.get(x.id)}</span>`;
   return `<section class="nx-sec nx-answer" aria-labelledby="ans-h"><h2 id="ans-h" class="nx-k" tabindex="-1">${esc(head)}</h2>
+    ${river || PLAN.spot === best.id || planGroup(A.best.level) !== 2 || !PLAN.within ? '' : nxNoLow(p, day, milesOf)}
     ${hour ? `<p class="meta jw-kinds">${planGone() ? `${hour}:00 has passed today. Pick a later time, or another day.` : `The pollution level is for the whole day. The weather is for ${hour}:00.`}</p>` : ''}
     <article class="nx-best" data-pin="${esc(best.id)}"><a class="nx-bphoto" href="${link({ id: best.id, day })}" tabindex="-1" aria-hidden="true">${nxPhoto(best.id, 'nx-photo', true)}${n(best)}</a>
       <div class="nx-btext"><p class="nx-tag">${esc(nxPickedFor(A.best, river))}</p>
@@ -801,6 +802,19 @@ function nxPlanAnswer() {
       : '<p class="meta">No other listed place within reach for a plan B. Try a longer distance.</p>'}
     ${A.others.length ? `<h3 class="nx-sub">Also within reach</h3><ul class="nx-list">${A.others.map(o => nxRow({ ...P.placeRow(o.s, day), said: milesAway(o.miles), more: nxSeason(o.s, day) + planWx(o.s, day) }, day, planPickBtn(o.s), num.get(o.s.id))).join('')}</ul>` : ''}
     ${nxClosedList(shutNow, day, milesOf)}${nxNoBoatsList(shore, day, milesOf)}${nxAdvisedList(advised, day, milesOf)}${official}</section>`;
+}
+// Where the first place offered is at moderate risk or higher, that is said above it, with where and when there is low
+// risk (31 December 2026): from Leeds the answer led with a "High risk" place, and a newcomer could take it as advised.
+// A place under advice, closed that day or not for the craft is never named or counted, as in the answer itself.
+function nxNoLow(p, day, milesOf) {
+  const lowOn = (d, within) => planSpots(DATA.spots, { ...p, day: d, within }, milesOf).groups[0]
+    .filter(o => !planAdvised(o.s) && !planClosed(o.s, d) && !planNoBoats(o.s, PLAN.act));
+  const near = lowOn(day, 0)[0], reach = near ? reachFor(near.miles) : 0;
+  const later = dates().filter(d => d !== day).map(d => ({ d, n: lowOn(d, PLAN.within).length })).find(x => x.n);
+  return `<div class="nx-nolow"><p><b>No place SwimSignal can suggest within ${PLAN.within} miles is at low risk ${esc(dayWord(day))}.</b></p>
+    ${later ? `<p><a href="${planLink(later.d)}" data-day="${later.d}">${esc(P.longDate(later.d))}</a>: ${later.n === 1 ? 'one place' : `${later.n} places`} within ${PLAN.within} miles at low risk.</p>` : ''}
+    ${near ? `<p>Nearest at low risk ${esc(dayWord(day))}: <a href="${link({ id: near.s.id, day })}">${esc(near.s.name)}</a>, ${esc(milesAway(near.miles))}.</p>
+    <p><button type="button" class="nx-ctl" data-do="plan-within" data-within="${reach}">${reach ? `Look within ${reach} miles` : 'Look at any distance'}</button></p>` : ''}</div>`;
 }
 // The weather at the plan's hour beside a place (journey.js fills it once the place's hourly file is read), and whether the
 // place matches what the swimmer chose. With no time picked there is no hour to give, so only the match is said.
@@ -1004,7 +1018,7 @@ function nxSaved() {
       <button type="button" class="nx-keep" data-do="unsave" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)} from ${many ? esc(cur.name) : 'your saved places'}">${IC.save}</button></div>
     ${isAdvised(s) ? nxNotice(s, true) + nxCells(s) : nxCells(s) + nxNotice(s, true)}${since(s.id)}${window.SinceYesterday ? window.SinceYesterday.briefSlot(s.id, isToday) : ''}</li>`;
   const tool = (to, ic, k, fig) => `<li><button type="button" class="nx-setting" data-do="jump" data-to="${to}">${ic}<span>${k}</span><b>${fig}</b>${NX_IC.chev}</button></li>`;
-  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? 'Not in this browser' : 'Off';
+  const alertFig = !DATA.push && !DATA.email ? '' : alertsOn === true ? 'On' : DATA.push && window.PVAlerts.can() !== 'yes' ? (window.PVAlerts.can() === 'ios' ? 'Needs the Home Screen app' : 'Not in this browser') : 'Off';
   const swims = typeof journalNow === 'function' ? journalNow().length : 0, fw = mine.length > 1 && typeof fwSection === 'function';
   const fwN = fw ? mine.filter(s => typeof fwFind === 'function' && !fwRestricts()(s) && fwFind(s, dates()).ranges.length).length : 0;
   return `${nxBar()}<main id="main" class="home nx-main nx-saved view-saved">
@@ -2381,6 +2395,10 @@ function officialHtml(o, danger) {
 }
 // The level is the short part ("Low risk"). What it is a risk of goes on its own smaller line under it. The words and
 // their order are the model's, unchanged, so a screen reader hears the same sentence as before.
+// What set a level that is not the spill forecast's, said beside it (31 December 2026): a bare "High risk" did not say
+// of what until the line below the five days. DESIGN.md, "A level set by the Environment Agency's rating".
+const SET_BY = { record: 'rated poor', water: 'from the E. coli estimate', sample: 'from a recent water sample', algae: 'algae at the last check' };
+const setBy = a => SET_BY[a.by] && a.head === `${capFirst(a.level)} risk` ? ` <span class="lv-of">${SET_BY[a.by]}</span>` : '';
 function headHtml(head) {
   const m = /^(.+ risk) (from .+)$/.exec(String(head || ''));
   return m ? `<span class="lv-word">${esc(m[1])}</span> <span class="lv-of">${esc(m[2])}</span>` : esc(head);
@@ -3336,7 +3354,7 @@ function pnGlance(s, day, a) {
   const w = skyOf(s, day), isToday = day === today(), wt = a.conditions.find(c => c.k === 'Water'), rs = s.river_state || null;
   const box = (k, v, note) => `<div><dt>${esc(k)}</dt><dd>${v}${note ? `<small>${note}</small>` : ''}</dd></div>`;
   const none = v => `<span class="no">${v}</span>`;
-  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '')),
+  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '').replace(' °C', '\u00a0°C')),
     (/^Measured/.test(wt.note || '') ? 'Measured' : 'Estimate') + (a.cold ? ' · <a href="#inwater" data-do="jump" data-to="inwater">cold</a>' : ''));
   const wind = w && isNum(w.wind_kmh) ? box('Wind, up to', `${P.mph(w.wind_kmh)} mph`, isNum(w.gust_kmh) ? `Gusts ${P.mph(w.gust_kmh)}` : 'Forecast') : box('Wind', none('No figure'), '');
   let level = '';
@@ -3360,7 +3378,7 @@ function pnLevel(s, day) {
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
     <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${headHtml(a.head)}</h2>${pnGlance(s, day, a)}</section>`;
+    <h2 class="level ${a.cls}" id="answer-h">${setBy(a) ? `<span class="lv-word">${esc(a.head)}</span>${setBy(a)}` : headHtml(a.head)}</h2>${pnGlance(s, day, a)}</section>`;
 }
 function pnAnswer(s, day) {
   const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
@@ -3388,7 +3406,7 @@ function pnAnswer(s, day) {
     ${unchecked}
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
     ${more.length ? `<details class="pn-more"><summary>${moreLabel}</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
-    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water.</p>
+    <p class="meta pn-not">A forecast, not a water test. Check the signs at the water. <a href="about.html#levels">What the levels mean</a></p>
     ${s.unlisted ? '' : `<nav class="pn-layers" aria-label="Further down this page"><a href="#hourly" data-do="jump" data-to="hourly">Hour by hour</a>${reviewsPart(s, day) ? '<a href="#swimmers" data-do="jump" data-to="swimmers">Reviews</a>' : ''}<a href="#pn-detail" data-do="jump" data-to="pn-detail">The detail</a></nav>`}</div>`;
 }
 // The five days across the waterline. Each column is a day and changes the page to it (data-day, setDay); the day shown
