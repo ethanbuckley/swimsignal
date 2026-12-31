@@ -11235,6 +11235,15 @@ search for a river's name linked to its page for none of them; 49 could be reach
 - A row gives no risk level: the river's page does.
 - Where nothing matches, the page links to every river, the map and the request form.
 
+## Alerts that can be found (31 December 2026, new)
+
+- **The weekly note's tick shows before alerts are on** (**new**). It is sent when "Turn on alerts" is pressed. Ticking it
+  alone asks the browser for nothing.
+- **What is sent is closed, below the controls** (**reversing**, for this one fold, "no fold inside a sheet"). One line
+  above the button says what pressing it sends. The full words are unchanged.
+- **Saving a place offers alerts** (**new**), where they are off and can be had.
+- **On an iPhone in Safari the Home Screen steps come first** (**new**).
+
 ## A page not saved for offline says so (31 December 2026, new)
 
 Offline, a page the device had not kept was answered with Home: the address said beaches and the screen said Home. It now
