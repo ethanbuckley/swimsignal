@@ -25,3 +25,10 @@ def test_the_data_carries_the_advice_the_place_page_has(tmp_path):
     build_site.write_water_from(tmp_path, on=True, results=[{"id": "bw-uke4100-08901", "classification": rating}])
     doc = json.loads((tmp_path / "water-from" / "data" / "bw-uke4100-08901.v1.json").read_text())
     assert doc["spot"] == {"classification": rating, "official": None, "local_advice": None}
+
+
+def test_a_place_with_a_page_is_marked_so_its_own_page_links_there():
+    results = [{"id": "bw-uke4100-08901"}, {"id": "avon-warleigh-weir"}]
+    assert build_site.attach_water_from(results, on=True) == 1
+    assert results[0]["water_from"] is True and "water_from" not in results[1]
+    assert build_site.attach_water_from([{"id": "bw-uke4100-08901"}], on=False) == 0

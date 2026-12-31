@@ -190,5 +190,5 @@ DIPCAST_FIELD_GUIDE = "1"
 DIPCAST_DISCOVER = "1"
 
 # water-from/: where a place's water comes from, the land that drains to it and one past storm, Ilkley first
-# (docs/WATER-FROM-2026-12.md). Made from committed files; no request by the build. "1".
-DIPCAST_WATER_FROM = ""
+# (docs/WATER-FROM-2026-12.md). Made from committed files; no request by the build. "1" since 31 December 2026.
+DIPCAST_WATER_FROM = "1"

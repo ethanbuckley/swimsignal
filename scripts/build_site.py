@@ -5666,11 +5666,24 @@ WATER_FROM_PAGE = TEMPLATE.parent / "water-from"
 WATER_FROM_DATA = ROOT / "data" / "research" / "water_from"
 
 
+def water_from_on(on: bool | None = None) -> bool:
+    return os.environ.get("DIPCAST_WATER_FROM", "").strip() == "1" if on is None else on
+
+
+def attach_water_from(results: list[dict], on: bool | None = None) -> int:
+    """`water_from` on each place that has a water-from/ page, so its own page links there. Returns how many."""
+    ids = {f.name.removesuffix(".v1.json") for f in WATER_FROM_DATA.glob("*.v1.json")} if water_from_on(on) else set()
+    for r in results:
+        if r["id"] in ids:
+            r["water_from"] = True
+    return sum(r["id"] in ids for r in results)
+
+
 def write_water_from(site: Path, token: str | None = None, on: bool | None = None, results: list[dict] | None = None) -> int:
     """water-from/ beside the app, or, switched off, no such folder. Returns the number of places."""
     out = site / "water-from"
     shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
-    if not (os.environ.get("DIPCAST_WATER_FROM", "").strip() == "1" if on is None else on):
+    if not water_from_on(on):
         return 0
     (out / "data").mkdir(parents=True)
     for name in ("water.js", "water.css"):
@@ -7909,6 +7922,7 @@ def build(refresh: bool = True) -> dict:
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
+    attach_water_from(results)   # the link from a place to its water-from/ page; off unless DIPCAST_WATER_FROM=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # A faulty latest reading is held back before anything below compares it (level_history.trusted).
     from dipcast import level_history

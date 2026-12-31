@@ -2558,6 +2558,8 @@ function riverLink(s) {
   const storm = s.river === STORM_RIVER ? '<p class="meta river-page"><a href="lab/storm/">A storm on the Wharfe</a>: how the river rose from 12 to 19 December 2026, replayed from records in the Research Lab.</p>' : '';
   return (r ? `<p class="meta river-page"><a href="river/${encodeURIComponent(r[0])}/">The whole ${esc(r[1])}</a>: every storm overflow on it and the streams that feed it, which spilled in the last 48 hours, and where that water may be now.</p>` : '') + storm;
 }
+// The page on where this place's water comes from, at the places that have one (spots.json `water_from`).
+const waterFromLink = s => s.water_from ? `<p class="meta river-page"><a href="water-from/?place=${encodeURIComponent(s.id)}">Where your water comes from</a>: the land that drains to this spot on one map, with a past storm to play.</p>` : '';
 function upstreamHtml(s, day) {
   const got = details.get(s.id), head = '<h2 id="upstream-h">Upstream</h2>';
   if (!daily(s)) return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}<p class="sec-lede">${isolated(s) ? 'No river or beck is drawn into this lake, so no monitored overflow can be traced to it.' : 'The trace found no monitored storm overflow on the river network upstream of here.'}</p>
@@ -2592,10 +2594,10 @@ function upstreamHtml(s, day) {
     <p class="chips" role="group" aria-label="How the water upstream is shown">${[['line', 'As a line'], ['map', 'On a map']].map(([k, w]) => `<button type="button" class="chip${upView === k ? ' on' : ''}" data-do="up" data-up="${k}" aria-pressed="${upView === k}">${w}</button>`).join('')}</p>`;
   const key = `<p class="key"><span class="k is-spilling"><i></i>discharging</span><span class="k is-quiet"><i></i>not discharging at the last poll</span><span class="k is-unknown"><i></i>no current reading</span>${upView === 'map' ? '<span class="k is-water"><i></i>the water that reaches this place</span>' : ''}</p>`;
   const note = `<p class="meta">A monitor reports when an overflow spills, not how much or what is in it. Live readings are from the last poll${P.pollAt(DATA) ? ` (${esc(P.pollAt(DATA))})` : ''}, whichever day is shown.</p>`;
-  if (upView === 'map') return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
+  if (upView === 'map') return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}${waterFromLink(s)}
     <div class="map-slot place-map" id="up-map"><p class="meta map-wait">Reading the map…</p></div>
     ${key}<p class="meta">${TOUCH ? 'Tap' : 'Click'} an overflow for its name and what it is doing. Each one is listed under As a line, with its distance upstream.</p>${below}${riverLink(s)}${note}</section>`;
-  return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}
+  return `<section class="upstream" id="upstream" aria-labelledby="upstream-h">${head}${lede}${waterFromLink(s)}
     <ol class="line" aria-label="The water upstream of here, nearest first">
       <li class="stop is-here"><span class="km"></span><span class="node" aria-hidden="true"></span><span class="stop-body"><b>${esc(s.name)}</b><span class="st">This place. Each step down the line is further upstream.</span></span></li>
       ${shown.map(it => item(it)).join('')}

@@ -2,7 +2,7 @@
 
 One page for a place: the land that drains to it, its rivers, river and rain gauges, the storm overflows above it, and one
 past storm that can be played. First place: the Wharfe at Cromwheel, Ilkley, with the storm of 28 to 30 December 2026.
-Switched off (`DIPCAST_WATER_FROM=""`) until approved.
+On since 31 December 2026 (`DIPCAST_WATER_FROM="1"` in switches.toml) for Ilkley.
 
 Page: `src/dipcast/site/water-from/`. Data: `data/research/water_from/`, made by `scripts/make_water_from.py`.
 The build copies the files and asks no service for anything. In the browser the page also reads the site's own
@@ -50,6 +50,10 @@ river tests score. The page shows them. No model is fitted, scored or tuned on t
 
 The build writes the place's rating, official notices and local advice into the data file, and the page words them as
 the place page does (`levels.js`, `poorAdvice`; `eatoday.js`, `eaTodayAdvice`).
+
+## Release
+
+Linked from the Upstream section of Ilkley's page. To undo, revert the merge commit, then run a build.
 
 ## Counting use
 
