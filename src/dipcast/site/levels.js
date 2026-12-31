@@ -157,6 +157,13 @@ const ECOLI_OFF = 'Out of season';
 // figure's; the figure, its band and the level are unchanged. No safety, colour or level from it.
 const RIVER_USUAL = { higher: 'That is higher than usual here.', lower: 'That is lower than usual here.', about: 'That is about usual here.' };
 const riverUsual = x => RIVER_USUAL[(x || {}).ecoli_usual] || '';
+// At a water rated poor, a figure in the low or moderate band must not read as good news (31 Dec 2026): its own samples
+// are often over 900, and some were on days the estimate was this low. No band word or colour beside it, no "lower"
+// or "about usual" ("higher than usual" stays, being no comfort), and this sentence instead. The figure, the level and
+// every cut-off are as they were.
+const ECOLI_POOR_SAID = 'Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on days with estimates like this.';
+const poorLowEcoli = (s, x) => advisedAgainst(s) && ['low', 'moderate'].includes(ecoliLevel(s, x));
+const riverUsualAt = (s, x) => poorLowEcoli(s, x) && x.ecoli_usual !== 'higher' ? '' : riverUsual(x);
 // From October to April the build can put `ecoli_usual_winter` on today's day at a river spot (river_usual.py,
 // winter_direction), behind a switch that is off (DIPCAST_RIVER_WINTER_LINE; docs/RIVER-WINTER-LINE-2026-11.md). The
 // word comes from the river model without soil moisture, whose order was tested on winter samples it never saw
@@ -614,6 +621,8 @@ function tileLine(s, kind, iso = null) {
     : lifted ? `${recent ? 'Recent spills' : 'Spills right now'} raise today's level to ${L} risk.`
     : when !== 'right now' ? `${day} sewage spill risk raises the level to ${L} risk.`
     : recent ? `Recent spills raise the level to ${L} risk right now.` : `Spills right now raise the level to ${L} risk.`;
+  // The E. coli tile at a water rated poor with a low figure names only what raises the level (ECOLI_POOR_SAID).
+  if (kind === 'water' && x && poorLowEcoli(s, x)) return raiser;
   // A spills tile under a level set by spills on another day: the raiser says it all.
   return (kind === 'spill' && by === 'spill' ? '' : `On its own: ${t} risk. `) + raiser;
 }
@@ -1024,7 +1033,7 @@ if (typeof module === 'object' && module.exports) {
   module.exports = { nameCase, plainName, overflowNames, ORDER, atLeast, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, privateSewageHere, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
-    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
+    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, ECOLI_POOR_SAID, poorLowEcoli, riverUsualAt, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
     companyName, atSpot, overflowWhere, travelSaid, SPILL_LONG_H, spillStart, longSpill, LONG_SPILL, isolated,
     thunderSaid, UV_BANDS, uvSaid, SHORE_FROM, SHORE_WIND_KMH, SHORE_LEE_M, shoreSaid };
 }

@@ -25,7 +25,7 @@
 const Record = (() => {
   const node = typeof module === 'object' && module.exports;
   const R = node ? require('./levels.js')
-    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
+    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, poorLowEcoli, ECOLI_POOR_SAID, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
   // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
   // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
   // these pages were left on the build's day then, and moved on 11 December 2026). Each row keeps its own date.
@@ -167,7 +167,7 @@ const Record = (() => {
       const band = R.ecoliBand(s, x);
       // Out of season no figure: the words the spot's page gives in its place (levels.js, ECOLI_OFF).
       if (band && R.ecoliUntested(x)) rows.push(row('Water quality', esc(R.ECOLI_OFF_SAID)));
-      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${cap(band)} risk.`));
+      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${R.poorLowEcoli(s, x) ? R.ECOLI_POOR_SAID : `${cap(band)} risk.`}`));
     } else if (R.daily(s)) rows.push(row('Sewage spills upstream', 'No forecast for this day in this update.'));
     if (x && !nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday on ${esc(longDate(iso))}.`));
     if (R.daily(s)) rows.push(row('How far ahead', j === 0 ? 'The day this forecast was issued for.'
