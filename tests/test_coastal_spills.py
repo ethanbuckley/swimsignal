@@ -211,3 +211,11 @@ def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_t
                 spills_nearby={"overflows": 0, "reporting": 0, "spilled": 0, "running": 0, "window_h": 48, "to": NOW.isoformat()})]
     plain = water_pages.body("england", none[0], snapshot(none))
     assert "Sewage overflows near this water" not in plain and "No sewage overflow on our map" in plain
+
+
+def test_summary_counts_a_monitor_that_has_read_as_running_for_over_thirty_days():
+    ov = overflows([
+        {"site_id": "STUCK", "status": 1, "latest_event_start": "2026-09-28T10:00:00Z"},
+        {"site_id": "NEW", "status": 1, "latest_event_start": "2026-11-21T20:00:00Z"},
+    ])
+    assert coastal_spills.summarise(ov, NOW)["long"] == 1
