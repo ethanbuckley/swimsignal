@@ -155,7 +155,7 @@ function start(d, index, towns) {
     const lim = R.active(S.limits), { n, within } = counted(res.fit, S.limits), h = $('d-head'), t = el('div'), off = R.offNear(res);
     t.append(el('h2', '', lim ? n ? `${n} ${n === 1 ? 'place' : 'places'}${within} ${n === 1 ? 'fits' : 'fit'} your limits` : `No place${within} fits your limits` : `Nearest to ${S.from.name}`),
       el('p', '', `${longDay(S.day)}, ${H ? 'daylight hours' : hours(S.day)}. ${lim ? `Nearest to ${S.from.name} first` : S.from.area ? 'Miles are from the middle of the area' : 'In order of distance only'}.`));
-    if (res.leads.length) t.lastElementChild.textContent = `${longDay(S.day)}. Highlighted ${res.leads.length === 1 ? 'card' : 'cards'} first, then nearest first. A match is not a safety check.`;
+    if (res.leads.length) t.lastElementChild.textContent = `${longDay(S.day)}. Highlighted first, then nearest. A match is not a safety check.`;
     else if (d.hours && n) t.lastElementChild.textContent += ' None near has a low or moderate risk and no warning.';
     h.replaceChildren(t, btn('ghost', 'Change start', () => { S.from = null; store.set('from', null); run(true); $('ask-h').focus(); }));
     if (off.length) t.append(btn('apart', `${off.length} left out near here. See why`, () => apart(off)));   // closed, or advised against

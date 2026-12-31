@@ -132,7 +132,7 @@ dialog p { color: #2b474e; }
 @media (max-height: 700px) { .timed .t-w.lead { display: block; font-size: 0.8125rem; } }
 @media (max-width: 380px) { .timed .go { grid-template-columns: 84px 1fr; } }
 /* a short phone: the card gives up the hour labels so that the heading clears the buttons above */
-@media (max-height: 700px) { .timed .go { height: 156px; } .timed .ends, .timed .t-w { display: none; } .timed .t-b { padding-block: 9px 6px; } .timed .bars { height: 18px; } }
+@media (max-height: 700px) { #deck:has(.tile.timed) { background: linear-gradient(#09283b00, #09283b 10px); padding-top: 8px; } #deck:has(.tile.timed) #d-head { padding-bottom: 4px; } #deck:has(.tile.timed) #d-head h2 { font-size: 0.96875rem; } #deck:has(.tile.timed) #d-head p { font-size: 0.75rem; line-height: 1.3; } #deck:has(.tile.timed) .apart { min-height: 24px; font-size: 0.8125rem; } .timed .t-f { min-height: 40px; padding-block: 3px; } .timed .go { height: 164px; } .timed .ends, .timed .t-w { display: none; } .timed .t-b { padding-block: 8px 4px; } .timed .bars { height: 14px; } .timed .t-b h3 { -webkit-line-clamp: 1; } }
 .window { margin-top: 6px; min-width: 0; }
 .said { font-size: 0.84375rem; line-height: 1.25; color: var(--muted); }
 .said b { color: var(--ink); font-size: 0.96875rem; font-weight: 680; display: block; }
