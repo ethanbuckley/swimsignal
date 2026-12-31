@@ -2051,6 +2051,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
         states = Counter(live_state(j) for j in joins)
         rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],
                          into=stem.into, region=region(joins), overflows=len(joins), on_links=stem.on_links,
+                         welsh=stem.welsh, line=find_line(net, eidx, stem),
                          on_river=sum(1 for j in joins if not j.via), states=dict(states),
                          places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
                          spills_in_window=sum(len(window_spills(j, now)) for j in joins if live_state(j) in ("discharging", "recent")),
@@ -2153,7 +2154,7 @@ INDEX_JS = """<script>
     var t = plain(q.value), n = 0;
     groups.forEach(function (g) {
       var k = 0;
-      g.li.forEach(function (x) { var on = x.name.indexOf(t) >= 0; x.el.hidden = !on; if (on) k++; });
+      g.li.forEach(function (x) { var on = t.split(' ').every(function (w) { return x.name.indexOf(w) >= 0; }); x.el.hidden = !on; if (on) k++; });
       g.el.hidden = !k; n += k;
     });
     $('rtoc').hidden = !!t;
@@ -2174,6 +2175,23 @@ ul.rivers { list-style:none; padding:0; margin:8px 0 20px; columns:2; column-gap
 ul.rivers li { break-inside:avoid; margin:0; padding:9px 0; border-top:1px solid var(--line); }
 ul.rivers a { font-weight:600; } .n { color:var(--muted); font-size:var(--fs-note); }
 """
+
+
+FIND_KM = 2.0   # the search's points down a river, this far apart: a town's rivers are those passing within 4 km of it
+
+
+def find_line(net: RiverNetwork, eidx, stem: Stem) -> list[list[float]]:
+    """[lat, lon] from the river's top to its mouth, about every FIND_KM, to three places (about 100 m)."""
+    n = max(1, math.ceil(stem.length_km / FIND_KM))
+    pts = (point_at(net, eidx, stem, stem.length_km * i / n) for i in range(n + 1))
+    return [[round(lat, 3), round(lon, 3)] for lon, lat in pts]
+
+
+def find_index(rows: list[dict]) -> dict:
+    """river/find.json, for the site's search (preview/model.js, riversNamed and riversNear): every river page as
+    [slug, title, river's name, Welsh name, length km, overflows, points]."""
+    return {"rivers": [[r["slug"], r["title"], r["river"], r.get("welsh") or "", r["km"], r["overflows"], r["line"]]
+                       for r in rows]}
 
 
 def index(rows: list[dict]) -> dict:

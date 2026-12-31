@@ -8,7 +8,7 @@
 'use strict';
 const P = window.PV, app = document.getElementById('app'), saidEl = document.getElementById('said');
 const { esc, capFirst, num } = P;
-let DATA = null, HERO = {}, FIGS = null, PLACES = null, TOWNS = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, here = null, hereNote = '', route = null;
+let DATA = null, HERO = {}, FIGS = null, PLACES = null, TOWNS = null, POSTCODES = null, WATERS = null, BEACHES = null, RIVERS = null, RIVER_LIST = null, here = null, hereNote = '', route = null;
 let miles = 20, upView = 'line', mapPick = null, PLAN = null, planPreview = false, planOff = null, planNew = false, planFresh = false, planSeen = null, planTyped = null, listForm = null, alertsOn = null, alertsSaid = '', alertsRefused = 0;
 const expanded = new Set(), LINE_FIRST = 6;   // the places whose line upstream is shown whole
 // A phone's shorter page (4 December 2026): at 390 px a place's page had a median height of 6,808 px over the 141
@@ -930,9 +930,15 @@ const nxMapOffers = v => { v = String(v || '').trim(); if (v.length < 2) return 
       return '<li class="meta nx-moffer-none">Looking…</li>'; }
     if (FINDER) hits = FINDER.search(v, { limit: 20 }).results.filter(x => x.type === 'forecast').map(x => spotOf(x.id)).filter(Boolean).slice(0, 6);
   }
+  // River pages: by name, or through the town typed. The towns are read the first time the map's search needs them.
+  if (!RIVER_LIST || !PLACES) loadNear(v).then(() => { const o = document.getElementById('mq-offers'), box = document.getElementById('mq'); if (o && box && box.value.trim() === v && RIVER_LIST && PLACES) o.innerHTML = nxMapOffers(v); });
+  const byName = P.riversNamed(RIVER_LIST, v, PLACES && PLACES.places);
+  const town = byName.length || !PLACES ? null : P.findTowns(PLACES.places, v, 1, TOWNS)[0];
+  const rivers = (byName.length ? byName : P.riversNear(RIVER_LIST, town)).slice(0, hits.length ? 3 : 5).map(r =>
+    `<li><a href="river/${encodeURIComponent(r.slug)}/"><span><b>${esc(r.title)}</b><span class="meta">The whole river · ${riverLine(r)}</span></span></a></li>`).join('');
   const coast = beaches.slice(0, Math.max(2, 6 - hits.length)).map(w => `<li><button type="button" data-do="nx-mfind" data-water="${esc(w.id)}"><span><b>${esc(w.name)}</b><span class="meta">${P.hasVenue([w]) ? esc(w.where) : `Beach or bathing water, ${esc(w.where)}`}</span></span></button></li>`).join('');
-  return hits.length || coast ? hits.slice(0, coast ? 4 : 6).map(s => `<li><button type="button" data-do="nx-mfind" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><span class="meta">${esc(s.area || '')}</span></span>${isAdvised(s) ? `<span class="nx-chip nx-apart">${esc(P.official(s).mark)}</span>` : nxChip(dayLevel(s, homeDay()))}</button></li>`).join('') + coast
-    : `<li class="meta nx-moffer-none">No listed place matches “${esc(v)}”.</li>`; };
+  return hits.length || coast || rivers ? hits.slice(0, coast || rivers ? 3 : 6).map(s => `<li><button type="button" data-do="nx-mfind" data-id="${esc(s.id)}"><span><b>${esc(s.name)}</b><span class="meta">${esc(s.area || '')}</span></span>${isAdvised(s) ? `<span class="nx-chip nx-apart">${esc(P.official(s).mark)}</span>` : nxChip(dayLevel(s, homeDay()))}</button></li>`).join('') + rivers + coast
+    : `<li class="meta nx-moffer-none">No listed place matches “${esc(v)}”. Tap any river or lake on the map for its forecast.</li>`; };
 function nxMapCard(day, t = P.tally(DATA.spots, day)) {
   const w = typeof mapPick === 'string' && mapPick.startsWith('water:') && WATERS ? WATERS.waters.find(x => 'water:' + x[1] === mapPick) : null;
   if (w) { const url = `water/${encodeURIComponent(w[1])}/`, pic = beachRow(w[1]).p, kept = savedWaters().some(x => x[0] === w[1]);
@@ -1223,6 +1229,17 @@ function areaOfficialRows(places) {
     <ul class="outside-list">${rows.map(w => `<li><a href="water/${encodeURIComponent(w.id)}/">${esc(w.name)}</a> <span class="meta">${esc(w.where)} · ${esc(P.milesSaid(w.km, w.dir))} of ${esc(w.by)}</span></li>`).join('')}</ul>
     <p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>`;
 }
+// River pages the search found (model.js, riversNamed and riversNear), as plain rows. No level: the page has them.
+const riverLine = r => `${Math.round(r.km) || 1} km of river · ${r.overflows} storm overflow${r.overflows === 1 ? '' : 's'}`;
+const riverSection = (head, list, cls = '') => !list.length ? '' : `<section class="block outside river-found${cls}"><h2>${esc(head)}</h2><ul class="outside-list">${list.map(r =>
+  `<li><a href="river/${encodeURIComponent(r.slug)}/">${esc(r.title)}</a> <span class="meta">${riverLine(r)}</span></li>`).join('')}</ul><p class="meta">A river's page shows the whole river: recent sewage spills and the five-day risk along it.</p></section>`;
+// The list of river pages, read with the first search. Without it the search is as it was.
+let riversAsked = null;
+function wantRivers() {
+  return riversAsked = riversAsked || loadJson('river/find.json').catch(() => ({ rivers: [] })).then(d => (RIVER_LIST = d));
+}
+// Where a search can go when nothing matched.
+const searchOn = () => `<p class="meta search-on"><a href="river/">Every river</a> · <a href="${link({ view: 'map' })}">Tap any river or lake on the map</a> · <a href="feedback.html?type=spot">Ask for a place to be added</a></p>`;
 // Everything under the day control: what was searched for, or a picked area, or the first look.
 function resultsHtml(day) {
   const q = (route.q || '').trim(); let out = '';
@@ -1238,7 +1255,7 @@ function resultsHtml(day) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
     // the Yorkshire places. Until the towns file is read, word starts.
     const hits = P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)).slice(0, 8).map(p => P.placeRow(p, day));
-    if (hits.length) out += `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
+    const placesOut = !hits.length ? '' : `<section class="block"><h2>${hits.length === 1 ? 'One place matches' : `${hits.length} places match`}</h2>${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
     if (pc && POSTCODES) { const at = (pc.sector && POSTCODES.sectors[pc.sector]) || POSTCODES.districts[pc.district];
       if (at) points.push({ name: pc.sector && POSTCODES.sectors[pc.sector] ? pc.sector : pc.district, lat: at[0], lon: at[1] }); }
@@ -1247,6 +1264,19 @@ function resultsHtml(day) {
     const coast = pc ? null : P.coastNamed(q), county = coast ? !coast.town : /[a-z]shire$/i.test(q) && !(PLACES && P.townNamed(PLACES.places, q));
     if (!points.length && PLACES && !county) points = P.findTowns(PLACES.places, q, 2, TOWNS);
     if (coast) out += `<section class="block outside"><h2>Beaches in ${esc(coast.name)}</h2><p><a class="btn primary" href="beaches/#${coast.id}">See them all</a></p><p class="meta">By name, with today's waves. SwimSignal makes no pollution forecast for beaches.</p></section>`;
+    // River pages by name, and those through a town or a postcode found. Named ones go above the places unless a
+    // place's own name holds what was typed ("Janet's Foss" is not the River Foss).
+    const named = pc ? [] : P.riversNamed(RIVER_LIST, q, PLACES && PLACES.places).slice(0, 8);
+    const namedOut = riverSection(named.length === 1 ? 'The river' : 'Rivers', named);
+    const whole = P.riversNamed(RIVER_LIST, q).some(r => r.name.toLowerCase() === q.toLowerCase());
+    const placeFirst = !whole && hits.some(h => h.name.toLowerCase().startsWith(q.toLowerCase()));
+    const seenRivers = new Set(named.map(r => r.slug));
+    let riversOut = '';
+    // A town only guessed from the start of what was typed ("Foss" as Fosse Park) adds no rivers beside a river's name.
+    for (const t of named.length && !P.townNamed(PLACES && PLACES.places, q) && !pc ? [] : points) { const list = P.riversNear(RIVER_LIST, t).filter(r => !seenRivers.has(r.slug)); for (const r of list) seenRivers.add(r.slug);
+      riversOut += riverSection(`Rivers at ${t.name}`, list, ' near-rivers'); }
+    out += placeFirst ? placesOut + namedOut : namedOut + placesOut;
+    out += riversOut;
     const shown = new Set(hits.map(p => p.id));
     let nearOut = points.length ? daysNearHtml(points[0], points[0].name, day) : '';
     for (const t of points) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${foundRows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
@@ -1270,12 +1300,12 @@ function resultsHtml(day) {
       <p class="meta">No pollution level for these. ${P.hasVenue(outside) ? `A bathing water's page shows what the official source publishes, with dates. ${P.extraPage(outside)}` : 'Each page shows what the official source publishes, with dates.'}</p>${seaNote(outside.map(w => w.id), day)}</section>`;
     out += first ? outsideOut + nearOut : nearOut + outsideOut;
     // A postcode that is not in the file (Northern Ireland's are not) is said as that, in the live page's words.
-    if (!hits.length && !points.length && !outside.length && !(coast && county)) {
+    if (!hits.length && !points.length && !outside.length && !named.length && !(coast && county)) {
       // Nothing above: the wider search (placesearch.js) reads misspellings and "lakes near Kendal". It is read the
       // first time it is needed. What the search above finds is left as it is.
       const loaded = !!(pc ? POSTCODES : PLACES), wider = county ? '' : loaded ? widerHtml(q, day) : null;
       out += wider ? wider : `<p class="none">${wider === null ? 'Looking…' : pc ? `No postcode found for “${esc(q)}”: type a town, a village or a river.`
-        : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${wider === null ? '' : COVERAGE_LINE}`;
+        : `Nothing found for “${esc(q)}”. Try a river, a lake, a town or the first half of a postcode.`}</p>${wider === null ? '' : searchOn() + COVERAGE_LINE}`;
     }
     return out;
   }
@@ -1331,7 +1361,10 @@ function widerHtml(q, day) {
   const of = type => r.results.filter(x => x.type === type);
   const spots = of('forecast').map(x => spotOf(x.id)).filter(Boolean).map(s => P.placeRow(s, day, at));
   const official = of('official').map(x => `<li><a href="water/${encodeURIComponent(x.id)}/">${esc(x.name)}</a> <span class="meta">${esc(x.area)}${at ? ` · ${esc(P.milesSaid(P.kmBetween(at, x), P.compass(at, x)))}` : ''}</span></li>`).join('');
-  const water = of('map').map(x => `<li><a href="${link({ view: 'map', day })}">${esc(x.name)}</a> <span class="meta">${x.from ? `near ${esc(x.from)} · ` : ''}no listed place: on the map, tap the water for its forecast</span></li>`).join('');
+  const paged = x => { const c = P.riversNamed(RIVER_LIST, x.name).filter(r => r.name.toLowerCase() === x.name.toLowerCase());
+    return isNum(x.lat) ? c.map(r => [P.riverKm(r, x), r]).sort((a, b) => a[0] - b[0]).filter(y => y[0] < 15).map(y => y[1])[0] : c[0]; };
+  const water = of('map').map(x => { const r = paged(x); return r ? `<li><a href="river/${encodeURIComponent(r.slug)}/">${esc(r.title)}</a> <span class="meta">${riverLine(r)}</span></li>`
+    : `<li><a href="${link({ view: 'map', day })}">${esc(x.name)}</a> <span class="meta">${x.from ? `near ${esc(x.from)} · ` : ''}no listed place: on the map, tap the water for its forecast</span></li>`; }).join('');
   const part = { forecast: spots.length ? `<section class="block"><h2>${esc(head)}</h2>${foundRows(spots, day)}${at ? `<p class="meta">Miles in a straight line from ${esc(name)}.</p>` : ''}</section>` : '',
     official: official ? `<section class="block outside"><h2>Bathing waters with no pollution forecast</h2><ul class="outside-list">${official}</ul><p class="meta">No level for these. Each page shows what the official source publishes, with dates.</p></section>` : '',
     map: water ? `<section class="block outside"><h2>Rivers and lakes</h2><ul class="outside-list">${water}</ul></section>` : '' };
@@ -1341,16 +1374,19 @@ function widerHtml(q, day) {
 // search that arrives in the address (a link, or Back from a place) needs them as much as one being typed.
 async function loadNear(v) {
   const pc = !!P.postcodeKeys(v) || (typeof looksLikePostcode === 'function' && looksLikePostcode(v));
-  if (String(v).trim().length < 2 || (pc ? POSTCODES : PLACES)) return;
+  if (String(v).trim().length < 2) return;
+  const rivers = wantRivers();
+  if (pc ? POSTCODES : PLACES) return rivers;
   try {
     // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
     const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
     if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
     else [PLACES, WATERS, TOWNS] = await Promise.all([loadJson('data/places.json'), waters, TOWNS || loadJson('preview/towns.json').catch(() => null)]);
   } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
+  await rivers;
 }
 async function nearWords(v) {
-  if (v.trim().length < 2 || (P.postcodeKeys(v) ? POSTCODES : PLACES)) return;
+  if (v.trim().length < 2 || ((P.postcodeKeys(v) ? POSTCODES : PLACES) && RIVER_LIST)) return;
   await loadNear(v);
   const again = document.getElementById('results'); if (again && route.screen === 'find' && !route.view && (route.q || '') === v) again.innerHTML = homeResults();
   hearFound(v);
@@ -1813,8 +1849,10 @@ function offersHtml(v) {
     + group('Places to swim', places.map(s => `<li><button type="button" data-do="plan-place" data-id="${esc(s.id)}">${IC.pin}<span>${esc(s.name)}</span><span class="${isAdvised(s) ? '' : P.cls(dayLevel(s, PLAN.day))}">${esc(isAdvised(s) ? P.official(s).mark : P.shortLevel(dayLevel(s, PLAN.day)))}</span></button></li>`))
     + group('Beaches', sea.map(w => `<li><button type="button" data-do="plan-beach" data-id="${esc(w.id)}">${IC.pin}<span>${esc(w.name)}</span> <span class="meta">${esc(w.where)}</span></button></li>`))
     + group(looksLikePostcode(v) ? 'Postcode' : 'Towns and villages', offers.map(o => `<li><button type="button" data-do="plan-from" data-name="${esc(o.name)}" data-lat="${o.lat}" data-lon="${o.lon}">${IC.pin}<span>${esc(o.name)}</span></button></li>`));
-  return html ? `<ul class="offers" aria-label="Rivers, places, beaches and towns that match">${html}</ul>`
-    : `<p class="none">${!ready ? 'Looking…' : `Nothing found for “${esc(v)}”. Try a town, a postcode, a river or a place.`}</p>`;
+  if (html) return `<ul class="offers" aria-label="Rivers, places, beaches and towns that match">${html}</ul>`;
+  if (!RIVER_LIST) wantRivers().then(() => { const o = document.getElementById('offers'); if (o && RIVER_LIST.rivers.length) o.innerHTML = offersHtml(v); });
+  const pages = riverSection('River pages', P.riversNamed(RIVER_LIST, v, PLACES && PLACES.places).slice(0, 5));
+  return pages || `<p class="none">${!ready ? 'Looking…' : `Nothing found for “${esc(v)}”. Try a town, a postcode, a river or a place.`}</p>`;
 }
 // ------------------------------------------------------------------------------------------------ the answer
 // Plan a swim's answer (docs/DESIGN.md, "Plan a swim: one search, a best bet and a plan B", 17 December 2026): from the
@@ -3931,7 +3969,7 @@ function listSave() {
 document.addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
 document.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Shift') document.documentElement.classList.remove('by-pointer'); }, true);
 // Each search box and the results under it.
-const FOUND = [['q', '#results a.nx-row, #results .outside-list a'], ['mq', '#mq-offers button'], ['from', '#offers button']];
+const FOUND = [['q', '#results a.nx-row, #results .outside-list a'], ['mq', '#mq-offers button, #mq-offers a'], ['from', '#offers button']];
 // The whole of a place's photo, which its page crops to a strip on a phone (docs/DESIGN.md, "The whole photo").
 function wholePhoto(fig) {
   const img = fig && fig.querySelector('img:not(.w-drawn)'); if (!img || !window.HTMLDialogElement) return;
@@ -3950,9 +3988,9 @@ app.addEventListener('keydown', e => {
   const box = FOUND.find(([id, list]) => e.target.id === id || (e.target.closest && e.target.matches(list)));
   if (box && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey) { const all = [...app.querySelectorAll(box[1])], i = all.indexOf(e.target), to = i + (e.key === 'ArrowDown' ? 1 : -1);
     if (to === -1 && i === 0) { e.preventDefault(); document.getElementById(box[0]).focus(); } else if (all[to]) { e.preventDefault(); all[to].focus(); } return; }
-  if (e.target.id === 'q' && e.key === 'Enter') { const all = [...app.querySelectorAll(FOUND[0][1])], q = e.target.value.trim().toLowerCase(), hit = q.length >= 2 && all.find(a => a.textContent.toLowerCase().includes(q));
+  if (e.target.id === 'q' && e.key === 'Enter') { const all = [...app.querySelectorAll(FOUND[0][1])], q = e.target.value.trim().toLowerCase(), hit = q.length >= 2 && all.find(a => !a.closest('.near-rivers') && a.textContent.toLowerCase().includes(q));
     if (hit) { e.preventDefault(); hit.click(); } else if (all.length) { e.preventDefault(); all[0].focus(); } }
-  if (e.target.id === 'mq' && e.key === 'Enter') { const first = app.querySelector('#mq-offers button'); if (first) { e.preventDefault(); first.click(); } }
+  if (e.target.id === 'mq' && e.key === 'Enter') { const first = app.querySelector('#mq-offers button, #mq-offers a'); if (first) { e.preventDefault(); first.click(); } }
   if (e.target.id === 'from' && e.key === 'Enter') { const first = app.querySelector('#offers button'); if (first) { e.preventDefault(); first.click(); } else planEnter = e.target.value.trim().length > 1; }
   if (e.target.id === 'list-name' && e.key === 'Enter') { e.preventDefault(); listSave(); }
   if (e.target.id === 'list-link' && e.key === 'Enter') { e.preventDefault(); listOpen(); }
@@ -4178,7 +4216,7 @@ window.PVBuilt = {
   compare(day, waters, beaches) { WATERS = waters; BEACHES = beaches; route = { screen: 'find', view: 'saved', day, q: '', area: '' }; return beachCompareHtml(day); },
   answer: () => nxPlanAnswer(),   // the same plan's suggestion, for the tests (tests/site_preview_plan_no_boats.test.cjs)
   // Home's search results for some words, with the towns and waters as read (tests/site_preview_seaside_and_scotland.test.cjs).
-  search(q, places, waters) { PLACES = places; WATERS = outsideDoc(waters); route = { screen: 'find', view: '', day: null, q, area: '' }; return homeResults(); },
+  search(q, places, waters, rivers) { if (rivers) RIVER_LIST = rivers; PLACES = places; WATERS = outsideDoc(waters); route = { screen: 'find', view: '', day: null, q, area: '' }; return homeResults(); },
   place(id, files) { route = { screen: 'place', id, day: null }; details.set(id, files || { detail: null, up: null }); return placeHtml(); },
 };
 
