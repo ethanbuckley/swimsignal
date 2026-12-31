@@ -4596,6 +4596,8 @@ def about_place(r: dict | None, top: str | None, issued: pd.Timestamp | None) ->
     licence = (f'<a href="{escape(photo["licence"])}">{escape(photo["licence_name"])}</a>' if photo.get("licence") and photo.get("licence_name")
                else escape(photo.get("licence_name") or ""))
     source = f', <a href="{escape(photo["source"])}">Geograph</a>' if "geograph.org.uk" in str(photo.get("source")) else ""
+    if "commons.wikimedia.org" in str(photo.get("source")):
+        source = f', <a href="{escape(photo["source"])}">Wikimedia Commons</a>'
     taken = pd.Timestamp(photo["taken"])
     return (f'<figure class="place"><div class="place-card"><a href="{href}"><img src="guides/photos/{escape(photo["file"])}" '
             f'width="{int(photo["w"])}" height="{int(photo["h"])}" alt="{escape(photo.get("caption") or photo.get("title") or r["name"])}"></a>'

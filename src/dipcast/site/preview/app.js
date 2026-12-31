@@ -287,10 +287,12 @@ const foot = () => { const c = (DATA && DATA.credits) || {};
   return `<footer class="foot"><p class="foot-links">${footLinks()}</p>
     ${yourDataHtml()}
     <details><summary>Data sources and licences</summary><p>${esc(c.attribution || '')}</p><p>${esc(c.modified || '')} ${esc(c.endorsement || '')} <a href="terms.html#data">Full credits</a></p></details></footer>`; };
+// A Creative Commons licence's short name from its deed's link; the build allows only the ones in guides.py, LICENCES.
+const ccName = u => { const m = /creativecommons\.org\/licenses\/(by(?:-sa)?)\/(\d\.\d)\/$/.exec(u || ''); return m ? `CC ${m[1].toUpperCase()} ${m[2]}` : ''; };
 // One quiet line under a photo, the day first since the photo is of that day. Each part keeps to one line with its
 // dot after it, so a narrow phone's second line never starts with a dot (the live page's rule).
 const credit = p => [`Photo from ${esc(P.shortDate(p.taken))}`, esc(p.credit), p.licence_name ? `<a href="${esc(p.licence)}">${esc(p.licence_name)}</a>` : '',
-  P.httpsLink(p.source) ? `<a href="${esc(p.source)}">Geograph</a>` : ''].filter(Boolean).map((t, i, a) => `<span class="cr">${t}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ');
+  P.httpsLink(p.source) ? `<a href="${esc(p.source)}">${String(p.source).includes('commons.wikimedia.org') ? 'Wikimedia Commons' : 'Geograph'}</a>` : ''].filter(Boolean).map((t, i, a) => `<span class="cr">${t}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ');
 
 // ------------------------------------------------------------------------------------------------ the next look
 // Home, Plan, Map and Saved drawn again from the ground up (docs/DESIGN.md, "The next look", 19 December 2026), behind a
@@ -2727,7 +2729,7 @@ function placeFactsHtml(s) {
     ${got === undefined ? '<p class="meta">Reading what is known about this place…</p>' : ''}
     ${facts.length ? dl(facts) : got === undefined ? '' : '<p class="sec-lede">No rating, sample or gauge is recorded for this place.</p>'}
     ${guide.length ? `<details class="guide"><summary>Getting there and getting in: ${notesCount} checked notes</summary>${dl(guide)}${g.checked ? `<p class="meta">Checked on ${esc(P.shortDate(g.checked))}${g.how === 'desk' ? ', from published sources, not on a visit' : ''}.</p>` : ''}</details>` : ''}
-    ${photos.length ? `<div class="photos">${photos.map(p => `<figure><img src="guides/photos/${encodeURIComponent(p.file)}" width="${Number(p.w) || 640}" height="${Number(p.h) || 480}" alt="${esc(p.caption || s.name)}" loading="lazy" decoding="async"><figcaption>${esc(p.caption || '')} ${credit({ ...p, licence_name: p.licence && /by-sa\/2\.0/.test(p.licence) ? 'CC BY-SA 2.0' : '' })}</figcaption></figure>`).join('')}</div>` : ''}
+    ${photos.length ? `<div class="photos">${photos.map(p => `<figure><img src="guides/photos/${encodeURIComponent(p.file)}" width="${Number(p.w) || 640}" height="${Number(p.h) || 480}" alt="${esc(p.caption || s.name)}" loading="lazy" decoding="async"><figcaption>${esc(p.caption || '')} ${credit({ ...p, licence_name: ccName(p.licence) })}</figcaption></figure>`).join('')}</div>` : ''}
     <p class="meta">${esc(s.source === 'openstreetmap' ? 'This place is from OpenStreetMap, © OpenStreetMap contributors.' : String(s.notes || '').replace(/([^.])$/, '$1.'))} A listing is not a right to swim or a check that it is allowed.</p>
     ${groupLinks(s)}</section>`;
 }

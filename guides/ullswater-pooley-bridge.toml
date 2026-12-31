@@ -58,3 +58,18 @@ text = "Canoes, kayaks and paddleboards are allowed on Ullswater; powered craft 
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
+
+[[photo]]
+file = "geograph-7854104.jpg"
+width = 640
+height = 427
+topic = "overview"
+caption = "Ullswater from Pooley Bridge, with the pier on the right."
+credit = "David Dixon"
+taken = 2024-08-14
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:A_View_of_Ullswater_from_Pooley_Bridge_-_geograph.org.uk_-_7854104.jpg"
+source_name = "Wikimedia Commons"
+title = "A View of Ullswater from Pooley Bridge"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

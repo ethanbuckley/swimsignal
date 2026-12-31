@@ -86,3 +86,18 @@ text = "The park authority advises entering open water only as part of a supervi
 status = "confirmed"
 source = "https://www.peakdistrict.gov.uk/visiting/planning-your-visit/swimming"
 source_name = "Peak District National Park Authority"
+
+[[photo]]
+file = "commons-dovedale-stepping-stones.jpg"
+width = 640
+height = 426
+topic = "overview"
+caption = "The stepping stones over the River Dove in Dovedale."
+credit = "AndyScott"
+taken = 2022-06-30
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:Dovedale_stepping_stones.jpg"
+source_name = "Wikimedia Commons"
+title = "Dovedale stepping stones"
+licence = "https://creativecommons.org/licenses/by-sa/4.0/"
+changes = "Resized and re-encoded, with all metadata removed."

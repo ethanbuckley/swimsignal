@@ -22,3 +22,18 @@ text = "The abbey is open at any reasonable time in daylight. English Heritage's
 status = "confirmed"
 source = "https://www.english-heritage.org.uk/visit/places/waverley-abbey/"
 source_name = "English Heritage"
+
+[[photo]]
+file = "commons-wey-waverley-abbey.jpg"
+width = 640
+height = 480
+topic = "overview"
+caption = "The River Wey by Waverley Abbey, a short way from the spot."
+credit = "Jaguar"
+taken = 2010-03-16
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:River_Wey_by_Waverley_Abbey.jpg"
+source_name = "Wikimedia Commons"
+title = "River Wey by Waverley Abbey"
+licence = "https://creativecommons.org/licenses/by-sa/3.0/"
+changes = "Resized and re-encoded, with all metadata removed."
