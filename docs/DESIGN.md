@@ -10706,7 +10706,7 @@ summer, take the line under the five days off, because an empty invitation on ev
 
 ## I swam here today (31 December 2026)
 
-Ethan asked to copy quick condition reports from the Oak mountain app. SwimSignal already had them ("Today at the
+Quick condition reports, as the Oak mountain app has them. SwimSignal already had them ("Today at the
 water"), with none sent, so this makes the same note quick to send. No second system, and no change to what is kept
 about anyone.
 
