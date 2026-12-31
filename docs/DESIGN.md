@@ -11258,7 +11258,7 @@ pages this way; pinch and the page zoom work as before.
 
 ## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
 
-`DIPCAST_SWIM_WINDOW`. Ethan asked for "find my perfect swim" and "the swim window" as one phone experience. It is the
+`DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
 live Choose page with hours added, not a second planner.
 
 - **A place fits if two daylight hours in a row are within the wind, wave and rain limits** (**reversing** "rain, wind and
