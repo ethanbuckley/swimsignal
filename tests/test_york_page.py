@@ -30,3 +30,9 @@ def test_the_count_is_of_overflows_above_blue_bridge():
     places = [{"id": york_page.SPOT, "km": 5}]
     assert york_page.upstream(joins, places, lambda j: j.s) == {"total": 2, "discharging": 1, "recent": 1}
     assert york_page.upstream(joins, [], lambda j: j.s) is None
+
+
+def test_the_blue_bridge_days_are_shown_and_their_absence_is_said():
+    with_days = _page({"days": [{"day": "Today", "level": "high"}]})
+    assert "Today" in with_days and "No forecast for this place" not in with_days
+    assert "No forecast for this place at this update." in _page({"days": []})

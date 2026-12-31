@@ -35,7 +35,9 @@ main.doc .yk-g h3 { margin:0; padding:0; border:0; font-size:var(--fs-note); }
 .yk-g .fig { display:block; margin:8px 0 2px; font-size:30px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
 .yk-g svg { display:block; width:100%; height:44px; margin:8px 0 6px; }
 .yk-g path { fill:none; stroke:var(--brand); stroke-width:2; vector-effect:non-scaling-stroke; }
-.yk-days { display:flex; flex-wrap:wrap; gap:14px; margin:8px 0; padding:0; list-style:none; }
+.yk-days { margin:8px 0; padding:0; list-style:none; }
+.yk-days li { display:grid; grid-template-columns:3.5em 28px 1fr; gap:10px; align-items:center; margin:6px 0; }
+.yk-days .bar { display:block; height:10px; border-radius:5px; }
 """
 
 
@@ -83,8 +85,10 @@ def page(rows: list[dict], level: dict | None, now: pd.Timestamp, foot: str, bra
         days = "".join(f'<li class="d"><span class="dn">{e(d["day"])}</span> <span class="bar" style="background:{day_bar(d["level"])}">'
                        f'</span> <span class="dw">{e(day_word(d["level"]))}</span></li>' for d in level.get("days", []))
         notice = f'<p><strong>{e(level["official"])}</strong></p>' if level.get("official") else ""
+        shown = (f'<p>Sewage spill risk by day. Low is a forecast about sewage, not a safety check.</p><ul class="yk-days">{days}</ul>'
+                 if days else "<p>No forecast for this place at this update.</p>")
         place = (f'<section class="rv"><h2>Blue Bridge, where the Foss meets the Ouse</h2>{notice}'
-                 f'<p>Sewage spill risk by day. Low is a forecast about sewage, not a safety check.</p><ul class="yk-days">{days}</ul>'
+                 f'{shown}'
                  f'<p><a href="spot/{SPOT}/">The full forecast and what is known about swimming here</a></p></section>')
     up = (by.get(OUSE) or {}).get("york")
     spills = ""
@@ -107,11 +111,11 @@ def page(rows: list[dict], level: dict | None, now: pd.Timestamp, foot: str, bra
 <div class="opening"><div><h1>York's rivers</h1>
 <p class="dateline">River Ouse and River Foss · spills updated {e(as_of)} · levels read as you open the page</p>
 <p>This is a city-centre river with moving boats, fast water after rain and very cold water. The University of York tells students never to enter York's rivers.</p></div></div>
-{rivers}{place}
+{place}{rivers}
 <section class="rv"><h2>Reported spills</h2>{spills or "<p>No count at this update.</p>"}
 <p class="small">From the water companies' live feeds. A spill at a monitor that is offline does not show.</p></section>
 <section class="rv"><h2>Water samples taken by others</h2>
-<p>The campaign group Ouse It or Lose It <a href="https://www.yahoo.com/news/world/articles/campaigners-river-bacteria-levels-too-131532728.html">reported in October 2026</a> an average of 1,379 E. coli per 100 ml over 21 rounds of sampling at Blue Bridge since May. SwimSignal has not seen or checked the samples.</p>
+<p><a href="https://www.yahoo.com/news/world/articles/campaigners-river-bacteria-levels-too-131532728.html">BBC News reported on 26 October 2026</a> that the campaign group Ouse It or Lose It had sampled the Ouse at Blue Bridge weekly since May, and that 21 rounds averaged 1,379 E. coli per 100 ml. We have not seen the results or how they were tested. Bathing waters are rated on a different measure, so this is not a rating.</p>
 <p>The <a href="https://www.riverfosssociety.co.uk/river-water-sampling/">River Foss Society</a> samples the Foss monthly for phosphate, nitrate, temperature and clarity, not bacteria.</p></section>
 <section class="rv"><h2>What we don't know</h2>
 <ul><li>Whether the water is safe to enter today. A level and a spill report cannot say.</li>

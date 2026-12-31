@@ -65,4 +65,5 @@ At Blue Bridge: where people get in and out, any sign, boat traffic, and the flo
 `york/` (`src/dipcast/york_page.py`) puts both rivers on one page, and the Ouse and Foss river pages carry the same
 level cards. The visitor's browser reads the levels from the Environment Agency flood-monitoring API (Open Government
 Licence v3.0, credited on the page). Castle Mills Sluices (L2471) is left out: it stayed between 7.56 and 7.59 mAOD
-over 1 to 31 December. The page quotes a sampling figure that a campaign group gave to the press; we have not checked it.
+over 1 to 31 December. The page quotes the group's sampling average as BBC News reported it on 26 October 2026 (21 weekly rounds from
+May, at Blue Bridge); we have not seen the results or the method.
