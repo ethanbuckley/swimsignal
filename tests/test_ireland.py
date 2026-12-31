@@ -210,7 +210,9 @@ def test_daeras_33_waters_with_indicator_time_profile_and_the_advice_at_reas_woo
     assert "More than 30 days ago." in html   # Rea's Wood, 24 Aug
     assert "Open Government Licence v3.0" in html and "DAERA does not endorse SwimSignal." in html
     next_year = dict(snap, checked_at="2027-06-01T12:00:00+01:00")
-    assert "2026 bathing season" not in northern_ireland.render(next_year)   # the season note does not outlive its year
+    later = northern_ireland.render(next_year)   # the warning stays after its year, and says which year it was for
+    assert "DAERA advises against bathing here for the 2026" not in later
+    assert "DAERA advised against bathing here for the whole 2026 bathing season" in later
 
 
 def test_daera_fails_soft_to_the_kept_copy_then_unavailable(tmp_path):

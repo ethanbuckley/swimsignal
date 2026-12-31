@@ -1547,10 +1547,11 @@ test('a later day says the live readings count only while the switch covers the 
   assert.doesNotMatch(all + some, /\bsafe\b|\bclean\b|—/);
 });
 
-test("a place's Upstream list says not discharging only on a current feed time, and its counts follow", () => {
+test("a place's Upstream list says not discharging only on a current feed time, and its counts follow", t => {
   // Cross-PR review, 20 Dec 2026: markOf and statusSaid read a missing or bad feed time as current. The list now
   // uses the map's rule (model.js mapMark, statusNow): a full time with its zone, not after now, at most 6 h old.
   const N = Date.parse('2026-12-20T15:40:00Z'), H6 = 6 * 3600e3;
+  t.mock.timers.enable({ apis: ['Date'], now: N });   // a day is given its year once the year has turned, so the clock is held in the test's own
   const s = { id: 'here', name: 'Here', river: 'River Test', days: [] };
   const row = (id, f, extra = {}) => ({ site_id: id, site_name: `${id}/CSO`, company: 'Yorkshire Water', distance_km: 1, status: 0, data_state: 'live',
     feed_updated_at: f, latest_event_end: '2026-12-19T10:00:00Z', ...extra });

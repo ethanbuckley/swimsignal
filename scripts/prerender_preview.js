@@ -30,7 +30,8 @@ function context(issuedAt, home) {
     location: new URL(document.baseURI), history: { state: null, replaceState() {}, pushState() {} }, navigator: {}, addEventListener() {},
     matchMedia: () => ({ matches: false }), fetch: () => Promise.reject(new Error('no network at build')) });
   ctx.window = ctx;
-  vm.runInContext(`Date.now = () => ${issuedAt};`, ctx);
+  // new Date() too: a day is given its year once the year has turned.
+  vm.runInContext(`Date = class extends Date { constructor(...a) { super(...(a.length ? a : [${issuedAt}])); } static now() { return ${issuedAt}; } };`, ctx);
   for (const f of SCRIPTS) vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f });
   return ctx;
 }
