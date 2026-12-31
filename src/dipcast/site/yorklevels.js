@@ -87,38 +87,68 @@
   const clock = t => new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }).format(t);
   const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return (await r.json()).items; };
 
-  async function fill(card) {
-    const box = card.querySelector(".now");
-    const say = words => { const p = document.createElement("p"); p.className = "say"; p.textContent = words; return p; };
-    try {
-      const now = Date.now(), since = new Date(now - 48 * H).toISOString().slice(0, 19) + "Z";
-      const [station, readings] = await Promise.all([get(BASE + "stations/" + card.dataset.station),
-        get(BASE + "measures/" + card.dataset.measure + "/readings?since=" + since + "&_sorted&_limit=500")]);
-      const s = summarise(readings, station.stageScale, now);
-      if (!s) { box.replaceChildren(say("No reading in the last two days.")); return; }
-      const fig = document.createElement("span");
-      fig.className = "fig";
-      fig.textContent = s.value.toFixed(2) + " m";
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 100 44");
-      svg.setAttribute("preserveAspectRatio", "none");
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", "Level over the last 48 hours");
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      line.setAttribute("d", path(s.points));
-      svg.append(line);
-      const when = say((s.stale ? "Old reading, from " : "At ") + clock(s.at) + ". Last 48 hours above.");
-      box.replaceChildren(fig, ...(s.stale ? [] : [say(changeWords(s.change)), say(RANGE[s.range] || "")]), svg, when);
-    } catch (e) {
-      box.replaceChildren(say("The gauge could not be read just now."));
-    }
+  // The readings the build saved into the page, in the shape the Agency's own come in; {} where there are none.
+  function savedReadings(el) {
+    let all = {};
+    try { all = JSON.parse(el.textContent); } catch (e) { /* none saved */ }
+    const out = {};
+    for (const [station, v] of Object.entries(all || {})) out[station] = {
+      scale: v.scale || {}, readings: (v.readings || []).map(r => ({ dateTime: r[0], value: r[1] })) };
+    return out;
+  }
+  const tag = document.getElementById("yk-saved");
+  const SAVED = tag ? savedReadings(tag) : {};
+
+  // A gauge's saved reading, summarised as of now, so an old one is marked old; null where none was saved.
+  function savedFor(station, now) {
+    const v = SAVED[station];
+    const s = v ? summarise(v.readings, v.scale, now) : null;
+    return s ? { s, scale: v.scale } : null;
   }
 
   async function read(station, measure, now, hours) {
-    const since = new Date(now - hours * H).toISOString().slice(0, 19) + "Z";
+    const since = new Date(now - hours * H).toISOString().slice(0, 13) + ":00:00Z";
     const [st, readings] = await Promise.all([get(BASE + "stations/" + station),
       get(BASE + "measures/" + measure + "/readings?since=" + since + "&_sorted&_limit=800")]);
     return { s: summarise(readings, st.stageScale, now), scale: st.stageScale };
+  }
+
+  // The Agency's answer, unless it is older than the one already on the page.
+  const newer = (live, shown) => live.s && (!shown || live.s.at >= shown.s.at);
+  const WAITING = " Saved reading; asking for a newer one.", FAILED = " Saved reading; a newer one could not be fetched.";
+
+  function gauge(card, r, note) {
+    const box = card.querySelector(".now");
+    const say = words => { const p = document.createElement("p"); p.className = "say"; p.textContent = words; return p; };
+    const s = r.s, fig = document.createElement("span");
+    fig.className = "fig";
+    fig.textContent = s.value.toFixed(2) + " m";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 100 44");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Level over the last 48 hours");
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    line.setAttribute("d", path(s.points));
+    svg.append(line);
+    const when = say((s.stale ? "Old reading, from " : "At ") + clock(s.at) + ". Last 48 hours above." + note);
+    box.replaceChildren(fig, ...(s.stale ? [] : [say(changeWords(s.change)), say(RANGE[s.range] || "")]), svg, when);
+  }
+
+  async function fill(card) {
+    const box = card.querySelector(".now"), now = Date.now();
+    const say = words => { const p = document.createElement("p"); p.className = "say"; p.textContent = words; box.replaceChildren(p); };
+    const shown = savedFor(card.dataset.station, now);
+    if (shown) gauge(card, shown, WAITING);
+    try {
+      const live = await read(card.dataset.station, card.dataset.measure, now, 48);
+      if (newer(live, shown)) gauge(card, live, "");
+      else if (shown) gauge(card, shown, FAILED);
+      else say("No reading in the last two days.");
+    } catch (e) {
+      if (shown) gauge(card, shown, FAILED);
+      else say("The gauge could not be read just now.");
+    }
   }
 
   // The level as a filled curve over quiet bands. Every value written into the markup is a number or a weekday.
@@ -134,35 +164,48 @@
       `<text class="tf" x="8" y="${n(c.y(flood) - 8)}">Low land floods from ${flood.toFixed(2)} m</text>` +
       `<text class="ta" x="8" y="${n(c.y(hi) - 7)}">Above usual</text>` +
       `<text class="tu" x="8" y="${n(c.y(hi) + 17)}">Usual, up to ${hi.toFixed(2)} m</text></svg>`;
-    into.setAttribute("aria-label", "River level over five days, now " + s.value.toFixed(2) + " metres. Top of the usual range " +
+    into.setAttribute("aria-label", "River level over five days, last reading " + s.value.toFixed(2) + " metres. Top of the usual range " +
       hi.toFixed(2) + " metres. Low land can flood from " + flood.toFixed(2) + " metres.");
   }
 
   async function answer(box) {
     const q = cls => box.querySelector(cls);
     const now = Date.now(), flood = Number(box.dataset.flood);
-    const city = read(box.dataset.station, box.dataset.measure, now, 120).then(r => {
+    // The level, its chart and the headline. An old saved reading gives no headline about the river now.
+    const level = (r, note) => {
       const w = plain(r.s, r.scale);
-      q(".yk-word").textContent = headline(w);
-      if (!r.s) return w;
+      q(".yk-word").textContent = note && r.s.stale ? "Checking the river…" : headline(w);
       q(".yk-card").hidden = false;
       q(".yk-fig").textContent = r.s.value.toFixed(2) + " m";
       const d = w.was === null ? null : r.s.value - w.was;
-      q(".yk-when").textContent = "Viking Recorder, " + clock(r.s.at) + (d === null || r.s.stale ? "" : Math.abs(d) < STEADY_M ?
-        ". About the same as yesterday." : ". " + (d > 0 ? "Up " : "Down ") + Math.abs(d).toFixed(2) + " m since this time yesterday.");
+      q(".yk-when").textContent = "Viking Recorder, " + clock(r.s.at) + (d === null || r.s.stale ? "." : Math.abs(d) < STEADY_M ?
+        ". About the same as yesterday." : ". " + (d > 0 ? "Up " : "Down ") + Math.abs(d).toFixed(2) + " m since this time yesterday.") + note;
       if (Number.isFinite(r.scale && r.scale.typicalRangeHigh)) draw(q(".yk-chart"), r.s, r.scale, flood);
       return w;
-    }).catch(() => { q(".yk-word").textContent = "The river gauge could not be read"; return null; });
-    Promise.all([city, read(box.dataset.upStation, box.dataset.upMeasure, now, 48)]).then(([w, r]) => {
-      if (!w || !w.moving || !r.s || r.s.stale || r.s.change === null) return;
+    };
+    const upstream = (w, r) => {
+      if (!w || !w.moving || !r || !r.s || r.s.stale || r.s.change === null) return;
       q(".yk-up").textContent = "Upstream at Boroughbridge the Ure is " + direction(r.s.change).toLowerCase() +
         ". In December it ran about 6 hours ahead of York.";
-    }).catch(() => {});
+    };
+    const shown = savedFor(box.dataset.station, now), shownUp = savedFor(box.dataset.upStation, now);
+    if (shown) upstream(level(shown, WAITING), shownUp);
     get(BASE + "floods?lat=53.95095&long=-1.07887&dist=3").then(items => {
       const on = items.filter(f => f.severityLevel <= 3), say = q(".yk-warn");
       say.classList.toggle("on", on.length > 0);
       say.textContent = on.length ? on.map(f => f.severity + ": " + f.description).join(". ") : "No flood alert or warning within 3 km";
     }).catch(() => { q(".yk-warn").textContent = "Flood warnings could not be read"; });
+    const city = read(box.dataset.station, box.dataset.measure, now, 120).then(live => {
+      if (newer(live, shown)) return level(live, "");
+      if (shown) return level(shown, FAILED);
+      q(".yk-word").textContent = headline(plain(null));
+      return null;
+    }).catch(() => {
+      if (shown) return level(shown, FAILED);
+      q(".yk-word").textContent = "The river gauge could not be read";
+      return null;
+    });
+    Promise.all([city, read(box.dataset.upStation, box.dataset.upMeasure, now, 48)]).then(([w, live]) => upstream(w, newer(live, shownUp) ? live : shownUp)).catch(() => {});
   }
 
   document.querySelectorAll(".yk-g").forEach(fill);

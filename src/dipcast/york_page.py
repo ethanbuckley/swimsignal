@@ -1,9 +1,20 @@
 """York on the river pages (31 December 2026). The Ouse's page opens with the river: a plain sentence, the level as a
 curve, both drawn by the visitor's browser from the Environment Agency's readings (site/yorklevels.js), and the Blue
-Bridge place's days. The Foss's page carries its gauge's card. Written with the river pages, so it makes no request."""
+Bridge place's days. The Foss's page carries its gauge's card.
+
+The Environment Agency can take most of a minute to answer, so the build saves the last readings into both pages
+(read_saved): the script draws those at once, with their time, then replaces them with what it reads itself."""
 from __future__ import annotations
 
 import html
+import json
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import httpx
 
 SPOT = "ouse-york-blue-bridge"
 OUSE, FOSS = "river-ouse-york", "river-foss"
@@ -28,6 +39,12 @@ UPSTREAM = ("L2201", "L2201-level-stage-i-15_min-mAOD")
 FLOOD_FROM_M = 2.2
 ORDER = ("low", "moderate", "high", "very high")
 NAMES = {OUSE: "River Ouse", FOSS: "River Foss"}
+# The gauges the two pages draw, with the hours of readings each needs.
+DRAWN = ((CITY[0], CITY[1], 120), (UPSTREAM[0], UPSTREAM[1], 48), (GAUGES[FOSS][0][0], GAUGES[FOSS][0][1], 48))
+SAVED_TIMEOUT_S = 60.0      # a first request for a gauge's readings took up to 60 s on 31 December 2026
+SAVED_REUSE_S = 900         # a second caller in the same build reads the file
+SAVED_KEEP_H = 48           # a gauge that could not be asked keeps its last answer this long; the page shows its time
+log = logging.getLogger(__name__)
 CREDIT = "This uses Environment Agency flood and river level data from the real-time data API (Beta)."
 CSS = """
 .yk-gs { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:8px 0; }
@@ -88,6 +105,82 @@ main.doc .yk-now details p { margin:0 0 8px; font-size:var(--fs-note); line-heig
 """
 
 DANGER = "City river: moving boats, fast water after rain, very cold. The University of York says never go in."
+def _ask(path: str, **params) -> object:
+    from dipcast import config
+    r = httpx.get(f"{config.EA_FLOOD_MONITORING}/{path}", params=params, headers=config.EA_HEADERS, timeout=SAVED_TIMEOUT_S)
+    r.raise_for_status()
+    return r.json()["items"]
+
+
+def read_saved(path: Path, now: datetime | None = None, ask=_ask) -> dict:
+    """{station: {"scale": the gauge's usual range, "readings": [[time, metres], ...]}} for the gauges the pages draw,
+    kept in the file at `path`. A gauge that does not answer keeps what the file has, up to SAVED_KEEP_H old; a failure
+    only leaves a gauge out, and nothing here can stop a build."""
+    now = now or datetime.now(UTC)
+    try:
+        kept = json.loads(path.read_text())
+        if time.time() - path.stat().st_mtime < SAVED_REUSE_S and len(kept) == len(DRAWN):
+            return kept
+    except (OSError, ValueError, TypeError):
+        kept = {}
+
+    def one(gauge) -> tuple[str, dict | None]:
+        station, measure, hours = gauge
+        try:
+            since = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:00:00Z")
+            items = ask(f"id/measures/{measure}/readings", since=since, _sorted="", _limit=800)
+            readings = sorted([r["dateTime"], float(r["value"])] for r in items if isinstance(r.get("value"), (int, float)))
+            scale = ask(f"id/stations/{station}").get("stageScale")
+            scale = {k: scale[k] for k in ("typicalRangeLow", "typicalRangeHigh") if isinstance(scale.get(k), (int, float))}
+            return station, {"scale": scale, "readings": readings} if readings else None
+        except Exception as e:  # noqa: BLE001 - a saved reading beside the live one must not stop the build
+            log.warning("York gauge %s: %s", station, e)
+            return station, None
+
+    with ThreadPoolExecutor(max_workers=len(DRAWN)) as pool:
+        fresh = dict(pool.map(one, DRAWN))
+    oldest = (now - timedelta(hours=SAVED_KEEP_H)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = {}
+    for station, got in fresh.items():
+        got = got or (kept.get(station) if isinstance(kept, dict) else None)
+        if got and got["readings"] and got["readings"][-1][0] >= oldest:
+            out[station] = got
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out, separators=(",", ":")))
+    except OSError as e:
+        log.warning("York gauge readings not kept: %s", e)
+    return out
+
+
+def fill_level(results: list[dict], path: Path, read=read_saved, now: datetime | None = None) -> None:
+    """Give Blue Bridge the Viking Recorder's reading where the build's own gauge lookup gave it none: the lookup
+    waits only four seconds, and a place new to it has no earlier answer to fall back on (31 December 2026)."""
+    from dipcast.ingest.flows import RiverState, reading_fields
+
+    spot = next((r for r in results if r.get("id") == SPOT), None)
+    if spot is None or spot.get("river_state"):
+        return
+    got = read(path).get(CITY[0])
+    if not got:
+        return
+    at, level = got["readings"][-1]
+    st = RiverState(station="Viking Recorder", river="River Ouse", lat=53.958791, lon=-1.085536, level_m=level,
+                    typical_low=got["scale"].get("typicalRangeLow"), typical_high=got["scale"].get("typicalRangeHigh"),
+                    observed_at=at, rloi=CITY[2], measure=CITY[1], record_low=-0.082, record_high=5.4)
+    spot["river_state"] = {**reading_fields(st, now or datetime.now(UTC)), "rloi": st.rloi, "measure": st.measure,
+                           "record_low_m": st.record_low, "record_high_m": st.record_high, "distance_km": 1.0,
+                           "station_lat": st.lat, "station_lon": st.lon, "same_river": True}
+
+
+def _saved_tag(saved: dict | None) -> str:
+    """The saved readings as data in the page. Every value is a time from the Agency or a number."""
+    if not saved:
+        return ""
+    body = json.dumps(saved, separators=(",", ":")).replace("<", "\\u003c")
+    return f'<script type="application/json" id="yk-saved">{body}</script>'
+
+
 def cards(slug: str) -> str:
     out = []
     for station, measure, rloi, name, where in GAUGES[slug]:
@@ -99,8 +192,8 @@ def cards(slug: str) -> str:
     return f'<div class="yk-gs">{"".join(out)}</div>{note}'
 
 
-def _script() -> str:
-    return f'<p class="yk-credit">{CREDIT}</p><script src="{JS}" defer></script>'
+def _script(saved: dict | None = None) -> str:
+    return f'<p class="yk-credit">{CREDIT}</p>{_saved_tag(saved)}<script src="{JS}" defer></script>'
 
 
 # The opening photo (also the place's, guides/ouse-york-blue-bridge.toml).
@@ -125,7 +218,7 @@ def now_box(days_html: str = "", button: str = "", title: str = "") -> str:
             f'<div class="yk-days-col">{days}<p class="yk-danger">{DANGER}</p>{button}'
             f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a></div>'
             f'<details><summary>How we know this</summary>'
-            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. '
+            f'<p>Level: the Environment Agency\'s Viking Recorder gauge. You see the reading saved at our last update, then a newer one if the Agency answers. The usual range is the Agency\'s. '
             f'As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
             f'The Agency says low-lying land can flood from {FLOOD_FROM_M:.2f} m. We forecast no level here.</p>'
             f'<p>Upstream: over 1 to 31 December 2026 the Ure at Boroughbridge moved about six hours before York. One month is little evidence.</p>'
@@ -149,7 +242,7 @@ def tiles(days: list[dict], day_bar, day_word) -> str:
     return f'<ol class="yk-tiles" aria-label="Sewage spill risk by day">{"".join(out)}</ol>' if out else ""
 
 
-def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=None) -> str:
+def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=None, saved: dict | None = None) -> str:
     """What the Ouse's and the Foss's own pages add for York. The Ouse's opens with the photo and the river; the
     Foss's has its gauge's card."""
     if slug not in GAUGES:
@@ -158,9 +251,9 @@ def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=N
         row = tiles(place.get("days", []), day_bar, day_word) if place else ""
         button = f'<a class="yk-go" href="spot/{SPOT}/">Blue Bridge forecast</a>' if place else ""
         return (f'<style>{CSS}</style>{PHOTO if place else ""}'
-                f'{now_box(row, button, title="River Ouse at York")}{_script()}')
+                f'{now_box(row, button, title="River Ouse at York")}{_script(saved)}')
     return (f'<style>{CSS}</style><section class="rv"><h2>River level at York</h2>{cards(slug)}'
-            f'{_script()}</section>')
+            f'{_script(saved)}</section>')
 
 
 def overflow_stats(figures: list[tuple[str, str]]) -> str:

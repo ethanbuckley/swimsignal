@@ -1200,7 +1200,7 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
 
 def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs, now: pd.Timestamp,
          overflow_pages: set[str], foot: str = "", along: list[dict] | None = None, root: str = ROOT,
-         passport: tuple[str, str] = ("", ""), possible: str = "") -> str:
+         passport: tuple[str, str] = ("", ""), possible: str = "", york: dict | None = None) -> str:
     """The page's HTML. `foot` is the site's foot (water.html's); the caller adds the shared header and phone bar.
     `along` is the forecast along the river (along_rows); without it the page has no such section. `passport` is
     river_passport.sections' two parts (after the places, and at the foot); empty without it."""
@@ -1273,7 +1273,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
              f"may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}")
     if stem.slug == york_page.OUSE:   # York's opens with the river itself; what the page counts follows in one row
         place = next((p for p in places if p["id"] == york_page.SPOT), None)
-        opening = (york_page.river_section(stem.slug, place, day_bar, day_word)
+        opening = (york_page.river_section(stem.slug, place, day_bar, day_word, york)
                    + '<section class="rv"><h2>Sewage overflows on the Ouse</h2>'
                    + york_page.overflow_stats([(str(n_dis), "spilling now"), (str(n_rec), "more in the last 48 hours"),
                                                (str(len(joins)), "overflows in all")])
@@ -1281,7 +1281,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
                    f'<p>{dateline}</p></details></section>')
     else:
         opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n<p>{intro}</p>\n</div></div>\n'
-                   f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug)}')
+                   f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug, saved=york)}')
     play_note = (f'<p class="rl-note">{e(NOTICE)} It moves down at the forecast\'s one speed for every river, '
                  f'{config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>')
     spills_section = f'<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>'
@@ -2026,7 +2026,7 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
 def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict, now: pd.Timestamp, overflow_pages: set[str],
                 foot: str, wrap: Callable[[str, str], str], spills: Spills | None = None, anypoint: Path | None = None,
                 root: str = ROOT, min_overflows: int = MIN_OVERFLOWS, say: Callable[[str], None] = lambda _: None,
-                passport=None) -> list[dict]:
+                passport=None, york: dict | None = None) -> list[dict]:
     """Write out/river/<slug>/index.html for every river with a listed place or at least `min_overflows` monitored
     overflows on it (plan_rivers), and return a row for each page written: {slug, title, river, km, into, region,
     overflows, on_links, states, places (ids), spills_in_window, water, along}. `table` is the overflow table with the
@@ -2074,7 +2074,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
             except Exception as ex:  # noqa: BLE001 - the page stands without its passport
                 say(f"river pages: no passport for {stem.slug}: {ex}")
         possible = possible_section(stem.slug, stem.name, by_site, now, overflow_pages)
-        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp, possible),
+        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp, possible, york),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
         rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],
