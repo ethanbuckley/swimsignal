@@ -2367,6 +2367,10 @@
     },
     {
      "doc": "docs/LAKE-TEMPERATURE-OBS-CONTRACT-v1.md"
+    },
+    {
+     "doc": "docs/LAKE-TEMPERATURE-WEATHER-2026-12.md",
+     "quote": "error 1.11 °C against the formula's 1.49 °C"
     }
    ],
    "prs": [
