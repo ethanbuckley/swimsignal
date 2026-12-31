@@ -68,6 +68,8 @@ html.dk .yk-tiles .vh .bar { color:#10181c; }
 .yk-hero + .yk-now { padding-left:16px; padding-right:16px; }
 main.doc .yk-now h1 { margin:0; font-size:var(--fs-head); line-height:1.3; }
 main.doc .yk-now .yk-word { font-size:var(--fs-title); font-weight:700; line-height:1.15; margin:2px 0 4px; text-wrap:balance; }
+main.doc .yk-now .yk-force { font-weight:600; line-height:1.4; margin:0 0 4px; }
+.yk-force:empty { display:none; }
 main.doc .yk-now .yk-note { font-size:var(--fs-note); line-height:1.45; color:var(--muted); }
 main.doc .yk-now .yk-warn { font-size:var(--fs-note); color:var(--muted); }
 main.doc .yk-now .yk-warn.on { margin:8px 0 0; padding:10px 14px; border:1px solid var(--notice-line); background:var(--notice-bg); color:var(--ink); border-radius:12px; font-weight:600; }
@@ -212,7 +214,7 @@ def now_box(days_html: str = "", button: str = "", title: str = "") -> str:
     heading = f"<h1>{html.escape(title)}</h1>" if title else ""
     return (f'<div class="yk-now" data-station="{station}" data-measure="{measure}" data-flood="{FLOOD_FROM_M}" '
             f'data-up-station="{UPSTREAM[0]}" data-up-measure="{UPSTREAM[1]}"><div>'
-            f'{heading}<p class="yk-word">Reading the river…</p><p class="yk-warn"></p>'
+            f'{heading}<p class="yk-word">Reading the river…</p><p class="yk-force"></p><p class="yk-warn"></p>'
             f'<div class="yk-card" hidden><p class="yk-fig"></p><p class="yk-note yk-when"></p>'
             f'<div class="yk-chart" role="img"></div><p class="yk-note yk-up"></p></div></div>'
             f'<div class="yk-days-col">{days}<p class="yk-danger">{DANGER}</p>{button}'

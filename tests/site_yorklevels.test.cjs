@@ -47,3 +47,9 @@ test("the curve leaves room for the flood line and the answer reads as one line"
   assert.equal(Y.headline({ word: "High", moving: "Falling" }), "River high and falling");
   assert.equal(Y.headline({ word: "No recent reading", moving: null }), "No recent reading");
 });
+
+test("a high river is said to be a danger of its own, and no other level says it", () => {
+  assert.match(Y.force({ word: "High" }), /whatever the sewage forecast says/);
+  assert.match(Y.force({ word: "Very high" }), /faster and stronger/);
+  for (const word of ["Low", "Usual", "No recent reading"]) assert.equal(Y.force({ word }), "");
+});

@@ -79,7 +79,11 @@
       (22 - 36 * (p.v - mid) / span).toFixed(1)).join("");
   }
 
-  const api = { summarise, changeWords, sinceYesterday, direction, plain, shape, headline, path };
+  // Said first when the river is high: the water is a danger of its own, ahead of anything the sewage figures say.
+  const force = w => w.word === "High" || w.word === "Very high" ?
+    "High water runs faster and stronger. That is a danger whatever the sewage forecast says." : "";
+
+  const api = { force, summarise, changeWords, sinceYesterday, direction, plain, shape, headline, path };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   const BASE = "https://environment.data.gov.uk/flood-monitoring/id/";
@@ -175,6 +179,7 @@
     const level = (r, note) => {
       const w = plain(r.s, r.scale);
       q(".yk-word").textContent = note && r.s.stale ? "Checking the river…" : headline(w);
+      q(".yk-force").textContent = force(w);
       q(".yk-card").hidden = false;
       q(".yk-fig").textContent = r.s.value.toFixed(2) + " m";
       const d = w.was === null ? null : r.s.value - w.was;
