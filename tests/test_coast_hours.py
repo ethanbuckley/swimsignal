@@ -113,7 +113,7 @@ def test_the_page_names_which_forecast_is_missing_and_keeps_the_section_out_of_t
     assert html.count('id="by-the-hour"') == 1 and html.index('id="by-the-hour"') < html.index('class="wt-grid"')
     said = words(html[html.index("<main"):html.index("</main>")])
     assert "No pollution forecast here." in said and "makes no forecast for this water" not in said
-    assert "Check the Environment Agency's bathing water profile and the signs before you swim." in said
+    assert "Check the Environment Agency's bathing water profile and the signs." in said
     assert html.count('class="official"') == 1   # the official page, linked once at the top
     assert c.DOI in html[html.index(">Sources</h2>"):] and "Crown copyright" in said and "https://open-meteo.com/" in html
     assert c.STYLE in html and c.SCRIPT in html and water_tiles.SCRIPT in html

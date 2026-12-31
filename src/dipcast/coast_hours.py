@@ -631,7 +631,7 @@ SCRIPT = r"""<script>(() => {
           && !f.pic.spots.some(([a, b]) => Math.abs(a - x) < 230 && b < y && y - b < 340);   // the ring would be under the words
         return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join('');
     // The picture comes before the day's buttons on a beach's page, so it says the hour its marks are for.
-    if (s.classList.contains('bh')) box.insertAdjacentHTML('beforeend', '<span class="co-stamp">' + $('.co-when').textContent + '</span>'); };
+    if (typeof s !== 'undefined' && s.classList.contains('bh')) box.insertAdjacentHTML('beforeend', '<span class="co-stamp">' + $('.co-when').textContent + '</span>'); };
   const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + (f.d[k] === null ? '' : ', from the ' + point(f.d[k])) + '. ';
   // The same in figures: a name, the figure and one line under it. Every word here is the script's own, never a name read from the page.
   const figs = k => { const calm = f.h[k] < 0.05, out = [['Waves, about', calm ? 'Hardly any' : f.h[k].toFixed(1) + ' m',
