@@ -612,6 +612,13 @@ five days, in their tile, after what to do; see "A tighter opening".)
 - Treated sewage, which a works lets out every day, was added to both on 11 October 2026, and to the Method
   page's limits and About's "What it cannot see": it is a source of its own, apart from the storm spills.
 - A lake adds "In a lake, the wind decides where river water goes. The forecast does not use wind."
+- Private sewage (31 December 2026, after a reader's point about Grasmere and Windermere): the second sentence
+  is followed by "Nor does it count private sewage, from septic tanks and small treatment plants." (in season it
+  joins the list counted as an average). Grasmere and the two Windermere basins add what a public source says of
+  private sewage there (`privateSewageHere`; sources in Method, "Septic tanks and other private sewage"), as do
+  Ullswater, Derwent Water and Loweswater, where the Catchment Data Explorer lists it as a confirmed reason. It is in
+  no level: no record says when a private system flows. No map of them: the Environment Agency's permit register
+  may not be published (conditional licence), and most small systems need no permit.
 - A plain level keeps its own line, "Other risks apply: ...", which says the same in its place.
 - "This forecast", not "the level": at a bathing water the level also takes in the Environment Agency's
   rating and the algae check, which are not forecasts. The words do not rename the level: whether to call
@@ -11212,3 +11219,18 @@ Seen and left: Choose where to swim opens on a phone with Devon and Cornwall und
 measured can show a different estimate in the five days (Windermere).
 
 Not checked: Safari, a real phone, a screen reader.
+
+## Search finds river pages (31 December 2026)
+
+A swimmer asked about the Ouse and the Foss in York. Both had river pages, and no words typed into the search led to
+either: the search read places, towns and bathing waters, never river pages. On the live list of 498 river pages, a
+search for a river's name linked to its page for none of them; 49 could be reached through a listed place on them.
+
+- The build writes `river/find.json` (`river_pages.find_index`): each page's name, length, overflow count and a point
+  about every 2 km down the river. Home, the map and Plan read it with their first search.
+- A river's name finds its page. Two rivers of one name are all listed, and the town in the title, or a town on the
+  river, picks one ("Ouse York", "Ouse Selby").
+- A town or a postcode lists the rivers within 4 km of it, "Rivers at York".
+- A river's name goes above the places, unless a listed place's name starts with what was typed.
+- A row gives no risk level: the river's page does.
+- Where nothing matches, the page links to every river, the map and the request form.

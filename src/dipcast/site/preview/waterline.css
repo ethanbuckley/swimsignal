@@ -459,8 +459,13 @@ html.wl .w-col { grid-template-columns: minmax(0, 1fr); }
   html.wl .w-air small, html.wl .w-days .no, html.wl .w-days:not(.no-cast, .bare) .w-rows { font-size: 0.625rem; letter-spacing: -.02em; }
   html.wl .w-days { --h3: 54px; } html.wl .w-date { white-space: normal; line-height: 1.2; } html.wl .w-date b { display: block; }
   html.wl .w-depth b { font-size: 0.625rem; } html.wl.nx.pn .pn-when { font-size: 0.75rem; }   /* px, not vw: Safari does not shrink vw when its page zoom grows */
-  html.wl.nx .nx-controls { flex-wrap: wrap; } html.wl.nx .nx-controls .nx-select { flex: 1 1 40%; }
   html.nx .nx-dayhead li { flex-wrap: wrap; justify-content: center; gap: 0 4px; }
+}
+/* Plan's time and distance menus take a row of their own on a phone, and Filters the row under them. Side by side, the
+   three left 46 px for the words at 320 px wide ("Any ...", "20 ..."), and cut "Any distance" up to 430 (31 December 2026). */
+@media (max-width: 429px) {
+  html.wl.nx .nx-controls { flex-wrap: wrap; } html.wl.nx .nx-controls .nx-select { flex: 1 1 40%; }
+  html.wl.nx .nx-controls .nx-ctl { flex: 1 0 100%; }
 }
 /* The Share panel's buttons. */
 html.wl.nx .nx-sheet .pn-sharebtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
