@@ -223,3 +223,31 @@ def test_the_monitor_alerts_on_a_stale_failed_missing_or_outsized_copy(monkeypat
     assert "failed" in check({MAN: (1, 900), "state-publish-failed.json": (1, 90)})[0]
     assert "2 GiB" in check({MAN: (1, 900), "big.parquet": (1, 1_700_000_000)})[0]
     assert "forecast log copy" in monitor.CHECKS
+
+
+def test_a_file_already_there_is_left_alone(tmp_path):
+    rel = Fake()
+    files = build(tmp_path)
+    assert sr.main(["publish", *map(str, files)], rel) == 0
+    rel.plan = {"upload": ["fail"] * 9}   # nothing has changed, so nothing but the manifest is uploaded
+    rel.plan[("upload", MAN + ".next")] = ["ok"]
+    assert sr.main(["publish", *map(str, files)], rel) == 0
+    assert sr.FAILED not in rel.files
+
+
+def test_one_listing_serves_until_the_release_changes(monkeypatch):
+    calls = []
+
+    def gh(self, *args):
+        calls.append(args)
+        if args[1].endswith("tags/state"):
+            return '{"id": 7}'
+        return '[{"name": "a", "id": 1}]' if args[0] == "api" and "-X" not in args else ""
+
+    monkeypatch.setattr(sr.Release, "_gh", gh)
+    rel = sr.Release("o/r", "state")
+    rel.assets(), rel.assets()
+    assert len(calls) == 2
+    rel.delete({"id": 1})
+    rel.assets()
+    assert len(calls) == 4            # the delete, then one listing; the release's id is remembered
