@@ -490,26 +490,30 @@ def overflows_tile(site: dict, at: tuple[float, float] | None = None) -> str:
     s = site.get("spills_nearby")
     if not s:
         return ""
+    wider = coastal_spills.wider_line(s)   # listed for this beach, further off: its own line, never in the count
+    apart = _say(wider) if wider else ""
     if not s.get("overflows"):
-        face = _words("None on our map") + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.")
-        return tile("overflows", "Sewage overflows", face, [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.NOTE])
+        face = (_words("None nearby" if wider else "None on our map")
+                + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.") + apart)
+        return tile("overflows", "Sewage overflows", face,
+                    [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.listed_note(s), coastal_spills.NOTE])
     year = beach_quality.year_of_spills(at)
     past = beach_quality.year_face(year)
     sheet = [*_no_head(coastal_spills.section(site)), beach_quality.year_sheet(year), coastal_spills.NOTE]
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
     if not rep:
-        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{coastal_spills.coverage(s)}.") + past, sheet)
+        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{coastal_spills.coverage(s)}.") + apart + past, sheet)
     to = coastal.instant(s["to"]).astimezone(UK)
     window = (f'in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
               f'{to:%H:%M} on {to.day} {to:%b}</time>')
     if not k:
-        face = _words("None reported") + _say(f"By reporting monitors {window}. {coastal_spills.coverage(s)}.") + past
+        face = _words("None reported") + _say(f"By reporting monitors {window}. {coastal_spills.coverage(s)}.") + apart + past
         return tile("overflows", "Sewage overflows", face, sheet)
     said = f'Reported a spill {window}.'
     if s.get("running"):
         said += f' {s["running"]} still spilling at the last update.'
     said += f" {coastal_spills.coverage(s)}."
-    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said) + _nearest(site) + past, sheet)
+    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said) + _nearest(site) + apart + past, sheet)
 
 
 def scotland_overflows_tile(site: dict) -> str:

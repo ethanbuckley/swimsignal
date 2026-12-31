@@ -11,8 +11,9 @@ the network runs downstream, within RIVER_MAX_KM, to a network node within RIVER
 row says "near or upstream of the sampling point". Overflow positions are the overflow table's, which are often not where the
 pipe comes out (docs/OVERFLOW-SEA-OUTFALLS-2026-10.md), so the link is a rough one, and the page says so.
 
-Added 31 December 2026: an overflow whose latest annual return names this water (the table's `bathing_water`) counts
-too, up to LISTED_MAX_KM: the rule above left out many of the overflows listed for a water. The return also names a few
+Added 31 December 2026: overflows outside that rule whose latest annual return names this water (the table's
+`bathing_water`) are counted apart, as `listed_wider`, up to LISTED_MAX_KM. They are never added to the count above:
+many are far off, and a spill there is not the same news as one beside the beach. The return also names a few
 overflows that cannot belong (four at Whitstable are named for Ventnor, 180 km away), hence the limit; the furthest it keeps is about 38 km."""
 
 from __future__ import annotations
@@ -185,15 +186,16 @@ def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Times
     for s in sites:
         if s.get("id") not in groups:
             continue
-        near = set(groups[s["id"]])
-        added = named.get(s["id"], set()) - near
-        summary = summarise(ov.loc[ov.index.isin(near | added)], now, pts[s["id"]])
+        summary = summarise(ov.loc[groups[s["id"]]], now, pts[s["id"]])
+        added = named.get(s["id"], set()) - set(groups[s["id"]])
         if added:
             lat, lon = pts[s["id"]]
             a = ov.loc[ov.index.isin(added)]
             x, y = _bng([lon, *a["lon"]], [lat, *a["lat"]])
-            summary["listed_only"] = len(added)
-            summary["listed_far_km"] = round(float(np.hypot(x[1:] - x[0], y[1:] - y[0]).max()) / 1000, 1)
+            km = np.hypot(x[1:] - x[0], y[1:] - y[0]) / 1000
+            wider = summarise(a, now)
+            summary["listed_wider"] = {**{k: wider[k] for k in ("overflows", "reporting", "spilled", "running")},
+                                       "near_km": round(float(km.min()), 1), "far_km": round(float(km.max()), 1)}
             out["added_by_return"] += len(added)
         s["spills_nearby"] = {"window_h": WINDOW_H, "to": now.isoformat(), **summary}
         out["sites"] += 1
@@ -209,23 +211,28 @@ def coverage(s: dict) -> str:
     return f'{rep} of {n} {"monitor" if n == 1 else "monitors"} reporting'
 
 
-def which(s: dict) -> str:
-    """The words for the overflows a count is of."""
-    near = "near or upstream of the sampling point"
-    return near + ", or listed for this beach," if s.get("listed_only") else near
+def wider_line(s: dict) -> str:
+    """The overflows the return lists for this water beyond the nearby rule, as one sentence or two of plain words,
+    or ''. Kept apart from the nearby count."""
+    w = s.get("listed_wider")
+    if not w:
+        return ""
+    n, k, rep, h = w["overflows"], w["spilled"], w["reporting"], s["window_h"]
+    far = f'{w["far_km"]:g} km' if n == 1 else f'{w["near_km"]:g} to {w["far_km"]:g} km'
+    head = (f'Further off, {far} away in a straight line, the Environment Agency\'s annual return also lists '
+            f'{n:,} {"overflow" if n == 1 else "overflows"} for this beach.')
+    if not rep:
+        return f'{head} {"It is not" if n == 1 else "None of them is"} reporting live.'
+    heard = "" if rep == n else f' {rep} of {n} monitors are reporting.'
+    if not k:
+        return f'{head} No spill was reported there by reporting monitors in the last {h} hours.{heard}'
+    return f'{head} {k} of them reported a spill in the last {h} hours.{heard}'
 
 
 def listed_note(s: dict) -> str:
-    """How many of the count are there only because the return names them, or ''."""
-    k = s.get("listed_only")
-    if not k:
-        return ""
-    far = f'{s["listed_far_km"]:g} km from the sampling point in a straight line'
-    who = (f'One of these overflows is counted because the latest annual return published by the Environment Agency '
-           f'lists it for this beach. It is {far}.' if k == 1 else
-           f'{"All " + str(k) if k == s["overflows"] else str(k) + " of these " + str(s["overflows"])} overflows are counted because the latest annual return published by the '
-           f'Environment Agency lists them for this beach. The furthest is {far}.')
-    return f'<p class="small">{who} Being listed does not show that sewage from them reached the beach.</p>'
+    """wider_line as a paragraph, with what being listed does not show, or ''."""
+    said = wider_line(s)
+    return f'<p class="small">{said} Being listed does not show that sewage from them reached the beach.</p>' if said else ""
 
 
 def line(site: dict) -> str:
@@ -244,23 +251,23 @@ def line(site: dict) -> str:
         return 'No sewage overflow on our map near or upstream of the sampling point'
     to, h = when(s["to"]), s["window_h"]
     if not rep:   # k is 0 too: an overflow that reported a spill counts as reporting
-        who = (f"the sewage overflow {which(s)} is not reporting live" if n == 1 else
-               f"none of the {n} sewage overflows {which(s)} is reporting live")
+        who = ("the sewage overflow near or upstream of the sampling point is not reporting live" if n == 1 else
+               f"none of the {n} sewage overflows near or upstream of the sampling point is reporting live")
         return f'Spills unavailable: {who}, so a spill could have gone unseen'
     if not k:
-        return (f'No spills reported by reporting monitors in the {h} hours to {to}. {coverage(s)}, {which(s).rstrip(",")}')
+        return (f'No spills reported by reporting monitors in the {h} hours to {to}. {coverage(s)}, near or upstream of the sampling point')
     ran = (f' ({"still spilling" if n == 1 else str(s["running"]) + " still spilling"} at the last update)'
            if s["running"] else '')
     who = "The sewage overflow" if n == 1 else f'{k} of {n} sewage overflows'
-    return f'{who} {which(s)} reported a spill in the {h} hours to {to}{ran}. {coverage(s)}'
+    return f'{who} near or upstream of the sampling point reported a spill in the {h} hours to {to}{ran}. {coverage(s)}'
 
 
 NOTE = ('<p class="small">"Sewage overflows near or upstream of the sampling point" are those within 2 km of the EA\'s sampling '
         'point, or upstream on a river that reaches within 2 km of it, up to 30 km along the river. A sewage overflow '
         'is a pipe that lets untreated sewage, mixed with rainwater, out when the sewers fill. The counts are what '
         'the water companies\' monitors reported: when a spill started and stopped, not how much came out or where '
-        'it went. An overflow that the Environment Agency\'s annual return lists for a beach is counted too, up to '
-        '40 km away. Not every overflow counted drains towards the beach, and others can matter. This is '
+        'it went. Overflows further off that the Environment Agency\'s annual return lists for a beach are shown apart, '
+        'and are not in this count. Not every overflow counted drains towards the beach, and some further away can matter. This is '
         'not a water test, a forecast or the EA\'s advice.</p>')
 
 
@@ -304,7 +311,7 @@ def section(site: dict) -> list[str]:
     """The water's own page, English coast: the overflows near the sampling point as their own section, with the ones
     that spilled named, and what SwimSignal's tests found such records are worth. [] when no overflow is linked."""
     s = site.get("spills_nearby")
-    if not s or not s.get("overflows"):
+    if not s or not (s.get("overflows") or s.get("listed_wider")):
         return []
     rows, more = facts(site), (s.get("spilled") or 0) - len(s.get("spilled_list") or [])
     out = ['<h2>Sewage overflows near this water</h2>', f'<p>{line(site)}.</p>', listed_note(s)]

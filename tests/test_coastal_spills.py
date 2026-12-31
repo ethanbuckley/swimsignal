@@ -213,22 +213,24 @@ def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_t
     assert "Sewage overflows near this water" not in plain and "No sewage overflow on our map" in plain
 
 
-def test_an_overflow_the_return_lists_for_the_water_counts_too_and_the_page_says_so():
+def test_overflows_listed_for_the_water_are_counted_apart_from_the_nearby_ones():
     sites = [row(id="ukc1101-06000", name="West Beach, Whitstable")]
     ov = overflows([place("NEAR", 300, 0),
-                    place("LISTED", 9000, 0, bathing_water="Ventnor; West Beach, Whitstable"),
+                    place("LISTED", 9000, 0, bathing_water="Ventnor; West Beach, Whitstable", status=1,
+                          latest_event_start="2026-11-21T20:00:00Z"),
                     place("OTHER", 9000, 100, bathing_water="West Beach"),            # another name: no near matches
                     place("WRONG", 90000, 0, bathing_water="West Beach, Whitstable")])  # too far to be believed
     health = coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
     s = sites[0]["spills_nearby"]
-    assert (s["overflows"], s["listed_only"], s["listed_far_km"], health["added_by_return"]) == (2, 1, 9.0, 1)
-    assert "near or upstream of the sampling point, or listed for this beach" in coastal_spills.line(sites[0])
+    assert (s["overflows"], s["spilled"], health["added_by_return"]) == (1, 0, 1), "the nearby count is as before"
+    assert s["listed_wider"] == {"overflows": 1, "reporting": 1, "spilled": 1, "running": 1, "near_km": 9.0, "far_km": 9.0}
+    assert "listed" not in coastal_spills.line(sites[0])
     sec = "\n".join(coastal_spills.section(sites[0]))
-    assert "lists it for this beach. It is 9 km" in sec and "does not show that sewage from them reached" in sec
+    assert "Further off, 9 km away" in sec and "1 of them reported a spill" in sec and "does not show that sewage" in sec
 
 
-def test_nothing_listed_leaves_the_words_as_they_were():
+def test_nothing_listed_adds_nothing():
     sites = [row(id="ukc1101-06000", name="Seaton Carew")]
     coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, overflows([place("A", 300, 0, bathing_water=None)]), None, NOW)
-    assert "listed_only" not in sites[0]["spills_nearby"] and "listed for this beach" not in coastal_spills.line(sites[0])
+    assert "listed_wider" not in sites[0]["spills_nearby"]
     assert coastal_spills.listed_note(sites[0]["spills_nearby"]) == ""
