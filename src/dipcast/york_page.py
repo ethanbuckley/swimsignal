@@ -34,6 +34,7 @@ GAUGES = {
 # led the Viking Recorder's by about six hours over 1 to 31 December 2026 (correlation 0.75 of hourly changes); the
 # Swale at Crakehill and the Nidd at Skip Bridge led it by none, so they are no early sign and are left out.
 CITY = GAUGES[OUSE][1]
+KM_TO_VIKING = {SPOT: 1.0, "ouse-york-clifton-ings": 1.7}   # York's Ouse spots, straight line
 UPSTREAM = ("L2201", "L2201-level-stage-i-15_min-mAOD")
 # "Low-lying land flooding possible" from 2.20 m at the Viking Recorder: its check-for-flooding page, read 31 December 2026.
 FLOOD_FROM_M = 2.2
@@ -168,12 +169,12 @@ def read_saved(path: Path, now: datetime | None = None, ask=_ask) -> dict:
 
 
 def fill_level(results: list[dict], path: Path, read=read_saved, now: datetime | None = None) -> None:
-    """Give Blue Bridge the Viking Recorder's reading where the build's own gauge lookup gave it none: the lookup
-    waits only four seconds, and a place new to it has no earlier answer to fall back on (31 December 2026)."""
+    """Give York's Ouse spots the Viking Recorder's reading where the build's own gauge lookup gave them none: the
+    lookup waits only four seconds, and a place new to it has no earlier answer to fall back on (31 December 2026)."""
     from dipcast.ingest.flows import RiverState, reading_fields
 
-    spot = next((r for r in results if r.get("id") == SPOT), None)
-    if spot is None or spot.get("river_state"):
+    wanting = [r for r in results if r.get("id") in KM_TO_VIKING and not r.get("river_state")]
+    if not wanting:
         return
     got = read(path).get(CITY[0])
     if not got:
@@ -182,9 +183,11 @@ def fill_level(results: list[dict], path: Path, read=read_saved, now: datetime |
     st = RiverState(station="Viking Recorder", river="River Ouse", lat=53.958791, lon=-1.085536, level_m=level,
                     typical_low=got["scale"].get("typicalRangeLow"), typical_high=got["scale"].get("typicalRangeHigh"),
                     observed_at=at, rloi=CITY[2], measure=CITY[1], record_low=-0.082, record_high=5.4)
-    spot["river_state"] = {**reading_fields(st, now or datetime.now(UTC)), "rloi": st.rloi, "measure": st.measure,
-                           "record_low_m": st.record_low, "record_high_m": st.record_high, "distance_km": 1.0,
-                           "station_lat": st.lat, "station_lon": st.lon, "same_river": True}
+    for spot in wanting:
+        spot["river_state"] = {**reading_fields(st, now or datetime.now(UTC)), "rloi": st.rloi, "measure": st.measure,
+                               "record_low_m": st.record_low, "record_high_m": st.record_high,
+                               "distance_km": KM_TO_VIKING[spot["id"]], "station_lat": st.lat, "station_lon": st.lon,
+                               "same_river": True}
 
 
 def _saved_tag(saved: dict | None) -> str:
