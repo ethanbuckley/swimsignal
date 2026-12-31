@@ -691,7 +691,7 @@ function nxPlan() {
     <div class="nx-planl">
     <section class="nx-hello slim"><h1 id="title" tabindex="-1">Plan a swim</h1>
       <form class="nx-search ask" role="search" onsubmit="return false"><label class="sr" for="from">Where: a town, a postcode, a river, a place or a beach</label>
-        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode, river or beach" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
+        <div class="field">${IC.pin}<input id="from" type="search" placeholder="Town, postcode or river" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(typed)}"></div>
         <div id="offers">${offersHtml(typed)}</div></form>
       ${f ? `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-nostart">Clear this start</button></p>` : `<p class="nx-nearline"><button type="button" class="textbtn" data-do="plan-here">${NX_IC.near}Start from where I am</button><span class="meta" id="here-note">${esc(hereNote)}</span></p>`}${nxChoose()}</section>
     ${stale()}
@@ -3354,7 +3354,7 @@ function pnGlance(s, day, a) {
   const w = skyOf(s, day), isToday = day === today(), wt = a.conditions.find(c => c.k === 'Water'), rs = s.river_state || null;
   const box = (k, v, note) => `<div><dt>${esc(k)}</dt><dd>${v}${note ? `<small>${note}</small>` : ''}</dd></div>`;
   const none = v => `<span class="no">${v}</span>`;
-  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '')),
+  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '').replace(' °C', '\u00a0°C')),
     (/^Measured/.test(wt.note || '') ? 'Measured' : 'Estimate') + (a.cold ? ' · <a href="#inwater" data-do="jump" data-to="inwater">cold</a>' : ''));
   const wind = w && isNum(w.wind_kmh) ? box('Wind, up to', `${P.mph(w.wind_kmh)} mph`, isNum(w.gust_kmh) ? `Gusts ${P.mph(w.gust_kmh)}` : 'Forecast') : box('Wind', none('No figure'), '');
   let level = '';
