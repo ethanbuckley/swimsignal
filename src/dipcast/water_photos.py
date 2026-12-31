@@ -1,4 +1,4 @@
-"""A real photo at the top of a few much-visited beach pages (water_tiles.main).
+"""A real photo near the top of a few much-visited beach pages (water_tiles.main).
 
 The list is data/raw/water_photos.json, {water id: {width, height, caption, credit, taken, source, licence, title}},
 and each water's picture is data/raw/water_photos/<water id>.webp, 1,280 px wide at most. Each was looked at by eye.

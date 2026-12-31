@@ -1,5 +1,4 @@
 """The real photo on a few beach pages (water_photos.py): the list is sound, and no page invites a swim with it."""
-import re
 import sys
 from pathlib import Path
 
@@ -20,11 +19,11 @@ def test_every_listed_photo_has_its_file_credit_and_licence(tmp_path):
     assert water_photos.place(tmp_path) == len(table)
 
 
-def test_the_photo_is_under_the_name_with_its_credit():
+def test_the_photo_follows_the_advice_and_carries_its_credit():
     html = page()
-    assert re.search(r'<h1>Porthmeor</h1>(?!.*<h1)', html, re.S)
     other = page({**SITE, "id": "ukk3105-31000", "name": "Porthminster"})
     assert 'src="water-photos/ukk3105-31000.webp"' in other and "Chris Morgan" in other and "CC BY-SA 2.0" in other
+    assert other.index('class="official"') < other.index('class="wt-photo"')   # the advice comes first
     assert 'class="wt-photo"' not in html   # a water not on the list has none
 
 

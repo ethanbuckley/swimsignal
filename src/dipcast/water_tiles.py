@@ -904,12 +904,11 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
-            *([] if advised_against(site, view) or not water_photos.figure(site["id"]) else [water_photos.figure(site["id"])]),
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, spill_now(nation, site), *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
+            *view, spill_now(nation, site), '' if advised_against(site, view) else water_photos.figure(site["id"]), *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     nearby = water_pages.near_html(near)
     rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
