@@ -2797,7 +2797,7 @@ function recordSaid(s) {
   if (ls && ls.taken_at && !P.isNil(ls.ecoli)) { const t = s.ecoli_typical;
     return `<span class="fig-k">E. coli at the last sample, ${esc(P.shortDate(String(ls.taken_at).slice(0, 10)))}</span><span class="fig">${esc(ls.qualifier || '')}${num(ls.ecoli)}<small>per 100 ml</small></span>`
       + `<span class="say">${t ? `${num(t.over_line)} of ${num(t.samples)} samples from ${esc(t.first_year)} to ${esc(t.last_year)} were over 900.` : 'The line for a rating of sufficient is 900.'}</span>`; }
-  if (s.algae && s.algae.date && s.algae.phrase) return `<span class="fig-k">Algae at the last check, ${esc(P.shortDate(s.algae.date))}</span><span class="fig words">${esc(capFirst(s.algae.phrase))}</span>`;
+  if (s.algae && s.algae.date && s.algae.phrase) return `<span class="fig-k">Algae at ${algaeAge(s.algae) > 14 ? 'an old' : 'the last'} check, ${esc(P.shortDate(s.algae.date))}</span><span class="fig words">${esc(capFirst(s.algae.phrase))}</span>`;
   // Nothing of those: with no monitored overflow upstream there is no spill history to hold, and the record says there
   // are no samples or checks. Elsewhere (Scotland, a reach with too few working monitors) the history is not held.
   if (!daily(s)) return `<span class="fig-k">On record here</span><span class="fig words">No samples, algae checks or spill history</span>`;
@@ -2855,8 +2855,12 @@ function algaeHtml(s) {
     <p>Report it with the free <a href="https://www.ceh.ac.uk/our-science/projects/bloomin-algae">Bloomin’ Algae app</a>${scot ? ', which tells SEPA.' : ', or ring the Environment Agency’s incident line, <a href="tel:0800807060">0800 80 70 60</a>.'}</p>
     <p class="meta">Advice from <a href="https://www.gov.uk/government/publications/algal-blooms-advice-for-the-public-and-landowners">GOV.UK</a>, Open Government Licence v3.0.</p></section>`;
 }
+// The Environment Agency sampler's last look, as a closed tile says it. After two weeks the level stops counting it
+// (levels.js, algaeLevel), so the line says it is old, or "none seen" in September reads as news about today.
+const algaeLast = a => algaeAge(a) > 14 ? `Old check, ${esc(P.shortDate(a.date))}: ${esc(a.phrase)}. It says nothing about today.`
+  : `Last check, ${esc(P.shortDate(a.date))}: ${esc(a.phrase)}.`;
 const algaeSaid = s => { const p = algaeChance(s), a = s.algae;
-  return `<span class="say">${p !== null ? `Some algae at a check today: ${tenths(p)}.` : a && a.date && a.phrase ? `Last check, ${esc(P.shortDate(a.date))}: ${esc(a.phrase)}.` : 'What to look for, and where to report it.'}</span>`; };
+  return `<span class="say">${p !== null ? `Some algae at a check today: ${tenths(p)}.` : a && a.date && a.phrase ? algaeLast(a) : 'What to look for, and where to report it.'}</span>`; };
 const placeSec = (s, html) => foldSec(html, 'place', placeSaid(s));
 // Bus and train (11 December 2026): the nearest bus stops and railway stations, from NaPTAN (the place's own file,
 // getting_there; src/dipcast/getting_there.py). Distances are in a straight line from where the place is marked. A stop
