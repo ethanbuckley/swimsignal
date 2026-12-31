@@ -335,8 +335,11 @@ const photoAt = (p, k) => `guides/photos/sizes/${encodeURIComponent(p.file.repla
 const photoSrc = (p, sizes) => !sizes && p.sm ? `src="${photoAt(p, 'sm')}"` : `src="guides/photos/${encodeURIComponent(p.file)}"${sizes && p.lg ? ` srcset="guides/photos/${encodeURIComponent(p.file)} ${p.w}w, ${photoAt(p, 'lg')} ${p.lg[0]}w" sizes="${sizes}"` : ''}`;
 // How wide each is drawn: a photo fills its box, so a tall box asks for the width its height needs.
 const PHOTO_SIZES = { 'w-ph': '(max-width: 767px) 72vw, max(20vw, 60vh)', 'w-aph': '100vw', 'nx-photo': '(max-width: 767px) 100vw, 560px', 'w-fig': '(max-width: 899px) 100vw, max(38vw, 90vh)' };
+// The opening's first photo (w-ph) is lazy as well as first: the build's head asks for it early on Home alone
+// (build_site.with_first_picture), and on ?view=plan, map or saved, which hide the built opening, a lazy picture in a
+// hidden page is never fetched. Until 31 December 2026 those views fetched two opening photos, 333 kB, before their own.
 const nxPhoto = (id, cls = 'nx-photo', first = false) => { const p = id && photoOf(id);
-  return p ? `<img class="${cls}" ${photoSrc(p, PHOTO_SIZES[cls])} width="${p.w}" height="${p.h}" alt=""${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`
+  return p ? `<img class="${cls}" ${photoSrc(p, PHOTO_SIZES[cls])} width="${p.w}" height="${p.h}" alt=""${first ? ` fetchpriority="high"${cls === 'w-ph' ? ' loading="lazy"' : ''}` : ' loading="lazy"'} decoding="async">`
     : `<span class="${cls} nx-nophoto" aria-hidden="true">${IC.water}</span>`; };
 // A level as a chip: the short word with "risk", or the place's own words where it has no daily level. Never colour alone.
 const nxWords = l => { const w = P.shortLevel(l); return ['Low', 'Moderate', 'High', 'Very high'].includes(w) ? `${w} risk` : w; };
@@ -455,7 +458,7 @@ const nxDiscover = () => !DISCOVER ? '' : `<section class="w-disc w-deep" aria-l
   <p class="w-disc-credit">Photos: Antiquary, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Charlie Marshall, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped.</p></section>`;
 // The lanes are always in the page and a search hides them (.has-q), since typing redraws only the results.
 const wlBeside = (s, day) => P.nearest(DATA.spots.filter(x => x !== s), s, day, 3);
-const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i < 2)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
+const wlLane = (s, i, day, kept, soon = true, sub = '') => `<li class="w-lane${kept ? ' kept' : ''}"><a href="${link({ id: s.id, day })}">${wlPhoto(s.id, 'w-ph', soon && i === 0)}${wlSky(s, day)}<span class="w-under"><span class="w-nm"><b>${esc(s.name)}</b><span>${esc(sub || (kept ? subOf(s) : s.area || ''))}</span></span>
   ${wlOff(s)}<span class="w-now">${wlWord(s, day)}${wlOf(s, day)}${wlWater(s, day)}</span>${wlMarks(s)}</span></a></li>`;
 // How many official bathing waters the search, "near you" and the map hold beside the forecast's own (Ethan's choice,
 // 21 December 2026: say so on Home). Counted from water/index.json with the forecast's own places left out, to the
