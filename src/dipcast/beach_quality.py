@@ -246,6 +246,7 @@ STYLE = """<style>
     main.doc.wide .bq:not(.bq-deep) section.wt > h2.wt-name { color:var(--ink); font-size:var(--fs-body); }
     .bq:not(.bq-deep) .wt-face .fig { max-width:190px; font-size:var(--fs-body); font-weight:600; letter-spacing:-.01em; line-height:1.3; text-align:right; } .bq:not(.bq-deep) .wt-face .fig small { margin-left:4px; font-weight:400; }
     .bq:not(.bq-deep) .wt-face .say, .bq:not(.bq-deep) section.wt > .wt-body { grid-column:1 / -1; } .bq:not(.bq-deep) button.wt-h::after { position:absolute; right:2px; top:20px; margin:0; } }
+  .wt-spill { max-width:720px; margin:12px 0; padding:2px 0 2px 12px; border-left:3px solid var(--ink); text-wrap:pretty; }
   .bq-glance:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 24px; margin:12px 0 4px; }
   .bq-glance div { min-width:0; } .bq-glance dt { font-size:var(--fs-meta); color:var(--muted); } .bq-glance dd { margin:0; font-weight:600; font-size:var(--fs-head); letter-spacing:-.015em; font-variant-numeric:tabular-nums; }
   @media (max-width:619px) { .bq-glance:not([hidden]) { column-gap:14px; } main.doc.wide section.bq + section.co { margin-top:32px; } }

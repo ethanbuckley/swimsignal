@@ -11387,3 +11387,20 @@ Walked through in WebKit at phone size. Two answers were missing from the first 
   to look that far (`nxNoLow`). Places under advice, closed or barred to the craft are never counted.
 - A place's page links "What the levels mean" (About). An iPhone's Saved page says alerts need the Home Screen app.
 
+## A beach's daylight hours, and a spill in view (31 December 2026)
+
+Ethan, 31 December 2026: the coast and beach pages are lacking next to the river pages. At 20:45 a beach's page led
+with the waves at that hour, in the dark, and a spill 600 m away sat in a tile below the first screen. Code:
+`coast_hours.py` (the script), `water_tiles.spill_now`.
+
+- **The day's light in columns, above the picture** (**new**): waves and wind at up to six hours between sunrise and sunset,
+  with high water in the line over them. Figures only, in ink. A column picks that hour, as the slider does. Hours gone by
+  are left out. It answers "when", and leaves "whether" to the swimmer (**already decided**: no colour, score or word on
+  whether to swim).
+- **With no daylight left today the page opens on tomorrow** (**reversing** "opens on the hour now"). "Today" still reads it.
+- **A line under the opening where an overflow near a beach reported a spill** (**new**), in England and Scotland, with the
+  time of the last update and a link to the tile. No line where none did or the monitors could not be read, so no line
+  never says the water is clean. A monitor that has read as spilling for over a week is said "since" that day, since
+  "still spilling" reads as a spill from today. Records of spills did not help tell when beach samples come back bad (**already decided**:
+  "An English beach's page names the overflows that spilled"), so this is a fact about the overflow, not a level.
+
