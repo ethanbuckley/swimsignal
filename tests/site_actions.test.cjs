@@ -184,6 +184,10 @@ test('the lakes a public source names for private sewage say so, and no other sp
   assert.match(at('Windermere (N Basin)'), /north basin's phosphorus.*10 to 13%.*5 to 9%.*not bacteria\.$/);
   assert.match(at('Windermere (S Basin)'), /south basin's phosphorus.*10 to 14%.*6 to 10%/);
   assert.match(at('Grasmere'), /Grasmere are not on mains sewers/);
+  for (const w of ['Ullswater', 'Derwent Water', 'Loweswater']) {
+    assert.match(at(w), new RegExp(`private sewage as a reason ${w} is not in good condition.*not a measure of bacteria\\.$`));
+    for (const s of at(w).split(/(?<=\.) /)) assert.ok(s.split(' ').length <= 25, s);
+  }
   for (const w of ['Rydal Water', 'Coniston Water', undefined]) assert.doesNotMatch(at(w), /Windermere|Grasmere|phosphorus/);
   for (const w of ['Windermere (N Basin)', 'Grasmere']) for (const s of at(w).split(/(?<=\.) /)) assert.ok(s.split(' ').length <= 25, s);
 });
