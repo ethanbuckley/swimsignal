@@ -1993,7 +1993,7 @@ def lake_gauge(r: dict, state: dict | None) -> dict | None:
 # Blue Bridge's closest is the Foss Barrier's Ouse side, a metre-above-sea gauge whose usual range is wide enough to
 # call 31 December 2026's water usual while the city's own gauge, the Viking Recorder 1 km up (the point here), had it
 # near the top of its range. the Ouse's page reads the Viking Recorder, so the place does too.
-GAUGE_FROM = {"ouse-york-blue-bridge": (53.95900, -1.08600)}
+GAUGE_FROM = {"ouse-york-blue-bridge": (53.95900, -1.08600), "ouse-york-clifton-ings": (53.95900, -1.08600)}
 
 
 def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=None) -> int:

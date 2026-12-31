@@ -22,8 +22,11 @@ def test_only_the_lowest_days_are_marked_and_none_when_all_are_alike():
     assert york_page.tiles(low, lambda lv: "#000", str).count("Lowest") == 1
 
 
-def test_the_ouses_page_opens_with_the_river_and_keeps_the_warnings_in_view():
-    html = york_page.river_section(york_page.OUSE, {"days": [{"day": "Fri", "level": "high"}]}, lambda lv: "#000", str)
+def test_the_ouses_page_opens_with_its_swim_spots_and_keeps_the_warnings_in_view():
+    places = [{"id": spot, "days": [{"day": "Fri", "level": "high"}]} for spot, _ in york_page.SPOTS]
+    html = york_page.river_section(york_page.OUSE, places, lambda lv: "#000", str)
+    assert all(f'href="spot/{spot}/"' in html for spot, _ in york_page.SPOTS)
+    assert html.index("yk-spots") < html.index('class="yk-now')
     before_tap = html.split("<details>")[0]
     assert york_page.DANGER in before_tap and "not a safety check" in before_tap and "yk-tiles" in before_tap
     assert html.count("<h1>") == 1

@@ -1,0 +1,26 @@
+# River Ouse at Clifton Ings, York. Desk check of the publishers' pages, 31 December 2026.
+# DRAFT: not approved, not live. The pin is about 250 m upstream of Clifton Bridge and was not surveyed.
+checked = 2026-12-31
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "City of York Council's navigation byelaws cover this stretch for boats, and forbid swimming that causes a nuisance or gets in their way."
+danger = "Boats use this river. The council's byelaws forbid swimming that gets in their way."
+status = "confirmed"
+source = "https://canalrivertrust.org.uk/media/document/xpWSvbjHYerOKpumu85Yig/aEmD9JnJ5ak7Bxpgk3XmgvIdb-cFML5W8Xm_-QOF1dk/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899274-bc16-71bf-8e00-6005274f0210.pdf"
+source_name = "City of York navigation byelaws"
+
+[[fact]]
+topic = "entry"
+text = "The Environment Agency's notes on its York flood works name an entrance to Clifton Ings at Water End and a path along the edge of the Ouse. The Ings are land the river floods."
+status = "confirmed"
+source = "https://consult.environment-agency.gov.uk/yorkshire/yorkfas/user_uploads/clifton-faqs-2022-final-august-22-1.pdf"
+source_name = "Environment Agency"
+
+[[fact]]
+topic = "rules"
+text = "The University of York's river safety advice to students says York's rivers can be deadly, and never to enter the water, especially after drinking alcohol."
+status = "confirmed"
+source = "https://www.york.ac.uk/students/news/2026/river-safety/"
+source_name = "University of York"
