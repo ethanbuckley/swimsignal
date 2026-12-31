@@ -806,7 +806,7 @@ function nextSteps(s, iso, spots, miles = 20) {
     if (lower) out.push({ kind: 'nearby', n: lower, label: raised ? `${lower === 1 ? 'One lower-risk place' : `${lower} lower-risk places`} nearby`
       : `${lower === 1 ? 'One place' : `${lower} places`} at low risk nearby` });
     const d = lowerDay(s, iso);
-    if (d) out.push({ kind: 'day', date: d.date, label: `${capFirst(d.level)} risk here ${dayWord(d.date)}` });
+    if (d) out.push({ kind: 'day', date: d.date, label: `${capFirst(d.level)} sewage risk ${dayWord(d.date)}` });
     if (!lower) out.push({ kind: 'nearby-none', label: `No listed place ${where} is at lower risk ${dayWord(iso)}`, nearest: E.widened ? null : nearestLower(spots, s, iso, miles, l) });
   }
   return out;

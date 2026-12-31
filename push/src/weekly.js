@@ -25,7 +25,9 @@ export function weeklyWindow(t) {
 }
 
 // One line a spot, the lowest level first, then the earliest day, then the order they were saved in:
-// "Nidd at the Lido, Knaresborough: Saturday, low risk." The title is the Saved page's own words.
+// "Nidd at the Lido, Knaresborough: Saturday, low risk." The title is the Saved page's own words, except
+// where the lowest level at every spot in the note is high or worse: "Lowest pollution risk" would then
+// read as good news (31 December 2026), so the title and a first line say the risk is high.
 export function weeklyPayload(ids, spots, siteUrl) {
   const rows = ids.map((id, i) => ({ id, i, best: spots[id].best }))
     .sort((a, b) => (ORDER[a.best.level] ?? 9) - (ORDER[b.best.level] ?? 9) || String(a.best.date).localeCompare(String(b.best.date)) || a.i - b.i);
@@ -34,8 +36,12 @@ export function weeklyPayload(ids, spots, siteUrl) {
   const lines = rows.slice(0, MAX_LINES).map(({ id, best }) => (officialMark(spots[id]) ? `${officialMark(spots[id])} · ` : '')
     + `${spots[id].name ?? id}: ${best.words}.${officialWords(spots[id]) ? ` ${officialWords(spots[id])}` : ''}`);
   if (rows.length > MAX_LINES) lines.push(`And ${rows.length - MAX_LINES} more on your Saved page.`);
+  const least = Math.min(...rows.map(({ best }) => ORDER[best.level] ?? 0));   // an unknown level counts as low: no claim
+  const bad = least >= ORDER.high;
+  const title = bad ? `${least === ORDER['very high'] ? 'Very high' : 'High'} pollution risk, Friday to Monday` : 'Lowest pollution risk this week';
+  if (bad) lines.unshift(`No day in the forecast is below high risk at ${rows.length === 1 ? 'this place' : 'any of these places'}.`);
   const url = ids.length === 1 ? spots[ids[0]].url ?? `${siteUrl}spot/${ids[0]}/` : `${siteUrl}saved/`;
-  return { title: 'Lowest pollution risk this week', body: lines.join('\n'), url, tag: 'dipspot-week' };
+  return { title, body: lines.join('\n'), url, tag: 'dipspot-week' };
 }
 
 // The note for a record, from this run's forecast, or null: turned off since it was queued, or none

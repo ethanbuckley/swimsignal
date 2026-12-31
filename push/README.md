@@ -56,7 +56,7 @@ A notification on Thursday evenings, for those who ask: at each saved spot, the 
 
 ### What it says
 
-The title is "Lowest pollution risk this week", the Saved page's own words. Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
+The title is "Lowest pollution risk this week", the Saved page's own words. Where the lowest level at every spot in the note is high or worse, the title is "High pollution risk, Friday to Monday" ("Very high" where every one is very high) and a first line says "No day in the forecast is below high risk at any of these places." Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
 
 ```
 Nidd at the Lido, Knaresborough: low risk every day from tomorrow to Monday.
@@ -66,7 +66,7 @@ Wharfe at Cromwheel, Ilkley: at least high risk every day.
 
 The device adds the forecast's issue time, as it does for an alert. Tapping opens the spot, or the Saved page when there are several. The words are made in the build: `scripts/alerts.js` gives each spot in `alerts.json` a `best` (`date`, `level`, `words`) with levels.js's day words and level words, so the note says what the page says. A water rated poor says "at least high risk every day". A spot whose level is the same every day (no monitored overflow upstream, an isolated lake) has no `best`, so no line; a browser with no line to send gets no note.
 
-When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", so a high day cannot read as a good one.
+When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", and in a week with nothing below high the title and first line say so, so a high day cannot read as a good one.
 
 ### When
 
@@ -183,10 +183,10 @@ The title is the spot and the day; the body is that day's headline and what to d
 ```
 Wharfe at Cromwheel, Ilkley · Saturday 12 June
 Moderate risk: sewage spills. Take more care: young children, older people and anyone with a
-weakened immune system may want a lower day or spot. This is the first forecast for this day, and it can change.
+weakened immune system may want a lower-risk day or spot. This is the first forecast for this day, and it can change.
 ```
 
-A change says what the reader was last told: `High risk: sewage spills. Was moderate risk. Better to choose a lower day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
+A change says what the reader was last told: `High risk: sewage spills. Was moderate risk. Better to choose a lower-risk day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
 
 An official notice (`official` in `alerts.json`: today the EA's advice against bathing at Frensham Great Pond) holds for the spot, not one day, so a notice that appears, lifts or changes is news on every asked-for day already in the forecast, whether or not the level moved. The line says which: `An official notice is new since the last forecast.`, `The official notice shown before is no longer shown.` or `The official notice has changed since the last forecast.` While a notice shows, the body starts with its marker and what to do is the notice, as for a level change: "Follow it first" only where `alerts.json` marks it `official_restricts` (its reviewer said it restricts swimming), else "Read the official notice first". Its tag carries a short mark of the notice, so it does not silently replace the earlier notification for the same level on the device.
 

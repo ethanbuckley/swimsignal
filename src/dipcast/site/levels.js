@@ -737,10 +737,10 @@ function backToLow(s, nowMs = Date.now()) {
 // headline's level may be tomorrow's while today is low; the others hold whichever day it is.
 const ACTION = {
   low: 'Usual care: cover cuts, try not to swallow water and wash your hands before eating.',
-  moderate: 'Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.',
-  high: 'Better to choose a lower day or spot. If you do swim, try not to swallow any water.',
+  moderate: 'Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot.',
+  high: 'Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.',
 };
-const veryHighAction = when => `Avoid swimming here${when ? ' ' + when : ''}: choose a lower day or spot.`;
+const veryHighAction = when => `Avoid swimming here${when ? ' ' + when : ''}: choose a lower-risk day or spot.`;
 // A water rated poor: advice against bathing in season, and still rated poor out of it.
 const POOR_ACTION = 'Choose a spot with a better rating if you can.';
 // Algae set the level: the bacteria advice would miss the point.

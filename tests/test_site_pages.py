@@ -737,10 +737,10 @@ def test_the_alerts_file_uses_the_page_rules(tmp_path):
     assert out["dates"] == ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
     words = out["words"]
     assert [[d[0], words[d[1]], words[d[2]]] if d else None for d in out["spots"]["a"]["days"]] == [
-        ["high", "High risk: sewage spills", "Better to choose a lower day or spot. If you do swim, try not to swallow any water."],
+        ["high", "High risk: sewage spills", "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water."],
         ["low", "Low risk", "Usual care: cover cuts, try not to swallow water and wash your hands before eating."], None, None, None]
     assert out["spots"]["a"] == {"name": "A river", "rank": 2, "level": "high", "headline": "High risk today: sewage spills",
-                                 "action": "Better to choose a lower day or spot. If you do swim, try not to swallow any water.",
+                                 "action": "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.",
                                  "url": "https://example.org/swim/spot/a/",
                                  "best": {"date": "2026-09-30", "level": "low", "words": "tomorrow, low risk"},
                                  "days": out["spots"]["a"]["days"]}
