@@ -612,6 +612,13 @@ five days, in their tile, after what to do; see "A tighter opening".)
 - Treated sewage, which a works lets out every day, was added to both on 11 October 2026, and to the Method
   page's limits and About's "What it cannot see": it is a source of its own, apart from the storm spills.
 - A lake adds "In a lake, the wind decides where river water goes. The forecast does not use wind."
+- Private sewage (31 December 2026, after a reader's point about Grasmere and Windermere): the second sentence
+  is followed by "Nor does it count private sewage, from septic tanks and small treatment plants." (in season it
+  joins the list counted as an average). Grasmere and the two Windermere basins add what a public source says of
+  private sewage there (`privateSewageHere`; sources in Method, "Septic tanks and other private sewage"), as do
+  Ullswater, Derwent Water and Loweswater, where the Catchment Data Explorer lists it as a confirmed reason. It is in
+  no level: no record says when a private system flows. No map of them: the Environment Agency's permit register
+  may not be published (conditional licence), and most small systems need no permit.
 - A plain level keeps its own line, "Other risks apply: ...", which says the same in its place.
 - "This forecast", not "the level": at a bathing water the level also takes in the Environment Agency's
   rating and the algae check, which are not forecasts. The words do not rename the level: whether to call
