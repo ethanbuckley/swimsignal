@@ -2415,7 +2415,9 @@ function summary(d) {
     return [`No storm overflow is monitored within ${d.assumptions.max_upstream_km}&nbsp;km upstream, so the days show rain instead: rain washes in runoff from farms, roads and wildlife.`,
       ...(wet ? [`The wettest day ahead is ${dayWord(wet.date).replace(/^on /, '')}, with about ${Math.round(wet.rain_48h_mm)}&nbsp;mm of rain in the 2 days to midday.`] : [])];
   }
-  if (n) out.push(`${n} upstream overflow${n === 1 ? ' is' : 's are'} discharging now: ${d.now.label} risk from ${n === 1 ? 'it' : 'them'} right now.`);
+  const o = oldSpills(d.now);
+  if (o) out.push(`${oldSpillWords(o)}. The ${d.now.label} risk right now still counts ${o.k === 1 ? 'it' : 'them'}.`);
+  else if (n) out.push(`${n} upstream overflow${n === 1 ? ' is' : 's are'} discharging now: ${d.now.label} risk from ${n === 1 ? 'it' : 'them'} right now.`);
   if (!known.length) return out.concat('No rainfall forecast has arrived, so there is no forecast for the days ahead.');
   const peak = known.reduce((a, b) => ORDER[b.label] > ORDER[a.label] ? b : a);
   // Why a day is raised: the overflows upstream. Rain at the spot can be light while the hills
@@ -3074,8 +3076,9 @@ function nowTile(d, total) {
     say: `${now.recent_upstream ? recentSay(now.recent_upstream, 0, d.assumptions.recent_spill_hours) + ' ' : ''}${mon} of ${total} overflows upstream ${mon === 1 ? 'reports live, and it is not' : 'report live, and none of them is'} discharging.`
       + ` ${few === 'count' ? 'Too few report to tell whether the rest are.' : 'The ones that matter most here do not report, so whether they are is not known.'}${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,
     note: pollSay() };
-  return { ...base, fig: n, unit: mon >= total ? `of ${total} discharging` : 'discharging', figTone: n ? 'hot' : '',
-    say: `${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
+  const o = oldSpills(now);
+  return { ...base, fig: n, unit: o ? 'discharging at the last update' : mon >= total ? `of ${total} discharging` : 'discharging', figTone: n ? 'hot' : '',
+    say: `${o ? oldSpillWords(o) + '. ' : ''}${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
     note: pollSay() };   // the tile's quiet line, under what it says
 }
 // Every overflow upstream as a dot: discharging, stopped lately (a ring), quiet, or not reporting.
@@ -3142,7 +3145,7 @@ function facts(d, iso = null) {
     const i = now.risk * 100, r = Math.round(x0.risk * 100), h = d.assumptions.recent_spill_hours;
     out.push({ icon: ICON.spills, label: 'Sewage spills, right now', fig: Math.round(i), unit: 'of 100', word: `${cap(now.label)} risk`, wordTone: tone(now.label),
       vis: scaleBar(shownRisk(now.risk), SPILL_CUTS, now.label), rel: 'This sets the level above.',
-      say: `${now.discharging_upstream ? 'Spills under way upstream' : `Spills upstream in the last ${h} hours`} set it. The rain forecast alone gives ${x0.risk > 0 && r < 1 ? 'under 1' : r} of 100 for today, ${x0.label} risk.`,
+      say: `${oldSpills(now) ? oldSpillWords(oldSpills(now)) + '. The spills' : now.discharging_upstream ? 'Spills under way upstream' : `Spills upstream in the last ${h} hours`} set it. The rain forecast alone gives ${x0.risk > 0 && r < 1 ? 'under 1' : r} of 100 for today, ${x0.label} risk.`,
       more: `The sewage spill risk, a 0–100 score for sewage from upstream reaching the spot, after travel time, die-off and dilution. Right now's counts the spills the overflows' live feeds report, each until ${h} hours after its water has passed; a day's counts the spills the rain forecast makes likely. A score, not a probability. ${bandWords(SPILL_CUTS, c => Math.round(c * 100))}. <a href="#about-exposure">What this counts</a>` }); }
   else if (!d.error && x0 && hasData(x0)) { const i = x0.risk * 100;
     out.push({ icon: ICON.spills, label: 'Sewage spills', fig: i > 0 && i < .5 ? '&lt;1' : Math.round(i), unit: 'of 100', word: `${cap(x0.label)} risk`, wordTone: tone(x0.label),
@@ -3404,7 +3407,8 @@ function coverWords(d, iso = null, carded = false) {
   // With how many of those reporting are spilling now (30 Oct 2026, from a swimmer's question: the level did not say), and
   // the ones not reporting said as unknown, never as dry.
   const k = Math.min(mon, now.discharging_upstream || 0), spillNow = mon ? `, ${k ? `${k} spilling now` : 'none spilling now'}` : '';
-  if (daily(d) && total && !said && (!iso || iso === today()) && !liveCover(d)) out.push(mon >= total ? (total === 1 ? `The overflow upstream reports live${k ? ', spilling now' : ', not spilling now'}` : `All ${total} overflows upstream report live${spillNow}`)
+  const o = oldSpills(now);
+  if (daily(d) && total && !said && (!iso || iso === today()) && !liveCover(d)) out.push(o ? oldSpillWords(o) : mon >= total ? (total === 1 ? `The overflow upstream reports live${k ? ', spilling now' : ', not spilling now'}` : `All ${total} overflows upstream report live${spillNow}`)
     : !mon ? (total === 1 ? 'The overflow upstream does not report live, so whether it is spilling is not known' : `None of the ${total} overflows upstream report live, so whether they are spilling is not known`)
     : `${mon} of ${total} overflows upstream report live${spillNow}; ${total - mon} ${total - mon === 1 ? 'does' : 'do'} not, so could be spilling unseen`);
   const gone = daily(d) && !iso ? d.days.slice(0, 5).filter(x => !hasData(x)).map(x => dayName(x.date)) : [];
@@ -3596,7 +3600,7 @@ function dayDetail(d, x) {
   if (!hasData(x)) rows.push(factorRow('Sewage spills upstream', null, 'No data', 'The rainfall forecast for this day has not arrived, so there is no figure.'));
   else { const i = x.risk * 100, n = first ? d.now.discharging_upstream : 0;
     rows.push(factorRow('Sewage spills upstream', x.label, `${cap(x.label)} risk`, `${cap(spilling(x, total))}.`
-      + (n ? ` ${n} of them ${n === 1 ? 'is' : 'are'} discharging now.` : '')
+      + (n ? oldSpills(d.now) ? ` ${oldSpillWords(oldSpills(d.now))}.` : ` ${n} of them ${n === 1 ? 'is' : 'are'} discharging now.` : '')
       + ` Sewage spill risk <b>${i > 0 && i < 0.5 ? 'under 1' : Math.round(i)}</b> of 100, after travel time, die-off and dilution. <a href="#about-exposure">What this counts</a>`
       + dayOverflows(d, j), tileLine(d, 'spill', x.date))); }
   rows.push(water(d, [x]));
@@ -4306,7 +4310,7 @@ const feedWhere = (c, s) => { const w = overflowWhere(c).split(/[,:]/)[0];
 function feedRow(x) {
   const end = Date.parse(x.c.latest_event_end), mins = (end - x.start) / 60000, name = esc(overflowNames(x.c).plain);
   const when = Number.isFinite(x.start) ? new Date(x.start).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : 'Now';
-  const what = x.on ? `${name} <span class="on">is spilling now.</span>` : mins >= 0 ? `${name} spilled for ${feedSpan(mins)}.` : `${name} spilled.`;
+  const what = x.on ? `${name} <span class="on">${x.c.data_state === 'stale' ? 'was spilling at its last update.' : 'is spilling now.'}</span>` : mins >= 0 ? `${name} spilled for ${feedSpan(mins)}.` : `${name} spilled.`;
   return `<li><a href="${esc(spotPath(x.s.id))}" data-id="${esc(x.s.id)}"><span class="ft">${when}</span><span class="fw">${what}`
     + `<span class="fp">${esc(feedWhere(x.c, x.s))}${x.more ? ` and ${x.more} more of your saved spots` : ''}</span></span></a></li>`;
 }
@@ -5956,7 +5960,8 @@ const onWater = w => { const n = nameCase(w).trim().replace(/^The /, '');
 // same lake is across it (levels.js, overflowWhere). s is a source (forecast.py, source_of) with the
 // overflow's own fields from the spot's list where it has them (whereFrom).
 const sourcePlace = s => { const h = Math.round(s.travel_h), water = onWater(s.receiving_watercourse), a = s.status === 1 ? spillStart(s) : null;
-  return `<b>${overflowSaid(s)}</b>${water ? ' ' + esc(water) : ''}${s.status === 1 ? (a === null ? ', discharging now' : `, discharging since ${sinceTime(a)}`)
+  return `<b>${overflowSaid(s)}</b>${water ? ' ' + esc(water) : ''}${s.status === 1 && s.data_state === 'stale' ? `, ${statusText(1, s)}`
+    : s.status === 1 ? (a === null ? ', discharging now' : `, discharging since ${sinceTime(a)}`)
     : s.status === -3 && s.last_status === 1 ? ', discharging when its company’s feed last answered' : ''}, `
     + `${overflowWhere(s)}${travelSaid(s, () => `about ${h} hour${h === 1 ? '' : 's'}`)}`; };
 // The sentence for one risk, right now's (when = 'now') or a day's (an ISO date). One overflow is named
@@ -5985,7 +5990,7 @@ function partOfDay(iso) {
 function clearSentence(d) {
   const n = d.now || {};
   if (!n.clears_at || rank(n.label) < 1 || Date.parse(n.clears_at) <= Date.now()) return '';
-  const k = n.discharging_upstream || 0, last = n.clears_after || {}, h = Math.round(last.travel_h);
+  const k = oldSpills(n) ? 0 : n.discharging_upstream || 0, last = n.clears_after || {}, h = Math.round(last.travel_h);
   const later = d.days.slice(1, 5).find(x => hasData(x) && spillLevel(x.risk_from_later_spills ?? 0) !== 'low');
   const why = n.clears_by === 'window' ? `, as it stops counting each spill ${d.assumptions.recent_spill_hours} hours after its water has passed`
     // The overflow the sentence above already names, with its hours (sourceSentence), is not named and timed again:
@@ -6113,7 +6118,7 @@ function overflowTile(d, total) {
     return `<li${i >= SHOW ? ' class="extra"' : ''}><span class="sdot s${drawnStatus(c)}" aria-hidden="true"></span><div class="ov-main"><div class="ov-name">${PAGE_ID.test(d.id) && /^[A-Z]{3}\d{5}$/.test(c.site_id) ? `<a href="overflow/${c.site_id}/">${esc(nm.plain)}</a>` : esc(nm.plain)}</div>`
       + `<div class="ov-meta">${nm.own ? esc(nm.own) + ' · ' : ''}${esc(companyName(c.company))} · ${statusSaid(c)}${noEndWords(c, feedTime) || !c.latest_event_end ? noEndWords(c, feedTime) : ' · last ended ' + endedOn(c.latest_event_end)}`
       + `${c.snap_confidence && c.snap_confidence !== 'high' ? ' · river match: ' + esc(c.snap_confidence) : ''} · ${overflowWhere(c)}${travelSaid(c, t => `about ${fmt(t, 0)}&nbsp;h`)}</div>${upgradeNote(c)}${dryWeatherNote(c)}</div>`
-      + `<div class="ov-reach"><b>${reach}%<small> weight</small></b><span aria-hidden="true"><i style="width:${reach}%"></i></span><small>${!reach && tooFar(d) ? 'too small to count' : c.status === 1 ? 'discharging now' : `spill ${Math.round(c.p_spill_today * 100)}% today`}</small></div></li>`; }).join('');
+      + `<div class="ov-reach"><b>${reach}%<small> weight</small></b><span aria-hidden="true"><i style="width:${reach}%"></i></span><small>${!reach && tooFar(d) ? 'too small to count' : c.status === 1 ? (c.data_state === 'stale' ? 'discharging at last update' : 'discharging now') : `spill ${Math.round(c.p_spill_today * 100)}% today`}</small></div></li>`; }).join('');
   // Folded whole, as the day-by-day numbers are: "Where the risk comes from" and the map say it in brief.
   // Opened, what the figures mean sits under the rows, since the corner's fold would sit on the fold's own.
   return `<details class="tile fold" id="overflows"><summary><span class="t-lab">${ICON.spills}<span>Overflows that matter most</span></span></summary><ul class="ovs" id="contrib">${rows}</ul>`
