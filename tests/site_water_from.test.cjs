@@ -37,3 +37,11 @@ test('the Ilkley file holds what the page needs, and the page writes no arrival 
   const words = fs.readFileSync(path.join(__dirname, '../src/dipcast/site/water-from/water.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(words, /arrives? (at|in)\b|will reach|reaches? (you|here) (in|at|by)|plume/i);
 });
+
+test('the marker takes the spot name, and a live state says when it was read', () => {
+  assert.strictEqual(W.shortName('Wharfe at Cromwheel, Ilkley'), 'Cromwheel, Ilkley');
+  assert.strictEqual(W.shortName('Frensham Great Pond'), 'Frensham Great Pond');
+  const read = Date.parse('2026-12-31T13:46:00Z');
+  assert.strictEqual(W.asOf(read, read + 36e5), 'Now');
+  assert.strictEqual(W.asOf(read, read + 5 * 36e5), 'Thu 31 Dec, 13:46');
+});

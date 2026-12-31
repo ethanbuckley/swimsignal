@@ -41,6 +41,16 @@ should be checked against its gauge before its page is published.
 No arrival times and no pollution moving down a river: the held-out test of arrival times failed
 (UPSTREAM-1-TEST-2026-12.md). No verdict on the water. An overflow with no usable record is not counted as quiet.
 
+## River readings and the running river tests
+
+The stored storm holds Environment Agency levels for 28 to 30 December 2026 at seven gauges, some of which the running
+river tests score. The page shows them. No model is fitted, scored or tuned on them, and none should be.
+
+## The advice on the page
+
+The build writes the place's rating, official notices and local advice into the data file, and the page words them as
+the place page does (`levels.js`, `poorAdvice`; `eatoday.js`, `eaTodayAdvice`).
+
 ## Counting use
 
 Page views are counted by Cloudflare Web Analytics, which the privacy notice already covers. That gives how often the

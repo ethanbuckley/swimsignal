@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -17,3 +18,10 @@ def test_on_copies_the_page_and_each_place(tmp_path):
     out = tmp_path / "water-from"
     assert (out / "index.html").is_file() and (out / "water.js").is_file()
     assert (out / "data" / "bw-uke4100-08901.v1.json").is_file() and (out / "data" / "bw-uke4100-08901.webp").is_file()
+
+
+def test_the_data_carries_the_advice_the_place_page_has(tmp_path):
+    rating = {"class": "poor", "year": 2026}
+    build_site.write_water_from(tmp_path, on=True, results=[{"id": "bw-uke4100-08901", "classification": rating}])
+    doc = json.loads((tmp_path / "water-from" / "data" / "bw-uke4100-08901.v1.json").read_text())
+    assert doc["spot"] == {"classification": rating, "official": None, "local_advice": None}

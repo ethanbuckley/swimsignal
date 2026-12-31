@@ -41,7 +41,13 @@ const lastSeen = (vals, h) => { for (let i = h; i >= Math.max(0, h - 2); i--) if
 // Where a level sits in its gauge's own usual range, 0 at the bottom and 1 at the top; above 1 is above usual.
 const inRange = (g, v) => (v === null || g.low === null || g.high === null ? null : (v - g.low) / (g.high - g.low));
 
-const pure = { stateAt, blind, counts, rainAt, meanRain, spillingAt, inRange, lastSeen };
+// The place's own name without its river: "Wharfe at Cromwheel, Ilkley" -> "Cromwheel, Ilkley". The marker takes it:
+// "You swim here" would be wrong at a water where swimming is advised against.
+const shortName = n => n.replace(/^.+? at /, '');
+// A live state said with its time: "Now" only while the site's last read is under three hours old.
+const asOf = (ms, nowMs) => (nowMs - ms < 3 * 36e5 ? 'Now' : when(ms));
+
+const pure = { shortName, asOf, stateAt, blind, counts, rainAt, meanRain, spillingAt, inRange, lastSeen };
 if (typeof module !== 'undefined') { module.exports = pure; return; }
 
 // ------------------------------------------------------------------ the page
@@ -68,7 +74,7 @@ function mapSvg(doc) {
     <g class="ov">${doc.overflows.map(o => `<circle class="halo" cx="${o.xy[0]}" cy="${o.xy[1]}" r="0"/><circle class="dot" cx="${o.xy[0]}" cy="${o.xy[1]}" r="9"/>`).join('')}</g>
     ${names.map(g => label(g.xy, g.name, -12)).join('')}
     <g class="here"><circle cx="${px}" cy="${py}" r="14"/></g>
-    ${label(doc.place.xy, 'You swim here', 34)}
+    ${label(doc.place.xy, shortName(doc.place.name), 34)}
   </svg>`;
 }
 
@@ -88,6 +94,17 @@ function chart(doc) {
     <line id="cursor" y1="0" y2="${H}" x1="0" x2="0" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
+// The advice the place's own page carries: each reviewed official or local notice, and the Poor rating's line, in the
+// same words (eatoday.js, eaTodayAdvice; levels.js, poorAdvice). doc.spot is written in by the build (build_site.py).
+function adviceHtml(spot) {
+  if (!spot) return '';
+  const link = (href, text) => (/^https:\/\/[^\s"<>]+$/.test(href || '') ? ` <a href="${esc(href)}">${esc(text)}</a>` : '');
+  const lines = eaTodayAdvice(spot).map(o => `<li>${esc(o.line)}${link(o.link, `${o.publisher} page`)} <small>${esc(eaTodayChecked(o))}</small></li>`);
+  const c = spot.classification;
+  if (c && String(c.class).toLowerCase() === 'poor') lines.push(`<li><b>Rated poor</b> for ${esc(c.year)} by the Environment Agency. ${esc(poorAdvice(today()))}${link(c.url, 'Its Environment Agency page')}</li>`);
+  return lines.length ? `<ul class="advice">${lines.join('')}</ul>` : '';
+}
+
 function render(doc) {
   const s = doc.storm, t0 = Date.parse(s.from), c = counts(doc), g = ownGauge(doc), rain = meanRain(doc);
   const lv = g.m.filter(v => v !== null), lo = Math.min(...lv), hi = Math.max(...lv);
@@ -99,14 +116,16 @@ function render(doc) {
     <div class="top"><a href="../spot/${esc(doc.place.id)}/">&#8249; Today's forecast</a><a href="../">SwimSignal</a></div>
     <h1>Where your water comes from</h1>
     <p class="where">${esc(doc.place.name)}</p>
-    <p class="answer">Rain inside the white line drains to your spot: <b>${num(doc.area_km2)}&nbsp;km²</b> of hills. On the way are <b>${c.all} storm overflows</b>, pipes that release sewage and rainwater when sewers fill.</p>
-    <div class="map"><img src="data/${esc(id)}.webp" alt="" width="${doc.frame.w}" height="${doc.frame.h}">${mapSvg(doc)}<p class="clock" id="clock"></p></div>
+    ${adviceHtml(doc.spot)}
+    <p class="answer">Rain inside the white line drains to this spot: <b>${num(doc.area_km2)}&nbsp;km²</b> of hills with <b>${c.all} storm overflows</b>.</p>
+    <p class="clock" id="clock"></p>
+    <div class="map"><img src="data/${esc(id)}.webp" alt="" width="${doc.frame.w}" height="${doc.frame.h}">${mapSvg(doc)}</div>
     <div class="ctl"><button class="play" type="button" aria-label="Play the storm"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5v14l11-7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
       <p><b>Play the storm of ${esc(span)}</b><span>Or drag across the chart below</span></p></div>
     <div class="chart">${chart(doc)}<input type="range" min="0" max="${s.hours}" step="1" value="0" aria-label="Hour of the storm"></div>
     <p class="days">${days}</p>
     <dl class="now"><div><dt>Rain in the last hour</dt><dd id="v-rain"></dd></div><div><dt>River at ${esc(g.name)}</dt><dd id="v-level"></dd></div><div><dt>Overflows reporting a spill</dt><dd id="v-spill"></dd></div></dl>
-    <p class="note">On the map, blue circles are rain, tall markers are river levels and orange dots are overflows reporting a spill. On the chart, blue bars are rain, the line is the river at ${esc(g.name)}, the dashed yellow line is the top of its usual range, and orange is how many overflows were spilling.</p>
+    <p class="note">A storm overflow is a pipe that releases sewage and rainwater when sewers fill. On the map, blue circles are rain, tall markers are river levels and orange dots are overflows reporting a spill. On the chart, blue bars are rain, the line is the river at ${esc(g.name)}, the dashed yellow line is the top of its usual range, and orange is how many overflows were spilling.</p>
     <h2>What the storm did</h2>
     <ul class="story">
       ${rain === null ? '' : `<li>The ${s.rain.length} rain gauges in and beside this area caught <b>${num(Math.min(...totals))} to ${num(Math.max(...totals))} mm</b> in ${s.hours / 24} days. If they are typical of the whole area, about <b>${num(water)} million tonnes</b> of water fell on it.</li>`}
@@ -131,7 +150,7 @@ function render(doc) {
   function set(to) {
     h = Math.max(0, Math.min(s.hours, to)); input.value = h;
     const ms = t0 + h * 36e5, mm = rainAt(doc, h), v = lastSeen(g.m, h);
-    clock.innerHTML = `${esc(when(ms))}<span>Replay of a past storm</span>`;
+    clock.innerHTML = `<span>Replay of a past storm</span> ${esc(when(ms))}`;
     input.setAttribute('aria-valuetext', when(ms));
     cursor.setAttribute('x1', h * 10); cursor.setAttribute('x2', h * 10);
     doc.overflows.forEach((o, i) => { const st = stateAt(o, h); dots[i].setAttribute('class', `dot ${st}`); dots[i].setAttribute('r', st === 'on' ? 13 : 9); if (st === 'on') dots[i].parentNode.append(dots[i]); halos[i].setAttribute('r', st === 'on' ? 28 : 0); });
@@ -161,9 +180,10 @@ function live(doc) {
   fetch(`../data/upstream/${id}.json`).then(r => (r.ok ? r.json() : null)).then(d => {
     if (!d) return;
     const by = new Map(d.overflows.map(o => [o.site_id, o]));
+    const at = Date.parse(d.generated_at), said = asOf(at, Date.now());
     const known = d.overflows.filter(o => o.data_state === 'live'), on = known.filter(o => o.status === 1);
-    main.querySelectorAll('[data-live]').forEach(el => { const o = by.get(el.dataset.live); el.textContent = !o || o.data_state !== 'live' ? 'No live record' : o.status === 1 ? 'Spilling now' : 'Not spilling'; });
-    main.querySelector('#live').textContent = `At the last read, ${when(Date.parse(d.generated_at))}: ${on.length} of the ${known.length} overflows with a live record ${on.length === 1 ? 'was' : 'were'} reporting a spill.`;
+    main.querySelectorAll('[data-live]').forEach(el => { const o = by.get(el.dataset.live); el.textContent = `${said}: ${!o || o.data_state !== 'live' ? 'no live record' : o.status === 1 ? 'spilling' : 'not spilling'}`; });
+    main.querySelector('#live').textContent = `At the last read, ${when(at)}: ${on.length} of the ${known.length} overflows with a live record ${on.length === 1 ? 'was' : 'were'} reporting a spill.`;
   }).catch(() => {});
 }
 

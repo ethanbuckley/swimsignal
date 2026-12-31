@@ -15,8 +15,10 @@ h1 { font-size: 25px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 2p
 .map { position: relative; margin: 0 -16px; touch-action: pan-y; }
 .map img, .map svg { display: block; width: 100%; height: auto; }
 .map svg { position: absolute; inset: 0; }
-.clock { position: absolute; left: 14px; top: 12px; margin: 0; padding: 6px 11px; border-radius: 10px; background: rgb(8 20 28 / 82%); font-weight: 700; font-size: 15px; }
-.clock span { display: block; font-weight: 500; color: var(--soft); font-size: 13px; }
+.clock { margin: 0 0 4px; font-weight: 750; font-size: 16px; }
+.clock span { font-weight: 500; color: var(--soft); font-size: 14px; margin-right: 6px; }
+.advice { list-style: none; margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid #ffd36b; background: var(--card); border-radius: 0 10px 10px 0; font-size: 14px; line-height: 1.4; }
+.advice li + li { margin-top: 6px; } .advice small { color: var(--soft); }
 .land { fill: none; stroke: #e6fbff; stroke-width: 2.4; stroke-linejoin: round; opacity: .85; }
 .rivers polyline { fill: none; stroke: var(--water); stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .label { font-size: 27px; font-weight: 650; fill: #fff; paint-order: stroke; stroke: rgb(8 20 28 / 80%); stroke-width: 6px; }
