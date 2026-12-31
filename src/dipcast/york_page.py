@@ -43,58 +43,57 @@ main.doc .yk-g h3 { margin:0; padding:0; border:0; font-size:var(--fs-note); }
 .yk-g .fig { display:block; margin:8px 0 2px; font-size:30px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
 .yk-g svg { display:block; width:100%; height:44px; margin:8px 0 6px; }
 .yk-g path { fill:none; stroke:var(--brand); stroke-width:2; vector-effect:non-scaling-stroke; }
-.yk-now { max-width:560px; margin:8px 0 20px; }
-.opening .yk-credit { margin-bottom:24px; }
+main.doc:has(> .yk-hero) { padding-top:0; }
+.yk-hero { position:relative; margin:0; }
+.yk-hero img { display:block; width:100%; height:250px; object-fit:cover; border-radius:18px; }
+.yk-hero figcaption { position:absolute; right:8px; top:8px; background:rgba(12,42,48,.74); color:#fff; font-size:11px; line-height:1.4; padding:3px 8px; border-radius:8px; }
+.yk-hero figcaption a { color:#fff; }
+.yk-now { --yk-usual:#e3efee; --yk-above:#fbedcc; --yk-flood:#f6dcd5; --yk-water:#14597c; margin:0 0 20px; }
 main.doc .yk-now p { margin:0; }
-.yk-photo { max-width:560px; margin:0 0 14px; }
-.yk-photo img { display:block; width:100%; height:170px; object-fit:cover; border-radius:18px; }
-.yk-photo figcaption, main.doc .yk-now .yk-note { font-size:var(--fs-note); line-height:1.4; color:var(--muted); margin-top:4px; }
-main.doc .yk-now .yk-note strong { color:var(--ink); }
-.yk-head { display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px; }
-.yk-word { font-size:30px; font-weight:700; line-height:1.15; }
-.yk-move { display:inline-flex; align-items:center; gap:4px; font-size:22px; font-weight:600; }
-.yk-move svg { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
-.yk-scale { position:relative; height:220px; margin:20px 0 16px; font-size:var(--fs-note); line-height:1.2; font-variant-numeric:tabular-nums; }
-.yk-scale[hidden], .yk-strip[hidden] { display:none; }
-.yk-scale div { position:absolute; }
-.yk-tube { left:36%; width:22%; top:0; bottom:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }
-.yk-usual { left:0; right:0; background:#d5e6e4; }
-.yk-water { left:0; right:0; bottom:0; background:rgba(34,118,160,.75); border-top:3px solid #0f4a69; }
-.yk-mark { transform:translateY(50%); }
-.yk-left { right:68%; text-align:right; white-space:nowrap; }
-.yk-left b { display:block; font-size:22px; }
-.yk-right { left:62%; right:0; }
-.yk-flood { left:34%; right:40%; border-top:2px dashed #a33a1f; }
-.yk-top { left:36%; right:40%; border-top:2px solid #56666f; }
-.yk-was { left:32%; width:30%; border-top:3px dotted #17242b; }
-main.doc .yk-now .yk-warn { padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); font-weight:600; }
-main.doc .yk-now .yk-warn:empty { display:none; }
-.yk-strip { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px; margin:14px 0; }
-.yk-strip .node { font-weight:700; line-height:1.3; }
-.yk-strip .node .yk-move { display:flex; font-size:var(--fs-note); }
-.yk-strip .gap { border-bottom:2px dashed #7d8f97; text-align:center; font-size:var(--fs-note); color:var(--muted); padding-bottom:2px; }
-main.doc .yk-now h2 { margin:22px 0 8px; padding:0; border:0; font-size:20px; }
-main.doc .yk-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:3px; margin:0 0 6px; padding:0; list-style:none; text-align:center; }
-main.doc .yk-tiles li { display:flex; flex-direction:column; gap:5px; margin:0; padding:5px 1px; border:2px solid transparent; border-radius:12px; }
-main.doc .yk-tiles li.best { border-color:#17242b; }
-.yk-tiles .dn { font-weight:700; }
-.yk-tiles .bar { display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:8px; padding:2px; font-size:13px; font-weight:700; line-height:1.15; color:#10181c; }
+html.dk .yk-now { --yk-usual:#12343b; --yk-above:#3a2f12; --yk-flood:#3d2019; --yk-water:#7cc4e4; }
+html.dk .yk-hero + .yk-now { background:var(--bank); }
+html.dk .yk-tiles .vh .bar { color:#10181c; }
+.yk-hero + .yk-now { position:relative; margin-top:-24px; padding-top:18px; background:var(--bg); border-radius:22px 22px 0 0; }
+.yk-hero + .yk-now { padding-left:16px; padding-right:16px; }
+main.doc .yk-now h1 { margin:0; font-size:var(--fs-head); line-height:1.3; }
+main.doc .yk-now .yk-word { font-size:var(--fs-title); font-weight:700; line-height:1.15; margin:2px 0 4px; text-wrap:balance; }
+main.doc .yk-now .yk-note { font-size:var(--fs-note); line-height:1.45; color:var(--muted); }
+main.doc .yk-now .yk-warn { font-size:var(--fs-note); color:var(--muted); }
+main.doc .yk-now .yk-warn.on { margin:8px 0 0; padding:10px 14px; border:1px solid var(--notice-line); background:var(--notice-bg); color:var(--ink); border-radius:12px; font-weight:600; }
+.yk-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:20px 0 0; }
+.yk-card[hidden] { display:none; }
+main.doc .yk-now .yk-fig { font-size:40px; font-weight:700; line-height:1; margin:0 0 6px; font-variant-numeric:tabular-nums; }
+.yk-chart svg { display:block; width:100%; height:auto; margin:12px 0 10px; border-radius:8px; }
+.yk-chart text { font-size:12px; fill:var(--ink); font-weight:600; paint-order:stroke; stroke-width:3px; stroke-linejoin:round; }
+.yk-chart .usual { fill:var(--yk-usual); } .yk-chart .above { fill:var(--yk-above); } .yk-chart .flood { fill:var(--yk-flood); }
+.yk-chart .tu { stroke:var(--yk-usual); } .yk-chart .ta { stroke:var(--yk-above); } .yk-chart .tf { stroke:var(--yk-flood); }
+.yk-chart .day { font-weight:400; fill:var(--muted); stroke:none; }
+.yk-chart .grid { stroke:var(--ink); stroke-opacity:.12; }
+.yk-chart .water { fill:var(--yk-water); fill-opacity:.25; }
+.yk-chart .line { fill:none; stroke:var(--yk-water); stroke-width:3; stroke-linejoin:round; }
+.yk-chart .dot { fill:var(--yk-water); stroke:var(--card); stroke-width:2.5; }
+main.doc .yk-now h2 { margin:28px 0 10px; padding:0; border:0; font-size:var(--fs-head); }
+main.doc .yk-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; margin:0 0 8px; padding:0; list-style:none; text-align:center; }
+main.doc .yk-tiles li { display:flex; flex-direction:column; gap:5px; margin:0; padding:2px 0; border:2px solid transparent; border-radius:10px; }
+main.doc .yk-tiles li.best { border-color:var(--ink); }
+.yk-tiles .dn { font-size:var(--fs-note); }
+.yk-tiles .bar { display:flex; align-items:center; justify-content:center; min-height:46px; border-radius:8px; padding:2px; font-size:13px; font-weight:700; line-height:1.15; color:#10181c; }
 .yk-tiles .vh .bar { color:#fff; }
-.yk-tiles .tag { font-size:12px; font-weight:700; min-height:1.3em; }
-.yk-links { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
-.yk-links a { flex:1 1 200px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); text-align:center; font-weight:700; text-decoration:none; }
-.yk-now summary { cursor:pointer; font-weight:700; color:var(--brand); padding:8px 0; }
+.yk-tiles .tag { font-size:12px; font-weight:700; }
+.yk-tiles .tag:empty { display:none; }
+main.doc .yk-now .yk-danger { margin:12px 0 0; font-size:var(--fs-note); font-weight:600; line-height:1.45; }
+main.doc .yk-now a.yk-go { display:block; margin:16px 0 10px; padding:14px; border-radius:var(--radius); background:var(--brand); color:var(--on-fill); text-align:center; font-weight:700; text-decoration:none; }
+.yk-links { display:flex; flex-wrap:wrap; gap:6px 20px; font-size:var(--fs-note); font-weight:600; }
+.yk-now summary { cursor:pointer; font-size:var(--fs-note); font-weight:600; color:var(--link); padding:14px 0 6px; }
 main.doc .yk-now details p { margin:0 0 8px; font-size:var(--fs-note); line-height:1.45; }
+.yk-stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 8px; margin:8px 0; }
+.yk-stats b { display:block; font-size:var(--fs-level); line-height:1.1; font-variant-numeric:tabular-nums; }
+.yk-stats span { display:block; font-size:var(--fs-meta); line-height:1.3; color:var(--muted); }
+@media (max-width:700px) { .yk-hero { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); } .yk-hero img { border-radius:0; } .yk-hero + .yk-now { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); } }
+@media (min-width:900px) { .yk-hero img { height:340px; } .yk-hero + .yk-now, .yk-now.yk-wide { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:32px; align-items:start; } .yk-hero + .yk-now { padding-left:24px; padding-right:24px; } .yk-now .yk-days-col { padding-top:4px; } }
 """
 
 DANGER = "City river: moving boats, fast water after rain, very cold. The University of York says never go in."
-# The opening photo (also the place's, guides/ouse-york-blue-bridge.toml).
-PHOTO = ('<figure class="yk-photo"><img src="guides/photos/geograph-1790742.jpg" width="640" height="480" '
-         'alt="The blue footbridge over the mouth of the River Foss, seen across the water of the Ouse">'
-         '<figcaption>Photo from 3 April 2010 · David Dixon · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>'
-         ' · <a href="https://www.geograph.org.uk/photo/1790742">Geograph</a></figcaption></figure>')
-
-
 def cards(slug: str, gauges: tuple | None = None) -> str:
     out = []
     for station, measure, rloi, name, where in gauges or GAUGES[slug]:
@@ -110,25 +109,34 @@ def _script() -> str:
     return f'<p class="yk-credit">{CREDIT}</p><script src="{JS}" defer></script>'
 
 
-def now_box(days_html: str = "", links: str = "") -> str:
-    """The river at York in pictures: the script draws the gauge, its direction and the strip from upstream. The days
-    at Blue Bridge (`days_html`) are written by the build."""
+# The opening photo (also the place's, guides/ouse-york-blue-bridge.toml).
+PHOTO = ('<figure class="yk-hero"><img src="guides/photos/geograph-7084957.jpg" width="640" height="427" '
+         'alt="The River Foss joining the Ouse under the blue footbridge, with houses behind">'
+         '<figcaption>Jan 2022 · <a href="https://www.geograph.org.uk/photo/7084957">DS Pugh</a> · '
+         '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>')
+
+
+def now_box(days_html: str = "", button: str = "", links: str = "", title: str = "") -> str:
+    """The river at York: the answer, then the level as a filled curve of five days, both drawn by the script, then
+    the days at Blue Bridge (`days_html`), written by the build. On a wide screen the days sit beside the level."""
     station, measure, rloi = CITY[:3]
     days = (f'<h2>Sewage spill risk at Blue Bridge</h2>{days_html}<p class="yk-note">A forecast about sewage, not a safety check.</p>'
             if days_html else "")
+    heading = f"<h1>{html.escape(title)}</h1>" if title else ""
     return (f'<div class="yk-now" data-station="{station}" data-measure="{measure}" data-flood="{FLOOD_FROM_M}" '
-            f'data-up-station="{UPSTREAM[0]}" data-up-measure="{UPSTREAM[1]}">'
-            f'<p class="yk-head"><span class="yk-word">Reading the river…</span><span class="yk-move"></span></p>'
-            f'<p class="yk-note yk-when"></p><div class="yk-scale" role="img" hidden></div><p class="yk-warn"></p>'
-            f'<div class="yk-strip" hidden></div>{days}'
-            f'<p class="yk-note"><strong>{DANGER}</strong></p>'
+            f'data-up-station="{UPSTREAM[0]}" data-up-measure="{UPSTREAM[1]}"><div>'
+            f'{heading}<p class="yk-word">Reading the river…</p><p class="yk-warn"></p>'
+            f'<div class="yk-card" hidden><p class="yk-fig"></p><p class="yk-note yk-when"></p>'
+            f'<div class="yk-chart" role="img"></div><p class="yk-note yk-up"></p></div></div>'
+            f'<div class="yk-days-col">{days}<p class="yk-danger">{DANGER}</p>{button}'
             f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a>{links}</div>'
             f'<details><summary>How we know this</summary>'
-            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
+            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. '
+            f'As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
             f'The Agency says low-lying land can flood from {FLOOD_FROM_M:.2f} m. We forecast no level here.</p>'
             f'<p>Upstream: over 1 to 31 December 2026 the Ure at Boroughbridge moved about six hours before York. One month is little evidence.</p>'
             f'<p>Sewage risk: our spill forecast. It does not test the water or count farm runoff, and we cannot say when spill water will have passed.</p>'
-            f'</details></div>')
+            f'</details></div></div>')
 
 
 def tiles(days: list[dict], day_bar, day_word) -> str:
@@ -148,17 +156,23 @@ def tiles(days: list[dict], day_bar, day_word) -> str:
 
 
 def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=None) -> str:
-    """What the Ouse's and the Foss's own pages add for York. The Ouse's opens with the photo and the river in
-    pictures; the Foss's has its gauge's card."""
+    """What the Ouse's and the Foss's own pages add for York. The Ouse's opens with the photo and the river; the
+    Foss's has its gauge's card."""
     if slug not in GAUGES:
         return ""
     link = f'<a href="{PATH}/">York: both rivers</a>'
     if slug == OUSE:
         row = tiles(place.get("days", []), day_bar, day_word) if place else ""
-        spot = f'<a href="spot/{SPOT}/">Blue Bridge page</a>' if place else ""
-        return f'<style>{CSS}</style>{PHOTO if place else ""}{now_box(row, spot + link)}{_script()}'
+        button = f'<a class="yk-go" href="spot/{SPOT}/">Blue Bridge forecast</a>' if place else ""
+        return (f'<style>{CSS}</style>{PHOTO if place else ""}'
+                f'{now_box(row, button, link, title="River Ouse at York")}{_script()}')
     return (f'<style>{CSS}</style><section class="rv"><h2>River level at York</h2>{cards(slug)}'
             f'<p>{link}</p>{_script()}</section>')
+
+
+def overflow_stats(figures: list[tuple[str, str]]) -> str:
+    """The Ouse's page's counts in one row, under its river view: [(figure, words)]."""
+    return '<div class="yk-stats">' + "".join(f'<div><b>{html.escape(f)}</b><span>{html.escape(w)}</span></div>' for f, w in figures) + "</div>"
 
 
 def upstream(joins: list, places: list[dict], state) -> dict | None:

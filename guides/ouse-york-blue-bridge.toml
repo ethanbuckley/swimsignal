@@ -26,16 +26,16 @@ source = "https://www.yorkmix.com/ouse-it-or-lose-it-making-a-splash-with-new-yo
 source_name = "YorkMix"
 
 [[photo]]
-file = "geograph-1790742.jpg"
+file = "geograph-7084957.jpg"
 width = 640
-height = 480
+height = 427
 topic = "overview"
-caption = "Blue Bridge over the mouth of the River Foss, seen from across the Ouse, in April 2010."
-credit = "David Dixon"
-taken = 2010-04-03
+caption = "The mouth of the River Foss and Blue Bridge, seen from a boat on the Ouse, in January 2022."
+credit = "DS Pugh"
+taken = 2022-01-30
 status = "historical"
-title = "Blue Bridge"
-source = "https://www.geograph.org.uk/photo/1790742"
+title = "River confluence"
+source = "https://www.geograph.org.uk/photo/7084957"
 source_name = "Geograph"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
-changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."
+changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."

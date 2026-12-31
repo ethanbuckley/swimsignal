@@ -39,9 +39,11 @@ test("the band, the direction and yesterday's level", () => {
   assert.equal(Y.plain(Y.summarise([at(9, 1)], sc, NOW), sc).word, "No recent reading");
 });
 
-test("the scale keeps its marks in order and yesterday's words clear of today's", () => {
-  const sc = { typicalRangeLow: 0.045, typicalRangeHigh: 1.9 };
-  const m = Y.scaleMarks({ value: 1.82 }, sc, 1.8, 2.2, 220);
-  assert.ok(m.lo < m.now && m.now < m.hi && m.hi < m.flood && m.flood < 220);
-  assert.ok(Math.abs(m.now - m.wasWords) >= 40);
+test("the curve leaves room for the flood line and the answer reads as one line", () => {
+  const pts = [{ t: NOW - 30 * H, v: 0.6 }, { t: NOW, v: 1.82 }];
+  const c = Y.shape(pts, 1.9, 2.2, 320, 190);
+  assert.ok(c.y(2.2) > 0 && c.y(2.2) < c.y(1.9) && c.y(1.9) < c.y(1.82) && c.y(0) === 190);
+  assert.equal(c.days.length, 1);
+  assert.equal(Y.headline({ word: "High", moving: "Falling" }), "River high and falling");
+  assert.equal(Y.headline({ word: "No recent reading", moving: null }), "No recent reading");
 });

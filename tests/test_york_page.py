@@ -50,6 +50,7 @@ def test_the_ouses_page_opens_with_the_river_and_keeps_the_warnings_in_view():
     html = york_page.river_section(york_page.OUSE, {"days": [{"day": "Fri", "level": "high"}]}, lambda lv: "#000", str)
     before_tap = html.split("<details>")[0]
     assert york_page.DANGER in before_tap and "not a safety check" in before_tap and "yk-tiles" in before_tap
+    assert html.count("<h1>") == 1
 
 
 def test_blue_bridge_reads_the_same_gauge_as_yorks_pages():
