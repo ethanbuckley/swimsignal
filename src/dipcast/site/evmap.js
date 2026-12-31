@@ -114,7 +114,8 @@ function evmapOverflow(o, c, d, nowMs) {
   } else if (mark === 'unheld') {
     say = 'In a live feed, but this update\'s file does not give its status, so it is not known here.'; at = null;
   } else if (mark === 'spill') say = evmapRunning(x)
-    ? (x.status === 1 ? `Reported discharging ${EVMAP_POLL}${x.latest_event_start ? `, since ${E.evidenceSince(x.latest_event_start)}` : ''}.`
+    ? (x.status === 1 && x.data_state === 'stale' ? `Reported discharging at its company's last update${x.feed_updated_at ? `, ${E.evidenceSince(x.feed_updated_at)}` : ''}. Whether it still is not known.`
+      : x.status === 1 ? `Reported discharging ${EVMAP_POLL}${x.latest_event_start ? `, since ${E.evidenceSince(x.latest_event_start)}` : ''}.`
       : `Reported discharging when ${evmapOwn(co)} feed last answered; it has not answered since.`)
     : `Reported not discharging ${EVMAP_POLL}, after a spill${x.latest_event_end ? ` that ended ${E.evidenceSince(x.latest_event_end)}` : ' lately'}. The model still counts that spill's water here.`;
   else if (mark === 'live') say = `Reported not discharging ${EVMAP_POLL}.${lately}`;

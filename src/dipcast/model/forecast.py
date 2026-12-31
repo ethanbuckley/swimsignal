@@ -955,7 +955,7 @@ def arriving_of(ov: pd.DataFrame, now: pd.Timestamp, now_contrib: pd.Series) -> 
 # the pages read cannot be left out where it is copied: monitored_weight and upstream_weight (levels.js,
 # nowWatched), feeds_on_change (index.html, ageReadings). tests/test_feed_freshness.py checks that every key
 # live_counts gives is here.
-NOW_KEYS = ("discharging_upstream", "recent_upstream", "monitored_upstream", "feed_down_upstream", "feed_down",
+NOW_KEYS = ("discharging_upstream", "old_spills", "recent_upstream", "monitored_upstream", "feed_down_upstream", "feed_down",
             "stale_upstream", "feed_stale", "no_feed_upstream", "quiet_by_feed", "monitored_weight", "upstream_weight",
             "feeds_on_change", "lost_upstream")
 
@@ -984,6 +984,9 @@ def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
     reporting is then stale_upstream + no_feed_upstream + the rest, which are offline (feed_down_upstream
     among them).
 
+    `old_spills` names, by company, the discharging ones whose reading is not current, with when the feed last
+    updated, so the page never says they are spilling now.
+
     A spill running at the last poll before its company's feed failed (transport.running)
     counts as discharging, as a stale feed's discharge does, and not as feed down. A record that has
     stopped updating in a feed that has not (data_states' `record_stale`) is stale like a stale
@@ -999,7 +1002,7 @@ def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
     from dipcast.ingest.live import FEED_DOWN, LIVE, NO_FEED, STALE
     if ov.empty:
         return {"discharging_upstream": 0, "recent_upstream": 0, "monitored_upstream": 0,
-                "feed_down_upstream": 0, "feed_down": [], "stale_upstream": 0, "feed_stale": [],
+                "feed_down_upstream": 0, "feed_down": [], "stale_upstream": 0, "feed_stale": [], "old_spills": [],
                 "no_feed_upstream": 0, "quiet_by_feed": [], "lost_upstream": 0, "monitored_weight": 0.0, "upstream_weight": 0.0}
     ov = with_data_states(ov)
     status, state = ov["status"], ov["data_state"]
@@ -1012,12 +1015,18 @@ def live_counts(ov: pd.DataFrame, now_contrib: pd.Series) -> dict:
     stale = (state == STALE) & ~dis & ~recent
     rec = ov["record_stale"].fillna(False).astype(bool) if "record_stale" in ov else pd.Series(False, index=ov.index)
     w = pd.to_numeric(ov["weight"], errors="coerce").fillna(0.0) if "weight" in ov else pd.Series(0.0, index=ov.index)
+    # Discharging on a reading that is not current: a stale feed's, or the one kept from before a feed stopped answering.
+    old = ov[dis & (state != LIVE)]
+    if "feed_down_since" in old:
+        old = old.assign(feed_updated_at=pd.to_datetime(old["feed_down_since"], utc=True).where(
+            old["status"] == FEED_DOWN, pd.to_datetime(old["feed_updated_at"], utc=True) if "feed_updated_at" in old else pd.NaT))
     quiet_w = w[quiet].groupby(ov.loc[quiet, "company"].fillna("unknown")).sum()
     return {"discharging_upstream": int(dis.sum()), "recent_upstream": int(recent.sum()),
             "lost_upstream": int(lost.sum()), "monitored_upstream": int((dis | recent | quiet).sum()),
             "monitored_weight": round(float(w[dis | recent | quiet].sum()), 4), "upstream_weight": round(float(w.sum()), 4),
             "feed_down_upstream": int(down.sum()), "feed_down": feed_down_summary(ov[down]),
             "stale_upstream": int(stale.sum()),
+            "old_spills": [{k: f[k] for k in ("company", "overflows", "since")} for f in feed_stale_summary(old)],
             "feed_stale": feed_stale_summary(ov[stale & ~rec]) + feed_stale_summary(ov[stale & rec], records=True),
             "no_feed_upstream": int(((state == NO_FEED) & ~(dis | recent | quiet)).sum()),
             "quiet_by_feed": [{"company": f["company"], "overflows": f["overflows"], "updated_at": f["since"],

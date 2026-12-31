@@ -262,6 +262,11 @@ const AnyPoint = (() => {
     const stale = state.map((st, k) => st === 'stale' && !run[k] && !recent[k]);
     const reporting = run.map((x, k) => x || recent[k] || quiet[k]);
     const monitored = counted(reporting), fd = {}, fs = {}, fr = {}, frSince = {};
+    // Discharging on a reading that is not current (forecast.live_counts, old_spills).
+    const old = {}, oldSince = {};
+    rows.forEach((r, k) => { if (!here[k] || !run[k] || state[k] === 'live') return; const c = company[k];
+      const t = status[k] === -3 ? (od.feed_down_since || {})[c] : ownStale[k] ? staleRows[String(r.i)] : staleSince[c];
+      old[c] = (old[c] || 0) + 1; if (t && (!oldSince[c] || Date.parse(t) > Date.parse(oldSince[c]))) oldSince[c] = t; });
     // The weight of the overflows counted here, and of those reporting live (forecast.live_counts), so the page
     // can tell how much of what matters here is watched (levels.js, nowWatched), as on a listed spot's page. Without
     // them a tap on the Dee at Chester, 1 of 18 reporting and the Dŵr Cymru overflows with the weight unwatched,
@@ -279,6 +284,7 @@ const AnyPoint = (() => {
       feed_down_upstream: counted(down),
       feed_down: Object.keys(fd).sort().map(c => ({ company: c, overflows: fd[c], since: (od.feed_down_since || {})[c] ?? null })),
       stale_upstream: counted(stale),
+      old_spills: Object.keys(old).sort().map(c => ({ company: c, overflows: old[c], since: oldSince[c] ?? null })),
       feed_stale: Object.keys(fs).sort().map(c => ({ company: c, overflows: fs[c], since: staleSince[c] ?? null,
           ...(aged.has(c) && !(c in (od.feed_stale_since || {})) ? { aged_here: true } : {}) }))
         .concat(Object.keys(fr).sort().map(c => ({ company: c, overflows: fr[c], since: frSince[c] ?? null, records: true }))) };
