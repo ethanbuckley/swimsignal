@@ -125,6 +125,8 @@ dialog p { color: #2b474e; }
 .figs dd.no { font-weight: 500; color: var(--muted); font-size: 0.9375rem; }
 .figs small { font-size: 0.8125rem; font-weight: 550; }
 .timed .go { height: 184px; }
+/* map names must not show through the heading: the fade ends above it */
+#deck:has(.tile.timed) { background: linear-gradient(#09283b00, #09283b 26px); padding-top: 26px; }
 .t-w.lead { color: var(--brand); font-weight: 700; line-height: 1.25; }
 .tile.leading::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--brand); pointer-events: none; }
 @media (max-height: 700px) { .timed .t-w.lead { display: block; font-size: 0.8125rem; } }

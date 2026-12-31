@@ -149,12 +149,13 @@ function start(d, index, towns) {
     else if (!S.gaps && n) li.append(el('p', '', `${n} more ${n === 1 ? 'has' : 'have'} no figure for a limit you set, so we can't say if ${n === 1 ? 'it fits' : 'they fit'}.`), btn('ghost', 'Show them too', () => { S.gaps = true; S.shown = Math.max(S.shown, res.fit.length + PAGE); cards(false); }));
     if (li.children.length) ul.append(li);
   }
+  // the count in words says what it covers: the places within a distance, not every place in the country that fits
+  const counted = (fit, f) => { if (!d.hours) return { n: fit.length, within: '' }; const far = f.far || 25; return { n: fit.filter(x => x.m <= far).length, within: ` within ${far} miles` }; };
   function head() {
-    const n = res.fit.length, lim = R.active(S.limits), h = $('d-head'), t = el('div'), off = R.offNear(res);
-    t.append(el('h2', '', lim ? n ? `${n} ${n === 1 ? 'place fits' : 'places fit'} your limits` : 'No place fits your limits' : `Nearest to ${S.from.name}`),
+    const lim = R.active(S.limits), { n, within } = counted(res.fit, S.limits), h = $('d-head'), t = el('div'), off = R.offNear(res);
+    t.append(el('h2', '', lim ? n ? `${n} ${n === 1 ? 'place' : 'places'}${within} ${n === 1 ? 'fits' : 'fit'} your limits` : `No place${within} fits your limits` : `Nearest to ${S.from.name}`),
       el('p', '', `${longDay(S.day)}, ${H ? 'daylight hours' : hours(S.day)}. ${lim ? `Nearest to ${S.from.name} first` : S.from.area ? 'Miles are from the middle of the area' : 'In order of distance only'}.`));
-    if (res.leads.length) { const k = res.leads.length, one = k === 1;
-      t.lastElementChild.textContent = `${longDay(S.day)}. ${one ? '' : `The first ${k === 2 ? 'two' : 'three'} differ. `}Then by distance. A match is not a safety check.`; }
+    if (res.leads.length) t.lastElementChild.textContent = `${longDay(S.day)}. Highlighted ${res.leads.length === 1 ? 'card' : 'cards'} first, then nearest first. A match is not a safety check.`;
     else if (d.hours && n) t.lastElementChild.textContent += ' None near has a low or moderate risk and no warning.';
     h.replaceChildren(t, btn('ghost', 'Change start', () => { S.from = null; store.set('from', null); run(true); $('ask-h').focus(); }));
     if (off.length) t.append(btn('apart', `${off.length} left out near here. See why`, () => apart(off)));   // closed, or advised against
@@ -263,8 +264,8 @@ function start(d, index, towns) {
 
   function limits() {
     const f = { ...S.limits }, count = el('p', 'count'); count.setAttribute('role', 'status');
-    const redo = () => { if (!S.from) { count.textContent = ''; return; } const r = R.choose(d, { from: S.from, day: S.day, kind: S.kind, limits: f, hours: (p, day) => swim(p, day, f) }), n = r.fit.length;
-      count.textContent = !R.active(f) ? 'No limits set.' : `${n} ${n === 1 ? 'place fits' : 'places fit'} on ${longDay(S.day)}.${r.gap.length ? ` ${r.gap.length} more ${r.gap.length === 1 ? 'lacks' : 'lack'} a figure.` : ''}`; };
+    const redo = () => { if (!S.from) { count.textContent = ''; return; } const r = R.choose(d, { from: S.from, day: S.day, kind: S.kind, limits: f, hours: (p, day) => swim(p, day, f) }), { n, within } = counted(r.fit, f);
+      count.textContent = !R.active(f) ? 'No limits set.' : `${n} ${n === 1 ? 'place' : 'places'}${within} ${n === 1 ? 'fits' : 'fit'} on ${longDay(S.day)}.${r.gap.length ? ` ${r.gap.length} more ${r.gap.length === 1 ? 'lacks' : 'lack'} a figure.` : ''}`; };
     const one = (name, key, opts) => { const s = el('fieldset'), w = el('div', 'opts'); s.append(el('legend', '', name), w); for (const [v, t] of opts) { const l = el('label'), i = el('input'); i.type = 'radio'; i.name = key; i.checked = f[key] === v; i.addEventListener('change', () => { f[key] = v; redo(); }); l.append(i, el('span', '', t)); w.append(l); } return s; };
     const tick = (key, t, sub) => { const l = el('label', 'tick'), i = el('input'), x = el('span'); i.type = 'checkbox'; i.checked = f[key]; i.addEventListener('change', () => { f[key] = i.checked; redo(); }); x.append(el('b', '', t), el('small', '', sub)); l.append(i, x); return l; };
     const keep = () => { S.limits = f; store.set('limits', f); $('more').close(); run(true); }, foot = el('div', 'acts'); foot.append(btn('main', 'Show places', keep), btn('ghost', 'Clear all', () => { Object.assign(f, NONE); keep(); }));
