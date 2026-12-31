@@ -1000,6 +1000,59 @@ function findWaters(waters, q, max = 6) {
   return hit.sort((a, b) => (fold(a[0]).startsWith(f) ? 0 : 1) - (fold(b[0]).startsWith(f) ? 0 : 1) || fold(a[0]).localeCompare(fold(b[0])))
     .slice(0, max).map(w => ({ name: w[0], id: w[1], where: waterWhere(w) }));
 }
+// River pages (river/<slug>/) for the search: river/find.json, one row a page, [slug, title, river's name, Welsh name,
+// length in km, storm overflows, points [lat, lon] about every 2 km down the river] (river_pages.find_index). Until
+// 31 December 2026 the search read places and towns only, so a river page with no listed place could not be found by
+// any words, and "York" led to neither the Ouse nor the Foss.
+const RIVER_GENERIC = new Set(['river', 'afon']);
+const RIVER_JOINS = new Set(['the', 'at', 'in', 'near', 'by', 'on', 'of', 'and', 'upon']);
+const RIVER_NEAR_KM = 4, RIVER_NAMED_TOWN_KM = 8;   // a town's rivers; a river said with a town ("Ouse Selby")
+const meaning = s => wordsOf(s).filter(w => !RIVER_JOINS.has(w));
+const RIVER_INDEX = new WeakMap();
+function riverRows(doc) {
+  if (!doc || !Array.isArray(doc.rivers)) return [];
+  let rows = RIVER_INDEX.get(doc);
+  if (!rows) RIVER_INDEX.set(doc, rows = doc.rivers.map(([slug, title, name, welsh, km, overflows, line]) => {
+    const own = meaning(`${name} ${welsh || ''}`);
+    return { slug, title, name, km, overflows, line: line || [], full: [meaning(name).join(' '), meaning(welsh || '').join(' ')].filter(Boolean),
+      own, core: own.filter(w => !RIVER_GENERIC.has(w)), told: meaning((/\(([^)]*)\)\s*$/.exec(title) || [])[1] || '') };
+  }));
+  return rows;
+}
+// The straight-line distance from a point to a river, by its points.
+const riverKm = (r, at) => r.line.reduce((best, p) => Math.min(best, kmBetween(at, { lat: p[0], lon: p[1] })), Infinity);
+// The rivers whose name the words are, best first: the whole name ("River Foss"), then every word a whole word of the
+// name or of what tells two of a name apart ("Ouse York"), then words still being typed ("Wharf"). Where none is,
+// the words that are left over may be a town on the river ("Ouse Selby"), read from data/places.json.
+function riversNamed(doc, q, places = null) {
+  const typed = meaning(q), need = typed.filter(w => !RIVER_GENERIC.has(w));
+  if (!need.length || need.join('').length < 3) return [];
+  const said = typed.join(' ');
+  const rank = (r, words) => {
+    if (r.full.includes(said) || r.core.join(' ') === words.join(' ')) return 0;
+    if (!words.some(w => r.core.some(c => c === w || (w.length >= 3 && c.startsWith(w))))) return null;
+    if (words.every(w => r.own.includes(w) || r.told.includes(w))) return 1;
+    return words.every(w => w.length >= 3 && (r.own.some(c => c.startsWith(w)) || r.told.some(c => c.startsWith(w)))) ? 2 : null;
+  };
+  const order = list => list.sort((a, b) => a.rank - b.rank || b.r.overflows - a.r.overflows || a.r.title.localeCompare(b.r.title)).map(x => x.r);
+  const byName = order(riverRows(doc).map(r => ({ r, rank: rank(r, need) })).filter(x => x.rank !== null));
+  if (byName.length || need.length < 2 || !Array.isArray(places)) return byName;
+  // "Wharfe Ilkley", "Ilkley Wharfe": the town's words at one end, the river's at the other.
+  for (let i = 1; i < need.length; i++) for (const [name, town] of [[need.slice(0, i), need.slice(i)], [need.slice(i), need.slice(0, i)]]) {
+    const at = places.filter(p => meaning(String(p[0]).split(',')[0]).join(' ') === town.join(' ')).map(p => ({ lat: p[1], lon: p[2] }));
+    if (!at.length) continue;
+    const found = order(riverRows(doc).filter(r => name.every(w => r.core.includes(w)) && at.some(a => riverKm(r, a) <= RIVER_NAMED_TOWN_KM)).map(r => ({ r, rank: 1 })));
+    if (found.length) return found;
+  }
+  return [];
+}
+// The rivers that pass a town or a postcode: those through it first, then the longer first, so York's Ouse and Foss
+// come before the becks beside them.
+function riversNear(doc, at, n = 6) {
+  if (!at) return [];
+  return riverRows(doc).map(r => ({ r, km: riverKm(r, at) })).filter(x => x.km <= RIVER_NEAR_KM)
+    .sort((a, b) => (a.km > 1.5) - (b.km > 1.5) || b.r.km - a.r.km || a.r.title.localeCompare(b.r.title)).slice(0, n).map(x => x.r);
+}
 // water/index.json less any water that is a forecast place under its own id, or 'bw-' and it (water_pages.forecast_place):
 // the Scotland trial's Dores, Loch Morlich and Luss Bay (11 December 2026). The map and the search show each as that
 // place, linked, so none is drawn as a ring or listed as a water SwimSignal does not forecast.
@@ -1445,7 +1498,7 @@ function swimCompare(entries, s, nowFig, day) {
 
 const api = { lastSwim, swimCompare, waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, riversNamed, riversNear, riverKm, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,
