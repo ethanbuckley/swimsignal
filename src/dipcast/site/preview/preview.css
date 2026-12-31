@@ -429,6 +429,7 @@ button { font: inherit; color: inherit; }
 .alerts .sec-lede { margin-top: 6px; }
 .alerts-how { max-width: 44em; }
 .consent { margin-top: 8px; font-size: var(--fs-note); }
+.nx-cacts:has(.alerts-offer) { flex-wrap: wrap; } .nx-cacts .alerts-offer { flex-basis: 100%; }
 .consent summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; color: var(--link); }
 .consent p { color: var(--ink); max-width: 44em; }
 .alerts-go { margin-top: 10px; }
@@ -1228,9 +1229,9 @@ button.rd-col:focus-visible { outline: 2px solid var(--focus); outline-offset: 1
 @media print { .sheet-top { display: none; } }
 /* No fold inside a sheet (8 December 2026): app.js opens each one, and its summary is a heading, not a control. */
 @media screen {
-  .sec-body details > summary { list-style: none; pointer-events: none; cursor: default; font-weight: 600; color: var(--ink); }
-  .sec-body details > summary::-webkit-details-marker { display: none; }
-  .sec-body details > summary::after, .sec-body details > summary::before { display: none; }
+  .sec-body details:not(.consent) > summary { list-style: none; pointer-events: none; cursor: default; font-weight: 600; color: var(--ink); }
+  .sec-body details:not(.consent) > summary::-webkit-details-marker { display: none; }
+  .sec-body details:not(.consent) > summary::after, .sec-body details:not(.consent) > summary::before { display: none; }
 }
 /* In the record's sheet, what each figure was tested on and the Lab's exhibits follow the record under a rule. */
 .record .tested { margin: 28px 0 0; }
