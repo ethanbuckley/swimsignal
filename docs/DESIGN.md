@@ -11338,3 +11338,18 @@ a green "low on its own" and "That is lower than usual here." Where the figure t
 - **Saved's best-day line** (**new**). Where none of your spots is low on any day, it says "None of your 2 spots
   is at low risk on any day in the forecast." and names no day. Before, it named the first day as lowest even
   when a later day was moderate and the first was very high.
+
+## Polish pass: no drawing for a missing photo, and smaller faults (31 December 2026)
+
+Ethan asked for a full pass over prose, layout and UI, with screenshots of a York spot showing the drawn fells.
+
+- **A place with no photo has no picture.** This reverses the 21 December premium pass ("the site's drawn fells,
+  said to be a drawing, so the page keeps its shape"). Drawn as large as a photo, the fells read as a view of the
+  place, and Clifton Ings in York is flat. The page now says "No photo of this place yet." under the five days, and
+  the answer takes the whole width. 12 of 146 places had no photo. Home's cards and the list's thumbnails are unchanged.
+- Two warnings in "Danger in the water" have a gap between them, and each source sits under its own.
+- "Choose a lower day or spot" is now "choose a lower-risk day or spot". The meaning is the same.
+- Past 30 overflows upstream, the small river line draws only those discharging: 156 quiet rings ran into one bar.
+- On a phone's satellite map the credit is small light text on a dark ground, not a pale band under the day buttons.
+- water/ (900 names) has a find box, and its nation links run in a row without numbers. Five official names held a
+  backtick for an apostrophe ("Norman`s Bay").

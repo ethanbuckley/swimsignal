@@ -58,6 +58,7 @@ def parse(catalogue, predictions, now, advice_available=True):
             continue
         key = item.get("eubwidNotation", "")
         name = value(item.get("name"))
+        name = name.replace("`", "'") if isinstance(name, str) else name   # "Norman`s Bay" as the Agency has it
         if not ID.fullmatch(key) or not isinstance(name, str) or not name.strip() or key in seen:
             raise ValueError("invalid or duplicate bathing water")
         seen.add(key)

@@ -2771,7 +2771,8 @@ function upstreamSaid(s, day) {
   // one distance, and the two not discharging, drawn after it, hid the filled ring under "1 discharging now".
   const ring = L.items.filter(i => i.kind === 'overflow'), ov = [...ring.filter(o => o.mark !== 'spilling'), ...ring.filter(o => o.mark === 'spilling')];
   const far = Math.max(1, ...ov.map(o => o.km || 0));
-  const dots = `<span class="mini-river" aria-hidden="true">${ov.map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
+  // Past 30, the quiet rings run into one grey bar (156 above York): only the discharging ones are drawn then.
+  const dots = `<span class="mini-river" aria-hidden="true">${ov.filter(o => ov.length <= 30 || o.mark === 'spilling').map(o => `<i class="mr-${o.mark}" style="left:${(92 - (o.km || 0) / far * 90).toFixed(1)}%"></i>`).join('')}<i class="mr-here"></i></span>`;
   return `<span class="fig-k">${L.total === 1 ? 'One monitored storm overflow' : `${L.total} monitored storm overflows`} within ${L.reach} km</span>`
     + `<span class="fig${L.spilling || L.spillingOld ? ' lv-veryhigh' : ''}">${L.spilling ? `${L.spilling} discharging now`
       : L.spillingOld ? `${L.spillingOld} discharging at an old reading` : !L.quiet ? 'No current readings'
@@ -3454,15 +3455,16 @@ function pnPlaceHtml(s) {
   const reviews = pt ? '' : reviewsPart(s, day);
   const inWater = c => /Water|level|cloudiness/i.test(c.k), under = pnConds(s, day, inWater) + pnCondTail(s, day), above = pnConds(s, day, c => !inWater(c));
   const chart = window.RiverChart && !pt ? window.RiverChart.slot(s, day === today(), now()) : '';
-  // No photo of the place: the site's drawn fells, said to be a drawing, so the page keeps its shape and nothing
-  // passes for a photo of somewhere it is not (premium pass, 21 December 2026).
-  const fig = hero ? `<img ${photoSrc(hero, PHOTO_SIZES['w-fig'])} width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">` : '<img class="w-drawn" src="icons/fells-wide.webp" width="3000" height="1200" alt="" decoding="async">';
+  // No photo of the place: one line saying so, and no picture. The drawn fells stood here until 31 December 2026, as
+  // large as a photo: they read as a view of the place (Ethan, on Clifton Ings in York, which is flat). A point picked
+  // on the map, or a list of photos that did not load, gets no line: nobody knows that there is no photo.
+  const fig = hero ? `<img ${photoSrc(hero, PHOTO_SIZES['w-fig'])} width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">` : '';
   const mark = s.error ? 'No forecast' : 'Predicted';
   // The nearest things drawn, where there are two or more: a tile the list has a row for is then a sheet that row opens.
   const around = pt ? '' : aroundHtml(s), arTile = (html, k, said) => around.includes(`data-to="${k}"`) ? nxSheetOf(html, k) : foldSec(html, k, said);
   return `${nxBar()}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}${s.error ? ' no-cast' : ''}">
     <div class="w-stage${o || s.danger_note ? ' has-off' : ''}">
-      <figure class="w-fig">${fig}${hero ? `<button type="button" class="w-more" data-do="photo" aria-label="See the whole photo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5"/></svg></button>` : ''}<figcaption>${hero ? credit(hero) : pt || !Object.keys(HERO).length ? 'A drawing, not this place.' : 'No photo of this place yet. A drawing, not this place.'}</figcaption></figure>
+      ${hero ? `<figure class="w-fig">${fig}<button type="button" class="w-more" data-do="photo" aria-label="See the whole photo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5"/></svg></button><figcaption>${credit(hero)}</figcaption></figure>` : pt || !Object.keys(HERO).length ? '' : '<p class="w-fig w-nofig">No photo of this place yet.</p>'}
       <div class="w-bar">${tools}${actions}</div>
       <div class="w-head"><h1 id="title" tabindex="-1"${s.name.length > 22 ? ` class="long${s.name.length > 34 ? ' longer' : ''}"` : ''}>${esc(s.name)}</h1><p class="kind">${esc(kindLine(s))}</p><p class="meta" id="tool-said" role="status"></p></div>
       ${officialHtml(o, s.danger_note)}

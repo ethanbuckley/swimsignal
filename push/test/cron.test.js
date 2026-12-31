@@ -124,8 +124,8 @@ test('one spot: the headline, then what to do, as the page says them under the l
   const t = await setup({ state: { generated_at: T1, ranks: { b: 1 } }, users: { ann: ['b'] } });
   const [id, s] = spot('b', 3, 'Bray');
   await t.run(alertsJson(T2, [[id, { ...s, headline: 'Very high risk right now: sewage spills',
-    action: 'Avoid swimming here right now: choose a lower day or spot.' }]]));
-  assert.equal(t.pushes[0].payload.body, 'Very high risk right now: sewage spills. Avoid swimming here right now: choose a lower day or spot.');
+    action: 'Avoid swimming here right now: choose a lower-risk day or spot.' }]]));
+  assert.equal(t.pushes[0].payload.body, 'Very high risk right now: sewage spills. Avoid swimming here right now: choose a lower-risk day or spot.');
   // An alerts.json from before the action: the headline alone, as before.
   const u = await setup({ state: { generated_at: T1, ranks: { b: 1 } }, users: { ann: ['b'] } });
   await u.run(alertsJson(T2, [spot('b', 3, 'Bray')]));
@@ -136,9 +136,9 @@ test('after a spill, one spot\'s alert ends with when it should have cleared (al
   const t = await setup({ state: { generated_at: T1, ranks: { b: 1 } }, users: { ann: ['b'] } });
   const [id, s] = spot('b', 2, 'Bray');
   await t.run(alertsJson(T2, [[id, { ...s, headline: 'High risk right now: recent sewage spills',
-    action: 'Better to choose a lower day or spot. If you do swim, try not to swallow any water.',
+    action: 'Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.',
     clears: 'The spills upstream should have passed and died off by Saturday 22:47.' }]]));
-  assert.equal(t.pushes[0].payload.body, 'High risk right now: recent sewage spills. Better to choose a lower day or spot. '
+  assert.equal(t.pushes[0].payload.body, 'High risk right now: recent sewage spills. Better to choose a lower-risk day or spot. '
     + 'If you do swim, try not to swallow any water. The spills upstream should have passed and died off by Saturday 22:47.');
 });
 

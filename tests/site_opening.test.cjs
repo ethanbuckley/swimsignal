@@ -94,7 +94,7 @@ test('the answer is one block, the five days straight under it, and what to do a
   assert.ok(at('class="t-sent"') < at('id="day-strip"') && at('id="day-strip"') < at('id="answer-after"')
     && at('id="answer-after"') < at('id="day-view"') && at('id="day-view"') < at('class="check"'));
   // What to do is in the card over the five days, so under them only what the level counts (said once).
-  assert.match(answer, /<p class="act-do"><strong>Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot\.<\/strong><\/p>/);
+  assert.match(answer, /<p class="act-do"><strong>Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot\.<\/strong><\/p>/);
   assert.match(tile, /<div class="after" id="answer-after"><p class="scope">This forecast counts sewage from the monitored storm overflows upstream/);
   // A picked day fills both again.
   assert.match(PAGE, /getElementById\('answer-words'\)\.innerHTML = answerWords\(d, DAY\); actPlan\(d\);[^\n]*\n\s+const after = document\.getElementById\('answer-after'\); if \(after\) after\.innerHTML = answerAfter\(d, DAY\);/);
