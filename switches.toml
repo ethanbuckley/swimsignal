@@ -71,6 +71,11 @@ DIPCAST_LAKE_SPACE = "1"
 
 # --- Waiting on a read or a decision before on ------------------------------------------------------------------------
 
+# Today's water at 19 English lakes of 4.5 ha or more with no thermometer (25 listed places), from the forecast weather
+# instead of the air curve, with a likely range. Tested on 24 English lakes not used to fit it
+# (docs/LAKE-TEMPERATURE-WEATHER-2026-12.md). The first build reads about 200 days of weather, about 90 seconds. "1".
+DIPCAST_LAKE_WEATHER = ""
+
 # Regional spill routing at Northumbrian and Wessex. Passed the unseen 2022 backtest at both, leads 1 and 2; the
 # record waits for the live shadow's read on or after 26 Dec 2026 (docs/REGIONAL-ROUTING-2026-11.md, PR #970). "1".
 DIPCAST_REGIONAL_ROUTING = ""

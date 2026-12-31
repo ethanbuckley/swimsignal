@@ -67,7 +67,7 @@ const outflowOf = s => { const w = s.water_temp; return w && w.close && isNum(w.
 // here: a measured temperature is a separate tile on the page.
 function waterOf(s, iso, today) {
   if (iso === today) { const e = s.water_temp_est; if (e && isNum(e.temp_c)) return { v: e.temp_c, said: `${Math.round(e.temp_c)}°`, tag: 'estimate',
-    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, typically within ${e.within_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.${outflowOf(s)}` }; }
+    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, typically within ${e.within_c}\u00a0°C` : ''}${isNum(e.low_c) && isNum(e.high_c) ? `, likely ${e.low_c} to ${e.high_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.${outflowOf(s)}` }; }
   const w = s.water_temp_days, d = w && (w.days || []).find(x => x.date === iso);
   if (d && isNum(d.temp_c)) return { v: d.temp_c, said: `${Math.round(d.temp_c)}°`, tag: 'estimate',
     why: `Water about ${Math.round(d.temp_c)} °C${isNum(w.give_or_take_c) ? `, give or take ${w.give_or_take_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.` };

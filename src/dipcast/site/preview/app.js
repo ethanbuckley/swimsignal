@@ -3261,9 +3261,11 @@ function pnTag(c) {
 }
 // ---- the graphics: each is one real figure, drawn
 // Water: where the estimate sits from 0 to 25 °C, its give or take, and the RNLI's 15 °C cold water line.
-function gTemp(t, within) {
+// range: a weather estimate's likely low and high at a lake (lake_weather.py), drawn in place of give or take `within`.
+function gTemp(t, within, range) {
   const x = v => Math.max(0, Math.min(100, v / 25 * 100)), w = isNum(within) ? within : 0;
-  return `<span class="g g-temp" aria-hidden="true"><span class="g-track">${w ? `<i class="g-range" style="left:${x(t - w)}%;width:${x(t + w) - x(t - w)}%"></i>` : ''}<i class="g-line" style="left:${x(P.COLD_C || 15)}%"></i><i class="g-at" style="left:${x(t)}%"></i></span>
+  const [lo, hi] = range && range.every(isNum) ? range : [t - w, t + w];
+  return `<span class="g g-temp" aria-hidden="true"><span class="g-track">${hi > lo ? `<i class="g-range" style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i>` : ''}<i class="g-line" style="left:${x(P.COLD_C || 15)}%"></i><i class="g-at" style="left:${x(t)}%"></i></span>
     <span class="g-ends"><span>0°</span><span class="g-mid" style="left:${x(P.COLD_C || 15)}%">${P.COLD_C || 15}° cold below</span><span>25°</span></span></span>`;
 }
 // A gauge: the reading against its usual range, on a scale that holds both.
@@ -3292,7 +3294,7 @@ function gRain(s, day) {
 function pnConds(s, day, keep = () => true) {
   const a = P.answer(s, day, DATA, now()), w = skyOf(s, day), isToday = day === today(), list = a.conditions.filter(keep);
   const one = c => { const tag = pnTag(c); let g = '', more = '';
-    if (c.k === 'Water') { const e = estOf(s); if (e && isToday && !/^Measured/.test(c.note || '')) g = gTemp(e.temp_c, e.within_c);
+    if (c.k === 'Water') { const e = estOf(s); if (e && isToday && !/^Measured/.test(c.note || '')) g = gTemp(e.temp_c, e.within_c, [e.low_c, e.high_c]);
       const got = details.get(s.id); more = P.waterDates(got && got.detail && got.detail.water_dates, day, now(), /^Measured/.test(c.note || '') ? null : estOf(s)).map(esc).join('<br>'); }
     else if (/^(River|Lake) level$/.test(c.k) && c.v !== 'No current reading') g = gLevel(s.river_state || {});
     else if (c.k === 'Daylight' && w) g = gDay(w.sunrise, w.sunset, isToday);

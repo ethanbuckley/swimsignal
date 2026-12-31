@@ -2649,10 +2649,11 @@ const weatherRow = (d, iso) => { const w = weatherOn(d, iso); if (!w) return '';
 // from the winter curve tested on past winters (test: 'winter', docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md), or, from a
 // file without it, the summer curve, not yet checked in those months. Each route is worded by what was measured for it and nothing more: no error is said where
 // none was measured. A sensor reading is a measurement, said as one, apart from the estimate. Only today's estimate shows.
-const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'river_air_curve', 'lake_air_curve']);   // *_air_curve: a clicked point (anypoint.js, waterAt)
+const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'river_air_curve', 'lake_air_curve', 'lake_weather']);   // *_air_curve: a clicked point (anypoint.js, waterAt)
 const waterEstOk = (x, kind) => !!x && (kind === 'river' || kind === 'lake') && typeof x.temp_c === 'number' && x.date === today()
   && (WT_ROUTES.has(x.route) || (!x.route && kind === 'river' && typeof x.within_c === 'number'));   // a file from before routes: the river model, rivers only
 const waterEstHow = x => !x.route || x.route === 'river_model' ? `estimated, typically within ${fmt(x.within_c ?? 2, 0)}&nbsp;°C`
+  : x.route === 'lake_weather' ? `provisional estimate; likely ${x.low_c === x.high_c ? `about ${x.low_c}` : `${x.low_c} to ${x.high_c}`}&nbsp;°C`
   : x.test === 'winter' && typeof x.typical_c === 'number' ? `provisional estimate; typically within ${fmt(x.within_c ?? 2, 0)}&nbsp;°C in a test on past winters`
   : x.route.endsWith('_off_season') || typeof x.typical_c !== 'number' ? 'provisional estimate, not yet checked in these months'
   : `provisional estimate; typical error ${fmt(x.typical_c, 1)}&nbsp;°C at ${x.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test`;
@@ -2663,6 +2664,7 @@ const WT_AIR = 'It comes from a weather model\'s air temperature for this area o
 const WT_TAIL = ' It is the water near the surface: it changes through the day and can be warmer or colder where you swim. Not part of the pollution level.';
 function waterEstMore(x) {
   const r = x.route || 'river_model';
+  if (r === 'lake_weather') return `A provisional estimate, not a measurement. It comes from the Met Office's forecast weather at this lake over about the last 200 days (air, damp, sun, wind and cloud), with the lake's size and depth. In a test at 24 English lakes it had not been fitted to, against 758 Environment Agency samples from May 2022 to December 2025, its typical error was 1.1&nbsp;°C and 92 in 100 estimates were within 2&nbsp;°C. About 8 readings in 10 fell inside the likely range.${WT_TAIL}`;
   if (r === 'river_model') return `The estimate is not a measurement. ${WT_AIR}, the size of the river and the height of the land. The model was tested on 3,798 rivers it had not seen, against the Environment Agency's own samples from May to September 2023 to 2025, using archived air: its typical error there was 1.6&nbsp;°C, and 1 time in 10 it was 2.5&nbsp;°C or more out. The forecast air used here was checked against that archive twice and ran 0.25 to 0.5&nbsp;°C cooler; today's forecast itself was not checked.${WT_TAIL}`;
   if (r === 'lake_model' || r === 'lake_curve') return `A provisional estimate, not a measurement. ${WT_AIR}${r === 'lake_model' ? ' and the size of the lake' : ' alone, as for large lakes the fuller model did worse'}. The lake model did not pass its test: against the Environment Agency's samples at 307 lakes it had not seen, May to September 2023 to 2025, its typical error was 1.8&nbsp;°C, too cold early in the season and a little warm in September. For ${r === 'lake_model' ? 'lakes under 1&nbsp;km²' : 'lakes of 1&nbsp;km² or more'} the typical error was ${fmt(x.typical_c, 1)}&nbsp;°C. A deep lake's surface can lag the air by more than a month.${WT_TAIL}`;
   const winter = x.test === 'winter' && typeof x.typical_c === 'number';

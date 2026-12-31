@@ -2367,6 +2367,10 @@
     },
     {
      "doc": "docs/LAKE-TEMPERATURE-OBS-CONTRACT-v1.md"
+    },
+    {
+     "doc": "docs/LAKE-TEMPERATURE-WEATHER-2026-12.md",
+     "quote": "error 1.11 °C against the formula's 1.49 °C"
     }
    ],
    "prs": [
@@ -6629,6 +6633,38 @@
     {
      "label": "The water temperature estimate",
      "href": "methods.html#watertemp"
+    }
+   ]
+  },
+  {
+   "id": "water-temp-lake-weather",
+   "figure": "water-temp-weather",
+   "kinds": [
+    "lake"
+   ],
+   "label": "Lake water temperature estimate from the weather",
+   "basis": "held_out",
+   "tested_on": "24 English lakes it had not been fitted to, 758 Environment Agency samples, May 2022 to December 2025.",
+   "result": "Typically 1.11 °C out, against 1.49 °C for the figure it replaces. It is shown with a likely range.",
+   "not_known": "How far out it is at a given lake on a given day, and how it does run live.",
+   "models": [],
+   "entries": [
+    "lake-temperature"
+   ],
+   "quotes": [
+    {
+     "doc": "docs/LAKE-TEMPERATURE-WEATHER-2026-12.md",
+     "quote": "error 1.11 °C against the formula's 1.49 °C"
+    },
+    {
+     "doc": "docs/LAKE-TEMPERATURE-WEATHER-2026-12.md",
+     "quote": "24 English lakes not used to fit it, 758 samples, May 2022 to December 2025"
+    }
+   ],
+   "links": [
+    {
+     "label": "The test",
+     "href": "https://github.com/ethanbuckley/swimsignal/blob/main/docs/LAKE-TEMPERATURE-WEATHER-2026-12.md"
     }
    ]
   },
