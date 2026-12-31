@@ -5129,6 +5129,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_upstream_explorer(site)   # upstream-explorer/, only with DIPCAST_UPSTREAM_EXPLORER=1
+    write_water_from(site, token, results=results)   # water-from/, only with DIPCAST_WATER_FROM=1
     write_swim_map(site)   # swims/, only with DIPCAST_SWIM_MAP set
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
     write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
@@ -5702,6 +5703,49 @@ def write_upstream_explorer(site: Path, on: bool | None = None) -> int:
     for a, b in files:
         shutil.copyfile(a, b)
     return len(files)
+
+
+# "Where your water comes from" (docs/WATER-FROM-2026-12.md): the land that drains to a place and one past storm,
+# published only with DIPCAST_WATER_FROM=1. Its data is made by hand (scripts/make_water_from.py); the build asks for
+# nothing. No page links to it yet, and it is not in the sitemap.
+WATER_FROM_PAGE = TEMPLATE.parent / "water-from"
+WATER_FROM_DATA = ROOT / "data" / "research" / "water_from"
+
+
+def water_from_on(on: bool | None = None) -> bool:
+    return os.environ.get("DIPCAST_WATER_FROM", "").strip() == "1" if on is None else on
+
+
+def attach_water_from(results: list[dict], on: bool | None = None) -> int:
+    """`water_from` on each place that has a water-from/ page, so its own page links there. Returns how many."""
+    ids = {f.name.removesuffix(".v1.json") for f in WATER_FROM_DATA.glob("*.v1.json")} if water_from_on(on) else set()
+    for r in results:
+        if r["id"] in ids:
+            r["water_from"] = True
+    return sum(r["id"] in ids for r in results)
+
+
+def write_water_from(site: Path, token: str | None = None, on: bool | None = None, results: list[dict] | None = None) -> int:
+    """water-from/ beside the app, or, switched off, no such folder. Returns the number of places."""
+    out = site / "water-from"
+    shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
+    if not water_from_on(on):
+        return 0
+    (out / "data").mkdir(parents=True)
+    for name in ("water.js", "water.css"):
+        shutil.copyfile(WATER_FROM_PAGE / name, out / name)
+    (out / "index.html").write_text(with_counter((WATER_FROM_PAGE / "index.html").read_text(), token))
+    places = sorted(WATER_FROM_DATA.glob("*.v1.json"))
+    by_id = {r["id"]: r for r in results or []}
+    for f in places:
+        doc = json.loads(f.read_text())
+        r = by_id.get(doc["place"]["id"])
+        if r:   # the advice the place's own page carries, as this build has it (water.js, adviceHtml)
+            doc["spot"] = {k: r.get(k) for k in ("classification", "official", "local_advice")}
+        (out / "data" / f.name).write_text(json.dumps(doc, separators=(",", ":")))
+        picture = f.name.replace(".v1.json", ".webp")
+        shutil.copyfile(f.with_name(picture), out / "data" / picture)
+    return len(places)
 
 
 # The swim map, published only with DIPCAST_SWIM_MAP set (config.SWIM_MAP). It reads and writes the same journal as the
@@ -7924,6 +7968,7 @@ def build(refresh: bool = True) -> dict:
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
+    attach_water_from(results)   # the link from a place to its water-from/ page; off unless DIPCAST_WATER_FROM=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
     # A faulty latest reading is held back before anything below compares it (level_history.trusted).
     from dipcast import level_history
