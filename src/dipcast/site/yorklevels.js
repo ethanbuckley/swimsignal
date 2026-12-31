@@ -43,7 +43,7 @@
     if (s.stale) return { word: "No recent reading", moving: null, was: null };
     const lo = scale && scale.typicalRangeLow, hi = scale && scale.typicalRangeHigh;
     const i = Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? (s.value - lo) / (hi - lo) : null;
-    const band = i === null ? null : i < 0.15 ? "Low" : i < 0.6 ? "Usual" : i <= 1 ? "High" : "Very high";
+    const band = i === null ? null : i < 0.15 ? "Low" : i < 0.6 ? "Usual" : i < 1 ? "High" : "Very high";
     const d = sinceYesterday(s.points);
     return { word: band || s.value.toFixed(2) + " m", moving: direction(s.change), was: d === null ? null : s.value - d };
   }
@@ -148,7 +148,7 @@
     const now = Date.now(), flood = Number(box.dataset.flood);
     const city = read(box.dataset.station, box.dataset.measure, now).then(r => {
       const w = plain(r.s, r.scale);
-      q(".yk-word").textContent = w.word;
+      q(".yk-word").textContent = ["Low", "Usual", "High", "Very high"].includes(w.word) ? "River level: " + w.word.toLowerCase() : w.word;
       arrow(q(".yk-head .yk-move"), w.moving);
       if (r.s) q(".yk-when").textContent = "Ouse at the Viking Recorder, " + clock(r.s.at);
       if (r.s && !r.s.stale && Number.isFinite(r.scale && r.scale.typicalRangeHigh)) draw(q(".yk-scale"), r.s, r.scale, w.was, flood);

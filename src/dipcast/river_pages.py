@@ -1015,6 +1015,11 @@ def short_label(s: str, n: int = 40) -> str:
 UNKNOWN_END = "Where it flows next is not in the map data"
 
 
+# A downstream channel the map names for a place rather than a river. The Ouse and the Trent meet at Trent Falls and
+# become the Humber, so "joins the Trent Falls" is wrong.
+MOUTH_SAID = {"Trent Falls": "Trent at Trent Falls"}
+
+
 def end_said(stem: Stem) -> str:
     if stem.end_kind == "unknown":
         return UNKNOWN_END
@@ -1022,7 +1027,7 @@ def end_said(stem: Stem) -> str:
         return "Reaches the sea"
     if not stem.into:
         return "Below here the map data gives the channel no name"
-    return f"Meets the {stem.into}" if stem.end_kind == "meets" else f"Then {stem.into}"
+    return f"Meets the {MOUTH_SAID.get(stem.into, stem.into)}" if stem.end_kind == "meets" else f"Then {stem.into}"
 
 
 PLACE_CHAR_W = 7.0   # a place name's width per character, in drawing units (Figtree 700 at 15 px measures about 6.7)
@@ -1209,7 +1214,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     end = end_said(stem)
     # "49 km long, joins the River Mersey": until 20 December 2026 "49 km from the top to the River Mersey", which read
     # as a distance to somewhere rather than the river's length.
-    into = (f", joins the {e(stem.into)}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
+    into = (f", joins the {e(MOUTH_SAID.get(stem.into, stem.into))}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
             else f", then {e(stem.into)}" if stem.into else "")
     tiles = [
         ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
@@ -1584,7 +1589,7 @@ def structured_data(stem: Stem, url: str, now: pd.Timestamp, root: str, title: s
     and no count: nothing a reader could take for a measurement of the water."""
     place = {"@type": "RiverBodyOfWater", "@id": f"{url}#place", "name": stem.name, "url": url,
              "description": f"A river in the OS Open Rivers network, {km_said(stem.length_km)} from its top"
-                            + (f" to the {stem.into}." if stem.end_kind == "meets" and stem.into else "."),
+                            + (f" to the {MOUTH_SAID.get(stem.into, stem.into)}." if stem.end_kind == "meets" and stem.into else "."),
              "containedInPlace": {"@type": "Country", "name": "United Kingdom"}}
     if stem.welsh:
         place["alternateName"] = stem.welsh

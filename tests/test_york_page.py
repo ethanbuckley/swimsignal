@@ -41,8 +41,9 @@ def test_the_blue_bridge_days_are_shown_and_their_absence_is_said():
 def test_only_the_lowest_days_are_marked_and_none_when_all_are_alike():
     days = [{"day": "Fri", "level": "very high"}, {"day": "Sat", "level": "high"}, {"day": "Sun", "level": "high"}]
     row = york_page.tiles(days, lambda lv: "#000", str)
-    assert row.count("Lowest") == 2 and row.count('class="vh"') == 1
-    assert "Lowest" not in york_page.tiles(days[1:], lambda lv: "#000", str)
+    assert "Lowest" not in row and row.count('class="vh"') == 1   # no day below high: none is picked out
+    low = days + [{"day": "Mon", "level": "moderate"}]
+    assert york_page.tiles(low, lambda lv: "#000", str).count("Lowest") == 1
 
 
 def test_the_ouses_page_opens_with_the_river_and_keeps_the_warnings_in_view():

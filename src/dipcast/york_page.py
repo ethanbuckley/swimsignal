@@ -51,7 +51,7 @@ main.doc .yk-now p { margin:0; }
 .yk-photo figcaption, main.doc .yk-now .yk-note { font-size:var(--fs-note); line-height:1.4; color:var(--muted); margin-top:4px; }
 main.doc .yk-now .yk-note strong { color:var(--ink); }
 .yk-head { display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px; }
-.yk-word { font-size:36px; font-weight:700; line-height:1.15; }
+.yk-word { font-size:30px; font-weight:700; line-height:1.15; }
 .yk-move { display:inline-flex; align-items:center; gap:4px; font-size:22px; font-weight:600; }
 .yk-move svg { width:1em; height:1em; flex:none; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 .yk-scale { position:relative; height:220px; margin:20px 0 16px; font-size:var(--fs-note); line-height:1.2; font-variant-numeric:tabular-nums; }
@@ -124,7 +124,7 @@ def now_box(days_html: str = "", links: str = "") -> str:
             f'<p class="yk-note"><strong>{DANGER}</strong></p>'
             f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a>{links}</div>'
             f'<details><summary>How we know this</summary>'
-            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. '
+            f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
             f'The Agency says low-lying land can flood from {FLOOD_FROM_M:.2f} m. We forecast no level here.</p>'
             f'<p>Upstream: over 1 to 31 December 2026 the Ure at Boroughbridge moved about six hours before York. One month is little evidence.</p>'
             f'<p>Sewage risk: our spill forecast. It does not test the water or count farm runoff, and we cannot say when spill water will have passed.</p>'
@@ -132,9 +132,10 @@ def now_box(days_html: str = "", links: str = "") -> str:
 
 
 def tiles(days: list[dict], day_bar, day_word) -> str:
-    """The five days as one row. The lowest of them are outlined and labelled, unless all are the same."""
+    """The five days as one row. The lowest of them are outlined and labelled, where a day is below high and not all are alike."""
     known = [ORDER.index(d["level"]) for d in days if d["level"] in ORDER]
-    best = min(known) if known and len(set(known)) > 1 else None
+    # Only a day below high is picked out: an outline on a high day reads as advice to swim then.
+    best = min(known) if known and len(set(known)) > 1 and min(known) < ORDER.index("high") else None
     out = []
     for d in days:
         low = best is not None and d["level"] in ORDER and ORDER.index(d["level"]) == best
