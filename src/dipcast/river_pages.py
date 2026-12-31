@@ -2083,7 +2083,6 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
                          places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
                          spills_in_window=sum(len(window_spills(j, now)) for j in joins if live_state(j) in ("discharging", "recent")),
                          water=[w for w in water if w["from_km"] is not None or w["eta_h"] is not None],
-                         **({"york": york_page.upstream(joins, places, live_state)} if stem.slug == york_page.OUSE else {}),
                          along=None if along is None else {lv: round(sum(s["to_km"] - s["from_km"] for s in stretches(along, 0) if s["key"][0] == lv), 1)
                                                            for lv in {r["days"][0] for r in along if r["days"]}}))
     t3 = time.perf_counter()
@@ -2093,10 +2092,7 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
     (out / FOLDER / "index.html").write_text(wrap(index_page(rows, now, foot), f"{FOLDER}/"))
     import shutil
     shutil.copy(PLAY_JS, out / PLAY_JS.name)   # the time control, beside page.css (a page's base is the site's root)
-    if york_page.SPOT in levels:   # york/, the Ouse and the Foss on one page, and its level cards' script
-        (out / york_page.PATH).mkdir(parents=True, exist_ok=True)
-        (out / york_page.PATH / "index.html").write_text(wrap(york_page.page(
-            rows, levels[york_page.SPOT], now, foot, BRAND_SVG, day_bar, day_word), f"{york_page.PATH}/"))
+    if any(r["slug"] in york_page.GAUGES for r in rows):   # the script that reads York's gauges, on the Ouse's and Foss's pages
         shutil.copy(Path(__file__).with_name("site") / york_page.JS, out / york_page.JS)
     return rows
 

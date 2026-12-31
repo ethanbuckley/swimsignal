@@ -1,4 +1,4 @@
-// York's river level cards (york/ and the Ouse's and Foss's pages): each gauge's last two days, read from the
+// York's river level cards (the Ouse's and Foss's pages): each gauge's last two days, read from the
 // Environment Agency by the visitor's browser. summarise() is pure and tested in tests/site_yorklevels.test.cjs.
 (function (root) {
   "use strict";

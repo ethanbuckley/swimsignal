@@ -1992,7 +1992,7 @@ def lake_gauge(r: dict, state: dict | None) -> dict | None:
 # A place whose level is read from a gauge other than the closest on its river: the point the gauge is looked for from.
 # Blue Bridge's closest is the Foss Barrier's Ouse side, a metre-above-sea gauge whose usual range is wide enough to
 # call 31 December 2026's water usual while the city's own gauge, the Viking Recorder 1 km up (the point here), had it
-# near the top of its range. york/ and the Ouse's page read the Viking Recorder, so the place does too.
+# near the top of its range. the Ouse's page reads the Viking Recorder, so the place does too.
 GAUGE_FROM = {"ouse-york-blue-bridge": (53.95900, -1.08600)}
 
 
@@ -4708,7 +4708,7 @@ def robots(root: str) -> str:
 
 def sitemap(root: str, spot_ids: list[str], day: str, extra: list[str] | None = None, overflow_ids: list[str] | None = None,
             water_ids: list[str] | None = None, river_ids: list[str] | None = None) -> str:
-    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []] + ([f"{root}york/"] if "river-ouse-york" in (river_ids or []) else [])
+    urls = [root, f"{root}plan/", f"{root}about.html", f"{root}verification.html", f"{root}methods.html", f"{root}testing.html", f"{root}coverage.html", f"{root}data.html", f"{root}organisers.html", f"{root}widget.html", f"{root}sites.html", f"{root}record.html", f"{root}clubs.html", f"{root}quality.html", f"{root}spots.html", f"{root}research.html", f"{root}lakes.html", f"{root}lake-temperatures.html", f"{root}durations.html", f"{root}samples.html", f"{root}waterhead.html", f"{root}wessex-river-samples.html", f"{root}sampling-planner.html", f"{root}partners.html", f"{root}models.html"] +[f"{root}{x}" for x in extra or []] + [f"{root}spot/{i}/" for i in spot_ids] + [f"{root}spot/{i}/profile/" for i in spot_ids] + [f"{root}overflow/{i}/" for i in overflow_ids or []] + [f"{root}water/{i}/" for i in water_ids or []] + ([f"{root}river/"] if river_ids else []) + [f"{root}river/{i}/" for i in river_ids or []]
     body = "".join(f"<url><loc>{escape(u)}</loc><lastmod>{day}</lastmod></url>" for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n'
 

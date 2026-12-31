@@ -1,16 +1,10 @@
-"""York's own page, york/: the two rivers in one place (31 December 2026). Levels now and how they have moved, read by
-the visitor's browser from the Environment Agency (site/yorklevels.js), the Blue Bridge place's days, what the companies'
-feeds report upstream of it, and what none of this can say. Written with the river pages from what they already hold, so
-it makes no request. The two rivers' own pages carry the same level cards (river_section)."""
+"""York on the river pages (31 December 2026). The Ouse's page opens with the river: a plain sentence, the level as a
+curve, both drawn by the visitor's browser from the Environment Agency's readings (site/yorklevels.js), and the Blue
+Bridge place's days. The Foss's page carries its gauge's card. Written with the river pages, so it makes no request."""
 from __future__ import annotations
 
 import html
 
-import pandas as pd
-
-from dipcast import config
-
-PATH = "york"
 SPOT = "ouse-york-blue-bridge"
 OUSE, FOSS = "river-ouse-york", "river-foss"
 JS = "yorklevels.js"
@@ -25,7 +19,7 @@ GAUGES = {
     # December 2026, held there by the sluices, so it shows nothing of the river.
     FOSS: (("F2470", "F2470-level-stage-i-15_min-m", "8235", "Huntington", "Upstream of the city"),),
 }
-# The one gauge the plain sentence at the top of york/ is about, and the one upstream it names. Boroughbridge's changes
+# The one gauge the plain sentence at the top of the Ouse's page is about, and the one upstream it names. Boroughbridge's changes
 # led the Viking Recorder's by about six hours over 1 to 31 December 2026 (correlation 0.75 of hourly changes); the
 # Swale at Crakehill and the Nidd at Skip Bridge led it by none, so they are no early sign and are left out.
 CITY = GAUGES[OUSE][1]
@@ -90,13 +84,13 @@ main.doc .yk-now details p { margin:0 0 8px; font-size:var(--fs-note); line-heig
 .yk-stats b { display:block; font-size:var(--fs-level); line-height:1.1; font-variant-numeric:tabular-nums; }
 .yk-stats span { display:block; font-size:var(--fs-meta); line-height:1.3; color:var(--muted); }
 @media (max-width:700px) { .yk-hero { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); } .yk-hero img { border-radius:0; } .yk-hero + .yk-now { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); } }
-@media (min-width:900px) { .yk-hero img { height:340px; } .yk-hero + .yk-now, .yk-now.yk-wide { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:32px; align-items:start; } .yk-hero + .yk-now { padding-left:24px; padding-right:24px; } .yk-now .yk-days-col { padding-top:4px; } }
+@media (min-width:900px) { .yk-hero img { height:340px; } .yk-hero + .yk-now { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:32px; align-items:start; } .yk-hero + .yk-now { padding-left:24px; padding-right:24px; } .yk-now .yk-days-col { padding-top:4px; } }
 """
 
 DANGER = "City river: moving boats, fast water after rain, very cold. The University of York says never go in."
-def cards(slug: str, gauges: tuple | None = None) -> str:
+def cards(slug: str) -> str:
     out = []
-    for station, measure, rloi, name, where in gauges or GAUGES[slug]:
+    for station, measure, rloi, name, where in GAUGES[slug]:
         out.append(f'<article class="yk-g" data-station="{station}" data-measure="{measure}"><h3>{html.escape(name)}</h3>'
                    f'<p class="where">{where}</p><div class="now"><p class="say">Reading the gauge…</p></div>'
                    f'<p class="say"><a href="{EA}{rloi}">Environment Agency gauge page</a></p></article>')
@@ -116,7 +110,7 @@ PHOTO = ('<figure class="yk-hero"><img src="guides/photos/geograph-7084957.jpg" 
          '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>')
 
 
-def now_box(days_html: str = "", button: str = "", links: str = "", title: str = "") -> str:
+def now_box(days_html: str = "", button: str = "", title: str = "") -> str:
     """The river at York: the answer, then the level as a filled curve of five days, both drawn by the script, then
     the days at Blue Bridge (`days_html`), written by the build. On a wide screen the days sit beside the level."""
     station, measure, rloi = CITY[:3]
@@ -129,7 +123,7 @@ def now_box(days_html: str = "", button: str = "", links: str = "", title: str =
             f'<div class="yk-card" hidden><p class="yk-fig"></p><p class="yk-note yk-when"></p>'
             f'<div class="yk-chart" role="img"></div><p class="yk-note yk-up"></p></div></div>'
             f'<div class="yk-days-col">{days}<p class="yk-danger">{DANGER}</p>{button}'
-            f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a>{links}</div>'
+            f'<div class="yk-links"><a href="{EA}{rloi}">Agency\'s 36-hour level forecast</a></div>'
             f'<details><summary>How we know this</summary>'
             f'<p>Level: the Environment Agency\'s Viking Recorder gauge, read as you open the page. The usual range is the Agency\'s. '
             f'As on our place pages, "high" means the top two fifths of that range, so the river can be high before it passes the top. '
@@ -160,80 +154,15 @@ def river_section(slug: str, place: dict | None = None, day_bar=None, day_word=N
     Foss's has its gauge's card."""
     if slug not in GAUGES:
         return ""
-    link = f'<a href="{PATH}/">York: both rivers</a>'
     if slug == OUSE:
         row = tiles(place.get("days", []), day_bar, day_word) if place else ""
         button = f'<a class="yk-go" href="spot/{SPOT}/">Blue Bridge forecast</a>' if place else ""
         return (f'<style>{CSS}</style>{PHOTO if place else ""}'
-                f'{now_box(row, button, link, title="River Ouse at York")}{_script()}')
+                f'{now_box(row, button, title="River Ouse at York")}{_script()}')
     return (f'<style>{CSS}</style><section class="rv"><h2>River level at York</h2>{cards(slug)}'
-            f'<p>{link}</p>{_script()}</section>')
+            f'{_script()}</section>')
 
 
 def overflow_stats(figures: list[tuple[str, str]]) -> str:
     """The Ouse's page's counts in one row, under its river view: [(figure, words)]."""
     return '<div class="yk-stats">' + "".join(f'<div><b>{html.escape(f)}</b><span>{html.escape(w)}</span></div>' for f, w in figures) + "</div>"
-
-
-def upstream(joins: list, places: list[dict], state) -> dict | None:
-    """What the Ouse's page knows of the overflows above Blue Bridge (its own and its streams', the Foss among them):
-    {total, discharging, recent}. None when the place is not on the river's line."""
-    km = next((p["km"] for p in places if p["id"] == SPOT), None)
-    if km is None:
-        return None
-    states = [state(j) for j in joins if j.km <= km]
-    return {"total": len(states), "discharging": states.count("discharging"), "recent": states.count("recent")}
-
-
-def page(rows: list[dict], level: dict | None, now: pd.Timestamp, foot: str, brand: str, day_bar, day_word) -> str:
-    """The page's HTML. `rows` are the river pages' rows, `level` the Blue Bridge place's entry in the river pages'
-    levels (its days, and an official notice where there is one)."""
-    e = html.escape
-    by = {r["slug"]: r for r in rows}
-    as_of = now.tz_convert("Europe/London").strftime("%H:%M on %A %-d %B")
-    place = ""
-    if level:
-        row = tiles(level.get("days", []), day_bar, day_word)
-        notice = f'<p><strong>{e(level["official"])}</strong></p>' if level.get("official") else ""
-        shown = (f'{row}<p class="yk-note">A forecast about sewage, not a safety check.</p>' if row
-                 else "<p>No forecast for this place at this update.</p>")
-        place = (f'<section class="rv yk-now"><h2>Sewage spill risk at Blue Bridge</h2>{notice}{shown}'
-                 f'<p><a href="spot/{SPOT}/">The full forecast and what is known about swimming here</a></p></section>')
-    up = (by.get(OUSE) or {}).get("york")
-    spills = ""
-    if up:
-        spills = (f'<p>Of {up["total"]} monitored storm overflows upstream of Blue Bridge, on the Ouse and the rivers and streams that feed it, '
-                  f'<strong>{up["discharging"]}</strong> {"was" if up["discharging"] == 1 else "were"} discharging at this update and '
-                  f'<strong>{up["recent"]}</strong> more spilled in the last 48 hours.</p>')
-    links = "".join(f'<p><a href="river/{sl}/">Overflows along the {NAMES[sl]}</a></p>' for sl in (OUSE, FOSS) if sl in by)
-    rivers = (f'<section class="rv"><h2>The gauges</h2>{cards(OUSE, (CITY,) + GAUGES[FOSS])}'
-              f'<p class="yk-credit">The Foss card is upstream at Huntington, because sluices hold the lower Foss nearly level.</p></section>')
-    why = ('<section class="rv"><h2>Why the river can rise on a dry day</h2>'
-           '<p>The Ouse carries rain that fell upstream, on the Yorkshire Dales. York can be dry while the river comes up.</p></section>')
-    return f"""<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<base href="../"><title>York rivers: Ouse and Foss levels and sewage spills · SwimSignal</title>
-<meta name="description" content="The River Ouse and River Foss in York: level now and how it has moved, reported sewage spills, and the forecast at Blue Bridge.">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="page.css"><link rel="stylesheet" href="preview/marks.css">
-<style>{CSS}</style></head>
-<body class="wide"><header class="top"><a class="brand" href="./">{brand}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
-<main class="doc wide">
-<div class="opening"><div><h1>York's rivers</h1>
-<p class="dateline">River Ouse and River Foss · spills updated {e(as_of)} · river level read as you open the page</p></div></div>
-{now_box()}{place}{why}
-<section class="rv"><h2>Reported spills</h2>{spills or "<p>No count at this update.</p>"}
-<p class="small">From the water companies' live feeds. A spill at a monitor that is offline does not show.</p>{links}</section>
-{rivers}
-<section class="rv"><h2>What we don't know</h2>
-<ul><li>Whether the water is safe to enter today.</li>
-<li>How much bacteria is in it now. <a href="https://www.yahoo.com/news/world/articles/campaigners-river-bacteria-levels-too-131532728.html">BBC News reported on 26 October 2026</a> that 21 weekly samples at Blue Bridge by the group Ouse It or Lose It averaged 1,379 E. coli per 100 ml. We have not seen the results or how they were tested.</li>
-<li>What comes off farmland and streets, which the spill forecast does not count.</li>
-<li>Where it is permitted to get in. We found no owner's statement.</li></ul></section>
-<p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. The forecast at Blue Bridge counts overflows within {config.MAX_UPSTREAM_KM:.0f} km upstream of it.</p>
-{_script()}
-</main>
-{foot}
-<script src="preview/marks.js" defer></script>
-</body></html>
-"""
