@@ -132,15 +132,15 @@ function start(d, index, towns) {
   const marked = () => document.querySelectorAll('.vs').forEach(mark1);
 
   // ---- the cards. A safety notice is on the card itself, in a band of its own, never only behind a tap.
-  function tile({ p, s, m, w }) {
+  function tile({ p, s, m, w, why }) {
     const hours = hoursBlock(p, S.day, w), li = el('li', 'tile'), go = btn('go', null, () => open(p.id)), t = el('div', 't-b'), told = R.warnings(p, S.day); li.dataset.id = p.id;
-    t.append(el('h3', '', p.name), el('p', 't-w', `${kindOf(p)}, ${R.farSaid(m).toLowerCase()} away${hours && s.temp !== null ? `, water ${Math.round(s.temp)} °C` : ''}`), pill(p, s), hours || figures(p, s));
-    if (hours) li.classList.add('timed');
+    t.append(el('h3', '', p.name), el('p', why ? 't-w lead' : 't-w', why ? `${why}, ${R.farSaid(m).toLowerCase()}` : `${kindOf(p)}, ${R.farSaid(m).toLowerCase()} away${hours && s.temp !== null ? `, water ${Math.round(s.temp)} °C` : ''}`), pill(p, s), hours || figures(p, s));
+    if (hours) li.classList.add('timed'); if (why) li.classList.add('leading');
     const foot = el('div', 't-f' + (told.length ? ' told' : '')); if (told.length) foot.append(el('p', '', told[0].short + (told.length > 1 ? `. ${told.length - 1} more to read` : '')));
     go.append(picture(p, 132, 220), t); foot.append(versus(p)); li.append(go, foot); return li;
   }
   function cards(fresh) {
-    const ul = $('tiles'), list = S.gaps ? [...res.fit, ...res.gap] : res.fit, n = res.gap.length;
+    const ul = $('tiles'), first = new Set(res.leads.map(x => x.p.id)), rest = [...res.leads, ...res.fit.filter(x => !first.has(x.p.id))], list = S.gaps ? [...rest, ...res.gap] : rest, n = res.gap.length;
     if (fresh) { ul.replaceChildren(); ul.scrollLeft = 0; ul.scrollTop = 0; }
     const last = ul.querySelector('.more'); if (last) last.remove();
     ul.append(...list.slice(ul.querySelectorAll('.tile').length, S.shown).map(tile));
@@ -153,6 +153,9 @@ function start(d, index, towns) {
     const n = res.fit.length, lim = R.active(S.limits), h = $('d-head'), t = el('div'), off = R.offNear(res);
     t.append(el('h2', '', lim ? n ? `${n} ${n === 1 ? 'place fits' : 'places fit'} your limits` : 'No place fits your limits' : `Nearest to ${S.from.name}`),
       el('p', '', `${longDay(S.day)}, ${H ? 'daylight hours' : hours(S.day)}. ${lim ? `Nearest to ${S.from.name} first` : S.from.area ? 'Miles are from the middle of the area' : 'In order of distance only'}.`));
+    if (res.leads.length) { const k = res.leads.length, one = k === 1;
+      t.lastElementChild.textContent = `${longDay(S.day)}. ${one ? '' : `The first ${k === 2 ? 'two' : 'three'} differ. `}Then by distance. A match is not a safety check.`; }
+    else if (d.hours && n) t.lastElementChild.textContent += ' None near has a low or moderate risk and no warning.';
     h.replaceChildren(t, btn('ghost', 'Change start', () => { S.from = null; store.set('from', null); run(true); $('ask-h').focus(); }));
     if (off.length) t.append(btn('apart', `${off.length} left out near here. See why`, () => apart(off)));   // closed, or advised against
   }
@@ -181,11 +184,12 @@ function start(d, index, towns) {
     if (fresh) { S.shown = PAGE; S.gaps = false; }
     chips(); const from = S.from; $('ask').hidden = !!from; $('d-head').hidden = !from; $('tiles').hidden = !from;
     res = R.choose(d, { from: from || { lat: 54, lon: -2 }, day: S.day, kind: S.kind, limits: S.limits, hours: swim });
+    res.leads = d.hours && from ? R.leads(res.fit, R.timedLimits(S.limits)) : [];
     const state = new Map([...res.fit.map(x => [x.p.id, 'yes']), ...res.gap.map(x => [x.p.id, 'unknown'])]);
     if (from) { head(); cards(fresh); countUse(); }
     if (fresh && !S.open) S.sel = null;
     map.set({ state, kind, day: S.day, sel: S.open || S.sel }); tray(); layout();
-    if (from && move) { quiet = Date.now() + 1600; map.fit([from, ...res.fit.slice(0, 7).map(x => x.p)]); }
+    if (from && move) { quiet = Date.now() + 1600; map.fit([from, ...[...res.leads, ...res.fit.slice(0, 7)].map(x => x.p)]); }
     if (S.open) place(false);
     if (from && res.fit.length && !S.open) ring(true);
     if (!from && fresh && !S.open) map.home();

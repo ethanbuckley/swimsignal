@@ -11256,6 +11256,19 @@ Font sizes and line heights are in rem (16px is 1rem), so a larger text size set
 At the default size nothing changes. Map and drawing labels stay in px. An iPhone's system text size does not reach web
 pages this way; pinch and the page zoom work as before.
 
+## A low E. coli figure at a water rated poor (31 December 2026, new; partly reverses 17 November)
+
+At a river water rated poor, the level is high every day from the rating, but the estimate's own row could still show
+a green "low on its own" and "That is lower than usual here." Where the figure there is in the low or moderate band
+(under 25%) in season:
+
+- The figure stays. No band word, colour or scale beside it (the row, the older tile, the organisers' page, the record).
+- "Lower than usual" and "about usual" are not said. "Higher than usual" stays. This narrows "Higher or lower than
+  usual, at river spots" (17 November 2026) at these waters only.
+- It says instead: "Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on
+  days with estimates like this."
+- The level, the figure, the cut-offs and the frozen cut-points do not change. The winter word is not touched.
+
 ## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
 
 `DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
@@ -11271,3 +11284,8 @@ live Choose page with hours added, not a second planner.
 - **Water temperature and distance limits** (**new**). A place with no temperature figure is counted apart.
 - **No "sheltered" limit** (**already decided**, 21 December): the evidence does not support it.
 - **Two counts** (`finder`, `finderback`): first use on a device and use on a later day. No place, no figure.
+- **Up to three places lead the row, each with the one way it differs** (**reversing** "No score and no \"best\"" in part:
+  there is still no score and no place is called best). The reasons are nearest, lower pollution risk, warmer water by the
+  estimate and more hours that fit. A place never leads if its risk is high or very high or not forecast (beaches have no
+  forecast and can lead), or if a notice, a warning, a flood alert or a Poor rating is held for it. Fewer than three lead
+  when fewer differ. The rest follow by distance, and the heading says a match is not a safety check.

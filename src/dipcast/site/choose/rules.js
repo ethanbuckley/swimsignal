@@ -82,6 +82,33 @@ function choose(d, { from, day, kind = 'all', limits = NONE, hours = () => null 
 // The places left out that are about as near as those on show: within the 12th place's distance, and at least 10 miles.
 const offNear = r => { const reach = Math.max(10, (r.fit[Math.min(11, r.fit.length - 1)] || { m: 30 }).m); return r.off.filter(x => x.m <= reach); };
 
+// Up to three places to lead with, each with the one way it differs from those before it. Not a score: nearest, then a
+// lower pollution risk, warmer water by the estimate and more hours that fit, each only where it is true. Looked for among
+// the places that fit, within reach. None leads with a high, very high or unforecast risk (a beach has no forecast and
+// may), or with a notice, a warning, a flood alert or a Poor rating held for it.
+const mayLead = (p, s) => !(p.notice || p.official || p.danger || (p.flood || []).length || poor(p)) && (p.kind === 'sea' || (!!s.level && RANK.indexOf(s.level) < 2));
+function leads(fit, timed) {
+  const reach = Math.max(25, (fit[Math.min(11, fit.length - 1)] || { m: 0 }).m), pool = fit.filter(x => x.m <= reach && mayLead(x.p, x.s));
+  if (!pool.length) return [];
+  const out = [{ ...pool[0], by: 'near', // a beach has no pollution forecast, so its words claim nothing about risk
+    why: pool[0] === fit[0] ? 'Nearest' : pool[0].p.kind === 'sea' ? 'Nearest beach with no warning held' : 'Nearest with no high risk or warning' }];
+  const length = x => timed && x.w && x.w.state === 'window' ? Math.round((x.w.end - x.w.start) / 36e5) : null;
+  // [the measure (higher is better, null is unknown), how much more counts as different, the words]
+  const ways = [
+    [x => x.s.level ? -RANK.indexOf(x.s.level) : null, 1, x => `${LEVELS[x.s.level][0]} pollution risk`],
+    [x => x.s.temp === null ? null : Math.round(x.s.temp), 1, x => `Warmer water, about ${Math.round(x.s.temp)} °C`],
+    [length, 2, x => `${length(x)} hours that fit`],
+  ];
+  for (const [measure, step, say] of ways) {
+    if (out.length > 2) break;
+    const had = out.map(measure).filter(v => v !== null); if (!had.length) continue;   // nothing to differ from
+    const top = Math.max(...had); let best = null;
+    for (const x of pool) { const v = measure(x); if (v !== null && v >= top + step && !out.some(o => o.p === x.p) && (!best || v > measure(best))) best = x; }
+    if (best) out.push({ ...best, by: 'differs', why: say(best) });
+  }
+  return out;
+}
+
 // What must be read before the figures, worst first: { kind, short (for a card), text (in full), by, link }. A place that
 // is not offered on the day has its reason first.
 function warnings(p, day) {
@@ -95,6 +122,6 @@ function warnings(p, day) {
   if (why !== 'closed') for (const s of said) add('terms', s.text.length <= 60 ? s.text : 'Only open to some swimmers, or at set times', s.text, s.source);
   return w;
 }
-const API = { LEVELS, BANDS, REGIONS, NONE, timedLimits, hoursOf, swimHours, inWords, active, poor, ukNow, openDays, turnTo, daySum, leftOut, fits, miles, farSaid, ofKind, choose, offNear, warnings };
+const API = { LEVELS, BANDS, REGIONS, NONE, timedLimits, hoursOf, swimHours, mayLead, leads, inWords, active, poor, ukNow, openDays, turnTo, daySum, leftOut, fits, miles, farSaid, ofKind, choose, offNear, warnings };
 if (typeof module === 'object' && module.exports) module.exports = API; else window.ChooseRules = API;
 })();

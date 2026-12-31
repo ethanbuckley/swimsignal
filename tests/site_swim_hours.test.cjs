@@ -52,3 +52,14 @@ test('the build writes daylight hours still to come, with the waves of their own
   assert.deepStrictEqual([wind[0], rain[0]], [10, 0]);
   assert.deepStrictEqual(waves.slice(0, 5), [null, null, 0.4, 0.9, null]);
 });
+
+test('up to three lead, each differing in one way, and none with a high risk or a warning', () => {
+  const place = (id, m, level, temp, extra = {}) => ({ p: { id, kind: 'lake', ...extra }, s: { level, temp }, m, w: null });
+  const fit = [place('warned', 1, 'low', 20, { danger: {} }), place('high', 2, 'high', 20), place('near', 3, 'moderate', 8), place('same', 4, 'moderate', 8),
+    place('clean', 5, 'low', 8), place('warm', 6, 'moderate', 11), place('unknown', 7, null, 25)];
+  assert.deepStrictEqual(R.leads(fit, false).map(x => [x.p.id, x.why]), [
+    ['near', 'Nearest with no high risk or warning'], ['clean', 'Low pollution risk'], ['warm', 'Warmer water, about 11 °C']]);
+  assert.deepStrictEqual(R.leads(fit.slice(2, 4), false).map(x => x.p.id), ['near']);   // nothing differs: one only
+  assert.deepStrictEqual(R.leads(fit.slice(0, 2), false), []);
+  assert.strictEqual(R.mayLead({ kind: 'sea' }, { level: null }), true);
+});

@@ -125,6 +125,9 @@ dialog p { color: #2b474e; }
 .figs dd.no { font-weight: 500; color: var(--muted); font-size: 0.9375rem; }
 .figs small { font-size: 0.8125rem; font-weight: 550; }
 .timed .go { height: 184px; }
+.t-w.lead { color: var(--brand); font-weight: 700; line-height: 1.25; }
+.tile.leading::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--brand); pointer-events: none; }
+@media (max-height: 700px) { .timed .t-w.lead { display: block; font-size: 0.8125rem; } }
 @media (max-width: 380px) { .timed .go { grid-template-columns: 84px 1fr; } }
 /* a short phone: the card gives up the hour labels so that the heading clears the buttons above */
 @media (max-height: 700px) { .timed .go { height: 156px; } .timed .ends, .timed .t-w { display: none; } .timed .t-b { padding-block: 9px 6px; } .timed .bars { height: 18px; } }
