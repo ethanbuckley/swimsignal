@@ -170,6 +170,16 @@ def body(p: dict, near: dict | None, record: dict | None = None) -> str:
     ])
 
 
+def moved_page(p: dict, root: str = "") -> str:
+    """For a place that has since become a forecast spot ("spot" in its record): its old address opens the spot's page."""
+    to = f'../../spot/{escape(p["spot"], quote=True)}/'
+    canonical = f'<link rel="canonical" href="{escape(root)}spot/{escape(p["spot"], quote=True)}/">\n' if root else ""
+    return ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n'
+            f'{canonical}<meta http-equiv="refresh" content="0; url={to}">\n<title>{escape(p["name"])} · SwimSignal</title>\n'
+            f'<script>location.replace("{to}" + location.hash);</script>\n</head>\n'
+            f'<body><p><a href="{to}">{escape(p["name"])}</a> now has a forecast.</p></body>\n</html>\n')
+
+
 def page(p: dict, mark: str, root: str = "", template: str | None = None, near: dict | None = None,
          records: dict | None = None) -> str:
     path = f'{water_pages.FOLDER}/{p["id"]}/'

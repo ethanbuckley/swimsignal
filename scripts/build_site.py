@@ -7577,6 +7577,13 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     # official waters, with no forecast.
     from dipcast import swim_places, venue_pages
     held, held_places = [], []
+    # A place that has become a forecast spot keeps its address, which opens the spot's page, and is listed only there.
+    with_page = {s["id"] for s in spots or []}
+    moved = [p for p in places or [] if p.get("spot") in with_page]
+    for p in moved:
+        (site / water_pages.FOLDER / p["id"]).mkdir(parents=True, exist_ok=True)
+        (site / water_pages.FOLDER / p["id"] / "index.html").write_text(swim_places.moved_page(p, root))
+    places = [p for p in places or [] if p not in moved]
     for v, pages, kept in [(v, venue_pages, held) for v in venues or []] + [(p, swim_places, held_places) for p in places or []]:
         try:
             near = water_pages.nearby((v["lat"], v["lon"]), v["id"], spots or [], placed)
