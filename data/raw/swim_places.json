@@ -462,47 +462,6 @@
    }
   },
   {
-   "id": "swim-kingsbarns-beach",
-   "name": "Kingsbarns Beach",
-   "kind": "Beach",
-   "town": "Kingsbarns, Fife",
-   "country": "Scotland",
-   "postcode": "KY16 8QD",
-   "lat": 56.30316,
-   "lon": -2.64491,
-   "position": "osm:n11107975499",
-   "url": "https://welcometofife.com/inspire-me-post/five-fife-dookin-spots",
-   "checked": "2026-12-31",
-   "care": null,
-   "tiles": [
-    [
-     "Lifeguards",
-     "Not stated",
-     "Plan as if there are none."
-    ],
-    [
-     "When",
-     "Rising tide",
-     "Float in sandy inlets between flat rocks."
-    ],
-    [
-     "Care",
-     "Dunes",
-     "Keep off the dune plants."
-    ]
-   ],
-   "photo": {
-    "file": "swim-kingsbarns-beach.jpg",
-    "w": 960,
-    "h": 467,
-    "credit": "Colin Kinnear",
-    "licence": "CC BY-SA 2.0",
-    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Shoreline_near_Kingsbarns_-_geograph.org.uk_-_6832089.jpg",
-    "taken": "2021-05-08"
-   }
-  },
-  {
    "id": "swim-brandy-cove",
    "name": "Brandy Cove",
    "kind": "Beach",
