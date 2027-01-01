@@ -1220,12 +1220,13 @@ function daysNearHtml(from, name, day, o = {}) {
   const D = P.daysNear(o.spots || DATA.spots, from, dates(), o.miles || miles);
   if (!D) return '';
   const dayHref = o.dayHref || (d => link({ q: route.q, day: d })), away = p => o.distances === false ? '' : `, ${esc(p.said)}`;
+  // It says what the day is, "Best on Sunday": a bare "Sunday" told a newcomer nothing (Ethan, 1 January 2027).
   // The figure (11 December 2026, review of #888): the day with the most places at low risk, and "more than any other
   // day" only when that is true; days that tie are named after "also". With none at low risk within reach on any day the
   // figure names no day: it says so, then the nearest place at low risk out to FAR_MILES with its day, or that there is none.
   const most = D.days.find(d => d.date === D.most), dayNm = d => P.headDay(d) === 'today' ? 'Today' : P.weekday(d);
   const places = n => `${n} place${n === 1 ? '' : 's'}`, f = D.farther, none = !D.days.some(d => d.n);
-  const fig = most ? `${esc(dayNm(most.date))}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
+  const fig = most ? `${esc(P.headDay(most.date) === 'today' ? 'Best today' : `Best on ${dayNm(most.date)}`)}<small>${most.low} of ${places(most.n)} at low risk, ${D.also.length ? `also ${esc(P.list(D.also.map(dayNm)))}` : 'more than any other day'}</small>`
     : none ? `No daily level<small>at any listed place in reach</small>` : `None at low risk<small>on any of the next ${D.days.length} days</small>`;   // the tile's name above says within how many miles
   const farther = most || D.miles >= D.far ? '' : f ? `<p class="dn-far">Nearest at low risk: <a href="${link({ id: f.place.id, day: f.date })}">${esc(f.place.name)}</a>${away(f.place)}, ${esc(dayWord(f.date))}.</p>`
     : `<p class="dn-far">No listed place within ${D.far} miles is at low risk on any of these days either.</p>`;

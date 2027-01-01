@@ -115,3 +115,10 @@ test('a place with no level at either issue says nothing about today, and shows 
   assert.deepEqual(Y.shown({ ...e, rain: ENTRY.rain }, DOC, true), []);
   assert.equal(Y.shown({ ...e, rain: ENTRY.rain }, DOC, false).length, 1);
 });
+
+test('the foot is said only when something changed', () => {
+  const same = { in_previous: true, today: { was: 'low', now: 'low', was_in: true }, overflows: { was: 0, now: 0, now_reporting: 1, was_reporting: 1, upstream: 1 } };
+  assert.doesNotMatch(Y.html(same, DOC), /one caused the other/);
+  assert.match(Y.html({ ...same, today: { was: 'low', now: 'high', was_in: true } }, DOC), /one caused the other/);
+  assert.match(Y.html({ ...same, overflows: { ...same.overflows, now: 1 } }, DOC), /one caused the other/);
+});
