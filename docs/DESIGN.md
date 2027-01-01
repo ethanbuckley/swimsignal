@@ -11427,9 +11427,9 @@ and a laptop left its right half empty. Code: `water_tiles.bold_top`.
 - **The picture says which hour its marks are for** (**new**), since it now comes before the day's buttons.
 ## A real photo at the top of busy beach pages (31 December 2026)
 
-- **New.** Twelve much-visited beach pages show one photo (`water_photos.py`,
+- **New.** Thirty-five well-known beach pages (twelve at first) show one photo (`water_photos.py`,
   `data/raw/water_photos.json`), with its year, "not today", the photographer and the licence. The satellite picture
-  further down is unchanged. The twelve are a judgement of which beaches are well known, not visit counts.
+  further down is unchanged. The choice is a judgement of which beaches are well known, not visit counts.
 - No photo where the page says advice against bathing or a raised risk (`water_tiles.advised_against`), so
   Scarborough South Bay (rated Poor) has none. A spill monitor's reading does not hide it.
 - A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen. Where the page opens
