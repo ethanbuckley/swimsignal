@@ -4,6 +4,15 @@
 checked = 2026-10-28
 how = "desk"
 
+# The warning below repeats a source already read for the guides; added 1 January 2027.
+[[fact]]
+topic = "entry"
+text = "The park authority's swimming page warns of cold water shock, and of rocks and other hazards under the water that you cannot see. This is its advice for the lakes; it does not single out Wastwater."
+danger = "The park authority warns of cold water and hidden rocks in the lakes."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "Lake Head car park, north of Wastwater (CA20 1EX, grid ref NY182075), is the National Trust's largest in Wasdale; Overbeck is another. Both are pay and display, free for National Trust members."

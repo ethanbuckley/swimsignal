@@ -3,6 +3,15 @@
 checked = 2026-12-13
 how = "desk"
 
+# The warning below repeats a source already read for the guides; added 1 January 2027.
+[[fact]]
+topic = "entry"
+text = "The national park's water safety page says water in lochs can change depth suddenly, sometimes very close to shore, and is very cold even on a hot day. It does not single out this beach."
+danger = "The national park warns that lochs can drop steeply near the shore, and stay very cold."
+status = "confirmed"
+source = "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+source_name = "National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "The council's Luss car park (G83 8PG) has 250 spaces. It is pay and display every day from 9am to 6pm."
