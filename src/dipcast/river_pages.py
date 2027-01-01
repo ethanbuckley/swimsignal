@@ -1296,7 +1296,7 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
         # posted to Facebook lands), and they are where a place can be opened and saved. The page has a <base>, so the
         # address is written in full; the script scrolls without loading again where the address carries a query.
         jump = (f'<p><a class="to-places" href="{FOLDER}/{stem.slug}/#places" onclick="document.getElementById(\'places\')'
-                f'.scrollIntoView();return false">{len(places)} swim place{"" if len(places) == 1 else "s"} on this river '
+                f'.scrollIntoView();return false">{len(places)} place{"" if len(places) == 1 else "s"} on this river '
                 f'<span aria-hidden="true">↓</span></a></p>\n' if places else "")
         opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n{jump}<p>{intro}</p>\n</div></div>\n'
                    f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug, saved=york)}')
