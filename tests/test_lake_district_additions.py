@@ -50,6 +50,11 @@ def _km(a, b, c, d):
                                           + math.cos(math.radians(a)) * math.cos(math.radians(c)) * math.sin(math.radians(d - b) / 2) ** 2))
 
 
+def _warning_only(fact):
+    return (fact["text"].startswith("The park authority's swimming page warns of cold water shock")
+            and "does not single out" in fact["text"] and fact["danger"].startswith("The park authority warns"))
+
+
 @pytest.mark.parametrize("sid, wfd, name, costed, cell, words, topics", LAKES, ids=IDS)
 def test_lake_spot(lakes, sid, wfd, name, costed, cell, words, topics):
     r = next(x for x in _rows() if x["id"] == sid)
@@ -77,7 +82,9 @@ def test_lake_spot(lakes, sid, wfd, name, costed, cell, words, topics):
     assert not [w for w in warnings if sid in w], warnings
     by = {f["topic"]: f for f in found[sid]["facts"]}
     # Besides these, the park authority's rules for boats and boards ("paddle", from its lakes activities guide, 30 Oct 2026).
-    assert set(by) - {"paddle"} == topics and not {"entry", "exit"} & set(by)
+    assert set(by) - {"paddle", "entry"} == topics and "exit" not in by
+    # An entry fact here only warns of the water (1 January 2027): it names no way in.
+    assert "entry" not in by or _warning_only(by["entry"])
     assert "paddle" not in by or by["paddle"]["source_name"] == "Lake District National Park Authority"
     assert by["rules"]["source"] == GUIDE and words in by["rules"]["text"]
     assert all(f["status"] == "confirmed" for f in found[sid]["facts"]) and found[sid]["checked"] == CHECKED.get(sid, "2026-10-28")
@@ -90,7 +97,9 @@ def test_guides_added_for_listed_lakes(sid, topics):
     assert not [w for w in warnings if sid in w], warnings
     by = {f["topic"]: f for f in found[sid]["facts"]}
     # Besides these, the park authority's rules for boats and boards ("paddle", from its lakes activities guide, 30 Oct 2026).
-    assert set(by) - {"paddle"} == topics and not {"entry", "exit"} & set(by)
+    assert set(by) - {"paddle", "entry"} == topics and "exit" not in by
+    # An entry fact here only warns of the water (1 January 2027): it names no way in.
+    assert "entry" not in by or _warning_only(by["entry"])
     assert "paddle" not in by or by["paddle"]["source_name"] == "Lake District National Park Authority"
     assert by["rules"]["source"] == GUIDE and "as allowed" in by["rules"]["text"]
     assert by["parking"]["source"].startswith("https://www.nationaltrust.org.uk/")
