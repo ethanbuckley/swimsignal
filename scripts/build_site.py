@@ -448,16 +448,17 @@ def ask_config() -> dict | None:
 ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
-    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often nineteen '
+    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often twenty-one '
     "things are done on it: a spot's page opened, a day picked on a spot's page, a spot or a beach saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
-    "pressed, a shared link opened, SwimSignal added to a Home Screen where the browser says so, and a place or \"more changes\" pressed under what has changed since you looked, the first time and again on a later day. Your browser works out "
+    "pressed, a shared link opened, SwimSignal added to a Home Screen where the browser says so, a place or \"more changes\" pressed under what has changed since you looked, the first time and again on a later day, Choose where to swim used for "
+    "the first time, and Choose where to swim used again on a later day (at most once a day). Your browser works out "
     "that you came back from the saved places it keeps, and does not send which place or when you last looked. For saved "
     "beaches it keeps the date each was last shown to you, and the date it last counted a return; for what has changed, it keeps "
-    "the date you last pressed one. None of these dates is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
+    "the date you last pressed one; for Choose where to swim, the date you last used it. None of these dates is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
     "Cloudflare Workers, the name of the action and, for the first three, which spot or beach. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
     "so it cannot tell whether two actions came from the same person or the same device. Apart from those dates, nothing "
@@ -468,9 +469,9 @@ ACTIONS_PRIVACY = (
     "bottom of the home page, or if your browser sends Global Privacy Control or Do Not Track.</p>\n")
 # The short version's sentence about analytics, with the page-view counter off and on (NO_COUNTER, WITH_COUNTER).
 ACTIONS_SWAPS = [
-    (NO_COUNTER[1], "There is no third-party tracking. Nineteen actions, such as saving a spot, are counted as daily totals "
+    (NO_COUNTER[1], "There is no third-party tracking. Twenty-one actions, such as saving a spot, are counted as daily totals "
                     "that hold nothing about who did them (see Action counts)."),
-    ("There is no other analytics or tracking.", "Nineteen actions, such as saving a spot, are also counted as daily totals "
+    ("There is no other analytics or tracking.", "Twenty-one actions, such as saving a spot, are also counted as daily totals "
      "that hold nothing about who did them (see Action counts). There is no other analytics or tracking."),
 ]
 
@@ -3654,6 +3655,8 @@ PREVIEW_RULES = ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.j
 CHOOSE_ENV = "DIPCAST_CHOOSE_MAP"
 CHOOSE = TEMPLATE.parent / "choose"
 CHOOSE_FILES = ("choose.css", "rules.js", "map.js", "app.js")
+SWIM_WINDOW_ENV = "DIPCAST_SWIM_WINDOW"   # "1": choose_map.cjs writes choose/hours.json (docs/DESIGN.md, "Swim hours")
+SWIM_WINDOW_RULE = PREVIEW / "swimwindow.js"   # which hours fit a swimmer's limits, used while DIPCAST_SWIM_WINDOW is on
 CHOOSE_TITLE = f"Choose where to swim · {BRAND}"
 CHOOSE_DESCRIPTION = ("Pick an area and a day, set your own limits for wind, waves and rain, and see the nearest rivers, lakes and "
                       "beaches in the UK and Ireland with their forecast.")
@@ -3665,7 +3668,7 @@ def choose_map_on() -> bool:
     return os.environ.get(CHOOSE_ENV, "").strip() == "1"
 
 
-def write_choose_map(site: Path, token: str | None = None, root: str | None = None) -> bool:
+def write_choose_map(site: Path, token: str | None = None, root: str | None = None, actions: str | None = None) -> bool:
     """choose/: the page, its scripts and places.json, which scripts/choose_map.cjs makes in Node from the files this
     build has written, by Plan a swim's rules for places it never suggests. True if written. Off, there is no choose/.
     If the places cannot be made, the address opens the Map page: a map without those rules is never published, and a
@@ -3676,7 +3679,7 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
         return False
     out.mkdir(parents=True)
     try:
-        run = subprocess.run(["node", str(ROOT / "scripts" / "choose_map.cjs"), str(site)], check=True, capture_output=True, text=True, timeout=120)
+        run = subprocess.run(["node", str(ROOT / "scripts" / "choose_map.cjs"), str(site)], check=True, env={**os.environ, SWIM_WINDOW_ENV: os.environ.get(SWIM_WINDOW_ENV, "").strip()}, capture_output=True, text=True, timeout=120)
         log.info("choose/: %s", run.stdout.strip())
     except (OSError, subprocess.SubprocessError) as e:
         announce(f"Choose where to swim not written, so its address opens the Map: {(getattr(e, 'stderr', '') or str(e)).strip()[-300:]}")
@@ -3685,10 +3688,11 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
         (out / "index.html").write_text(moved_page("../?view=map"))
         return False
     page, h = (CHOOSE / "index.html").read_text(), hashlib.sha256()
-    for name in CHOOSE_FILES:
-        shutil.copy(CHOOSE / name, out / name)
-        h.update((CHOOSE / name).read_bytes())
-    for name in CHOOSE_FILES:   # one build's page never runs with another's script
+    sources = {**{name: CHOOSE / name for name in CHOOSE_FILES}, SWIM_WINDOW_RULE.name: SWIM_WINDOW_RULE}
+    for name, source in sources.items():
+        shutil.copy(source, out / name)
+        h.update(source.read_bytes())
+    for name in sources:   # one build's page never runs with another's script
         if f'"choose/{name}"' not in page:
             raise ValueError(f"choose/index.html has lost choose/{name}")
         page = page.replace(f'"choose/{name}"', f'"choose/{name}?v={h.hexdigest()[:8]}"')
@@ -3699,7 +3703,7 @@ def write_choose_map(site: Path, token: str | None = None, root: str | None = No
         raise ValueError("choose/index.html has lost its title, description or noindex mark, which the build rewrites")
     page = page.replace('<meta name="robots" content="noindex">\n', "", 1)
     page = CHOOSE_HEAD.sub(lambda _: page_meta(CHOOSE_TITLE, CHOOSE_DESCRIPTION, f"{root}choose/", root), page, count=1)
-    (out / "index.html").write_text(with_counter(page, token))
+    (out / "index.html").write_text(with_actions(with_counter(page, token), "index.html", actions))
     return True
 
 
@@ -5124,7 +5128,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     from dipcast import water_pages
     venue_ids = [v["id"] for v in [*(venues or []), *(places or [])] if (site / water_pages.FOLDER / v["id"] / "index.html").exists()]
     wildlife_page = write_wildlife_page(site, paged, {"england": coastal, "wales": wales}, water_ids, token, root)
-    chosen = write_choose_map(site, token, root)   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
+    chosen = write_choose_map(site, token, root, actions_url())   # choose/, off unless DIPCAST_CHOOSE_MAP=1: after the place and water pages, whose files it reads
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
     field_guide = write_field_guide(site, token, root)   # field-guide/, off unless DIPCAST_FIELD_GUIDE=1

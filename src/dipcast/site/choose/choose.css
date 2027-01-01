@@ -124,6 +124,41 @@ dialog p { color: #2b474e; }
 .figs dd { margin: 0; font-size: 1.03125rem; font-weight: 680; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
 .figs dd.no { font-weight: 500; color: var(--muted); font-size: 0.9375rem; }
 .figs small { font-size: 0.8125rem; font-weight: 550; }
+.timed { display: flex; flex-direction: column; }
+.timed .go { height: auto; min-height: 184px; flex: 1 0 auto; }
+/* map names must not show through the heading: the fade ends above it */
+#deck:has(.tile.timed) { background: linear-gradient(#09283b00, #09283b 26px); padding-top: 26px; }
+.t-w.lead { color: var(--brand); font-weight: 700; line-height: 1.25; }
+.tile.leading::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--brand); pointer-events: none; }
+@media (max-height: 700px) { .timed .t-w.lead { display: block; font-size: 0.8125rem; } }
+@media (max-width: 380px) { .timed .go { grid-template-columns: 84px 1fr; } }
+/* a short phone: the card gives up the hour labels so that the heading clears the buttons above */
+@media (max-height: 700px) { #deck:has(.tile.timed) { background: linear-gradient(#09283b00, #09283b 10px); padding-top: 8px; } #deck:has(.tile.timed) #d-head { padding-bottom: 4px; } #deck:has(.tile.timed) #d-head h2 { font-size: 0.96875rem; } #deck:has(.tile.timed) #d-head p { font-size: 0.75rem; line-height: 1.3; } #deck:has(.tile.timed) .apart { min-height: 24px; font-size: 0.8125rem; } .timed .t-f { min-height: 40px; padding-block: 3px; } .timed .go { min-height: 156px; } .timed .ends, .timed .t-w { display: none; } .timed .t-b { padding-block: 8px 4px; } .timed .bars { height: 14px; } }
+.window { margin-top: 6px; min-width: 0; }
+.said { font-size: 0.84375rem; line-height: 1.25; color: var(--muted); }
+.said b { color: var(--ink); font-size: 0.96875rem; font-weight: 680; display: block; }
+.bars { display: flex; gap: 2px; height: 24px; margin-top: 5px; }
+.bars > span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; background: var(--mist); border-radius: 3px; overflow: hidden; }
+.bars i { display: block; background: #b4c6c9; border-radius: 3px 3px 0 0; }
+/* not green: green on this page is the Low pollution level, and hours that fit say nothing about pollution */
+.bars span.on { background: #c9e2e5; }
+.bars span.on i { background: #0b434b; }
+.bars span.wet i { border-bottom: 4px solid #4aa3e0; min-height: 6px; }
+.ends { display: flex; justify-content: space-between; font-size: 0.71875rem; color: var(--muted); line-height: 1.3; }
+.strip.large { overflow-x: auto; scrollbar-width: thin; }
+.strip.large .bars { height: 104px; }
+.strip.large .bars > span { min-width: 27px; align-items: stretch; text-align: center; }
+.strip.large b { font-size: 0.8125rem; font-weight: 650; line-height: 1.5; }
+.strip.large small { font-size: 0.6875rem; color: var(--muted); background: var(--paper); line-height: 1.6; white-space: nowrap; }
+.strip.large i { margin: 0 3px; max-height: 60px; }
+.daylist { margin-top: 16px; }
+.daylist li { border-top: 1px solid var(--line); }
+.daylist button { display: block; width: 100%; min-height: 56px; padding: 8px 6px; text-align: left; }
+.daylist button.on { background: var(--mist); box-shadow: inset 3px 0 var(--brand); padding-left: 10px; }
+.daylist .bars { height: 18px; }
+.dl-h { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 8px; font-size: 0.90625rem; }
+.dl-l { display: inline-flex; align-items: center; gap: 5px; }
+.dl-l i { width: 10px; height: 10px; border-radius: 50%; }
 .t-f { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 46px; padding: 6px 9px 6px 12px; }
 .t-f p { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 620; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .t-f.told { background: #fff4dc; color: #4a3200; }

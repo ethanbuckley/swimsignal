@@ -39,6 +39,38 @@ function sums(hourly, days, wave, made) {
   return rows.some(r => r.some(v => v !== null)) ? rows : null;
 }
 
+// The hours behind "swim hours" (choose/hours.json, only while DIPCAST_SWIM_WINDOW is on): for each place and day the
+// daylight hours still to come, as [first hour (hours since 1970), wind km/h, gust km/h, rain mm, wave m]. The page
+// gives them to preview/swimwindow.js, the one rule for which hours fit a swimmer's limits. Daylight and weather come
+// from the place's own hourly file, a beach's waves from the hours on its own page.
+const minutes = c => +c.slice(0, 2) * 60 + +c.slice(3, 5);
+function wavesOn(site, id) {
+  try { const m = /data-co="([^"]*)"/.exec(fs.readFileSync(path.join(site, 'water', id, 'index.html'), 'utf8'));
+    const co = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')); return Array.isArray(co.h) ? co : null; } catch (e) { return null; }
+}
+function hoursOf(doc, days, co, made) {
+  const start = doc && doc.hourly ? Date.parse(doc.start) : NaN; if (!Number.isFinite(start)) return null;
+  const H = doc.hourly, light = new Map((doc.light || []).map(x => [x.date, x])), by = {};
+  const num = (v, n) => typeof v === 'number' ? round(v, n) : null;
+  for (let i = 0; i < doc.hours; i++) {
+    const t = start + i * 36e5, u = ukTime(t), sun = light.get(u.day);
+    if (!days.includes(u.day) || !sun || !sun.sunrise || !sun.sunset || t + 36e5 <= made) continue;
+    if (u.hour * 60 < minutes(sun.sunrise) || u.hour * 60 + 60 > minutes(sun.sunset)) continue;
+    const k = co ? Math.round((t / 1000 - co.start) / 3600) : -1, at = name => (H[name] || [])[i];
+    const row = by[u.day] || (by[u.day] = [t / 36e5, [], [], [], []]);
+    row[1].push(num(at('wind'), 0)); row[2].push(num(at('gust'), 0)); row[3].push(num(at('rain'), 1)); row[4].push(co && k >= 0 && k < co.h.length ? num(co.h[k], 1) : null);
+  }
+  return Object.keys(by).length ? by : null;
+}
+function hoursData(site, data) {
+  const made = Date.parse(data.made), places = {};
+  for (const p of data.places) {
+    let doc; try { doc = JSON.parse(fs.readFileSync(path.join(site, p.listed ? `data/hourly/${p.id}.json` : `water/hours/${p.id}.json`), 'utf8')); } catch (e) { continue; }
+    const got = hoursOf(doc, data.days, p.kind === 'sea' ? wavesOn(site, p.id) : null, made); if (got) places[p.id] = got;
+  }
+  return { schema: 'swimsignal-choose-hours/v1', made: data.made, places };
+}
+
 function chooseData(site, rules = {}) {
   const L = rules.levels || require(path.join(SRC, 'levels.js')), E = rules.eatoday || require(path.join(SRC, 'eatoday.js')), P = rules.plan || require(path.join(SRC, 'plan.js'));
   for (const f of ['planAdvised', 'planClosed']) if (typeof P[f] !== 'function') throw new Error(`plan.js has no ${f}, so places not to offer cannot be told`);
@@ -111,8 +143,11 @@ function chooseData(site, rules = {}) {
 if (require.main === module) {
   const site = process.argv[2], d = chooseData(site), n = f => d.places.filter(f).length;
   fs.mkdirSync(path.join(site, 'choose'), { recursive: true });
+  let timed = 0;
+  if (process.env.DIPCAST_SWIM_WINDOW === '1') { const h = hoursData(site, d); timed = Object.keys(h.places).length;
+    if (timed) { fs.writeFileSync(path.join(site, 'choose', 'hours.json'), JSON.stringify(h)); d.hours = 1; } }
   fs.writeFileSync(path.join(site, 'choose', 'places.json'), JSON.stringify(d));
   console.log(JSON.stringify({ places: d.places.length, listed: n(p => p.listed), levels: n(p => p.levels), weather: n(p => p.sums && p.sums.some(r => r[0] !== null)), waves: n(p => p.sums && p.sums.some(r => r[4] !== null)),
-    temperature: n(p => p.temp), advised: n(p => p.off && p.off[d.days[0]] === 'advice'), closed: n(p => p.off && p.off[d.days[0]] === 'closed') }));
+    temperature: n(p => p.temp), timed, advised: n(p => p.off && p.off[d.days[0]] === 'advice'), closed: n(p => p.off && p.off[d.days[0]] === 'closed') }));
 }
-module.exports = { chooseData, sums, ukTime, poorAdvice };
+module.exports = { chooseData, hoursData, hoursOf, sums, ukTime, poorAdvice };

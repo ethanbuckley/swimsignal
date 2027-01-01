@@ -11451,3 +11451,24 @@ A river or lake page ran to about 10 phone screens. Nothing is removed.
   level." (5 to 14). The score stays in Behind the level, which says it is not a probability. "1 of 100" read as a 1%
   chance.
 - Beach pages are not changed.
+
+## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
+
+`DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
+live Choose page with hours added, not a second planner.
+
+- **A place fits if two daylight hours in a row are within the wind, wave and rain limits** (**reversing** "rain, wind and
+  gusts are read from 9am to 4pm" while the switch is on). The rule is `preview/swimwindow.js`, taken unchanged from the
+  held weekend pull request (#1191). Rain is added up over those hours only.
+- **Pollution risk stays a figure for the whole day**, on its own, apart from the hours. Notices, advice and places left out
+  are as before.
+- **A card shows the hours and one bar an hour** (**new**): the bar's height is the wind, a blue foot marks rain, dark bars mark
+  the hours that fit, never green, which on this page means Low pollution. With no weather limit set no bar is dark.
+- **Water temperature and distance limits** (**new**). A place with no temperature figure is counted apart.
+- **No "sheltered" limit** (**already decided**, 21 December): the evidence does not support it.
+- **Two counts** (`finder`, `finderback`): first use on a device and use on a later day. No place, no figure.
+- **Up to three places lead the row, each with the one way it differs** (**reversing** "No score and no \"best\"" in part:
+  there is still no score and no place is called best). The reasons are nearest, lower pollution risk, warmer water by the
+  estimate and more hours that fit. A place never leads if its risk is high or very high or not forecast (beaches have no
+  forecast and can lead), or if a notice, a warning, a flood alert or a Poor rating is held for it. Fewer than three lead
+  when fewer differ. The rest follow by distance, and the heading says a match is not a safety check.

@@ -21,7 +21,7 @@
 // time from a browser (changes) and again on a later day (changesback).
 // Last (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
 // once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".
-export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'changes', 'changesback', 'embed'];
+export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'changes', 'changesback', 'finder', 'finderback', 'embed'];
 const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 export const WRITE_CAP = 600;     // KV writes a UTC day for this Worker (README, "Writes")

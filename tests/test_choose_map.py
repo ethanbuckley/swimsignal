@@ -52,3 +52,23 @@ def test_if_its_places_cannot_be_made_the_address_opens_the_map(tmp_path, monkey
     assert bs.write_choose_map(tmp_path) is False   # nothing built to read
     assert "../?view=map" in (tmp_path / "choose" / "index.html").read_text()
     assert not (tmp_path / "choose" / "places.json").exists()
+
+
+@needs_node
+def test_swim_hours_are_written_only_while_their_switch_is_on(tmp_path, monkeypatch):
+    monkeypatch.setenv(bs.CHOOSE_ENV, "1")
+    monkeypatch.delenv("DIPCAST_SWIM_WINDOW", raising=False)
+    site = a_site(tmp_path)
+    hours = {"start": "2026-12-27T08:00:00Z", "hours": 4, "light": [{"date": "2026-12-27", "sunrise": "08:10", "sunset": "16:00"}],
+             "hourly": {"wind": [5, 6, 7, 8], "gust": [9, 9, 9, 9], "rain": [0, 0, 0, 0]}}
+    (site / "water" / "hours").mkdir(parents=True)
+    (site / "water" / "hours" / "ukd5300-41300.json").write_text(json.dumps(hours))
+    bs.write_choose_map(site)
+    assert not (site / "choose" / "hours.json").exists() and "hours" not in json.loads((site / "choose" / "places.json").read_text())
+    monkeypatch.setenv("DIPCAST_SWIM_WINDOW", "1")
+    bs.write_choose_map(site, actions="https://actions.example.org/")
+    assert json.loads((site / "choose" / "places.json").read_text())["hours"] == 1
+    assert list(json.loads((site / "choose" / "hours.json").read_text())["places"]) == ["ukd5300-41300"]
+    page = (site / "choose" / "index.html").read_text()
+    assert re.search(r'"choose/swimwindow\.js\?v=[0-9a-f]{8}"', page) and (site / "choose" / "swimwindow.js").is_file()
+    assert '<meta name="swimsignal-actions" content="https://actions.example.org/">' in page
