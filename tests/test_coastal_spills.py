@@ -274,5 +274,6 @@ def test_a_built_pages_bar_counts_saved_places_and_beaches():
     spec = importlib.util.spec_from_file_location("build_site_bar", Path(__file__).parents[1] / "scripts" / "build_site.py")
     b = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(b)
-    nav = b.phone_nav("../")
-    assert "dipcast.saved" in nav and "swimsignal.waters" in nav and "Saved</a></nav><script>" in nav
+    page = b.with_phone_nav("<body></body>", "../")
+    assert "dipcast.saved" in page and "swimsignal.waters" in page and "Saved</a></nav><script>" in page
+    assert "<script" not in b.with_phone_nav("<body></body>", count=False)

@@ -4206,7 +4206,6 @@ def phone_nav(r: str = "", current: str = "") -> str:
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a></nav>'
-        + SAVED_COUNT
     )
 
 
@@ -4230,7 +4229,7 @@ def header_current(header: str, r: str = "") -> str:
     return href if not href or href.endswith("/") or "." in href.rsplit("/", 1)[-1] else href + ".html"
 
 
-def with_phone_nav(page: str, r: str = "") -> str:
+def with_phone_nav(page: str, r: str = "", count: bool = True) -> str:
     """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
     as current) and the phone's bar just before </body>. A page that asks for its sections to fold on a phone
     (SECTIONS_MARK on its <main>) gets the script that does it, after the bar."""
@@ -4239,7 +4238,7 @@ def with_phone_nav(page: str, r: str = "") -> str:
     if m:
         page = page[:m.start()] + site_header(r, current) + page[m.end():]
     folds = f'<script id="sections">{SECTIONS_JS.read_text()}</script>' if SECTIONS_MARK in page else ""
-    return page.replace("</body>", phone_nav(r, current) + folds + "</body>", 1)
+    return page.replace("</body>", phone_nav(r, current) + (SAVED_COUNT if count else "") + folds + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -7772,7 +7771,7 @@ def write_sign(site: Path, spot: dict, root: str, token: str | None = None) -> N
     """A spot's sign, spot/<id>/sign/index.html, and its QR code as a file, spot/<id>/qr.svg."""
     from dipcast.signs import page_url, qr_file, sign_page
     (site / "spot" / spot["id"] / "sign").mkdir(parents=True, exist_ok=True)
-    (site / "spot" / spot["id"] / "sign" / "index.html").write_text(with_counter(with_phone_nav(sign_page(spot, root, MARK)), token))
+    (site / "spot" / spot["id"] / "sign" / "index.html").write_text(with_counter(with_phone_nav(sign_page(spot, root, MARK), count=False), token))
     (site / "spot" / spot["id"] / "qr.svg").write_text(qr_file(page_url(root, spot["id"])))
 
 
