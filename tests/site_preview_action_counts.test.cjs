@@ -55,7 +55,8 @@ test('ten of the actions, each a name the Worker takes; the spill feed has no pl
   // savedback, watch, prefs: returning.js (tests/site_returning.test.cjs).
   // share, sharedopen, install: keep.js and share.js (checked below).
   // embed: sent by the card on other sites (embed.js), never by the app.
-  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install'].includes(e)).sort());
+  // finder, finderback: Choose where to swim (choose/app.js; the test below).
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'changes', 'changesback', 'finder', 'finderback'].includes(e)).sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 
@@ -107,4 +108,17 @@ test('sharing: the three names keep.js sends are ones the Worker takes, by the s
   const names = [...new Set([...keep.matchAll(/(?<![.\w])count\('(\w+)'\)/g)].map(m => m[1]))].sort();
   assert.deepEqual(names, ['install', 'share', 'sharedopen']); for (const n of names) assert.ok(EVENTS.includes(n), n);
   assert.match(keep, /get\('dipcast\.count'\) === 'off' \|\| navigator\.globalPrivacyControl === true \|\| navigator\.doNotTrack === '1'\) return;/);
+});
+
+// Choose where to swim: first use and use again on a later day, by name alone; the date stays on the device.
+test('choose/ counts a first use once, a later day once, and nothing where the browser objects', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'choose', 'app.js'), 'utf8');
+  const fn = src.match(/^function countUse\(\) \{\n[\s\S]*?\n\}\n/m)[0];
+  const sent = [], kept = {}, ctx = { day: '2027-01-01', nav: { sendBeacon: (u, b) => { sent.push(b); return true; }, userAgent: 'Phone' } };
+  const run = () => vm.runInNewContext(`${fn}countUse();`, { R: { ukNow: () => ({ day: ctx.day }) }, store: { get: k => kept[k] ?? null, set: (k, v) => { kept[k] = v; } },
+    document: { querySelector: () => ({ content: 'https://a.example/' }) }, localStorage: { getItem: () => null }, navigator: ctx.nav, Date, JSON });
+  run(); run(); ctx.day = '2027-01-02'; run(); run();
+  assert.deepEqual(sent, ['{"event":"finder"}', '{"event":"finderback"}']);
+  ctx.day = '2027-01-03'; ctx.nav = { ...ctx.nav, globalPrivacyControl: true }; run();
+  assert.equal(sent.length, 2);
 });

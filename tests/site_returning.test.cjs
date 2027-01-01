@@ -263,3 +263,82 @@ test('a spill that began and ended between two looks is said, and a hole in the 
   assert.equal(said(file([], [], NOW - 48 * h)).gap, true);                                                        // the record starts after the look
   assert.deepEqual(said(null), { line: '', gap: false });
 });
+
+// A note of HENLEY now, or of a look `hours` ago, with fields changed.
+function looks() {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const day = n => new Date(Date.parse(cur.day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const note = (hours, over = {}) => (hours ? { ...cur, at: NOW - hours * 36e5, forecast: new Date(Date.parse(cur.forecast) - hours * 36e5).toISOString(), discharging: null, river: null, water: null, wx: [], ...over }
+    : { ...cur, discharging: null, river: null, water: null, wx: [], ...over });
+  return { R, PV: P, note, day };
+}
+
+test('a spill that started after the look and is still reported is said, and one from before it is not', () => {
+  const { R, PV, note } = looks(), m = t => Math.floor(t / 6e4), h = 36e5, since = NOW - 14 * h;
+  const file = starts => ({ from: m(NOW - 336 * h), to: m(NOW), spills: [], places: { [HENLEY]: { o: [], h: [], s: starts.map(m) } } });
+  const items = f => { const was = note(14), cur = note(0); return plain(R.changesOf(PV, was, cur, NOW, [], [], f)).items; };
+  assert.ok(items(file([NOW - 20 * h])).every(t => !/started spilling/.test(t)));
+  assert.match(items(file([NOW - 6 * h, since - h]))[0], /^1 overflow upstream started spilling (today|yesterday) at \d\d:\d\d and is still reported spilling\.$/);
+  assert.match(items(file([NOW - 6 * h, NOW - 5 * h]))[0], /^2 overflows upstream have started .* the first (today|yesterday) at /);
+});
+
+test('rain at the gauge is said only where it is well off the forecast the look showed', () => {
+  const { R, PV, note, day } = looks(), yesterday = day(-1);
+  const said = (forecast, measured, over = {}) => {
+    const was = note(20, { wx: [{ date: yesterday, mm: forecast }] }), cur = note(0);
+    const file = { from: 0, to: 0, spills: [], places: { [HENLEY]: { o: [], h: [], g: { n: 'Grimwith', away: '2 miles north-east', d: { [yesterday]: measured }, part: '', ...over } } } };
+    return plain(R.changesOf(PV, was, cur, NOW, [], [], file)).items.filter(t => /rain than forecast/.test(t))[0] || '';
+  };
+  assert.match(said(7, 18), /^More rain than forecast: the gauge at Grimwith, 2 miles north-east, measured 18\u00a0mm yesterday\. The forecast you saw had 7\u00a0mm\.$/);
+  assert.equal(said(7, 11), '');                                  // under 5 mm more
+  assert.equal(said(30, 40), '');                                 // not half as much again
+  assert.match(said(20, 2), /^Less rain than forecast/);
+  assert.equal(said(20, 2, { part: yesterday }), '');             // a part day cannot be less
+  assert.match(said(7, 18, { part: yesterday }), /measured already 18|measured already/);
+  assert.equal(said(undefined, 18), '');                          // an old note with no forecast kept
+});
+
+test('a river change is said against the gauge’s usual range', () => {
+  const { R, PV, note } = looks();
+  const river = (m, over = {}) => ({ river: { m, station: 'Addingham', at: '', low: 0.2, high: 1.2, ...over } });
+  const said = (a, b) => plain(R.changesOf(PV, note(14, a), note(0, b), NOW)).items.filter(t => /^River /.test(t))[0] || '';
+  assert.equal(said(river(0.5), river(0.6)), '');                                        // 10 cm of a 1 m range
+  assert.equal(said(river(0.5), river(0.74)), 'River up 24\u00a0cm at Addingham.');
+  assert.match(said(river(1.15), river(1.25)), /^River up 10\u00a0cm at Addingham, now above its usual range\.$/);
+  assert.match(said(river(1.3), river(1.0)), /^River down 30\u00a0cm at Addingham, no longer above/);
+});
+
+test('weekend hours on Home: only with limits set, and none under a high risk or a warning', () => {
+  const run = (limits, label, extra = {}) => {
+    const { ctx, R, P, data, spot } = page();
+    ctx.localStorage = { getItem: k => (k === 'swimchoose.limits' ? limits : null), setItem() {}, removeItem() {} };
+    vm.runInContext(src('preview/swimwindow.js'), ctx);
+    const sat = P.dates(data).find(d => new Date(d + 'T12:00:00Z').getUTCDay() === 6), from = Date.parse(`${sat}T09:00:00Z`) / 36e5;
+    ctx.PVReturn.init({ P, data: () => data, now: () => NOW, spot, saved: () => [], add: () => true, note() {}, link: () => '#', route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+    const s = { ...spot(HENLEY), official: undefined, flood_alerts: [], danger_note: [], classification: null, days: spot(HENLEY).days.map(d => ({ ...d, label, risk: { low: 0.05, 'very high': 0.9 }[label] })), ...extra };
+    const row = [from, [10, 10, 10], [15, 15, 15], [0, 0, 0], [null, null, null]];
+    return R.dayHours(ctx.PVWindow, s, sat, row, JSON.parse(limits), NOW);
+  };
+  const L = '{"wind":12,"dry":true}';
+  assert.equal(run(L, 'low'), '9am to 12pm');
+  assert.equal(run('{"wind":3}', 'low'), 'no hours fit');
+  assert.equal(run(L, 'very high'), 'not shown, very high risk');
+  assert.equal(run(L, 'low', { flood_alerts: [{}] }), 'not shown, see warning');
+});
+
+test('an estimated water temperature is said only where it moved 2 degrees; a reading, 1', () => {
+  const { R, PV, note } = looks(), read = c => ({ c, at: NOW, where: 'nearby' });
+  const said = (a, b) => plain(R.changesOf(PV, note(14, a), note(0, b), NOW)).items.filter(t => /^Water temperature/.test(t)).length;
+  assert.equal(said({ water: 9 }, { water: 8 }), 0);
+  assert.equal(said({ water: 10 }, { water: 8 }), 1);
+  assert.equal(said({ water: 9, measured: read(9) }, { water: 8, measured: read(8) }), 1);
+});
+
+test('a press under "Since you looked" counts once the first day, then once on a later day, by name alone', () => {
+  const { ctx, P, data } = page(), kept = {}, sent = [], clicks = [];
+  ctx.localStorage = { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; }, removeItem() {} };
+  let now = NOW;
+  vm.runInNewContext(`${src('preview/returning.js').match(/const USED = [\s\S]*?\n}/)[0]}\nthis.used = changesUsed;`, Object.assign(clicks, { localStorage: ctx.localStorage, today: () => new Date(now).toISOString().slice(0, 10), count: e => sent.push(e) }));
+  clicks.used(); clicks.used(); now += 864e5; clicks.used(); clicks.used();
+  assert.deepEqual(sent, ['changes', 'changesback']);
+});
