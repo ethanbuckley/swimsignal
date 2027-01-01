@@ -501,6 +501,291 @@
     "source": "https://commons.wikimedia.org/wiki/File:Shoreline_near_Kingsbarns_-_geograph.org.uk_-_6832089.jpg",
     "taken": "2021-05-08"
    }
+  },
+  {
+   "id": "swim-brandy-cove",
+   "name": "Brandy Cove",
+   "kind": "Beach",
+   "town": "Bishopston, Swansea",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.56731,
+   "lon": -4.04221,
+   "position": "osm:w1493808535",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-swansea",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "On foot only",
+     "There is nothing on site."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-brandy-cove.jpg",
+    "w": 960,
+    "h": 660,
+    "credit": "Alan Hughes",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brandy_Cove,_Gower_-_geograph.org.uk_-_7638893.jpg",
+    "taken": "2023-10-24"
+   }
+  },
+  {
+   "id": "swim-porth-iago",
+   "name": "Porth Iago",
+   "kind": "Beach",
+   "town": "Aberdaron, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.850823,
+   "lon": -4.7229627,
+   "position": "osm:w1266066534",
+   "url": "https://www.thebeachguide.co.uk/north-wales/gwynedd/porth-iago.htm",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Down the dunes",
+     "A short scramble from the coast path. The farm track is sometimes closed."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-porthor-whistling-sands",
+   "name": "Porthor (Whistling Sands)",
+   "kind": "Beach",
+   "town": "Aberdaron, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.83599,
+   "lon": -4.7225,
+   "position": "osm:w27695241",
+   "url": "https://wales.org/stunning-wild-swimming-spots-in-wales/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Sandy beach",
+     "National Trust beach known for sand that squeaks."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Rocks under the water",
+    "The National Trust says there are one or two rocks under the water.",
+    "https://www.nationaltrust.org.uk/visit/wales/porthor/outdoor-activities-at-porthor",
+    "National Trust"
+   ]
+  },
+  {
+   "id": "swim-porthdinllaen",
+   "name": "Porthdinllaen",
+   "kind": "Beach",
+   "town": "Morfa Nefyn, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.94355,
+   "lon": -4.56795,
+   "position": "osm:w297342348",
+   "url": "https://www.nationaltrust.org.uk/visit/wales/porthdinllaen/visiting-porthdinllaen",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Boats",
+     "Working bay",
+     "Fishing boats and small craft use the water."
+    ],
+    [
+     "Facilities",
+     "Pub on the beach",
+     "No public bins."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Boats in the bay",
+    "Boats are launched here, with a 4 knot limit near the shore.",
+    "https://www.nationaltrust.org.uk/visit/wales/porthdinllaen/launching-sea-craft-at-porthdinllaen",
+    "National Trust"
+   ],
+   "photo": {
+    "file": "swim-porthdinllaen.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Jeff Buck",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Overlooking_Porthdinllaen_-_geograph.org.uk_-_6312886.jpg",
+    "taken": "2019-09-13"
+   }
+  },
+  {
+   "id": "swim-cwm-yr-eglwys",
+   "name": "Cwm yr Eglwys",
+   "kind": "Beach",
+   "town": "Dinas Cross, Pembrokeshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.02302,
+   "lon": -4.89555,
+   "position": "osm:n259372905",
+   "url": "https://www.visitwales.com/attraction/beach/cwm-yr-eglwys-beach-536511",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Slipway",
+     "Parking in the village."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "The tide covers the beach",
+    "Visit Wales says the beach is mostly covered at high tide.",
+    "https://www.visitwales.com/attraction/beach/cwm-yr-eglwys-beach-536511",
+    "Visit Wales"
+   ],
+   "photo": {
+    "file": "swim-cwm-yr-eglwys.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Kevin Waterhouse",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cwm-yr-Eglwys_Beach_-_geograph.org.uk_-_7233055.jpg",
+    "taken": "2017-06-06"
+   }
+  },
+  {
+   "id": "swim-pwll-du-bay-gower",
+   "name": "Pwll Du Bay, Gower",
+   "kind": "Beach",
+   "town": "Bishopston, Swansea",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.5645,
+   "lon": -4.05711,
+   "position": "osm:n269520805",
+   "url": "https://exploresouthwales.com/explore/pwll-du-beach",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "On foot only",
+     "Three narrow paths lead down. No facilities."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-pwll-du-bay-gower.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Alan Hughes",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ring_Rock,_Pwlldu_Bay_-_geograph.org.uk_-_7601511.jpg",
+    "taken": "2023-09-13"
+   }
   }
  ]
 }
