@@ -750,7 +750,8 @@ SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
   const count = () => window.PVBack, ids = () => read().map(x => x[0]);   // counting (preview/savedback.js), where it loaded
   if (count() && ids().includes(id)) count().looked([id], ids());
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
-    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.';
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); const ua = navigator.userAgent, app = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : '';
+      said.textContent = on ? 'Removed.' : !app ? 'Kept in this browser, on your Saved page.' : 'Saved inside the ' + app + ' app only. To keep it in ' + (/iP(hone|ad|od)/.test(ua) ? 'Safari' : 'your browser') + ', open this page there from the app’s menu and save it again.';
       if (!on && count()) { count().send('save', id); count().saved(id); } }
     catch (e) { said.textContent = 'This browser is not keeping site data.'; }
     show(); });
