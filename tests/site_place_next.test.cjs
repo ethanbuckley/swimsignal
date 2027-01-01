@@ -58,7 +58,7 @@ test('alerts sit under the answer, not in the action row, and the groups have vi
 
 test('predicted and measured are two boxes, each named, and a measurement carries its date or says there is none', () => {
   const page = fn('pnPlaceHtml'), m = fn('pnMeasured');
-  assert.match(page, /const mark = s\.error \? 'No forecast' : 'Predicted';/);
+  assert.match(page, /const mark = s\.error \? 'No forecast' : NOT_BY\[P\.answer\(s, day, DATA, now\(\)\)\.by\] \? 'Level' : 'Predicted';/);
   assert.ok(page.indexOf('class="w-pred"') < page.indexOf('pnMeasured(s)'));
   assert.match(m, /Taken \$\{esc\(P\.longDate/); assert.match(m, /It is a past reading, not today's water/); assert.match(m, /No water test held here/);
   assert.match(fn('pnDays'), /<b>No pollution forecast here<\/b>/);

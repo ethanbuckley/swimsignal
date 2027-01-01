@@ -192,7 +192,6 @@ html.wl.nx.pn .pn-place .pn-actions { display: flex; flex-wrap: wrap; gap: 8px; 
 html.wl .w-head { grid-area: 2 / 1 / 3 / 3; padding: 18px 0 18px; } html.wl.nx .w-head h1 { margin: 0; font-size: var(--t-title); overflow-wrap: break-word; } html.wl .w-head .kind { margin: 2px 0 0; font-size: 1rem; color: var(--muted); } html.wl .w-head .meta:empty { display: none; }
 /* Official advice: the largest thing on the page after the name, over SwimSignal's own level, which steps back. */
 html.wl.nx.pn .pn-place .official { grid-area: 3 / 1 / 4 / 3; margin: 0 0 20px; padding: 16px 20px; font-size: 1rem; border: 0; border-left: 5px solid var(--veryhigh); border-radius: 4px 10px 10px 4px; background: #fff4dc; box-shadow: 0 1px 2px rgba(4, 34, 42, .1); } html.wl.nx.pn .official h2 { margin: 0 0 4px; font-size: var(--t-head); line-height: 1.2; }
-html.wl.nx.pn .has-off .level { font-size: var(--t-head) !important; }
 html.wl .w-fig { grid-area: 4 / 1 / 7 / 2; position: relative; display: flex; flex-direction: column; margin: 0 0 20px; } html.wl .w-fig img { position: relative; z-index: 1; display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; border-radius: var(--ph); } html.wl .w-fig figcaption { position: relative; z-index: 3; padding: 8px 0 0; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); } html.wl .w-fig figcaption a { color: var(--link); }
 html.wl .w-sum { grid-area: 4 / 2 / 5 / 3; align-self: end; } html.wl.nx.pn .w-stage > .w-say { grid-area: 5 / 2 / 6 / 3; align-self: start; min-height: 100px; padding: 10px 0 20px; }
 html.wl.nx.pn .answer { margin: 0; padding: 0; border: 0; background: none; display: block; } html.wl .answer .level::before { display: none; } html.wl .pn-when { font-size: 0.875rem; color: var(--muted); } html.wl .pn-when { text-wrap: balance; } html.wl .pn-when b { color: var(--ink); font-weight: 600; white-space: nowrap; }
@@ -663,6 +662,14 @@ html.wl .pn-explore .pn-fold:first-of-type { margin: 0; }
 /* Second round (1 January 2027): the forecast's name is part of the result; a low day is a thin line and a word, so that
    a raised day is the only filled block; a warning stays beside the days. */
 html.wl.nx.pn .w-level .level .lv-cat { display: block; margin: 0 0 4px 1px; font-size: 1.0625rem; font-weight: 650; letter-spacing: 0; line-height: 1.3; color: var(--ink); }
-html.wl .w-depth.r1 i { background: transparent; border-top: 4px solid var(--low); border-radius: 0; align-items: flex-start; }
+html.wl .w-depth.r1 i { background: transparent; border-top: 4px solid var(--c); border-radius: 0; align-items: flex-start; }
 html.wl .w-days > .pn-still { grid-column: 1 / -1; margin: 0 0 10px; padding: 8px 12px; border-left: 5px solid var(--veryhigh); border-radius: 4px 8px 8px 4px; background: #fff4dc; color: #0c2a30; font-size: 0.9375rem; line-height: 1.4; text-align: left; }
 html.wl .w-days > .pn-still a { color: #08626b; font-weight: 600; }
+/* One size for every level, on every page and screen: a warning leads by coming first, in its box, with its own heading. */
+html.wl.nx.pn .pn-place .w-level:not(.words) .level { font-size: 2.125rem; }
+html.wl.nx.pn .pn-place .w-level.words .level { font-size: 1.5rem; }
+html.wl.nx.pn .pn-place .official h2 { font-size: 1.5rem; }
+html.wl .w-days > .pn-rated { grid-column: 1 / -1; margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.4; color: var(--muted); }
+html.wl .w-days.no-wt .w-col { grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4); }
+html.wl .w-days.no-wt.has-river .w-col { grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4) var(--h5); }
+@media (min-width: 900px) { html.wl .w-days.no-wt .w-rows { grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4); } html.wl .w-days.no-wt.has-river .w-rows { grid-template-rows: var(--h1) var(--h2) var(--h3) var(--h4) var(--h5); } }

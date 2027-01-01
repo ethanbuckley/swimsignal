@@ -11452,20 +11452,23 @@ A river or lake page ran to about 10 phone screens. Nothing is removed.
   chance.
 - Beach pages are not changed.
 
-## A level names its forecast, and a warning stays beside the days (1 January 2027, draft)
+## A level names its source, and a warning stays beside the days (1 January 2027, draft)
 
 An outside review of the simpler pages said a large green "Low risk" and five green days can read as "the water is fine".
-Three changes on a river or lake page:
+Ethan then found the result drawn three ways on three pages. On a river or lake page:
 
-- A level set by the spill forecast reads "Sewage pollution forecast" above "Low risk", in one heading. A level set by a
-  rating, a sample or official advice keeps its own words.
-- A low day in the five days is a thin green line and the word. Moderate, high and very high keep their filled blocks,
-  so they are the only blocks. This reverses the filled low days of the Waterline design.
-- A place with official advice or a danger in the water has one line above the five days that says picking another day
-  does not change it, with a link to the warning.
+- Every level has one layout and one size: a line naming what it comes from, then the level. "Sewage pollution forecast"
+  for the spill forecast; "Environment Agency rating: poor", "From a recent water sample" and so on where something else
+  set it, and then the page does not call it a forecast. Places with no level use the same two lines.
+- A warning or notice leads by coming first, in its box, with a larger heading. **Reversing** the smaller level on those
+  pages, which drew a high risk smaller than another page's low one.
+- A low day in the five days is a thin line and the word. Moderate, high and very high keep their filled blocks. This
+  reverses the filled low days of the Waterline design.
+- A place with official advice or a danger in the water has one line above the five days, the same on every page.
+- Where the rating sets every day, one line above the days says so.
+- The water and river rows are left out where no later day has a figure.
 
-The line under a low level is longer: "Low does not mean no risk: other pollution and hazards can still be there."
-Not changed: Home, Plan, the map and beach pages. Their low marks are still green.
+Not changed: Home, Plan, the map and beach pages. Their low marks are still green, and beach pages give no level.
 
 ## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
 
