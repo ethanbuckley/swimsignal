@@ -11435,9 +11435,9 @@ and a laptop left its right half empty. Code: `water_tiles.bold_top`.
 - A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen. Where the page opens
   on the satellite picture and the day's figures (`bold_top`), the photo follows that section, so two pictures do not stack.
 
-## A place's page: today first, the rest one tap down (1 January 2027, for Ethan's review)
+## A place's page: today first, the rest one tap down (1 January 2027, draft)
 
-From the review Ethan passed on (section 5): a river or lake page ran to about 10 phone screens. Nothing is removed.
+A river or lake page ran to about 10 phone screens. Nothing is removed.
 
 - **Stays open**: official advice and dangers, the level, the figures under it, the five days, the reason and what to do,
   what changed since yesterday, alerts, save and share, the cold water words.
