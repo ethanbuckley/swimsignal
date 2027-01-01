@@ -30,7 +30,7 @@ test('a reading is marked as a reading, a model\'s figure as a forecast or estim
 test('the page keeps every part: advice first, the dated forecast, alerts, sharing, the log, the chart, rain and upstream', () => {
   const page = fn('pnPlaceHtml'), answer = fn('pnLevel') + fn('pnAnswer'), drawn = page.slice(page.indexOf('return `${nxBar()}'));
   // Check, plan, detail (29 December 2026): the answer; then the hours, alerts and places; then what is behind them.
-  const order = ['<h1 id="title"', 'officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', 'id="pn-plan"', '${above}', 'rainDaysTile(s)', '${alerts}', '${reviews}', 'id="pn-detail"', 'pnMeasured(s)', '${under}', 'upstreamHtml(s, day)', '${foot()}'];
+  const order = ['<h1 id="title"', 'officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}', 'id="pn-plan"', '${alerts}', '${above}', 'rainDaysTile(s)', '${reviews}', 'id="pn-detail"', 'pnCondTail(s, day)', '${under}', 'pnMeasured(s)', 'upstreamHtml(s, day)', '${foot()}'];
   const at = order.map(x => drawn.indexOf(x));
   assert.match(page, /RiverChart\.slot/); assert.match(page, /pnConds\(s, day, inWater\)/); assert.match(page, /pnConds\(s, day, c => !inWater\(c\)\)/, 'every condition is on one side of the line or the other');
   assert.ok(at.every(i => i > 0), `missing: ${order.filter((x, i) => at[i] < 0)}`);
@@ -53,7 +53,7 @@ test('alerts sit under the answer, not in the action row, and the groups have vi
   const row = page.slice(page.indexOf('const actions'), page.indexOf('const alerts'));
   assert.doesNotMatch(row, /clear-line|data-do="alerts"/, 'the action row is the same at every level');
   assert.match(page, /<h2 class="pn-gh">/); assert.doesNotMatch(page, /pn-gh sr/);
-  for (const g of ['Why this level', 'History', 'Around here']) assert.match(page, new RegExp(`'${g}'`), g);
+  for (const g of ['Why this level', 'History', 'Explore']) assert.match(page, new RegExp(`'${g}'`), g);
 });
 
 test('predicted and measured are two boxes, each named, and a measurement carries its date or says there is none', () => {
@@ -88,10 +88,10 @@ test('the foot comes after every section, and official advice before the forecas
   assert.ok(order('w-head') < order('official') && order('official') < order('w-sum') && order('w-sum') < order('w-days'));
 });
 
-test('reviews stand open after the conditions, reached from a line after the forecast, and say first what they are not (22 December 2026)', () => {
+test('reviews are one row after the hours (1 January 2027), reached from a line after the forecast, and say first what they are not (22 December 2026)', () => {
   const page = fn('pnPlaceHtml'), part = fn('reviewsPart'), line = fn('rateLine');
   assert.ok(page.indexOf('${above}`}') > 0 || page.indexOf('${above}') < page.indexOf('${reviews}'));
-  assert.ok(page.indexOf('${reviews}') < page.indexOf("'Around here'"), 'before the practical tiles, not at the foot');
+  assert.ok(page.indexOf("pnFold('talk'") < page.indexOf("pnFold('there'"), 'before the practical tiles, not at the foot');
   assert.doesNotMatch(page, /foldSec\(swimmersHtml/, 'not folded on this page');
   for (const part of ['officialHtml(o, s.danger_note)', 'pnLevel(s, day)', 'pnAnswer(s, day)', '${d.html}']) assert.ok(page.indexOf('id="rate-line"') > page.lastIndexOf(part), `the stars come after ${part}`);
   assert.match(fs.readFileSync(path.join(DIR, 'waterline.css'), 'utf8'), /\.w-stage > \.w-rate \{ grid-area: 7 \/ 2 \/ 8 \/ 3; order: 8;/, 'and after them on screen too');

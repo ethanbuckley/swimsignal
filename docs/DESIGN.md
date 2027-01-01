@@ -11434,3 +11434,20 @@ and a laptop left its right half empty. Code: `water_tiles.bold_top`.
   Scarborough South Bay (rated Poor) has none. A spill monitor's reading does not hide it.
 - A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen. Where the page opens
   on the satellite picture and the day's figures (`bold_top`), the photo follows that section, so two pictures do not stack.
+
+## A place's page: today first, the rest one tap down (1 January 2027, draft)
+
+A river or lake page ran to about 10 phone screens. Nothing is removed.
+
+- **Stays open**: official advice and dangers, the level, the figures under it, the five days, the reason and what to do,
+  what changed since yesterday, alerts, save and share, the cold water words.
+- **A line under the level** (**new**): "A forecast, not a water test." and, at low, "Low does not mean no risk."
+- **One tap** (**new**): the weather by the hour, notes and reviews (**reversing** "reviews stand open", 22 December: the
+  Reviews button under the answer still goes to them), getting there, your swims, water and level, the lab test and the day
+  in words.
+- **Explore** (**new**), at the foot: how today compares, from space, the river from the top down, parks, wildlife, research.
+- **A low level beside an expected spill** (**reversing** 19 December's score in the sentence): "The model expects very
+  little of it to reach here." (score under 5) or "Some of it may reach here, but not enough in the model to raise the
+  level." (5 to 14). The score stays in Behind the level, which says it is not a probability. "1 of 100" read as a 1%
+  chance.
+- Beach pages are not changed.
