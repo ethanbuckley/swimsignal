@@ -164,7 +164,7 @@ def test_each_place_has_a_page_of_its_own_with_its_head_and_a_base(tmp_path):
     assert head.count("<base ") == 1 and 'data-home="preview/"' in page
     assert f"<title>{bs.spot_title(SPOTS[0])}</title>" in head and "SwimSignal preview" not in head   # the live page's own title
     assert '<link rel="canonical" href="https://example.org/preview/spot/a/">' in head
-    assert '<meta property="og:image" content="https://example.org/cards/spot/a.png?v=202611241321">' in head
+    assert '<meta property="og:image" content="https://example.org/cards/spot/a.jpg?v=202611241321">' in head
     assert '<meta property="og:image:alt" content="River A: low risk today">' in head
     assert bs.PREVIEW_NOINDEX in head and "application/ld+json" not in page   # a preview: out of search engines
     assert (tmp_path / "spot" / "a" / "index.html").is_file()   # the live page is still the place's page
@@ -288,7 +288,7 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_
         assert ("noindex" in head) is (name == "saved"), name   # Saved is this browser's own list, as the app's page is
     assert f"<title>{bs.HOME_TITLE}</title>" in home and '<link rel="canonical" href="https://example.org/">' in home
     assert '<link rel="canonical" href="https://example.org/spot/a/">' in place and '"@type":"Place"' in place
-    assert '<meta property="og:image" content="https://example.org/cards/spot/a.png?v=1">' in place
+    assert '<meta property="og:image" content="https://example.org/cards/spot/a.jpg?v=1">' in place
     assert '<link rel="canonical" href="https://example.org/plan/">' in (site / "plan" / "index.html").read_text()
     # The same addresses are in the sitemap as before, and the place still has its sign beside its page.
     assert "<loc>https://example.org/spot/a/</loc>" in (site / "sitemap.xml").read_text()

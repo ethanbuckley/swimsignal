@@ -11492,3 +11492,19 @@ live Choose page with hours added, not a second planner.
   estimate and more hours that fit. A place never leads if its risk is high or very high or not forecast (beaches have no
   forecast and can lead), or if a notice, a warning, a flood alert or a Poor rating is held for it. Fewer than three lead
   when fewer differ. The rest follow by distance, and the heading says a match is not a safety check.
+
+## Photo share cards (1 January 2027)
+
+Ethan asked that a shared link's picture be "beautiful, polished and impressive". This replaces the paper cards of
+"A share picture for each water's page" and of the spot cards (**reversing a decision**: those carried the page's
+figures in boxes on paper; in a feed they read as forms, and a figure in a kept preview goes stale).
+
+- A spot's card is its opening photo (the guides' CC photos), its name large, and "Five-day sewage spill forecast for
+  swimmers". A beach's is its photo, else its satellite picture, with its rating. A place with neither takes drawn water.
+- Still no day's level (22 December 2026).
+- Advice against swimming greys the picture under a red band; a danger in the water, a notice, or a raised risk takes
+  an amber one. Neither card invites anyone in.
+- The photo's title, photographer, original, licence and changes are on the card ("The photo's licence").
+- Figtree and the brand teal. JPEG, about 80 to 190 KB.
+- Code: `src/dipcast/share_art.py`, with `cards.draw_spot` and `water_cards.py`. Home's card:
+  `scripts/make_share_image.py`.

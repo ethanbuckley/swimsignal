@@ -103,6 +103,7 @@ BRAND = "SwimSignal"
 # The home page leads with the name, for search; every other page is "Page · SwimSignal" (docs/DESIGN.md, Words).
 HOME_TITLE = f"{BRAND} · pollution risk forecasts for swim spots"
 HOME_SHARE_TITLE = f"{BRAND} · your wild swimming companion"   # under the picture when the home page is shared
+HOME_SHARE_WORDS = "Free sewage spill forecasts for swim spots, and records for beaches."
 # The second sentence (11 December 2026): the bathing water pages (water/<id>/), found by the home page's search and
 # map. Not "with no forecast": three of Scotland's are also places in the Scotland trial.
 DESCRIPTION = ("Five-day pollution risk forecasts for river and lake swim spots in England, and some in Scotland as a "
@@ -3849,7 +3850,7 @@ def preview_place_page(shell: str, spot: dict, root: str, built: str | None = No
     structured data."""
     url = f"{root}spot/{spot['id']}/" if live else f"{root}preview/spot/{spot['id']}/"
     blurb = spot_description(spot)
-    head = page_meta(spot_title(spot), blurb, url, root, image=card)
+    head = page_meta(spot_title(spot), blurb, url, root, image=card, **spot_share(spot))
     if live:
         head += "\n" + spot_structured_data(spot, root, blurb)
     shell = redesign_shell(shell, "../../" if live else "../../../", live)
@@ -3897,7 +3898,7 @@ def write_preview(site: Path, results: list[dict], tiles: dict | None = None, ro
     for r in results:
         if not SPOT_ID.fullmatch(str(r["id"])):
             continue   # as the live pages: no page of its own, it keeps ?spot=
-        card = (f"cards/spot/{r['id']}.png?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
+        card = (f"cards/spot/{r['id']}.jpg?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
         (out / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)
         (out / "spot" / r["id"] / "index.html").write_text(
             preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued))
@@ -4010,7 +4011,7 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
     preview/app.js's countAction (from 8 December 2026: the redesign went live without it on 24 November)."""
     page = with_actions((PREVIEW / "index.html").read_text(), "index.html", actions)
     built, issued = prerender_preview(site, home=""), built_issue_time(site)
-    head = page_meta(HOME_TITLE, DESCRIPTION, root, root, share_title=HOME_SHARE_TITLE, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
+    head = page_meta(HOME_TITLE, DESCRIPTION, root, root, share_title=HOME_SHARE_TITLE, share_description=HOME_SHARE_WORDS, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
     (site / "index.html").write_text(with_counter(with_first_picture(preview_built(home, built.get("home"), issued, home=True), home=True), token))
     for folder, title, blurb, noindex in (("plan", PLAN_TITLE, PLAN_DESCRIPTION, False), ("saved", SAVED_TITLE, SAVED_DESCRIPTION, True)):
@@ -4021,7 +4022,7 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
     for r in results:
         if not SPOT_ID.fullmatch(str(r["id"])):
             continue
-        card = (f"cards/spot/{r['id']}.png?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
+        card = (f"cards/spot/{r['id']}.jpg?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None
         (site / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)
         (site / "spot" / r["id"] / "index.html").write_text(with_counter(with_first_picture(
             preview_place_page(page, r, root, (built.get("spots") or {}).get(r["id"]), card, issued, live=True)), token))
@@ -4047,7 +4048,7 @@ def site_url() -> str:
 
 def page_meta(title: str, description: str, url: str, root: str, base: str | None = None, noindex: bool = False,
               image: tuple[str, str] | None = None, feed: tuple[str, str] | None = None,
-              share_title: str | None = None) -> str:
+              share_title: str | None = None, share_description: str | None = None) -> str:
     """The <head> block index.html marks with page-meta. Messaging apps and search engines need
     absolute addresses for the page and its preview image. Every page gets a relative <base> at
     the site root ("./" on the home page, "../../" in spot/<id>/). The page moves between the list
@@ -4055,7 +4056,8 @@ def page_meta(title: str, description: str, url: str, root: str, base: str | Non
     spot/<id>/; a <base> is resolved once, as the page loads. Relative, so the pages work at any
     address (a custom domain serves the site at / rather than /dipcast/). image: a picture of the page's
     own and its description, (path from the site root, alt), in place of the shared icons/share.jpg. share_title:
-    the title a shared link shows, where it differs from the browser's. feed: the
+    the title a shared link shows, where it differs from the browser's; share_description: likewise the words under it,
+    one short line where the description is a paragraph. feed: the
     page's Atom feed, (path from the site root, title), so a feed reader given the page finds it."""
     src, alt = image or ("icons/share.jpg", f"{BRAND}: your wild swimming companion")
     return "\n".join([
@@ -4068,7 +4070,7 @@ def page_meta(title: str, description: str, url: str, root: str, base: str | Non
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{escape(BRAND)}">',
         f'<meta property="og:title" content="{escape(share_title or title)}">',
-        f'<meta property="og:description" content="{escape(description)}">',
+        f'<meta property="og:description" content="{escape(share_description or description)}">',
         f'<meta property="og:url" content="{escape(url)}">',
         f'<meta property="og:image" content="{escape(root + src)}">',
         '<meta property="og:image:width" content="1200">',
@@ -4269,6 +4271,22 @@ def spot_title(spot: dict) -> str:
     return f"{spot['name']}: {what} · {BRAND}"
 
 
+def spot_share(spot: dict) -> dict[str, str]:
+    """The title and the one line under a spot's card when its link is shared (the card itself: cards.draw_spot).
+    Never a day's level, and no invitation where swimming is advised against or a danger is named."""
+    from dipcast.cards import danger_words, official_restricts
+
+    if official_restricts(spot):
+        words = "Advice against swimming here. Read it before you go."
+    elif danger_words(spot):
+        words = "There is a danger in the water here. Read about it before you go."
+    elif has_spill_forecast(spot):
+        words = "Sewage spill forecast for the next five days. Free to check."
+    else:
+        words = "Sewage overflows upstream, and what to know before you go."
+    return {"share_title": f"{spot['name']} · {BRAND}", "share_description": words}
+
+
 def bathing_test_line(spot: dict) -> str:
     """Who tests the water here, for the description: the page's own sentence (index.html, "not a designated bathing
     water"), said where a search for the spot's water quality will find it. "" where it is designated or unchecked."""
@@ -4429,7 +4447,7 @@ def spot_page(template: str, spot: dict, root: str, top: str | None = None, card
     url = f"{root}spot/{spot['id']}/"
     blurb = spot_description(spot)
     page = PAGE_META.sub(lambda m: page_meta(spot_title(spot), blurb, url, root,
-                                             base="../../", image=card,
+                                             base="../../", image=card, **spot_share(spot),
                                              feed=(f"spot/{spot['id']}/feed.xml", f"{BRAND} · {spot['name']}") if feed else None)
                        + "\n" + spot_structured_data(spot, root, blurb),
                        template, count=1)
@@ -5089,7 +5107,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     write_figures(site)   # what each figure was tested on, for a place's page: before the pages are drawn with it
     write_preview(site, results, tiles, root, spot_cards, cards_v)   # the redesign preview at preview/, beside the live pages; after the scripts it loads
     feeds = (site / "data" / "alerts.json").is_file()   # write_feeds writes them from it, after the spot pages
-    home = PAGE_META.sub(lambda m: page_meta(HOME_TITLE, DESCRIPTION, root, root, base="./", share_title=HOME_SHARE_TITLE,
+    home = PAGE_META.sub(lambda m: page_meta(HOME_TITLE, DESCRIPTION, root, root, base="./", share_title=HOME_SHARE_TITLE, share_description=HOME_SHARE_WORDS,
                                              feed=("feed.xml", f"{BRAND} · every spot") if feeds else None), template, count=1)
     five = [(pd.Timestamp(day) + pd.Timedelta(days=i)).date().isoformat() for i in range(5)] if day else None
     home = home.replace(LOADING, home_lead(len(results), five, spots_where(results)), 1)
@@ -5121,7 +5139,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
         (site / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)   # also holds its sign, profile and feed, whoever has its page
         (app / "spot" / r["id"]).mkdir(parents=True, exist_ok=True)
         (app / "spot" / r["id"] / "index.html").write_text(placed(with_counter(spot_page(template, r, root, tops.get(r["id"]),
-            (f"cards/spot/{r['id']}.png?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None, feeds,
+            (f"cards/spot/{r['id']}.jpg?v={cards_v}", spot_cards[r["id"]]) if r["id"] in (spot_cards or {}) else None, feeds,
             issued=issued), token)))
         write_sign(site, r, root, token)   # spot/<id>/sign/, and the QR code the live sign shows
         ids.append(r["id"])
@@ -5773,7 +5791,14 @@ def write_water_from(site: Path, token: str | None = None, on: bool | None = Non
     (out / "data").mkdir(parents=True)
     for name in ("water.js", "water.css"):
         shutil.copyfile(WATER_FROM_PAGE / name, out / name)
-    (out / "index.html").write_text(with_counter((WATER_FROM_PAGE / "index.html").read_text(), token))
+    # A link preview, which the page's own file has not: its title and description with the site's card.
+    html, root = (WATER_FROM_PAGE / "index.html").read_text(), site_url()
+    title, desc = PAGE_TITLE.search(html), CHOOSE_HEAD.search(html)
+    if root and title and desc:
+        said = re.search(r'content="([^"]*)"', desc.group(0)).group(1)
+        head = page_meta(unescape(title.group(1)), unescape(said), f"{root}water-from/", root)
+        html = CHOOSE_HEAD.sub(lambda _: head, html, count=1)
+    (out / "index.html").write_text(with_counter(html, token))
     places = sorted(WATER_FROM_DATA.glob("*.v1.json"))
     by_id = {r["id"]: r for r in results or []}
     docs = [json.loads(f.read_text()) for f in places]
@@ -7533,7 +7558,7 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         if card and card[2]:
             drawing += time.perf_counter() - t0
         if card:
-            html = water_cards.with_card(html, root, card[0], card[1])
+            html = water_cards.with_card(html, root, card[0], card[1], water["name"])
         n_cards["drawn" if card and card[2] else "kept" if card else "none"] += 1
         if actions and "data-save-water=" in html:   # the counter's address, for a save and a return (preview/savedback.js)
             html = html.replace("</head>", ACTIONS_META.format(url=escape(actions)) + "</head>", 1)
@@ -7754,7 +7779,7 @@ def write_cards(site: Path, results: list[dict], generated_at: str, root: str, a
 
 
 def write_spot_cards(site: Path, results: list[dict], generated_at: str, alerts_ok: bool = True) -> dict[str, str]:
-    """site/cards/spot/<id>.png, each spot's share card with its level in the page's own words (this
+    """site/cards/spot/<id>.jpg, each spot's share card with its level in the page's own words (this
     run's alerts.json; src/dipcast/cards.py). Returns {id: alt}. Nothing here stops the build: without
     the cards the pages keep the shared picture, and the log says why."""
     try:
