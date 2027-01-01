@@ -10976,7 +10976,7 @@ Warnings at some places sat under "The place", where a phone reader had to open 
 - **No page mentions a death** (**new**, Ethan, 26 December 2026). Three guides did (PR 1259), as did two older ones. Each now says
   what its source says is dangerous. A test holds this.
 - The line is written on the guide's own fact (`danger`, guides/README.md). Where a source speaks of lakes or lochs in general and
-  not of the place, the fact says so. Eight places have one. A place without one has not been shown to be safe.
+  not of the place, the fact says so. Eight places had one, and seven more got one on 1 January 2027. A place without one has not been shown to be safe.
 
 ## A link to a live webcam (26 December 2026)
 
