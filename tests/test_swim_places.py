@@ -74,3 +74,13 @@ def test_every_inland_warning_names_an_official_page():
         for w in (p.get("care"), p["advice"]):
             assert w is None or (len(w) == 4 and w[2].startswith("https://")), p["id"]
         assert "not about this place" in p["advice"][1]
+
+
+def test_no_beach_page_repeats_an_official_scottish_water():
+    # Kingsbarns Beach once had its own page 260 m from the official Kingsbarns water.
+    rows = (Path(__file__).resolve().parents[1] / "data/raw/scotland_audit/sepa_bathing_waters_2026-12-15.psv").read_text()
+    official = [(f[1], float(f[4]), float(f[5])) for f in (r.split("|") for r in rows.splitlines()) if f[0].isdigit()]
+    for p in PLACES:
+        for name, lat, lon in official:
+            if p["name"] in (name, f"{name} Beach"):
+                assert abs(p["lat"] - lat) > 0.01 or abs(p["lon"] - lon) > 0.02, p["id"]
