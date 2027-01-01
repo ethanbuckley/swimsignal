@@ -1682,7 +1682,7 @@ function sharedHtml(sh) {
   const have = spots.length ? sameList(LISTS, sh.name, spots.map(s => s.id)) : null, inApp = window.PVAlerts.where.inApp, own = window.PVAlerts.where.ios ? 'Safari' : 'your own browser';
   return `${bar()}<main id="main" class="home view-saved">
     <section class="opening slim"><p class="backline"><a href="${link({ view: 'saved' })}">${IC.back}Saved</a></p><h1 id="title" tabindex="-1">${esc(sh.name)}</h1>
-      <p class="lede">Someone shared this list${spots.length ? ` of ${spots.length === 1 ? 'one spot' : `${spots.length} spots`}` : ''} with you.${spots.length ? ' It is not kept on this device unless you add it.' : ''}${spots.length && !have && DATA.push ? ' Once added, it stays under Saved, where you can set up alerts for its spots.' : ''}</p></section>
+      <p class="lede">This link holds a list${spots.length ? ` of ${spots.length === 1 ? 'one spot' : `${spots.length} spots`}` : ''}.${spots.length ? ' It is not kept on this device unless you add it.' : ''}${spots.length && !have && DATA.push ? ' Once added, it stays under Saved, where you can set up alerts for its spots.' : ''}</p></section>
     ${stale()}
     <div class="home-body">
       ${inApp && spots.length && !have ? `<p class="notice" role="note">You are in the ${esc(inApp)} app's browser. A list added here stays in the ${esc(inApp)} app, not in ${own}, and alerts cannot be turned on here. To keep it in ${own}, open this page there: the ${esc(inApp)} app's menu has an option for it.</p>` : ''}
@@ -3437,7 +3437,7 @@ function pnAnswer(s, day) {
     ${a.notes.map(t => `<p class="scope">${esc(t)}</p>`).join('')}
     ${more.length ? `<details class="pn-more"><summary>${moreLabel}</summary>${more.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : ''}
     <p class="meta pn-not">Check the signs at the water. <a href="about.html#levels">What the levels mean</a></p>
-    ${s.unlisted || shownList(LISTS).spots.includes(s.id) ? '' : `<p class="pn-keep"><span>Save your swim and see what's changed next time. No account needed.</span> <button type="button" class="btn" data-do="keep">Save</button></p>`}
+    ${s.unlisted ? '' : keepLine(shownList(LISTS).spots.includes(s.id))}
     ${s.unlisted ? '' : `<nav class="pn-layers" aria-label="Further down this page"><a href="#hourly" data-do="jump" data-to="hourly">Hour by hour</a>${reviewsPart(s, day) ? '<a href="#swimmers" data-do="jump" data-to="swimmers">Reviews</a>' : ''}<a href="#pn-detail" data-do="jump" data-to="pn-detail">The detail</a></nav>`}</div>`;
 }
 // The five days across the waterline. Each column is a day and changes the page to it (data-day, setDay); the day shown
@@ -4104,6 +4104,18 @@ app.addEventListener('keydown', e => {
 // and nothing said so (21 December 2026). The press is kept, the button says so, and start() saves the place once the
 // forecast is in, or gives the button back when it cannot be read.
 let early = null;   // { id: '' for the page's own place, back: puts the button's words back }
+// Facebook's and Instagram's own browsers keep what a page stores to themselves (alerts.js, IN_APP). "Saved on this device"
+// was true there and no help: the place is not in Safari or Chrome. Returns the app's name and that browser's, or null.
+const appOnly = () => { const w = typeof window !== 'undefined' && window.PVAlerts && window.PVAlerts.where; return w && w.inApp ? { app: w.inApp, own: w.ios ? 'Safari' : 'your browser' } : null; };
+const savedInApp = (a, name = '') => `${name ? `${name} saved` : 'Saved'} inside the ${a.app} app only. To keep it in ${a.own}, open this page there from the app’s menu and save it again.`;
+// The line under a place's answer that asks for a Save. In an app's own browser it says where the save will stay, and
+// goes on saying so once saved, where this line would otherwise go.
+function keepLine(kept) {
+  const a = appOnly();
+  if (!a) return kept ? '' : '<p class="pn-keep"><span>Save your swim and see what\'s changed next time. No account needed.</span> <button type="button" class="btn" data-do="keep">Save</button></p>';
+  return kept ? `<p class="pn-keep"><span>${esc(savedInApp(a))}</span></p>`
+    : `<p class="pn-keep"><span>A save here stays inside the ${esc(a.app)} app. To keep it in ${a.own}, open this page there first, from the app’s menu.</span> <button type="button" class="btn" data-do="keep">Save</button></p>`;
+}
 function pressEarly(b) {
   if (early) return;
   const words = b.querySelector('span') || [...b.childNodes].filter(n => n.nodeType === 3).pop(), was = words ? words.textContent : '';
@@ -4118,7 +4130,8 @@ function saveEarly(read) {
   // A built page cannot know what this browser has saved, so its button says Save at a saved place too: never a removal.
   if (savedIds().includes(id)) { say(`${s.name} is already saved.`); return; }
   const ok = setLists(addToList(LISTS, shownList(LISTS).id, id)); countAction('save', listed(id) ? id : undefined); draw();
-  say(ok ? `${s.name} saved.` : 'Saved for this visit only: this browser is not keeping site data.');
+  const a = appOnly();
+  say(!ok ? 'Saved for this visit only: this browser is not keeping site data.' : a ? savedInApp(a, s.name) : `${s.name} saved.`);
 }
 // Any other button pressed on a built page before the page works (index.html keeps the last one, from before this script is
 // in): pressed again on the page as drawn, found by what it does. Until 25 December 2026 "Near me" did nothing for the
@@ -4148,13 +4161,13 @@ app.addEventListener('click', e => {
     // The next look's own controls (above, "the next look").
     if (act === 'nx-save') { const id = b.dataset.id, cur = shownList(LISTS), on = cur.spots.includes(id), s = spotOf(id);
       const ok = setLists(on ? removeFromList(LISTS, cur.id, id) : addToList(LISTS, cur.id, id)); if (!on) countAction('save', listed(id) ? id : undefined); draw();
-      say(on ? `${s ? s.name : 'That place'} removed from Saved.` : !ok ? 'Saved for this visit only: this browser is not keeping site data.' : `${s ? s.name : 'That place'} saved.`);
+      say(on ? `${s ? s.name : 'That place'} removed from Saved.` : !ok ? 'Saved for this visit only: this browser is not keeping site data.' : appOnly() ? savedInApp(appOnly(), s ? s.name : 'That place') : `${s ? s.name : 'That place'} saved.`);
       if (!on && ok) offerAlerts(document.querySelector('#map-card .nx-cacts'));
       return; }
     if (act === 'water-save') { const { id, name } = b.dataset, did = keepWater(id, name);
       if (did === 'saved') { countAction('save', id); if (window.PVBack) window.PVBack.saved(id); }
       draw();
-      say(did === 'removed' ? `${name} removed from Saved.` : did === 'saved' ? `${name} saved in this browser.` : 'This browser is not keeping site data.');
+      say(did === 'removed' ? `${name} removed from Saved.` : did === 'saved' ? (appOnly() ? savedInApp(appOnly(), name) : `${name} saved in this browser.`) : 'This browser is not keeping site data.');
       const to = document.getElementById('yw-h') || document.querySelector('#map-card [data-do="water-save"]'); if (to) to.focus({ preventScroll: true }); return; }
     if (act === 'nx-expand') { nxMapOpen = !nxMapOpen; if (nxShow) nxShow.card(); const g = document.querySelector('#map-card .nx-grab'); if (g) g.focus({ preventScroll: true }); return; }
     if (act === 'nx-mfind') { const w = b.dataset.water && WATERS && WATERS.waters.find(x => x[1] === b.dataset.water), s = w ? { id: 'water:' + w[1], lat: w[3], lon: w[4] } : spotOf(b.dataset.id); if (!s) return; nxMapQ = ''; const box = document.getElementById('mq'); if (box) { box.value = ''; box.blur(); }
@@ -4180,7 +4193,7 @@ app.addEventListener('click', e => {
       if (!on) countAction('save', listed(route.id) ? route.id : undefined);
       const t = document.getElementById('tool-said'); if (t) t.textContent = on ? `Removed from ${many ? `“${cur.name}”` : 'your saved places'}.`
         : !ok ? 'Saved for this visit only: this browser is not keeping site data.'
-        : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved.`;
+        : appOnly() ? savedInApp(appOnly()) : `Saved ${many ? `to “${cur.name}”` : 'on this device'}. It is under Saved.`;
       if (!on && ok) offerAlerts(t);
       return; }
     if (act === 'alerts-offer') { history.pushState(null, '', link({ view: 'saved', day: route.day })); draw({ focus: true }); jump('alerts'); return; }
