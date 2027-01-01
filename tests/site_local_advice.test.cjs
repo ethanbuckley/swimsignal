@@ -16,7 +16,7 @@ const NO = spot('port-meadow', 51.77, {local_advice: local('advice')}), OK = spo
 const DATA = {generated_at: '2026-12-22T15:17:00Z', spots: [NO, OK]};
 
 test('each kind keeps its own name, and none is called official', () => {
-  const said = {advice: 'Local advice', restricted: 'Local rule', request: "Owner's request"};
+  const said = {advice: 'Local advice', restricted: 'Local rule', request: "Owner's request", ask: 'Local note'};
   for (const [kind, name] of Object.entries(said)) {
     const o = M.official({local_advice: local(kind)});
     assert.deepEqual([o.label, o.lead, o.restricts, o.notice, o.ask], [name, name, true, false, 'Follow it first.']);

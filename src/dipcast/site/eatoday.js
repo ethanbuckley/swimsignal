@@ -76,7 +76,8 @@ const eaTodayNotices = d => (d && Array.isArray(d.official) ? d.official : [])
 // `local_advice`, src/dipcast/local_advice.py), as one more item, after any official notice. It always counts as
 // restricting swimming. What it is called keeps advice, a rule and an owner's request apart.
 const EA_TODAY_LOCAL = { advice: ['local advice', 'Swimming is advised against here', 'Advised against'], restricted: ['local rule', 'Swimming is not permitted here without a sign that allows it', 'Not permitted'],
-  request: ["owner's request", 'The owner has asked people not to swim here', 'Asked not to swim'] };
+  request: ["owner's request", 'The owner has asked people not to swim here', 'Asked not to swim'],
+  ask: ['local note', 'Ask before you swim here', 'Ask first'] };
 function eaTodayLocal(d) {
   const a = d && d.local_advice;
   return a && EA_TODAY_LOCAL[a.kind] && [a.line, a.brief, a.by].every(x => typeof x === 'string' && x) && eaTodayDay(a.checked)
