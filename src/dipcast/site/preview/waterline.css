@@ -423,6 +423,16 @@ html.wl input[type=range] { -webkit-appearance: none; appearance: none; backgrou
 html.wl input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); } html.wl input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ink); }
 /* The bar is 56 px, the height next.css hangs the map and the sticky heads from. */
 html.wl.nx .nx-bar { min-height: 56px; padding-block: 6px; padding-top: max(6px, env(safe-area-inset-top)); }
+/* The Home Screen app on an iPhone (1 January 2027). iOS 27 blurs what sits just under the status bar there, which took in the
+   logo, the name and About. Moving the header down by up to 24 px clears it (seen in the Simulator). Safari was never affected. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) { html.wl.nx .nx-bar { padding-top: max(6px, calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 24px))); } }
+}
+/* The field draws the focus ring, so the box inside it does not draw a second one. */
+html.wl .field input:focus-visible { outline: 0; }
+/* A little room: under the words above Share this list, and between a long name and its Save button. */
+html.wl.nx .nx-sheetbox p:has(> [data-do="share-list"]) { margin-top: 12px; }
+html.wl.nx .nx-pick .nx-row { padding-right: 10px; }
 html.wl .pn-when .sep { margin: 0 .3em; } @media (max-width: 599px) { html.wl .pn-when .sep { display: none; } html.wl .pn-when b { display: block; } }
 @media (min-width: 900px) { html.wl .area-page.w-deep, html.wl .w-ahero + .w-deep { padding-top: 14px; } }
 /* An area's days: one line each where there is room. */
