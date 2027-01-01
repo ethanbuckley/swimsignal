@@ -272,7 +272,7 @@ for (const [w, h, mobile] of [[375, 812, true], [1440, 900, false]]) {
       const v = (await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const h = document.getElementById('alerts-h'), t = h && h.closest('section');
         return { cards: [...document.querySelectorAll('#scards [data-alert]')].map(p => p.textContent), tile: t ? t.textContent : '' }; })()` }, s)).result?.result?.value;
       if (!v || !v.cards.length || v.cards.some(c => c)) errors.push(`iPhone: saved cards should say nothing about alerts: ${JSON.stringify(v && v.cards)}`);
-      if (!v || (v.tile.match(/work only in the Home Screen app: tap Share, then Add to Home Screen/g) || []).length !== 1) errors.push(`iPhone: Alerts tile: ${JSON.stringify(v && v.tile)}`);
+      if (!v || (v.tile.match(/work only in the Home Screen app: tap Share \(it may be in the menu by the web address\), then Add to Home Screen \(it may be under View More\)/g) || []).length !== 1) errors.push(`iPhone: Alerts tile: ${JSON.stringify(v && v.tile)}`);
       await send('Emulation.setUserAgentOverride', { userAgent: '' }, s);
     }
     if (shown && saved === 'spot-alerts') {

@@ -220,7 +220,7 @@ function spotAlert({ push = false, email = false, can = 'none', on = null, off =
 function saveAlertHint({ push = false, email = false, can = 'none', saved = false } = {}) {
   const r = (text, go = false) => ({ text, go });
   if (!push && !email) return r('');
-  if (!email && can === 'ios') return r('Alerts on iPhone and iPad need the Home Screen app: tap Share, then Add to Home Screen, open SwimSignal from there and save this spot in it.');
+  if (!email && can === 'ios') return r('Alerts on iPhone and iPad need the Home Screen app: tap Share (it may be in the menu by the web address), then Add to Home Screen (it may be under View More), open SwimSignal from there and save this spot in it.');
   if (!email && (can === 'none' || can === 'inapp')) return r('');
   return saved ? r('Alerts for this spot are set up on the Saved page.', true) : r('Save this spot to have alerts for it.');
 }
