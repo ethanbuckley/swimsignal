@@ -47,7 +47,10 @@ function lines(e, doc, by) {
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
   if (e.today) {
     const was = levelWord(e.today.was), now = levelWord(e.today.now);
-    if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
+    // Neither issue had a level to give (no monitored overflow upstream): there is nothing to compare, so no line. It
+    // read "Today's risk is not forecast. The earlier forecast said nothing for today." at 33 places (1 January 2027).
+    if (e.today.was_in && !now && !was) { /* no line */ }
+    else if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
     else if (!now || !was) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast said ${was || 'nothing for today'}.`);
     else if (SET_BY[by]) { const h = gap(doc), before = h === null ? 'at the issue before' : `${h} hours before`; add('today', `Today's risk level is ${now}, ${SET_BY[by]}. ${now === was ? `It was the same ${before}.` : `It was ${was} ${before}.`}`); }
     else if (now === was) add('today', `Today's risk is ${now}, as the earlier forecast said.`);
@@ -90,8 +93,9 @@ function lines(e, doc, by) {
 const FOOT = 'Two changes at the same time do not show that one caused the other.';
 
 // `rainAbove`: the page shows "Rain day by day" just above, so the rain is not said a second time.
+const shown = (e, doc, rainAbove, by) => lines(e, doc, by).filter(l => !(rainAbove && l.k === 'rain'));
 function html(e, doc, rainAbove, by) {
-  const ls = lines(e, doc, by).filter(l => !(rainAbove && l.k === 'rain'));
+  const ls = shown(e, doc, rainAbove, by);
   return `<h2 id="yd-h">Since yesterday</h2><p class="meta">${esc(head(doc))}</p>`
     + (ls.length ? `<ul class="yd-list">${ls.map(l => `<li data-yd="${l.k}">${esc(l.t)}</li>`).join('')}</ul>` : '<p>Nothing to compare for this place.</p>')
     + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
@@ -126,10 +130,11 @@ function load() {
 // Today's tab of a listed place only: the comparison is of today. Hidden until filled; nothing shown if the file
 // cannot be read (the page has the forecast itself without it).
 function slot(s, isToday) { return s && !s.unlisted && isToday ? '<div class="more yd-more" id="yd-wrap" hidden><section class="yd" id="yd-slot" aria-labelledby="yd-h"></section></div>' : ''; }
+// With no line to give, the box stays hidden rather than show two issue times and nothing between them.
 function mount(root, s, by) {
   const sec = root && root.querySelector && root.querySelector('#yd-slot');
   if (!sec || !s) return;
-  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d, !!root.querySelector('#raindays'), by); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
+  load().then(d => { if (!document.contains(sec) || !current(d)) return; const e = d.spots[s.id], rainAbove = !!root.querySelector('#raindays'); if (!shown(e, d, rainAbove, by).length) return; sec.innerHTML = html(e, d, rainAbove, by); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
 }
 
 // Saved places: an empty line under each row, filled with brief() once the file is read; left hidden where nothing
@@ -147,7 +152,7 @@ function mountBriefs(root, byOf) {
   }).catch(() => {});
 }
 
-const api = { head, current, lines, html, brief, briefSlot, mountBriefs, slot, mount, load, FOOT };
+const api = { head, current, lines, shown, html, brief, briefSlot, mountBriefs, slot, mount, load, FOOT };
 if (typeof window !== 'undefined') window.SinceYesterday = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
