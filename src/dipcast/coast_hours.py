@@ -497,6 +497,7 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
     data = escape(json.dumps(f, separators=(",", ":"), ensure_ascii=False), quote=True)
     return f'''<section class="co" id="by-the-hour" aria-labelledby="co-h" data-co="{data}">
 <div class="co-top"><h2 id="co-h">Waves and wind</h2><div class="co-days" role="group" aria-label="Day" hidden></div></div>
+<div class="co-light" hidden></div>
 <div class="co-view">{pic}<div class="co-tell">
 <p class="co-now"><span class="co-when">{hour:%a} {hour.day} {hour:%b}, {hour:%H:%M}</span> <span class="co-kind">Predicted</span></p>
 <dl class="co-figs">{figs}</dl>
@@ -542,6 +543,14 @@ STYLE = """<style>
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   p.co-where { color:var(--muted); font-size:var(--fs-note); }
   p.co-where { margin:6px 0 0; text-wrap:pretty; }
+  .co-light { margin:0 0 16px; max-width:720px; font-variant-numeric:tabular-nums; } .co-light[hidden] { display:none; }
+  .co-light p { margin:0 0 6px; color:var(--muted); font-size:var(--fs-note); text-wrap:pretty; } .co-light p b { color:var(--ink); }
+  .co-cols { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); } .co-cols.named { grid-template-columns:auto; }
+  .co-cols > * { display:grid; grid-template-rows:1.5rem 1.875rem 1.875rem; align-items:center; justify-items:center; padding:2px 0; border:0; background:none; color:inherit; font:600 1.0625rem/1.2 var(--font-text); }
+  .co-cols > span { justify-items:start; padding-right:8px; color:var(--muted); font-size:var(--fs-meta); font-weight:400; }
+  .co-cols button { border-bottom:3px solid var(--line); cursor:pointer; } .co-cols button[aria-pressed=true] { border-bottom-color:var(--ink); background:var(--card); }
+  .co-cols time { color:var(--muted); font-size:var(--fs-meta); font-weight:400; }
+  .co-cols i { display:inline-block; margin-left:2px; font-style:normal; font-weight:400; color:var(--muted); }
   .co-strip { margin:20px 0 4px; } .co-name { margin:0 0 4px; font-size:var(--fs-note); font-weight:600; }
   .co-plot { position:relative; height:128px; margin:0 14px; cursor:pointer; }
   .co-plot svg { position:absolute; inset:24px 0 0; width:100%; height:104px; overflow:visible; }
@@ -627,8 +636,33 @@ SCRIPT = r"""<script>(() => {
     out.push(f.w && f.w[k] !== null ? ['Wind', f.w[k] + ' mph', 'from the ' + point(f.f[k]) + ', gusts to ' + f.g[k]] : ['Wind', 'Not known', 'We could not read the wind.']);
     if (f.c) out.push(['Tide\'s stream', f.b[k] === null ? 'Hardly any' : f.c[k].toFixed(1) + ' mph', f.b[k] === null ? '' : 'moving ' + point(f.b[k])]);
     return out; };
-  let hour = first, day = days.findIndex(d => hour <= d.b), slide;
+  let hour = first, day = days.findIndex(d => hour <= d.b), slide, opened = false;
+  // The hours of a day with light in them that have not passed: what a swimmer picks from.
+  const mins = h => h.slice(0, 2) * 60 + +h.slice(3);
+  const lit = i => { const sun = f.light[i], out = []; if (!sun || !days[i]) return out;
+    for (let k = Math.max(days[i].a, Math.max(0, now)); k <= days[i].b; k++) { const m = mins(clock(at(k))); if (m >= mins(sun[0]) && m <= mins(sun[1])) out.push(k); }
+    return out; };
+  const picks = ks => ks.filter((k, i) => !(i % Math.ceil(ks.length / 6)));   // at most six of them, evenly
+  const light = () => {
+    const box = $('.co-light'), ks = lit(day); box.hidden = !ks.length; box.textContent = ''; if (!ks.length) return;
+    const shown = picks(ks), sun = f.light[day];
+    const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+    const head = el('p'), b = el('b', (day === today ? 'Today' : day === today + 1 ? 'Tomorrow' : days[day].d.replace(',', '')) + ' in daylight');
+    const high = f.tide ? f.tide.times.filter(t => t[1] === 'high' && t[0] >= at(days[day].a) && t[0] < at(days[day].b + 1)
+      && mins(clock(t[0])) >= mins(sun[0]) && mins(clock(t[0])) <= mins(sun[1])).map(t => clock(t[0])) : [];
+    head.append(b, ', ' + sun[0] + ' to ' + sun[1] + (high.length ? '. High water ' + high.join(' and ') : '') + (opened && day !== today ? '. Today\'s light has gone' : '') + '.');
+    const cols = el('div'); cols.className = 'co-cols named';
+    const key = el('span'); key.setAttribute('aria-hidden', 'true'); key.append(el('span', ''), el('span', 'Waves, m')); if (f.w) key.append(el('span', 'Wind, mph'));
+    cols.append(key);
+    for (const k of shown) { const x = el('button'), wd = el('span', f.w ? num(f.w[k]) : ''); x.type = 'button'; x.dataset.k = k;
+      if (f.w && f.w[k] !== null && f.f[k] !== null) { const a = el('i', '\u2191'); a.style.transform = 'rotate(' + Math.round(f.f[k] + 180) + 'deg)'; a.setAttribute('aria-hidden', 'true'); wd.append(a); }
+      x.append(el('time', clock(at(k))), el('span', f.h[k].toFixed(1)), wd);
+      x.setAttribute('aria-label', clock(at(k)) + ', ' + waves(k) + '. ' + wind(k));
+      x.addEventListener('click', () => { hour = k; say(); }); cols.append(x); }
+    box.append(head, cols);
+  };
   const say = () => {
+    for (const x of s.querySelectorAll('.co-cols button')) x.setAttribute('aria-pressed', +x.dataset.k === hour);
     $('.co-when').textContent = hour === now ? 'Now, ' + clock(at(hour)) : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
     const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
@@ -673,12 +707,14 @@ SCRIPT = r"""<script>(() => {
         a.href = 'water/' + encodeURIComponent(w[1]) + '/'; a.textContent = w[0]; m.textContent = w[2]; v.textContent = w[3][day] < 0.05 ? 'Hardly any' : 'About ' + w[3][day].toFixed(1) + ' m'; li.append(a, m, v); ul.append(li); }
       box.append(h, ul, p); }
     for (const [i, x] of [...$('.co-days').children].entries()) x.setAttribute('aria-pressed', i === day);
-    say();
+    light(); say();
   };
   const today = days.findIndex(d => now <= d.b);
   days.forEach((d, i) => { const x = document.createElement('button'); x.type = 'button'; x.hidden = i < today;
     x.textContent = i === today ? 'Today' : i === today + 1 ? 'Tomorrow' : d.d.replace(',', '');
-    x.addEventListener('click', () => { day = i; hour = i === today ? first : d.a + 12; draw(); }); $('.co-days').append(x); });
+    x.addEventListener('click', () => { day = i; const p = picks(lit(i)); hour = i === today ? first : p.length ? p[Math.floor(p.length / 2)] : d.a + 12; draw(); }); $('.co-days').append(x); });
   for (const c of ['.co-days', '.co-strip', '.co-all']) $(c).hidden = false;
+  // With no daylight left today the page opens on tomorrow: the hour now is in the dark. "Today" still reads it.
+  if (day === today && !lit(today).length && lit(today + 1).length) { day = today + 1; const p = picks(lit(day)); hour = p[Math.floor(p.length / 2)]; opened = true; }
   draw();
 })();</script>"""

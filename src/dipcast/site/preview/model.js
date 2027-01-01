@@ -334,7 +334,7 @@ function answer(s, iso, data, nowMs) {
     else {
       const spills = spillSet(s, r), cover = liveCover(s), blind = isToday && cover && cover.kind === 'none';
       const x = row.x, total = (s.upstream_summary || {}).overflows || 0, say = spillingSaid(x, total, dayWord(iso), tooFar(s) > 0);
-      out.cls = cls(r.level); out.level = r.level; out.score = row.score;
+      out.cls = cls(r.level); out.level = r.level; out.score = row.score; out.by = r.by;
       out.head = spills ? `${capFirst(r.level)} ${HEAD_SCOPE}` : `${capFirst(r.level)} risk`;
       if (o && o.restricts) { out.head = apartWords(s, iso); out.cls = 'lv-ink'; }
       if (r.by === 'record') out.why.push(ratedPoor(s) && inBathingSeason(iso) ? 'Rated poor, with advice against bathing. Every day here is at least high risk.' : 'Rated poor, so every day here is at least high risk.');

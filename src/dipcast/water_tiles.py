@@ -507,7 +507,7 @@ def overflows_tile(site: dict, at: tuple[float, float] | None = None) -> str:
         return tile("overflows", "Sewage overflows", face, sheet)
     said = f'Reported a spill {window}.'
     if s.get("running"):
-        said += f' {s["running"]} still spilling at the last update.'
+        said += f' {s["running"]} still spilling at the last update.' + _stuck(s)
     said += f" {coastal_spills.coverage(s)}."
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said) + _nearest(site) + past, sheet)
 
@@ -534,7 +534,7 @@ def scotland_overflows_tile(site: dict) -> str:
         return tile("overflows", "Sewage overflows", face, sheet)
     said = f'Indicated an overflow {window}.'
     if s.get("running"):
-        said += f' {s["running"]} still indicating one at the last update.'
+        said += f' {s["running"]} still indicating one at the last update.' + _stuck(s)
     said += f" {scotland_spills.coverage(s)}."
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
@@ -908,7 +908,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
+            *view, spill_now(nation, site), *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     nearby = water_pages.near_html(near)
     rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -922,6 +922,42 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
                               "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
+
+
+def spill_now(nation: str, site: dict) -> str:
+    """One line under the page's opening where an overflow near a beach in England or Scotland reported a spill in the
+    last 48 hours: the fact the overflows tile holds further down, where a swimmer sees it first. No level and no
+    colour. "" where none did, or where the monitors could not be read. A monitor that has read as spilling for over
+    coastal_spills.LONG_D days is not counted here: it may be stuck, and the tile says so."""
+    s = site.get("spills_nearby")
+    if nation not in ("england", "scotland") or not s or s.get("unavailable") or not s.get("spilled"):
+        return ""
+    stuck = s.get("long") or 0
+    n, running = s["spilled"] - stuck, (s.get("running") or 0) - stuck
+    if n <= 0:
+        return ""
+    to = coastal.instant(s["to"]).astimezone(UK)
+    at = f'<time datetime="{escape(to.isoformat(), quote=True)}">{to:%H:%M} on {to.day} {to:%b}</time>'
+    k = running or n
+    if nation == "scotland":   # Scottish Water's monitors "indicate" an overflow; they do not report a spill
+        many = "A monitor near here or upstream" if k == 1 else f"{k} monitors near here or upstream"
+        said = (f'<b>{many} {"was" if k == 1 else "were"} still indicating a sewage overflow</b> at the last update, {at}.' if running
+                else f'<b>{many} indicated a sewage overflow</b> in the {s["window_h"]} hours to {at}.')
+    else:
+        many = "A sewage overflow near here or upstream" if k == 1 else f"{k} sewage overflows near here or upstream"
+        said = (f'<b>{many} {"was" if k == 1 else "were"} still spilling</b> at the last update, {at}.' if running
+                else f'<b>{many} reported a spill</b> in the {s["window_h"]} hours to {at}.')
+    return (f'<p class="wt-spill">{said} <a href="{escape(water_pages.path(site), quote=True)}#overflows">'
+            f'Which {"one" if k == 1 else "ones"}</a></p>')
+
+
+def _stuck(s: dict) -> str:
+    """For the overflows tile's face: how many of those still spilling have done so for too long to take at its word."""
+    k = s.get("long") or 0
+    if not k:
+        return ""
+    who = "One has" if k == 1 else f"{k} have"
+    return f' {who} read that way for over {coastal_spills.LONG_D} days, so {"its monitor" if k == 1 else "their monitors"} may be faulty.'
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
