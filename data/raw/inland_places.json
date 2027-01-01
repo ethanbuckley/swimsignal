@@ -1623,6 +1623,7 @@
   },
   {
    "id": "swim-kailpot-crag",
+   "spot": "kailpot-crag",
    "name": "Kailpot Crag",
    "kind": "Lake",
    "town": "Sandwick, Cumbria",
@@ -2112,6 +2113,7 @@
   },
   {
    "id": "swim-river-coquet-at-warkworth",
+   "spot": "river-coquet-at-warkworth",
    "name": "River Coquet at Warkworth",
    "kind": "River",
    "town": "Warkworth, Northumberland",
@@ -2166,6 +2168,7 @@
   },
   {
    "id": "swim-ladyburn-lake",
+   "spot": "ladyburn-lake",
    "name": "Ladyburn Lake",
    "kind": "Lake",
    "town": "Hadston, Northumberland",
@@ -2603,6 +2606,7 @@
   },
   {
    "id": "swim-river-stour-at-fordwich",
+   "spot": "river-stour-at-fordwich",
    "name": "River Stour at Fordwich",
    "kind": "River",
    "town": "Fordwich, Kent",
@@ -2741,6 +2745,7 @@
   },
   {
    "id": "swim-dundas-aqueduct",
+   "spot": "dundas-aqueduct",
    "name": "Dundas Aqueduct",
    "kind": "River",
    "town": "Monkton Combe, Somerset",
