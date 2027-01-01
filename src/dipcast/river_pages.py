@@ -1292,12 +1292,18 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
                    + f'<details class="more"><summary>What this counts</summary><p>{intro} {PLACED_NOTE} {n_none} have no current reading.</p>'
                    f'<p>{dateline}</p></details></section>')
     else:
-        opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n<p>{intro}</p>\n</div></div>\n'
+        # The places are far down a long page (1 January 2027: about 6,300 px on a phone on the Thames, where a link
+        # posted to Facebook lands), and they are where a place can be opened and saved. The page has a <base>, so the
+        # address is written in full; the script scrolls without loading again where the address carries a query.
+        jump = (f'<p><a class="to-places" href="{FOLDER}/{stem.slug}/#places" onclick="document.getElementById(\'places\')'
+                f'.scrollIntoView();return false">{len(places)} place{"" if len(places) == 1 else "s"} on this river '
+                f'<span aria-hidden="true">↓</span></a></p>\n' if places else "")
+        opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n{jump}<p>{intro}</p>\n</div></div>\n'
                    f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug, saved=york)}')
     play_note = (f'<p class="rl-note">{e(NOTICE)} It moves down at the forecast\'s one speed for every river, '
                  f'{config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>')
     spills_section = f'<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>'
-    places_section = f'<section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>'
+    places_section = f'<section class="rv" id="places"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>'
     if stem.slug == york_page.OUSE:   # York's page keeps its long parts behind a tap, and shows its one place at the top
         play_note = (f'<p class="rl-note">A model estimate of where spill water may be, not a measurement.</p>'
                      f'<details class="more"><summary>How it is estimated</summary>{play_note}</details>')
@@ -1407,6 +1413,7 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .ovs li { padding:10px 0; border-top:1px solid var(--line); font-size:var(--fs-note); line-height:1.45; }
 .ovs li b { font-weight:600; } .ovs .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; box-sizing:border-box; }
 .dot-dis { background:var(--veryhigh); } .dot-rec { border:2.4px solid var(--veryhigh); }
+.to-places { display:block; padding:12px 16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); font-weight:700; text-decoration:none; } #places { scroll-margin-top:12px; }
 .pls li { padding:12px 0; border-top:1px solid var(--line); } .pls .o-tag { display:block; margin:3px 0 4px; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-note); color:var(--ink); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
 .d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:0.8125rem; color:var(--muted); } .bar { height:6px; border-radius:3px; }
