@@ -7533,6 +7533,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             continue
         (site / water_pages.FOLDER / v["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / v["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        if v.get("photo"):
+            shutil.copy(venue_pages.PHOTOS / v["photo"]["file"], site / water_pages.FOLDER / v["id"] / "photo.jpg")
         kept.append(v)
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")

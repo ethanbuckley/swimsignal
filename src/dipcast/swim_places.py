@@ -1,5 +1,5 @@
-"""A page for each free swimming place at the sea that has no official water test, water/swim-<name>/: tidal pools and
-undesignated beaches. data/raw/swim_places.json holds what a council, landowner, operator or the RNLI says, with the day
+"""A page for each free swimming place at the sea that has no official water test, water/swim-<name>/: tidal pools,
+marine lakes and undesignated beaches. data/raw/swim_places.json holds what a council, landowner, operator or the RNLI says, with the day
 it was read. No level, no forecast, no water result. The tiles are the paid venues' (venue_pages.py)."""
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from dipcast.profile import share_tags
 
 PLACES = config.RAW / "swim_places.json"
 KIND = "place"   # water/index.json's sixth field
+THIS = {"Tidal pool": "this pool", "Marine lake": "this lake", "Beach": "this beach"}
 # Each tile's mark, from the venues' set.
 MARKS = {"When": "When", "Lifeguards": "Kit", "Size": "Swimming", "Shared with": "Swimming", "Cost": "Booking"}
 
@@ -51,7 +52,7 @@ def body(p: dict, near: dict | None) -> str:
     rest = [tile("Water quality", "Not checked", "SwimSignal has no test or forecast for this place.", key="Water", wide=True)]
     for w in (near or {}).get("waters", [])[:1]:
         rest.append(tile("Nearest official bathing water", f'<a href="{water_pages.FOLDER}/{escape(w["id"], quote=True)}/">{escape(w["name"])}</a>',
-                         f'{escape(w["said"][:1].upper() + w["said"][1:])}. Its results are not for {"this pool" if p["kind"] == "Tidal pool" else "this beach"}.', key="Near", wide=True))
+                         f'{escape(w["said"][:1].upper() + w["said"][1:])}. Its results are not for {THIS.get(p["kind"], "this beach")}.', key="Near", wide=True))
     where = f' Postcode {escape(p["postcode"])}.' if p.get("postcode") else ""
     credit = (' Map position © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.'
               if p["position"].startswith("osm:") else "")
@@ -59,6 +60,7 @@ def body(p: dict, near: dict | None) -> str:
         f'<h1>{escape(p["name"])}</h1>',
         f'<p class="vt-sub">{escape(p["kind"])} · {escape(p["town"])}</p>',
         f'<p class="vt-acts"><a class="go" href="?view=map#at={p["lat"]:.4f},{p["lon"]:.4f}">See on map</a><a href="{url}">Source page</a></p>',
+        venue_pages.figure(p),
         f'<div class="vt-grid">{care}</div>' if care else "",
         f'<div class="vt-grid">{facts}</div>',
         f'<div class="vt-grid">{"".join(rest)}</div>',
