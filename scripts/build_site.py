@@ -4183,6 +4183,18 @@ def write_warmup(site: Path, results: list[dict], token: str | None = None, root
         return []
 
 
+# The number on the Saved tab of a page's own bar, as the app's bar shows it (preview/app.js, savedCount): the saved places
+# and the saved beaches kept in this browser. Nothing is sent. Drawn again after a press, for a beach page's Save button.
+SAVED_COUNT = (
+    "<script>(() => { const a = document.querySelector('.phone-nav a[aria-label^=\"Saved\"]'); if (!a) return;"
+    " const list = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };"
+    " const show = () => { const n = new Set(list('dipcast.saved')).size + list('swimsignal.waters').length; let s = a.querySelector('.n');"
+    " if (!s) { s = document.createElement('span'); s.className = 'n'; s.setAttribute('aria-hidden', 'true'); a.appendChild(s); }"
+    " s.textContent = n; s.hidden = !n; a.setAttribute('aria-label', n ? `Saved: ${n} place${n === 1 ? '' : 's'}` : 'Saved places'); };"
+    " addEventListener('storage', show); document.addEventListener('click', () => setTimeout(show, 0)); show(); })();</script>"
+)
+
+
 def phone_nav(r: str = "", current: str = "") -> str:
     """The phone's bar at the foot of a page: Home, Discover while its switch is on, Plan, Map and Saved, as the site's
     own pages have them (preview/app.js, NX_NAV). About is in the header (site_header)."""
@@ -4194,6 +4206,7 @@ def phone_nav(r: str = "", current: str = "") -> str:
         f'<a href="{r}plan/" aria-label="Plan a swim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>Plan</a>'
         f'<a href="{r}index.html?map=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg>Map</a>'
         f'<a href="{r}saved/" aria-label="Saved places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</a></nav>'
+        + SAVED_COUNT
     )
 
 

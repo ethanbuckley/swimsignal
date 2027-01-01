@@ -250,3 +250,29 @@ def test_a_listed_overflow_reading_as_spilling_for_over_thirty_days_is_doubted()
     assert "1 has read as spilling for over 30 days without a break, so that monitor may be faulty." in said
     del wider["long"]
     assert "faulty" not in coastal_spills.wider_line({"window_h": 48, "listed_wider": wider})
+
+
+def test_the_tile_does_not_head_with_none_nearby_when_one_further_off_has_spilled():
+    from dipcast import water_tiles
+
+    def tile(start, status):
+        sites = [row(id="ukc1101-06000", name="West Beach, Whitstable")]
+        ov = overflows([place("LISTED", 9000, 0, bathing_water="West Beach, Whitstable", status=status,
+                              latest_event_start=start)])
+        coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
+        return water_tiles.overflows_tile(sites[0], tuple(SITE))
+
+    spilled = tile("2026-11-21T20:00:00Z", 1)
+    assert "Spill further off" in spilled and "None nearby" not in spilled
+    # Only a monitor that has read as spilling for weeks: doubted, so the heading stays.
+    assert "None nearby" in tile("2026-09-28T10:00:00Z", 1)
+
+
+def test_a_built_pages_bar_counts_saved_places_and_beaches():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("build_site_bar", Path(__file__).parents[1] / "scripts" / "build_site.py")
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    nav = b.phone_nav("../")
+    assert "dipcast.saved" in nav and "swimsignal.waters" in nav and "Saved</a></nav><script>" in nav
