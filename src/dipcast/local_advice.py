@@ -10,13 +10,14 @@ kind: what it is, never run together:
   restricted  the authority or owner says swimming is not permitted; `title` replaces the page's heading for this kind
               ("... without a sign that allows it"), which is the Peak District's rule
   request     the owner has asked people not to swim; reported, with its date, and access today is not confirmed
+  ask         swimmers should ask whoever runs the place before going in; no rule either way was found
 
 A place whose guide or access note says swimming is advised against or not permitted must be here, or in EXEMPT with the
 reason (tests/test_local_advice.py).
 """
 
 CHECKED = "2026-12-22"
-KINDS = {"advice", "restricted", "request"}
+KINDS = {"advice", "restricted", "request", "ask"}
 
 _PEAK = {
     "kind": "restricted", "by": "Peak District National Park Authority",
@@ -102,6 +103,12 @@ LOCAL_ADVICE: dict[str, dict] = {
         "line": "Hatch Mere is a Cheshire Wildlife Trust nature reserve, and the Trust's rules say no swimming in the lake. It "
                 "ended access for swimmers in November 2019, to protect public health and wildlife.",
         "link": "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"},
+    "ladyburn-lake": {
+        "kind": "ask", "by": "Northumberland County Council", "checked": "2027-01-01",
+        "brief": "Ask at the visitor centre before swimming here",
+        "line": "We suggest you ask at the visitor centre before you swim. Northumberland County Council offers watersports on this lake with "
+                "a permit, and its park page does not mention swimming. We found no rule either way, so this is not a ban.",
+        "link": "https://www.northumberland.gov.uk/parks/country-parks-visitor-centres-coastal-sites/druridge-bay-country-park-and-cafe"},
     "frome-tellisford-weir": {
         "kind": "request", "by": "ITV News",
         "brief": "A co-owner of the weir said in June 2022 that people should not swim here",

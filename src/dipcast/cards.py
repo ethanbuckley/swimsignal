@@ -136,7 +136,7 @@ def _shown_items(spot: dict) -> list[dict]:
 
 
 # What a place's own council, park authority or owner says, by kind (src/dipcast/local_advice.py; eatoday.js EA_TODAY_LOCAL).
-LOCAL_LEAD = {"advice": "Local advice", "restricted": "Local rule", "request": "Owner's request"}
+LOCAL_LEAD = {"advice": "Local advice", "restricted": "Local rule", "request": "Owner's request", "ask": "Local note"}
 
 
 def _local(spot: dict) -> list[dict]:

@@ -9,6 +9,7 @@ import pandas as pd
 
 from dipcast import swim_places
 from dipcast.access import JAN1_CHECKED, JAN1_SPOTS, attach_access
+from dipcast.local_advice import attach_local_advice
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +32,13 @@ def test_each_page_says_permission_is_not_settled():
         assert a["status"] == "unconfirmed" and a["checked_at"] == JAN1_CHECKED
     text = {s["id"]: s["access"]["text"] for s in spots}
     assert "ask at the visitor centre" in text["ladyburn-lake"]
+
+
+def test_ladyburn_says_ask_first_above_the_forecast():
+    spots = [{"id": "ladyburn-lake"}]
+    assert attach_local_advice(spots) == 1
+    a = spots[0]["local_advice"]
+    assert a["kind"] == "ask" and a["line"].startswith("We suggest you ask at the visitor centre before you swim.")
 
 
 def test_the_old_address_opens_the_spot_page():
