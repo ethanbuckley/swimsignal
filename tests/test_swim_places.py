@@ -27,7 +27,8 @@ def test_page_gives_no_forecast_no_price_and_no_word_that_it_is_safe():
     for p in PLACES:
         html = swim_places.page(p, "", root="https://example.test/")
         assert "SwimSignal has no test or forecast for this place" in html and "£" not in html and "{{" not in html
-        assert not re.search(r"\b(safe|sheltered)\b", swim_places.body(p, None), re.I), p["name"]
+        words = re.sub(r'href="[^"]*"', "", swim_places.body(p, None))  # an official page's address may say "stay-safe"
+        assert not re.search(r"\b(safe|sheltered)\b", words, re.I), p["name"]
         assert ("openstreetmap.org/copyright" in html) == p["position"].startswith("osm:")
 
 
@@ -43,3 +44,33 @@ def test_the_build_lists_places_beside_the_waters(tmp_path):
     assert [(w[1], w[5]) for w in index["waters"]] == [(p["id"], "place") for p in PLACES[:2]]
     assert all((tmp_path / "water" / p["id"] / "index.html").exists() for p in PLACES[:2])
     assert PLACES[0]["id"] in (tmp_path / "water" / "index.html").read_text()
+
+
+def test_inland_places_speak_of_rivers_not_tides():
+    inland = [p for p in PLACES if p["kind"] not in swim_places.SEA]
+    assert inland
+    for p in inland:
+        body = swim_places.body(p, None)
+        assert "the tide" not in body and "not a way in" in body and p["tiles"][0][0] == "Access", p["name"]
+    assert 'id="places"' in swim_places.index_html(PLACES) and 'id="inland-places"' in swim_places.index_html(PLACES)
+    assert 'id="places"' not in swim_places.index_html(inland)
+
+
+def test_an_id_is_never_used_by_a_venue():
+    from dipcast import venue_pages
+    assert not {p["id"] for p in PLACES} & {v["id"] for v in venue_pages.read()}
+
+
+def test_no_place_mentions_a_death():
+    """Ethan, 26 December 2026: name the danger, never a death (docs/DESIGN.md)."""
+    for p in PLACES:
+        words = swim_places.body(p, None)   # the links too: a page must not send a reader to a report of one
+        assert not re.search(r"\b(died|dies|dead(?![ -]end)|deaths?|drowned|fatal)\b|man-dies|body-", words, re.I), p["name"]
+
+
+def test_every_inland_warning_names_an_official_page():
+    # A page warns only of what a council, park, landowner, rescue service or agency says (Ethan, 26 December 2026).
+    for p in swim_places.read(swim_places.INLAND):
+        for w in (p.get("care"), p["advice"]):
+            assert w is None or (len(w) == 4 and w[2].startswith("https://")), p["id"]
+        assert "not about this place" in p["advice"][1]
