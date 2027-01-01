@@ -745,6 +745,162 @@
     "source": "https://commons.wikimedia.org/wiki/File:Ring_Rock,_Pwlldu_Bay_-_geograph.org.uk_-_7601511.jpg",
     "taken": "2023-09-13"
    }
+  },
+  {
+   "id": "swim-the-trinkie",
+   "name": "The Trinkie",
+   "kind": "Tidal pool",
+   "town": "Wick, Highland",
+   "country": "Scotland",
+   "postcode": "KW1 5TN",
+   "lat": 58.428802,
+   "lon": -3.069999,
+   "position": "osm:w1167920630",
+   "url": "https://hiddenscotland.com/listings/the-trinkie",
+   "also": [
+    "https://www.johnogroat-journal.co.uk/news/pictures-wick-swimmers-celebrate-another-summer-solstice-at-438425/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Water",
+     "Sea pool",
+     "Cut from an old quarry. Waves come over the walls."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Road end",
+     "On the south side of Wick Bay."
+    ]
+   ]
+  },
+  {
+   "id": "swim-north-baths-wick",
+   "name": "North Baths",
+   "kind": "Tidal pool",
+   "town": "Wick, Highland",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 58.4421,
+   "lon": -3.0773,
+   "position": "osm:search",
+   "url": "https://venture-north.co.uk/heritage/sites/north-baths-outdoor-swimming-pool",
+   "also": [
+    "https://www.northhighlandinitiative.co.uk/nhi-funding-supports-friends-of-the-north-baths/",
+    "https://www.johnogroat-journal.co.uk/news/pictures-a-perfect-start-to-christmas-day-caithness-wil-453725/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Entry",
+     "Rocks",
+     "Take care on the rocks and wear shoes. A guide says the way in is over boulders."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From the town",
+     "A short walk from Wick town centre."
+    ]
+   ]
+  },
+  {
+   "id": "swim-castle-pool-st-andrews",
+   "name": "Castle Pool",
+   "kind": "Tidal pool",
+   "town": "St Andrews, Fife",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.341904,
+   "lon": -2.789167,
+   "position": "osm:w134642442",
+   "url": "https://curiousedinburgh.org/?p=8761",
+   "also": [
+    "https://www.lovefromscotland.co.uk/wild-swimming-scotland/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Where",
+     "Castle Sands",
+     "A rock pool on the beach below the castle."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Care",
+     "In disrepair",
+     "The stonework is crumbling. Volunteers raising money for repairs say there is often not enough water to swim safely at low tide."
+    ]
+   ]
+  },
+  {
+   "id": "swim-east-haven",
+   "name": "East Haven",
+   "kind": "Beach",
+   "town": "East Haven, Angus",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.5164,
+   "lon": -2.6677,
+   "position": "osm:search",
+   "url": "https://visitangus.com/wildswimming/",
+   "also": [
+    "https://www.wildopenwater.com/swimspot/east-haven-angus-council-scotland-united-kingdom-2"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Care",
+     "Tide and rocks",
+     "A guide says a rising tide can cut off the way back, with rocks at both ends of the bay."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ]
+   ]
   }
  ]
 }
