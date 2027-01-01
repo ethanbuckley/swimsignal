@@ -40,8 +40,6 @@ LARK_MILDENHALL = "https://brecks.org/events/guided-river-history-walk-with-a-tw
 # Authority's own pages allow swimming in the lake (Windermere) or in most tarns (High Dam), with neither entry
 # point named and no owner or authority page saying no found.
 DEC23_SPOTS = {"windermere-beech-hill", "high-dam"}
-# The drowning in High Dam's note: 7 April 2026, reported at the inquest's opening
-# (https://www.hellorayo.co.uk/hits-radio/cumbria/news/high-dam-tarn-inquest, read 1 January 2027).
 # Listed on 31 December 2026 (docs/SPOT-ADDITIONS-2026-12-31.md).
 DEC31_SPOTS = {"ouse-york-blue-bridge", "ouse-york-clifton-ings"}
 DEC31_CHECKED = "2026-12-31"
@@ -108,7 +106,7 @@ def access_note(spot: dict) -> dict | None:
                     text="The Lake District National Park Authority says swimming is allowed in Windermere, and lists lakeshore access at its Beech Hill car park. It does not name this as a swimming place. Permission and safety at this entry point have not been confirmed: check the depth, current signs, private jetties and boat traffic.")
     elif spot["id"] == "high-dam":
         note.update(url=LAKES_SWIM_NOW,
-                    text="A 17-year-old drowned while swimming here in April 2026. The Lake District National Park Authority says you can swim in most of the lakes, tarns and rivers in the park. High Dam is not on its list of waters where swimming is not allowed, and the page does not name it either way. It is a former mill reservoir with a dam. The right to walk on open access land does not cover bathing. Permission has not been confirmed: check current signs.")
+                    text="The Lake District National Park Authority says you can swim in most of the lakes, tarns and rivers in the park. High Dam is not on its list of waters where swimming is not allowed, and the page does not name it either way. It is a former mill reservoir with a dam. The right to walk on open access land does not cover bathing. Permission has not been confirmed: check current signs.")
     elif spot["id"] == "ouse-york-blue-bridge":
         note.update(url=YORK_BYELAWS,
                     text="City of York Council's 1979 navigation byelaws forbid swimming here only where it causes a nuisance or gets in the way of boats. That is not permission to get in from the bank, and we found no owner's statement. This is a city-centre river with moving boats. Permission at this point has not been confirmed: check current signs.")
