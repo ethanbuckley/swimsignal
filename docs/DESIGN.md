@@ -11414,3 +11414,14 @@ monitor than news, though we cannot tell which from the feed.
   same day). The overflows tile and its sheet still count and name it, and say the monitor may be faulty. So a real
   spill of that length is still shown.
 
+
+## A bolder top for beach pages (31 December 2026, draft)
+
+A phone showed a band of empty space, the name and a paragraph about what SwimSignal does not do before anything useful,
+and a laptop left its right half empty. Code: `water_tiles.bold_top`.
+
+- **The name, the official advice, the picture, then the day** (**reversing** "one section above the tiles", 22 December,
+  which put the whole opening above the section). On a wide screen the picture stands beside the words.
+- **"No pollution forecast here"** (**reversing** "SwimSignal makes no pollution forecast here" on beach pages). Shorter,
+  still the first line under the name, with the official page's link.
+- **The picture says which hour its marks are for** (**new**), since it now comes before the day's buttons.
