@@ -11376,6 +11376,17 @@ Refinements from a page-by-page look. None adds a feature, and no level, advice 
   swim tile says the 250 m is unaided.
 - **Search and Plan** (**new**): a river found is a two-line row, as a place is; Plan's area counts stay on the right.
 
+## What a newcomer could not answer (31 December 2026)
+
+Walked through in WebKit at phone size. Two answers were missing from the first screen.
+
+- A place's level set by the rating, the E. coli estimate, a sample or algae now says so beside it ("High risk rated
+  poor"), as a spill level says "from sewage spills". The reason's sentence stays below the five days.
+- Plan's first suggestion can be a high-risk place, when nothing low is within reach. It now says so above the card,
+  with the first day that has a low-risk place within reach, the nearest low-risk place on the day picked, and a button
+  to look that far (`nxNoLow`). Places under advice, closed or barred to the craft are never counted.
+- A place's page links "What the levels mean" (About). An iPhone's Saved page says alerts need the Home Screen app.
+
 ## A beach's daylight hours, and a spill in view (31 December 2026)
 
 Ethan, 31 December 2026: the coast and beach pages are lacking next to the river pages. At 20:45 a beach's page led
@@ -11389,7 +11400,17 @@ with the waves at that hour, in the dark, and a spill 600 m away sat in a tile b
 - **With no daylight left today the page opens on tomorrow** (**reversing** "opens on the hour now"). "Today" still reads it.
 - **A line under the opening where an overflow near a beach reported a spill** (**new**), in England and Scotland, with the
   time of the last update and a link to the tile. No line where none did or the monitors could not be read, so no line
-  never says the water is clean. A monitor that has read as spilling for over a week is said "since" that day, since
-  "still spilling" reads as a spill from today. Records of spills did not help tell when beach samples come back bad (**already decided**:
+  never says the water is clean. Records of spills did not help tell when beach samples come back bad (**already decided**:
   "An English beach's page names the overflows that spilled"), so this is a fact about the overflow, not a level.
+
+## A monitor that has read as spilling for weeks (31 December 2026)
+
+Brighton Central's page led with an overflow that had read as spilling since 28 September. That is more likely a stuck
+monitor than news, though we cannot tell which from the feed.
+
+- **The cut-off is 30 days without a break** (**new**). In the Environment Agency's event records for 2024 and 2025
+  (785,284 spills, gaps of an hour or less joined), 3,670 lasted over 7 days, 1,162 over 14 and 260 over 30 (0.03%).
+- **Past it, the overflow is left out of the line under the opening** (**reversing** "said since that day", earlier the
+  same day). The overflows tile and its sheet still count and name it, and say the monitor may be faulty. So a real
+  spill of that length is still shown.
 

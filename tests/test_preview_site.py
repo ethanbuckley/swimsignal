@@ -329,8 +329,10 @@ def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
     lane = ('<div id="app"><img class="w-ph" src="guides/photos/geograph-1.jpg" srcset="guides/photos/geograph-1.jpg 640w, '
             'guides/photos/sizes/geograph-1-lg.webp 1024w" sizes="20vw" width="640" height="480" alt="">')
     home = bs.with_first_picture(shell.replace('<div id="app">', lane, 1), home=True)
-    assert ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
-            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css') in home
+    link = ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
+            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">')
+    assert bs.HOME_ONLY.format(link) + '\n<link rel="stylesheet" href="preview/preview.css' in home, "not asked for on Plan, Map or Saved"
+    assert home.count("geograph-1-lg.webp") == 2, "the link's and the picture's own, no static link"
     place = shell.replace('<div id="app">', '<div id="app"><figure class="w-fig"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
     out = bs.with_first_picture(place)
     assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out
