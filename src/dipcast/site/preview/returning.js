@@ -19,7 +19,7 @@
 (function () {
 'use strict';
 const WATCH_KEY = 'dipcast.watch', PREFS_KEY = 'dipcast.prefs', NOTES_KEY = 'dipcast.morning';
-const MAX_WATCH = 10, PLACES_SHOWN = 6, CHANGED_SHOWN = 3, LINES_SHOWN = 2, DAYS_SHOWN = 3;
+const MAX_WATCH = 10, PLACES_SHOWN = 6, CHANGED_SHOWN = 3, DAYS_SHOWN = 3;
 // Counting a watch, a set of preferences and a return to a saved place (docs/RETURNING-2026-12.md, "Counting it"). The
 // action counter's Worker must be deployed first: it refuses a name it does not know. A save is counted already.
 const COUNT_RETURNING = true;
@@ -180,7 +180,7 @@ function changesOf(P, was, cur, nowMs, skip = [], wxDays = [], file = null) {
   const spilt = between(file, cur.id, was.at, nowMs);
   const rows = [...[...said, started, spilt.line, rainSaid(file, cur.id, was, nowMs), riverSaid(was, cur), gauge].filter(Boolean).map(t => ({ t, k: saidRank(t) })), ...sky.map(t => ({ t, k: 4 })), ...far, ...shown.map(x => ({ t: movedSaid(x.d.date, x.w.level, x.d.level, cur.day), k: up(x) ? 1 : 2 }))]
     .map((x, i) => ({ ...x, i })).sort((a, b) => a.k - b.k || a.i - b.i);
-  return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length, gap: spilt.gap };
+  return { when: localDay(was.at) === localDay(nowMs) ? `today at ${clock(was.at)}` : base.when, items: rows.map(x => x.t), day: localDay(was.at), today: cur.day, top: rows.length ? rows[0].k : 9, apart: moved.length - shown.length, gap: spilt.gap };
 }
 // The last look first; where nothing has moved since then, the last look on an earlier day. Each says its own time. The
 // second is marked `earlier`, since this browser has looked again since: "since yesterday at 22:17", never "since you looked".
@@ -283,7 +283,7 @@ function hello(day) {
   if (all.length === 1) say.push(adv.length ? P().official(one).notice ? 'Official advice against swimming is in place here. Follow it first.' : `${P().official(one).brief}. Follow it first.` : RANK[lv] !== undefined ? `${P().levelWords(lv)} today at ${one.name}.` : `${one.name}: ${lowerFirst(P().levelWords(lv))}.`);
   else say.push(`Today: ${tallySaid(all, day)}.`);
   const gap = got.some(x => x.r.gap);
-  if (got.length) say.push(moved.length ? (all.length === 1 ? `Something has changed${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed${at}.`) : `${gap ? 'No change seen' : 'Nothing notable has changed'}${at}.`);
+  if (got.length && !(moved.length && changedTop())) say.push(moved.length ? (all.length === 1 ? `Something has changed${at}.` : `${moved.length === all.length && all.length > 2 ? `All ${moved.length}` : places(moved.length)} ${moved.length === 1 ? 'has' : 'have'} changed${at}.`) : `${gap ? 'No change seen' : 'Nothing notable has changed'}${at}.`);
   return { title: greeting(nowMs()), html: `<b>${esc(say.join(' '))}</b> <span>${esc(issued)}. Not a water test.</span>` };
 }
 // Nothing saved but a swim watched: the greeting says that swim, since "Your next swims" is a screen down on a phone.
@@ -301,20 +301,49 @@ function firstHtml() {
     <ul class="ret-why"><li><b>What has changed</b> since you last looked, such as Saturday's risk going up.</li><li><b>Your weekend</b>, with risk, water, air, wind and rain side by side.</li><li><b>One swim to watch</b>, on the day you plan to go.</li></ul>
     <p class="ret-do">${s ? act('save', `Save ${esc(s.name)}`, 'btn', ` data-id="${esc(s.id)}"`) : ''}${act('find', 'Find your place', s ? 'textbtn' : 'btn')}</p></section>`;
 }
+// A line of "Since you looked" as a few words to scan and a smaller line under them. The sentence is changesOf's; one
+// this does not know is shown whole, so a new or reworded line is never lost. A day is named with its date.
+const dated = iso => noon(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+function dayDated(name, today0) {
+  for (let k = 0; k < 7; k++) { const iso = localDay(noon(today0).getTime() + k * 864e5); if (name === (k ? dayName(iso) : 'Today')) return k ? dated(iso) : `Today, ${dated(iso)}`; }
+  return name;
+}
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const SHORT = [
+  [/^Today: (.+) risk\. It was (.+) risk on the day you looked\.$/, (m, r) => [`${cap(m[1])} sewage risk today, ${dated(r.today)}`, `It was ${m[2]} on ${dated(r.day)}, the day you looked`]],
+  [/^(\w+): forecast (up|down) from (.+) to (.+) risk\.$/, (m, r) => [`${dayDated(m[1], r.today)}: ${m[2]} to ${m[4]} sewage risk`, `It was ${m[3]} when you looked`]],
+  [/^(\d+) overflows? (?:upstream )?(?:upstream have )?started spilling (?:since you looked )?(?:and are still reported spilling, the first (.+)|(.+) and is still reported spilling)\.$/, m => [`${m[1]} ${m[1] === '1' ? 'overflow' : 'overflows'} upstream started spilling`, `Still reported spilling. ${m[1] === '1' ? 'Started' : 'The first started'} ${m[2] || m[3]}`]],
+  [/^Overflows upstream that spilled and stopped in between: (at least )?(\d+)(?:, the last (.+))?\.$/, m => [`${m[1] ? 'At least ' : ''}${m[2]} ${m[2] === '1' ? 'overflow' : 'overflows'} spilled and stopped`, `Upstream, since you looked${m[3] ? `. The last ended ${m[3]}` : ''}`]],
+  [/^(More|Less) rain than forecast: the gauge (.+) measured (already )?(\d+\smm) (.+?)\. The forecast you saw had (\d+\smm)\.$/, (m, r) => [`${m[4]} of rain ${m[3] ? 'so far ' : ''}${m[5].replace(/^on (\w+)$/, (x, d) => `on ${d}`)}`, `Forecast was ${m[6]}. Gauge ${m[2].replace(/,$/, '')}`]],
+  [/^River (up|down) (\d+\scm) at (.+?)(?:, (now above its usual range|no longer above its usual range))?\.$/, m => [`River ${m[1]} ${m[2]}`, `At ${m[3]}${m[4] ? `, ${m[4]}` : ''}`]],
+];
+function shortly(t, r) {
+  for (const [re, say] of SHORT) { const m = t.match(re); if (m) return say(m, r); }
+  return [t, ''];
+}
+// "since you looked on Saturday" with the date, where the look was before yesterday.
+const headDated = (words, r) => (/\d+ (January|February|March|April|May|June|July|August|September|October|November|December)/.test(words) ? words : words.replace(dayName(r.day), `${dayName(r.day)} ${noon(r.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`));
+// At most this many changes show before one is opened: each changed place's first, then more of the most important.
+const TOP_SHOWN = 3;
+function shares(moved) {
+  const take = moved.slice(0, CHANGED_SHOWN).map(() => 1);
+  for (let i = 0, left = TOP_SHOWN - take.length; i < take.length && left > 0; i++) { const k = Math.min(left, moved[i].r.items.length - 1); take[i] += k; left -= k; }
+  return take;
+}
 function changedHtml(spots) {
   const got = since(spots), moved = got.filter(x => x.r && x.r.items.length).sort((a, b) => a.r.top - b.r.top), still = got.filter(x => x.r && !x.r.items.length && !x.r.apart), fresh = got.filter(x => !x.r);
   if (!moved.length && !still.length && got.some(x => x.r)) return '';   // all of it is under the watched swims
   // The time of the look is said once, in the heading, where it is the same for every place.
   const all = [...moved, ...still].map(x => x.r), once = new Set(all.map(r => r.when)).size === 1;
-  const li = t => `<li>${esc(t)}</li>`;
-  const row = ({ s, r }) => { const rest = r.items.slice(LINES_SHOWN);
-    return `<li><b>${placeLink(s)}</b>${once ? '' : `<span class="ret-when">Since ${esc(r.when)}</span>`}<ul>${r.items.slice(0, LINES_SHOWN).map(li).join('')}</ul>${rest.length ? `<details class="ret-more"><summary>${rest.length} more ${rest.length === 1 ? 'change' : 'changes'}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}</li>`; };
+  const take = shares(moved), li = r => t => { const [h, u] = shortly(t, r); return `<li${u ? '' : ' class="is-plain"'}><b>${esc(h)}</b>${u ? `<span>${esc(u)}</span>` : ''}</li>`; };
+  const row = ({ s, r }, n) => { const rest = r.items.slice(n);
+    return `<li>${placeLink(s)}${once ? '' : `<span class="ret-when">Since ${esc(r.when)}</span>`}<ul class="ret-facts">${r.items.slice(0, n).map(li(r)).join('')}</ul>${rest.length ? `<details class="ret-more"><summary>${rest.length} more ${rest.length === 1 ? 'change' : 'changes'}</summary><ul class="ret-facts">${rest.map(li(r)).join('')}</ul></details>` : ''}</li>`; };
   // First looks only, or the same forecast as last time: said once, in a line.
   const older = fresh.some(x => OPENED[x.s.id]), none = moved.length || still.length ? '' : older ? 'No newer forecast since you last looked.' : `Next time you open SwimSignal, this says what has changed at ${spots.length === 1 ? esc(spots[0].name) : 'your places'} since now.`;
   const quiet = !still.length ? '' : !moved.length ? `No change in risk or notices, and no large change in weather or readings${spots.length === 1 ? '' : ` at ${still.length === spots.length ? 'any of your places' : places(still.length)}`}.` : `Nothing notable at ${still.length === 1 ? esc(still[0].s.name) : `your other ${places(still.length)}`}.`;
   const more = moved.slice(CHANGED_SHOWN), gaps = got.some(x => x.r && x.r.gap) ? ' Overflow reports are missing for part of that time, so a spill may not be listed.' : '';
-  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? esc(P().capFirst(sinceWords(all).trim())) : 'What has changed'}</h2>
-    ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map(row).join('')}</ul>` : ''}${more.length ? `<details class="ret-more"><summary>Changes at ${more.length} more ${more.length === 1 ? 'place' : 'places'}</summary><ul class="ret-list">${more.map(row).join('')}</ul></details>` : ''}${quiet || none || gaps ? `<p class="meta">${quiet || none}${gaps}</p>` : ''}</section>`;
+  return `<section class="ret ret-changed" aria-labelledby="ret-changed-h"><h2 id="ret-changed-h">${once ? esc(P().capFirst(headDated(sinceWords(all).trim(), all[0]))) : 'What has changed'}</h2>
+    ${moved.length ? `<ul class="ret-list">${moved.slice(0, CHANGED_SHOWN).map((x, i) => row(x, take[i])).join('')}</ul>` : ''}${more.length ? `<details class="ret-more"><summary>Changes at ${more.length} more ${more.length === 1 ? 'place' : 'places'}</summary><ul class="ret-list">${more.map(x => row(x, 1)).join('')}</ul></details>` : ''}${quiet || none || gaps ? `<p class="meta">${quiet || none}${gaps}</p>` : ''}</section>`;
 }
 
 // The days ahead. One table: a place on the day picked, or, with one place saved, that place on each day. Every figure is
@@ -355,10 +384,10 @@ const limitsSet = () => { const f = parsed(read('swimchoose.limits')); return f 
 const hourWords = c => { const h = +c.slice(0, 2); return `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`; };
 function dayHours(W, s, day, row, f, now) {
   const level = levelOn(s, day);   // the level the table shows, which a bathing water's rating can raise above the day's own label
-  if (P().official(s) || (s.flood_alerts || []).length || (s.danger_note || []).length) return 'not shown, see warning';
-  if (/poor/i.test((s.classification || {}).class || '')) return 'not shown, water rated Poor';
-  if (!(level in RANK)) return 'not shown, no risk forecast';
-  if (RANK[level] > RANK.moderate) return `not shown, ${level} risk`;
+  if (P().official(s) || (s.flood_alerts || []).length || (s.danger_note || []).length) { const o = P().official(s); return `no hours, ${o ? `${lowerFirst(o.label)} applies` : (s.flood_alerts || []).length ? 'a flood alert is in force' : 'a danger warning applies'}`; }
+  if (/poor/i.test((s.classification || {}).class || '')) return 'no hours, the water is rated Poor';
+  if (!(level in RANK)) return 'no hours, no risk forecast';
+  if (RANK[level] > RANK.moderate) return `no hours, ${level} sewage risk forecast`;
   if (!row) return 'can\u2019t say';
   const hours = row[1].map((wind, i) => ({ t: (row[0] + i) * 36e5, wind, gust: row[2][i], rain: row[3][i], air: null, waves: row[4][i] }));
   const d = W.find({ advice: 'none', levels: false, staleLevels: false, days: [{ date: day, level: null, sunrise: '00:00', sunset: '23:59' }], hours, madeAt: null },
@@ -374,9 +403,10 @@ function hoursHtml(spots, all) {
     const got = days.map(d => dayHours(W, s, d, ((hoursFile.places || {})[s.id] || {})[d], f, nowMs())), short = d => dayName(d).slice(0, 3);
     // Both days alike are said once.
     const text = got.length > 1 && got[0] === got[1] ? `${days.map(short).join(' and ')}: ${got[0]}` : got.map((t, i) => `${short(days[i])}: ${t}`).join(' \u00b7 ');
-    return `<li><b>${placeLink(s, days[0])}</b><br>${text}</li>`;
+    const why = got.some(t => t.startsWith('no hours,')) ? ` <a href="${A.link({ id: s.id, day: days[0] })}">${got.some(t => /applies|in force|rated/.test(t)) ? 'View warning' : 'See why'}</a>` : '';
+    return `<li><b>${placeLink(s, days[0])}</b><br>${text}${why}</li>`;
   });
-  return `<h3 class="ret-hours-h">Hours within your limits: ${esc(said)}</h3><ul class="ret-hours">${rows.join('')}</ul><p class="meta">Wind and rain only, not a safety check. <a href="choose/">Change your limits</a></p>`;
+  return `<h3 class="ret-hours-h">${esc(said.charAt(0).toUpperCase() + said.slice(1))}</h3><ul class="ret-hours">${rows.join('')}</ul><p class="meta">Wind and rain only, not a safety check. <a href="choose/">Change your limits</a></p>`;
 }
 function daysHtml(spots) {
   const p = prefs(), all = P().dates(data()).filter(d => d >= today()), days = swimDays(all, p), title = isWeekend(p) ? 'Your weekend' : 'Your swimming days', solo = spots.length === 1;
@@ -386,8 +416,9 @@ function daysHtml(spots) {
   const rows = solo ? all.map(d => dayRow(spots[0], d, `<a href="${A.link({ id: spots[0].id, day: d })}">${tabName(d)}</a>`, p && days.includes(d) ? p : null, false)) : shown.map(s => dayRow(s, at, placeLink(s, at), p));
   // One place: its notice is the same on every day, so it is said once, over the days.
   const o = solo ? P().official(spots[0]) : null;
-  return `<section class="ret ret-days" aria-labelledby="ret-days-h"><div class="ret-head"><h2 id="ret-days-h">${title}</h2>${prefsOpen ? '' : act('prefs', p ? 'Change what suits you' : 'Set what suits you', 'textbtn')}</div>${prefsOpen ? prefsHtml() : ''}
-    ${hoursHtml(shown, all) || `<p class="ret-outlook">${outlook(spots, days, all, p)}</p>`}
+  const hours = hoursHtml(shown, all);   // with hours, the heading claims no more than a match on weather
+  return `<section class="ret ret-days" aria-labelledby="ret-days-h"><div class="ret-head"><h2 id="ret-days-h">${hours ? 'When the weather fits your limits' : title}</h2>${prefsOpen ? '' : act('prefs', p ? 'Change what suits you' : 'Set what suits you', 'textbtn')}</div>${prefsOpen ? prefsHtml() : ''}
+    ${hours || `<p class="ret-outlook">${outlook(spots, days, all, p)}</p>`}
     ${o ? `<p class="ret-solo"><b>${esc(o.label)}:</b> ${esc(o.brief)}. ${o.ask}</p>` : ''}
     ${solo || all.length < 2 ? '' : `<div class="ret-tabs" role="group" aria-label="Day to compare">${all.map(tab).join('')}</div>`}
     <table role="table"${solo ? ' class="is-solo"' : ''}><caption class="sr">${solo ? `${esc(spots[0].name)}, day by day` : `Your places on ${esc(P().longDate(at))}`}</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr">${solo ? 'Day' : 'Place'}</span></th>${cols}</tr></thead><tbody role="rowgroup">${rows.join('')}</tbody></table>
@@ -471,9 +502,15 @@ function watch(id, day, hour = null) {
 const wrap = (html, one) => (html ? `<div class="ret-slot${one ? ' is-one' : ''}">${html}</div>` : '');
 // Whether this browser showed one of these places on an earlier day: the Home Screen is offered on Home only then.
 const returned = spots => spots.some(s => { const k = OPENED[s.id]; return k && [k.prev, k.cur].some(n => n && n.day < today()); });
+// With something changed at a saved place, Home says it first, over the places (app.js, nxHome), and not again below.
+function changedTop() {
+  if (!A || !data()) return '';
+  const spots = mine(); if (!spots.length || !since(spots).some(x => x.r && x.r.items.length)) return '';
+  return wrap(changedHtml(spots), true);
+}
 function homeSlot() {
   if (!A || !data()) return ''; noticeSaves();
-  const spots = mine(), w = watchedHtml(), c = spots.length ? changedHtml(spots) : '';
+  const spots = mine(), w = watchedHtml(), c = spots.length && !changedTop() ? changedHtml(spots) : '';
   return wrap(spots.length ? c + w + daysHtml(spots) + (returned(spots) ? '<div class="ret-keep"></div>' : '') : w + firstHtml(), !c || !w);   // one part, or two side by side
 }
 function savedNote(s) {
@@ -585,7 +622,7 @@ function init(api) {
 }
 
 // watch, watchOf, swimHtml, prefsHtml: Plan's own use of the same watch and the same choices (app.js, nxPlan).
-window.PVReturn = { init, hello, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid,
+window.PVReturn = { init, hello, changedTop, homeSlot, placeSlot, savedSlot, drawn, save, watch, prefs, prefsHtml, watchOf: (id, day) => (A ? watchOf(id, day) : null), swimHtml: (id, day) => { const s = A && A.spot(id), w = s && watchOf(id, day); return w ? swimHtml(s, w) : ''; }, said: () => watchSaid,
   watches: () => (A ? watches().map(w => ({ id: w.id, day: w.day })) : []),
   rules: { WATCH_KEY, PREFS_KEY, MAX_WATCH, PREFS, greeting, comingSaid, readPrefs, suits, suitsSaid, between, dayHours, changesOf, sinceFor, sinceWords, swimDays, cameBack, readWatches, notifyHtml } };
 })();

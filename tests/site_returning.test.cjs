@@ -322,8 +322,8 @@ test('weekend hours on Home: only with limits set, and none under a high risk or
   const L = '{"wind":12,"dry":true}';
   assert.equal(run(L, 'low'), '9am to 12pm');
   assert.equal(run('{"wind":3}', 'low'), 'no hours fit');
-  assert.equal(run(L, 'very high'), 'not shown, very high risk');
-  assert.equal(run(L, 'low', { flood_alerts: [{}] }), 'not shown, see warning');
+  assert.equal(run(L, 'very high'), 'no hours, very high sewage risk forecast');
+  assert.equal(run(L, 'low', { flood_alerts: [{}] }), 'no hours, a flood alert is in force');
 });
 
 test('an estimated water temperature is said only where it moved 2 degrees; a reading, 1', () => {
@@ -341,4 +341,30 @@ test('a press under "Since you looked" counts once the first day, then once on a
   vm.runInNewContext(`${src('preview/returning.js').match(/const USED = [\s\S]*?\n}/)[0]}\nthis.used = changesUsed;`, Object.assign(clicks, { localStorage: ctx.localStorage, today: () => new Date(now).toISOString().slice(0, 10), count: e => sent.push(e) }));
   clicks.used(); clicks.used(); now += 864e5; clicks.used(); clicks.used();
   assert.deepEqual(sent, ['changes', 'changesback']);
+});
+
+test('with a change at a saved place Home says it over the places, once, one line a place', () => {
+  const { ctx, P, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const was = { ...cur, day: '2026-10-01', at: NOW - 30 * 864e5, forecast: '2026-10-01T06:00:00Z', official: 'EA advice against bathing', days: [], wx: [] };
+  ctx.localStorage = { getItem: k => (k === 'dipcast.morning' ? JSON.stringify({ [HENLEY]: { prev: null, cur: was } }) : null), setItem() {}, removeItem() {} };
+  const V = ctx.PVReturn;
+  V.init({ P, data: () => data, now: () => NOW, spot, saved: () => [HENLEY], add: () => true, note() {}, link: () => '#', route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+  assert.match(V.changedTop(), /ret-changed/);
+  assert.doesNotMatch(V.homeSlot(), /ret-changed/);
+  assert.doesNotMatch(V.hello(cur.day).html, /Something has changed/);
+});
+
+test('each kind of change line is cut to a short headline with a dated day; an unknown one is shown whole', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext('var noon = iso => new Date(iso + "T12:00:00"), localDay = ms => new Date(ms).toISOString().slice(0, 10), dayName = iso => noon(iso).toLocaleDateString("en-GB", { weekday: "long" });', ctx);
+  vm.runInContext(`{ ${src('preview/returning.js').match(/const dated = [\s\S]*?\nfunction shortly[\s\S]*?\n}/)[0]}; this.short = shortly; }`, ctx);
+  const r = { day: '2026-12-26', today: '2027-01-01' }, say = t => plain(ctx.short(t, r));
+  assert.deepEqual(say('Today: very high risk. It was high risk on the day you looked.'), ['Very high sewage risk today, Fri 1 Jan', 'It was high on Sat 26 Dec, the day you looked']);
+  assert.deepEqual(say('Saturday: forecast up from moderate to high risk.'), ['Sat 2 Jan: up to high sewage risk', 'It was moderate when you looked']);
+  assert.deepEqual(say('4 overflows upstream have started spilling since you looked and are still reported spilling, the first yesterday at 05:48.'), ['4 overflows upstream started spilling', 'Still reported spilling. The first started yesterday at 05:48']);
+  assert.deepEqual(say('1 overflow upstream started spilling today at 05:48 and is still reported spilling.'), ['1 overflow upstream started spilling', 'Still reported spilling. Started today at 05:48']);
+  assert.deepEqual(say('Overflows upstream that spilled and stopped in between: at least 3, the last today at 05:00.'), ['At least 3 overflows spilled and stopped', 'Upstream, since you looked. The last ended today at 05:00']);
+  assert.deepEqual(say('More rain than forecast: the gauge at Folly Gates, 3 km north, measured 17\u00a0mm yesterday. The forecast you saw had 4\u00a0mm.'), ['17\u00a0mm of rain yesterday', 'Forecast was 4\u00a0mm. Gauge at Folly Gates, 3 km north']);
+  assert.deepEqual(say('River up 22\u00a0cm at Countess Way, now above its usual range.'), ['River up 22\u00a0cm', 'At Countess Way, now above its usual range']);
+  assert.deepEqual(say('Official notice now shown: X.'), ['Official notice now shown: X.', '']);
 });

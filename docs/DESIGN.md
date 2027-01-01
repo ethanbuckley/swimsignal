@@ -11472,6 +11472,8 @@ Not changed: Home, Plan, the map and beach pages. Their low marks are still gree
 
 ## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
 
+## Swim hours on Choose where to swim (31 December 2026, on since 1 January 2027)
+
 `DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
 live Choose page with hours added, not a second planner.
 

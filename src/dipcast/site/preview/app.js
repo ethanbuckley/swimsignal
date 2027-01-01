@@ -436,12 +436,15 @@ function nxHome() {
   const hi = window.PVReturn ? window.PVReturn.hello(day) : null, list = own ? mine.slice(0, 5) : wlCovers(day, 5);
   // One place saved: on a wide screen the three nearest others stand beside it, with how far they are. A phone shows only theirs.
   const by = own && list.length === 1 ? wlBeside(mine[0], day) : [];
+  // Back with something changed: what changed is said first, over the places.
+  const top = own && !q && day === today() && window.PVReturn ? window.PVReturn.changedTop() : '';
   return `${nxBar()}<main id="main" class="home nx-main nx-home${q ? ' has-q' : ''}${own ? ' is-mine' : ''}">
     <section class="w-hero"><div class="w-words${hi ? ' ret-hello' : ''}"><h1 id="title" tabindex="-1">${hi ? esc(hi.title) : 'Where do you swim?'}</h1>
       <p class="nx-lede">${hi ? hi.html : `${P.coverageSaid(DATA.spots, DATA.waters_outside)} Not a water test.`}</p></div>
       <form class="nx-search" role="search" onsubmit="return false" id="find"><label class="sr" for="q">A beach, river, lake, town or postcode</label>
         <div class="field">${IC.search}<input id="q" type="search" placeholder="Beach, river, lake or town" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(route.q || '')}"></div></form>
       ${nxQuick()}
+      ${top ? `<div class="w-top-changed">${top}</div>` : ''}
       ${stale() ? `<div class="w-stale">${stale()}</div>` : ''}
       ${own ? `<div class="w-minehead"><h2>Your places</h2><span>${esc(P.longDate(day))}</span><a href="${link({ view: 'saved' })}">${mine.length > 5 ? `All ${mine.length}` : 'Saved'}</a></div>` : ''}
       <ul class="w-lanes"${own ? ` data-n="${list.length}"` : ''} aria-label="${own ? 'Your places' : `Low risk ${esc(dayWord(day))}`}">${list.map((s, i) => wlLane(s, i, day, mine.includes(s), !q)).join('')}${by.map((r, i) => wlLane(spotOf(r.id), i + 1, day, false, false, `${P.milesSaid(r.km)} from ${mine[0].name}`)).join('')}</ul>${wlWave('w-top')}</section>

@@ -176,8 +176,9 @@ DIPCAST_CHOOSE_MAP = "1"
 
 # Swim hours on "Choose where to swim": the daylight hours that fit a swimmer's limits, hour by hour, with limits for
 # water temperature and distance (docs/DESIGN.md, "Swim hours"). Writes choose/hours.json from the build's own files.
-# Needs DIPCAST_CHOOSE_MAP. Off until Ethan has seen it. "1".
-DIPCAST_SWIM_WINDOW = ""
+# Needs DIPCAST_CHOOSE_MAP. "1".
+# On since 1 January 2027 (Ethan, decision card: "Yes, put it live"). To turn it off, set it back to "".
+DIPCAST_SWIM_WINDOW = "1"
 
 # The latest clear satellite picture of a beach in place of its summer one, on the same frame
 # (docs/BEACH-RECENT-2026-12.md, PR #1279). The first fill takes about two weeks. "1".

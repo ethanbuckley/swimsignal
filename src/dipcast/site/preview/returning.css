@@ -14,6 +14,10 @@
 .ret-list > li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ret-list a { color: var(--ink); }
 .ret-list ul li { margin-top: 2px; line-height: 1.4; }
+.ret .ret-facts li { display: block; margin-top: 8px; line-height: 1.3; }
+.ret-facts b { display: block; font-size: 1.0625rem; }
+.ret-facts span { display: block; font-size: var(--nx-small, 13px); color: var(--muted); }
+.ret-facts .is-plain b { font-size: 1rem; font-weight: 400; }
 .ret-when { display: block; font-size: var(--nx-small, 13px); color: var(--muted); }
 .ret-place a { color: var(--ink); font-weight: 700; }
 .ret-lv { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; border-radius: 8px; background: var(--t-none); font-size: var(--nx-small, 13px); font-weight: 700; line-height: 1.2; text-decoration: none; }
@@ -28,6 +32,12 @@
 .ret-days td { font-size: 1rem; } .ret-days td small { font-size: var(--nx-small, 13px); color: var(--muted); } .ret-na { color: var(--muted); }
 .ret-days .is-advised .ret-lv { opacity: .75; }
 .ret-fit { color: var(--muted); } .ret-fit.is-match { color: var(--ink); font-weight: 700; }
+.w-top-changed { padding: 0 16px; margin: 4px 0 8px; }
+.w-top-changed .ret-slot { margin: 0; }
+.w-top-changed .ret { padding-top: 0; padding-bottom: 0; }
+/* The first photograph is shorter under it, so the place and its level are on the first screen of a phone. */
+@media (max-width: 619px) { .w-top-changed ~ .w-lanes .w-lane:first-child .w-ph { height: 170px; min-height: 0; aspect-ratio: auto; } }
+.w-top-changed .ret-changed h2 { font-size: 1.05rem; }
 .ret .ret-hours-h { font-size: 1rem; margin: 8px 0 4px; }
 .ret .ret-hours { list-style: none; margin: 0; padding: 0; }
 .ret .ret-hours li { margin: 0 0 8px; }
