@@ -7,7 +7,6 @@ Run from the repository root:  python3 assets/brand/swimmer-2026-12/build.py [--
 --site needs Google Chrome (headless) and Pillow; it writes src/dipcast/site/icons/icon.svg,
 icon-192.png, icon-512.png and apple-touch-icon.png, and this folder's png/ renders.
 """
-import re
 import subprocess
 import sys
 import tempfile

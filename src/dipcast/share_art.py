@@ -123,7 +123,7 @@ def draw(name: str, kicker: str, line: str, photo: Path | None = None, credit: t
          warn: tuple[str, str, str] | None = None, focus: float = 0.5):
     """The card. warn: (kind "advice" or "danger", its title, its words). Raises ValueError where the name
     does not fit in two lines at any size."""
-    from PIL import Image, ImageDraw, ImageEnhance
+    from PIL import ImageDraw, ImageEnhance
 
     img = cover(photo, focus) if photo else _water().copy()
     if warn and warn[0] == "advice":

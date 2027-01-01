@@ -698,7 +698,7 @@ def danger_words(spot: dict) -> str:
 
 
 def draw_spot(name: str, where: str, level: str | None, headline: str, generated_at: str, official: str = "",
-              photo=None, credit: tuple[str, ...] = (), danger: str = "", restricts: bool = True):
+              photo=None, credit: tuple[str, ...] = (), danger: str = "", restricts: bool = True, lead: str = "Official"):
     """A spot's share card as a Pillow image (share_art.draw): its photo, its name large, and one line, never a day's
     level. Official advice or a danger in the water takes a band above the name, and the card then invites nobody in.
     A plain level keeps its words from levels.js and when it was checked. Raises Overflow if the name does not fit."""
@@ -710,7 +710,7 @@ def draw_spot(name: str, where: str, level: str | None, headline: str, generated
         line = f"{headline} · {issued(generated_at)}"
     warn = None
     if official and restricts:
-        warn = ("advice", "Advice against swimming here", f"{led(official)}.")
+        warn = ("advice", "Official notice: follow it first" if lead == "Official" else f"{lead}: follow it first", f"{led(official)}.")
     elif official:
         warn = ("danger", "Read the official notice first", f"{led(official)}.")
     elif danger:
@@ -744,7 +744,8 @@ def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generate
             o, restricts, danger = official_card(s), official_restricts(s), danger_words(s)
             p = share_art.spot_photo(s)
             share_art.save(draw_spot(s["name"], spot_where(s), a.get("level"), a.get("headline") or "", generated_at, o,
-                                     p and p["path"], share_art.photo_credit(p) if p else (), danger, restricts),
+                                     p and p["path"], share_art.photo_credit(p) if p else (), danger, restricts,
+                                     official_lead(s)),
                            out / f"{s['id']}.jpg")
             first = "Follow it first" if restricts else "Read the official notice first"
             says = (f"{a.get('headline')}. {issued(generated_at)}." if a.get("level") in PLAIN

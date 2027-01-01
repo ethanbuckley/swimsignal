@@ -4277,7 +4277,7 @@ def spot_share(spot: dict) -> dict[str, str]:
     from dipcast.cards import danger_words, official_restricts
 
     if official_restricts(spot):
-        words = "Advice against swimming here. Read it before you go."
+        words = "A notice restricts swimming here. Read it before you go."
     elif danger_words(spot):
         words = "There is a danger in the water here. Read about it before you go."
     elif has_spill_forecast(spot):

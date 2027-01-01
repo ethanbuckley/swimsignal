@@ -11502,7 +11502,7 @@ figures in boxes on paper; in a feed they read as forms, and a figure in a kept 
 - A spot's card is its opening photo (the guides' CC photos), its name large, and "Five-day sewage spill forecast for
   swimmers". A beach's is its photo, else its satellite picture, with its rating. A place with neither takes drawn water.
 - Still no day's level (22 December 2026).
-- Advice against swimming greys the picture under a red band; a danger in the water, a notice, or a raised risk takes
+- A notice restricting swimming greys the picture under a red band; a danger in the water, a notice, or a raised risk takes
   an amber one. Neither card invites anyone in.
 - The photo's title, photographer, original, licence and changes are on the card ("The photo's licence").
 - Figtree and the brand teal. JPEG, about 80 to 190 KB.
