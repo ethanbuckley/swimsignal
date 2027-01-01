@@ -33,7 +33,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import numpy as np
 
-from dipcast import beach_pictures, config, daylight, hourly, tide_gauge, tide_stream, tide_times
+from dipcast import apart, beach_pictures, config, daylight, hourly, tide_gauge, tide_stream, tide_times
 
 log = logging.getLogger(__name__)
 
@@ -240,6 +240,24 @@ def current(cache: Path, now: datetime, store=Store, wind=read_wind) -> dict:
     return {**out, "note": "; ".join(notes)}
 
 
+def _not_asked(*_):
+    raise RuntimeError("not asked again")
+
+
+def read_apart(cache: Path, now: datetime, read=current) -> dict:
+    """current() in a process of its own, so that a native crash in a reader cannot end the build (apart.py). When that
+    fails, the kept figures, on current()'s own rules. Never raises."""
+    crashes: list[str] = []
+    try:
+        doc = apart.call(read, cache, now, timeout=COLLECT_S - 10, notes=crashes)
+    except Exception as e:  # noqa: BLE001 - conditions beside the record must not sink the build
+        doc = current(cache, now, store=_not_asked, wind=_not_asked)
+        doc["note"] = f"not read ({type(e).__name__}), the kept figures stand where they still serve"
+    if crashes:
+        doc["note"] = "; ".join([*crashes, doc.get("note") or ""]).strip("; ")
+    return doc
+
+
 # ------------------------------------------------------------------ one read a build, in a thread
 _thread: threading.Thread | None = None
 _doc: dict = {}
@@ -253,7 +271,7 @@ def start(now: datetime | None = None, cache: Path | None = None) -> None:
 
     def run() -> None:
         global _doc
-        _doc = current(cache or config.CACHE / CACHE_NAME, now or datetime.now(UTC))
+        _doc = read_apart(cache or config.CACHE / CACHE_NAME, now or datetime.now(UTC))
     _thread = threading.Thread(target=run, name="coast-hours", daemon=True)
     _thread.start()
 

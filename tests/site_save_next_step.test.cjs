@@ -88,7 +88,7 @@ test('a spot page says where its alerts are, before Save is pressed: save first,
   }
   // iPhone Safari outside the Home Screen app: saving here gives no alerts, so it says what does, before and after Save.
   const ios = saveSetup({can: 'ios'});
-  assert.match(ios.els['save-hint'].innerHTML, /^Alerts on iPhone and iPad need the Home Screen app: tap Share, then Add to Home Screen/);
+  assert.match(ios.els['save-hint'].innerHTML, /^Alerts on iPhone and iPad need the Home Screen app: tap Share \(it may be in the menu by the web address\), then Add to Home Screen \(it may be under View More\)/);
   ios.click();
   assert.match(ios.els['save-msg'].innerHTML, /in the bar at the bottom\. Alerts on iPhone and iPad need the Home Screen app: .* save this spot in it\.$/);
   assert.doesNotMatch(ios.els['save-msg'].innerHTML, /Go to alerts/);
@@ -123,12 +123,12 @@ function card({inApp = '', ios = false, push = true} = {}) {
 
 test("in Facebook's browser the alerts tile says to open the page in Safari first, not to tap Share", () => {
   const fb = card({inApp: 'Facebook', ios: true});
-  assert.match(fb, /Alerts cannot be turned on in the Facebook app's browser\. Open this page in Safari \(the Facebook app's menu has an option for it\), then tap <b>Share<\/b>, then <b>Add to Home Screen<\/b>, open SwimSignal from there and save your spots in it\./);
+  assert.match(fb, /Alerts cannot be turned on in the Facebook app's browser\. Open this page in Safari \(the Facebook app's menu has an option for it\), then tap <b>Share<\/b> \(it may be in the menu by the web address\), then <b>Add to Home Screen<\/b> \(it may be under View More\), open SwimSignal from there and save your spots in it\./);
   assert.doesNotMatch(fb, /On iPhone and iPad, alerts work only/);
   assert.match(card({inApp: 'Instagram'}), /Open this page in your own browser, such as Chrome \(the Instagram app's menu has an option for it\) and save your spots there\./);
   // Safari on an iPhone keeps its own words, and the consent fold is unchanged before them.
   const safari = card({ios: true});
-  assert.match(safari, /On iPhone and iPad, alerts work only in the Home Screen app: tap <b>Share<\/b>, then <b>Add to Home Screen<\/b>/);
+  assert.match(safari, /On iPhone and iPad, alerts work only in the Home Screen app: tap <b>Share<\/b> \(it may be in the menu by the web address\), then <b>Add to Home Screen<\/b> \(it may be under View More\)/);
   assert.match(safari, /<details class="more consent"><summary>What turning alerts on sends<\/summary>/);
 });
 
