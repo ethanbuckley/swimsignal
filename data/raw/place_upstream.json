@@ -1004,5 +1004,49 @@
     "qualifier": "<"
    }
   }
+ },
+ "swim-loch-leven": {
+  "state": "listed",
+  "method": "area",
+  "nation": "Scotland",
+  "count": 6,
+  "with_record": 4,
+  "spills": 136,
+  "hours": 2034,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "CSO006914",
+    "name": "Kinross sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 132,
+    "hours": 2032,
+    "monitor_pct": 98
+   },
+   {
+    "id": "CSO006555",
+    "name": "New Road overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 4,
+    "hours": 2,
+    "monitor_pct": 100
+   },
+   {
+    "id": "CSO006925",
+    "name": "Milnathort sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": null,
+    "hours": null,
+    "monitor_pct": null
+   }
+  ]
+ },
+ "swim-loch-beinn-a-mheadhoin": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
  }
 }
