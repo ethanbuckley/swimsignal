@@ -36,8 +36,12 @@ function head(doc) {
   return `No forecast was kept from 20 to 28 hours before this one (issued ${now}), so there is no issued forecast to compare it with.${near}`;
 }
 
+// A level set by the rating, a sample or an algae check (the model's `by`) is not a forecast, so the words for it
+// do not call either side one (1 January 2027). What set the earlier level is not kept, so it is not said.
+const SET_BY = { record: 'set by past samples', sample: 'set by an earlier sample', algae: 'set by the last algae check' };
+
 // The lines for one place: [{k, t}], k naming what the line is about (for tests and styling), t its words.
-function lines(e, doc) {
+function lines(e, doc, by) {
   const out = [], add = (k, t) => out.push({ k, t });
   if (!e) return out;
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
@@ -45,6 +49,7 @@ function lines(e, doc) {
     const was = levelWord(e.today.was), now = levelWord(e.today.now);
     if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
     else if (!now || !was) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast said ${was || 'nothing for today'}.`);
+    else if (SET_BY[by]) { const h = gap(doc), before = h === null ? 'at the issue before' : `${h} hours before`; add('today', `Today's risk level is ${now}, ${SET_BY[by]}. ${now === was ? `It was the same ${before}.` : `It was ${was} ${before}.`}`); }
     else if (now === was) add('today', `Today's risk is ${now}, as the earlier forecast said.`);
     else add('today', `Today's risk is ${now}. The earlier forecast said ${was}.`);
   }
@@ -85,8 +90,8 @@ function lines(e, doc) {
 const FOOT = 'Two changes at the same time do not show that one caused the other.';
 
 // `rainAbove`: the page shows "Rain day by day" just above, so the rain is not said a second time.
-function html(e, doc, rainAbove) {
-  const ls = lines(e, doc).filter(l => !(rainAbove && l.k === 'rain'));
+function html(e, doc, rainAbove, by) {
+  const ls = lines(e, doc, by).filter(l => !(rainAbove && l.k === 'rain'));
   return `<h2 id="yd-h">Since yesterday</h2><p class="meta">${esc(head(doc))}</p>`
     + (ls.length ? `<ul class="yd-list">${ls.map(l => `<li data-yd="${l.k}">${esc(l.t)}</li>`).join('')}</ul>` : '<p>Nothing to compare for this place.</p>')
     + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
@@ -98,10 +103,10 @@ const current = (d, ms = Date.now()) => d.today === ukDate(ms);
 
 const gap = d => d && d.previous ? Math.round((Date.parse(d.issued_at) - Date.parse(d.previous.issued_at)) / 36e5) : null;
 // A short line for a saved place's card: only what moved, or null.
-function brief(e, doc) {
+function brief(e, doc, by) {
   if (!e || !doc) return null;
   const bits = [], h = gap(doc);
-  if (h !== null && e.today && e.today.was_in && e.today.was && e.today.now && e.today.was !== e.today.now) bits.push(`today's risk ${levelWord(e.today.now)}, ${levelWord(e.today.was)} in the forecast ${h} hours before`);
+  if (h !== null && e.today && e.today.was_in && e.today.was && e.today.now && e.today.was !== e.today.now) bits.push(SET_BY[by] ? `today's risk level ${levelWord(e.today.now)}, ${SET_BY[by]}; ${levelWord(e.today.was)} ${h} hours before` : `today's risk ${levelWord(e.today.now)}, ${levelWord(e.today.was)} in the forecast ${h} hours before`);
   if (h !== null && e.official) bits.push(`official advice changed since the forecast ${h} hours before`);
   if (e.sample && e.sample.now) bits.push('a newer lab sample');
   const g = e.gauge;
@@ -121,22 +126,22 @@ function load() {
 // Today's tab of a listed place only: the comparison is of today. Hidden until filled; nothing shown if the file
 // cannot be read (the page has the forecast itself without it).
 function slot(s, isToday) { return s && !s.unlisted && isToday ? '<div class="more yd-more" id="yd-wrap" hidden><section class="yd" id="yd-slot" aria-labelledby="yd-h"></section></div>' : ''; }
-function mount(root, s) {
+function mount(root, s, by) {
   const sec = root && root.querySelector && root.querySelector('#yd-slot');
   if (!sec || !s) return;
-  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d, !!root.querySelector('#raindays')); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
+  load().then(d => { if (!document.contains(sec) || !current(d)) return; sec.innerHTML = html(d.spots[s.id], d, !!root.querySelector('#raindays'), by); const w = sec.closest('#yd-wrap'); if (w) w.hidden = false; }).catch(() => {});
 }
 
 // Saved places: an empty line under each row, filled with brief() once the file is read; left hidden where nothing
 // moved or the file cannot be read. Today only, as the place box.
 function briefSlot(id, isToday) { return isToday ? `<p class="meta yd-brief" data-yd-id="${esc(id)}" hidden></p>` : ''; }
-function mountBriefs(root) {
+function mountBriefs(root, byOf) {
   const els = root && root.querySelectorAll ? [...root.querySelectorAll('[data-yd-id]')] : [];
   if (!els.length) return;
   load().then(d => {
     if (!current(d)) return;
     for (const el of els) {
-      const b = document.contains(el) ? brief(d.spots[el.dataset.ydId], d) : null;
+      const b = document.contains(el) ? brief(d.spots[el.dataset.ydId], d, byOf && byOf(el.dataset.ydId)) : null;
       if (b) { el.textContent = `Since yesterday: ${b}.`; el.hidden = false; }
     }
   }).catch(() => {});

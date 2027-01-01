@@ -93,11 +93,18 @@ test('both place page layouts place the since-yesterday slot and mount it', () =
   const body = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return app.slice(i, app.indexOf('\nfunction ', i + 1)); };
   assert.match(body('pnPlaceHtml'), /SinceYesterday\.slot\(s, day === today\(\)\)/);
   assert.equal((app.match(/SinceYesterday\.slot\(/g) || []).length, 2);
-  assert.match(app, /window\.SinceYesterday\.mount\(app, s\)/);
+  assert.match(app, /window\.SinceYesterday\.mount\(app, s, P\.answer\(s, today\(\), DATA, now\(\)\)\.by\)/);
 });
 
 test('nothing is said from midnight until the first forecast of the new day, when "today" would name the day before', () => {
   assert.equal(Y.current(DOC, Date.parse('2026-12-20T23:59:00Z')), true);
   assert.equal(Y.current(DOC, Date.parse('2026-12-21T00:03:00Z')), false);
   assert.equal(Y.current({ today: '2026-07-01' }, Date.parse('2026-07-01T23:30:00Z')), false);   // 00:30 on 2 July in the UK
+});
+
+test('a level set by the rating is not called a forecast', () => {
+  const t = Y.lines(ENTRY, DOC, 'record').find(l => l.k === 'today').t;
+  assert.equal(t, "Today's risk level is very high, set by past samples. It was moderate 23 hours before.");
+  assert.equal(Y.brief(ENTRY, DOC, 'record'), "today's risk level very high, set by past samples; moderate 23 hours before; river 0.55 m lower than 24 hours before");
+  assert.match(Y.brief(ENTRY, DOC, 'spill'), /in the forecast 23 hours before/);
 });
