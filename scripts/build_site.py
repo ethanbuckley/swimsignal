@@ -8395,6 +8395,8 @@ def build(refresh: bool = True) -> dict:
     from dipcast.ingest import rainfall as rain_cache
     # data/hourly/<id>.json: weather beside the forecast, no part of a level; never stops the build (docs/HOURLY-CONDITIONS-2026-12.md)
     health["hourly_weather"] = hourly.write(SITE / "data" / "hourly", [r for r in results if SPOT_ID.fullmatch(str(r["id"]))], rain_cache.CACHE / hourly.CACHE_NAME) if refresh else {"files": 0}
+    if note := health["hourly_weather"].get("note"):
+        announce(f"Hourly weather: {note}")
     health["trace_files"] = write_traces(SITE, traces, upstream, generated, credits, cuts)   # data/spot/<id>-trace.json, after write_app_data clears data/spot/
     health["replay_files"] = replay_files(SITE, results, upstream, generated)   # ?replay=1 only; never stops the build
     health["plume_files"] = plume_files(SITE, results, upstream, generated)   # the spill map's routes, from the replay files; never stops the build
