@@ -24,6 +24,10 @@ A row is added only when its values change. The rows in force for a forecast are
 4. Apply the calibration map (`cal=`). Where `status=` is in the stamp and `status_known` is true, run the lead's
    live-status candidate with the three logged status values instead. At the leads `head=` names, take the mean of
    `p_cal_members`.
+5. Scottish Water's rows (ids beginning `CSO`) take Scotland's own map (`scotland_trial.apply_map`) on the raw chance in
+   place of the `cal=` map, for the single forecast and for each member.
+
+The first live build with the inputs (1 January 2027, 72e37d9) was rebuilt this way: 13,240 of 13,240 chances were identical.
 
 `tests/test_input_log.py` checks step 3 gives the same number to the last digit.
 
