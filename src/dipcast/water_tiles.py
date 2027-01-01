@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife, water_photos,
                      tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
@@ -490,26 +490,30 @@ def overflows_tile(site: dict, at: tuple[float, float] | None = None) -> str:
     s = site.get("spills_nearby")
     if not s:
         return ""
+    wider = coastal_spills.wider_line(s)   # listed for this beach, further off: its own line, never in the count
+    apart = _say(wider) if wider else ""
     if not s.get("overflows"):
-        face = _words("None on our map") + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.")
-        return tile("overflows", "Sewage overflows", face, [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.NOTE])
+        face = (_words("None nearby" if wider else "None on our map")
+                + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.") + apart)
+        return tile("overflows", "Sewage overflows", face,
+                    [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.listed_note(s), coastal_spills.NOTE])
     year = beach_quality.year_of_spills(at)
     past = beach_quality.year_face(year)
     sheet = [*_no_head(coastal_spills.section(site)), beach_quality.year_sheet(year), coastal_spills.NOTE]
     n, k, rep = s["overflows"], s.get("spilled") or 0, s.get("reporting", s["overflows"])
     if not rep:
-        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{coastal_spills.coverage(s)}.") + past, sheet)
+        return tile("overflows", "Sewage overflows", _words("Unavailable") + _say(f"{coastal_spills.coverage(s)}.") + apart + past, sheet)
     to = coastal.instant(s["to"]).astimezone(UK)
     window = (f'in the {s["window_h"]} hours to <time datetime="{escape(to.isoformat(), quote=True)}">'
               f'{to:%H:%M} on {to.day} {to:%b}</time>')
     if not k:
-        face = _words("None reported") + _say(f"By reporting monitors {window}. {coastal_spills.coverage(s)}.") + past
+        face = _words("None reported") + _say(f"By reporting monitors {window}. {coastal_spills.coverage(s)}.") + apart + past
         return tile("overflows", "Sewage overflows", face, sheet)
     said = f'Reported a spill {window}.'
     if s.get("running"):
-        said += f' {s["running"]} still spilling at the last update.'
+        said += f' {s["running"]} still spilling at the last update.' + _stuck(s)
     said += f" {coastal_spills.coverage(s)}."
-    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said) + _nearest(site) + past, sheet)
+    return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said) + _nearest(site) + apart + past, sheet)
 
 
 def scotland_overflows_tile(site: dict) -> str:
@@ -534,7 +538,7 @@ def scotland_overflows_tile(site: dict) -> str:
         return tile("overflows", "Sewage overflows", face, sheet)
     said = f'Indicated an overflow {window}.'
     if s.get("running"):
-        said += f' {s["running"]} still indicating one at the last update.'
+        said += f' {s["running"]} still indicating one at the last update.' + _stuck(s)
     said += f" {scotland_spills.coverage(s)}."
     return tile("overflows", "Sewage overflows", _fig(f"{k:,}", f"of {n:,}") + _say(said), sheet)
 
@@ -902,13 +906,14 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     if hours and near:   # listed above with their waves, so not a second time under Nearby
         near = {**near, "waters": [w for w in near["waters"] if w["id"] not in coast_hours.listed(near["waters"], now)]}
     save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
+    photo = "" if advised_against(site, view) else water_photos.figure(site["id"])
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
+            *view, spill_now(nation, site), '' if hours else photo, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     nearby = water_pages.near_html(near)
     rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -920,8 +925,58 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     weather = coast_hours.weather(site["id"]) if hours else ""
     top, mark, under = grid.partition('<section class="bq" ')
     grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
+    if hours:   # a beach's name, its picture and the day's figures first (bold_top)
+        hours, head = bold_top(hours, head), []
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
-                              "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
+                              "\n".join(x for x in (hours, photo if hours else "", grid, today_slot(site, view, place)) if x))
+
+
+def spill_now(nation: str, site: dict) -> str:
+    """One line under the page's opening where an overflow near a beach in England or Scotland reported a spill in the
+    last 48 hours: the fact the overflows tile holds further down, where a swimmer sees it first. No level and no
+    colour. "" where none did, or where the monitors could not be read. A monitor that has read as spilling for over
+    coastal_spills.LONG_D days is not counted here: it may be stuck, and the tile says so."""
+    s = site.get("spills_nearby")
+    if nation not in ("england", "scotland") or not s or s.get("unavailable") or not s.get("spilled"):
+        return ""
+    stuck = s.get("long") or 0
+    n, running = s["spilled"] - stuck, (s.get("running") or 0) - stuck
+    if n <= 0:
+        return ""
+    to = coastal.instant(s["to"]).astimezone(UK)
+    at = f'<time datetime="{escape(to.isoformat(), quote=True)}">{to:%H:%M} on {to.day} {to:%b}</time>'
+    k = running or n
+    if nation == "scotland":   # Scottish Water's monitors "indicate" an overflow; they do not report a spill
+        many = "A monitor near here or upstream" if k == 1 else f"{k} monitors near here or upstream"
+        said = (f'<b>{many} {"was" if k == 1 else "were"} still indicating a sewage overflow</b> at the last update, {at}.' if running
+                else f'<b>{many} indicated a sewage overflow</b> in the {s["window_h"]} hours to {at}.')
+    else:
+        many = "A sewage overflow near here or upstream" if k == 1 else f"{k} sewage overflows near here or upstream"
+        said = (f'<b>{many} {"was" if k == 1 else "were"} still spilling</b> at the last update, {at}.' if running
+                else f'<b>{many} reported a spill</b> in the {s["window_h"]} hours to {at}.')
+    return (f'<p class="wt-spill">{said} <a href="{escape(water_pages.path(site), quote=True)}#overflows">'
+            f'Which {"one" if k == 1 else "ones"}</a></p>')
+
+
+def _stuck(s: dict) -> str:
+    """For the overflows tile's face: how many of those still spilling have done so for too long to take at its word."""
+    k = s.get("long") or 0
+    if not k:
+        return ""
+    who = "One has" if k == 1 else f"{k} have"
+    return f' {who} read that way for over {coastal_spills.LONG_D} days, so {"its monitor" if k == 1 else "their monitors"} may be faulty.'
+
+
+def bold_top(hours: str, head: list[str]) -> str:
+    """A beach's opening and its waves section as one block: the name and its lines, the satellite picture, then the
+    day's figures. On a wide screen the picture stands beside the words. The picture stays inside the section, where
+    the section's script draws on it."""
+    figure = re.search(r'<figure class="co-pic">.*?</figure>', hours, re.DOTALL)
+    pic = figure.group(0) if figure else ""
+    hours = hours.replace(pic, "", 1) if pic else hours
+    top = '<div class="bh-head">\n' + "\n".join(head) + "\n</div>\n" + pic + "\n"
+    hours = hours.replace('<div class="co-top">', top + '<div class="co-top">', 1)
+    return hours.replace('<section class="co"', f'<section class="co bh{"" if pic else " bh-nopic"}"', 1)
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the
@@ -929,13 +984,18 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
 ADVISED = ("<b>", "<strong>")
 
 
+def advised_against(site: dict, view: list[str]) -> bool:
+    """Whether what stays above the tiles says not to swim, or that the risk is raised."""
+    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
+    return (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+
+
 def today_slot(site: dict, view: list[str], place: dict | None) -> str:
     """Where visits.js draws "Today at the water" (docs/DESIGN.md) and reviews.js the reviews after it, each empty until
     the service has it on. A water that is a forecast place takes that place's notes and reviews, so one beach never has two lists. data-advised: no "good swim" is asked for
     or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
     the next build."""
-    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
-    advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+    advised = advised_against(site, view)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
     return (f'<div class="wt-talk"><div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
             f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div></div>')

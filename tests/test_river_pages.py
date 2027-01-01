@@ -411,3 +411,15 @@ def test_an_overflow_with_no_name_is_said_to_be_one():
     assert rp.said_name(None, "YWS02298") == "Overflow YWS02298"
     assert rp.said_name("BURNSALL/CSO", "YWS00001") == rp.overflow_names("BURNSALL/CSO", "YWS00001")[0]
     assert rp.said_name(None, None) == ""
+
+
+def test_a_feed_that_stopped_mid_spill_is_not_said_to_have_stopped():
+    # South West Water, 30 December 2026: the Dart's page said 0 spilling and "stopped since", while its places said
+    # three were discharging on an old reading.
+    old = join(data_state="stale", status=1, latest_event_start=NOW - pd.Timedelta(hours=40))
+    old.row["_recent"] = True
+    h = rp.page(stem(), [old], [], [], [], NOW, set())
+    assert "1 more was discharging when the company&#x27;s feed stopped updating" in h or "1 more was discharging when the company's feed stopped updating" in h
+    assert "1 of them may not have stopped, because the feed has." in h
+    assert "stopped since, by the companies" not in h
+    assert "so it may still be." in rp.overflow_said(old, NOW)[1]

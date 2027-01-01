@@ -483,7 +483,10 @@ html.wl .w-rev .rv { padding: 18px 0 14px; } html.wl .w-rev .rv-v { display: fle
 @media (min-width: 900px) { html.wl .rv-sum.has-stars { grid-template-columns: auto minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; } html.wl .w-rev .rv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 72px; } html.wl .rv-first { padding: 24px; max-width: 620px; } }
 @media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) { html.wl .w-stage > .w-rate { grid-area: 7 / 1 / 8 / 3; } }
 /* "Today at the water" (visits.js): the line under the five days, on the water, and the notes on the bank before the reviews. */
-html.wl .td-line { margin: 0 0 26px; font-size: 1rem; line-height: 1.45; } html.wl .td-line:empty, html.wl .td-slot:empty { display: none; } html.wl .td-line p { margin: 0; max-width: 44em; }
+html.wl .td-line { margin: 0 0 26px; font-size: 1rem; line-height: 1.45; }
+/* It follows the five days in the opening (31 December 2026): before, it came after the weather, screens down. */
+html.wl .w-stage > .td-line { grid-area: 8 / 2 / 9 / 3; order: 8; margin: 10px 0 14px; }
+@media (max-height: 500px) and (min-width: 600px) and (max-width: 959px) { html.wl .w-stage > .td-line { grid-area: 8 / 1 / 9 / 3; } } html.wl .td-line:empty, html.wl .td-slot:empty { display: none; } html.wl .td-line p { margin: 0; max-width: 44em; }
 html.wl .td-k { display: block; font-size: 0.875rem; } html.wl .td-one { display: block; } html.wl .td-one b { font-weight: 650; } html.wl .td-not { font-size: 0.875rem; } html.wl .td-line .td-acts { display: flex; flex-wrap: wrap; gap: 0 22px; } html.wl .td-line .linkbtn { color: inherit; font-size: 1rem; }
 html.wl .td-slot { margin: 52px 0 0; } html.wl .td-slot .rv-tile { margin: 0; padding: 0; border: 0; scroll-margin-top: 76px; } html.wl.nx .td-slot h2 { margin: 0 0 6px; }
 html.wl .td-slot .t-say { max-width: 44em; margin: 0 0 14px; color: var(--muted); font-size: 0.9375rem; line-height: 1.45; } html.wl .td-slot .rv-v { font-size: 1rem; } html.wl .td-slot .rv-list { max-width: 640px; } html.wl .td-slot #vn-form { scroll-margin-top: 76px; } html.wl .td-slot #vn-temp input { max-width: 120px; } html.wl .vn-more { margin: 14px 0 0; } html.wl #vn-temp { margin-top: 16px; } html.wl #vn-temp + fieldset { margin-top: 16px; } html.wl .vn-more summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
@@ -508,10 +511,13 @@ html.wl .w-more svg { width: 34px; height: 34px; padding: 8px; box-sizing: borde
 .w-whole img { flex: 0 1 auto; width: auto; height: auto; min-height: 0; max-width: 100%; border-radius: 6px; object-fit: contain; }
 .w-whole figcaption { flex: none; max-width: 60em; font-size: 0.875rem; line-height: 1.45; text-align: center; } .w-whole b { display: block; font-weight: 600; } .w-whole a { color: inherit; }
 .w-whole-x { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(242, 249, 248, .16); color: inherit; cursor: pointer; } .w-whole-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.river-jump { margin: 0 0 10px; line-height: 1.9; }
+.river-jump a { display: inline-block; font-weight: 600; }
 /* On a wide screen the search's answers stand in two columns, places on the left and the days round the town on the right. */
 @media (min-width: 1100px) {
   html.wl.nx .has-q .w-body > .nx-found:has(> .daysnear) { max-width: none; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; align-items: start; }
   html.wl.nx .has-q .w-body > .nx-found:not(:has(> .daysnear)):has(> .block + .block) { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; align-items: start; }
+  html.wl.nx .has-q .w-body > .nx-found:not(:has(> .daysnear)) .river-jump { display: none; }   /* the rivers are alongside */
   html.wl.nx .nx-found:has(> .daysnear) > * { grid-column: 1; } html.wl.nx .nx-found > .daysnear { grid-column: 2; grid-row: 1 / span 30; margin-top: 24px; }
 }
 /* Plan's kinds of water, and its map before a start is chosen. */
@@ -610,3 +616,46 @@ html.wl .foot summary::after { content: ""; flex: none; width: 7px; height: 7px;
 html.wl .foot details[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 @media (max-width: 959px) { html.wl.nx .nx-home > .foot, html.wl.nx .nx-areapage > .foot, html.wl.nx .pn-place > .foot, html.wl.nx .nx-main .foot { padding-bottom: 0; } }
 @media (max-width: 12.5em) { html.wl .nx-kinds { grid-template-columns: 1fr 1fr; } }
+/* The quick report (31 December 2026): an odd last choice takes the row, and "I swam here" asks which. */
+html.wl .vn-kinds label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html.wl .vn-choose { width: min(360px, calc(100vw - 32px)); margin: auto; padding: 20px; border: 0; border-radius: 16px; background: var(--surface); color: var(--ink); }
+html.wl .vn-choose::backdrop { background: rgba(12, 42, 48, .55); }
+html.wl .vn-choose h2 { margin: 0 0 12px; font-size: 1.25rem; } html.wl .vn-choose .btn { display: flex; width: 100%; justify-content: center; align-items: center; margin: 0 0 8px; } html.wl .vn-choose .t-key { margin: 6px 0 2px; font-size: 0.875rem; color: var(--muted); }
+html.wl .td-slot #vn-add { margin-bottom: 18px; }
+/* No photo of the place: one line, after the answer and its five days, and the answer takes the whole width. */
+html.wl .w-nofig { display: block; margin: 12px 0 20px; font-size: 0.8125rem; color: var(--muted); }
+@media (min-width: 900px) { html.wl .has-illus .w-stage > .w-nofig { grid-area: 7 / 1 / 8 / 3; } html.wl.nx.pn .has-illus .w-stage > :is(.w-sum, .w-say) { grid-column: 1 / 2; } html.wl.nx.pn .has-illus .w-stage > .w-sum { align-self: start; } html.wl.nx.pn .has-illus .w-stage > .w-days { grid-area: 4 / 2 / 6 / 3; align-self: start; } }
+@media (max-width: 899px) { html.wl .has-illus .w-stage > .w-nofig { order: 8; margin: 12px 0 0; } html.wl.nx.pn .has-illus .w-bar > .tools { position: static; order: 0; padding-top: 10px; } }
+/* Two warnings in one box: a gap between them, and each source close under its own. */
+html.wl .official .o-src { margin-top: 2px; } html.wl .official .o-src + .o-line { margin-top: 16px; }
+/* A warning's source is there to be checked, not to be read first: smaller and quieter than the warning, still underlined. */
+html.wl .official :is(.o-src, .o-src a) { font-size: var(--fs-meta); font-weight: 400; color: var(--muted); }
+/* The map's credit on a phone sits under the day buttons, on the map: quiet on the satellite picture, not a pale band. */
+@media (max-width: 959px) { html.wl.nx .nx-mapwrap .pv-map.on-sat .leaflet-control-attribution { max-width: 68%; margin-left: auto; text-align: right; font-size: 0.625rem; line-height: 1.35; color: #e4eef1; background: rgba(5, 28, 36, .6); } html.wl.nx .nx-mapwrap .pv-map.on-sat .leaflet-control-attribution a { color: inherit; } }
+/* A river found by search is a row like a place's: its name, then its length and overflows on a line of their own. */
+html.wl.nx .river-found li a { display: block; font-size: 1.0625rem; text-decoration: none; }
+html.wl.nx .river-found li .meta { display: block; margin-top: 2px; }
+/* Plan's areas: where a long name sends its count to a second line, it stays on the right with the others. */
+html.wl.nx .nx-plan #results .starts .fig { margin-left: auto; }
+/* Plan, where nothing offered is at low risk: said above the first card (31 December 2026). */
+html.wl.nx .nx-nolow { margin: 8px 0 14px; } html.wl.nx .nx-nolow p { margin: 0 0 8px; }
+
+/* A place's page, one tap down (1 January 2027) */
+html.wl .pn-limit { margin: 2px 0 8px; font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+html.wl .pn-keep { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 0; font-size: 0.9375rem; line-height: 1.4; }
+html.wl .pn-keep .btn { flex: none; }
+html.wl .pn-folds { margin-top: 24px; max-width: 760px; }
+html.wl .pn-fold { border-top: 1px solid var(--line); }
+html.wl .pn-fold > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 60px; padding: 10px 0; list-style: none; cursor: pointer; }
+html.wl .pn-fold > summary::-webkit-details-marker { display: none; }
+html.wl.nx .pn-fold > summary > h3 { grid-column: 1; margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+html.wl .pn-fold > summary > span { grid-column: 1; font-size: 0.875rem; color: var(--muted); }
+html.wl .pn-fold > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 9px; height: 9px; margin-right: 4px; border-right: 1.75px solid var(--muted); border-bottom: 1.75px solid var(--muted); transform: rotate(45deg); }
+html.wl .pn-fold[open] > summary::after { transform: rotate(-135deg); }
+html.wl .pn-fb { padding: 4px 0 24px; }
+html.wl .pn-explore { margin-top: 48px; }
+html.wl .pn-fb #ht-h, html.wl .pn-fb #ls-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.wl.nx.pn .pn-fb.pn-group { padding-bottom: 12px; }
+html.wl.nx.pn .pn-explore > .pn-group { columns: 1; max-width: 760px; }
+html.wl.nx.pn .pn-explore .pn-gh { font-size: var(--t-head); }
+html.wl .pn-explore .pn-fold:first-of-type { margin: 0; }

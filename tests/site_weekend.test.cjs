@@ -130,6 +130,9 @@ test('the list and the Saved page put the weekend first, so Show stays beside th
   assert.match(note(spots), /<button[^>]*data-pick-day="2026-10-12" aria-label="Show Mon 12 Oct">Show<\/button><\/span>$/);
   // No low day anywhere: the list says nothing of the best day, so nothing of the weekend either.
   assert.equal(note([spot(thu, ['high', 'high', 'high', 'high', 'high'])]), '');
+  // Saved: with no low day at any of your spots, no day is called the lowest (today may be the worst).
+  const bad = [spot(thu, ['very high', 'moderate', 'high', 'high', 'high']), spot(thu, ['high', 'high', 'high', 'high', 'high'])];
+  assert.equal(note(bad, true), 'None of your 2 spots is at low risk on any day in the forecast.');
 });
 test('the week’s best day is in words, lower case mid-sentence, on any day', () => {
   const mon = '2026-10-12';   // no weekend in range: only the best day's words changed

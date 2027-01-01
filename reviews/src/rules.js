@@ -44,6 +44,11 @@ export const VISIT_KINDS = {
   quiet: { days: 1, tone: 'info' },
   clear: { days: 1, tone: 'good' },
   good: { days: 1, tone: 'good' },
+  // The quick report: whether the swimmer got in, and a look the list did not have.
+  swam: { days: 1, tone: 'good' },
+  paddled: { days: 1, tone: 'good' },
+  looked: { days: 1, tone: 'info' },
+  murky: { days: 1, tone: 'info' },
   // Wildlife a swimmer saw (docs/DESIGN.md, "Wildlife notes from swimmers"): a sighting, not news about the water, so
   // its own tone, listed with good news after every warning. `waits`: always read by the operator first, even with no
   // words, because a note can point to a nest or a protected species; and it must say what was seen.

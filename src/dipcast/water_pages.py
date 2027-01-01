@@ -124,8 +124,8 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
              'the signs at the water before you swim.')
     if sea and not place:   # short, with the official page's link in it (water_tiles.main leaves out the line for one)
         return [f'<p class="dateline">{kind} in {escape(n["place"])}</p>',
-                f'<p class="official">SwimSignal makes no pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
-                f'{escape(n["official"])}</a> and the signs before you swim.</p>']
+                f'<p class="official">No pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
+                f'{escape(n["official"])}</a> and the signs.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
@@ -759,6 +759,17 @@ SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
 
 
 HUB_TITLE = "Bathing waters in the UK and Ireland"
+# The list is over 900 names long: a box that keeps the names holding what is typed, and the headings that still have one.
+HUB_FIND = """<script>(() => {
+  const box = document.querySelector('.find'), q = box.querySelector('input'), said = box.querySelector('[role=status]');
+  const plain = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/['\u2019]/g, '');
+  const lists = [...document.querySelectorAll('ul.hub')].map(u => [u.previousElementSibling, u, [...u.children].map(li => [li, plain(li.textContent)])]);
+  q.addEventListener('input', () => { const t = plain(q.value.trim()); let n = 0;
+    lists.forEach(([h, u, rows]) => { let here = 0; rows.forEach(([li, s]) => { const on = s.includes(t); li.hidden = !on; if (on) here++; });
+      u.hidden = !here; if (h && h.tagName === 'H2') h.hidden = !here; n += here; });
+    said.textContent = !t ? '' : n ? `${n} found` : 'No water with that name is listed here.'; });
+  box.hidden = false;
+})();</script>"""
 
 
 def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: str = "") -> str:
@@ -791,18 +802,22 @@ def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: 
 {share_tags(title, desc, url, root)}<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>ul.hub {{ list-style:none; padding:0; columns:2; column-gap:24px; }} ul.hub li {{ break-inside:avoid; padding:4px 0; }}
-.n {{ color:var(--muted); font-size:var(--fs-note); }} @media (max-width: 480px) {{ ul.hub {{ columns:1; }} }}</style></head>
+.n {{ color:var(--muted); font-size:var(--fs-note); }} nav.toc ol {{ display:flex; flex-wrap:wrap; gap:6px 18px; list-style:none; padding:0; margin:0 0 20px; }}
+.find input {{ display:block; width:min(100%, 320px); margin:6px 0 16px; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:var(--radius); background:var(--card, #fff); color:inherit; }}
+[hidden] {{ display:none !important; }} @media (max-width: 480px) {{ ul.hub {{ columns:1; }} }}</style></head>
 <body><header class="top"><a class="brand" href="./">{mark}SwimSignal</a><nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="about.html">About</a></nav></header>
 <main class="doc">
 <h1>Bathing waters</h1>
 <p class="lead">{n} bathing and monitored waters, each with what its official body publishes: ratings, samples and
 notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
 <nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
+<div class="find" hidden><label for="find">Find a water by name</label><input id="find" type="search" autocomplete="off"><p class="small" role="status"></p></div>
 {"".join(groups)}
 {extra}
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>
+{HUB_FIND}
 </body></html>
 """
 

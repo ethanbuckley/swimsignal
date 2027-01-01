@@ -167,8 +167,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 31 December 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 31 December 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 1 January 2027.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 1 January 2027 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -448,17 +448,17 @@ def ask_config() -> dict | None:
 ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
-    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often nineteen '
+    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often twenty-one '
     "things are done on it: a spot's page opened, a day picked on a spot's page, a spot or a beach saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
-    "pressed, a shared link opened, SwimSignal added to a Home Screen where the browser says so, Choose where to swim used for "
+    "pressed, a shared link opened, SwimSignal added to a Home Screen where the browser says so, a place or \"more changes\" pressed under what has changed since you looked, the first time and again on a later day, Choose where to swim used for "
     "the first time, and Choose where to swim used again on a later day (at most once a day). Your browser works out "
     "that you came back from the saved places it keeps, and does not send which place or when you last looked. For saved "
-    "beaches it keeps the date each was last shown to you, and the date it last counted a return; neither is sent. For Choose "
-    "where to swim it keeps the date you last used it, which is not sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
+    "beaches it keeps the date each was last shown to you, and the date it last counted a return; for what has changed, it keeps "
+    "the date you last pressed one; for Choose where to swim, the date you last used it. None of these dates is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
     "Cloudflare Workers, the name of the action and, for the first three, which spot or beach. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
     "so it cannot tell whether two actions came from the same person or the same device. Apart from those dates, nothing "
@@ -469,9 +469,9 @@ ACTIONS_PRIVACY = (
     "bottom of the home page, or if your browser sends Global Privacy Control or Do Not Track.</p>\n")
 # The short version's sentence about analytics, with the page-view counter off and on (NO_COUNTER, WITH_COUNTER).
 ACTIONS_SWAPS = [
-    (NO_COUNTER[1], "There is no third-party tracking. Nineteen actions, such as saving a spot, are counted as daily totals "
+    (NO_COUNTER[1], "There is no third-party tracking. Twenty-one actions, such as saving a spot, are counted as daily totals "
                     "that hold nothing about who did them (see Action counts)."),
-    ("There is no other analytics or tracking.", "Nineteen actions, such as saving a spot, are also counted as daily totals "
+    ("There is no other analytics or tracking.", "Twenty-one actions, such as saving a spot, are also counted as daily totals "
      "that hold nothing about who did them (see Action counts). There is no other analytics or tracking."),
 ]
 
@@ -700,8 +700,8 @@ PUSH_DATES_SWAPS = [
      "its spot and its backup, each with the outing's day, but not its time or where you start from), and nothing else"),
     ("with the days of lowest pollution risk ahead at those spots. ",
      "with the days of lowest pollution risk ahead at those spots, and, for each spot and date you asked about, a "
-     "notification when that day's forecast first appears and again each time its level or the official notice at "
-     "that spot changes. Each spot and date "
+     "notification when that day's forecast first appears, and after that when its risk moves to or from high or "
+     "very high or the official notice at that spot changes. Each spot and date "
      "is deleted once the date has passed. "),
     ("so that an unchanged list is sent again only about once a week. ",
      "so that an unchanged list is sent again only about once a week, and of the spots and dates it asked about, "
@@ -1991,6 +1991,13 @@ def lake_gauge(r: dict, state: dict | None) -> dict | None:
     return {**state, "same_river": True, "water": "lake"}
 
 
+# A place whose level is read from a gauge other than the closest on its river: the point the gauge is looked for from.
+# Blue Bridge's closest is the Foss Barrier's Ouse side, a metre-above-sea gauge whose usual range is wide enough to
+# call 31 December 2026's water usual while the city's own gauge, the Viking Recorder 1 km up (the point here), had it
+# near the top of its range. the Ouse's page reads the Viking Recorder, so the place does too.
+GAUGE_FROM = {"ouse-york-blue-bridge": (53.95900, -1.08600), "ouse-york-clifton-ings": (53.95900, -1.08600)}
+
+
 def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=None) -> int:
     """The Environment Agency's nearest level gauge, on the spot's own river where it has one, as
     an observation beside the forecast: the latest level, the gauge's usual range and a word for
@@ -2018,7 +2025,7 @@ def attach_river_levels(results: list[dict], lookup=None, workers: int = 8, now=
             return None
         river = r.get("river") or (r.get("location") or {}).get("watercourse")
         try:
-            st = lookup(r["lat"], r["lon"], 15, river)
+            st = lookup(*GAUGE_FROM.get(r.get("id"), (r["lat"], r["lon"])), 15, river)
         except Exception as e:  # noqa: BLE001 - an observation beside the forecast must not sink the build
             log.warning("river level for %s: %s", r["name"], e)
             return None
@@ -3403,6 +3410,8 @@ def log_water_temp_estimates(results: list[dict], issued_at: pd.Timestamp, path:
             w = None
         rows.append({"issued_at": issued_at, "spot": r["id"], "kind": r.get("kind"), "date": e["date"], "route": e["route"],
                      "temp_c": e["temp_c"], "air_7d_c": e.get("air_7d_c"),
+                     # the weather method (lake_weather, only with its switch on): its range, and the figure it replaced
+                     **({"low_c": e["low_c"], "high_c": e["high_c"], "formula_temp_c": e["formula_temp_c"]} if "formula_temp_c" in e else {}),
                      "sensor_c": (w or {}).get("temp_c"), "sensor_at": (w or {}).get("observed_at"),
                      "sensor_km": (w or {}).get("river_km"), "sensor_dir": (w or {}).get("direction"),
                      # C1 (water_temp_c1, only with its switch on): the live figure beside the one shown
@@ -3599,7 +3608,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "savedback.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "swimwindow.js", "savedback.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -3968,6 +3977,13 @@ FIRST_PHOTO = re.compile(r'(?:<figure class="(?:w-fig|hero)"><img|<img class="w-
                          r'(?: srcset="([^"<>]+)" sizes="([^"<>]+)")?')
 
 
+# The opening is also the page that ?view=plan, map and saved arrive at, hiding it (PVEarly, preview/index.html): there
+# its photos are not asked for (31 December 2026). A static link cannot read the address, so a line of script adds it,
+# and on those views hides the built opening before its body is read, so its lazy pictures are never laid out.
+HOME_ONLY = ('<script>if (/[?&]view=(plan|map|saved)\\b/.test(location.search)) document.documentElement.classList.add(\'pv-opening\'); '
+             "else document.head.insertAdjacentHTML('beforeend', '{}');</script>")
+
+
 def with_first_picture(page: str, home: bool = False) -> str:
     """A redesign page whose head asks for its first large picture before anything else it loads: the first place's
     photo on the opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
@@ -3977,6 +3993,8 @@ def with_first_picture(page: str, home: bool = False) -> str:
     src, srcset, sizes = first.groups()
     ask = (f'<link rel="preload" href="{src}" as="image"' + (f' imagesrcset="{srcset}" imagesizes="{sizes}"' if srcset else "")
            + ' fetchpriority="high">')
+    if home:
+        ask = HOME_ONLY.format(ask)
     if len(PREVIEW_CSS_LINK.findall(page)) != 1:
         raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
     return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
@@ -4125,6 +4143,44 @@ def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None 
         announce(f"Discover page not written: {e}")
         shutil.rmtree(out, ignore_errors=True)
         return False
+
+
+# "When will my water warm up?" (warmup_page.py), only while its switch is on.
+WARMUP_ENV = "DIPCAST_WARMUP"
+
+
+def warmup_on() -> bool:
+    return os.environ.get(WARMUP_ENV, "").strip() == "1"
+
+
+def write_warmup(site: Path, results: list[dict], token: str | None = None, root: str | None = None) -> list[str]:
+    """warm-up/index.html; its address for the sitemap. Off, there is no warm-up/; a failure says why and the build goes on."""
+    from dipcast import warmup_page
+    out = site / warmup_page.FOLDER
+    shutil.rmtree(out, ignore_errors=True)
+    if not warmup_on():
+        return []
+    try:
+        root = root or site_url()
+        head = page_meta(f"{warmup_page.TITLE} · {BRAND}", warmup_page.DESCRIPTION, f"{root}{warmup_page.FOLDER}/", root)
+        data = json.loads(warmup_page.DATA.read_text())
+        page = (
+            '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
+            '<link rel="icon" href="../icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">\n'
+            '<link rel="stylesheet" href="../page.css">\n'
+            '<link rel="preload" href="../fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
+            f'<style>{warmup_page.CSS}</style>\n'
+            '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"><nav></nav></header>\n'
+            f'<main class="doc wu" id="main">\n{warmup_page.body(results, data)}\n</main>\n'
+            f'<footer class="site-foot w"><div class="rule"><p>{foot_links("../")}</p></div></footer></body></html>\n')
+        out.mkdir(parents=True)
+        (out / "index.html").write_text(with_counter(with_phone_nav(page, "../"), token))
+        return [f"{warmup_page.FOLDER}/"]
+    except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
+        announce(f"Warm-up page not written: {e}")
+        shutil.rmtree(out, ignore_errors=True)
+        return []
 
 
 def phone_nav(r: str = "", current: str = "") -> str:
@@ -4554,6 +4610,8 @@ def about_place(r: dict | None, top: str | None, issued: pd.Timestamp | None) ->
     licence = (f'<a href="{escape(photo["licence"])}">{escape(photo["licence_name"])}</a>' if photo.get("licence") and photo.get("licence_name")
                else escape(photo.get("licence_name") or ""))
     source = f', <a href="{escape(photo["source"])}">Geograph</a>' if "geograph.org.uk" in str(photo.get("source")) else ""
+    if "commons.wikimedia.org" in str(photo.get("source")):
+        source = f', <a href="{escape(photo["source"])}">Wikimedia Commons</a>'
     taken = pd.Timestamp(photo["taken"])
     return (f'<figure class="place"><div class="place-card"><a href="{href}"><img src="guides/photos/{escape(photo["file"])}" '
             f'width="{int(photo["w"])}" height="{int(photo["h"])}" alt="{escape(photo.get("caption") or photo.get("title") or r["name"])}"></a>'
@@ -5074,13 +5132,14 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     lake_slugs = write_lake_pages(site, paged, token, root)   # lake/, off unless DIPCAST_LAKE_PAGES=1
     guides = write_region_guides(site, paged, token, root, day)   # guide/, off unless DIPCAST_REGION_GUIDES=1
     field_guide = write_field_guide(site, token, root)   # field-guide/, off unless DIPCAST_FIELD_GUIDE=1
+    warm_up = write_warmup(site, results, token, root)   # warm-up/, off unless DIPCAST_WARMUP=1
     write_every_spot(site, paged, root, token, river_rows, waters=len(water_ids), lakes=bool(lake_slugs), guides=guides)   # spots.html, the spots' pages as plain links
     n_ratings = write_ratings(site, coastal, wales, paged, root, token, water_ids)   # ratings.html, this year's ratings against last year's
     write_feeds(site, results, root)   # feed.xml, feed/, spot/<id>/feed.xml: after spot/ is written, before the data page lists them
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + warm_up + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))
@@ -5088,6 +5147,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / ".nojekyll").write_text("")
     write_lakes(site, token, root)   # the satellite lake observations (Research): before the data page, which lists data/research/
     write_upstream_explorer(site)   # upstream-explorer/, only with DIPCAST_UPSTREAM_EXPLORER=1
+    write_water_from(site, token, results=results, fetch=True)   # water-from/, only with DIPCAST_WATER_FROM=1
     write_swim_map(site)   # swims/, only with DIPCAST_SWIM_MAP set
     write_lab(site, token)   # the Research Lab's exhibits at lab/, with their own frozen copy of what they read
     write_lab_places(site, results)   # lab/places.json: the places each exhibit holds, for its links back to them
@@ -5661,6 +5721,69 @@ def write_upstream_explorer(site: Path, on: bool | None = None) -> int:
     for a, b in files:
         shutil.copyfile(a, b)
     return len(files)
+
+
+# "Where your water comes from" (docs/WATER-FROM-2026-12.md): the land that drains to a place and one past storm,
+# published only with DIPCAST_WATER_FROM=1. Its data is made by hand (scripts/make_water_from.py); the build asks for
+# nothing. No page links to it yet, and it is not in the sitemap.
+WATER_FROM_PAGE = TEMPLATE.parent / "water-from"
+WATER_FROM_DATA = ROOT / "data" / "research" / "water_from"
+
+
+def water_from_on(on: bool | None = None) -> bool:
+    return os.environ.get("DIPCAST_WATER_FROM", "").strip() == "1" if on is None else on
+
+
+def attach_water_from(results: list[dict], on: bool | None = None) -> int:
+    """`water_from` on each place that has a water-from/ page, so its own page links there. Returns how many."""
+    ids = set()
+    if water_from_on(on):
+        import water_from
+        for f in WATER_FROM_DATA.glob("*.v1.json"):
+            doc = json.loads(f.read_text())
+            if water_from.newest(doc, config.STATE):   # no storm, no page yet, so no link
+                ids.add(doc["place"]["id"])
+    for r in results:
+        if r["id"] in ids:
+            r["water_from"] = True
+    return sum(r["id"] in ids for r in results)
+
+
+def write_water_from(site: Path, token: str | None = None, on: bool | None = None, results: list[dict] | None = None,
+                     fetch: bool = False) -> int:
+    """water-from/ beside the app, or, switched off, no such folder. Returns the number of places. With `fetch` (a
+    real build), a place whose river has had a big rise gets its newer storm first (water_from.refresh)."""
+    out = site / "water-from"
+    shutil.rmtree(out, ignore_errors=True)   # nothing left from a build that had it on
+    if not water_from_on(on):
+        return 0
+    import water_from   # scripts/water_from.py: only when the page is on
+    (out / "data").mkdir(parents=True)
+    for name in ("water.js", "water.css"):
+        shutil.copyfile(WATER_FROM_PAGE / name, out / name)
+    (out / "index.html").write_text(with_counter((WATER_FROM_PAGE / "index.html").read_text(), token))
+    places = sorted(WATER_FROM_DATA.glob("*.v1.json"))
+    by_id = {r["id"]: r for r in results or []}
+    docs = [json.loads(f.read_text()) for f in places]
+    made = 0
+    if fetch:
+        made = water_from.refresh(docs, config.STATE)
+    shown = 0
+    for f, doc in zip(places, docs, strict=True):
+        storm = water_from.newest(doc, config.STATE)
+        if storm is None:   # no big rise recorded here yet: the place has no page until it has one
+            continue
+        doc = water_from.with_storm(doc, storm)
+        r = by_id.get(doc["place"]["id"])
+        if r:   # the advice the place's own page carries, as this build has it (water.js, adviceHtml)
+            doc["spot"] = {k: r.get(k) for k in ("classification", "official", "local_advice")}
+        (out / "data" / f.name).write_text(json.dumps(doc, separators=(",", ":")))
+        picture = f.name.replace(".v1.json", ".webp")
+        shutil.copyfile(f.with_name(picture), out / "data" / picture)
+        shown += 1
+    if made:
+        print(f"water-from: {made} newer storm(s) recorded")
+    return shown
 
 
 # The swim map, published only with DIPCAST_SWIM_MAP set (config.SWIM_MAP). It reads and writes the same journal as the
@@ -7355,6 +7478,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
     n = coast_hours.write_weather(site / coast_hours.WEATHER_FOLDER)
     log.info("beach weather: %d files", n)
+    # A real photo at the top of a few much-visited beach pages (water_photos.py).
+    from dipcast import water_photos
+    log.info("water photos: %d", water_photos.place(site))
     # The satellite picture under that section's arrows (beach_pictures.py); none held: the section without it.
     from dipcast import beach_pictures
     if coast_hours.on():
@@ -7415,6 +7541,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             continue
         (site / water_pages.FOLDER / v["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / v["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        if v.get("photo"):
+            shutil.copy(venue_pages.PHOTOS / v["photo"]["file"], site / water_pages.FOLDER / v["id"] / "photo.jpg")
         kept.append(v)
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")
@@ -7506,10 +7634,12 @@ def write_river_pages(site: Path, token: str | None, root: str, generated: pd.Ti
         if spills is None:
             announce("river pages: no poll history in the state, so each overflow's latest spill alone is drawn")
         foot = re.search(r'<footer class="site-foot">.*?</footer>', (TEMPLATE.parent / "water.html").read_text(), re.S).group(0)
+        from dipcast import york_page
         rows = rp.build_pages(site, net, table, levels, now, set(overflow_ids or []), foot,
                               wrap=lambda html, path: with_counter(with_share_meta(html, path, root), token),
                               spills=spills, anypoint=site, root=root, say=log.info,
-                              passport=rp.river_passport.Inputs.read(site))
+                              passport=rp.river_passport.Inputs.read(site),
+                              york=york_page.read_saved(config.CACHE / "york_readings.json") if york_page.SPOT in levels else None)
         (out / "index.json").write_text(json.dumps(rp.index(rows), ensure_ascii=False, separators=(",", ":")))
         (out / "find.json").write_text(json.dumps(rp.find_index(rows), ensure_ascii=False, separators=(",", ":")))
         for old, new in rp.moved(rows).items():   # a first page's address whose river is now named otherwise
@@ -7880,10 +8010,22 @@ def build(refresh: bool = True) -> dict:
     log.info("live webcams linked: %d", webcams.attach(results, pd.Timestamp.now(tz="Europe/London")))
     sonde_doc = attach_sondes(results) if refresh else None   # two or three more EA requests for the whole build, never one per spot
     water_est = attach_water_temperature_estimate(results) if refresh else {"estimated": 0, "routes": {}, "missing": {"no refresh": 1}}   # every river and lake spot, all year (#492); cached rain cells
+    if config.LAKE_WEATHER and refresh:   # English lakes with no thermometer: today's figure from the weather; off unless DIPCAST_LAKE_WEATHER=1
+        from dipcast import lake_weather
+        try:
+            water_est["lake_weather"] = lake_weather.apply(results, config.state_write(lake_weather.CACHE_NAME), pd.Timestamp.now(tz="UTC").to_pydatetime())
+        except Exception as e:  # noqa: BLE001 - the air-curve figure stands
+            log.warning("lake weather estimate: %s", e)
+            water_est["lake_weather"] = {"failed": str(e)[:200]}
+        log.info("lake water from the weather: %s", water_est["lake_weather"])
     lake_sat = attach_lake_sat(results) if refresh else {"on": config.LAKE_SAT, "no refresh": True}   # a dated Landsat reading at lakes; off unless DIPCAST_LAKE_SAT=1
     satview = attach_lake_satview(results) if refresh else {"on": config.LAKE_SATVIEW, "no refresh": True}   # a lake from space; off unless DIPCAST_LAKE_SATVIEW=1
     space = attach_lake_space(results) if refresh else {"on": config.LAKE_SPACE, "no refresh": True}   # a year from space; off unless DIPCAST_LAKE_SPACE=1
+    attach_water_from(results)   # the link from a place to its water-from/ page; off unless DIPCAST_WATER_FROM=1
     n_levels = attach_river_levels(results) if refresh else 0   # observations beside the forecast, network only
+    if refresh:
+        from dipcast import york_page
+        york_page.fill_level(results, config.CACHE / "york_readings.json")   # Blue Bridge, where the lookup gave none
     # A faulty latest reading is held back before anything below compares it (level_history.trusted).
     from dipcast import level_history
     level_history.screen(results, config.state_write(level_history.STORE_NAME))
@@ -7923,6 +8065,7 @@ def build(refresh: bool = True) -> dict:
     # forecast cache this build already filled; the catchment's mean where the place reads a river-level-ahead gauge.
     from dipcast import rain_timeline
     n_rain_days = rain_timeline.attach(results, pd.Timestamp.now(tz="Europe/London"))
+    rain_timeline.day_totals(results)   # each weather day's rain, for Home to compare with the gauge later (returning.js)
     log.info("rain day by day: %d places", n_rain_days)
     generated = pd.Timestamp.now(tz="Europe/London")
     # RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md): the frozen river level forecast at the 44 scored gauges, off
@@ -8249,7 +8392,7 @@ def build(refresh: bool = True) -> dict:
     health["upstream_files"] = write_upstream(SITE, upstream, generated, credits)
     try:   # what spilled and stopped between visits (Home, returning.js); the page says nothing of it without the file
         health["since_visit_spills"] = since_visit.write(SITE / "data" / "since-visit.json", upstream, generated,
-            config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"), config.state_read("poll_log.parquet"))
+            config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"), config.state_read("poll_log.parquet"), results)
     except Exception as e:  # noqa: BLE001 - a line on Home must not stop the site
         announce(f"since-visit.json not written: {e}")
     # GeoJSON allows extra top-level members, so the credits sit beside the features.

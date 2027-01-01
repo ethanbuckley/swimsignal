@@ -10704,6 +10704,33 @@ What could go wrong, and what is done about it:
 **Would end it (proposed, not agreed):** nobody uses it. If fewer than 20 notes from people other than us arrive in its first eight weeks of
 summer, take the line under the five days off, because an empty invitation on every page is worse than none.
 
+## I swam here today (31 December 2026)
+
+Quick condition reports, as the Oak mountain app has them. SwimSignal already had them ("Today at the
+water"), with none sent, so this makes the same note quick to send. No second system, and no change to what is kept
+about anyone.
+
+- **Two buttons** (**new**): "I swam here today" and "I looked, didn't swim". The second is so that a high river can be
+  reported without anyone getting in. Neither is filled where the forecast warns. Where swimming is advised against
+  there is one button, as before, and no question about getting in.
+- **The form opens with what most reports need** (**reversing** the three questions of 23 December): did you get in, how
+  it looked (clear, brown or murky, scum or algae, polluted, rough), the temperature and a photo. Everything else is
+  folded. A temperature in the box is its own tick.
+- **"Swam" is never news and never an all-clear** (**new**): good news under the caveat, not in the line under the five
+  days, not shown where swimming is advised against.
+- **A link ending `#report` opens the form** (**new**), for a swimming group's own message.
+- **One way in from the top** (**new**, same day, after a review of the pictures). The button by Share was "Log a swim",
+  private, and the report was far below. Where a report can be sent it reads "I swam here" and asks: tell other
+  swimmers, just keep it in my log, or I looked and didn't swim. Nothing is shared unless chosen. After a swim is logged
+  there is a "Tell other swimmers" button, which carries over no note or photo; after a report, "Also keep this swim in
+  my log". The log's stored format is unchanged.
+- **After a report goes, its buttons stay away** until the page is opened again (**new**).
+- **The photo box** also says no child can be recognised (**new**).
+- **The line of what swimmers say follows the five days** (**already decided**, 23 December). In the redesigned page it
+  had ended up after the weather, screens down.
+- The three new ticks need the Worker deployed (no migration). Until then the pages do not offer them.
+- The temperature is still a thermometer's only (**already decided**, 23 December), so how it was measured is known.
+
 ## Reviews on beach pages (23 December 2026)
 
 Ethan, 23 December 2026: "can we have beach reviews too". Every bathing water's page gets the reviews a river or lake
@@ -11220,6 +11247,27 @@ measured can show a different estimate in the five days (Windermere).
 
 Not checked: Safari, a real phone, a screen reader.
 
+## Date alerts: fewer messages (31 December 2026)
+
+This reverses "again each time its level changes" from the alerts for a date (The day it is forecast low, and
+the sections on the organisers' page and a plan's outing). A level often moves back within hours, so a message for
+every change was often out of date by the swim. The Worker now sends the first forecast for the day, then:
+
+- a move to or from high or very high (or between the two), once a day, at the first build from 18:00 UK time;
+- a rise to high or very high for today or tomorrow, without waiting, so a warning is not held past the swim;
+- a change of official notice, without waiting, as before.
+
+A move between low and moderate sends nothing. The rule is `push/src/dates.js`; `push/README.md`, "Alerts for a
+date", has the detail and the deploy step. The words follow it:
+
+- Organisers' page and a plan's outing: "... moves to or from high or very high ... Risk changes are sent once a
+  day, from about 6pm. A rise for today or tomorrow, or a notice change, does not wait."
+- A raised spot's button: "Alert me if Saturday turns high risk". It was "if Saturday's forecast changes", which
+  would now promise a message for low to moderate.
+- The preview's watched day: "Notify me about high risk on Saturday".
+
+**Not checked:** the words on a real phone with alerts on.
+
 ## Search finds river pages (31 December 2026)
 
 A swimmer asked about the Ouse and the Foss in York. Both had river pages, and no words typed into the search led to
@@ -11231,7 +11279,14 @@ search for a river's name linked to its page for none of them; 49 could be reach
 - A river's name finds its page. Two rivers of one name are all listed, and the town in the title, or a town on the
   river, picks one ("Ouse York", "Ouse Selby").
 - A town or a postcode lists the rivers within 4 km of it, "Rivers at York".
-- A river's name goes above the places, unless a listed place's name starts with what was typed.
+- Listed places that match go first and rivers second, whatever is typed (**reversing** "a river's name goes above the
+  places": the two lists swapped sides between "river ous" and "river ouse", which Ethan saw on 31 December).
+- Among the places, those on the river typed, or whose name starts with it, lead; then others with the words; then
+  those found by area alone. Among equals a place where swimming is advised against or not permitted comes after the
+  rest, with its notice (**new**). A level never moves a result.
+- With three places or more and a river of that name, the river's page is linked above the places (**new**), so it is
+  in reach on a phone. Where more than eight places match, the heading says how many of how many.
+- The river page for the Sussex Ouse is titled "River Ouse (Sussex)", as its listed place is. Its address is unchanged.
 - A row gives no risk level: the river's page does.
 - Where nothing matches, the page links to every river, the map and the request form.
 
@@ -11268,6 +11323,134 @@ a green "low on its own" and "That is lower than usual here." Where the figure t
 - It says instead: "Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on
   days with estimates like this."
 - The level, the figure, the cut-offs and the frozen cut-points do not change. The winter word is not touched.
+
+### "I was here", for people who only walked by (31 December 2026, a draft until approved)
+
+- **One button** (**reversing** the two above): "I was here today". Someone who walks the bank every day may be a more
+  regular reporter than someone who swims once a month.
+- **First question** (**new**): what did you do: visited, paddled or swam. Nothing is chosen for them.
+- **"Not sure"** for how it looked (**new**), so nobody has to guess. It is not sent.
+- **The top button** reads "I was here" and asks: tell others what you saw, or just log my swim.
+- Paddled, like swam, is never in the line under the five days and is not shown where swimming is advised against.
+
+
+## Weeks with no low day (31 December 2026, new)
+
+"Lowest pollution risk" could read as good news when every saved spot is high risk.
+
+- **The weekly note** (**new**). Where the lowest level at every spot in the note is high or worse, the title is
+  "High pollution risk, Friday to Monday" ("Very high" where every one is very high) and the first line is "No
+  day in the forecast is below high risk at any of these places." Any other week keeps "Lowest pollution risk
+  this week". The note is still sent in bad weeks, as before.
+- **Saved's best-day line** (**new**). Where none of your spots is low on any day, it says "None of your 2 spots
+  is at low risk on any day in the forecast." and names no day. Before, it named the first day as lowest even
+  when a later day was moderate and the first was very high.
+
+## Polish pass: no drawing for a missing photo, and smaller faults (31 December 2026)
+
+Ethan asked for a full pass over prose, layout and UI, with screenshots of a York spot showing the drawn fells.
+
+- **A place with no photo has no picture.** This reverses the 21 December premium pass ("the site's drawn fells,
+  said to be a drawing, so the page keeps its shape"). Drawn as large as a photo, the fells read as a view of the
+  place, and Clifton Ings in York is flat. The page now says "No photo of this place yet." under the five days, and
+  the answer takes the whole width. 12 of 146 places had no photo (Clifton Ings has since got one). Home's cards and the list's thumbnails are unchanged.
+- Two warnings in "Danger in the water" have a gap between them, and each source sits under its own.
+- "Choose a lower day or spot" is now "choose a lower-risk day or spot". The meaning is the same.
+- Past 30 overflows upstream, the small river line draws only those discharging: 156 quiet rings ran into one bar.
+- On a phone's satellite map the credit is small light text on a dark ground, not a pale band under the day buttons.
+- water/ (900 names) has a find box, and its nation links run in a row without numbers. Five official names held a
+  backtick for an apostrophe ("Norman`s Bay").
+
+## Polish pass, second round (31 December 2026)
+
+Refinements from a page-by-page look. None adds a feature, and no level, advice or warning changes.
+
+- **Place with no photo, laptop** (**new**): the level and advice on the left, the five days on the right, in place of one
+  column stretched across the page.
+- **Warning sources** (**new**): each source link is smaller and grey, so the warning reads first.
+- **The reason under the level** (**reversing** the wording of 4 October on this line only): "Sewage has spilled upstream
+  recently." in place of "Recent sewage spills.". The fold under it is named for what it holds ("About the spill water",
+  "Other reasons for this level") in place of "More about this level".
+- **River pages** (**new**): the opening is one sentence. The note on where overflows are placed sits under the river map.
+- **Venue pages** (**new**): a tile about an age under which something applies is headed "Children", not "Age". Bray Lake's
+  swim tile says the 250 m is unaided.
+- **Search and Plan** (**new**): a river found is a two-line row, as a place is; Plan's area counts stay on the right.
+
+## What a newcomer could not answer (31 December 2026)
+
+Walked through in WebKit at phone size. Two answers were missing from the first screen.
+
+- A place's level set by the rating, the E. coli estimate, a sample or algae now says so beside it ("High risk rated
+  poor"), as a spill level says "from sewage spills". The reason's sentence stays below the five days.
+- Plan's first suggestion can be a high-risk place, when nothing low is within reach. It now says so above the card,
+  with the first day that has a low-risk place within reach, the nearest low-risk place on the day picked, and a button
+  to look that far (`nxNoLow`). Places under advice, closed or barred to the craft are never counted.
+- A place's page links "What the levels mean" (About). An iPhone's Saved page says alerts need the Home Screen app.
+
+## A beach's daylight hours, and a spill in view (31 December 2026)
+
+Ethan, 31 December 2026: the coast and beach pages are lacking next to the river pages. At 20:45 a beach's page led
+with the waves at that hour, in the dark, and a spill 600 m away sat in a tile below the first screen. Code:
+`coast_hours.py` (the script), `water_tiles.spill_now`.
+
+- **The day's light in columns, above the picture** (**new**): waves and wind at up to six hours between sunrise and sunset,
+  with high water in the line over them. Figures only, in ink. A column picks that hour, as the slider does. Hours gone by
+  are left out. It answers "when", and leaves "whether" to the swimmer (**already decided**: no colour, score or word on
+  whether to swim).
+- **With no daylight left today the page opens on tomorrow** (**reversing** "opens on the hour now"). "Today" still reads it.
+- **A line under the opening where an overflow near a beach reported a spill** (**new**), in England and Scotland, with the
+  time of the last update and a link to the tile. No line where none did or the monitors could not be read, so no line
+  never says the water is clean. Records of spills did not help tell when beach samples come back bad (**already decided**:
+  "An English beach's page names the overflows that spilled"), so this is a fact about the overflow, not a level.
+
+## A monitor that has read as spilling for weeks (31 December 2026)
+
+Brighton Central's page led with an overflow that had read as spilling since 28 September. That is more likely a stuck
+monitor than news, though we cannot tell which from the feed.
+
+- **The cut-off is 30 days without a break** (**new**). In the Environment Agency's event records for 2024 and 2025
+  (785,284 spills, gaps of an hour or less joined), 3,670 lasted over 7 days, 1,162 over 14 and 260 over 30 (0.03%).
+- **Past it, the overflow is left out of the line under the opening** (**reversing** "said since that day", earlier the
+  same day). The overflows tile and its sheet still count and name it, and say the monitor may be faulty. So a real
+  spill of that length is still shown.
+
+
+## A bolder top for beach pages (31 December 2026, draft)
+
+A phone showed a band of empty space, the name and a paragraph about what SwimSignal does not do before anything useful,
+and a laptop left its right half empty. Code: `water_tiles.bold_top`.
+
+- **The name, the official advice, the picture, then the day** (**reversing** "one section above the tiles", 22 December,
+  which put the whole opening above the section). On a wide screen the picture stands beside the words.
+- **"No pollution forecast here"** (**reversing** "SwimSignal makes no pollution forecast here" on beach pages). Shorter,
+  still the first line under the name, with the official page's link.
+- **The picture says which hour its marks are for** (**new**), since it now comes before the day's buttons.
+## A real photo at the top of busy beach pages (31 December 2026)
+
+- **New.** Twelve much-visited beach pages show one photo (`water_photos.py`,
+  `data/raw/water_photos.json`), with its year, "not today", the photographer and the licence. The satellite picture
+  further down is unchanged. The twelve are a judgement of which beaches are well known, not visit counts.
+- No photo where the page says advice against bathing or a raised risk (`water_tiles.advised_against`), so
+  Scarborough South Bay (rated Poor) has none. A spill monitor's reading does not hide it.
+- A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen. Where the page opens
+  on the satellite picture and the day's figures (`bold_top`), the photo follows that section, so two pictures do not stack.
+
+## A place's page: today first, the rest one tap down (1 January 2027, draft)
+
+A river or lake page ran to about 10 phone screens. Nothing is removed.
+
+- **Stays open**: official advice and dangers, the level, the figures under it, the five days, the reason and what to do,
+  what changed since yesterday, alerts, save and share, the cold water words.
+- **A line under the level** (**new**): "A forecast, not a water test." and, at low, "Low does not mean no risk."
+- **One tap** (**new**): the weather by the hour, notes and reviews (**reversing** "reviews stand open", 22 December: the
+  Reviews button under the answer still goes to them), getting there, your swims, water and level, the lab test and the day
+  in words.
+- **Explore** (**new**), at the foot: how today compares, from space, the river from the top down, parks, wildlife, research.
+- **A low level beside an expected spill** (**reversing** 19 December's score in the sentence): "The model expects very
+  little of it to reach here." (score under 5) or "Some of it may reach here, but not enough in the model to raise the
+  level." (5 to 14). The score stays in Behind the level, which says it is not a probability. "1 of 100" read as a 1%
+  chance.
+- Beach pages are not changed.
 
 ## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
 

@@ -5,6 +5,8 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const {context} = require('../scripts/prerender_preview.js');
+// The model reads levels.js's and eatoday.js's functions as globals, as in the page.
+Object.assign(globalThis, require('../src/dipcast/site/levels.js'), require('../src/dipcast/site/eatoday.js'));
 const P = require('../src/dipcast/site/preview/model.js');
 
 // [slug, title, river, Welsh, km, overflows, points down the river]
@@ -57,11 +59,27 @@ function html(q) {
 }
 const at = (h, s) => h.indexOf(s);
 
-test('"River Foss" and "Foss" lead with the river, above Janet’s Foss', () => {
-  for (const q of ['River Foss', 'Foss']) {
-    const h = html(q), r = at(h, 'river/river-foss/'), j = at(h, 'Janet');
-    assert.ok(r >= 0 && (j < 0 || r < j), q);
+test('"River Foss" shows the river; "Foss" shows Janet’s Foss, then the river', () => {
+  const whole = html('River Foss'), part = html('Foss');
+  assert.ok(at(whole, 'river/river-foss/') >= 0 && at(whole, 'Janet') < 0);
+  assert.ok(at(part, 'Janet') >= 0 && at(part, 'Janet') < at(part, 'river/river-foss/'));
+});
+test('a place that matches is above the rivers at every letter typed, the last one too', () => {
+  for (const q of ['Gor', 'Gordale', 'Gordale Beck', 'Holg', 'Holgate Beck']) {
+    const h = html(q), r = at(h, 'river-found'), p = at(h, 'Janet');
+    if (p >= 0 && r >= 0) assert.ok(p < r, q);
   }
+});
+test('the rivers found keep their order as the last letter is typed', () => {
+  assert.deepEqual(slugs(P.riversNamed(FIND, 'river ous')), slugs(P.riversNamed(FIND, 'river ouse')));
+});
+test('places on the river typed lead; then others with the word; an advised-against place after its equals', () => {
+  const s = (id, name, on, area = 'East', advised = false) => ({ id, name, river: on, area,
+    ...(advised ? { local_advice: { kind: 'advice', by: 'National Trust', brief: 'b', line: 'l', link: 'https://x.example/', checked: '2026-10-26' } } : {}) });
+  const spots = [s('mill', 'River Great Ouse, Mill', 'River Great Ouse', 'East', true), s('sussex', 'River Ouse (Sussex), Barcombe', 'River Ouse'),
+    s('little', 'Little Ouse, Santon', 'Little Ouse River'), s('york', 'River Ouse at Blue Bridge, York', 'River Ouse'), s('over', 'River Great Ouse, Overcote', 'River Great Ouse')];
+  for (const q of ['ous', 'ouse', 'river ous', 'river ouse']) assert.deepEqual(P.rankSpots(P.findSpots(spots, q), q).map(x => x.id), ['sussex', 'york', 'little', 'over', 'mill'], q);
+  assert.deepEqual(P.rankSpots(P.findSpots(spots, 'great ouse'), 'great ouse').map(x => x.id), ['over', 'mill']);
 });
 test('"York" shows the rivers at York, and "Ouse York" the Ouse, with nothing said to be missing', () => {
   const y = html('York');

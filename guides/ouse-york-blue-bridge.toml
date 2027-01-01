@@ -1,0 +1,49 @@
+# River Ouse at Blue Bridge, York. Desk check of the publishers' pages, 31 December 2026
+# (docs/SPOT-ADDITIONS-2026-12-31.md). Nobody has checked the way in on the ground.
+checked = 2026-12-31
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "City of York Council's navigation byelaws cover this stretch for boats, and forbid swimming that causes a nuisance or gets in their way."
+danger = "Boats use this river. The council's byelaws forbid swimming that gets in their way."
+status = "confirmed"
+source = "https://canalrivertrust.org.uk/media/document/xpWSvbjHYerOKpumu85Yig/aEmD9JnJ5ak7Bxpgk3XmgvIdb-cFML5W8Xm_-QOF1dk/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/01899274-bc16-71bf-8e00-6005274f0210.pdf"
+source_name = "City of York navigation byelaws"
+
+[[fact]]
+topic = "entry"
+text = "The North Yorkshire Local Resilience Forum's open water advice warns of strong currents, cold water shock and riverbanks that can give way."
+danger = "Strong currents, cold water and banks that can give way. Our advice: do not get in when the river is high or fast."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/north-yorkshire-local-resilience-forum-0/north-yorkshire-local-resilience-forum-news-and-incidents/understanding-dangers-open-water"
+source_name = "North Yorkshire Local Resilience Forum"
+
+[[fact]]
+topic = "rules"
+text = "The University of York's river safety advice to students says never to enter York's rivers, especially after drinking alcohol."
+status = "confirmed"
+source = "https://www.york.ac.uk/students/news/2026/river-safety/"
+source_name = "University of York"
+
+[[fact]]
+topic = "rules"
+text = "A York open water swimming group told YorkMix it holds group swims beside Blue Bridge, and avoids the water for 72 hours after heavy rain. That is not permission."
+status = "confirmed"
+source = "https://www.yorkmix.com/ouse-it-or-lose-it-making-a-splash-with-new-york-initiative-visitors-yorkmix"
+source_name = "YorkMix"
+
+[[photo]]
+file = "geograph-7084957.jpg"
+width = 640
+height = 427
+topic = "overview"
+caption = "The mouth of the River Foss and Blue Bridge, seen from a boat on the Ouse, in January 2022."
+credit = "DS Pugh"
+taken = 2022-01-30
+status = "historical"
+title = "River confluence"
+source = "https://www.geograph.org.uk/photo/7084957"
+source_name = "Geograph"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."

@@ -175,6 +175,11 @@ For now that is Geograph (geograph.org.uk), whose photos are under CC BY-SA 2.0:
 the photographer's credit, and a changed copy must be under the same licence. Ethan's reviewer checked
 Geograph's terms and the licence's deed before this was allowed.
 
+From 31 December 2026 Wikimedia Commons is a publisher too, for places Geograph's candidates did not show. The
+licences allowed are those in `guides.py`, `LICENCES`: CC BY 2.0 and CC BY-SA 2.0, 3.0 and 4.0, each of which
+allows commercial use with the photographer's credit. Read the file's own page on Commons for the licence and
+the photographer, and look at the picture.
+
 - Use one only when its place and what it shows are checked against the photo's title, its words, its
   grid reference and the picture itself, and against an official page (the Environment Agency's
   profile, the council's leaflet). Say in the pull request how.

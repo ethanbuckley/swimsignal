@@ -40,6 +40,12 @@ LARK_MILDENHALL = "https://brecks.org/events/guided-river-history-walk-with-a-tw
 # Authority's own pages allow swimming in the lake (Windermere) or in most tarns (High Dam), with neither entry
 # point named and no owner or authority page saying no found.
 DEC23_SPOTS = {"windermere-beech-hill", "high-dam"}
+# Listed on 31 December 2026 (docs/SPOT-ADDITIONS-2026-12-31.md).
+DEC31_SPOTS = {"ouse-york-blue-bridge", "ouse-york-clifton-ings"}
+DEC31_CHECKED = "2026-12-31"
+YORK_BYELAWS = ("https://canalrivertrust.org.uk/media/document/xpWSvbjHYerOKpumu85Yig/aEmD9JnJ5ak7Bxpgk3XmgvIdb-cFML5W8Xm_"
+                "-QOF1dk/aHR0cHM6Ly9jcnRwcm9kY21zdWtzMDEuYmxvYi5jb3JlLndpbmRvd3MubmV0L2RvY3VtZW50Lw/"
+                "01899274-bc16-71bf-8e00-6005274f0210.pdf")
 DEC23_CHECKED = "2026-12-23"
 LAKES_SWIM_NOW = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
 
@@ -58,10 +64,11 @@ def access_note(spot: dict) -> dict | None:
                         "byelaws, and asks swimmers to keep away from water intakes, abstraction points and spillways. "
                         "That is not a check of this entry point, its currents or the cold: follow the Code and any "
                         "signs at the water."}
-    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS | DEC23_SPOTS:
+    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS | DEC23_SPOTS | DEC31_SPOTS:
         return None
     checked = (NOV_CHECKED if spot["id"] in NOV_SPOTS else NOV10_CHECKED if spot["id"] in NOV10_SPOTS
-               else DEC_CHECKED if spot["id"] in DEC_SPOTS else DEC23_CHECKED if spot["id"] in DEC23_SPOTS else CHECKED)
+               else DEC_CHECKED if spot["id"] in DEC_SPOTS else DEC23_CHECKED if spot["id"] in DEC23_SPOTS
+               else DEC31_CHECKED if spot["id"] in DEC31_SPOTS else CHECKED)
     note = {"status": "unconfirmed", "checked_at": checked,
             "text": "Permission to enter the water at this point has not been confirmed. A mapped swimming place or public footpath does not establish swimming permission. Check current signs and the landowner's rules."}
     if spot["id"] in PEAK_SPOTS:
@@ -100,6 +107,12 @@ def access_note(spot: dict) -> dict | None:
     elif spot["id"] == "high-dam":
         note.update(url=LAKES_SWIM_NOW,
                     text="The Lake District National Park Authority says you can swim in most of the lakes, tarns and rivers in the park. High Dam is not on its list of waters where swimming is not allowed, and the page does not name it either way. It is a former mill reservoir with a dam. The right to walk on open access land does not cover bathing. Permission has not been confirmed: check current signs.")
+    elif spot["id"] == "ouse-york-blue-bridge":
+        note.update(url=YORK_BYELAWS,
+                    text="City of York Council's 1979 navigation byelaws forbid swimming here only where it causes a nuisance or gets in the way of boats. That is not permission to get in from the bank, and we found no owner's statement. This is a city-centre river with moving boats. Permission at this point has not been confirmed: check current signs.")
+    elif spot["id"] == "ouse-york-clifton-ings":
+        note.update(url=YORK_BYELAWS,
+                    text="City of York Council's 1979 navigation byelaws forbid swimming here only where it causes a nuisance or gets in the way of boats. That is not permission to get in from the bank, and we found no owner's statement. Boats use this river. Permission at this point has not been confirmed: check current signs.")
     return note
 
 

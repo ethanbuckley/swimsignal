@@ -137,8 +137,10 @@ test('off, the form is as it was: no part of the day, no temperature, none of th
 
 test('on, the form asks every tick once, only the parts of today that have begun, and the sea its own', () => {
   const lake = v.visitFormHtml(ON, { hour: 13 }), sea = v.visitFormHtml(ON, { hour: 13, sea: true });
-  assert.deepEqual(values(sea).sort(), Object.keys(v.VISIT_KINDS).sort());
-  assert.deepEqual(v.VISIT_GROUPS.flatMap(([, ids]) => ids).sort(), Object.keys(v.VISIT_KINDS).sort());
+  const ticks = Object.keys(v.VISIT_KINDS).filter(k => k !== 'temp').sort();   // the temperature is a box, not a tick
+  assert.deepEqual(values(sea).sort(), ticks);
+  assert.ok(sea.includes('id="vn-degrees"'));
+  assert.deepEqual([...v.VISIT_GOT_IN, ...v.VISIT_LOOK, ...v.VISIT_GROUPS.flatMap(([, ids]) => ids), 'temp'].sort(), Object.keys(v.VISIT_KINDS).sort());
   assert.ok(!values(lake).includes('jellyfish') && /Big waves or strong current/.test(sea) && !/Big waves/.test(lake));
   assert.deepEqual(v.visitWhens(13).map(([p]) => p), ['afternoon', 'morning']);
   assert.ok(!lake.includes('value="evening"') && lake.includes('value="yesterday"'));
@@ -188,4 +190,27 @@ test('the service\'s list is taken by place, bad rows dropped, and photos only o
   assert.deepEqual(Object.keys(out).filter(k => k === 'a'), ['a']);
   assert.equal(out.a.length, 1);
   assert.deepEqual(out.a[0].photos, []);
+});
+
+// The quick report (docs/DESIGN.md, "I swam here today").
+test('the quick report asks what you did, how it looked and the temperature before anything folded', () => {
+  const html = v.visitFormHtml(ON, { hour: 13, got: 'swam' }), fold = html.indexOf('<details');
+  for (const x of ['value="swam" checked', 'value="looked"', 'value="paddled"', 'name="unsure"', 'value="murky"', 'id="vn-degrees"', 'id="vn-file"']) assert.ok(html.indexOf(x) > 0 && html.indexOf(x) < fold, x);
+  assert.ok(html.indexOf('id="vn-text"') > fold && /no child can be/.test(html));
+  const advised = v.visitFormHtml(ON, { hour: 13, advised: true });
+  assert.ok(!advised.includes('What did you do?') && !values(advised).includes('swam') && !values(advised).includes('paddled'));
+  const old = v.visitFormHtml({ ...ON, visit_kinds: ['busy', 'temp', 'clear'] }, { hour: 13 });
+  assert.ok(!old.includes('What did you do?') && !values(old).includes('murky'), 'not offered before the Worker takes them');
+});
+
+test('"Swam" never reads as news or as an all-clear', () => {
+  const list = rows([note(1, ['swam', 'temp'], { temp: 7 }), note(2, ['looked']), note(3, ['steps'])]);
+  const said = v.visitTop(list, TODAY);
+  assert.doesNotMatch(said, /Swam|Looked/);
+  assert.match(said, /7 °C measured/);
+  assert.match(v.visitCaveat(list, false)[1], /does not cancel/);
+  assert.deepEqual(v.visitAdvised(rows([note(1, ['swam']), note(2, ['paddled'])])), []);
+  assert.match(v.visitProblem({ kinds: ['paddled', 'swam'], when: 'today', text: '' }), /one of/);
+  assert.equal(v.visitProblem({ kinds: ['swam', 'pollution'], when: 'today', text: '' }), '', 'someone can swim and then see pollution');
+  assert.match(v.visitProblem({ kinds: ['clear', 'murky'], when: 'today', text: '' }), /not both/);
 });

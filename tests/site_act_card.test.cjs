@@ -49,7 +49,7 @@ test('very high at a water rated poor: the line in bold, why in one sentence, to
   // Name, one kind line, the level, one grey line with the day and the issue time (no age in the built copy), then the card.
   assert.match(a, /<p class="kind">River Wharfe · Designated bathing water<\/p>/);
   assert.match(a, /<h2 class="big veryhigh" id="risk-headline">Very high risk from sewage spills<\/h2><p class="issued when">Today, Tuesday 17 November · Issued 19:40<\/p><div class="act-card"/);
-  assert.match(c, /^<div class="act-card" id="act-card"><p class="act-do"><strong>Avoid swimming here right now: choose a lower day or spot\.<\/strong><\/p>/);
+  assert.match(c, /^<div class="act-card" id="act-card"><p class="act-do"><strong>Avoid swimming here right now: choose a lower-risk day or spot\.<\/strong><\/p>/);
   assert.equal(text(c.match(/<p class="act-why">.*?<\/p>/)[0]), 'Recent sewage spills. Rated poor, so every day here is at least high risk.');
   // Every day high or very high: no day to offer; the built copy has no planner, so no "Find another spot" (actPlan adds it).
   assert.match(c, /<div class="act-go"><\/div>/);
@@ -63,14 +63,14 @@ test('very high at a water rated poor: the line in bold, why in one sentence, to
 
 test('moderate and high: the what-to-do lines word for word, the first sentence bold, and a lower day where one is low', () => {
   const mod = card(answer(built(spot(['moderate', 'moderate', 'low', 'low', 'low'], {now: {label: 'moderate', risk: 0.2, discharging_upstream: 2, monitored_upstream: 45}}))));
-  assert.equal(text(mod.match(/<p class="act-do">.*?<\/p>/)[0]), 'Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.');
-  assert.match(mod, /<a class="btn primary" href="#day=2026-11-19" data-act-day="2026-11-19">Low risk on Thursday<\/a>/);
+  assert.equal(text(mod.match(/<p class="act-do">.*?<\/p>/)[0]), 'Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot.');
+  assert.match(mod, /<a class="btn primary" href="#day=2026-11-19" data-act-day="2026-11-19">Low sewage risk on Thursday<\/a>/);
   const high = card(answer(built(spot(['high', 'high', 'moderate', 'low', 'low']))));
-  assert.match(high, /<p class="act-do"><strong>Better to choose a lower day or spot\.<\/strong> If you do swim, try not to swallow any water\.<\/p>/);
+  assert.match(high, /<p class="act-do"><strong>Better to choose a lower-risk day or spot\.<\/strong> If you do swim, try not to swallow any water\.<\/p>/);
   // The first low day, not the first lower one, so it is the day "Low risk by Friday" names.
-  assert.match(high, /data-act-day="2026-11-20">Low risk on Friday<\/a>/);
+  assert.match(high, /data-act-day="2026-11-20">Low sewage risk on Friday<\/a>/);
   // No low day: the first moderate one; nothing lower: no button at all.
-  assert.match(card(answer(built(spot(['high', 'high', 'moderate', 'high', 'high'])))), /data-act-day="2026-11-19">Moderate risk on Thursday<\/a>/);
+  assert.match(card(answer(built(spot(['high', 'high', 'moderate', 'high', 'high'])))), /data-act-day="2026-11-19">Moderate sewage risk on Thursday<\/a>/);
   assert.match(card(answer(built(spot(['high', 'high', 'high', 'high', 'very high'])))), /<div class="act-go"><\/div>/);
 });
 
@@ -102,8 +102,8 @@ test('a picked day: that day\'s line, why and date; right now not known: the lin
   run('var S = DATA.spots[0];');
   const sat = run(`answerWords(S, "${DAYS[3]}")`);
   assert.match(sat, /<p class="issued when">Friday 20 November · Issued 19:40, /);
-  assert.match(sat, /<p class="act-do"><strong>Better to choose a lower day or spot\.<\/strong>/);
-  assert.match(sat, /data-act-day="2026-11-21">Low risk on Saturday<\/a>/);
+  assert.match(sat, /<p class="act-do"><strong>Better to choose a lower-risk day or spot\.<\/strong>/);
+  assert.match(sat, /data-act-day="2026-11-21">Low sewage risk on Saturday<\/a>/);
   assert.doesNotMatch(run(`answerWords(S, "${DAYS[1]}")`), /act-card/);   // a low picked day: none
   assert.match(run(`answerAfter(S, "${DAYS[1]}")`), /<p class="act">Usual care: /);
   // Nothing upstream reports live: that comes first, the level is the modelled forecast, then the card.

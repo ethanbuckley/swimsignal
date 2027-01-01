@@ -737,10 +737,10 @@ def test_the_alerts_file_uses_the_page_rules(tmp_path):
     assert out["dates"] == ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
     words = out["words"]
     assert [[d[0], words[d[1]], words[d[2]]] if d else None for d in out["spots"]["a"]["days"]] == [
-        ["high", "High risk: sewage spills", "Better to choose a lower day or spot. If you do swim, try not to swallow any water."],
+        ["high", "High risk: sewage spills", "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water."],
         ["low", "Low risk", "Usual care: cover cuts, try not to swallow water and wash your hands before eating."], None, None, None]
     assert out["spots"]["a"] == {"name": "A river", "rank": 2, "level": "high", "headline": "High risk today: sewage spills",
-                                 "action": "Better to choose a lower day or spot. If you do swim, try not to swallow any water.",
+                                 "action": "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.",
                                  "url": "https://example.org/swim/spot/a/",
                                  "best": {"date": "2026-09-30", "level": "low", "words": "tomorrow, low risk"},
                                  "days": out["spots"]["a"]["days"]}
@@ -1256,7 +1256,7 @@ def test_tips_add_a_page_a_link_in_every_foot_and_a_privacy_section_only_when_on
     assert ">Support SwimSignal</a>" in spot
     privacy = (tmp_path / "privacy.html").read_text()
     assert '<h2 id="tips">If you leave a tip</h2>' in privacy and bs.SUPPORT_RIGHTS[1] in privacy
-    assert "Last updated 31 December 2026 (page-view counter, tips)." in privacy   # after the counter's own note
+    assert "Last updated 1 January 2027 (page-view counter, tips)." in privacy   # after the counter's own note
     assert "(tips)" not in (tmp_path / "terms.html").read_text()
     assert 'href="support.html">How to tip' in (tmp_path / "about.html").read_text()
     assert "support.html" in (tmp_path / "sitemap.xml").read_text()
@@ -1264,7 +1264,7 @@ def test_tips_add_a_page_a_link_in_every_foot_and_a_privacy_section_only_when_on
     bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/swim/")   # turned off again
     assert not (tmp_path / "support.html").exists()
     assert not any("Support SwimSignal" in p.read_text() for p in tmp_path.rglob("*.html"))
-    assert "Last updated 31 December 2026." in (tmp_path / "privacy.html").read_text()
+    assert "Last updated 1 January 2027." in (tmp_path / "privacy.html").read_text()
 
 
 def test_map_tiles_stay_on_openstreetmap_unless_a_known_provider_has_a_key(monkeypatch):
@@ -1314,7 +1314,7 @@ def test_another_tile_provider_reaches_the_map_the_privacy_notice_and_the_terms(
     privacy = (tmp_path / "privacy.html").read_text()
     assert "OpenStreetMap Foundation" not in privacy and "fetched from OpenStreetMap" not in privacy
     assert '<li><b>CARTO</b>, for the map images. Its <a href="https://carto.com/privacy/">privacy policy</a>' in privacy
-    assert "Last updated 31 December 2026 (page-view counter, map images, tips)." in privacy
+    assert "Last updated 1 January 2027 (page-view counter, map images, tips)." in privacy
     terms = (tmp_path / "terms.html").read_text()
     assert bs.OSM_TERMS not in terms and "map tiles from CARTO:" in terms
 

@@ -23,7 +23,8 @@ FIND = (("choose/", "Choose where to swim", "A map with your own limits for wind
         ("beaches/", "Beaches", "Sea waters round the UK and Ireland. No pollution forecast."),
         ("spots.html", "Every river and lake spot", "All of them by area, each with its own page."),
         ("river/", "Rivers", "Storm overflows along each river, and which spilled lately."))
-CLOSER = (("lake-temperatures.html", "Measured lake temperatures", "Past Environment Agency readings, May to September."),
+CLOSER = (("warm-up/", "When will my water warm up?", "The usual year at river and lake spots, and when it has reached a temperature."),
+          ("lake-temperatures.html", "Measured lake temperatures", "Past Environment Agency readings, May to September."),
           ("lakes.html", "Lakes from space", "How green the water looked from a satellite. Not a toxin test."),
           ("research.html", "Research and data", "What we are testing, with the results."),
           ("verification.html", "How accurate is it?", "The forecast checked against what happened."))

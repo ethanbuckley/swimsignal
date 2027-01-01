@@ -175,7 +175,8 @@ const Organisers = (() => {
 
   // ------------------------------------------------------------------ alerts for the date
   // "Alert me about this date" (push/README.md, "Alerts for a date"): the push Worker tells this
-  // browser when the day's forecast first appears and again each time its level or official notice changes. Shown only
+  // browser when the day's forecast first appears, and after that when it moves to or from high risk or the official
+  // notice changes (the Worker's dates.js says when). Shown only
   // where the site's alerts are on and the build says the Worker takes dates (spots.json's
   // push.dates, set by the repository variable DIPCAST_PUSH_DATES),
   // and only in a browser that has alerts on already: turning them on, and its consent, is the Saved
@@ -189,8 +190,10 @@ const Organisers = (() => {
   // What the control says: sub, whether this browser has alerts on; list, the dates it has asked for.
   function dateAlert(sub, list, spot, iso, from) { return '<h3 id="alert-h">Alerts for this date</h3>' + dateAlertBody(sub, list, spot, iso, from); }
   function dateAlertBody(sub, list, spot, iso, from) {
-    const what = from ? `A notification when the forecast for this day first appears, on ${dateWords(from)}, and again each time its level or official notice changes.`
-      : 'A notification each time this day\'s level or official notice changes.';
+    const later = 'its risk moves to or from high or very high, or an official notice changes';
+    const when = ' Risk changes are sent once a day, from about 6pm. A rise for today or tomorrow, or a notice change, does not wait.';
+    const what = (from ? `A notification when the forecast for this day first appears, on ${dateWords(from)}. After that, only if ${later}.`
+      : `A notification only if ${later.replace('its risk', 'this day\'s risk')}.`) + when;
     if (!sub) return '<p class="small">First turn on alerts in this browser, from the <a href="saved/">Saved page</a>.</p>';
     if (hasDate(list, spot, iso)) return `<p class="ev-say"><b>Alerts are on for this date.</b> ${what}</p>`
       + '<p class="actions"><button type="button" class="btn" id="date-alert-btn" data-on="1">Stop alerts for this date</button></p>';
@@ -437,6 +440,8 @@ const Organisers = (() => {
   function orgNow(now, total) {
     const mon = Math.min(total, now.monitored_upstream ?? total), k = Math.min(mon, now.discharging_upstream || 0), off = total - mon;
     if (!mon) return `None of the ${total} report live, so whether they are spilling is not known.`;
+    const f = now.old_spills || [], old = f.reduce((a, x) => a + x.overflows, 0);
+    if (old) return `${f.map(x => x.company).join(' and ')}'s live feed has stopped updating: ${old} of the ${total} ${old === 1 ? 'was' : 'were'} discharging at its last update, and whether ${old === 1 ? 'it is' : 'they are'} now is not known.`;
     return `${k ? `<b>${k}</b> of the ${mon} that report live ${k === 1 ? 'was' : 'were'} discharging` : `None of the ${mon} that report live was discharging`}`
       + `${off ? `; ${off} ${off === 1 ? 'gives' : 'give'} no live reading, so could be spilling unseen` : ''}. A spill's water takes hours to days to arrive, so look again the evening before and on the morning.`;
   }

@@ -447,7 +447,8 @@ def test_coverage_counts_live_overflows_of_the_switched_companies_whose_status_i
     monkeypatch.setattr(ls, "_status_for", lambda day: table)
     ov = pd.DataFrame({"site_id": list("ABCD"), "company": ["Wessex Water"] * 3 + ["Scottish Water"],
                        "status": 0, "data_state": ["live", "live", "stale", "live"]})
-    assert ls.coverage(ov, now) == {"live": 2, "known": 1}   # B had a 12 h gap; C is not live; D is not switched
+    assert ls.coverage(ov, now) == {"live": 2, "known": 1,   # B had a 12 h gap; C is not live; D is not switched
+                                    "companies": {"Wessex Water": {"total": 3, "known": 1, "feed_age_h": None}}}
 
 
 def test_the_spill_figures_not_known_line_is_reworded_only_while_the_switch_is_on(monkeypatch):

@@ -131,6 +131,20 @@ def catchment(spot_id: str, split: pd.Timestamp, today: pd.Timestamp, cache_dir:
     return {"gauge": g.get("label"), "river": g.get("river"), "squares": len(g["cells"]), "used": int(used), "days": rows}
 
 
+def day_totals(results: list[dict]) -> None:
+    """`rain_mm` on each weather day that rain_timeline covers: what had fallen by the fetch and what is still forecast,
+    from the model. Plan's and Home's lighter file keeps `weather` and not the timeline."""
+    for r in results:
+        days_ = {d["date"]: d for d in (r.get("rain_timeline") or {}).get("days") or []}
+        for x in (r.get("weather") or {}).get("days") or []:
+            d = days_.get(x.get("date"))
+            if d is None:
+                continue
+            parts = [d[k] for k in ("fallen", "ahead") if k in d]
+            if parts and all(v is not None for v in parts):
+                x["rain_mm"] = round(sum(parts), 1)
+
+
 def attach(results: list[dict], now: pd.Timestamp, cache_dir: Path | None = None, wall: float | None = None) -> int:
     """`rain_timeline` on each listed place the forecast has, from the cache; returns how many got one. Never raises."""
     n = 0

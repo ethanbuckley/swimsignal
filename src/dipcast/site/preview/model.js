@@ -187,7 +187,7 @@ function spillingSaid(x, total, when = '', some = false) {
     : `a spill${w} is possible but not expected from ${total === 1 ? `the overflow ${some ? up : 'upstream'}` : `any of the ${total} overflows ${up}`}`;
 }
 // The water temperature estimate, worded by what was measured for its route and nothing more (index.html, waterEstHow).
-const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season']);
+const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'lake_weather']);
 // A line under the water temperature (src/dipcast/water_dates.py): where samples near this date fell. Today only, and only
 // on the day the range was built for.
 function waterDates(d, iso, nowMs, est) {
@@ -201,12 +201,15 @@ function waterDates(d, iso, nowMs, est) {
   }
   return out;
 }
+// The range a weather estimate at a lake came with (lake_weather.py): 8 readings in 10 fell inside it in the test.
+const likely = e => e.low_c === e.high_c ? `about ${e.low_c} °C` : `${e.low_c} to ${e.high_c} °C`;
 function waterTemp(s, iso, nowMs) {
   const w = s.water_temp, e = s.water_temp_est;
   if (w && typeof w.temp_c === 'number' && w.observed_at && nowMs - Date.parse(w.observed_at) < 24 * 3600e3 && iso === today())
     return { value: `${num(w.temp_c, 1)} °C`, note: `Measured ${w.where || 'nearby'}, ${agoWords(Date.parse(w.observed_at), nowMs)} ago.${w.close ? ` Within ${num(w.close.within_c, 1)} °C of UKCEH samples from the ${w.close.of} on 9 days in 10, over ${w.close.days} days.` : ''}` };
   const est = e && typeof e.temp_c === 'number' && iso === today() && (WT_ROUTES.has(e.route) || (!e.route && s.kind === 'river' && typeof e.within_c === 'number'));
   const how = !est ? '' : !e.route || e.route === 'river_model' ? `An estimate, typically within ${num(e.within_c ?? 2)} °C.`
+    : e.route === 'lake_weather' ? `A provisional estimate from the forecast weather. Likely ${likely(e)}.`
     : e.test === 'winter' && typeof e.typical_c === 'number' ? `A provisional estimate, typically within ${num(e.within_c ?? 2)} °C in a test on past winters.`
     : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'A provisional estimate, not yet checked in these months.'
     : `A provisional estimate; typical error ${num(e.typical_c, 1)} °C at ${e.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test.`;
@@ -331,7 +334,7 @@ function answer(s, iso, data, nowMs) {
     else {
       const spills = spillSet(s, r), cover = liveCover(s), blind = isToday && cover && cover.kind === 'none';
       const x = row.x, total = (s.upstream_summary || {}).overflows || 0, say = spillingSaid(x, total, dayWord(iso), tooFar(s) > 0);
-      out.cls = cls(r.level); out.level = r.level; out.score = row.score;
+      out.cls = cls(r.level); out.level = r.level; out.score = row.score; out.by = r.by;
       out.head = spills ? `${capFirst(r.level)} ${HEAD_SCOPE}` : `${capFirst(r.level)} risk`;
       if (o && o.restricts) { out.head = apartWords(s, iso); out.cls = 'lv-ink'; }
       if (r.by === 'record') out.why.push(ratedPoor(s) && inBathingSeason(iso) ? 'Rated poor, with advice against bathing. Every day here is at least high risk.' : 'Rated poor, so every day here is at least high risk.');
@@ -451,6 +454,7 @@ function setFrom(s, iso) {
     : r.by === 'water' ? 'The level is set by the E. coli estimate, a model of the river and not a count.'
     : r.by === 'sample' ? 'The level is set by a recent Environment Agency sample over 900 E. coli per 100 ml.'
     : r.by === 'algae' ? "The level is set by algae at the Environment Agency's last check."
+    : r.now && r.old ? `The level is set by ${nowBecause(s, r)}. ${oldSpills(s.now).stopped}. It is not a test of the water.`
     : r.now ? `The level is set by ${nowBecause(s, r)}, from the overflows' live readings. It is not a test of the water.`
     : 'Worked out from the rain and the storm overflows upstream, not from a test of the water.';
 }
@@ -533,13 +537,14 @@ function ledger(s, iso, data, nowMs) {
   const cover = liveCover(s), n = s.now || {}, gaps = [];
   if (cover) {
     const rest = cover.total - cover.mon, k = Math.min(cover.mon, n.discharging_upstream || 0), at = pollAt(data);
-    const value = cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'The one overflow reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
+    const value = oldSpills(n) ? 'A feed has stopped updating' : cover.kind === 'none' ? 'No live reading' : cover.kind === 'full' ? (cover.total === 1 ? 'The one overflow reports' : `All ${cover.total} report`) : `${cover.mon} of ${cover.total} report`;
     const lines = [];
     if (cover.kind === 'none') lines.push(`${cover.total === 1 ? 'The overflow upstream does not report live' : `None of the ${cover.total} overflows upstream reports live`}, so a spill would not be seen. The level is modelled from rain and past spills.`);
+    else if (oldSpills(n)) lines.push(`${oldSpillWords(oldSpills(n))}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
     else lines.push(`${k ? `${k} spilling` : cover.total === 1 ? 'Not spilling' : 'None spilling'} at the last poll${at ? ` (${at})` : ''}.${rest ? ` ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen.` : ''}`);
     if (!isToday) lines.push(laterFrom(s, iso, data));
     if (n.aged && n.aged.length) lines.push(`${list(n.aged)}'s feed is over six hours old, so its readings are not counted as current.`);
-    rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' ? 'lv-ink' : 'lv-gap', lines });
+    rows.push({ key: 'cover', label: 'Live readings upstream', value, cls: cover.kind === 'full' && !oldSpills(n) ? 'lv-ink' : 'lv-gap', lines });
   }
   if (walesWords(s)) gaps.push(walesWords(s));
   if (tooFarSaid(s)) gaps.push(tooFarSaid(s));
@@ -568,7 +573,7 @@ function figuresShown(s, iso, nowMs) {
   const e = s.water_temp_est, wt = waterTemp(s, iso, nowMs);
   if (wt && wt.ahead) keys.push('water-temp-days');
   else if (wt && e && !/^Measured/.test(wt.note))   // the same order of tests as waterTemp's wording
-    keys.push(!e.route || e.route === 'river_model' ? 'water-temp-river' : e.test === 'winter' && typeof e.typical_c === 'number' ? 'water-temp-winter'
+    keys.push(!e.route || e.route === 'river_model' ? 'water-temp-river' : e.route === 'lake_weather' ? 'water-temp-weather' : e.test === 'winter' && typeof e.typical_c === 'number' ? 'water-temp-winter'
       : e.route.endsWith('_off_season') || typeof e.typical_c !== 'number' ? 'water-temp-untested' : 'water-temp-lake');
   return keys;
 }
@@ -724,7 +729,7 @@ function riverLine(s, up, detail, spots, nowMs, iso = null) {
     return { kind: 'overflow', id: String(c.site_id ?? ''), km: alongKm(c), kmSaid: kmSaid(alongKm(c)), name: nm.plain, own: nm.own, company: companyName(c.company), into: other ? nameCase(other) : '',
       // Fails closed on the feed's time, as the map does (mapMark, statusNow): a place page never says "not discharging"
       // without a current one. No end beside a spill still given as running, and none after now.
-      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c),
+      where: overflowWhere(c) + travelSaid(c, hoursSaid), mark: mapMark(c, nowMs), status: statusNow(c, nowMs) + noEndSaid(c, nowMs), old: readingOld(c, nowMs) || runningAtLastAnswer(c) || (c.status === 1 && c.data_state === 'stale'),
       long: longSpill(c, nowMs) ? LONG_SPILL : '', ended: !noEndSaid(c, nowMs) && endedNow(c, nowMs) && c.latest_event_end ? shortDate(c.latest_event_end) : '',
       spills: isNil(c.lta_spills) ? null : c.lta_spills, hours: isNil(c.spill_hours) ? null : c.spill_hours, weight: isNil(c.weight) ? null : c.weight,
       chance: Array.isArray(c.p_spill_days) && !isNil(c.p_spill_days[di]) ? c.p_spill_days[di] : null, upgrade: c.upgrade || null };
@@ -801,7 +806,7 @@ function nextSteps(s, iso, spots, miles = 20) {
     if (lower) out.push({ kind: 'nearby', n: lower, label: raised ? `${lower === 1 ? 'One lower-risk place' : `${lower} lower-risk places`} nearby`
       : `${lower === 1 ? 'One place' : `${lower} places`} at low risk nearby` });
     const d = lowerDay(s, iso);
-    if (d) out.push({ kind: 'day', date: d.date, label: `${capFirst(d.level)} risk here ${dayWord(d.date)}` });
+    if (d) out.push({ kind: 'day', date: d.date, label: `${capFirst(d.level)} sewage risk ${dayWord(d.date)}` });
     if (!lower) out.push({ kind: 'nearby-none', label: `No listed place ${where} is at lower risk ${dayWord(iso)}`, nearest: E.widened ? null : nearestLower(spots, s, iso, miles, l) });
   }
   return out;
@@ -941,6 +946,20 @@ function findSpots(spots, q, whole = false) {
   if (!words.length) return [];
   return spots.filter(p => wordsMatch(words, wordsOf(`${p.name} ${p.river || ''} ${p.area || ''}`), whole));
 }
+// The order of findSpots' matches, best first: a place on the river typed, or whose name starts with what was typed
+// ("river ouse" is a River Ouse before the Great Ouse); then one with the words in its name or its river's; then one
+// found by its area alone. Among equals, a place where swimming is advised against or not permitted comes after the
+// rest, still listed with its notice. A level never moves a result. Otherwise the order stays the file's.
+function rankSpots(spots, q) {
+  const words = wordsOf(q), typed = fold(q).trim(), need = meaning(q).filter(w => !RIVER_GENERIC.has(w));
+  const tier = p => {
+    const core = meaning(p.river || '').filter(w => !RIVER_GENERIC.has(w));
+    if (fold(p.name).startsWith(typed) || (need.length && need.every((w, i) => (core[i] || '').startsWith(w)))) return 0;
+    return wordsMatch(words, wordsOf(`${p.name} ${p.river || ''}`), false) ? 1 : 2;
+  };
+  return spots.map((p, i) => ({ p, i, tier: tier(p), held: official(p)?.restricts ? 1 : 0 }))
+    .sort((a, b) => a.tier - b.tier || a.held - b.held || a.i - b.i).map(x => x.p);
+}
 // Whether what was typed is a town's whole name (findTowns' exact hit): "York", not "Yor".
 const townNamed = (places, q) => Array.isArray(places) && fold(q).trim().length >= 3 && places.some(p => fold(p[0]) === fold(q).trim());
 // A postcode typed in full or in part, as the keys of data/postcodes.json: its sector ("LS29 9") and district ("LS29").
@@ -1030,7 +1049,9 @@ function riversNamed(doc, q, places = null) {
   if (!need.length || need.join('').length < 3) return [];
   const said = typed.join(' ');
   const rank = (r, words) => {
-    if (r.full.includes(said) || r.core.join(' ') === words.join(' ')) return 0;
+    // The whole name, its last letters perhaps still to come: "Ous" ranks the two River Ouses as "Ouse" does, so the
+    // list does not reorder on the last letter. "Ouse Burn" has a word more, and waits.
+    if (r.full.includes(said) || (r.core.length === words.length && words.every((w, i) => r.core[i] === w || (w.length >= 3 && r.core[i].startsWith(w))))) return 0;
     if (!words.some(w => r.core.some(c => c === w || (w.length >= 3 && c.startsWith(w))))) return null;
     if (words.every(w => r.own.includes(w) || r.told.includes(w))) return 1;
     return words.every(w => w.length >= 3 && (r.own.some(c => c.startsWith(w)) || r.told.some(c => c.startsWith(w)))) ? 2 : null;
@@ -1271,9 +1292,11 @@ function overflowFact(s, data, nowMs) {
   const k = Math.min(c.mon, n.discharging_upstream || 0), rest = c.total - c.mon, recent = Number.isInteger(n.recent_upstream) ? n.recent_upstream : 0;
   // Under partial coverage a quiet count is never said as "none": only the reporting monitors indicate no spill, and
   // the overflows that do not report could be spilling unseen (Ethan's review of PR 1009, 15 December 2026).
-  const v = c.kind === 'none' ? 'Live status unavailable' : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
+  const o = oldSpills(n);
+  const v = c.kind === 'none' ? 'Live status unavailable' : o ? `${o.k} spilling at the last update` : k ? `${k} spilling` : c.kind === 'full' ? 'None spilling' : 'No spills indicated by reporting monitors';
   const notes = [c.kind === 'none' ? `0 of ${c.total} monitors reporting.`
     : `${c.kind === 'full' ? (c.total === 1 ? '1 of 1 monitor' : `${c.total} of ${c.total} monitors`) : `${c.mon} of ${c.total} monitors`} reporting${rest ? `; ${rest} could be spilling unseen` : ''}.`];
+  if (o) notes.unshift(`${oldSpillWords(o)}.`);
   if (recent > 0) notes.push(`${recent === 1 ? '1 spill' : `${recent} spills`} upstream ended in the last 48 hours.`);
   if (lostWords(s)) notes.push(lostWords(s));
   const t = feedTimes(s, nowMs), polled = polledMs(data);
@@ -1351,22 +1374,27 @@ function briefing(s, data, nowMs) {
 // added on 22 December 2026: a note kept before then has neither, and is not compared on them.
 function briefNote(s, data, nowMs) {
   const n = s.now || {}, c = liveCover(s), rs = s.river_state, wt = waterTemp(s, today(), nowMs);
-  const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
+  const k = n.discharging_upstream, known = !!c && c.kind !== 'none' && Number.isInteger(k) && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream)) && !oldSpills(n);
   const cl = s.classification, o = eaTodayBrief({ official: s.official });   // not local advice: it stands all year
   return { id: s.id, day: today(), at: nowMs, forecast: String(data.generated_at),
     days: daily(s) ? dayRows(s).map(r => ({ date: r.date, level: r.level || null })) : [],
     plain: daily(s) ? null : level(s), discharging: known ? k : null,
-    river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40) } : null,
+    river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40), ...usualRange(rs) } : null,
     water: wt && !wt.ahead && !wt.dated ? parseFloat(String(wt.value).replace(/^About /, '')) : null,
     measured: wt && /^Measured/.test(wt.note) ? { c: s.water_temp.temp_c, at: Date.parse(s.water_temp.observed_at), where: String(s.water_temp.where || '').slice(0, 80) } : null,
     wx: noteWeather(s, data),
     rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.slice(0, 300) : null };
 }
+// The gauge's usual low and high level, where it has both: what "a big rise" is measured against (returning.js).
+function usualRange(rs) {
+  const lo = rs.typical_low_m, hi = rs.typical_high_m;
+  return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? { low: lo, high: hi } : {};
+}
 // Each forecast day's weather, for a note: the warmest air, the wind, and two days' rain where none of it is missing.
 function noteWeather(s, data) {
   const wx = ((s.weather || {}).days) || [], fc = s.days || [], n = v => (Number.isFinite(v) ? v : null);
   return dates(data).filter(d => d >= today()).slice(0, 5).map(d => { const x = wx.find(w => w.date === d) || {}, f = fc.find(y => y.date === d) || {};
-    return { date: d, air: n(x.tmax), wind: n(x.wind_kmh), rain: f.rain_missing_share > 0 ? null : n(f.rain_48h_mm) }; });
+    return { date: d, air: n(x.tmax), wind: n(x.wind_kmh), rain: f.rain_missing_share > 0 ? null : n(f.rain_48h_mm), ...(n(x.rain_mm) === null ? {} : { mm: x.rain_mm }) }; });
 }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function briefNoteOK(x) {
@@ -1499,7 +1527,7 @@ function swimCompare(entries, s, nowFig, day) {
 
 const api = { lastSwim, swimCompare, waterDates, spillingSaid, countedSaid, esc, capFirst, fold, list, num, longDate, weekday, shortDate, tabName, headDay, dayNm, kmBetween, compass, milesSaid, ageSpot, prepare, dates, issuedWords,
   official, levelWords, shortLevel, cls, dayRows, dayTabs, lowerDay, spillingSaid, waterTemp, gaugeCondition, answer, pictureOf, chatTextOf, ledger, setApart, statusSaid, statusLine, endSaid, markOf, riverLine, placeRow, elsewhere,
-  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, riversNamed, riversNear, riverKm, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
+  mph, nextSteps, clearsDay, nearestLower, FAR_MILES, daysNear, dayWeather, waters, riverBelow, riverStretch, setFrom, areas, tally, forecastPlaces, coverageSaid, findSpots, rankSpots, townNamed, postcodeKeys, findTowns, coastNamed, COASTS, riversNamed, riversNear, riverKm, findWaters, outsideWaters, watersNear, isExtra, hasVenue, extraWord, extraPage, seaWaves, seaSaid, nextHigh, highsOn, spillsNear, seaNear, inlandNear, watersByPlaces, nearest, parseQuery, parseAddress, queryFor, pointOf, prepareOne, placeTitle, pollAt, httpsLink, isNil,
   apartWords, savedRows, planRows, PLAN_HEADS, mapPoints, overflowPoints, recordHref, overflowLinks, decodeLine, VIEWS, figuresShown, testedRows, coldSaid, COLD_C, COLD_URL, COLD_LINE,
   lakeSatSaid, LAKE_SAT_MAX_AGE_DAYS, LAKE_SAT_SUMMER, LAKE_SAT_WINTER, LAKE_SAT_CREDIT,
   lakeSatviewSaid, SATVIEW_MAX_AGE_DAYS, SATVIEW_CREDIT, SATVIEW_GREEN, SATVIEW_GREEN_MEANS, SATVIEW_HOW, SATVIEW_HOW_GREEN,

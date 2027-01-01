@@ -123,7 +123,9 @@
 "osm-teign-drogo-weir":{"id":"GB108046008550","by":"river line","m":3},
 "osm-dart-dartington":{"id":"GB108046008350","by":"river line","m":5},
 "osm-tame-dosthill":{"id":"GB104028046440","by":"river line","m":7},
-"osm-blackaton-shilley-pool":{"id":"GB108046008580","by":"river line","m":0}
+"osm-blackaton-shilley-pool":{"id":"GB108046008580","by":"river line","m":0},
+"ouse-york-blue-bridge":null,
+"ouse-york-clifton-ings":null
 },
 "water_bodies":{
 "GB102021072830":{"name":"Till from Source to Linhope Burn","type":"River","pressures":[]},

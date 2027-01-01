@@ -138,7 +138,7 @@ def test_attach_skips_sites_without_a_point_and_reports_counts():
     sites = [{"id": "s"}, {"id": "nowhere"}]
     ov = overflows([place("A", 500, 0, status=1, latest_event_start="2026-11-21T21:00:00Z"), place("B", 900, 0)])
     health = coastal_spills.attach(sites, {"s": list(SITE)}, ov, None, NOW)
-    assert health == {"sites": 1, "with_overflows": 1, "with_spill": 1, "no_point": 1}
+    assert health == {"sites": 1, "with_overflows": 1, "with_spill": 1, "no_point": 1, "added_by_return": 0}
     assert sites[0]["spills_nearby"]["spilled_ids"] == ["A"] and sites[0]["spills_nearby"]["to"] == NOW.isoformat()
     assert "spills_nearby" not in sites[1]
 
@@ -211,3 +211,42 @@ def test_the_waters_own_page_gets_a_section_with_the_named_spills_and_what_was_t
                 spills_nearby={"overflows": 0, "reporting": 0, "spilled": 0, "running": 0, "window_h": 48, "to": NOW.isoformat()})]
     plain = water_pages.body("england", none[0], snapshot(none))
     assert "Sewage overflows near this water" not in plain and "No sewage overflow on our map" in plain
+
+
+def test_overflows_listed_for_the_water_are_counted_apart_from_the_nearby_ones():
+    sites = [row(id="ukc1101-06000", name="West Beach, Whitstable")]
+    ov = overflows([place("NEAR", 300, 0),
+                    place("LISTED", 9000, 0, bathing_water="Ventnor; West Beach, Whitstable", status=1,
+                          latest_event_start="2026-11-21T20:00:00Z"),
+                    place("OTHER", 9000, 100, bathing_water="West Beach"),            # another name: no near matches
+                    place("WRONG", 90000, 0, bathing_water="West Beach, Whitstable")])  # too far to be believed
+    health = coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, ov, None, NOW)
+    s = sites[0]["spills_nearby"]
+    assert (s["overflows"], s["spilled"], health["added_by_return"]) == (1, 0, 1), "the nearby count is as before"
+    assert s["listed_wider"] == {"overflows": 1, "reporting": 1, "spilled": 1, "running": 1, "near_km": 9.0, "far_km": 9.0}
+    assert "listed" not in coastal_spills.line(sites[0])
+    sec = "\n".join(coastal_spills.section(sites[0]))
+    assert "Further off, 9 km away" in sec and "1 of them reported a spill" in sec and "does not show that sewage" in sec
+
+
+def test_nothing_listed_adds_nothing():
+    sites = [row(id="ukc1101-06000", name="Seaton Carew")]
+    coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, overflows([place("A", 300, 0, bathing_water=None)]), None, NOW)
+    assert "listed_wider" not in sites[0]["spills_nearby"]
+    assert coastal_spills.listed_note(sites[0]["spills_nearby"]) == ""
+
+
+def test_summary_counts_a_monitor_that_has_read_as_running_for_over_thirty_days():
+    ov = overflows([
+        {"site_id": "STUCK", "status": 1, "latest_event_start": "2026-09-28T10:00:00Z"},
+        {"site_id": "NEW", "status": 1, "latest_event_start": "2026-11-21T20:00:00Z"},
+    ])
+    assert coastal_spills.summarise(ov, NOW)["long"] == 1
+
+
+def test_a_listed_overflow_reading_as_spilling_for_over_thirty_days_is_doubted():
+    wider = {"overflows": 3, "reporting": 3, "spilled": 2, "running": 1, "long": 1, "near_km": 5.0, "far_km": 9.0}
+    said = coastal_spills.wider_line({"window_h": 48, "listed_wider": wider})
+    assert "1 has read as spilling for over 30 days without a break, so that monitor may be faulty." in said
+    del wider["long"]
+    assert "faulty" not in coastal_spills.wider_line({"window_h": 48, "listed_wider": wider})

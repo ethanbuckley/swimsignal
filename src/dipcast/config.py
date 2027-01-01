@@ -177,6 +177,10 @@ RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 # DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
 LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 
+# Today's water at English lakes with no thermometer from the weather instead of the air curve (lake_weather.py,
+# docs/LAKE-TEMPERATURE-WEATHER-2026-12.md). Off unless switches.toml sets "1". Turning it on or off is Ethan's.
+LAKE_WEATHER = os.environ.get("DIPCAST_LAKE_WEATHER", "") == "1"
+
 # A lake from space on lake places (build_site.attach_lake_satview, docs/LAKE-SATVIEW-2026-12.md): the newest clear
 # Sentinel-2 picture all year, and at lakes that often appear green (amendment 2) that lake-level line with the date of
 # the latest clear image. The weekly call is read but no longer shown. Off unless

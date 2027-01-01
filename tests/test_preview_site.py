@@ -47,7 +47,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     out = tmp_path / "preview"
     assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "hours.css", "hours.js", "howtoday.css", "howtoday.js", "index.html", "journey.css", "journey.js", "keep.js", "lakes", "lakewind.css", "lakewind.js", "map.js", "map.json", "marks.css", "marks.js",
                                                      "model.js", "next.css", "preview.css", "rain.js", "returning.css", "returning.js", "river.js", "savedback.js", "share.css", "share.js", "space.css", "space.js",
-                                                     "spot", "towns.json", "waterline.css", "wildlife.js", "yesterday.js"]
+                                                     "spot", "swimwindow.js", "towns.json", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
@@ -329,8 +329,10 @@ def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
     lane = ('<div id="app"><img class="w-ph" src="guides/photos/geograph-1.jpg" srcset="guides/photos/geograph-1.jpg 640w, '
             'guides/photos/sizes/geograph-1-lg.webp 1024w" sizes="20vw" width="640" height="480" alt="">')
     home = bs.with_first_picture(shell.replace('<div id="app">', lane, 1), home=True)
-    assert ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
-            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css') in home
+    link = ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
+            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">')
+    assert bs.HOME_ONLY.format(link) + '\n<link rel="stylesheet" href="preview/preview.css' in home, "not asked for on Plan, Map or Saved"
+    assert home.count("geograph-1-lg.webp") == 2, "the link's and the picture's own, no static link"
     place = shell.replace('<div id="app">', '<div id="app"><figure class="w-fig"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
     out = bs.with_first_picture(place)
     assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out

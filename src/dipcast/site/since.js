@@ -35,8 +35,9 @@ function seenRecord(s, forecast, at) {
   const n = s.now || {}, k = n.discharging_upstream;
   // None discharging is known only while every feed upstream is current: a feed that is down, or has
   // not updated within six hours, drops its overflows from the count, which is not a spill stopping.
-  // A discharge counts whatever the feed's state, as in the count itself (forecast.py).
-  const known = R.daily(s) && Number.isInteger(k) && k >= 0 && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream));
+  // A discharge from a feed that has stopped is not said to be running now (forecast.py, old_spills).
+  const known = R.daily(s) && Number.isInteger(k) && k >= 0 && (k > 0 || (!n.feed_down_upstream && !n.stale_upstream))
+    && !(n.old_spills || []).length;   // a discharge from a stopped feed is not known to be running
   const c = s.classification, rating = !c ? null : c.class ? `${String(c.class).toLowerCase()} ${c.year}` : 'unrated';
   // gap: the count is not known because a feed upstream is down or late (the evidence line says so, rather
   // than say nothing). Added 26 Oct 2026; a note kept before then has none, and reads as no gap.

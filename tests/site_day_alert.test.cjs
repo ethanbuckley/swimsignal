@@ -48,16 +48,16 @@ test('the day: the first of the five at low risk after a raised one, and never t
 test('what the page offers: a button with alerts on in this browser, the way to the Saved page with them off, nothing where notifications cannot be had', () => {
   const ctx = page(), saved = '/swim/saved/';
   const ask = call(ctx, 'clearAlert', {state: 'on', date: DAYS[3], on: false, saved});
-  assert.match(ask, /^<button type="button" class="btn" data-clear="add"><svg class="ic"[^>]*>.*<\/svg>Alert me if Saturday's forecast changes<\/button>/);
-  assert.match(text(ask), /Forecast low risk on Saturday\. A message each time that day's level here changes, up or down\.$/);
+  assert.match(ask, /^<button type="button" class="btn" data-clear="add"><svg class="ic"[^>]*>.*<\/svg>Alert me if Saturday turns high risk<\/button>/);
+  assert.match(text(ask), /Forecast low risk on Saturday\. A message if it rises to high or very high risk, and if it comes back down\.$/);
   const on = call(ctx, 'clearAlert', {state: 'on', date: DAYS[3], on: true, saved});
-  assert.equal(text(on), "Alerts are on for Saturday 14 November here: a message each time that day's level changes. Stop alerts for Saturday");
+  assert.equal(text(on), "Alerts are on for Saturday 14 November here: a message if that day moves to or from high or very high risk, or an official notice changes. Stop alerts for Saturday");
   assert.match(on, /<button type="button" class="btn quiet" data-clear="stop">/);
   const off = call(ctx, 'clearAlert', {state: 'off', date: DAYS[3], on: false, saved});
   assert.equal(text(off), "To hear if Saturday's forecast here changes, first turn on alerts in this browser, from the Saved page. Go to alerts");
   assert.match(off, /<a href="\/swim\/saved\/" id="clear-to-alerts">Go to alerts<\/a>/);
   assert.doesNotMatch(off, /<button/, 'nothing is turned on from a spot: the Saved page says what turning alerts on sends');
-  assert.match(text(call(ctx, 'clearAlert', {state: 'on', date: DAYS[1], on: false, saved})), /Alert me if Thursday's forecast changes Forecast low risk tomorrow\./);
+  assert.match(text(call(ctx, 'clearAlert', {state: 'on', date: DAYS[1], on: false, saved})), /Alert me if Thursday turns high risk Forecast low risk tomorrow\./);
   for (const state of ['none', 'cannot', 'ios', 'inapp', 'blocked']) assert.equal(call(ctx, 'clearAlert', {state, date: DAYS[3], on: false, saved}), '', state);
   assert.equal(call(ctx, 'clearAlert', {state: 'on', date: null, on: false, saved}), '');
   for (const h of [ask, on, off]) assert.doesNotMatch(text(h), /\b(safe|clean|clear|all clear)\b/i);

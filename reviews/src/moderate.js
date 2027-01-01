@@ -128,7 +128,7 @@ const REASONS = { 'not-about-spot': 'not about this spot', rude: 'rude or hatefu
 // The ticks, as the site words them (src/dipcast/site/visits.js).
 const KINDS = { pollution: 'Suspected pollution', algae: 'Suspected algae', steps: 'Entry steps or path damaged', access: 'Way in closed or blocked',
   rough: 'Rough or fast water', sign: 'New warning sign', 'parking-closed': 'Car park closed', 'parking-full': 'Car park full', busy: 'Very busy',
-  jellyfish: 'Jellyfish', shallow: 'Too shallow to swim', temp: 'Temperature measured',
+  jellyfish: 'Jellyfish', shallow: 'Too shallow to swim', temp: 'Temperature measured', swam: 'Swam', paddled: 'Paddled', looked: 'Visited, did not get in', murky: 'Water looked brown or murky',
   quiet: 'Quiet', clear: 'Water looked clear', good: 'Good swim, no problems', wildlife: 'Wildlife seen' };
 // The kinds of symptom, short (src/dipcast/site/illness.js has the form's words).
 const SYMPTOMS = { gut: 'stomach or gut', ear: 'ear', eye: 'eye', skin: 'skin', other: 'other' };
