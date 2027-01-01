@@ -16,7 +16,7 @@ from dipcast.ingest.flows import nearest_level_station, reading_fields
 from dipcast.ingest.live import with_data_states
 from dipcast.ingest import soil
 from dipcast.ingest.rainfall import cells_for_sites, fetch_forecast, forecast_age
-from dipcast import (lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_ml_v2, shadow_radar,
+from dipcast import (input_log, lake_order, lake_range, rain_usual, river_usual, shadow_combined, shadow_ml_v2, shadow_radar,
                      shadow_regional)
 from dipcast.model import ecoli, live_status, own_record
 from dipcast.model.features import (
@@ -335,15 +335,16 @@ def ensemble_members(ov: pd.DataFrame, days: pd.DatetimeIndex, model: SpillModel
     members = member_rain(rain, ens)
     if not members:
         return None
-    ps, rains, risks = [], [], []
+    ps, rains, risks, frames = [], [], [], []
     for mr in members:
-        p_raw, avail, mm = spill_probabilities(ov, days, model, return_rain=True, rain=mr)
+        p_raw, avail, mm, sd = spill_probabilities(ov, days, model, return_rain=True, rain=mr, return_frame=True)
+        frames.append(sd)
         p = scotland_trial.calibrate(calibrate_by_lead(p_raw, first_lead=-hist), p_raw, ov)
         r = combine_daily(p, weights, travel)
         risks.append(np.where(missing_share(avail, weights, travel) > MAX_MISSING_SHARE, np.nan, r))
         ps.append(np.where(avail, p, np.nan))
         rains.append(mm)
-    return {"p": np.stack(ps), "rain": np.stack(rains), "risk": np.stack(risks), "members": len(members),
+    return {"p": np.stack(ps), "rain": np.stack(rains), "risk": np.stack(risks), "members": len(members), "frames": frames,
             "issued_at": pd.to_datetime(ens["issued_at"], utc=True).min()}
 
 
@@ -815,6 +816,10 @@ def forecast_point(lat: float, lon: float, days_ahead: int = 4, max_km: float = 
         slon, slat = bng_to_lonlat(pin.snap.x, pin.snap.y)
         out["location"]["snapped"] = {"lat": round(slat, 5), "lon": round(slon, 5)}
     if log_to_store:
+        try:   # the model's own inputs, so this forecast can be rebuilt later (input_log.py); written by the build
+            input_log.add(now, frame, members)
+        except Exception as e:  # noqa: BLE001 - a log must never fail a forecast
+            log.warning("model inputs not held: %s", e)
         try:
             from dipcast.forecast_log import log_forecast
             log_forecast(now, lat, lon, pin.mode, pin.watercourse, now_risk, days, risk, ov,

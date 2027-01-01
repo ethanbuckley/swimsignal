@@ -364,6 +364,11 @@ jobs:
           for f in state/changes-*.parquet; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
+          # The model inputs behind the logged forecasts, two files a month (src/dipcast/input_log.py): every month's.
+          # Last, because the publish stops at the first file that fails: a fault here then holds nothing else back.
+          for f in state/inputs-*.parquet; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the
           # notes carry the credits, and are rewritten on every publish.
           notes="Live polls, forecast log and live scores, replaced by the site workflow: the polls after every full build, the rest twice a day. The databases (*.duckdb) are compressed parts: get them with python scripts/state_release.py restore DIR. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
