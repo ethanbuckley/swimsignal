@@ -508,7 +508,7 @@ html.wl .td-slot .t-say { max-width: 44em; margin: 0 0 14px; color: var(--muted)
 html.nx .nx-nearby .outside-list, html.nx .your-waters .outside-list { margin-bottom: 10px; }
 html.nx .outside-list ~ .meta + .meta { margin-top: 8px; }
 html.nx .w-bank > .your-waters { margin-bottom: 28px; }
-@media (max-width: 519px) { html.wl.nx .nx-quick:has(> :nth-child(4)) { flex-wrap: wrap; } html.wl.nx .w-quick .nx-quick:has(> :nth-child(4)) .nx-pill { flex: 1 1 40%; } }
+@media (max-width: 519px) { html.wl.nx .nx-quick { flex-wrap: wrap; } html.wl.nx .w-quick .nx-quick:has(> :nth-child(4)) .nx-pill { flex: 1 1 40%; } }
 /* The whole photo (app.js, wholePhoto): a place's page crops its photo to fit, so a press shows all of it, with its credit. */
 html.wl .w-fig img:not(.w-drawn), html.wl .photos img { cursor: zoom-in; }
 html.wl .w-more { position: absolute; z-index: 3; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: zoom-in; }
