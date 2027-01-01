@@ -1765,7 +1765,7 @@
         <p class="small muted">It then opens from its own icon, without the browser's bars. No account is needed.</p>
         <p><button type="button" class="btn" id="install-btn" hidden>Add SwimSignal</button></p>
         <ul class="small">
-          <li><b>iPhone or iPad:</b> tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+          <li><b>iPhone or iPad:</b> tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More).</li>
           <li><b>Android:</b> open the browser's menu and look for <b>Install app</b> or <b>Add to Home screen</b>.</li>
         </ul>
         <p class="small muted">On iPhone and iPad the Home Screen app keeps its own saved spots: spots saved in Safari do not carry over, so save them again in the app.</p>
@@ -2279,8 +2279,8 @@ function alertsCard() {
       : canPush() ? `<button type="button" class="btn" id="alerts-btn" disabled>Turn on alerts</button>`
         // Shown once alerts are on, since it needs them.
         + '<label class="rv-consent" id="alerts-week" hidden><input type="checkbox"><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>'
-      : IN_APP ? `<p class="small tight">Alerts cannot be turned on in the ${IN_APP} app's browser. Open this page in ${OWN_BROWSER} (the ${IN_APP} app's menu has an option for it)${IOS ? ', then tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it' : ' and save your spots there'}.${DATA.email ? ' Or have them by email.' : ''}</p>`
-      : IOS && !navigator.standalone ? `<p class="small tight">On iPhone and iPad, ${DATA.email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${DATA.email ? ' Or have them by email.' : ''}</p>`
+      : IN_APP ? `<p class="small tight">Alerts cannot be turned on in the ${IN_APP} app's browser. Open this page in ${OWN_BROWSER} (the ${IN_APP} app's menu has an option for it)${IOS ? ', then tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More), open SwimSignal from there and save your spots in it' : ' and save your spots there'}.${DATA.email ? ' Or have them by email.' : ''}</p>`
+      : IOS && !navigator.standalone ? `<p class="small tight">On iPhone and iPad, ${DATA.email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More), open SwimSignal from there and save your spots in it.${DATA.email ? ' Or have them by email.' : ''}</p>`
       : `<p class="small tight">This browser cannot show notifications from websites.${DATA.email ? ' You can have alerts by email.' : ''}</p>`;
     h += `<details class="more consent"><summary>What turning alerts on sends</summary><p class="small">${sends}</p></details>${body}<p class="small muted msg" id="alerts-msg" aria-live="polite"></p>`;
   }

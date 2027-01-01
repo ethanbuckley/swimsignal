@@ -1609,7 +1609,7 @@ function pushAlertsHtml(push, email) {
     // An iPhone's Home Screen app opens the site's own first page. Beside a preview that is the current site; once
     // these pages are the site it is this page, and the words are the live tile's.
     : can === 'ios' ? (PREVIEW ? '<p class="meta">On iPhone and iPad, alerts work only in the Home Screen app, which opens the current site and keeps its own saved places. <a href="' + classic('saved/') + '">Set them up there</a>.</p>'
-      : `<p class="alerts-how">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${orEmail}</p>`)
+      : `<p class="alerts-how">On iPhone and iPad, ${email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More), open SwimSignal from there and save your spots in it.${orEmail}</p>`)
     : `<p class="meta">This browser cannot show notifications from websites.${email ? ' You can have alerts by email.' : ''}</p>`;
   // The controls, or what to do where there are none, come first, then what is sent, closed. Before alerts are on, one
   // line above the button says what pressing it sends. Until 31 December 2026 the whole text stood open above the button.
