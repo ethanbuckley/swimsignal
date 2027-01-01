@@ -7483,7 +7483,7 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
     row's own lines on a page with an address, so a beach can be linked and found by its name. directories:
     {nation: snapshot or None}. A water whose page cannot be written is announced and left out; nothing here stops
     the build. venues: the paid swimming venues to page beside them (venue_pages.py), listed in the same hub and
-    index.json. places: the free swimming places at the sea with no official test (swim_places.py), in the same way.
+    index.json. places: the free swimming places with no official test (swim_places.py), in the same way.
     Returns the official waters' ids written, in the directories' order, for the sitemap."""
     from dipcast import water_pages
     root, actions = root or site_url(), actions_url()
