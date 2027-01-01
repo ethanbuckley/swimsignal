@@ -11452,7 +11452,7 @@ A river or lake page ran to about 10 phone screens. Nothing is removed.
   chance.
 - Beach pages are not changed.
 
-## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
+## Swim hours on Choose where to swim (31 December 2026, on since 1 January 2027)
 
 `DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
 live Choose page with hours added, not a second planner.
