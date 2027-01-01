@@ -106,7 +106,7 @@ LOCAL_ADVICE: dict[str, dict] = {
     "ladyburn-lake": {
         "kind": "ask", "by": "Northumberland County Council", "checked": "2027-01-01",
         "brief": "Ask at the visitor centre before swimming here",
-        "line": "Ask at the visitor centre before you swim. Northumberland County Council offers watersports on this lake with "
+        "line": "We suggest you ask at the visitor centre before you swim. Northumberland County Council offers watersports on this lake with "
                 "a permit, and its park page does not mention swimming. We found no rule either way, so this is not a ban.",
         "link": "https://www.northumberland.gov.uk/parks/country-parks-visitor-centres-coastal-sites/druridge-bay-country-park-and-cafe"},
     "frome-tellisford-weir": {

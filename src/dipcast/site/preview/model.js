@@ -118,7 +118,7 @@ function official(s) {
   // `notice` whether any of it is an official pollution notice (local advice alone is not: eatoday.js, eaTodayLocal).
   return { restricts, title: eaTodayTitle(s), label: eaTodayLabel(s), noun: eaTodayNoun(s), lead: eaTodayLead(s), mark: eaTodayMark(s), ask: restricts ? 'Follow it first.' : 'Read it first.', notice: eaTodayNotices(s).length > 0,
     items: items.map(o => ({ line: o.line, publisher: o.publisher, link: httpsLink(o.link) ? o.link : '', checked: eaTodayChecked(o) })),
-    first: `${restricts ? `Follow this ${eaTodayWhat(s)} first` : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.`,
+    first: eaTodaySep(s),
     act: eaTodayAct(s), brief: eaTodayBrief(s) };
 }
 

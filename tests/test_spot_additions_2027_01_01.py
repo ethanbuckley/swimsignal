@@ -38,7 +38,7 @@ def test_ladyburn_says_ask_first_above_the_forecast():
     spots = [{"id": "ladyburn-lake"}]
     assert attach_local_advice(spots) == 1
     a = spots[0]["local_advice"]
-    assert a["kind"] == "ask" and a["line"].startswith("Ask at the visitor centre before you swim.")
+    assert a["kind"] == "ask" and a["line"].startswith("We suggest you ask at the visitor centre before you swim.")
 
 
 def test_the_old_address_opens_the_spot_page():

@@ -27,6 +27,13 @@ test('each kind keeps its own name, and none is called official', () => {
   assert.equal(EA.eaTodayLocal({local_advice: {...local('advice'), kind: 'ban'}}), null, 'an unknown kind is dropped, not guessed at');
 });
 
+test('an ask-first note is not called someone else\'s', () => {
+  const html = EA.eaTodayOfficial({local_advice: local('ask')});
+  assert.match(html, /The forecast below does not include this\./); assert.doesNotMatch(html, /not SwimSignal/);
+  assert.equal(M.official({local_advice: local('ask')}).first, 'The forecast below does not include this.');
+  assert.match(EA.eaTodayOfficial({local_advice: local('advice')}), /not SwimSignal's/);
+});
+
 test('the level is said as what it is a risk of, never "Low risk" alone', () => {
   assert.equal(M.answer(OK, DAYS[0], DATA, NOW).head, 'Low risk from sewage spills');
   const a = M.answer(NO, DAYS[0], DATA, NOW), row = M.placeRow(NO, DAYS[0]);
