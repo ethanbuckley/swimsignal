@@ -5816,7 +5816,8 @@ day and read the list again. The search also showed Leedstown's Cornish beaches 
   each place's own level is in the list under the tile, beside its word (**already decided**: a level is never colour
   alone).
 - **A count, never "best"** (**already decided**: Find a window has no ranking and no best; the classic list counted
-  "the most this week", `mostWords`).
+  "the most this week", `mostWords`). **Reversed for this tile's figure only** by Ethan's card of 1 January 2027: it
+  reads "Best on Sunday" or "Best today", because a day alone told a newcomer nothing. No place is ranked.
 - **A day's name shows the list for that day**, as the day tabs do; the day shown is tinted. A place's name opens it on
   that day (**new**).
 - **The weather is the named place's**, from the same daily figures as its Conditions (**already decided**: "Air",
@@ -9617,6 +9618,11 @@ a screen reader, a real phone, a day with no kept issue in the window on the liv
 - **Nothing to compare, no box (1 January 2027, fix).** A place with no level at either issue gets no "today" line, and
   the box stays hidden when no line is left. It had said "Today's risk is not forecast. The earlier forecast said nothing
   for today." at 33 places. On a later day the water figure on the first screen reads "Today only", not "No figure".
+
+## Two first-visitor wordings (1 January 2027, Ethan's card)
+
+- The days-near tile's figure reads "Best on Sunday" or "Best today", not the day alone.
+- "Since yesterday" says its foot ("Two changes at the same time...") only when a line reports a change.
 
 ## While a built page waits for its scripts (1 January 2027, fixes)
 

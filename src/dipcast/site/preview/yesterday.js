@@ -42,7 +42,8 @@ const SET_BY = { record: 'set by past samples', sample: 'set by an earlier sampl
 
 // The lines for one place: [{k, t}], k naming what the line is about (for tests and styling), t its words.
 function lines(e, doc, by) {
-  const out = [], add = (k, t) => out.push({ k, t });
+  // `c`: the line reports a change, which is when the foot is worth saying (Ethan, 1 January 2027).
+  const out = [], add = (k, t, c) => out.push({ k, t, c: !!c });
   if (!e) return out;
   if (doc.previous && e.in_previous === false) add('missing', 'This place was not in that forecast, so its forecast is not compared.');
   if (e.today) {
@@ -52,9 +53,9 @@ function lines(e, doc, by) {
     if (e.today.was_in && !now && !was) { /* no line */ }
     else if (!e.today.was_in) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast did not cover today.`);
     else if (!now || !was) add('today', `Today's risk is ${now || 'not forecast'}. The earlier forecast said ${was || 'nothing for today'}.`);
-    else if (SET_BY[by]) { const h = gap(doc), before = h === null ? 'at the issue before' : `${h} hours before`; add('today', `Today's risk level is ${now}, ${SET_BY[by]}. ${now === was ? `It was the same ${before}.` : `It was ${was} ${before}.`}`); }
+    else if (SET_BY[by]) { const h = gap(doc), before = h === null ? 'at the issue before' : `${h} hours before`; add('today', `Today's risk level is ${now}, ${SET_BY[by]}. ${now === was ? `It was the same ${before}.` : `It was ${was} ${before}.`}`, now !== was); }
     else if (now === was) add('today', `Today's risk is ${now}, as the earlier forecast said.`);
-    else add('today', `Today's risk is ${now}. The earlier forecast said ${was}.`);
+    else add('today', `Today's risk is ${now}. The earlier forecast said ${was}.`, true);
   }
   const o = e.overflows;
   if (o) {
@@ -65,12 +66,12 @@ function lines(e, doc, by) {
     const ra = rep(o.was_reporting, o.was_gap), rb = rep(o.now_reporting, o.now_gap);
     const cover = rb && ra ? (ra === rb ? ` (${rb} monitors reporting)` : ` (${rb} overflows reporting now, ${ra} before)`) : rb ? ` (${rb} overflows reporting now)` : ra ? ` (${ra} overflows reporting before)` : '';
     if (a !== null || b !== null || o.was_gap || o.now_gap)
-      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? (b === 'none' ? `No overflow upstream was reporting a spill at either time${cover}.` : `Overflows upstream reporting a spill: ${b} at both times${cover}.`) : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`);
+      add('overflows', a === null && b === null ? 'Overflows upstream reporting a spill: not known at either issue, a feed was down or late.' : a === b ? (b === 'none' ? `No overflow upstream was reporting a spill at either time${cover}.` : `Overflows upstream reporting a spill: ${b} at both times${cover}.`) : `Overflows upstream reporting a spill: ${b === null ? 'not known now' : `${b} now`}, ${a === null ? 'not known' : a} at the forecast before${cover}.${a === null || b === null ? ' Not known means a feed was down or late.' : ''}`, a !== null && b !== null && a !== b);
   }
-  if (e.official) add('official', `Official advice changed. Before: ${e.official.was || 'none shown'}. Now: ${e.official.now || 'none shown'}.`);
-  if (e.rating) add('rating', `The bathing water rating changed from ${e.rating.was || 'none'} to ${e.rating.now || 'none'}.`);
-  if (e.sample) add('sample', e.sample.now ? `A newer lab sample is shown: taken ${when(e.sample.now, doc.today)}.` : 'The lab sample shown before is no longer shown.');
-  if (e.algae) add('algae', e.algae.now ? `A newer algae check is shown, dated ${dayName(e.algae.now, doc.today)}.` : 'The algae check shown before is no longer shown.');
+  if (e.official) add('official', `Official advice changed. Before: ${e.official.was || 'none shown'}. Now: ${e.official.now || 'none shown'}.`, true);
+  if (e.rating) add('rating', `The bathing water rating changed from ${e.rating.was || 'none'} to ${e.rating.now || 'none'}.`, true);
+  if (e.sample) add('sample', e.sample.now ? `A newer lab sample is shown: taken ${when(e.sample.now, doc.today)}.` : 'The lab sample shown before is no longer shown.', true);
+  if (e.algae) add('algae', e.algae.now ? `A newer algae check is shown, dated ${dayName(e.algae.now, doc.today)}.` : 'The algae check shown before is no longer shown.', true);
   const g = e.gauge;
   if (g) {
     const at = `${g.station} (${g.source}${g.same_river ? '' : ', on another river'})`;
@@ -79,7 +80,7 @@ function lines(e, doc, by) {
     else if (g.why) add('gauge', `River level at ${at}: the readings could not be read, so there is no comparison.`);
     else {
       const cm = v => Math.round(v / 10), d = (cm(g.now_mm) - cm(g.then_mm)) * 10, by = d === 0 ? 'the same as' : `${metres(Math.abs(d))} ${d < 0 ? 'lower than' : 'higher than'}`;
-      add('gauge', `River level at ${at}: ${by} 24 hours before.`);
+      add('gauge', `River level at ${at}: ${by} 24 hours before.`, d !== 0);
     }
   }
   const r = e.rain;
@@ -98,7 +99,7 @@ function html(e, doc, rainAbove, by) {
   const ls = shown(e, doc, rainAbove, by);
   return `<h2 id="yd-h">Since yesterday</h2><p class="meta">${esc(head(doc))}</p>`
     + (ls.length ? `<ul class="yd-list">${ls.map(l => `<li data-yd="${l.k}">${esc(l.t)}</li>`).join('')}</ul>` : '<p>Nothing to compare for this place.</p>')
-    + `<p class="meta yd-foot">${esc(FOOT)}</p>`;
+    + (ls.some(l => l.c) ? `<p class="meta yd-foot">${esc(FOOT)}</p>` : '');
 }
 
 // The words "today" and "yesterday" are the forecast's. From midnight until the first forecast of the new day they name

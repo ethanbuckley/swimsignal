@@ -40,7 +40,7 @@ test('Plan: the tile counts the places within the chosen distance of the start, 
   const run = page(), html = plan(run, 20), t = tile(html);
   assert.ok(t, 'the tile is drawn');
   assert.ok(html.indexOf(t) < html.indexOf('places within 20 miles of Ambleside</h2>'), 'above the list');
-  assert.match(words(t), /^Within 20 miles of Ambleside Saturday 3 of 3 places at low risk, more than any other day/);
+  assert.match(words(t), /^Within 20 miles of Ambleside Best on Saturday 3 of 3 places at low risk, more than any other day/);
   assert.match(words(t), /Fri 11 1 of 3 at low risk Water river , \d+ miles? north/);
   assert.match(t, /href="\?view=plan#[^"]*day=2026-12-12/, "a day's link is Plan's on that day");
   assert.ok(!/class="better"/.test(html) && !/More of these are at low risk/.test(html));
@@ -49,7 +49,7 @@ test('Plan: the tile counts the places within the chosen distance of the start, 
 test('Plan: the kind of water chosen is what is counted, and "Any distance" counts every place of that kind', () => {
   const run = page();
   const lakes = words(tile(plan(run, 20, 'lake')));
-  assert.match(lakes, /^Lakes within 20 miles of Ambleside Saturday 2 of 2 places at low risk/);
+  assert.match(lakes, /^Lakes within 20 miles of Ambleside Best on Saturday 2 of 2 places at low risk/);
   const any = words(tile(plan(run, 0, 'lake')));
   assert.match(any, /^Lakes at any distance from Ambleside /);
   assert.match(any, /of 5 at low risk/, 'every lake, Yorkshire included');
@@ -60,7 +60,7 @@ test('an area\'s page: "Low risk in <area>, day by day", its own places only, no
   const html = run(`PVBuilt.home({ area: 'Yorkshire', day: '${DAYS[0]}' })`), t = tile(html);
   assert.ok(t && html.indexOf(t) < html.indexOf('class="area-page"'), 'the tile, above the area\'s waters');
   const w = words(t);
-  assert.match(w, /^Low risk in Yorkshire, day by day Friday 1 of 2 places at low risk, also Saturday and Sunday/);
+  assert.match(w, /^Low risk in Yorkshire, day by day Best on Friday 1 of 2 places at low risk, also Saturday and Sunday/);
   assert.match(w, /None of 2 at low risk/);
   assert.doesNotMatch(w, /miles/, 'no distance from the middle of an area');
   assert.match(t, /href="\?area=Yorkshire&amp;day=2026-12-12"|href="\?area=Yorkshire&day=2026-12-12"/);
@@ -71,5 +71,7 @@ test('one daysNear: the tile on all three is daysNearHtml, and the model has one
   assert.equal((JS.match(/P\.daysNear\(/g) || []).length, 2);
   assert.equal((JS.match(/daysNearHtml\(/g) || []).length, 6, 'its definition, two home calls, Plan, an area in each look');
   assert.ok(!/betterDay\(/.test(JS));
-  assert.doesNotMatch(JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control')), /—|\bbest\b/i);
+  // The figure's "Best today" / "Best on <day>" is the one allowed use (Ethan's card, 1 January 2027).
+  assert.doesNotMatch(JS.slice(JS.indexOf('function daysNearHtml'), JS.indexOf('// Everything under the day control'))
+    .replace(/'Best today' : `Best on \$\{dayNm\(most\.date\)\}`/, '').replace(/\/\/.*$/gm, ''), /—|\bbest\b/i);
 });
