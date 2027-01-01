@@ -291,7 +291,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
     alt = "Wharfe: Very high risk right now: sewage spills. Forecast issued Fri 16 Oct, 21:03."
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/", spot_cards={"wharfe-ilkley": alt}, cards_v="202610162103")
     head = (tmp_path / "spot" / "wharfe-ilkley" / "index.html").read_text().split("</head>")[0]
-    assert '<meta property="og:image" content="https://example.org/swim/cards/spot/wharfe-ilkley.png?v=202610162103">' in head
+    assert '<meta property="og:image" content="https://example.org/swim/cards/spot/wharfe-ilkley.jpg?v=202610162103">' in head
     assert f'<meta property="og:image:alt" content="{alt}">' in head and '<meta property="og:image:width" content="1200">' in head
     assert "very high" not in re.search(r'<meta name="description" content="([^"]*)"', head)[1].lower()
     for page in ["spot/tarn/index.html", "index.html", "plan/index.html"]:
@@ -341,7 +341,7 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
     (tmp_path / "data").mkdir()
     gen = "2026-10-16T21:03:00+01:00"
     (tmp_path / "data" / "alerts.json").write_text(json.dumps({"generated_at": gen, "spots": {"wharfe-ilkley": {"level": "low", "headline": "Low risk"}}}))
-    assert list(bs.write_spot_cards(tmp_path, SPOTS, gen)) == ["wharfe-ilkley"] and (tmp_path / "cards" / "spot" / "wharfe-ilkley.png").exists()
+    assert list(bs.write_spot_cards(tmp_path, SPOTS, gen)) == ["wharfe-ilkley"] and (tmp_path / "cards" / "spot" / "wharfe-ilkley.jpg").exists()
     assert bs.write_spot_cards(tmp_path, SPOTS, gen, alerts_ok=False) == {}   # this run's alerts.json failed: none, never an old level
     assert bs.write_spot_cards(tmp_path, None, gen) == {}   # nonsense in: nothing, no exception
 

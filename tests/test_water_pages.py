@@ -38,7 +38,7 @@ def test_each_page_names_its_own_share_card_and_the_card_exists(tmp_path, direct
     ids = bs.write_water_pages(tmp_path, directories, root=SITE)
     for i in ids:
         html = (tmp_path / "water" / i / "index.html").read_text()
-        src = re.search(rf'<meta property="og:image" content="{SITE}(cards/water/[^"?]+\.png)\?v=[0-9a-f]+">', html)
+        src = re.search(rf'<meta property="og:image" content="{SITE}(cards/water/[^"?]+\.jpg)\?v=[0-9a-f]+">', html)
         assert src and (tmp_path / src.group(1)).exists(), i
         assert "icons/share.jpg" not in html, i
 

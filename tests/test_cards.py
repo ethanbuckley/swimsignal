@@ -276,7 +276,7 @@ def test_write_spot_cards(tmp_path):
     out = tmp_path / "spot"
     made = cards.write_spot_cards(out, spots, alerts, GEN)
     assert made == {"a": "A river: Five-day sewage spill forecast. Open the page for today's level."}
-    assert sorted(p.name for p in out.iterdir()) == ["a.png"]
+    assert sorted(p.name for p in out.iterdir()) == ["a.jpg"]
     assert cards.write_spot_cards(out, spots, {**alerts, "generated_at": "2026-10-13T08:00:00+01:00"}, GEN) == {}
     assert not out.exists()
 
