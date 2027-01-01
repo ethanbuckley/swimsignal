@@ -11452,6 +11452,26 @@ A river or lake page ran to about 10 phone screens. Nothing is removed.
   chance.
 - Beach pages are not changed.
 
+## A level names its source, and a warning stays beside the days (1 January 2027, draft)
+
+An outside review of the simpler pages said a large green "Low risk" and five green days can read as "the water is fine".
+Ethan then found the result drawn three ways on three pages. On a river or lake page:
+
+- Every level has one layout and one size: a line naming what it comes from, then the level. "Sewage pollution forecast"
+  for the spill forecast; "Environment Agency rating: poor", "From a recent water sample" and so on where something else
+  set it, and then the page does not call it a forecast. Places with no level use the same two lines.
+- A warning or notice leads by coming first, in its box, with a larger heading. **Reversing** the smaller level on those
+  pages, which drew a high risk smaller than another page's low one.
+- A low day in the five days is a thin line and the word. Moderate, high and very high keep their filled blocks. This
+  reverses the filled low days of the Waterline design.
+- A place with official advice or a danger in the water has one line above the five days, the same on every page.
+- Where the rating sets every day, one line above the days says so.
+- The water and river rows are left out where no later day has a figure.
+
+Not changed: Home, Plan, the map and beach pages. Their low marks are still green, and beach pages give no level.
+
+## Swim hours on Choose where to swim (31 December 2026, off until Ethan switches it on)
+
 ## Swim hours on Choose where to swim (31 December 2026, on since 1 January 2027)
 
 `DIPCAST_SWIM_WINDOW`. It joins "find my perfect swim" and "the swim window" into one phone experience: it is the
