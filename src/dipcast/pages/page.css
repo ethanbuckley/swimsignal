@@ -397,3 +397,9 @@ main.doc h3 { letter-spacing: -.01em; }
 .figs dt, .place-head { letter-spacing: -.02em; }
 @media (hover: none) { .btn:active { transform: scale(.98); } }
 @media print { .top { background: none; } main.doc h1 { font-size: var(--fs-title); } }
+
+/* The Home Screen app on an iPhone (1 January 2027): iOS 27 blurs what sits just under the status bar there, which took in this
+   header. 34 px above it clears it (seen in the Simulator). A page that runs under the status bar gets its inset and 24 px more. */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (display-mode: standalone) { header.top { padding-top: max(34px, calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 24px))); } }
+}
