@@ -338,8 +338,17 @@ def test_no_shadow_file_is_published_or_read_by_the_site():
     # release asset, a Pages path) fails here.
     allowed = {"# scottish water shadow (scotland plan s4, s5): 1 polls and scores in state only, publishes nothing; unset = off.",
                "dipcast_scottish_water: ${{ vars.dipcast_scottish_water }}"}
+    # The one exception: an encrypted copy, so that the log does not live only in the Actions cache.
+    allowed.add("- name: keep a locked copy of the scottish shadow's log (once a day)")
     lines = [ln.strip() for ln in workflow.lower().splitlines() if "scottish" in ln]
     assert set(lines) <= allowed, lines
+
+
+def test_the_only_copy_that_leaves_the_runner_is_encrypted():
+    script = (ROOT / "scripts" / "state_backup_scotland.sh").read_text()
+    uploads = [ln.strip() for ln in script.splitlines() if "release upload" in ln]
+    assert uploads == ['gh release upload state "$tmp/$asset" --clobber']
+    assert 'openssl cms -encrypt' in script and '-out "$tmp/$asset" "$cert"' in script
 
 
 def test_run_never_raises(tmp_path, monkeypatch):
