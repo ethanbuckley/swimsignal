@@ -409,6 +409,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/state_polls_upload.sh
 
+      - name: Keep a locked copy of the Scottish shadow's log (once a day)
+        # Encrypted: the release is public and the feed's licence is unconfirmed (scripts/state_backup_scotland.sh).
+        if: steps.build.outputs.pages_only != 'true'
+        continue-on-error: true
+        timeout-minutes: 3   # the site is published after this step
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/state_backup_scotland.sh
+
       - name: Heartbeat commit once the last is 25 days old (GitHub disables schedules after 60 idle days)
         # Also in next-build's runs: with SELF_PACE on, the group is always busy, so a scheduled run waits and
         # the next request replaces it, and a schedule-only heartbeat would never run.
