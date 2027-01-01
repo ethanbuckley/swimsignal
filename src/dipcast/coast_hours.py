@@ -588,6 +588,7 @@ STYLE = """<style>
   .co-over path { fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; } .co-over path.halo { stroke:rgba(4, 28, 34, .6); stroke-width:15; }
   .co-tag { position:absolute; transform:translateX(-50%); padding:3px 8px; border-radius:8px; background:rgba(4, 28, 34, .82); text-align:center;
     font-size:0.8125rem; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
+  .co-stamp { position:absolute; right:12px; top:10px; padding:4px 10px; border-radius:999px; background:#fff; color:#0d2a30; font-size:0.8125rem; font-weight:600; font-variant-numeric:tabular-nums; }
   .co-tag.above { transform:translate(-50%, -100%); }
   .co-here { position:absolute; width:16px; height:16px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px rgba(4, 28, 34, .8), inset 0 0 0 2px rgba(4, 28, 34, .8); }
   .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:0.75rem; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
@@ -628,7 +629,9 @@ SCRIPT = r"""<script>(() => {
     box.innerHTML = '<svg viewBox="0 0 900 640">' + set.map(([, , to, d, [x, y]]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + Math.round(to - f.pic.tilt) + ')"><path class="halo" d="' + d + '"/><path d="' + d + '"/></g>').join('') + '</svg>'
       + set.map(([name, said, , , [x, y]]) => { const [rx, ry] = f.pic.at, dx = Math.abs(rx - x), above = dx < 125 && ry - y > 30 && ry - y < 190 && y > 160
           && !f.pic.spots.some(([a, b]) => Math.abs(a - x) < 230 && b < y && y - b < 340);   // the ring would be under the words
-        return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join(''); };
+        return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join('');
+    // The picture comes before the day's buttons on a beach's page, so it says the hour its marks are for.
+    if (typeof s !== 'undefined' && s.classList.contains('bh')) box.insertAdjacentHTML('beforeend', '<span class="co-stamp">' + $('.co-when').textContent + '</span>'); };
   const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + (f.d[k] === null ? '' : ', from the ' + point(f.d[k])) + '. ';
   // The same in figures: a name, the figure and one line under it. Every word here is the script's own, never a name read from the page.
   const figs = k => { const calm = f.h[k] < 0.05, out = [['Waves, about', calm ? 'Hardly any' : f.h[k].toFixed(1) + ' m',

@@ -902,13 +902,14 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     if hours and near:   # listed above with their waves, so not a second time under Nearby
         near = {**near, "waters": [w for w in near["waters"] if w["id"] not in coast_hours.listed(near["waters"], now)]}
     save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
+    photo = "" if advised_against(site, view) else water_photos.figure(site["id"])
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, spill_now(nation, site), '' if advised_against(site, view) else water_photos.figure(site["id"]), *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
+            *view, spill_now(nation, site), '' if hours else photo, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     nearby = water_pages.near_html(near)
     rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -920,8 +921,10 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     weather = coast_hours.weather(site["id"]) if hours else ""
     top, mark, under = grid.partition('<section class="bq" ')
     grid = "\n".join(x for x in (top, weather, mark + under) if x) if weather else grid
+    if hours:   # a beach's name, its picture and the day's figures first (bold_top)
+        hours, head = bold_top(hours, head), []
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
-                              "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
+                              "\n".join(x for x in (hours, photo if hours else "", grid, today_slot(site, view, place)) if x))
 
 
 def spill_now(nation: str, site: dict) -> str:
@@ -958,6 +961,18 @@ def _stuck(s: dict) -> str:
         return ""
     who = "One has" if k == 1 else f"{k} have"
     return f' {who} read that way for over {coastal_spills.LONG_D} days, so {"its monitor" if k == 1 else "their monitors"} may be faulty.'
+
+
+def bold_top(hours: str, head: list[str]) -> str:
+    """A beach's opening and its waves section as one block: the name and its lines, the satellite picture, then the
+    day's figures. On a wide screen the picture stands beside the words. The picture stays inside the section, where
+    the section's script draws on it."""
+    figure = re.search(r'<figure class="co-pic">.*?</figure>', hours, re.DOTALL)
+    pic = figure.group(0) if figure else ""
+    hours = hours.replace(pic, "", 1) if pic else hours
+    top = '<div class="bh-head">\n' + "\n".join(head) + "\n</div>\n" + pic + "\n"
+    hours = hours.replace('<div class="co-top">', top + '<div class="co-top">', 1)
+    return hours.replace('<section class="co"', f'<section class="co bh{"" if pic else " bh-nopic"}"', 1)
 
 
 # Advice or a rating that says not to swim, in what stays above the tiles: the Environment Agency's raised risk, and the

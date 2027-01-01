@@ -11414,11 +11414,23 @@ monitor than news, though we cannot tell which from the feed.
   same day). The overflows tile and its sheet still count and name it, and say the monitor may be faulty. So a real
   spill of that length is still shown.
 
+
+## A bolder top for beach pages (31 December 2026, draft)
+
+A phone showed a band of empty space, the name and a paragraph about what SwimSignal does not do before anything useful,
+and a laptop left its right half empty. Code: `water_tiles.bold_top`.
+
+- **The name, the official advice, the picture, then the day** (**reversing** "one section above the tiles", 22 December,
+  which put the whole opening above the section). On a wide screen the picture stands beside the words.
+- **"No pollution forecast here"** (**reversing** "SwimSignal makes no pollution forecast here" on beach pages). Shorter,
+  still the first line under the name, with the official page's link.
+- **The picture says which hour its marks are for** (**new**), since it now comes before the day's buttons.
 ## A real photo at the top of busy beach pages (31 December 2026)
 
-- **New.** Twelve much-visited beach pages show one photo after the advice and any spill line (`water_photos.py`,
+- **New.** Twelve much-visited beach pages show one photo (`water_photos.py`,
   `data/raw/water_photos.json`), with its year, "not today", the photographer and the licence. The satellite picture
   further down is unchanged. The twelve are a judgement of which beaches are well known, not visit counts.
 - No photo where the page says advice against bathing or a raised risk (`water_tiles.advised_against`), so
   Scarborough South Bay (rated Poor) has none. A spill monitor's reading does not hide it.
-- A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen.
+- A band of 21:9 (16:9 on a phone), cropped by the browser. It sits below the warnings, so they stay on a phone's first screen. Where the page opens
+  on the satellite picture and the day's figures (`bold_top`), the photo follows that section, so two pictures do not stack.
