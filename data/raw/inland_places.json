@@ -4517,6 +4517,162 @@
     "source": "https://commons.wikimedia.org/wiki/File:Parc_Bryn_Bach_lake_-_geograph.org.uk_-_7704691.jpg",
     "taken": "2023-04-08"
    }
+  },
+  {
+   "id": "swim-loch-leven",
+   "name": "Loch Leven",
+   "kind": "Loch",
+   "town": "Kinross, Perth and Kinross",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.19926,
+   "lon": -3.36886,
+   "position": "osm:r16291",
+   "url": "https://outaboutscotland.com/loch-leven-kinross/",
+   "also": [
+    "https://www.nature.scot/enjoying-outdoors/visit-our-nature-reserves/loch-leven-nnr/loch-leven-nnr-visiting-reserve"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not at Kirkgate Park at times",
+     "A visitor guide says not to swim from Kirkgate Park in the bird breeding season or during algae. Follow the notices."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Wildlife",
+     "National nature reserve",
+     "Many birds use the loch from September to March."
+    ],
+    [
+     "Boats",
+     "No motor or sail craft",
+     "NatureScot allows neither on the loch."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Blue-green algae",
+    "NatureScot says blooms on the surface in warm summer months can harm health. Follow the signs on site.",
+    "https://www.nature.scot/enjoying-outdoors/visit-our-nature-reserves/loch-leven-nnr/loch-leven-nnr-visiting-reserve",
+    "NatureScot"
+   ]
+  },
+  {
+   "id": "swim-loch-tay",
+   "name": "Loch Tay",
+   "kind": "Loch",
+   "town": "Kenmore, Perth and Kinross",
+   "country": "Scotland",
+   "postcode": "PH15 2HN",
+   "lat": 56.58707,
+   "lon": -4.00271,
+   "position": "page",
+   "url": "https://outdoorscot.co.uk/wild-swimming/loch-tay-kenmore",
+   "also": [
+    "https://www.visitscotland.com/blog/active-sport/wild-swimming-locations"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "2 monitored upstream",
+     "Scottish Water has published no 2025 spill counts for either. It monitors only some overflows, so there may be others."
+    ],
+    [
+     "Entry",
+     "Gravel beach at Kenmore",
+     "A guide gives the village car park, then the pier end. Swim west of the pier, away from boats."
+    ],
+    [
+     "Shared with",
+     "Boats",
+     "Busy near the boat hire in summer."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Blue-green algae",
+    "Perth and Kinross Council says blooms on lochs can make swimmers ill. Stay out of any scum, and keep children and pets away from it.",
+    "https://www.pkc.gov.uk/article/23232/Blue-green-algae",
+    "Perth and Kinross Council"
+   ]
+  },
+  {
+   "id": "swim-loch-beinn-a-mheadhoin",
+   "name": "Loch Beinn a' Mheadhoin",
+   "kind": "Loch",
+   "town": "Glen Affric, Highland",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 57.28382,
+   "lon": -4.91969,
+   "position": "osm:r1020560",
+   "url": "https://theculturetrip.com/articles/8-incredible-spots-for-wild-swimming-in-scotland",
+   "also": [
+    "https://list.co.uk/news/12181/7-of-the-best-scottish-lochs-for-wild-swimming",
+    "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Glen Affric loch",
+     "Next to Loch Affric, with a small dam at one end."
+    ],
+    [
+     "Walk",
+     "Forest car park",
+     "Forestry and Land Scotland has a site here."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "The water level changes",
+    "The forestry agency says the loch's level changes with how much water the power station needs.",
+    "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain",
+    "Forestry and Land Scotland"
+   ]
   }
  ]
 }
