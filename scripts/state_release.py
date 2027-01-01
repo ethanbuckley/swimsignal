@@ -40,6 +40,7 @@ REPO = os.environ.get("RELEASE_REPO") or os.environ.get("GITHUB_REPOSITORY") or 
 TAG = os.environ.get("RELEASE_TAG") or "state"
 PART_BYTES = 1024 ** 3                  # GitHub's limit is "under 2 GiB" a file
 FAILED = "state-publish-failed.json"
+LOCKED = ".cms"                         # encrypted copies (state_backup_scotland.sh): never restored into a build
 MANIFEST = ".manifest.json"
 LEGACY = ".before-parts"                # the single-file database copy from before this script, kept
 TRIES, WAIT = 3, 10.0
@@ -372,7 +373,7 @@ def restore(rel, dest: Path, names: list[str] | None = None) -> None:
     for n, a in assets.items():
         base = n.removesuffix(".prev")   # NAME.prev alone: the run stopped between the two renames
         if (PART_RE.match(n) or MANIFEST in n or base == FAILED or n.endswith((".next", LEGACY))
-                or base in databases or (n.endswith(".prev") and base in assets)):
+                or base.endswith(LOCKED) or base in databases or (n.endswith(".prev") and base in assets)):
             continue
         plain[base] = a
     wanted = names or sorted(databases | set(plain))

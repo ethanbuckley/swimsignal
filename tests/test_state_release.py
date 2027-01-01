@@ -251,3 +251,14 @@ def test_one_listing_serves_until_the_release_changes(monkeypatch):
     rel.delete({"id": 1})
     rel.assets()
     assert len(calls) == 4            # the delete, then one listing; the release's id is remembered
+
+
+def test_a_restore_leaves_the_locked_copies_behind(tmp_path):
+    rel = Fake()
+    assert sr.main(["publish", *map(str, build(tmp_path))], rel) == 0
+    locked = tmp_path / "scotland-shadow-Fri.tar.zst.cms"
+    locked.write_bytes(b"ciphertext")
+    rel.upload(locked)
+    out = tmp_path / "back"
+    assert sr.main(["restore", str(out)], rel) == 0
+    assert not (out / locked.name).exists()
