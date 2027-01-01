@@ -1278,7 +1278,7 @@ function resultsHtml(day) {
   if (q.length >= 2) {
     // Text that names a town whole matches place names by whole words (model.js, findSpots): "York" is the town, not
     // the Yorkshire places. Until the towns file is read, word starts.
-    const found = P.rankSpots(P.findSpots(DATA.spots, q, !!PLACES && P.townNamed(PLACES.places, q)), q), hits = found.slice(0, 8).map(p => P.placeRow(p, day));
+    const found = P.rankSpots(P.findSpots(DATA.spots, q, PLACES ? P.townNamed(PLACES.places, q) : null), q), hits = found.slice(0, 8).map(p => P.placeRow(p, day));
     const placesHead = hits.length === 1 ? 'One place matches' : found.length > hits.length ? `${hits.length} of ${found.length} places that match` : `${hits.length} places match`;
     const placesOut = () => !hits.length ? '' : `<section class="block"><h2>${placesHead}</h2>${riverJump}${foundRows(hits, day)}${NEXT && hits.some(h => !h.restricts && WL_RANK[h.level]) ? '<p class="meta">Each risk is the forecast for sewage pollution, not a safety check.</p>' : ''}</section>`;
     const pc = P.postcodeKeys(q); let points = [];
@@ -1304,7 +1304,15 @@ function resultsHtml(day) {
     out += riversOut;
     const shown = new Set(hits.map(p => p.id));
     let nearOut = points.length ? daysNearHtml(points[0], points[0].name, day) : '';
-    for (const t of points) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${foundRows(P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5), day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
+    // "Near" stops at the reach the days near a town use: Tenby listed a river 58 miles off as near it (1 January 2027).
+    // Past it the nearest place is named with its distance, and no more.
+    const reach = P.FAR_MILES * 1.609344;
+    for (const t of points) {
+      const [first] = P.nearest(DATA.spots, t, day, 1);
+      if (first && first.km > reach) { nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2><p class="meta">No listed river or lake spot is within ${P.FAR_MILES} miles. The nearest is <a href="${link({ id: first.id, day })}">${esc(first.name)}</a>, ${esc(first.said)}.</p></section>`; continue; }
+      const list = P.nearest(DATA.spots.filter(p => !shown.has(p.id)), t, day, 5).filter(p => p.km <= reach);
+      if (list.length) nearOut += `<section class="block"><h2>Near ${esc(t.name)}</h2>${foundRows(list, day)}<p class="meta">Miles in a straight line from ${esc(t.name)}.</p></section>`;
+    }
     // Bathing waters outside the forecast (water/<id>/, water_pages.py): the ones whose name matches, then the nearest
     // to each town or postcode found, within 15 miles. A beach typed here used to find nothing, and a seaside town
     // found only river places miles inland. Plain links under their own heading, with no level and no level's
@@ -1382,8 +1390,10 @@ function widerHtml(q, day) {
   if (!r.results.length) return '';
   const at = r.place && Number.isFinite(r.place.lat) ? r.place : null;
   const name = at ? String(at.name).split(',')[0] : '';
-  const head = !at ? (r.area ? `In ${r.area}` : 'No exact match. Closest:') : r.intent === 'named-near' ? `Nearest to ${name}` : `Near ${name}`;
   const of = type => r.results.filter(x => x.type === type);
+  // The wider search goes out as far as it must to find three places, so its "Near" needs the same check.
+  const far = !!at && of('forecast').length > 0 && of('forecast').every(x => { const s = spotOf(x.id); return s && P.kmBetween(at, s) > P.FAR_MILES * 1.609344; });
+  const head = !at ? (r.area ? `In ${r.area}` : 'No exact match. Closest:') : far ? `Nearest to ${name}, all over ${P.FAR_MILES} miles away` : r.intent === 'named-near' ? `Nearest to ${name}` : `Near ${name}`;
   const spots = of('forecast').map(x => spotOf(x.id)).filter(Boolean).map(s => P.placeRow(s, day, at));
   const official = of('official').map(x => `<li><a href="water/${encodeURIComponent(x.id)}/">${esc(x.name)}</a> <span class="meta">${esc(x.area)}${at ? ` · ${esc(P.milesSaid(P.kmBetween(at, x), P.compass(at, x)))}` : ''}</span></li>`).join('');
   const paged = x => { const c = P.riversNamed(RIVER_LIST, x.name).filter(r => r.name.toLowerCase() === x.name.toLowerCase());
@@ -1397,17 +1407,23 @@ function widerHtml(q, day) {
 }
 // The towns or the postcodes, read the first time one is searched for, then the results drawn again with them. A
 // search that arrives in the address (a link, or Back from a place) needs them as much as one being typed.
+// One read of each kind at a time: every letter typed while the towns file was arriving asked for it again.
+const nearAsked = {};
 async function loadNear(v) {
   const pc = !!P.postcodeKeys(v) || (typeof looksLikePostcode === 'function' && looksLikePostcode(v));
   if (String(v).trim().length < 2) return;
   const rivers = wantRivers();
   if (pc ? POSTCODES : PLACES) return rivers;
-  try {
-    // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
-    const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
-    if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
-    else [PLACES, WATERS, TOWNS] = await Promise.all([loadJson('data/places.json'), waters, TOWNS || loadJson('preview/towns.json').catch(() => null)]);
-  } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
+  const kind = pc ? 'postcode' : 'town';
+  nearAsked[kind] = nearAsked[kind] || (async () => {
+    try {
+      // With either, the bathing waters outside the forecast, read once. That file failing leaves the rest working.
+      const waters = WATERS ? Promise.resolve(WATERS) : loadJson('water/index.json').then(outsideDoc).catch(() => ({ waters: [] }));
+      if (pc) [POSTCODES, WATERS] = await Promise.all([loadJson('data/postcodes.json'), waters]);
+      else [PLACES, WATERS, TOWNS] = await Promise.all([loadJson('data/places.json'), waters, TOWNS || loadJson('preview/towns.json').catch(() => null)]);
+    } catch (e) { PLACES = PLACES || { places: [] }; POSTCODES = POSTCODES || { sectors: {}, districts: {} }; }
+  })();
+  await nearAsked[kind];
   await rivers;
 }
 async function nearWords(v) {
@@ -4036,6 +4052,9 @@ app.addEventListener('focusin', e => { if ((e.target.id !== 'q' && e.target.id !
 // Left empty, the opening comes back. A moment later, so a press on "Places near me" lands on it first.
 app.addEventListener('focusout', e => { if (e.target.id !== 'q') return;
   setTimeout(() => { const q = document.getElementById('q'), main = document.getElementById('main'); if (main && q && !q.value && document.activeElement !== q) { main.classList.remove('searching'); if (homeKept) draw(); } }, 250); });
+// The files a search needs are asked for as the box is tapped, so they are usually here before the second letter and
+// the list is drawn once.
+app.addEventListener('focusin', e => { if (e.target.id === 'q' && DATA) loadNear('town'); });
 app.addEventListener('input', e => { if (e.target.id === 'mq') { nxMapQ = e.target.value; const o = document.getElementById('mq-offers'); if (o) o.innerHTML = nxMapOffers(nxMapQ); return; }
   if (e.target.id === 'q') typed(e.target.value); else if (e.target.id === 'from') planTyping(e.target.value); });
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cmp-choose')) cmpOpen = e.target.open; }, true);

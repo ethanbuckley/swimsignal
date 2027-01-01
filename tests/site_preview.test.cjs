@@ -275,7 +275,12 @@ test('search finds a place by name, river or area, and reads a postcode as its s
   assert.deepEqual(ids('Yorkshire', M.townNamed(places, 'Yorkshire')), ['cr', 'yk']);
   assert.deepEqual(M.findWaters([['Chichester Harbour', 'c', 'England'], ['Chester Beach', 'b', 'England']], 'chester').map(w => w.id), ['b']);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8'),
-    /P\.findSpots\(DATA\.spots, q, !!PLACES && P\.townNamed\(PLACES\.places, q\)\)/);
+    /P\.findSpots\(DATA\.spots, q, PLACES \? P\.townNamed\(PLACES\.places, q\) : null\)/);
+  // Before the towns file is read (null): the same list as after it, where word starts would add only an area's places.
+  assert.deepEqual(ids('York', null), ['yk']);
+  assert.deepEqual(ids('Wharf', null), ['cr']);            // no whole word anywhere: word starts
+  assert.deepEqual(ids('Yorkshire', null), ['cr', 'yk']);
+  assert.deepEqual(M.findSpots([...live, p('ym', 'Yorkmill Pool', '', 'Midlands')], 'York', null).map(x => x.id), ['cr', 'yk', 'ym']);   // a name also starts with it: word starts
   assert.deepEqual(M.postcodeKeys('ls29 9bz'), {district: 'LS29', sector: 'LS29 9'});
   assert.equal(M.postcodeKeys('Ilkley'), null);
 });
