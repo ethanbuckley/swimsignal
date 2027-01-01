@@ -656,9 +656,8 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
 # ------------------------------------------------------------------------------ a spot's share card
 # The picture a link to a spot's page shows in a messaging app or a feed (its og:image), at the size those
 # expect. It carries no forecast level (22 December 2026): an app keeps a preview for days or weeks, and a
-# level on it then reads as today's. It names the place and says where to find the level. A plain level
-# ("No monitored overflow found upstream") is a standing fact, not a day's forecast, so it stays, with when
-# it was checked. Remade with each build.
+# level on it then reads as today's. A plain level ("No monitored overflow found upstream") is a standing
+# fact, not a day's forecast, so it stays. No date either (1 January 2027). Remade with each build.
 SHARE_SIZE = (1200, 630)
 PLAIN = ("no overflows", "no river connection")   # the two plain levels, one colour as on the site
 SHARE_FORECAST = "Five-day sewage spill forecast"
@@ -700,14 +699,15 @@ def danger_words(spot: dict) -> str:
 def draw_spot(name: str, where: str, level: str | None, headline: str, generated_at: str, official: str = "",
               photo=None, credit: tuple[str, ...] = (), danger: str = "", restricts: bool = True, lead: str = "Official"):
     """A spot's share card as a Pillow image (share_art.draw): its photo, its name large, and one line, never a day's
-    level. Official advice or a danger in the water takes a band above the name, and the card then invites nobody in.
-    A plain level keeps its words from levels.js and when it was checked. Raises Overflow if the name does not fit."""
+    level and never a date. Official advice or a danger in the water takes a band above the name, and the card then
+    invites nobody in. A plain level ("No monitored overflow found upstream") says its words from levels.js in place of
+    the forecast line, since there is no spill forecast. Raises Overflow if the name does not fit."""
     from dipcast import share_art
 
     big, kicker = spot_title_words(name, where)
     line = f"{SHARE_FORECAST} for swimmers"
     if level in PLAIN:
-        line = f"{headline} · {issued(generated_at)}"
+        line = headline   # a standing fact, with no date: an app keeps the picture
     warn = None
     if official and restricts:
         warn = ("advice", "Official notice: follow it first" if lead == "Official" else f"{lead}: follow it first", f"{led(official)}.")
@@ -748,7 +748,7 @@ def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generate
                                      official_lead(s)),
                            out / f"{s['id']}.jpg")
             first = "Follow it first" if restricts else "Read the official notice first"
-            says = (f"{a.get('headline')}. {issued(generated_at)}." if a.get("level") in PLAIN
+            says = (f"{a.get('headline')}." if a.get("level") in PLAIN
                     else f"{SHARE_FORECAST}. {SHARE_OPEN}")
             warned = f"{led(o)}. {first}. " if o else f"Danger in the water: {danger} " if danger else ""
             made[s["id"]] = f"{s['name']}: {warned}{says}"

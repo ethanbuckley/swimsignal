@@ -4283,7 +4283,7 @@ def spot_share(spot: dict) -> dict[str, str]:
     elif has_spill_forecast(spot):
         words = "Sewage spill forecast for the next five days. Free to check."
     else:
-        words = "Sewage overflows upstream, and what to know before you go."
+        words = "No spill forecast for this spot. See what to know before you go."
     return {"share_title": f"{spot['name']} · {BRAND}", "share_description": words}
 
 

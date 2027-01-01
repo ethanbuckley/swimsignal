@@ -24,7 +24,7 @@ ICON = HERE / "site" / "icons" / "icon-512.png"
 PHOTOS = HERE.parents[1] / "guides" / "photos"
 TEAL, DEEP, WHITE, SOFT = "#0f5a61", "#04262b", "#ffffff", "#e3eef0"
 RED, AMBER, AMBER_INK = "#a32d2d", "#f2b441", "#231a05"
-VERSION = "1"   # drawn differently: change it, and every cached card is drawn again
+VERSION = "2"   # drawn differently: change it, and every cached card is drawn again
 
 
 @lru_cache(maxsize=32)
@@ -145,10 +145,12 @@ def draw(name: str, kicker: str, line: str, photo: Path | None = None, credit: t
     else:
         raise ValueError(f"{name}: too long for the share card")
 
-    y = H - 22 - 22 * len(credit)
-    for i, c in enumerate(credit):
-        f = face(16, 500)
-        d.text((M, y + 22 * i), clip(d, c, f, width, 1)[0], font=f, fill="#b9cdd0")
+    # The credit is never cut: a long original's address moves to its own line.
+    f = face(16, 500)
+    small = [x for c in credit for x in wrap(d, c, f, width)]
+    y = H - 22 - 22 * len(small)
+    for i, c in enumerate(small):
+        d.text((M, y + 22 * i), c, font=f, fill="#b9cdd0")
     y -= 24
     say_f = face(34, 600)
     y -= 42
