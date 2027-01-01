@@ -493,7 +493,11 @@ def overflows_tile(site: dict, at: tuple[float, float] | None = None) -> str:
     wider = coastal_spills.wider_line(s)   # listed for this beach, further off: its own line, never in the count
     apart = _say(wider) if wider else ""
     if not s.get("overflows"):
-        face = (_words("None nearby" if wider else "None on our map")
+        # "None nearby" stood above "2 of them reported a spill" for the ones further off (iPhone check, 1 Jan 2027).
+        # Where one of those has spilled, and not only from a monitor that looks stuck, the large words say so.
+        w = s.get("listed_wider") or {}
+        off = w.get("spilled", 0) - w.get("long", 0) > 0
+        face = (_words("Spill further off" if off else "None nearby" if wider else "None on our map")
                 + _say("No monitored overflow near or upstream of the sampling point. Other sources can still pollute the water.") + apart)
         return tile("overflows", "Sewage overflows", face,
                     [f"<p>{coastal_spills.line(site)}.</p>", coastal_spills.listed_note(s), coastal_spills.NOTE])

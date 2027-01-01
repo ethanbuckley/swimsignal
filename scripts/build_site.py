@@ -4183,6 +4183,18 @@ def write_warmup(site: Path, results: list[dict], token: str | None = None, root
         return []
 
 
+# The number on the Saved tab of a page's own bar, as the app's bar shows it (preview/app.js, savedCount): the saved places
+# and the saved beaches kept in this browser. Nothing is sent. Drawn again after a press, for a beach page's Save button.
+SAVED_COUNT = (
+    "<script>(() => { const a = document.querySelector('.phone-nav a[aria-label^=\"Saved\"]'); if (!a) return;"
+    " const list = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };"
+    " const show = () => { const n = new Set(list('dipcast.saved')).size + list('swimsignal.waters').length; let s = a.querySelector('.n');"
+    " if (!s) { s = document.createElement('span'); s.className = 'n'; s.setAttribute('aria-hidden', 'true'); a.appendChild(s); }"
+    " s.textContent = n; s.hidden = !n; a.setAttribute('aria-label', n ? `Saved: ${n} place${n === 1 ? '' : 's'}` : 'Saved places'); };"
+    " addEventListener('storage', show); document.addEventListener('click', () => setTimeout(show, 0)); show(); })();</script>"
+)
+
+
 def phone_nav(r: str = "", current: str = "") -> str:
     """The phone's bar at the foot of a page: Home, Discover while its switch is on, Plan, Map and Saved, as the site's
     own pages have them (preview/app.js, NX_NAV). About is in the header (site_header)."""
@@ -4217,7 +4229,7 @@ def header_current(header: str, r: str = "") -> str:
     return href if not href or href.endswith("/") or "." in href.rsplit("/", 1)[-1] else href + ".html"
 
 
-def with_phone_nav(page: str, r: str = "") -> str:
+def with_phone_nav(page: str, r: str = "", count: bool = True) -> str:
     """The page with the one header (site_header, in place of the header the page wrote, keeping the link it marked
     as current) and the phone's bar just before </body>. A page that asks for its sections to fold on a phone
     (SECTIONS_MARK on its <main>) gets the script that does it, after the bar."""
@@ -4226,7 +4238,7 @@ def with_phone_nav(page: str, r: str = "") -> str:
     if m:
         page = page[:m.start()] + site_header(r, current) + page[m.end():]
     folds = f'<script id="sections">{SECTIONS_JS.read_text()}</script>' if SECTIONS_MARK in page else ""
-    return page.replace("</body>", phone_nav(r, current) + folds + "</body>", 1)
+    return page.replace("</body>", phone_nav(r, current) + (SAVED_COUNT if count else "") + folds + "</body>", 1)
 
 
 def with_share_meta(page: str, path: str, root: str) -> str:
@@ -7759,7 +7771,7 @@ def write_sign(site: Path, spot: dict, root: str, token: str | None = None) -> N
     """A spot's sign, spot/<id>/sign/index.html, and its QR code as a file, spot/<id>/qr.svg."""
     from dipcast.signs import page_url, qr_file, sign_page
     (site / "spot" / spot["id"] / "sign").mkdir(parents=True, exist_ok=True)
-    (site / "spot" / spot["id"] / "sign" / "index.html").write_text(with_counter(with_phone_nav(sign_page(spot, root, MARK)), token))
+    (site / "spot" / spot["id"] / "sign" / "index.html").write_text(with_counter(with_phone_nav(sign_page(spot, root, MARK), count=False), token))
     (site / "spot" / spot["id"] / "qr.svg").write_text(qr_file(page_url(root, spot["id"])))
 
 

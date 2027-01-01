@@ -115,6 +115,8 @@ const storeLists = () => { try { localStorage.setItem(LISTS_KEY, listsText(LISTS
   for (const id of old) if (typeof id === 'string') LISTS = addToList(LISTS, LISTS.current, id);
   if (storeLists()) try { localStorage.removeItem(OLD_KEY); } catch (e) { /* tried again next visit */ } })();
 const savedIds = () => allSaved(LISTS), knownSaved = () => savedIds().filter(id => DATA && spotOf(id));
+// The number on the Saved tab: the saved places and the saved beaches, as the Saved page shows both.
+const savedCount = () => knownSaved().length + savedWaters().length;
 // Change the lists. Returns false when the browser would not keep them. The alert service is told a second later.
 let syncTimer = null;
 const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(() => { if (DATA && DATA.push) window.PVAlerts.sync(DATA.push, knownSaved()).catch(() => {}); }, 1000); };
@@ -187,7 +189,7 @@ const bar = (onPlace = false) => NEXT ? nxBar() : `<header class="bar"><a class=
   <nav aria-label="Site">${onPlace ? `<a class="hbtn" href="${link({ day: route.day })}#find" aria-label="Find another place">${IC.search}<span class="wide-only">Find a place</span></a>` : ''}
   ${NAV.slice(1).map(([v, , , long]) => `<a class="hlink wide-only" href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''}>${esc(long)}</a>`).join('')}
   ${SITE_ABOUT.map(([h, t]) => `<a class="hlink wide-only" href="${h}">${esc(t)}</a>`).join('')}${PREVIEW ? `<a class="hlink wide-only" href="${classic()}">Current site</a>` : ''}</nav></header>`;
-const tabbar = () => { if (NEXT) return nxTabbar(); const n = knownSaved().length;
+const tabbar = () => { if (NEXT) return nxTabbar(); const n = savedCount();
   return `<nav class="tabbar" aria-label="Main">${NAV.map(([v, name, ic, long]) => `<a href="${navHref(v)}"${navOn(v) ? ' aria-current="page"' : ''} aria-label="${esc(v === 'saved' && n ? `Saved places: ${n}` : long)}">${IC[ic]}<span>${esc(name)}</span>${v === 'saved' && n ? `<span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}`
     + `<a href="about.html">${ABOUT_IC}<span>About</span></a></nav>`; };
 const photoOf = id => HERO[id] || null;
@@ -326,7 +328,7 @@ const nxHref = v => v === 'discover' ? 'discover/' : v === 'plan' ? planTab() : 
 const nxBar = () => `<header class="bar nx-bar"><a class="brand" href="${link({})}">${MARK}SwimSignal</a>
   <nav class="nx-top" aria-label="Main">${NX_NAV.map(([v, name]) => `<a href="${nxHref(v)}"${nxOn(v) ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
   <a class="nx-about" href="about.html">About</a></header>`;
-const nxTabbar = () => { const n = knownSaved().length;
+const nxTabbar = () => { const n = savedCount();
   return `<nav class="tabbar nx-tabs" aria-label="Main">${NX_NAV.map(([v, name, ic]) => `<a href="${nxHref(v)}"${nxOn(v) ? ' aria-current="page"' : ''}${v === 'saved' && n ? ` aria-label="Saved: ${n} place${n === 1 ? '' : 's'}"` : ''}>`
     + `<span class="nx-ic">${NX_IC[ic] || IC[ic]}</span><span>${name}</span>${v === 'saved' && n ? ` <span class="n" aria-hidden="true">${n}</span>` : ''}</a>`).join('')}</nav>`; };
 // A photo's address at each size held of it (scripts/photo_sizes.py): a row's small picture takes the small one, a wide one
@@ -1036,7 +1038,7 @@ function nxSaved() {
       ${mine.length ? `${sum && sum.state !== 'none' ? `<p class="nx-since nx-sum ${sum.state}">${esc(sum.text)}</p>` : ''}
         <div class="nx-board"><div class="nx-boardhead"><span class="meta">Sewage pollution risk</span>${nxDayHead()}</div>
         <ul class="nx-scards">${mine.map(card).join('')}</ul></div>
-        <p class="meta nx-issued">${S.n ? `${S.low} of ${S.n} forecast places at low risk ${esc(dayWord(day))}` : 'No daily level at these places'}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
+        <p class="meta nx-issued">${S.n === 1 ? `Your one forecast place is ${S.low ? '' : 'not '}at low risk ${esc(dayWord(day))}` : S.n ? `${S.low} of ${S.n} forecast places at low risk ${esc(dayWord(day))}` : 'No daily level at these places'}. ${nxIssued()}. A forecast, not a water test.${S.gone ? ` ${S.gone === 1 ? 'One saved place is' : `${S.gone} saved places are`} no longer in the forecast.` : ''}</p>
         <p id="list-said" class="meta" role="status"></p>`
       : savedWaters().length ? '' : nxEmpty(day, many, cur)}
       ${savedWatersHtml(day)}
@@ -1742,7 +1744,9 @@ function listOpen() {
   const box = document.getElementById('list-link'), said = document.getElementById('list-link-said'); if (!box) return;
   const got = pastedList(box.value, location.origin);
   if (got.why) { said.textContent = OPEN_WHY[got.why]; box.focus(); return; }
+  box.blur();   // puts an iPhone's keyboard away first, so the page is not scrolled back under it
   listForm = null; history.pushState(null, '', link({ view: 'saved', day: route.day }) + got.hash); draw({ focus: true });
+  window.scrollTo(0, 0);   // the form is low on Saved; the list opens at its top, where Add to my lists is
 }
 // Compare your places: up to three saved places side by side, a column each. The five days first, the day shown
 // shaded; then the water today, and what each level rests on and leaves out. The rules and the words are the live
