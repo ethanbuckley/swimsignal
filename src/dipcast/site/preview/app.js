@@ -3383,13 +3383,36 @@ function pnGlance(s, day, a) {
 }
 // The answer in two parts, so the five days can stand between them on a phone: the level and its date, then the reason
 // and what to do.
+// One layout for every level (1 January 2027): a line naming what the level comes from, then the level alone, at one
+// size on every page. Only the words and the colour change. A level set by a rating or a sample is never called a
+// forecast. Places with no level use the same two lines.
+const CAT_SEWAGE = 'Sewage pollution forecast';
+const CAT_BY = { record: 'Environment Agency rating: poor', sample: 'From a recent water sample', algae: 'From the last algae check', water: 'E. coli estimate' };
+const NOT_BY = { record: 'Set by past samples, not a test of today\u2019s water.', sample: 'One earlier sample, not a test of today\u2019s water.', algae: 'From an earlier check, not a test of today\u2019s water.' };
+function pnHead(s, a) {
+  const two = (cat, word) => `<span class="lv-cat">${esc(cat)}</span> <span class="lv-word">${esc(word)}</span>`;
+  if (rank(a.level) >= 0) {
+    if (CAT_BY[a.by]) return two(CAT_BY[a.by], `${capFirst(a.level)} risk`);
+    if (a.by === 'spill' || rank(a.level) === 0) return two(CAT_SEWAGE, `${capFirst(a.level)} risk`);
+    // A place with no daily forecast: the model's own words give the source.
+    return headHtml(a.head);
+  }
+  return two(CAT_SEWAGE, a.head);
+}
+// Beside the five days, where the day is picked: a warning at the top of the page is off a phone's screen by then.
+function pnStill(s) {
+  const o = P.official(s), d = Array.isArray(s.danger_note) && s.danger_note.length;
+  if (!o && !d) return '';
+  const said = `<b>${esc(o ? o.title : 'Danger in the water')}.</b>`;
+  return `<p class="pn-still">${said} Picking another day does not change this. <a href="#official-h" data-do="jump" data-to="official-h">Read the warning</a></p>`;
+}
 function pnLevel(s, day) {
   const a = P.answer(s, day, DATA, now());
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
-    <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
+    <p class="pn-when" id="when">${NOT_BY[a.by] ? `<b>${esc(a.dateLabel)}</b>` : `<b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}`}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${setBy(a) ? `<span class="lv-word">${esc(a.head)}</span>${setBy(a)}` : headHtml(a.head)}</h2>
-    ${s.error ? '' : `<p class="pn-limit">A forecast, not a water test.${a.level === 'low' ? ' Low does not mean no risk.' : ''}</p>`}${pnGlance(s, day, a)}</section>`;
+    <h2 class="level ${a.cls}" id="answer-h">${pnHead(s, a)}</h2>
+    ${s.error ? '' : `<p class="pn-limit">${NOT_BY[a.by] || (rank(a.level) < 0 ? 'Not a water test.' : 'A forecast, not a water test.')}${a.level === 'low' ? ' Low does not mean no risk: other pollution and hazards can still be there.' : ''}</p>`}${pnGlance(s, day, a)}</section>`;
 }
 function pnAnswer(s, day) {
   const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
@@ -3429,13 +3452,17 @@ function pnDays(s, day) {
   const cols = m ? m.cols : dates().map(d => ({ date: d, name: P.headDay(d) === 'today' ? 'Today' : P.tabName(d), dom: new Date(d + 'T12:00:00').getDate(), air: F ? F.airOf(s, d) : { said: 'no figure', wind: null }, rain: null, water: null, river: null, level: null, cls: '', short: '', said: `${capFirst(P.longDate(d))}: no forecast` }));
   if (!cols.length || (none && !F)) return { html: '', read: '' };
   const bare = !!s.unlisted, river = !!m && m.hasRiver && !bare, water = !none && !bare, at = Math.max(0, cols.findIndex(c => c.date === day)), top = Math.max(20, ...cols.map(c => (c.rain && c.rain.v) || 0));
+  // A row that would be "no figure" for every day after today is left out: today's figure is in the boxes above.
+  const later = cols.filter(c => c.date !== today()), wet = water && later.some(c => c.water.v !== null), flows = river && later.some(c => c.river && c.river.kind !== 'none');
+  // What set each day's level, so that a level from a rating is not labelled as a forecast.
+  const bys = none || bare ? [] : cols.map(c => P.answer(s, c.date, DATA, now()).by), rated = bys.length > 0 && bys.every(b => b === 'record');
   const col = c => `<a class="w-col" href="${link({ id: s.id, day: c.date })}" data-day="${c.date}"${c.date === day ? ' aria-current="date"' : ''} aria-label="${esc((none ? `${c.said}. ${c.air.why || ''}` : bare ? c.said : F.readOf(c, m)).replace(/^\S+ \d+ \S+(?=[.:])/, daySaid(c.date)))}">${bare ? '' : `<span class="w-air"><span class="w-tmp${c.air.said === 'no figure' ? ' no' : ''}">${esc(c.air.said)}</span>${c.air.wind !== null ? `<small>${esc(c.air.wind)} mph</small>` : ''}</span>`}
       ${water ? `<span class="w-rain${c.rain.v === null ? ' no' : ''}"><small>${esc(c.rain.said)}</small><i style="--r:${c.rain.v === null ? 0 : (c.rain.v / top).toFixed(2)}"></i></span>` : ''}
       <span class="w-date">${esc(c.name)} <b>${esc(c.dom)}</b></span>
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
-      ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
-  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
-    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, <i>estimate</i><s>est.</s></span>' : ''}${river ? '<span>River level</span>' : ''}</div>
+      ${wet ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${flows ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
+  const html = `<section class="fivedays w-days${flows ? ' has-river' : ''}${wet || !water ? '' : ' no-wt'}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>${pnStill(s)}${rated ? '<p class="pn-rated">These days show the Environment Agency\u2019s rating, not a daily forecast.</p>' : ''}
+    <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>${bys.some(b => CAT_BY[b]) ? 'Pollution risk' : 'Sewage pollution risk, predicted'}</span>${wet ? '<span>Water, <i>estimate</i><s>est.</s></span>' : ''}${flows ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };
   // The section's own parts (fivedays.js): the day's figures as sentences, one to a row, what each row is, and how current each input is.
@@ -3503,7 +3530,7 @@ function pnPlaceHtml(s) {
   // large as a photo: they read as a view of the place (Ethan, on Clifton Ings in York, which is flat). A point picked
   // on the map, or a list of photos that did not load, gets no line: nobody knows that there is no photo.
   const fig = hero ? `<img ${photoSrc(hero, PHOTO_SIZES['w-fig'])} width="${hero.w}" height="${hero.h}" alt="${esc(String(hero.caption || s.name).replace(/[.\s]+$/, ''))}." decoding="async" fetchpriority="high">` : '';
-  const mark = s.error ? 'No forecast' : 'Predicted';
+  const mark = s.error ? 'No forecast' : NOT_BY[P.answer(s, day, DATA, now()).by] ? 'Level' : 'Predicted';
   // The nearest things drawn, where there are two or more: a tile the list has a row for is then a sheet that row opens.
   const around = pt ? '' : aroundHtml(s), arTile = (html, k, said) => around.includes(`data-to="${k}"`) ? nxSheetOf(html, k) : foldSec(html, k, said);
   return `${nxBar()}<main id="main" class="place pn-place${hero ? ' has-photo' : ' has-illus'}${s.error ? ' no-cast' : ''}">
