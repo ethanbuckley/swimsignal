@@ -20,11 +20,10 @@ def test_every_listed_photo_has_its_file_credit_and_licence(tmp_path):
 
 
 def test_the_photo_follows_the_advice_and_carries_its_credit():
-    html = page()
     other = page({**SITE, "id": "ukk3105-31000", "name": "Porthminster"})
     assert 'src="water-photos/ukk3105-31000.webp"' in other and "Chris Morgan" in other and "CC BY-SA 2.0" in other
     assert other.index('class="official"') < other.index('class="wt-photo"')   # the advice comes first
-    assert 'class="wt-photo"' not in html   # a water not on the list has none
+    assert 'class="wt-photo"' not in page({**SITE, "id": "ukk0000-00000"})   # a water not on the list has none
 
 
 def test_no_photo_where_the_rating_is_poor_or_the_risk_is_raised():
