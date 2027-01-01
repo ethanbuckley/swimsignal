@@ -1379,17 +1379,22 @@ function briefNote(s, data, nowMs) {
   return { id: s.id, day: today(), at: nowMs, forecast: String(data.generated_at),
     days: daily(s) ? dayRows(s).map(r => ({ date: r.date, level: r.level || null })) : [],
     plain: daily(s) ? null : level(s), discharging: known ? k : null,
-    river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40) } : null,
+    river: rs && !rs.stale && !isNil(rs.level_m) && rs.station ? { m: Number(rs.level_m), station: String(rs.station).slice(0, 80), at: String(rs.observed_at || '').slice(0, 40), ...usualRange(rs) } : null,
     water: wt && !wt.ahead && !wt.dated ? parseFloat(String(wt.value).replace(/^About /, '')) : null,
     measured: wt && /^Measured/.test(wt.note) ? { c: s.water_temp.temp_c, at: Date.parse(s.water_temp.observed_at), where: String(s.water_temp.where || '').slice(0, 80) } : null,
     wx: noteWeather(s, data),
     rating: cl && cl.class ? `${String(cl.class).toLowerCase()} ${cl.year}` : null, official: o ? o.slice(0, 300) : null };
 }
+// The gauge's usual low and high level, where it has both: what "a big rise" is measured against (returning.js).
+function usualRange(rs) {
+  const lo = rs.typical_low_m, hi = rs.typical_high_m;
+  return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? { low: lo, high: hi } : {};
+}
 // Each forecast day's weather, for a note: the warmest air, the wind, and two days' rain where none of it is missing.
 function noteWeather(s, data) {
   const wx = ((s.weather || {}).days) || [], fc = s.days || [], n = v => (Number.isFinite(v) ? v : null);
   return dates(data).filter(d => d >= today()).slice(0, 5).map(d => { const x = wx.find(w => w.date === d) || {}, f = fc.find(y => y.date === d) || {};
-    return { date: d, air: n(x.tmax), wind: n(x.wind_kmh), rain: f.rain_missing_share > 0 ? null : n(f.rain_48h_mm) }; });
+    return { date: d, air: n(x.tmax), wind: n(x.wind_kmh), rain: f.rain_missing_share > 0 ? null : n(f.rain_48h_mm), ...(n(x.rain_mm) === null ? {} : { mm: x.rain_mm }) }; });
 }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 function briefNoteOK(x) {
