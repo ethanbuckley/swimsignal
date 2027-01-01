@@ -46,7 +46,7 @@ def test_a_photo_is_held_credited_and_copied_beside_its_page(tmp_path):
     assert with_photo
     for x in with_photo:
         p = x["photo"]
-        assert (venue_pages.PHOTOS / p["file"]).is_file() and p["credit"] and p["licence"].startswith("CC ")
+        assert (venue_pages.PHOTOS / p["file"]).is_file() and p["credit"] and (p["licence"].startswith("CC ") or p["licence"] == "CC0")   # CC0: Creative Commons public domain
         assert p["source"].startswith("https://commons.wikimedia.org/") and p["licence_url"].startswith("https://creativecommons.org/")
         assert p["licence_url"] in venue_pages.figure(x)
     v = next(x for x in VENUES if x.get("photo"))
