@@ -3376,13 +3376,24 @@ function pnGlance(s, day, a) {
 }
 // The answer in two parts, so the five days can stand between them on a phone: the level and its date, then the reason
 // and what to do.
+// A level the spill forecast set names what it is a forecast of first, as part of the same heading (1 January 2027): a
+// large "Low risk" alone read as a verdict on the water. Any other head is drawn as the model words it.
+const pnHead = head => { const m = /^(.+ risk) from sewage spills$/.exec(String(head || ''));
+  return m ? `<span class="lv-cat">Sewage pollution forecast</span> <span class="lv-word">${esc(m[1])}</span>` : headHtml(head); };
+// Beside the five days, where the day is picked: a warning at the top of the page is off a phone's screen by then.
+function pnStill(s) {
+  const o = P.official(s), d = Array.isArray(s.danger_note) && s.danger_note.length;
+  if (!o && !d) return '';
+  const said = o ? `<b>${esc(o.label)}:</b> ${esc(o.brief)}.` : '<b>Danger in the water here.</b>';
+  return `<p class="pn-still">${said} Picking another day does not change this. <a href="#official-h" data-do="jump" data-to="official-h">Read the warning</a></p>`;
+}
 function pnLevel(s, day) {
   const a = P.answer(s, day, DATA, now());
   return `<section class="answer w-level${WL_RANK[a.level] ? '' : ' words'}" aria-labelledby="answer-h">
     <p class="pn-when" id="when"><b>Forecast for ${esc(a.dateLabel.replace(/^Today/, 'today'))}</b><span class="sep"> · </span>${esc(P.issuedWords(DATA, now()).text)}${a.everyDay && !s.error && WL_RANK[a.level] ? ' · The level here is the same every day.' : ''}</p>
     ${a.lead ? `<p class="lead">${esc(a.lead)}</p>` : ''}
-    <h2 class="level ${a.cls}" id="answer-h">${setBy(a) ? `<span class="lv-word">${esc(a.head)}</span>${setBy(a)}` : headHtml(a.head)}</h2>
-    ${s.error ? '' : `<p class="pn-limit">A forecast, not a water test.${a.level === 'low' ? ' Low does not mean no risk.' : ''}</p>`}${pnGlance(s, day, a)}</section>`;
+    <h2 class="level ${a.cls}" id="answer-h">${setBy(a) ? `<span class="lv-word">${esc(a.head)}</span>${setBy(a)}` : pnHead(a.head)}</h2>
+    ${s.error ? '' : `<p class="pn-limit">A forecast, not a water test.${a.level === 'low' ? ' Low does not mean no risk: other pollution and hazards can still be there.' : ''}</p>`}${pnGlance(s, day, a)}</section>`;
 }
 function pnAnswer(s, day) {
   const a = P.answer(s, day, DATA, now()), steps = P.nextSteps(s, day, DATA.spots, miles), raised = rank(a.level) >= 1 || !!P.official(s);
@@ -3427,7 +3438,7 @@ function pnDays(s, day) {
       <span class="w-date">${esc(c.name)} <b>${esc(c.dom)}</b></span>
       ${none ? '<span class="w-depth none"></span>' : `<span class="w-depth wl-lv ${c.cls || 'none'} r${WL_RANK[c.level] || 0}"><i><b>${esc(c.short || (m.daily ? 'No forecast' : 'No daily level'))}</b></i></span>`}
       ${water ? `<span class="w-wt${c.water.v === null ? ' no' : ''}">${c.water.v === null ? 'no figure' : esc(c.water.said)}</span>` : ''}${river ? `<span class="w-rv${c.river && c.river.kind !== 'none' ? '' : ' no'}">${esc(c.river ? capFirst(c.river.said) : 'no figure')}</span>` : ''}</a>`;
-  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>
+  const html = `<section class="fivedays w-days${river ? ' has-river' : ''}${none ? ' no-cast' : ''}${bare ? ' bare' : ''}${isAdvised(s) ? ' is-apart' : ''}" id="fivedays" aria-labelledby="fivedays-h" style="--n:${cols.length};--at:${at}"><h2 id="fivedays-h" class="sr">The next five days</h2>${pnStill(s)}
     <div class="w-rows" aria-hidden="true">${bare ? '' : '<span>Air, wind</span>'}${water ? '<span>Rain, 2 days to midday</span>' : ''}<span></span><span>Sewage pollution risk, predicted</span>${water ? '<span>Water, <i>estimate</i><s>est.</s></span>' : ''}${river ? '<span>River level</span>' : ''}</div>
     <div class="w-cols"><span class="w-shaft" aria-hidden="true"></span>${cols.map(col).join('')}${none ? '<p class="w-nocast"><b>No pollution forecast here</b><span>The weather above is forecast. The water is not.</span></p>' : ''}</div></section>`;
   if (!m || bare) return { html, read: '' };

@@ -11451,3 +11451,18 @@ A river or lake page ran to about 10 phone screens. Nothing is removed.
   level." (5 to 14). The score stays in Behind the level, which says it is not a probability. "1 of 100" read as a 1%
   chance.
 - Beach pages are not changed.
+
+## A level names its forecast, and a warning stays beside the days (1 January 2027, draft)
+
+An outside review of the simpler pages said a large green "Low risk" and five green days can read as "the water is fine".
+Three changes on a river or lake page:
+
+- A level set by the spill forecast reads "Sewage pollution forecast" above "Low risk", in one heading. A level set by a
+  rating, a sample or official advice keeps its own words.
+- A low day in the five days is a thin green line and the word. Moderate, high and very high keep their filled blocks,
+  so they are the only blocks. This reverses the filled low days of the Waterline design.
+- A place with official advice or a danger in the water has one line above the five days that says picking another day
+  does not change it, with a link to the warning.
+
+The line under a low level is longer: "Low does not mean no risk: other pollution and hazards can still be there."
+Not changed: Home, Plan, the map and beach pages. Their low marks are still green.
