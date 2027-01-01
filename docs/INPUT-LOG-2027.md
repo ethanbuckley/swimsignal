@@ -36,5 +36,7 @@ A row is added only when its values change. The rows in force for a forecast are
 
 ## Size and cost
 
-No request, no page and no change to any forecast. A test with made-up rain for 339 cells added about 70 KB for each
-new weather fetch, so about 25 MB a month at most. Nothing more is written once the two sets pass 300 MB.
+No request, no page and no change to any forecast. In a dry run of the 126 spots with made-up rain, holding and
+writing took about 1 second, and writing onto a 31 MB month file took 0.8 seconds. A new weather fetch in which every
+value changed added 117 KB. At 12 such fetches a day that is about 40 MB a month, an upper bound because past days
+rarely change. Nothing more is written once the two sets pass 300 MB, and the build then warns.

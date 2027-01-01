@@ -360,12 +360,13 @@ jobs:
           for f in state/engine-*.parquet state/engine_report.json; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
-          # The model inputs behind the logged forecasts, two files a month (src/dipcast/input_log.py): every month's.
-          for f in state/inputs-*.parquet; do
-            if [ -f "$f" ]; then files+=("$f"); fi
-          done
           # What the sources changed, a file a month (src/dipcast/change_log.py): every month's, for the same reason.
           for f in state/changes-*.parquet; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          # The model inputs behind the logged forecasts, two files a month (src/dipcast/input_log.py): every month's.
+          # Last, because the publish stops at the first file that fails: a fault here then holds nothing else back.
+          for f in state/inputs-*.parquet; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the
