@@ -66,3 +66,15 @@ test('a press is made again once, a Save goes its own way, and typing waits for 
   assert.equal(ctx.take(), ''); assert.equal(saved.length, 1);
   assert.match(js, /function typed\(v\) \{\n {2}if \(!DATA\) return;/);
 });
+
+test('a link to another day does not show today while the scripts load', () => {
+  const code = /window\.PVEarly = [\s\S]*?\(document\);/.exec(html)[0];
+  const run = (search, built) => { const root = new Set();
+    const app = { addEventListener() {}, querySelector: q => q === 'a.w-col' ? built : q.includes(`data-day="${built}"`) };
+    vm.runInNewContext(code, { window: {}, location: { search }, setTimeout() {}, document: { getElementById: () => app, documentElement: { classList: { add: c => root.add(c), remove: c => root.delete(c) } } } });
+    return root.has('pv-opening'); };
+  assert.equal(run('?day=2027-01-03', '2027-01-01'), true);
+  assert.equal(run('?day=2027-01-01', '2027-01-01'), false);
+  assert.equal(run('', '2027-01-01'), false);
+  assert.equal(run('?day=2027-01-03', null), false, 'Home and the other shells have no day columns');
+});

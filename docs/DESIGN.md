@@ -9618,6 +9618,13 @@ a screen reader, a real phone, a day with no kept issue in the window on the liv
   the box stays hidden when no line is left. It had said "Today's risk is not forecast. The earlier forecast said nothing
   for today." at 33 places. On a later day the water figure on the first screen reads "Today only", not "No figure".
 
+## While a built page waits for its scripts (1 January 2027, fixes)
+
+- A link to another day (`?day=`) on a place's page shows "Opening…" until the scripts draw that day. It had shown
+  today's level for about three seconds on a slow phone. After 15 s without them the built page is shown.
+- `plan/` and `saved/` are headed "Plan a swim" and "Saved places" while loading, not Home's question.
+- The built pages carry the Discover switch, so the bar does not go from four tabs to five as the page loads.
+
 ## Community notebook (20 December 2026)
 
 **New.** `notebook/<group>/`: one river group's published results as a timeline, by sampling day, newest first and
