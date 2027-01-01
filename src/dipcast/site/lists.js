@@ -153,7 +153,9 @@ function pastedList(text, origin) {
   try { u = new URL(t); } catch (e) { return { why: 'notlink' }; }
   try { here = new URL(origin); } catch (e) { here = null; }
   if (!/^https?:$/.test(u.protocol) || !(SITE_HOSTS.includes(u.host) || (here && u.host === here.host))) return { why: 'site' };
-  const sh = /\/saved(\/(index\.html)?)?$/.test(u.pathname) ? readShared(u.hash) : null;
+  // Share this list copies the app's own address, ?view=saved, and older links end /saved/ (1 January 2027).
+  const saved = /\/saved(\/(index\.html)?)?$/.test(u.pathname) || u.searchParams.get('view') === 'saved';
+  const sh = saved ? readShared(u.hash) : null;
   return sh && sh.spots.length ? { hash: u.hash } : { why: 'notlist' };
 }
 // A list as a sites view (sites.html, sites.js): one printable page with each spot's five days, for a
