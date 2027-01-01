@@ -423,3 +423,14 @@ def test_a_feed_that_stopped_mid_spill_is_not_said_to_have_stopped():
     assert "1 of them may not have stopped, because the feed has." in h
     assert "stopped since, by the companies" not in h
     assert "so it may still be." in rp.overflow_said(old, NOW)[1]
+
+
+def test_a_link_near_the_top_goes_to_the_places_and_only_where_there_are_some():
+    s = stem(length_km=122.0, into="River Ouse", end_kind="meets")
+    html = rp.page(s, [], [], _tap_places(), [], NOW, set())
+    top = html[:html.index('<div class="wt-grid">')]
+    assert f"{len(_tap_places())} swim places on this river" in top and f'href="river/{s.slug}/#places"' in top
+    assert 'id="places"' in html
+    one = rp.page(s, [], [], _tap_places()[:1], [], NOW, set())
+    assert "1 swim place on this river" in one
+    assert "on this river <span" not in rp.page(s, [], [], [], [], NOW, set())
