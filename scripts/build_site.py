@@ -3972,6 +3972,13 @@ FIRST_PHOTO = re.compile(r'(?:<figure class="(?:w-fig|hero)"><img|<img class="w-
                          r'(?: srcset="([^"<>]+)" sizes="([^"<>]+)")?')
 
 
+# The opening is also the page that ?view=plan, map and saved arrive at, hiding it (PVEarly, preview/index.html): there
+# its photos are not asked for (31 December 2026). A static link cannot read the address, so a line of script adds it,
+# and on those views hides the built opening before its body is read, so its lazy pictures are never laid out.
+HOME_ONLY = ('<script>if (/[?&]view=(plan|map|saved)\\b/.test(location.search)) document.documentElement.classList.add(\'pv-opening\'); '
+             "else document.head.insertAdjacentHTML('beforeend', '{}');</script>")
+
+
 def with_first_picture(page: str, home: bool = False) -> str:
     """A redesign page whose head asks for its first large picture before anything else it loads: the first place's
     photo on the opening (home), or the photo a built place page opens with. Unchanged where there is neither."""
@@ -3981,6 +3988,8 @@ def with_first_picture(page: str, home: bool = False) -> str:
     src, srcset, sizes = first.groups()
     ask = (f'<link rel="preload" href="{src}" as="image"' + (f' imagesrcset="{srcset}" imagesizes="{sizes}"' if srcset else "")
            + ' fetchpriority="high">')
+    if home:
+        ask = HOME_ONLY.format(ask)
     if len(PREVIEW_CSS_LINK.findall(page)) != 1:
         raise ValueError("preview/index.html should link preview/preview.css once, before which its picture is asked for")
     return PREVIEW_CSS_LINK.sub(lambda m: ask + "\n" + m.group(0), page, count=1)
@@ -7464,6 +7473,9 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
         announce(f"Waves and wind by the hour {sea_hours['state']}: {sea_hours.get('note') or 'not on beach pages'}")
     n = coast_hours.write_weather(site / coast_hours.WEATHER_FOLDER)
     log.info("beach weather: %d files", n)
+    # A real photo at the top of a few much-visited beach pages (water_photos.py).
+    from dipcast import water_photos
+    log.info("water photos: %d", water_photos.place(site))
     # The satellite picture under that section's arrows (beach_pictures.py); none held: the section without it.
     from dipcast import beach_pictures
     if coast_hours.on():
@@ -7524,6 +7536,8 @@ def write_water_pages(site: Path, directories: dict, token: str | None = None, r
             continue
         (site / water_pages.FOLDER / v["id"]).mkdir(parents=True, exist_ok=True)
         (site / water_pages.FOLDER / v["id"] / "index.html").write_text(with_counter(with_phone_nav(html), token))
+        if v.get("photo"):
+            shutil.copy(venue_pages.PHOTOS / v["photo"]["file"], site / water_pages.FOLDER / v["id"] / "photo.jpg")
         kept.append(v)
     if failed:
         announce(f"{len(failed)} bathing-water pages not written: {'; '.join(failed[:5])}")

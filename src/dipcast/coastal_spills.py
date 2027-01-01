@@ -29,6 +29,10 @@ RIVER_MAX_KM = 30.0
 WINDOW_H = 48
 LISTED = 3      # the water's own page names this many of the overflows that spilled, nearest first
 LISTED_MAX_KM = 40.0    # straight line; a return naming an overflow further off than this is not believed
+# A monitor reading "running" for longer than this may be stuck: 260 of 785,284 spills in the Environment Agency's
+# 2024 and 2025 records lasted longer (0.03%; docs/DESIGN.md, "A monitor that has read as spilling for weeks").
+# It is still counted and named, with that said, and left out of the line under a page's opening.
+LONG_D = 30
 C2_DOC = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/COASTAL-C2-SPILLS-STATEMENT-2026-12.md"
 C3_DOC = "https://github.com/ethanbuckley/swimsignal/blob/main/docs/COASTAL-C3-CURRENTS-STATEMENT-2026-12.md"
 
@@ -151,6 +155,9 @@ def summarise(ov: pd.DataFrame, now: pd.Timestamp, point: tuple[float, float] | 
     ids = ov.loc[spilled, "site_id"].astype(str).tolist() if "site_id" in ov else []
     out = {"overflows": int(len(ov)), "reporting": int((live | spilled).sum()), "spilled": int(spilled.sum()),
            "running": int(run.sum()), "spilled_ids": ids}
+    long = int((run & (start < now - pd.Timedelta(days=LONG_D)).fillna(False).to_numpy(dtype=bool)).sum())
+    if long:
+        out["long"] = long
     if point is not None and spilled.any() and "site_name" in ov:
         out["spilled_list"] = listed(ov[spilled], run[spilled], start[spilled], end[spilled], point, lost[spilled])
     return out
@@ -194,7 +201,7 @@ def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Times
             x, y = _bng([lon, *a["lon"]], [lat, *a["lat"]])
             km = np.hypot(x[1:] - x[0], y[1:] - y[0]) / 1000
             wider = summarise(a, now)
-            summary["listed_wider"] = {**{k: wider[k] for k in ("overflows", "reporting", "spilled", "running")},
+            summary["listed_wider"] = {**{k: wider[k] for k in ("overflows", "reporting", "spilled", "running", "long") if k in wider},
                                        "near_km": round(float(km.min()), 1), "far_km": round(float(km.max()), 1)}
             out["added_by_return"] += len(added)
         s["spills_nearby"] = {"window_h": WINDOW_H, "to": now.isoformat(), **summary}
@@ -226,7 +233,11 @@ def wider_line(s: dict) -> str:
     heard = "" if rep == n else f' {rep} of {n} monitors are reporting.'
     if not k:
         return f'{head} No spill was reported there by reporting monitors in the last {h} hours.{heard}'
-    return f'{head} {k} of them reported a spill in the last {h} hours.{heard}'
+    stuck = ""
+    if w.get("long"):   # the same doubt the nearby count carries (long_note)
+        stuck = (f' {w["long"]} {"has" if w["long"] == 1 else "have"} read as spilling for over {LONG_D} days without a '
+                 f'break, so {"that monitor" if w["long"] == 1 else "those monitors"} may be faulty.')
+    return f'{head} {k} of them reported a spill in the last {h} hours.{stuck}{heard}'
 
 
 def listed_note(s: dict) -> str:
@@ -287,6 +298,13 @@ def _lasted(start: str | None, end: str | None) -> str:
     return f'{h} h {mins} min' if h and mins else f'{h} h' if h else f'{mins} min'
 
 
+def long_note(x: dict, s: dict) -> str:
+    """For a running overflow whose start is more than LONG_D days before the count: that the monitor may be faulty."""
+    if not (x.get("start") and s.get("to") and pd.Timestamp(s["to"]) - pd.Timestamp(x["start"]) > pd.Timedelta(days=LONG_D)):
+        return ""
+    return f". That is over {LONG_D} days without a break, so the monitor may be faulty"
+
+
 def facts(site: dict) -> list[str]:
     """The water's own page: one line of HTML for each listed overflow that spilled, what its monitor reported."""
     from html import escape
@@ -296,7 +314,8 @@ def facts(site: dict) -> list[str]:
     for x in (site.get("spills_nearby") or {}).get("spilled_list") or []:
         name = escape(x.get("name") or "An overflow with no name on record")
         if x.get("running"):
-            said = 'spilling at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+            said = ('spilling at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+                    + long_note(x, site["spills_nearby"]))
         elif x.get("end_unknown"):
             said = f'reported a spill that began {when(x["start"])}. When it stopped is not known'
         else:

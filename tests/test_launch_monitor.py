@@ -269,3 +269,15 @@ def test_one_company_losing_live_status_is_its_own_problem():
     assert got("Southern Water", {"total": 1007, "known": 900, "feed_age_h": 0.2}) == []
     assert got("Thames Water", {"total": 573, "known": 0, "feed_age_h": 0.2}) == []   # not under the switch
     assert "live status: South West Water" in m.CHECKS
+
+
+def test_polls_warn_before_the_eight_hour_gap_and_not_at_the_usual_pace():
+    def polls(age_h):
+        stamp = (AT - dt.timedelta(hours=age_h)).isoformat()
+        body = m.json.dumps({"build": {"live_feeds": {"polled_at": stamp}}}).encode()
+        return m.check_polls(m.Site(lambda url, tries=3, headers=None: body), AT)
+
+    assert polls(3.5) == []          # a build every 2.5 to 3 hours, plus its own run time
+    assert polls(4.5) == []
+    assert "4.6 hours ago" in polls(4.6)[0]
+    assert m.CHECKS["overflow polls"] is m.check_polls

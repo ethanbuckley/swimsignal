@@ -18,7 +18,7 @@ def _build_site():
 def test_every_place_has_what_its_page_needs():
     assert PLACES and len({p["id"] for p in PLACES}) == len(PLACES)
     for p in PLACES:
-        assert p["id"].startswith("swim-") and p["kind"] in ("Tidal pool", "Beach") and p["url"].startswith("https://") and p["checked"]
+        assert p["id"].startswith("swim-") and p["kind"] in swim_places.THIS and p["url"].startswith("https://") and p["checked"]
         assert 49 < p["lat"] < 61 and -8.5 < p["lon"] < 2
         assert "Lifeguards" in [t[0] for t in p["tiles"]], p["name"]
 

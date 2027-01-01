@@ -1169,6 +1169,411 @@
      "Adults only."
     ]
    ]
+  },
+  {
+   "id": "venue-debdale",
+   "name": "Debdale Outdoor Centre",
+   "town": "Gorton, Manchester",
+   "country": "England",
+   "postcode": "M18 7LJ",
+   "lat": 53.4615,
+   "lon": -2.1587,
+   "url": "https://www.better.org.uk/leisure-centre/manchester/debdale-outdoor-centre/debdale-ows",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Sundays",
+     "10am to noon, in one-hour slots. Winter times not given."
+    ],
+    [
+     "Booking",
+     "Online",
+     "Book before you go."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat. Both compulsory."
+    ],
+    [
+     "Age",
+     "16+",
+     "Confident swimmers only."
+    ]
+   ],
+   "photo": {
+    "file": "venue-debdale.jpg",
+    "w": 960,
+    "h": 532,
+    "credit": "Peter McDermott",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gorton_Lower_Reservoir_-_geograph.org.uk_-_6803943.jpg",
+    "taken": "2021-04-11"
+   }
+  },
+  {
+   "id": "venue-pinkston",
+   "name": "Pinkston Watersports",
+   "town": "Port Dundas, Glasgow",
+   "country": "Scotland",
+   "postcode": "G4 9XP",
+   "lat": 55.8727,
+   "lon": -4.2486,
+   "url": "https://pinkston.co.uk/swim-session-1-hour/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Four days a week",
+     "Monday, Wednesday, Saturday and Sunday. Fewer sessions in winter."
+    ],
+    [
+     "Booking",
+     "Online",
+     "One-hour sessions."
+    ],
+    [
+     "Swimming",
+     "Not coached",
+     "Be confident in water. No buoyancy aids."
+    ],
+    [
+     "Age",
+     "12+",
+     "12 to 16 with an adult at the waterside."
+    ]
+   ],
+   "photo": {
+    "file": "venue-pinkston.jpg",
+    "w": 960,
+    "h": 669,
+    "credit": "Richard Sutcliffe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pinkston_Water_Sports_-_geograph.org.uk_-_6549884.jpg",
+    "taken": "2020-07-24"
+   }
+  },
+  {
+   "id": "venue-lets-go-hydro",
+   "name": "Let's Go Hydro",
+   "town": "Carryduff, Belfast",
+   "country": "Northern Ireland",
+   "postcode": "BT8 8GB",
+   "lat": 54.5262,
+   "lon": -5.895,
+   "url": "https://letsgohydro.com/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Back in 2027",
+     "The 2026 season is over. No dates given yet."
+    ],
+    [
+     "Booking",
+     "Online",
+     "60-minute sessions. Arrive 30 minutes early."
+    ],
+    [
+     "Kit",
+     "Bright cap",
+     "With a tow float or buoyancy aid."
+    ],
+    [
+     "Age",
+     "16+",
+     "16 and 17-year-olds with an adult."
+    ]
+   ],
+   "photo": {
+    "file": "venue-lets-go-hydro.jpg",
+    "w": 960,
+    "h": 458,
+    "credit": "Eric Jones",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_sports_facilities_at_Knockbrackan_Reservoir_-_geograph.org.uk_-_5828870.jpg",
+    "taken": "2018-06-29"
+   }
+  },
+  {
+   "id": "venue-sywell-reservoir",
+   "name": "Sywell Reservoir",
+   "town": "Sywell Country Park, Northampton",
+   "country": "England",
+   "postcode": "NN6 0QX",
+   "lat": 52.27695,
+   "lon": -0.77904,
+   "url": "https://www.sywellopenwater.co.uk/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "From April 2027",
+     "In 2026 swims stopped early because the water was low."
+    ],
+    [
+     "Booking",
+     "Online",
+     "See the club's booking page."
+    ],
+    [
+     "Swimming",
+     "600 m course",
+     "With safety cover, when there is enough water."
+    ]
+   ],
+   "photo": {
+    "file": "venue-sywell-reservoir.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Philip Jeffrey",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sywell_Reservoir_-_geograph.org.uk_-_6361859.jpg",
+    "taken": "2020-01-05"
+   }
+  },
+  {
+   "id": "venue-bewl-water",
+   "name": "Bewl Water",
+   "town": "Lamberhurst, Kent",
+   "country": "England",
+   "postcode": "TN3 8JH",
+   "lat": 51.07897,
+   "lon": 0.39112,
+   "url": "https://www.bewlwater.co.uk/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Back in 2027",
+     "Session times not out yet. No New Year's Day swim in 2027."
+    ],
+    [
+     "Kit",
+     "Hat and float",
+     "Both compulsory. A wetsuit below 16°C."
+    ],
+    [
+     "Age",
+     "14+",
+     "Under-18s with an adult in the water."
+    ],
+    [
+     "Booking",
+     "Newsletter",
+     "Times are announced there."
+    ]
+   ],
+   "photo": {
+    "file": "venue-bewl-water.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Peter Jeffery",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_Sports,_Bewl_Water_-_geograph.org.uk_-_7782680.jpg",
+    "taken": "2024-05-18"
+   }
+  },
+  {
+   "id": "venue-compton-verney",
+   "name": "Compton Verney Lake",
+   "town": "Compton Verney, Warwickshire",
+   "country": "England",
+   "postcode": "CV35 9HZ",
+   "lat": 52.17315,
+   "lon": -1.54356,
+   "url": "https://www.do3.co.uk/open-water-swimming",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "May to September",
+     "The 2026 season. No 2027 dates yet."
+    ],
+    [
+     "Booking",
+     "In advance",
+     "No turning up on the day."
+    ],
+    [
+     "Kit",
+     "Bright hat",
+     "Add a tow float if you have no wetsuit."
+    ],
+    [
+     "Age",
+     "10+",
+     "After a swim test. Under-18s need a parent or guardian, in the water for under-13s."
+    ]
+   ],
+   "photo": {
+    "file": "venue-compton-verney.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Ruth Sharville",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Compton_Verney_House_and_Lake_-_geograph.org.uk_-_346249.jpg",
+    "taken": "2006-09-26"
+   }
+  },
+  {
+   "id": "venue-stanborough-park",
+   "name": "Stanborough Park",
+   "town": "Welwyn Garden City, Hertfordshire",
+   "country": "England",
+   "postcode": "AL8 6DF",
+   "lat": 51.7847,
+   "lon": -0.22487,
+   "url": "https://www.better.org.uk/leisure-centre/welwyn-hatfield/stanborough-park-water-sports-centre/open-water-swimming",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Winter and summer",
+     "Short winter course from 2 January 2027. Longer swims from April."
+    ],
+    [
+     "Booking",
+     "Better app",
+     "Up to 5 days ahead."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "And a bright hat. Both compulsory."
+    ],
+    [
+     "Age",
+     "14+",
+     "Under-18s with an adult on site."
+    ]
+   ],
+   "photo": {
+    "file": "venue-stanborough-park.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Peter O'Connor",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:GOC_Welwyn_Garden_City_048_Southern_Lake,_Stanborough_Park_(49487480742).jpg",
+    "taken": "2018-02-10"
+   }
+  },
+  {
+   "id": "venue-fairhaven",
+   "name": "Fairhaven Water Garden",
+   "town": "South Walsham, Norfolk",
+   "country": "England",
+   "postcode": "NR13 6DZ",
+   "lat": 52.66589,
+   "lon": 1.5062,
+   "url": "https://www.fairhavengarden.co.uk/wild-swimming-safety-guide",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "From April 2027",
+     "The 2026 season ended early after a water test."
+    ],
+    [
+     "Booking",
+     "Intro first",
+     "An introductory session comes before open swims."
+    ],
+    [
+     "Kit",
+     "Not stated",
+     "Ask before you go."
+    ],
+    [
+     "Age",
+     "18+",
+     "Adults only."
+    ]
+   ]
+  },
+  {
+   "id": "venue-cromhall-quarry",
+   "name": "The Lake at Cromhall Quarry",
+   "town": "Cromhall, South Gloucestershire",
+   "country": "England",
+   "postcode": "GL12 8AA",
+   "lat": 51.62394,
+   "lon": -2.42759,
+   "url": "https://thelakeuk.com/activities/open-water-swimming/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "Check their site for opening days."
+    ],
+    [
+     "Booking",
+     "Sessions",
+     "Two hours each."
+    ],
+    [
+     "Kit",
+     "Float or wetsuit",
+     "A full wetsuit or a tow float."
+    ],
+    [
+     "Age",
+     "16+",
+     "No younger swimmers."
+    ]
+   ],
+   "photo": {
+    "file": "venue-cromhall-quarry.jpg",
+    "w": 960,
+    "h": 700,
+    "credit": "Roger Cornfoot",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cromhall_quarry.jpg",
+    "taken": "2007-02-19"
+   }
+  },
+  {
+   "id": "venue-whitmore-lakes",
+   "name": "Whitmore Lakes",
+   "town": "Whitmore, near Newcastle-under-Lyme",
+   "country": "England",
+   "postcode": "ST5 5HN",
+   "lat": 52.97573,
+   "lon": -2.27899,
+   "url": "https://whitmorelakes.co.uk/",
+   "checked": "2026-12-31",
+   "tiles": [
+    [
+     "When",
+     "Check first",
+     "Opening times on their site differ. There is a winter closure."
+    ],
+    [
+     "Booking",
+     "Ahead",
+     "Book before you visit."
+    ],
+    [
+     "Kit",
+     "Tow float",
+     "Compulsory. Add a light at dawn or dusk."
+    ],
+    [
+     "Swimming",
+     "No lifeguards",
+     "The site says it is not lifeguarded."
+    ]
+   ]
   }
  ]
 }

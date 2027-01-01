@@ -21,6 +21,28 @@
 105
 ]
 },
+"commons-rutland-water-april-2014.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+960
+],
+"sm": [
+200,
+150
+]
+},
+"commons-windermere-mmb77.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+786
+],
+"sm": [
+200,
+123
+]
+},
 "cromwheel-upstream-2021.jpg": {
 "sm": [
 200,
@@ -187,6 +209,17 @@
 "sm": [
 200,
 134
+]
+},
+"geograph-2947362.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+960
+],
+"sm": [
+200,
+150
 ]
 },
 "geograph-344377.jpg": {
@@ -473,17 +506,6 @@
 300
 ]
 },
-"geograph-5213419.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-768
-],
-"sm": [
-200,
-150
-]
-},
 "geograph-5413007.jpg": {
 "from": "Geograph",
 "lg": [
@@ -521,12 +543,6 @@
 "sm": [
 200,
 112
-]
-},
-"geograph-5571186.jpg": {
-"sm": [
-200,
-133
 ]
 },
 "geograph-5676710.jpg": {
@@ -578,6 +594,17 @@
 "sm": [
 200,
 113
+]
+},
+"geograph-6032408.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+853
+],
+"sm": [
+200,
+133
 ]
 },
 "geograph-6036497.jpg": {
@@ -676,15 +703,15 @@
 129
 ]
 },
-"geograph-6715303.jpg": {
-"from": "Geograph",
+"geograph-6675349.jpg": {
+"from": "Wikimedia Commons",
 "lg": [
-1024,
-852
+1280,
+828
 ],
 "sm": [
 200,
-166
+129
 ]
 },
 "geograph-6768283.jpg": {
@@ -1045,17 +1072,6 @@
 150
 ]
 },
-"geograph-8000810.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-730
-],
-"sm": [
-200,
-143
-]
-},
 "geograph-8024836.jpg": {
 "from": "Geograph",
 "lg": [
@@ -1090,17 +1106,6 @@
 ]
 },
 "geograph-8120688.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-768
-],
-"sm": [
-200,
-150
-]
-},
-"geograph-8166277.jpg": {
 "from": "Geograph",
 "lg": [
 1024,

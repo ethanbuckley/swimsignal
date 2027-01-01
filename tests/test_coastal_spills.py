@@ -234,3 +234,19 @@ def test_nothing_listed_adds_nothing():
     coastal_spills.attach(sites, {"ukc1101-06000": list(SITE)}, overflows([place("A", 300, 0, bathing_water=None)]), None, NOW)
     assert "listed_wider" not in sites[0]["spills_nearby"]
     assert coastal_spills.listed_note(sites[0]["spills_nearby"]) == ""
+
+
+def test_summary_counts_a_monitor_that_has_read_as_running_for_over_thirty_days():
+    ov = overflows([
+        {"site_id": "STUCK", "status": 1, "latest_event_start": "2026-09-28T10:00:00Z"},
+        {"site_id": "NEW", "status": 1, "latest_event_start": "2026-11-21T20:00:00Z"},
+    ])
+    assert coastal_spills.summarise(ov, NOW)["long"] == 1
+
+
+def test_a_listed_overflow_reading_as_spilling_for_over_thirty_days_is_doubted():
+    wider = {"overflows": 3, "reporting": 3, "spilled": 2, "running": 1, "long": 1, "near_km": 5.0, "far_km": 9.0}
+    said = coastal_spills.wider_line({"window_h": 48, "listed_wider": wider})
+    assert "1 has read as spilling for over 30 days without a break, so that monitor may be faulty." in said
+    del wider["long"]
+    assert "faulty" not in coastal_spills.wider_line({"window_h": 48, "listed_wider": wider})

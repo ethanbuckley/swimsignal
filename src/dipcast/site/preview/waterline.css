@@ -637,3 +637,5 @@ html.wl.nx .river-found li a { display: block; font-size: 1.0625rem; text-decora
 html.wl.nx .river-found li .meta { display: block; margin-top: 2px; }
 /* Plan's areas: where a long name sends its count to a second line, it stays on the right with the others. */
 html.wl.nx .nx-plan #results .starts .fig { margin-left: auto; }
+/* Plan, where nothing offered is at low risk: said above the first card (31 December 2026). */
+html.wl.nx .nx-nolow { margin: 8px 0 14px; } html.wl.nx .nx-nolow p { margin: 0 0 8px; }
