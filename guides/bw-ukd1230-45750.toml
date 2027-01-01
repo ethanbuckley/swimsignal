@@ -67,18 +67,17 @@ status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"
 
-# Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 23 m from the spot's pin, its camera 18 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]
-file = "geograph-5213419.jpg"
+file = "geograph-6032408.jpg"
 width = 640
-height = 480
+height = 426
 topic = "overview"
-caption = "Jetty at Coniston Boating Centre, looking north."
-credit = "David Smith"
-taken = 2016-10-05
+caption = "A jetty on Coniston Water by the boating centre, in autumn."
+credit = "Jeff Buck"
+taken = 2018-10-15
 status = "historical"
-title = "Jetty at Coniston Boating Centre"
-source = "https://www.geograph.org.uk/photo/5213419"
-source_name = "Geograph"
+source = "https://commons.wikimedia.org/wiki/File:Jetty_on_Coniston_Water_-_geograph.org.uk_-_6032408.jpg"
+source_name = "Wikimedia Commons"
+title = "Jetty on Coniston Water"
 licence = "https://creativecommons.org/licenses/by-sa/2.0/"
-changes = "Re-encoded as a JPEG at the same size, 640 x 480, with all metadata removed."
+changes = "Resized and re-encoded, with all metadata removed."

@@ -27,7 +27,7 @@ from datetime import UTC, date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
-from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife,
+from dipcast import (amenities, buoy_temp, designations, beach_gauges, beach_quality, beach_rain_word, beach_winter_word, coast_hours, coastal, coastal_spills, daylight, lifeguards, rain_history, scotland_spills, sea_life, sea_temp, tide_gauge, wildlife, water_photos,
                      tide_stream, typical, water_pages, waves_ahead, wavenet, webcams)
 
 UK = ZoneInfo("Europe/London")
@@ -902,13 +902,14 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     if hours and near:   # listed above with their waves, so not a second time under Nearby
         near = {**near, "waters": [w for w in near["waters"] if w["id"] not in coast_hours.listed(near["waters"], now)]}
     save = [] if place else [water_pages.SAVE_BUTTON.format(id=escape(site["id"], quote=True), name=escape(site["name"], quote=True))]
+    photo = "" if advised_against(site, view) else water_photos.figure(site["id"])
     head = [*(['<div class="wt-top">', f'<p class="wt-back"><a href="beaches/#{nation.replace("_", "-")}">Beaches in {escape(n["place"])}</a></p>', *save, '</div>'] if sea else []),
             f'<h1>{escape(site["name"])}</h1>',
             *water_pages.opening(nation, site, place, sea=bool(hours)),
             *([] if hours else [f'<p class="official"><a href="{href}">{escape(site["name"])} on {escape(n["official"])}</a>: '
                                 'today\'s advice, the signs and the full record.</p>']),
             *([] if sea else save),
-            *view, spill_now(nation, site), *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
+            *view, spill_now(nation, site), '' if hours else photo, *([beach_quality.glance(site, at, now)] if hours else []), '<p class="rv-rate" id="rate-line"></p>', '<div class="td-line" id="today-line"></div>']
     nearby = water_pages.near_html(near)
     rest = [*(nearby or ['<h2>More waters</h2>']),   # one part, not two: the links to every other water end the list of near ones
             '<p><a href="index.html?map=1">Every bathing water on the map</a>, and the search finds one by name. '
@@ -923,7 +924,7 @@ def main(nation: str, site: dict, snapshot: dict, near: dict | None, history: di
     if hours:   # a beach's name, its picture and the day's figures first (bold_top)
         hours, head = bold_top(hours, head), []
     return water_pages.framed("\n".join([*head, *rest]), water_pages.path(site),
-                              "\n".join(x for x in (hours, grid, today_slot(site, view, place)) if x))
+                              "\n".join(x for x in (hours, photo if hours else "", grid, today_slot(site, view, place)) if x))
 
 
 def spill_now(nation: str, site: dict) -> str:
@@ -979,13 +980,18 @@ def bold_top(hours: str, head: list[str]) -> str:
 ADVISED = ("<b>", "<strong>")
 
 
+def advised_against(site: dict, view: list[str]) -> bool:
+    """Whether what stays above the tiles says not to swim, or that the risk is raised."""
+    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
+    return (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+
+
 def today_slot(site: dict, view: list[str], place: dict | None) -> str:
     """Where visits.js draws "Today at the water" (docs/DESIGN.md) and reviews.js the reviews after it, each empty until
     the service has it on. A water that is a forecast place takes that place's notes and reviews, so one beach never has two lists. data-advised: no "good swim" is asked for
     or shown, and nobody is invited to write; read from the page as built, so advice since lifted still counts until
     the next build."""
-    said = [re.sub(r'^<p class="wt-advice">', "", x) for x in view]
-    advised = (site.get("advice") or {}).get("state") == "increased" or any(x.startswith(ADVISED) for x in said)
+    advised = advised_against(site, view)
     sea = water_pages.INDEX_KINDS.get(str(site.get("kind") or "").lower()) == "sea"
     return (f'<div class="wt-talk"><div class="td-slot" id="today-slot" data-spot="{escape((place or site)["id"], quote=True)}"'
             f'{" data-by-sea" if sea else ""}{" data-advised" if advised else ""}></div>\n<div class="rv-slot" id="reviews-slot"></div></div>')
