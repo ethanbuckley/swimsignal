@@ -7959,6 +7959,8 @@ def build(refresh: bool = True) -> dict:
     spots = load_spots()
     prefetch_rain(spots)
     results, upstream, traces, cuts = [], {}, {}, {}
+    from dipcast import input_log
+    input_log.start()
     for r in spots.itertuples(index=False):
         try:
             kind, river = spot_hints(r.kind, r.river)
@@ -7978,6 +7980,8 @@ def build(refresh: bool = True) -> dict:
                         **({"area": r.area} if getattr(r, "area", "") else {}),   # the list's groups in A-Z
                         **({"osm_id": r.osm_id} if getattr(r, "osm_id", "") else {}),
                         **({"trial": r.trial} if getattr(r, "trial", "") else {}), **f})
+    # The model inputs behind the spots' logged chances, right after they are logged (src/dipcast/input_log.py).
+    inputs_kept = input_log.flush()
     for r, row in zip(results, spots.itertuples(index=False), strict=True):   # the Scotland trial
         if r.get("trial") != "scotland":
             continue
@@ -8444,6 +8448,9 @@ def build(refresh: bool = True) -> dict:
         fed = feed_times(table, generated)
     except Exception as e:  # noqa: BLE001 - the map's layer must not stop the site; the page then says none is shown
         recent = {"recent_withheld": f"not worked out: {type(e).__name__}"}
+    health["inputs_kept"] = inputs_kept
+    if inputs_kept.get("warning"):
+        announce(f"model inputs not kept this time: {inputs_kept['warning']}")
     health["recent_spills"] = len(recent.get("recent", [])) if "recent" in recent else recent["recent_withheld"]
     health["overflow_feed_times"] = len(fed)
     health["overflow_tiles"] = write_overflow_tiles(SITE, geo, overflow_spots(upstream, results), recent, fed)   # what the map loads, a few tiles at a time

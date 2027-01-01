@@ -203,13 +203,14 @@ def test_ensemble_members_runs_the_model_per_member_and_keeps_the_missing_rule(m
     monkeypatch.setattr(fc, "fetch_forecast", lambda cells, ensemble=False: _ens(cell, reach_h=30))
     monkeypatch.setattr(fc, "_lead_calibration", dict)
 
-    def fake_spill(ov_, days_, model, return_rain=False, rain=None):
+    def fake_spill(ov_, days_, model, return_rain=False, rain=None, return_frame=False):
         # Each day's chance is its rain over 50 mm, at most 0.9; no rain (NaN) is no figure.
         d = rain.assign(day=rain["time"].dt.tz_convert("Europe/London").dt.floor("D")).groupby("day")["precip_mm"]
         tot = d.sum(min_count=20).reindex(days)
         p = np.minimum(tot.to_numpy() / 50, 0.9)
         mat = np.tile(p, (len(ov_), 1))
-        return mat, np.isfinite(mat), np.tile(tot.to_numpy(), (len(ov_), 1))
+        out = mat, np.isfinite(mat), np.tile(tot.to_numpy(), (len(ov_), 1))
+        return (*out, None) if return_frame else out
 
     monkeypatch.setattr(fc, "spill_probabilities", fake_spill)
     rain = _rain(cell, pd.Timestamp("2026-10-18 00:10", tz="UTC"))
