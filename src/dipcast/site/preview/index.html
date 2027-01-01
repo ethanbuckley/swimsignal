@@ -42,6 +42,13 @@
 <script>window.PVEarly = (function (d) {
   var E = { press: null, on: true }, app = d.getElementById('app');
   if (/[?&]view=(plan|map|saved)\b/.test(location.search)) d.documentElement.classList.add('pv-opening');
+  // A place's page is built for today. A link to another day showed today's level for the seconds before the scripts were
+  // in, on a slow phone (1 January 2027), so it waits; after 15 s without them the built page is shown as it is.
+  var day = (/[?&]day=(\d{4}-\d\d-\d\d)\b/.exec(location.search) || [])[1];
+  if (day && app.querySelector('a.w-col') && !app.querySelector('a.w-col[data-day="' + day + '"][aria-current="date"]')) {
+    d.documentElement.classList.add('pv-opening');
+    setTimeout(function () { d.documentElement.classList.remove('pv-opening'); }, 15000);
+  }
   app.addEventListener('click', function (e) {
     if (!E.on || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
     var b = e.target.closest('button, a[href^="#"]'); if (!b) return;

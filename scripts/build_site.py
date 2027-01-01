@@ -3823,6 +3823,9 @@ def preview_built(shell: str, built: str | None, issued: pd.Timestamp | None, ho
     return PREVIEW_NOSCRIPT.sub("", PREVIEW_APP.sub(lambda _: f'<div id="app" data-built>{built}</div>\n', shell, count=1), count=1)
 
 
+PREVIEW_HEADING = "<h1>Where do you swim?</h1>"
+
+
 def redesign_shell(shell: str, base: str, live: bool = False) -> str:
     """The preview's file for a page written somewhere else: its <base> back to the site's root from there, and,
     live, as one of the site's own pages: no word of a preview, nothing keeping search engines out, the Home
@@ -4014,10 +4017,15 @@ def write_redesign(site: Path, results: list[dict], root: str, spot_cards: dict[
     head = page_meta(HOME_TITLE, DESCRIPTION, root, root, share_title=HOME_SHARE_TITLE, share_description=HOME_SHARE_WORDS, feed=("feed.xml", f"{BRAND} · every spot") if feeds else None)
     home = PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "./", live=True), count=1)
     (site / "index.html").write_text(with_counter(with_first_picture(preview_built(home, built.get("home"), issued, home=True), home=True), token))
-    for folder, title, blurb, noindex in (("plan", PLAN_TITLE, PLAN_DESCRIPTION, False), ("saved", SAVED_TITLE, SAVED_DESCRIPTION, True)):
+    for folder, title, heading, blurb, noindex in (("plan", PLAN_TITLE, "Plan a swim", PLAN_DESCRIPTION, False),
+                                                   ("saved", SAVED_TITLE, "Saved places", SAVED_DESCRIPTION, True)):
         head = page_meta(title, blurb, f"{root}{folder}/", root, noindex=noindex)
         (site / folder).mkdir(exist_ok=True)
-        (site / folder / "index.html").write_text(with_counter(PREVIEW_TITLE.sub(lambda _: head, redesign_shell(page, "../", live=True), count=1), token))
+        shell = redesign_shell(page, "../", live=True)
+        if PREVIEW_HEADING not in shell:
+            raise ValueError(f"preview/index.html has lost {PREVIEW_HEADING}, which the build rewrites for Plan and Saved")
+        shell = shell.replace(PREVIEW_HEADING, f"<h1>{heading}</h1>", 1)   # not Home's question while the scripts load
+        (site / folder / "index.html").write_text(with_counter(PREVIEW_TITLE.sub(lambda _: head, shell, count=1), token))
     n = 0
     for r in results:
         if not SPOT_ID.fullmatch(str(r["id"])):
