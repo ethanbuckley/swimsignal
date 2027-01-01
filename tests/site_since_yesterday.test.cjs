@@ -108,3 +108,10 @@ test('a level set by the rating is not called a forecast', () => {
   assert.equal(Y.brief(ENTRY, DOC, 'record'), "today's risk level very high, set by past samples; moderate 23 hours before; river 0.55 m lower than 24 hours before");
   assert.match(Y.brief(ENTRY, DOC, 'spill'), /in the forecast 23 hours before/);
 });
+
+test('a place with no level at either issue says nothing about today, and shows no box with nothing in it', () => {
+  const e = { in_previous: true, today: { was: null, now: null, was_in: true } };
+  assert.deepEqual(Y.lines(e, DOC), []);
+  assert.deepEqual(Y.shown({ ...e, rain: ENTRY.rain }, DOC, true), []);
+  assert.equal(Y.shown({ ...e, rain: ENTRY.rain }, DOC, false).length, 1);
+});

@@ -9614,6 +9614,10 @@ December, 23 hours before), 142 places, 113 with a gauge (110 compared, 2 stale,
 with no sideways scroll and no script error. Screenshots in `docs/since-yesterday-2026-12/`. **Not checked:** Safari,
 a screen reader, a real phone, a day with no kept issue in the window on the live site.
 
+- **Nothing to compare, no box (1 January 2027, fix).** A place with no level at either issue gets no "today" line, and
+  the box stays hidden when no line is left. It had said "Today's risk is not forecast. The earlier forecast said nothing
+  for today." at 33 places. On a later day the water figure on the first screen reads "Today only", not "No figure".
+
 ## Community notebook (20 December 2026)
 
 **New.** `notebook/<group>/`: one river group's published results as a timeline, by sampling day, newest first and

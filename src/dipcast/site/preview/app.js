@@ -3380,7 +3380,8 @@ function pnGlance(s, day, a) {
   const w = skyOf(s, day), isToday = day === today(), wt = a.conditions.find(c => c.k === 'Water'), rs = s.river_state || null;
   const box = (k, v, note) => `<div><dt>${esc(k)}</dt><dd>${v}${note ? `<small>${note}</small>` : ''}</dd></div>`;
   const none = v => `<span class="no">${v}</span>`;
-  const water = !wt ? box('Water', none('No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '').replace(' °C', '\u00a0°C')),
+  // The water is estimated or measured for today only, so a later day says that, not that a figure is missing.
+  const water = !wt ? box('Water', none(!isToday && (estOf(s) || s.water_temp) ? 'Today only' : 'No figure'), '') : box('Water', esc(String(wt.v).replace(/, estimated for .*$/, '').replace(' °C', '\u00a0°C')),
     (/^Measured/.test(wt.note || '') ? 'Measured' : 'Estimate') + (a.cold ? ' · <a href="#inwater" data-do="jump" data-to="inwater">cold</a>' : ''));
   const wind = w && isNum(w.wind_kmh) ? box('Wind, up to', `${P.mph(w.wind_kmh)} mph`, isNum(w.gust_kmh) ? `Gusts ${P.mph(w.gust_kmh)}` : 'Forecast') : box('Wind', none('No figure'), '');
   let level = '';
