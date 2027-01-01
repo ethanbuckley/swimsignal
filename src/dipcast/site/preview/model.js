@@ -941,10 +941,16 @@ const wordsOf = s => fold(s).replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(B
 // whole word, for text that names a town exactly (townNamed), so "York" no longer lists the Yorkshire places first,
 // while "Yorkshire" still does.
 const wordsMatch = (typed, hay, whole) => typed.every(w => hay.some(h => whole ? h === w : h.startsWith(w)));
+// whole null: the towns file is not read yet, so whether the words name a town is not known. Whole words are used where
+// all that word starts would add is found by its area alone ("York" and the Yorkshire places): the list a slow phone
+// drew first was 16 places long and shrank to York's two under the finger when the file arrived (1 January 2027).
 function findSpots(spots, q, whole = false) {
   const words = wordsOf(q);
   if (!words.length) return [];
-  return spots.filter(p => wordsMatch(words, wordsOf(`${p.name} ${p.river || ''} ${p.area || ''}`), whole));
+  const match = w => spots.filter(p => wordsMatch(words, wordsOf(`${p.name} ${p.river || ''} ${p.area || ''}`), w));
+  if (whole !== null) return match(whole);
+  const exact = match(true), loose = match(false);
+  return exact.length && loose.every(p => exact.includes(p) || !wordsMatch(words, wordsOf(`${p.name} ${p.river || ''}`), false)) ? exact : loose;
 }
 // The order of findSpots' matches, best first: a place on the river typed, or whose name starts with what was typed
 // ("river ouse" is a River Ouse before the Great Ouse); then one with the words in its name or its river's; then one

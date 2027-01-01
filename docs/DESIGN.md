@@ -11508,3 +11508,12 @@ figures in boxes on paper; in a feed they read as forms, and a figure in a kept 
 - Figtree and the brand teal. JPEG, about 80 to 190 KB.
 - Code: `src/dipcast/share_art.py`, with `cards.draw_spot` and `water_cards.py`. Home's card:
   `scripts/make_share_image.py`.
+
+## "Near" a town stops at 40 miles, and the search list is drawn once (1 January 2027)
+
+- **Near a town.** Typing "Tenby" listed a river 58 miles away under "Near Tenby" (**new**). The list now holds places
+  within 40 miles (`FAR_MILES`, as the days near a town use). Where none is, one line names the nearest and its
+  distance. The wider search (`placesearch.js`) still goes as far as it must, and its heading then says so.
+- **One list.** On a slow phone "York" first listed 16 places, the Yorkshire ones among them, then two once the towns
+  file arrived. Before the file is read the words are now matched whole where word starts would add only an area's
+  places, and the files are asked for when the search box is tapped.
