@@ -4,14 +4,21 @@ An observation from the companies' live feeds, beside the EA's own information o
 forecast, not a water test and not the EA's advice: it says what the monitors reported, not how much came out or
 where it went.
 
-Which overflows count is the coastal baselines' rule (docs/COASTAL-BASELINES-2026-11.md, section 4, #692), with
+Which overflows count, first, is the coastal baselines' rule (docs/COASTAL-BASELINES-2026-11.md, section 4, #692), with
 its two outer groups joined: within NEAR_KM of the EA's sampling point in a straight line, or on a river from which
 the network runs downstream, within RIVER_MAX_KM, to a network node within RIVER_NODE_KM of the sampling point.
 #692 kept a 2 to 5 km ring apart for its spill test; a ring overflow not on such a river is left out here, as the
 row says "near or upstream of the sampling point". Overflow positions are the overflow table's, which are often not where the
-pipe comes out (docs/OVERFLOW-SEA-OUTFALLS-2026-10.md), so the link is a rough one, and the page says so."""
+pipe comes out (docs/OVERFLOW-SEA-OUTFALLS-2026-10.md), so the link is a rough one, and the page says so.
+
+Added 31 December 2026: overflows outside that rule whose latest annual return names this water (the table's
+`bathing_water`) are counted apart, as `listed_wider`, up to LISTED_MAX_KM. They are never added to the count above:
+many are far off, and a spill there is not the same news as one beside the beach. The return also names a few
+overflows that cannot belong (four at Whitstable are named for Ventnor, 180 km away), hence the limit; the furthest it keeps is about 38 km."""
 
 from __future__ import annotations
+
+import re
 
 import numpy as np
 import pandas as pd
@@ -21,6 +28,7 @@ RIVER_NODE_KM = 2.0
 RIVER_MAX_KM = 30.0
 WINDOW_H = 48
 LISTED = 3      # the water's own page names this many of the overflows that spilled, nearest first
+LISTED_MAX_KM = 40.0    # straight line; a return naming an overflow further off than this is not believed
 # A monitor reading "running" for longer than this may be stuck: 260 of 785,284 spills in the Environment Agency's
 # 2024 and 2025 records lasted longer (0.03%; docs/DESIGN.md, "A monitor that has read as spilling for weeks").
 # It is still counted and named, with that said, and left out of the line under a page's opening.
@@ -86,6 +94,45 @@ def link(points: dict[str, tuple[float, float]], ov: pd.DataFrame, net=None) -> 
     return out
 
 
+def _plain(text) -> str:
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", str(text).lower()).split())
+
+
+def names_in(text: str, register: dict) -> list[str]:
+    """The register names in a return's "Bathing Water Name(s)". It splits on ; and , but some names hold a comma
+    ("West Beach, Whitstable"), so neighbouring pieces are joined where the join is a name. No near matches."""
+    bits = [b for b in (_plain(p) for p in re.split(r"[;,]", text)) if b]
+    out, i = [], 0
+    while i < len(bits):
+        j = next((j for j in range(len(bits), i, -1) if " ".join(bits[i:j]) in register), None)
+        if j is None:
+            i += 1
+            continue
+        out.append(register[" ".join(bits[i:j])])
+        i = j
+    return out
+
+
+def listed_for(names: dict[str, str], points: dict[str, tuple[float, float]], ov: pd.DataFrame) -> dict[str, set]:
+    """Each site's overflows named for it in the latest annual return, as index labels of `ov`. `names` is
+    {site id: the water's name}; a name two waters share is matched to neither."""
+    if ov.empty or "bathing_water" not in ov:
+        return {}
+    seen: dict[str, list] = {}
+    for sid, name in names.items():
+        if name and sid in points:
+            seen.setdefault(_plain(name), []).append(sid)
+    register = {k: v[0] for k, v in seen.items() if len(v) == 1}
+    out: dict[str, set] = {}
+    named = ov[ov["bathing_water"].map(lambda t: isinstance(t, str)) & ov["lat"].notna() & ov["lon"].notna()]
+    for label, text, lat, lon in zip(named.index, named["bathing_water"], named["lat"], named["lon"]):
+        for sid in names_in(text, register):
+            x, y = _bng([lon, points[sid][1]], [lat, points[sid][0]])
+            if np.hypot(x[0] - x[1], y[0] - y[1]) <= LISTED_MAX_KM * 1000:
+                out.setdefault(sid, set()).add(label)
+    return out
+
+
 def summarise(ov: pd.DataFrame, now: pd.Timestamp, point: tuple[float, float] | None = None) -> dict:
     """What the overflows in `ov` reported: how many there are, how many report live, and which spilled in the
     WINDOW_H hours to `now` (a spill running at the last poll, counted as forecast.live_counts does whatever the
@@ -141,11 +188,22 @@ def attach(sites: list[dict], points: dict, ov: pd.DataFrame, net, now: pd.Times
     ov = with_data_states(ov)
     pts = {s["id"]: (float(points[s["id"]][0]), float(points[s["id"]][1])) for s in sites if s.get("id") in points}
     groups = link(pts, ov, net)
-    out = {"sites": 0, "with_overflows": 0, "with_spill": 0, "no_point": len(sites) - len(pts)}
+    named = listed_for({s["id"]: s.get("name") for s in sites if s.get("id") in pts}, pts, ov)
+    out = {"sites": 0, "with_overflows": 0, "with_spill": 0, "no_point": len(sites) - len(pts), "added_by_return": 0}
     for s in sites:
         if s.get("id") not in groups:
             continue
         summary = summarise(ov.loc[groups[s["id"]]], now, pts[s["id"]])
+        added = named.get(s["id"], set()) - set(groups[s["id"]])
+        if added:
+            lat, lon = pts[s["id"]]
+            a = ov.loc[ov.index.isin(added)]
+            x, y = _bng([lon, *a["lon"]], [lat, *a["lat"]])
+            km = np.hypot(x[1:] - x[0], y[1:] - y[0]) / 1000
+            wider = summarise(a, now)
+            summary["listed_wider"] = {**{k: wider[k] for k in ("overflows", "reporting", "spilled", "running", "long") if k in wider},
+                                       "near_km": round(float(km.min()), 1), "far_km": round(float(km.max()), 1)}
+            out["added_by_return"] += len(added)
         s["spills_nearby"] = {"window_h": WINDOW_H, "to": now.isoformat(), **summary}
         out["sites"] += 1
         out["with_overflows"] += summary["overflows"] > 0
@@ -158,6 +216,34 @@ def coverage(s: dict) -> str:
     reported live or reported a spill (summarise's `reporting`)."""
     n, rep = s["overflows"], s["reporting"]
     return f'{rep} of {n} {"monitor" if n == 1 else "monitors"} reporting'
+
+
+def wider_line(s: dict) -> str:
+    """The overflows the return lists for this water beyond the nearby rule, as one sentence or two of plain words,
+    or ''. Kept apart from the nearby count."""
+    w = s.get("listed_wider")
+    if not w:
+        return ""
+    n, k, rep, h = w["overflows"], w["spilled"], w["reporting"], s["window_h"]
+    far = f'{w["far_km"]:g} km' if n == 1 else f'{w["near_km"]:g} to {w["far_km"]:g} km'
+    head = (f'Further off, {far} away in a straight line, the Environment Agency\'s annual return also lists '
+            f'{n:,} {"overflow" if n == 1 else "overflows"} for this beach.')
+    if not rep:
+        return f'{head} {"It is not" if n == 1 else "None of them is"} reporting live.'
+    heard = "" if rep == n else f' {rep} of {n} monitors are reporting.'
+    if not k:
+        return f'{head} No spill was reported there by reporting monitors in the last {h} hours.{heard}'
+    stuck = ""
+    if w.get("long"):   # the same doubt the nearby count carries (long_note)
+        stuck = (f' {w["long"]} {"has" if w["long"] == 1 else "have"} read as spilling for over {LONG_D} days without a '
+                 f'break, so {"that monitor" if w["long"] == 1 else "those monitors"} may be faulty.')
+    return f'{head} {k} of them reported a spill in the last {h} hours.{stuck}{heard}'
+
+
+def listed_note(s: dict) -> str:
+    """wider_line as a paragraph, with what being listed does not show, or ''."""
+    said = wider_line(s)
+    return f'<p class="small">{said} Being listed does not show that sewage from them reached the beach.</p>' if said else ""
 
 
 def line(site: dict) -> str:
@@ -180,8 +266,7 @@ def line(site: dict) -> str:
                f"none of the {n} sewage overflows near or upstream of the sampling point is reporting live")
         return f'Spills unavailable: {who}, so a spill could have gone unseen'
     if not k:
-        return (f'No spills reported by reporting monitors in the {h} hours to {to}. {coverage(s)}, near or upstream '
-                'of the sampling point')
+        return (f'No spills reported by reporting monitors in the {h} hours to {to}. {coverage(s)}, near or upstream of the sampling point')
     ran = (f' ({"still spilling" if n == 1 else str(s["running"]) + " still spilling"} at the last update)'
            if s["running"] else '')
     who = "The sewage overflow" if n == 1 else f'{k} of {n} sewage overflows'
@@ -192,7 +277,8 @@ NOTE = ('<p class="small">"Sewage overflows near or upstream of the sampling poi
         'point, or upstream on a river that reaches within 2 km of it, up to 30 km along the river. A sewage overflow '
         'is a pipe that lets untreated sewage, mixed with rainwater, out when the sewers fill. The counts are what '
         'the water companies\' monitors reported: when a spill started and stopped, not how much came out or where '
-        'it went. Not every overflow counted drains towards the beach, and some further away can matter. This is '
+        'it went. Overflows further off that the Environment Agency\'s annual return lists for a beach are shown apart, '
+        'and are not in this count. Not every overflow counted drains towards the beach, and some further away can matter. This is '
         'not a water test, a forecast or the EA\'s advice.</p>')
 
 
@@ -244,10 +330,10 @@ def section(site: dict) -> list[str]:
     """The water's own page, English coast: the overflows near the sampling point as their own section, with the ones
     that spilled named, and what SwimSignal's tests found such records are worth. [] when no overflow is linked."""
     s = site.get("spills_nearby")
-    if not s or not s.get("overflows"):
+    if not s or not (s.get("overflows") or s.get("listed_wider")):
         return []
     rows, more = facts(site), (s.get("spilled") or 0) - len(s.get("spilled_list") or [])
-    out = ['<h2>Sewage overflows near this water</h2>', f'<p>{line(site)}.</p>']
+    out = ['<h2>Sewage overflows near this water</h2>', f'<p>{line(site)}.</p>', listed_note(s)]
     if rows:
         out.append('<ul class="lines">' + "".join(f"<li>{x}</li>" for x in rows) + '</ul>')
         if more > 0:
