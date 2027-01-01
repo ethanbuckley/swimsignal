@@ -117,7 +117,7 @@ function render(doc) {
     <h1>Where your water comes from</h1>
     <p class="where">${esc(doc.place.name)}</p>
     ${adviceHtml(doc.spot)}
-    <p class="answer">Rain inside the white line drains to this spot: <b>${num(doc.area_km2)}&nbsp;km²</b> of hills with <b>${c.all} storm overflows</b>.</p>
+    <p class="answer">The land inside the white line drains towards this spot: <b>${num(doc.area_km2)}&nbsp;km²</b> of hills with <b>${c.all} storm overflows</b>. Some rain there evaporates or stays in the ground, so not all of it gets here.</p>
     <p class="clock" id="clock"></p>
     <div class="map"><img src="data/${esc(id)}.webp" alt="" width="${doc.frame.w}" height="${doc.frame.h}">${mapSvg(doc)}</div>
     <div class="ctl"><button class="play" type="button" aria-label="Play the storm"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5v14l11-7z"/><path class="stop" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
