@@ -508,7 +508,7 @@ function nxResults(day) {
   const mine = mineOf(), shown = (mine.length ? [...mine.slice(0, 5), ...(mine.length === 1 ? wlBeside(mine[0], day) : [])] : wlCovers(day, 9)).map(s => s.id), t = P.tally(DATA.spots, day), ret = window.PVReturn ? window.PVReturn.homeSlot() : '';
   // With nothing saved, today's count by area comes before the offer to save a place: it answers, the offer asks.
   return `<div class="w-deep"><div class="w-in">${here ? nxNearby(day) : ''}${mine.length ? ret + nxSince(mine) : ''}
-      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} river and lake spots at low risk ${esc(dayWord(day))}</h2>
+      <section class="w-areas" aria-labelledby="areas-h"><div class="w-atext"><h2 id="areas-h">${t.low} of ${t.n} spots with a daily forecast are at low risk ${esc(dayWord(day))}</h2>
         <ul>${P.areas(DATA.spots, day).map(a => `<li><a href="${link({ area: a.name, day })}" data-area="${esc(a.name)}"><b>${esc(a.name)}</b><span class="w-share" aria-hidden="true"><i style="width:${a.forecast ? Math.round(a.low / a.forecast * 100) : 0}%"></i></span><span>${a.forecast ? `${a.low} of ${a.forecast} low` : 'No daily level'}</span></a></li>`).join('')}</ul></div>
         <div class="w-map"><div id="w-dots">${wlDots(day)}</div><div class="w-quickview" id="w-quickview" hidden></div>
           ${wlKey(day)}</div></section>${mine.length ? '' : `<p class="w-note">Check the signs at the water before you swim.</p>${ret}`}</div></div>

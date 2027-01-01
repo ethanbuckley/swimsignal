@@ -167,8 +167,8 @@ COUNTER_JS = TEMPLATE.parent / "counter.js"
 # A long prose page whose <main> says data-sections="fold" gets this script: its sections fold on a phone.
 SECTIONS_JS = STATIC / "sections.js"
 SECTIONS_MARK = 'data-sections="fold"'
-NO_COUNTER = ("and what it does not. Last updated 31 December 2026.", "There is no analytics script and no third-party tracking.")
-WITH_COUNTER = ("and what it does not. Last updated 31 December 2026 (page-view counter).",
+NO_COUNTER = ("and what it does not. Last updated 1 January 2027.", "There is no analytics script and no third-party tracking.")
+WITH_COUNTER = ("and what it does not. Last updated 1 January 2027 (page-view counter).",
                 ("Page views are counted with Cloudflare Web Analytics. Cloudflare states that it sets no cookies, "
                  "uses no local storage and does not fingerprint visitors. It sees your IP address when the counter "
                  "loads, as any web server would, and its "
@@ -448,15 +448,16 @@ def ask_config() -> dict | None:
 ACTIONS_URL_ENV = "DIPCAST_ACTIONS_URL"
 ACTIONS_META = '<meta name="swimsignal-actions" content="{url}">'
 ACTIONS_PRIVACY = (
-    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often seventeen '
+    '<h2 id="action-counts">Action counts</h2>\n<p>To learn whether the site is useful, SwimSignal counts how often nineteen '
     "things are done on it: a spot's page opened, a day picked on a spot's page, a spot or a beach saved, a plan made on Plan a "
     "swim, alerts turned on, an alert asked for on a spot's page for a date, an alert asked for on a spot's page for "
     "when it is back to low risk, \"Log a swim here\" pressed, a row of the spill feed on the home page opened, search "
     "opened on a phone, a day picked on a phone's map, a place you saved shown to you again on a later day (at most once a "
     "day), \"Watch this swim\" pressed, what suits you kept (that you did, not what you chose), a share button "
-    "pressed, a shared link opened, and SwimSignal added to a Home Screen where the browser says so. Your browser works out "
+    "pressed, a shared link opened, SwimSignal added to a Home Screen where the browser says so, and a place or \"more changes\" pressed under what has changed since you looked, the first time and again on a later day. Your browser works out "
     "that you came back from the saved places it keeps, and does not send which place or when you last looked. For saved "
-    "beaches it keeps the date each was last shown to you, and the date it last counted a return; neither is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
+    "beaches it keeps the date each was last shown to you, and the date it last counted a return; for what has changed, it keeps "
+    "the date you last pressed one. None of these dates is sent. When you do one, your browser sends SwimSignal's counting service, which runs on "
     "Cloudflare Workers, the name of the action and, for the first three, which spot or beach. The service adds one to that "
     "day's total and keeps nothing else: not your IP address, not your browser's details, no cookie and no identifier, "
     "so it cannot tell whether two actions came from the same person or the same device. Apart from those dates, nothing "
@@ -467,9 +468,9 @@ ACTIONS_PRIVACY = (
     "bottom of the home page, or if your browser sends Global Privacy Control or Do Not Track.</p>\n")
 # The short version's sentence about analytics, with the page-view counter off and on (NO_COUNTER, WITH_COUNTER).
 ACTIONS_SWAPS = [
-    (NO_COUNTER[1], "There is no third-party tracking. Seventeen actions, such as saving a spot, are counted as daily totals "
+    (NO_COUNTER[1], "There is no third-party tracking. Nineteen actions, such as saving a spot, are counted as daily totals "
                     "that hold nothing about who did them (see Action counts)."),
-    ("There is no other analytics or tracking.", "Seventeen actions, such as saving a spot, are also counted as daily totals "
+    ("There is no other analytics or tracking.", "Nineteen actions, such as saving a spot, are also counted as daily totals "
      "that hold nothing about who did them (see Action counts). There is no other analytics or tracking."),
 ]
 
@@ -3606,7 +3607,7 @@ def copy_app_files(site: Path, stamp: str | None = None) -> None:
 # from the build: each spot's opening photo, by guide.js's rule (dipcast.hero_photos), so a list of places can show a
 # photo beside each without reading every spot's file.
 PREVIEW = TEMPLATE.parent / "preview"
-PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "savedback.js",
+PREVIEW_FILES = ("index.html", "preview.css", "next.css", "waterline.css", "howtoday.css", "marks.css", "marks.js", "host.js", "model.js", "alerts.js", "map.js", "towns.json", "river.js", "yesterday.js", "howtoday.js", "rain.js", "fivedays.js", "wildlife.js", "hours.js", "hours.css", "lakewind.js", "lakewind.css", "space.js", "space.css", "journey.css", "journey.js", "returning.css", "returning.js", "swimwindow.js", "savedback.js",
                  "share.js", "keep.js", "share.css", "app.js")
 PREVIEW_NOINDEX = '<meta name="robots" content="noindex, nofollow">'
 # Where the redesign is the site, the offline copy stores what its pages ask for on a first visit (sw.js PAGE_FILES):
@@ -8060,6 +8061,7 @@ def build(refresh: bool = True) -> dict:
     # forecast cache this build already filled; the catchment's mean where the place reads a river-level-ahead gauge.
     from dipcast import rain_timeline
     n_rain_days = rain_timeline.attach(results, pd.Timestamp.now(tz="Europe/London"))
+    rain_timeline.day_totals(results)   # each weather day's rain, for Home to compare with the gauge later (returning.js)
     log.info("rain day by day: %d places", n_rain_days)
     generated = pd.Timestamp.now(tz="Europe/London")
     # RIVER-LEVEL-AHEAD (docs/RIVER-LEVEL-AHEAD-2026-12.md): the frozen river level forecast at the 44 scored gauges, off
@@ -8386,7 +8388,7 @@ def build(refresh: bool = True) -> dict:
     health["upstream_files"] = write_upstream(SITE, upstream, generated, credits)
     try:   # what spilled and stopped between visits (Home, returning.js); the page says nothing of it without the file
         health["since_visit_spills"] = since_visit.write(SITE / "data" / "since-visit.json", upstream, generated,
-            config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"), config.state_read("poll_log.parquet"))
+            config.state_read("live_history.parquet"), config.state_read("live_latest.parquet"), config.state_read("poll_log.parquet"), results)
     except Exception as e:  # noqa: BLE001 - a line on Home must not stop the site
         announce(f"since-visit.json not written: {e}")
     # GeoJSON allows extra top-level members, so the credits sit beside the features.

@@ -55,7 +55,7 @@ test('ten of the actions, each a name the Worker takes; the spill feed has no pl
   // savedback, watch, prefs: returning.js (tests/site_returning.test.cjs).
   // share, sharedopen, install: keep.js and share.js (checked below).
   // embed: sent by the card on other sites (embed.js), never by the app.
-  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install'].includes(e)).sort());
+  assert.deepEqual(used.filter(c => EVENTS.includes(c)), EVENTS.filter(e => !['feed', 'embed', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'changes', 'changesback'].includes(e)).sort());
   assert.deepEqual(calls.filter(c => c === 'alerts').length, 2);   // in the browser, and by email
 });
 
