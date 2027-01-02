@@ -422,6 +422,12 @@ def build_overflows(net: RiverNetwork) -> pd.DataFrame:
     df.loc[snapped, "start_node"] = net.links.loc[df.loc[snapped, "link_id"], "start_node"].to_numpy()
     df.loc[snapped, "end_node"] = net.links.loc[df.loc[snapped, "link_id"], "end_node"].to_numpy()
     df.loc[snapped, "link_length"] = net.links.loc[df.loc[snapped, "link_id"], "length"].to_numpy()
+    from dipcast import hafren
+    hd = hafren.overflow_rows(net, df)
+    if len(hd):   # like the overflows of any company without a live feed
+        df = pd.concat([df, with_data_states(hd).reindex(columns=df.columns.drop("on_named", errors="ignore"))],
+                       ignore_index=True)
+        snapped = df["link_id"].notna()
     df["on_named"] = on_named(net, df)
     from dipcast import scotland_trial
     if scotland_trial.enabled():   # Scottish Water's overflows, already snapped by Scotland's rules

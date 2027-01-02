@@ -1,0 +1,351 @@
+{
+"licence": "CC BY 4.0",
+"credit": "Hafren Dyfrdwy Event Duration Monitoring 2025, Hafren Dyfrdwy, via Stream",
+"year": 2025,
+"sites": [
+{
+"site_id": "10551-ST1",
+"name": "Pentrefelin Waste Water Treatment Works",
+"lat": 52.812073,
+"lon": -3.249996,
+"spills": 11,
+"hours": 13.1
+},
+{
+"site_id": "10552-ST1",
+"name": "Llanfair Caereinion - Railway Stn, Penybontfawr, Carno, Llanfyllin - Ffordd Y Cain CSOs",
+"lat": 52.651187,
+"lon": -3.322773,
+"spills": 69,
+"hours": 627.0
+},
+{
+"site_id": "10583-ST1",
+"name": "Trewern Wastewater Treatment Works",
+"lat": 52.596277,
+"lon": -3.195609,
+"spills": 1,
+"hours": 0.5
+},
+{
+"site_id": "10584-ST1",
+"name": "Berriew Wastewater Treatment Works",
+"lat": 52.555376,
+"lon": -3.291804,
+"spills": 10,
+"hours": 65.4
+},
+{
+"site_id": "10594-ST1",
+"name": "Caersws Wastewater Treatment Works",
+"lat": 52.521191,
+"lon": -3.418499,
+"spills": 56,
+"hours": 614.8
+},
+{
+"site_id": "10595-SO1",
+"name": "Caersws TPS",
+"lat": 52.518326,
+"lon": -3.424243,
+"spills": 44,
+"hours": 57.2
+},
+{
+"site_id": "10597-ST1",
+"name": "SPS at Knighton Waste Water Treatment",
+"lat": 52.556031,
+"lon": -3.526743,
+"spills": 44,
+"hours": 191.0
+},
+{
+"site_id": "10639-ST1",
+"name": "Caerhowel Wastewater Treatment Works",
+"lat": 52.701808,
+"lon": -3.147922,
+"spills": 42,
+"hours": 46.9
+},
+{
+"site_id": "10654-ST1",
+"name": "Llanfair Caereinion Waste Water Treatment Works",
+"lat": 52.711849,
+"lon": -3.262139,
+"spills": 23,
+"hours": 379.4
+},
+{
+"site_id": "10663-ST1",
+"name": "Welshpool Sewage Treatment Works",
+"lat": 52.569509,
+"lon": -3.15069,
+"spills": 46,
+"hours": 449.1
+},
+{
+"site_id": "10701-ST1",
+"name": "TREGYNON STW",
+"lat": 52.697233,
+"lon": -3.086865,
+"spills": 43,
+"hours": 582.5
+},
+{
+"site_id": "10709-ST1",
+"name": "Welshpool - Haven Court (CSO)",
+"lat": 52.65763,
+"lon": -3.132128,
+"spills": 30,
+"hours": 164.3
+},
+{
+"site_id": "10709-ST1_2",
+"name": "Bettws Cedewain Wastewater Treatment Works",
+"lat": 52.65763,
+"lon": -3.132128,
+"spills": 25,
+"hours": 23.7
+},
+{
+"site_id": "10755-ST1",
+"name": "CARNO STW (SSTO)",
+"lat": 52.504514,
+"lon": -3.25367,
+"spills": 18,
+"hours": 32.1
+},
+{
+"site_id": "10762-ST1",
+"name": "Kerry Wastewater Treatment Works",
+"lat": 52.760422,
+"lon": -3.256267,
+"spills": 41,
+"hours": 386.8
+},
+{
+"site_id": "10764-ST1",
+"name": "Llanidloes Wastewater Treatment Works",
+"lat": 52.759847,
+"lon": -3.450829,
+"spills": 90,
+"hours": 1735.9
+},
+{
+"site_id": "10765-ST1",
+"name": "CSO at Llanrhaeadr Waste Water Treament Works",
+"lat": 52.820775,
+"lon": -3.295329,
+"spills": 22,
+"hours": 109.4
+},
+{
+"site_id": "10766-ST1",
+"name": "Llansilin Wastewater Treatment Works",
+"lat": 52.84322,
+"lon": -3.167373,
+"spills": 14,
+"hours": 14.7
+},
+{
+"site_id": "10768-ST1",
+"name": "Guilsfield Wastewater Treatment Works",
+"lat": 52.6533,
+"lon": -3.32025,
+"spills": 34,
+"hours": 122.4
+},
+{
+"site_id": "10770-ST1",
+"name": "Llanfyllin Wastewater Treatment Works",
+"lat": 52.457487,
+"lon": -3.499753,
+"spills": 21,
+"hours": 245.4
+},
+{
+"site_id": "10950-ST1",
+"name": "SPS at Knighton Waste Water Treatment",
+"lat": 52.345092,
+"lon": -3.028485,
+"spills": 85,
+"hours": 1235.4
+},
+{
+"site_id": "10950-ST1_2",
+"name": "MONTGOMERY Waste Water Treatment Works",
+"lat": 52.345092,
+"lon": -3.028485,
+"spills": 18,
+"hours": 70.1
+},
+{
+"site_id": "13890-SO1",
+"name": "LLANIDLOES - SHORTBRIDGE STREET, LONGBRIDGE SOUTH & LONGBRIDGE NORTH  CSOs",
+"lat": 52.451347,
+"lon": -3.538924,
+"spills": 7,
+"hours": 36.2
+},
+{
+"site_id": "15148-SO1",
+"name": "Llanfair Caereinion - Bridge St (CSO)",
+"lat": 52.774611,
+"lon": -3.148696,
+"spills": 26,
+"hours": 143.8
+},
+{
+"site_id": "15781-SO1",
+"name": "Pen-Y-Bont-Fawr Wastewater Treatment Works",
+"lat": 52.660757,
+"lon": -3.138877,
+"spills": 12,
+"hours": 10.6
+},
+{
+"site_id": "15782-SO1",
+"name": "Welshpool - Salop Road CSO",
+"lat": 52.660757,
+"lon": -3.138877,
+"spills": 13,
+"hours": 8.5
+},
+{
+"site_id": "15783-SO1",
+"name": "Welshpool - Salop Road CSO",
+"lat": 52.656764,
+"lon": -3.136186,
+"spills": 3,
+"hours": 2.3
+},
+{
+"site_id": "15784-SO1",
+"name": "Newtown CSOs",
+"lat": 52.514851,
+"lon": -3.311895,
+"spills": 19,
+"hours": 10.1
+},
+{
+"site_id": "15786-SO1",
+"name": "Newtown - Ponthafren Longbridge (CSO)",
+"lat": 52.517195,
+"lon": -3.316975,
+"spills": 36,
+"hours": 108.1
+},
+{
+"site_id": "15787-SO1",
+"name": "Newtown - Pool Road (CSO)",
+"lat": 52.514774,
+"lon": -3.306661,
+"spills": 6,
+"hours": 3.0
+},
+{
+"site_id": "15788-SO1",
+"name": "Newtown - Dysart Terrace (CSO)",
+"lat": 52.517906,
+"lon": -3.304705,
+"spills": 8,
+"hours": 16.0
+},
+{
+"site_id": "15789-SO1",
+"name": "Newtown CSOs",
+"lat": 52.514851,
+"lon": -3.311895,
+"spills": 2,
+"hours": 0.1
+},
+{
+"site_id": "15790-SO1",
+"name": "Newtown CSOs",
+"lat": 52.514851,
+"lon": -3.311895,
+"spills": 17,
+"hours": 12.1
+},
+{
+"site_id": "15792-SO1",
+"name": "Welshpool Sewage Treatment Works",
+"lat": 52.649955,
+"lon": -3.32516,
+"spills": 8,
+"hours": 9.9
+},
+{
+"site_id": "15796-SO1",
+"name": "Llanfair Caereinion - Railway Stn, Penybontfawr, Carno, Llanfyllin - Ffordd Y Cain CSOs",
+"lat": 52.766011,
+"lon": -3.270048,
+"spills": 32,
+"hours": 219.9
+},
+{
+"site_id": "15799-SO1",
+"name": "Llanfair Caereinion - Railway Stn, Penybontfawr, Carno, Llanfyllin - Ffordd Y Cain CSOs",
+"lat": 52.555959,
+"lon": -3.528142,
+"spills": 1,
+"hours": 4.0
+},
+{
+"site_id": "15800-SO1",
+"name": "Abertridwr Sewage PS",
+"lat": 52.759388,
+"lon": -3.436053,
+"spills": 32,
+"hours": 576.1
+},
+{
+"site_id": "15802-SO1",
+"name": "LLANIDLOES - SHORTBRIDGE STREET, LONGBRIDGE SOUTH & LONGBRIDGE NORTH  CSOs",
+"lat": 52.450811,
+"lon": -3.539332,
+"spills": 18,
+"hours": 6.3
+},
+{
+"site_id": "15804-SO1",
+"name": "LLANIDLOES - SHORTBRIDGE STREET, LONGBRIDGE SOUTH & LONGBRIDGE NORTH  CSOs",
+"lat": 52.449062,
+"lon": -3.542435,
+"spills": 2,
+"hours": 2.8
+},
+{
+"site_id": "15806-SO1",
+"name": "Llanidloes \u2013 Berth Llwyd Farm (CSO)",
+"lat": 52.457663,
+"lon": -3.521188,
+"spills": 18,
+"hours": 54.2
+},
+{
+"site_id": "15809-SO1",
+"name": "Knighton - Church Road / Station Road (CSO)",
+"lat": 52.344494,
+"lon": -3.04547,
+"spills": 5,
+"hours": 0.9
+},
+{
+"site_id": "15810-SO1",
+"name": "Knighton - Wylcwm Street / Station Road (CSO)",
+"lat": 52.344017,
+"lon": -3.047514,
+"spills": 17,
+"hours": 5.3
+},
+{
+"site_id": "19992-SO1",
+"name": "Llanwddyn Wastewater Treatment Works",
+"lat": 52.811077,
+"lon": -3.345976,
+"spills": 15,
+"hours": 77.3
+}
+]
+}

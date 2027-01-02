@@ -1,0 +1,26 @@
+# Lugg Meadow. Desk check, 2027-01-02, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place."
+danger = "Cold water, currents and hidden hazards. This is general advice."
+status = "confirmed"
+source = "https://www.gov.uk/government/news/stay-safe-around-rivers"
+source_name = "Environment Agency"
+
+[[photo]]
+file = "swim-lugg-meadow.jpg"
+width = 960
+height = 720
+topic = "overview"
+caption = "Lugg Meadow."
+credit = "David Robinson"
+taken = 2026-03-24
+status = "historical"
+title = "River Lugg, Lugg Meadows - geograph.org.uk - 8415185"
+source = "https://commons.wikimedia.org/wiki/File:River_Lugg,_Lugg_Meadows_-_geograph.org.uk_-_8415185.jpg"
+source_name = "Wikimedia Commons"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded as a JPEG."
