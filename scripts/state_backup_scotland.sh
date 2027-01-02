@@ -8,7 +8,7 @@ set -euo pipefail
 cert=$PWD/.github/state-backup.pem
 cd "${1:-state}"
 shopt -s nullglob
-files=(scottish_water_*.duckdb scottish_water_*.parquet sw_covariates.parquet)
+files=(scottish_water_*.{duckdb,parquet,json,csv})   # globs only: nullglob drops what is not there
 if [ ! -f scottish_water_forecasts.duckdb ]; then echo "no Scottish forecast log here: nothing to copy"; exit 0; fi
 
 asset="scotland-shadow-$(date -u +%a).tar.zst.cms"
