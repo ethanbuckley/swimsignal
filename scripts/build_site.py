@@ -7448,6 +7448,18 @@ def write_lake_pages(site: Path, spots: list[dict], token: str | None = None, ro
         return []
 
 
+def guide_waters(site: Path, history: Path = config.RAW / "wales_rating_history.json") -> dict[str, dict]:
+    """The water pages this build wrote, for the guides' shores the forecast does not cover: {id: {"classification":
+    ...}}, with Natural Resources Wales' latest rating where it has one, {id: {"name": id}} where it has none."""
+    rated = json.loads(history.read_text())["sites"] if history.exists() else {}
+    out = {}
+    for i in water_page_ids(site):
+        years = rated.get(i) or []
+        out[i] = {"id": i} | ({"classification": {"class": years[0][1].lower(), "year": years[0][0],
+                                                   "history": [[y, c.lower()] for y, c in years]}} if years else {})
+    return out
+
+
 def write_region_guides(site: Path, spots: list[dict], token: str | None = None, root: str | None = None, day: str | None = None) -> list[tuple[str, str]]:
     """guide/<slug>/ (src/dipcast/region_guide.py), with DIPCAST_REGION_GUIDES=1 only. Today's levels are read from
     data/spots-lite.json by levels.js, as the river pages' are. Returns (slug, title) for each page written, for the
@@ -7461,7 +7473,7 @@ def write_region_guides(site: Path, spots: list[dict], token: str | None = None,
         run = subprocess.run(["node", str(river_pages.LEVELS_JS), str(site / "data" / "spots-lite.json"), today], check=True,
                              capture_output=True, text=True, timeout=120)
         made = region_guide.write(site, spots, json.loads(run.stdout), MARK, root or site_url(),
-                                  wrap=lambda html: with_counter(with_phone_nav(html), token))
+                                  wrap=lambda html: with_counter(with_phone_nav(html), token), waters=guide_waters(site))
         for g in made:
             if g["left"]:
                 log.info("guide %s leaves out %s", g["slug"], "; ".join(f"{i} ({why})" for i, why in g["left"]))

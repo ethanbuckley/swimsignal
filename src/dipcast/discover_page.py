@@ -14,7 +14,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from dipcast import region_guide, swim_places, venue_pages, water_pages
+from dipcast import discover_collections, region_guide, swim_places, venue_pages, water_pages
 from dipcast.local_advice import LOCAL_ADVICE
 
 FOLDER = "discover"
@@ -40,6 +40,14 @@ PLACE_TYPES = {"River": "river", "Lake": "lake", "Loch": "lake", "Tarn": "lake",
                "Quarry pool": "falls", "Tidal pool": "pool", "Marine lake": "pool", "Beach": "sea"}
 THUMB = 192   # a card's picture is 72 px square; this holds on a phone's denser screen
 START = 4     # cards shown before the reader asks for any
+# The four first cards: one river, one lake, one waterfall and one sea pool, picked for their photos, from England and
+# Scotland. The rule in first_cards fills any place that is missing or now carries a warning.
+PICKS = ("wharfe-burnsall", "semerwater", "swim-dog-falls", "swim-clevedon-marine-lake")
+PICKED = "Here are a river, a lake, a waterfall and a sea pool to start with."
+HERO = ("lake-district", "derwentwater")   # the page's opening photo: a guide's own, with its credit
+# A guide card's line, after its count of waters, so no two cards say the same thing.
+ABOUT = {"lake-district": "compared by boats, buses and toilets", "scotland": "and what each asks of a swimmer",
+         "wales": "and which ones you book", "sea-pools": "and what the tide does to each"}
 FORECAST = ("", "Daily sewage forecast", "Trial sewage forecast")   # a row's "forecast": none, daily, a labelled trial
 
 
@@ -111,7 +119,9 @@ def first_cards(rows: list[dict]) -> list[dict]:
     """What is shown before the reader asks: places with a picture whose way in is not in doubt (an official bathing
     water rated good or excellent, or a venue), one of a kind or region at a time. Not a ranking."""
     fit = [r for r in rows if r["img"] and not r["note"] and (r["rating"] in ("good", "excellent") or r["type"] == "venue")]
-    out, seen = [], set()
+    by = {r["href"].split("/")[1]: r for r in rows if r["img"] and not r["note"]}
+    out = [by[i] for i in PICKS if i in by]
+    seen = {(r["type"], r["where"]) for r in out}
     for again in (False, True):
         for r in sorted(fit, key=lambda r: (r["type"] == "venue", r["name"])):
             key = (r["type"], r["where"])
@@ -140,15 +150,17 @@ def finder(rows: list[dict]) -> str:
         f'<button type="button" data-t="{k}" aria-pressed="false">{escape(label)}</button>' for k, label, _ in TYPES if k in have)
     n, daily = len(rows), sum(bool(r["forecast"]) for r in rows)
     trial = sum(r["forecast"] == 2 for r in rows)
+    first = first_cards(rows)
+    start = PICKED if [r["href"].split("/")[1] for r in first] == list(PICKS) else "Here are a few to start with."
     of_which = f", {trial} of them as a trial in Scotland" if trial else ""
-    return ('<section class="dv-find" aria-labelledby="dv-find-h"><h2 id="dv-find-h">Find water near you</h2>'
+    return ('<section class="dv-find" aria-label="Find water near you">'
             '<div class="dv-ways"><button type="button" class="dv-go" id="dv-locate">Use my location</button>'
             '<form id="dv-town" autocomplete="off"><label class="dv-sr" for="dv-q">Town or village</label>'
             '<input id="dv-q" type="search" placeholder="Or type a town"><button type="submit">Find</button></form></div>'
             '<ul class="dv-towns" id="dv-towns" hidden></ul>'
             f'<div class="dv-types" role="group" aria-label="Kind of water">{chips}</div>'
-            f'<p class="dv-said" id="dv-said" aria-live="polite">{n:,} places. {daily} have a daily sewage forecast{of_which}. Here are a few to start with.</p>'
-            f'<ul class="dv-cards" id="dv-cards">{"".join(card(r) for r in first_cards(rows))}</ul>'
+            f'<p class="dv-said" id="dv-said" aria-live="polite">{n:,} places. {daily} have a daily sewage forecast{of_which}. {start}</p>'
+            f'<ul class="dv-cards" id="dv-cards">{"".join(card(r) for r in first)}</ul>'
             '<p class="dv-credit">Miles are in a straight line. Your location stays in this browser. '
             'A place being listed does not mean it is safe or that you may swim there: read its page. <a href="credits.html">Photo credits</a></p>'
             '</section>')
@@ -161,8 +173,12 @@ CSS = """
   .dv h2 + p { color:var(--muted); }
   .dv [hidden] { display:none !important; }
   .dv-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  main.doc.dv .dv-find h2 { margin-top:20px; }
-  .dv-ways { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 0; }
+  .dv-hero { position:relative; display:grid; align-items:end; min-height:340px; overflow:hidden; border-radius:var(--radius); isolation:isolate; color:#fff; }
+  .dv-hero img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 70%; }
+  .dv-hero::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(rgba(7,31,40,.15), rgba(7,31,40,.78) 78%); }
+  main.doc.dv .dv-hero h1 { margin:0; padding:0 22px 66px; color:#fff; font-size:clamp(2.125rem, 5vw, 3.5rem); line-height:1; }
+  .dv-find { position:relative; margin:-48px 12px 0; padding:14px; background:var(--bg); border-radius:var(--radius); box-shadow:0 6px 24px rgba(7,31,40,.14); }
+  .dv-ways { display:flex; flex-wrap:wrap; gap:10px; margin:0; }
   .dv-ways form { display:flex; flex:1 1 260px; gap:8px; max-width:420px; margin:0; }
   .dv-ways input { flex:1; min-width:0; min-height:48px; padding:0 14px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
   .dv-ways button, .dv-types button, .dv-towns button { min-height:48px; padding:0 18px; font:600 var(--fs-note)/1.2 var(--font-text); color:var(--link); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); cursor:pointer; }
@@ -183,11 +199,14 @@ CSS = """
   .dv-cards small { display:block; font-size:var(--fs-meta); color:var(--muted); line-height:1.4; margin-top:2px; }
   .dv-cards em { display:inline-block; margin:4px 8px 0 0; font-style:normal; font-size:var(--fs-meta); font-weight:600; line-height:1.3; }
   .dv-yes { color:var(--brand-deep); } .dv-warn { color:#855817; }
-  .dv-guides { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:16px; margin:16px 0 0; }
+  .dv-guides { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin:16px 0 0; }
+  .dv-guide:first-child:nth-last-child(odd) { grid-column:1 / -1; }
   .dv-guide { position:relative; display:grid; align-items:end; min-height:240px; overflow:hidden; border-radius:var(--radius); isolation:isolate; color:#fff; text-decoration:none; }
   .dv-guide img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; }
   .dv-guide::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(rgba(7,31,40,0) 35%, rgba(7,31,40,.86)); }
-  .dv-guide span { display:block; padding:16px; } .dv-guide small { display:block; font-size:var(--fs-note); line-height:1.35; }
+  .dv-guide span { display:block; padding:16px; }
+  main.doc .dv-more { list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:10px; padding:0; margin:12px 0 0; }
+  main.doc .dv-more li { margin:0; } .dv-guide small { display:block; font-size:var(--fs-note); line-height:1.35; }
   .dv-guide b { display:block; font-family:"Newsreader", Georgia, serif; font-weight:450; font-size:1.5rem; line-height:1.1; margin-bottom:6px; }
   .dv-credit { font-size:var(--fs-meta); color:var(--muted); margin:8px 0 0; }
   .dv-field { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; margin:16px 0 0; }
@@ -197,29 +216,28 @@ CSS = """
   .dv-field small, .dv-list small { display:block; font-size:var(--fs-note); color:var(--muted); line-height:1.4; margin-top:2px; }
   @media (max-width:619px) { .dv-field { grid-template-columns:1fr; gap:12px; }
     .dv-field a { display:grid; grid-template-columns:112px minmax(0, 1fr); gap:12px; align-items:center; } .dv-field img { margin:0; }
-    .dv-guides { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } .dv-guide { min-height:132px; } .dv-guide:first-child { grid-column:1 / -1; min-height:170px; }
-    .dv-guide span { padding:10px 12px; font-size:var(--fs-meta); } .dv-guide b { font-size:1.125rem; margin:0; } .dv-guide:not(:first-child) small { display:none; }
-    .dv-types { flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; } .dv-types button { flex:none; } }
+    .dv-guides { grid-template-columns:1fr; gap:10px; } .dv-guide { min-height:150px; } .dv-guide span { padding:12px 14px; } .dv-guide b { margin:0; }
+    .dv-hero { min-height:190px; } main.doc.dv .dv-hero h1 { padding:0 16px 60px; } .dv-find { margin:-48px 0 0; padding:12px; }
+    .dv-types button { padding:0 12px; } }
   main.doc .dv-list { list-style:none; padding:0; margin:12px 0 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap:24px; }
   main.doc .dv-list li { margin:0; border-top:1px solid var(--line); }
   .dv-list a { display:block; min-height:56px; padding:12px 0; text-decoration:none; font-weight:600; }
   .dv-list small { font-weight:400; }
-  @media (max-width:619px) { main.doc .dv-list { grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:16px; } .dv-list small { display:none; } }
 """
 
 
 def guide_cards(site: Path, guides: list[tuple[str, str]], source: Path = region_guide.SOURCE) -> list[dict]:
     """What a card needs of each region guide the build wrote: its opening photo, credit and count of waters. The Lake
-    District first."""
+    District first, the sea pools last."""
     cards = []
-    for slug, title in sorted(guides, key=lambda g: (g[0] != "lake-district", g[1])):
+    for slug, title in sorted(guides, key=lambda g: (g[0] != "lake-district", g[0] == "sea-pools", g[1])):
         g = region_guide.read(slug, source)
         photo = next((l for l in g["lake"] if l["id"] == g["hero"]), g["lake"][0])["photo"]
         stem = photo["file"].rsplit(".", 1)[0]
         if (site / "guide" / slug / f"{stem}.webp").exists():
             cards.append({"slug": slug, "title": title, "img": f"guide/{slug}/{stem}.webp",
                           "small": f"guide/{slug}/{stem}-sm.webp", "photo": photo, "credit": region_guide._credit(photo),
-                          "line": "Where to swim, how to get in, and the rules that apply."})
+                          "line": f"{len(g['lake'])} {g['word'][1 if len(g['lake']) > 1 else 0]}, {ABOUT.get(slug, 'with where to get in')}"})
     return cards
 
 
@@ -233,14 +251,37 @@ def _there(site: Path, address: str) -> bool:
     return (site / address / "index.html" if address.endswith("/") else site / address).exists()
 
 
+def hero(site: Path, source: Path = region_guide.SOURCE) -> tuple[str, str] | None:
+    """The opening photo as a tag, and its credit: None where the build has not written that guide's picture."""
+    slug, lake = HERO
+    if not (site / "guide" / slug / f"{lake}.webp").exists():
+        return None
+    p = next(l for l in region_guide.read(slug, source)["lake"] if l["id"] == lake)["photo"]
+    base = f"../guide/{slug}/{lake}"
+    return (f'<img src="{base}-sm.webp" srcset="{base}-sm.webp 720w, {base}.webp 1280w" sizes="(max-width: 1040px) 100vw, 1008px" '
+            f'alt="{escape(p["caption"], quote=True)}" fetchpriority="high">', region_guide._credit(p))
+
+
 def body(site: Path, cards: list[dict], rows: list[dict] | None = None) -> str:
-    """The page's <main>. Addresses are relative to discover/."""
-    out = ['<h1>Discover</h1>', '<p class="lead">Find somewhere to swim, and learn how the water works.</p>', finder(rows or [])]
-    if cards:
-        out.append('<h2>Guides</h2><p>Places compared side by side, with who says what.</p><div class="dv-guides">')
-        out += [guide_card(c) for c in cards]
-        out.append('</div><details class="dv-credit"><summary>Photo credits for the guides</summary><p>'
-                   + "<br>".join(f'{escape(c["title"])}: {c["credit"]}' for c in cards) + '</p></details>')
+    """The page's <main>. Addresses are relative to discover/. Guides are the region guides; the lists made from the
+    places' records (discover_collections.SLUGS) come after them, and smaller."""
+    head = "<h1>Find somewhere to swim</h1>"
+    shot = hero(site)
+    out = [f'<div class="dv-hero">{shot[0]}{head}</div>' if shot else head, finder(rows or [])]
+    guides = [c for c in cards if c["slug"] not in discover_collections.SLUGS]
+    lists = [c for c in cards if c["slug"] in discover_collections.SLUGS]
+    if guides:
+        out.append('<h2>Guides</h2><p>Where to get in, what to watch for, and who says so.</p><div class="dv-guides">')
+        out += [guide_card(c) for c in guides]
+        out.append('</div>')
+    if lists:
+        out.append('<h2>Lists</h2><ul class="dv-cards dv-more">' + "".join(
+            f'<li><a href="../guide/{c["slug"]}/"><img src="../{escape(c["small"], quote=True)}" width="72" height="72" alt="" loading="lazy">'
+            f'<span><b>{escape(c["title"])}</b><small>{escape(c["line"])}</small></span></a></li>' for c in lists) + '</ul>')
+    credited = ([("Opening photo", shot[1])] if shot else []) + [(c["title"], c["credit"]) for c in cards]
+    if credited:
+        out.append('<details class="dv-credit"><summary>Photo credits</summary><p>'
+                   + "<br>".join(f'{escape(t)}: {c}' for t, c in credited) + '</p></details>')
     field = [f for f in FIELD if _there(site, f"field-guide/{f[0]}/")]
     if field:
         out.append('<h2>How the water works</h2><p>The Water Field Guide: drawings you can change. Simple models, not forecasts.</p><div class="dv-field">')
