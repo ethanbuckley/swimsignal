@@ -2,8 +2,12 @@
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from dipcast import discover_page
 
@@ -63,3 +67,19 @@ def test_finder_lists_only_places_with_a_page_and_says_what_is_not_known(tmp_pat
     assert discover_page.first_cards(rows) == []   # nothing poor or unconfirmed is put forward
     discover_page.write_finder(tmp_path, rows, credits)
     assert len(json.loads((tmp_path / "discover" / "places.json").read_text())["places"]) == 2
+
+
+def test_the_town_box_knows_the_same_irish_cities_as_the_wider_search():
+    js = (Path(__file__).resolve().parents[1] / "src" / "dipcast" / "site" / "placesearch.js").read_text()
+    block = js.split("const CITIES = ")[1].split("];")[0]
+    got = [[n, float(a), float(b)] for n, a, b in re.findall(r"\['(\w+)', ([\d.-]+), ([\d.-]+)\]", block)]
+    assert got == discover_page.CITIES
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_a_town_is_found_however_its_name_is_written():
+    line = next(x for x in discover_page.SCRIPT.splitlines() if x.strip().startswith("const norm"))
+    names = ["Y Bala", "Betws-y-coed", "King's Lynn", "St. Ives", "The Mumbles", "Ynys", "Tŷ-croes"]
+    run = subprocess.run(["node", "-e", f"{line}\nconsole.log(JSON.stringify({json.dumps(names)}.map(norm)))"],
+                         capture_output=True, text=True, check=True)
+    assert json.loads(run.stdout) == ["bala", "betws y coed", "kings lynn", "st ives", "mumbles", "ynys", "ty croes"]

@@ -38,6 +38,10 @@ TYPES = (("river", "Rivers", "River"), ("lake", "Lakes and lochs", "Lake"), ("fa
          ("sea", "Beaches", "Beach"), ("pool", "Sea pools", "Sea pool"), ("venue", "Pools you book", "Paid venue"))
 PLACE_TYPES = {"River": "river", "Lake": "lake", "Loch": "lake", "Tarn": "lake", "Reservoir": "lake", "Waterfall pool": "falls",
                "Quarry pool": "falls", "Tidal pool": "pool", "Marine lake": "pool", "Beach": "sea"}
+# Towns the Ordnance Survey's list cannot give: it covers Great Britain only. The same as the wider search's
+# (site/placesearch.js), which a test holds them to.
+CITIES = [["Belfast", 54.60, -5.93], ["Derry", 55.00, -7.31], ["Dublin", 53.35, -6.26], ["Cork", 51.90, -8.47],
+          ["Galway", 53.27, -9.06], ["Limerick", 52.66, -8.63], ["Waterford", 52.26, -7.11], ["Sligo", 54.27, -8.47]]
 THUMB = 192   # a card's picture is 72 px square; this holds on a phone's denser screen
 START = 4     # cards shown before the reader asks for any
 # The four first cards: one river, one lake, one waterfall and one sea pool, picked for their photos, from England and
@@ -300,6 +304,8 @@ SCRIPT = """<script>
   const said = document.getElementById('dv-said'), towns = document.getElementById('dv-towns'), q = document.getElementById('dv-q');
   const WORDS = __WORDS__, FORECAST = __FORECAST__, start = { cards: box.innerHTML, said: said.textContent };
   let rows, names, here = null, place = '', type = '';
+  // A town's name as typed: no accents, stops or hyphens, and without a leading article, so "Bala" finds "Y Bala".
+  const norm = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/[-\\s]+/g, ' ').trim().replace(/^(y|yr|the) /, '');
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const load = () => rows || (rows = json('places.json').then(d => d.places).catch(e => { rows = null; throw e; }));
@@ -338,13 +344,18 @@ SCRIPT = """<script>
   });
   const pick = t => { here = { lat: t[1], lon: t[2] }; place = t[0]; towns.hidden = true; draw(); };
   const gazetteer = () => names || (names = Promise.all(['../data/places.json', '../data/places_scotland.json'].map(json))
-    .then(d => d.flatMap(x => x.places)).catch(e => { names = null; throw e; }));
+    .then(d => __CITIES__.concat(d.flatMap(x => x.places))).catch(e => { names = null; throw e; }));
   q.addEventListener('focus', () => { gazetteer().catch(() => {}); load().catch(() => {}); }, { once: true });
   document.getElementById('dv-town').addEventListener('submit', async e => {
-    e.preventDefault(); const want = q.value.trim().toLowerCase(); towns.hidden = true; if (!want) { here = null; draw(); return; }
+    e.preventDefault(); const want = norm(q.value); towns.hidden = true; if (!want) { here = null; draw(); return; }
     let all, list; try { [all, list] = await Promise.all([gazetteer(), load()]); } catch (x) { said.textContent = 'The list of towns did not load. Try again.'; return; }
-    let got = all.filter(t => t[0].toLowerCase() === want); if (!got.length) got = all.filter(t => t[0].toLowerCase().startsWith(want));
+    let got = all.filter(t => norm(t[0]) === want);
+    if (!got.length) got = all.filter(t => norm(t[0]).startsWith(want + ' '));   // "Bowness" before "Bownessie"
+    if (!got.length) got = all.filter(t => norm(t[0]).startsWith(want));
     got = got.filter((t, i) => !got.slice(0, i).some(u => miles({ lat: t[1], lon: t[2] }, { lat: u[1], lon: u[2] }) < 3)).slice(0, 6);
+    // A hamlet or an Irish town the list lacks, or has only far away (Kilkenny): the town a listed place is in.
+    const in_ = list.find(p => p.where && !/^(england|scotland|wales|ireland|northern ireland|republic of ireland)$/i.test(p.where) && norm(p.where.split(',')[0]).replace(/ city$/, '') === want);
+    if (in_ && got.every(t => miles({ lat: t[1], lon: t[2] }, in_) > 30)) got = got.slice(0, 5).concat([[in_.where.split(',')[0], in_.lat, in_.lon]]);
     if (!got.length) { said.textContent = 'No town found by that name. Try a nearby town.'; return; }
     if (got.length === 1) { pick(got[0]); return; }
     towns.replaceChildren(...got.map(t => { const at = { lat: t[1], lon: t[2] }, near = list.reduce((a, b) => miles(at, b) < miles(at, a) ? b : a);
@@ -352,7 +363,7 @@ SCRIPT = """<script>
     towns.hidden = false; said.textContent = 'Which ' + got[0][0] + '?';
   });
 })();
-</script>""".replace("__WORDS__", json.dumps({k: w for k, _, w in TYPES})).replace("__FORECAST__", json.dumps(FORECAST))
+</script>""".replace("__WORDS__", json.dumps({k: w for k, _, w in TYPES})).replace("__FORECAST__", json.dumps(FORECAST)).replace("__CITIES__", json.dumps(CITIES))
 
 
 def credits_page(credits: list[dict], foot: str = "") -> str:
