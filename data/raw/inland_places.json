@@ -4678,6 +4678,582 @@
     "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain",
     "Forestry and Land Scotland"
    ]
+  },
+  {
+   "id": "swim-upper-lake-glendalough",
+   "name": "Upper Lake, Glendalough",
+   "kind": "Lake",
+   "town": "Glendalough, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.0064,
+   "lon": -6.35,
+   "position": "approx",
+   "url": "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+   "also": [
+    "https://www.dochara.com/things-to-do/swimming-surfing/freshwater-swimming-in-ireland/",
+    "https://www.irishcentral.com/travel/best-of-ireland/best-places-wild-swimming-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The national park says swimming is not forbidden but needs extreme caution."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Inflatables",
+     "Banned",
+     "The park bans inflatables on its lakes. A swimmer's pull buoy is allowed."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Steep drop-off by the beach",
+    "The park warns of a steep drop-off close to the beach, and that the water stays dangerously cold in summer. Keep children within their depth.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-upper-lake-glendalough.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Matthew Chadwick",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glendalough_Upper_Lake_-_geograph.org.uk_-_5909462.jpg",
+    "taken": "2018-07-26"
+   }
+  },
+  {
+   "id": "swim-lough-bray-upper",
+   "name": "Lough Bray Upper",
+   "kind": "Lake",
+   "town": "Glencree, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.17746,
+   "lon": -6.30154,
+   "position": "osm:w4892153",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_bray/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Short",
+     "A short walk from the road. The guide says the water is dark and deep and the approach slippery."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-bray-upper.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Matthew Chadwick",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Bray_Upper_-_geograph.org.uk_-_5909373.jpg",
+    "taken": "2018-07-26"
+   }
+  },
+  {
+   "id": "swim-lough-ouler",
+   "name": "Lough Ouler",
+   "kind": "Lake",
+   "town": "Wicklow Mountains, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.05962,
+   "lon": -6.37379,
+   "position": "osm:w317658875",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_ouler",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Steep, about 50 minutes",
+     "Uphill from the Glenmacnass waterfall car park. One guide warns of submerged rocks."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-ouler.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Colm Linnane",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Ouler,_Wicklow_Mountains_-_geograph.org.uk_-_8121111.jpg",
+    "taken": "2025-03-16"
+   }
+  },
+  {
+   "id": "swim-lough-dan",
+   "name": "Lough Dan",
+   "kind": "Lake",
+   "town": "Roundwood, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.06949,
+   "lon": -6.27908,
+   "position": "osm:w4896046",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_dan/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Private estate",
+     "About 40 to 50 minutes across a private estate that is open to walkers. No dogs or fires."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-dan.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Laurel Lodged",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Dan_looking_north_May_2015_01.JPG",
+    "taken": "2015-05-30"
+   }
+  },
+  {
+   "id": "swim-annagh-lough",
+   "name": "Annagh Lake",
+   "kind": "Lake",
+   "town": "Butlersbridge, Co. Cavan",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 54.0597,
+   "lon": -7.39237,
+   "position": "osm:r2894637",
+   "url": "https://www.outdoorswimming.ie/ulster/cavan/annagh_lake",
+   "also": [
+    "https://www.irishtimes.com/life-and-style/health-family/fitness/32-great-outdoor-swimming-spots-around-ireland-one-in-every-county-1.4543620"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not a designated area",
+     "A council officer said in June 2025 that County Cavan has no designated bathing areas."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Car park",
+     "A car park, picnic table and grass by the swimming area."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ]
+  },
+  {
+   "id": "swim-thomastown-weir-pool",
+   "name": "The Weir Pool, Thomastown",
+   "kind": "River",
+   "town": "Thomastown, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.52151,
+   "lon": -7.14175,
+   "position": "osm:w1205352711",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices and the weir",
+    "The council has issued bathing notices for this river before. Check for one, and stay away from the weir.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-advisory-update-graiguenamanagh-inistioge-and-thomastown.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-inistioge",
+   "name": "River Nore at Inistioge",
+   "kind": "River",
+   "town": "Inistioge, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.48837,
+   "lon": -7.06564,
+   "position": "osm:r14690218",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices",
+    "The council issues bathing notices for the river here. Check for one before you go.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-advisory-update-graiguenamanagh-inistioge-and-thomastown.html",
+    "Kilkenny County Council"
+   ],
+   "photo": {
+    "file": "swim-inistioge.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "GerryGunnigan",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:County_Kilkenny_-_Inistioge_Bridge_-_20160902145752.jpg",
+    "taken": "2016-09-02"
+   }
+  },
+  {
+   "id": "swim-kilkenny-weir",
+   "name": "The Weir, Bleach Road, Kilkenny",
+   "kind": "River",
+   "town": "Kilkenny City",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.66098,
+   "lon": -7.25496,
+   "position": "osm:w159245452",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices and the weir",
+    "The council has banned swimming here before after water tests. Check for a notice, and stay away from the weir.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-prohibition-update-the-weir-and-bishops-meadows.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-bishopsmeadows",
+   "name": "Bishopsmeadows, Kilkenny",
+   "kind": "River",
+   "town": "Kilkenny City",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.66445,
+   "lon": -7.25499,
+   "position": "osm:n13785162883",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://kclr96fm.com/we-may-find-out-today-if-ban-on-popular-kilkenny-city-swim-spot-will-be-lifted/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices",
+    "The council has banned swimming here before after water tests. Check for a notice before you go.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-prohibition-update-the-weir-and-bishops-meadows.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-graiguenamanagh",
+   "name": "River Barrow at Graiguenamanagh",
+   "kind": "River",
+   "town": "Graiguenamanagh, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.53929,
+   "lon": -6.95396,
+   "position": "osm:n11669536869",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ],
+   "photo": {
+    "file": "swim-graiguenamanagh.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Eirian Evans",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_down_the_River_Barrow_from_Graignamanach_Bridge_-_geograph.org.uk_-_6407040.jpg",
+    "taken": "2013-08-29"
+   }
+  },
+  {
+   "id": "swim-bagenalstown",
+   "name": "River Barrow at Bagenalstown",
+   "kind": "River",
+   "town": "Bagenalstown, Co. Carlow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.70342,
+   "lon": -6.9675,
+   "position": "osm:n3267865733",
+   "url": "https://carlow.ie/environment/water-safety/lifeguards",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-Carlow/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Carlow County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "Weekends in June and daily in July and August, 2pm to 8pm, weather permitting."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ]
+  },
+  {
+   "id": "swim-clashganny",
+   "name": "River Barrow at Clashganny",
+   "kind": "River",
+   "town": "Near Borris, Co. Carlow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.55774,
+   "lon": -6.92411,
+   "position": "osm:w92946681",
+   "url": "https://carlow.ie/environment/water-safety/lifeguards",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-Carlow/",
+    "https://www.irishtimes.com/life-and-style/health-family/fitness/32-great-outdoor-swimming-spots-around-ireland-one-in-every-county-1.4543620"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Carlow County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "Weekends in June and daily in July and August, 2pm to 8pm, weather permitting."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ],
+   "photo": {
+    "file": "swim-clashganny.jpg",
+    "w": 960,
+    "h": 1440,
+    "credit": "Colin Park",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_River_Barrow_at_Clashganny_-_geograph.org.uk_-_6502592.jpg",
+    "taken": "2001-07-25"
+   }
   }
  ]
 }
