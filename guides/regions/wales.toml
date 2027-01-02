@@ -1,0 +1,192 @@
+# The Wales guide (src/dipcast/region_guide.py). The pages named beside each fact were read on the day in `read`,
+# through a browser or a reading tool, not by a person at the lake. No prices: they change. Nothing here says a swim is safe.
+# Every way in here is a water page (`page = "water"`): the forecast does not cover Wales, so no shore has a level.
+slug = "wales"
+title = "Welsh lakes"
+lead = "{n} lakes and reservoirs where a park, a public body or an operator says people swim. Our sewage forecast does not cover Wales, so read each official page first."
+description = "Welsh lakes and reservoirs to swim in: where to get in, which you must book, toilets, official ratings and the dangers named by the people who look after each one."
+read = 2027-01-02
+word = ["lake", "lakes"]
+tester = "Natural Resources Wales"
+off = ["What we left out", "The Warren at Hay-on-Wye is an official bathing water, but in June 2024 the Welsh Government said its landowner did not have the consent needed to allow bathing there. Llandeilo Swing Bridge was rated poor for 2026. Swimming is not permitted in Llyn Idwal."]
+off_source = ["The Warren, Welsh Government statement", "https://www.gov.wales/written-statement-designation-warren-bathing-water", "Bathing water ratings 2026", "https://gov.wales/node/80476", "Llyn Idwal, Eryri National Park", "https://eryri.gov.wales/?p=2070"]
+data = "Lake shapes and relief: Ordnance Survey Terrain 50. Ratings: Natural Resources Wales, Open Government Licence."
+hero = "padarn"
+hero_focus = 28
+unsure = "Park in the Past in Flintshire also sells swim tickets. We have no photo of its lake that we can use, so it has no card here. Many other Welsh lakes are on private land or hold drinking water."
+care = ["Never swim alone. Wear a bright cap and tow a float.", "The water is cold all year. Get in slowly and check the depth as you walk in.", "Stay away from waterfalls and outflows, where currents are strong.", "If you think there is algae in the water, stay out."]
+rules = ["Wild swimming, Eryri National Park", "https://eryri.gov.wales/?p=2070", "the pages listed under each lake", "guide/wales/#choose"]
+rules_title = "Before you pick a lake"
+[[rule]]
+title = "Ask who owns it"
+say = "Many lakes and rivers are on private land, and you need the landowner's permission. Some are drinking water reservoirs where swimming is not allowed."
+source = ["Eryri National Park", "https://eryri.gov.wales/?p=2070"]
+[[rule]]
+title = "An official rating is not a daily test"
+say = "Natural Resources Wales samples official bathing waters in the swimming season and publishes a rating. It does not tell you about the water today."
+source = ["Bathing water ratings 2026, Welsh Government", "https://gov.wales/node/80476"]
+[[choice]]
+key = "walkin"
+label = "No booking needed"
+say = "The pages we read ask for no booking. Parking may cost money."
+[[choice]]
+key = "booked"
+label = "Booked sessions"
+say = "You book a place in a session run by an operator."
+[[choice]]
+key = "loos"
+label = "Toilets"
+say = "An official or operator page lists toilets."
+[[choice]]
+key = "rated"
+label = "Rated good or excellent"
+say = "Natural Resources Wales rates official bathing waters. Most lakes here have no official site."
+[[lake]]
+id = "padarn"
+name = "Llyn Padarn"
+line = "Below Snowdon at Llanberis, and an official bathing water. No powered boats are allowed."
+boats = "Rowing boats, canoes, kayaks and paddleboards. No powered boats."
+has = ["walkin"]
+boats_source = ["Parc Padarn, Gwynedd Council", "https://gwynedd.llyw.cymru/en/Residents/Leisure-parks-and-events/Parks-and-green-spaces/Parc-Padarn-Country-Park.aspx"]
+[[lake.shore]]
+id = "ukl1200-39975"
+page = "water"
+name = "Llanberis shore"
+say = "Walk in and check the depth: the council says the bed drops away sharply in places and has sharp slate. Do not jump or dive."
+there = "Gilfach Ddu car park in Padarn Country Park, pay and display. We found no official page that marks one place to get in."
+loos = "The park's page does not list any."
+source = ["Parc Padarn, Gwynedd Council", "https://gwynedd.llyw.cymru/en/Residents/Leisure-parks-and-events/Parks-and-green-spaces/Parc-Padarn-Country-Park.aspx", "Wild swimming, Eryri National Park", "https://eryri.gov.wales/?p=2070"]
+[lake.photo]
+file = "padarn.webp"
+focus = 45
+caption = "The lone tree on Llyn Padarn, Llanberis"
+credit = "I Love Colour"
+taken = "2025"
+source = "https://www.geograph.org.uk/photo/8219702"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "gwynant"
+name = "Llyn Gwynant"
+line = "A valley lake under Snowdon, with a beach by the campsite and lay-bys along the A498."
+boats = "People boat here. We found no rule about motorboats."
+has = ["walkin"]
+[[lake.shore]]
+id = "swim-llyn-gwynant"
+page = "water"
+name = "Campsite beach and lay-bys"
+say = "The bed is sandy, so the water is not always clear. A metre down it can be much colder than at the top. A power station upstream releases water without warning, which makes it turbulent near the stone bridge."
+there = "From the campsite beach, or from lay-bys on campsite land beside the A498."
+loos = "The campsite's pages do not say whether day visitors can use its toilets."
+source = ["The lake, Llyn Gwynant Campsite", "https://www.gwynant.com/the-lake", "Wild swimming, Eryri National Park", "https://eryri.gov.wales/?p=2070"]
+[lake.photo]
+file = "gwynant.webp"
+focus = 50
+caption = "Reflections on Llyn Gwynant"
+credit = "David Medcalf"
+taken = "2024"
+source = "https://commons.wikimedia.org/wiki/File:Reflections_on_Llyn_Gwynant_-_geograph.org.uk_-_8069929.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "geirionydd"
+name = "Llyn Geirionydd"
+line = "A forest lake above Trefriw. It has a water-ski area, so read that first."
+boats = "Water-ski boats in a marked area. No other motor boats."
+has = ["walkin", "loos"]
+[[lake.shore]]
+id = "swim-llyn-geirionydd"
+page = "water"
+name = "Llyn Geirionydd"
+say = "When ski boats are running, keep out of the ski area or stay near the far shore. The water is cold and reaches about 12 m deep. Nobody staffs the site and phone signal is poor."
+there = "There is a car park and a picnic area. Natural Resources Wales does not name one place to get in."
+loos = "Toilets, including accessible toilets."
+source = ["Water safety at Llyn Geirionydd, Natural Resources Wales", "https://cdn.cyfoethnaturiol.cymru/ay0dqtbi/llyn-geirionydd-water-safety-information.pdf?rmode=pad"]
+[lake.photo]
+file = "geirionydd.webp"
+focus = 50
+caption = "Evening at Llyn Geirionydd"
+credit = "Andy Waddington"
+taken = "2019"
+source = "https://commons.wikimedia.org/wiki/File:Fading_light_on_the_shores_of_Llyn_Geirionydd_-_geograph.org.uk_-_6355130.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "tegid"
+name = "Llyn Tegid"
+line = "Bala Lake, the largest natural lake in Wales, which the national park names as good for swimming."
+boats = "Shared with paddle craft."
+has = ["walkin", "loos"]
+[[lake.shore]]
+id = "swim-llyn-tegid-bala-lake"
+page = "water"
+name = "Foreshore at Bala"
+say = "Blue-green algae can form here, and the park authority says it is toxic to people and animals. Do not go in when there is a bloom, or if the water is not clear."
+there = "The National Park car park on the lake foreshore. There is another at Llangywer."
+loos = "At the foreshore car park, with accessible toilets, open all year."
+source = ["Algae in Llyn Tegid, Eryri National Park", "https://eryri.gov.wales/visit/llyn-tegid/algae/", "Car park and toilets", "https://eryri.gov.wales/?p=24605", "Wild swimming, Eryri National Park", "https://eryri.gov.wales/?p=2070"]
+[lake.photo]
+file = "tegid.webp"
+focus = 50
+caption = "Llyn Tegid"
+credit = "Dave Spicer"
+taken = "2011"
+source = "https://commons.wikimedia.org/wiki/File:Llyn_Tegid_-_geograph.org.uk_-_2436221.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "brynbach"
+name = "Parc Bryn Bach"
+line = "A country park lake at Tredegar with booked one-hour sessions and safety cover."
+boats = "The park also runs other watersports."
+has = ["booked"]
+[[lake.shore]]
+id = "swim-parc-bryn-bach"
+page = "water"
+name = "Booked sessions"
+say = "Ages 11 and over, and you must be able to swim. A full wetsuit and a cap are required. Closed for winter: sessions start again in spring 2027."
+there = "Merthyr Road, Tredegar, NP22 3AY."
+loos = "The swimming page does not say."
+source = ["Open water swimming, Parc Bryn Bach", "https://www.parcbrynbach.co.uk/open-water-swimming"]
+[lake.photo]
+file = "brynbach.webp"
+focus = 50
+caption = "The lake at Parc Bryn Bach"
+credit = "Eirian Evans"
+taken = "2023"
+source = "https://commons.wikimedia.org/wiki/File:Parc_Bryn_Bach_lake_-_geograph.org.uk_-_7704691.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "llanishen"
+name = "Llanishen Reservoir"
+line = "A reservoir in north Cardiff with supervised swim sessions, and an official bathing water."
+boats = "Other watersports use the reservoir."
+has = ["booked", "loos"]
+[[lake.shore]]
+id = "ukl2201-36040"
+page = "water"
+name = "Supervised sessions"
+say = "Swim in a supervised session that you book ahead. The operator's page does not list session times, so check what runs in winter."
+there = "Lisvane Road, Cardiff, CF14 0BB. The visitor centre says parking is limited."
+loos = "Toilets and changing rooms."
+source = ["Welsh Water Adventures at Lisvane and Llanishen", "https://lisvane-llanishen.com/", "Bathing water ratings 2026, Welsh Government", "https://gov.wales/node/80476"]
+[lake.photo]
+file = "llanishen.webp"
+focus = 40
+caption = "Llanishen Reservoir, Cardiff"
+credit = "Gareth James"
+taken = "2023"
+source = "https://www.geograph.org.uk/photo/7554245"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[labels]
+padarn = [177, 74, "l"]
+gwynant = [191, 99, "l"]
+geirionydd = [230, 74, "r"]
+tegid = [258, 134, "r"]
+brynbach = [289, 378, "l"]
+llanishen = [300, 434, "l"]
+[[town]]
+name = "Bangor"
+at = [186, 56]
+[[town]]
+name = "Aberystwyth"
+at = [187, 237]
+[[town]]
+name = "Cardiff"
+at = [306, 449]

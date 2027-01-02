@@ -112,7 +112,26 @@ TRIAL_WORDS = ("SwimSignal's Scottish places are a trial: checked on Scottish Wa
 NOT_FORECAST, FORECAST, TRIAL_FORECAST = "not forecast by SwimSignal", "forecast by SwimSignal", "trial forecast by SwimSignal"
 
 
+# What stands against swimming at an official water, by its id: printed straight after the opening words, so a
+# designation is not read as permission. Read 2 January 2027.
+ACCESS = {
+    "ukl2400-38620": (   # The Warren, Hay-on-Wye
+        "<strong>Access: being an official bathing water does not give permission to swim.</strong> When the Welsh "
+        "Government designated The Warren in June 2024, it said the owner needs consent from Natural Resources Wales to "
+        "allow bathing, because the site is protected for wildlife, and that there was none. The owner, the Hay Warren "
+        "Trust, did not support the designation. We have found nothing newer. "
+        '<a href="https://www.gov.wales/written-statement-designation-warren-bathing-water">Welsh Government statement</a> '
+        'and <a href="https://www.gov.wales/bathing-water-review-wales-2024-summary-response-html">consultation summary</a>.'),
+}
+
+
 def opening(nation: str, site: dict, place: dict | None = None, sea: bool = False) -> list[str]:
+    """opening_words, then the water's access line if it has one."""
+    access = ACCESS.get(site.get("id"))
+    return opening_words(nation, site, place, sea) + ([f'<p class="official">{access}</p>'] if access else [])
+
+
+def opening_words(nation: str, site: dict, place: dict | None = None, sea: bool = False) -> list[str]:
     """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
     this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
     no level is given, since a level changes by the day and this page is written once a build. sea: the page shows waves

@@ -88,6 +88,19 @@ def test_ratings_and_overflows_decide_their_choices(tmp_path):
     assert "Crow Park, on the same lake, has been rated poor every year since 2025." in html
 
 
+def test_a_water_page_is_linked_with_its_rating_and_no_level(tmp_path):
+    g = next(g for g in RAW if g["slug"] == "wales")
+    waters = {h["id"]: {"id": h["id"]} for lake in g["lake"] for h in lake["shore"]}
+    waters["ukl1200-39975"]["classification"] = {"class": "excellent", "year": 2026, "history": [[2026, "excellent"]]}
+    made = next(m for m in rg.write(tmp_path, [], {}, "<svg></svg>", SITE, waters=waters) if m["slug"] == "wales")
+    html = (tmp_path / "guide" / "wales" / "index.html").read_text()
+    assert 'href="water/ukl1200-39975/"' in html and "spot/" not in html.split("<main")[1].split("</main>")[0]
+    main = html.split("<main")[1].split("</main>")[0].split("<script")[0]
+    assert "rated excellent in 2026" in main and 'data-day="' not in main and "today’s risk" not in main
+    assert "rated" in next(lake for lake in made["lake"] if lake["id"] == "padarn")["has"]
+    assert not rg.write(tmp_path / "none", [], {}, "<svg></svg>", SITE)   # with no page written, no guide links to one
+
+
 def test_a_scottish_rating_counts_and_a_region_can_do_without_months():
     assert rg.rating({"sepa": {"rating": {"value": "Good", "year": 2026}}}) == {"class": "good", "year": 2026}
     assert rg.rating({"sepa": {"page": "https://example.org"}}) == {} == rg.rating({})
@@ -118,6 +131,10 @@ def test_off_by_default_and_on_with_its_switch(tmp_path, monkeypatch):
     assert "guide/" not in bs.every_spot_body([], None)
     assert 'href="guide/lake-district/"' in bs.every_spot_body([], None, guides=[("lake-district", "The Lake District")])
     monkeypatch.setenv("DIPCAST_REGION_GUIDES", "1")
+    for h in SHORES:
+        if h.get("page") == "water":
+            (tmp_path / "water" / h["id"]).mkdir(parents=True)
+            (tmp_path / "water" / h["id"] / "index.html").write_text("")
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "spots-lite.json").write_text('{"spots": []}')
     assert bs.write_region_guides(tmp_path, list(SPOTS.values()), root=SITE, day=DAY) == [(g["slug"], g["title"]) for g in RAW]
