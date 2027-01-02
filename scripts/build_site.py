@@ -4125,16 +4125,24 @@ def discover_on() -> bool:
     return os.environ.get(DISCOVER_ENV, "").strip() == "1"
 
 
+def discover_guide_pages() -> list[str]:
+    from dipcast import discover_collections
+    return [f"guide/{s}/" for s in discover_collections.SLUGS]
+
+
 def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None = None, root: str | None = None) -> bool:
     """discover/index.html. True if written. Off, there is no discover/; a failure says why and the build goes on."""
-    from dipcast import discover_page
+    from dipcast import discover_collections, discover_page
     out = site / discover_page.FOLDER
     shutil.rmtree(out, ignore_errors=True)
     if not discover_on():
         return False
     try:
         root = root or site_url()
-        head = page_meta(f"Discover · {BRAND}", "Guides to where to swim, how rivers, sewers and lakes work, and the ways to find a place.", f"{root}discover/", root)
+        rows, credits = discover_page.finder_rows(site)
+        cards = discover_page.guide_cards(site, guides)
+        cards += discover_collections.write(site, MARK, root, lambda html: with_counter(with_phone_nav(html, "../../"), token))
+        head = page_meta(f"Discover · {BRAND}", "Find river, lake and sea swimming places near you, read the guides and learn how the water works.", f"{root}discover/", root)
         page = (
             '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             f'{head}\n<meta name="theme-color" content="#edf4f3">\n'
@@ -4143,11 +4151,13 @@ def write_discover(site: Path, guides: list[tuple[str, str]], token: str | None 
             '<link rel="preload" href="../fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
             f'<style>{discover_page.CSS}</style>\n'
             '</head><body class="wide"><a class="skip" href="#main">Skip to content</a>\n<header class="top"><nav><a aria-current="page" href="../discover/">Discover</a></nav></header>\n'
-            f'<main class="doc wide dv" id="main">\n{discover_page.body(site, discover_page.guide_cards(site, guides))}\n</main>\n'
+            f'<main class="doc wide dv" id="main">\n{discover_page.body(site, cards, rows)}\n</main>\n{discover_page.SCRIPT if rows else ""}\n'
             f'<footer class="site-foot w"><div class="rule"><p>{BRAND} is a free, non-commercial pollution risk forecast for river and lake swim spots in England, and some in Scotland as a trial, run by Ethan Buckley. A forecast, not a water test: check the signs at the water before you swim.</p>\n'
             f'<p>{foot_links("../")}</p></div></footer></body></html>\n')
-        out.mkdir(parents=True)
+        out.mkdir(parents=True, exist_ok=True)   # the finder's pictures are there already
         (out / "index.html").write_text(with_counter(with_phone_nav(page, "../"), token))
+        if rows:
+            discover_page.write_finder(site, rows, credits)
         return True
     except Exception as e:  # noqa: BLE001 - a page beside the forecast must not stop the site
         announce(f"Discover page not written: {e}")
@@ -5177,7 +5187,7 @@ def write_pages(site: Path, results: list[dict], token: str | None = None, root:
     (site / "sitemap.xml").write_text(sitemap(root, ids, day or pd.Timestamp.now(tz="Europe/London").date().isoformat(),
                                               extra=(["support.html"] if support else []) + (["ratings.html"] if n_ratings else [])
                                               + (["wildlife/"] if wildlife_page else []) + (["water/", "beaches/"] if water_ids else [])
-                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + warm_up + (["discover/"] if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
+                                              + (["choose/"] if chosen else []) + (["lake/"] + [f"lake/{s}/" for s in lake_slugs] if lake_slugs else []) + [f"guide/{s}/" for s, _ in guides] + field_guide + warm_up + (["discover/"] + discover_guide_pages() if discover_on() else []) + lab_pages(), overflow_ids=overflow_ids,
                                               water_ids=water_ids + venue_ids, river_ids=[r["slug"] for r in river_rows]))
     (site / "404.html").write_text(with_counter(with_phone_nav(not_found_page(root), root), token))
     (site / "robots.txt").write_text(robots(root))

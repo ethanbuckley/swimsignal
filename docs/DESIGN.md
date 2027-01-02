@@ -11535,3 +11535,14 @@ figures in boxes on paper; in a feed they read as forms, and a figure in a kept 
 - **One list.** On a slow phone "York" first listed 16 places, the Yorkshire ones among them, then two once the towns
   file arrived. Before the file is read the words are now matched whole where word starts would add only an area's
   places, and the files are asked for when the search box is tapped.
+
+## Discover: find water near you (January 2027)
+
+Discover was a page of links. It now opens with a finder: "Use my location" or a town's name, then the
+nearest places by kind of water (`discover/places.json`, made at build time). The location stays in the
+browser. The page writes no level, so a copy kept for days stays true. A card says "Daily sewage forecast"
+only where there is one, "Access not confirmed" or "Ask before you swim" where a place's own record does not
+say yes, and "Water rated poor" or "Read the local advice first" where those apply. Before the reader asks,
+it shows only rated-good official waters and venues, which is not a ranking. Three guides are made from
+records the site already publishes (`discover_collections.py`): tested rivers and lakes, tidal pools, and
+swims you can book. Headings on Discover and these guides use the region guides' serif (Newsreader).

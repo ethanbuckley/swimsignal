@@ -1,5 +1,6 @@
 """discover/ and its links: nothing with the switch off, no dead link with it on."""
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ def test_on_links_only_the_pages_there_are(tmp_path, monkeypatch):
     assert build_site.write_discover(tmp_path, [], None, "https://example.test/")
     html = (tmp_path / "discover" / "index.html").read_text()
     main = html.split("<main")[1].split("</main>")[0]
-    assert re.findall(r'href="\.\./([^"]*)"', main) == ["beaches/", "spots.html"]
+    assert re.findall(r'href="\.\./([^"]*)"', main) == ["spots.html", "beaches/"]
     nav = build_site.phone_nav("../", "discover/")
     assert nav.count("<a ") == 5 and "About" not in nav and 'aria-current="page"' in nav
     assert 'href="../discover/"' in html
@@ -38,3 +39,27 @@ def test_guide_cards_put_the_lake_district_first(tmp_path):
         (tmp_path / "guide" / slug / f"{stem}.webp").write_bytes(b"x")
     cards = discover_page.guide_cards(tmp_path, [("scotland", "Scottish lochs and rivers"), ("lake-district", "The Lake District")])
     assert [c["slug"] for c in cards] == ["lake-district", "scotland"]
+
+
+def test_finder_lists_only_places_with_a_page_and_says_what_is_not_known(tmp_path):
+    from PIL import Image
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "spots.json").write_text(json.dumps({"spots": [
+        {"id": "a", "name": "A", "kind": "river", "area": "Yorkshire", "lat": 53.9, "lon": -1.8, "classification": {"class": "poor", "year": 2026}},
+        {"id": "gone", "name": "No page", "kind": "river", "lat": 53, "lon": -1}]}))
+    (tmp_path / "water").mkdir()
+    (tmp_path / "water" / "index.json").write_text(json.dumps({"waters": [["Llyn", "swim-llyn", "Wales", 52, -3, "place", 0]]}))
+    for f in ("spot/a/index.html", "water/swim-llyn/index.html"):
+        (tmp_path / f).parent.mkdir(parents=True)
+        (tmp_path / f).write_text("x")
+    Image.new("RGB", (400, 300)).save(tmp_path / "water" / "swim-llyn" / "photo.jpg")
+    place = {"id": "swim-llyn", "kind": "Lake", "town": "Gwynedd", "tiles": [["Access", "Not confirmed", ""]],
+             "photo": {"credit": "C", "licence": "CC BY-SA 2.0", "source": "https://example.test/p"}}
+    rows, credits = discover_page.finder_rows(tmp_path, venues=[], places=[place])
+    assert [(r["name"], r["type"], r["forecast"], r["note"]) for r in rows] == [
+        ("A", "river", 1, "Water rated poor"), ("Llyn", "lake", 0, "Access not confirmed")]
+    assert rows[1]["img"] == "discover/thumbs/swim-llyn.webp" and (tmp_path / rows[1]["img"]).exists()
+    assert [c["name"] for c in credits] == ["Llyn"]
+    assert discover_page.first_cards(rows) == []   # nothing poor or unconfirmed is put forward
+    discover_page.write_finder(tmp_path, rows, credits)
+    assert len(json.loads((tmp_path / "discover" / "places.json").read_text())["places"]) == 2
