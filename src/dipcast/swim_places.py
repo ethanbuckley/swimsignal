@@ -92,8 +92,8 @@ def pollution_tiles(p: dict, r: dict | None) -> list[str]:
         text += "<br><br>" + " ".join(notes)
     elif state == "none":
         figure = "None found"
-        text = (f"We found no monitored storm overflow {where}. That does not mean the water is clean. Farm animals, "
-                "wildlife, septic tanks and road water can pollute it.")
+        text = (f"We found no monitored storm overflow {where}. That does not mean the water is clean. Overflows "
+                "without monitors, farm animals, wildlife, septic tanks and road water can still pollute it.")
         if r["nation"] == "Scotland":
             text += " Scottish Water monitors only some of its overflows, so there may be others."
     elif state == "welsh":

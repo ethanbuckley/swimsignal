@@ -2569,6 +2569,7 @@
   },
   {
    "id": "swim-anchor-church",
+   "spot": "anchor-church",
    "name": "Anchor Church",
    "kind": "River",
    "town": "Ingleby, Derbyshire",
@@ -2656,6 +2657,7 @@
   },
   {
    "id": "swim-lugg-meadow",
+   "spot": "lugg-meadow",
    "name": "Lugg Meadow",
    "kind": "River",
    "town": "Hereford, Herefordshire",
@@ -3076,6 +3078,7 @@
   },
   {
    "id": "swim-river-onny-at-onny-meadows",
+   "spot": "river-onny-at-onny-meadows",
    "name": "River Onny at Onny Meadows",
    "kind": "River",
    "town": "Craven Arms, Shropshire",
@@ -3120,6 +3123,7 @@
   },
   {
    "id": "swim-river-great-ouse-at-olney",
+   "spot": "river-great-ouse-at-olney",
    "name": "River Great Ouse at Olney",
    "kind": "River",
    "town": "Olney, Buckinghamshire",
@@ -3590,6 +3594,7 @@
   },
   {
    "id": "swim-redmire-force",
+   "spot": "redmire-force",
    "name": "Redmire Force",
    "kind": "Waterfall pool",
    "town": "Redmire, North Yorkshire",

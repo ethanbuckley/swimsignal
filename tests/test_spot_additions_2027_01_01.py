@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from dipcast import swim_places
-from dipcast.access import JAN1_CHECKED, JAN1_SPOTS, attach_access
+from dipcast.access import JAN1_CHECKED, JAN1_SPOTS, JAN2_SPOTS, attach_access
 from dipcast.local_advice import attach_local_advice
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_each_is_a_spot_at_its_places_own_position():
     spots = pd.read_csv(ROOT / "spots.csv").set_index("id")
     places = {p["id"]: p for p in swim_places.read()}
-    assert {p["spot"] for p in places.values() if p.get("spot")} == JAN1_SPOTS
-    for sid in JAN1_SPOTS:
+    assert {p["spot"] for p in places.values() if p.get("spot")} == JAN1_SPOTS | JAN2_SPOTS
+    for sid in JAN1_SPOTS | JAN2_SPOTS:
         p = places[f"swim-{sid}"]
         assert p["spot"] == sid and (spots.lat[sid], spots.lon[sid]) == (p["lat"], p["lon"])
         assert (ROOT / "guides" / f"{sid}.toml").exists()

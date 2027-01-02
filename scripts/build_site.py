@@ -7961,6 +7961,10 @@ def rebuild_pages(site: Path = SITE, built: Path | None = None) -> dict:
     return summary
 
 
+# River places whose Welsh overflows within 60 km are all Hafren Dyfrdwy's (src/dipcast/hafren.py), checked 2 January 2027.
+HAFREN_COVERS = {"bw-ukg2200-36060", "bw-ukg2200-36071"}
+
+
 def build(refresh: bool = True) -> dict:
     t0 = time.time()
     require_spill_model()
@@ -7974,7 +7978,7 @@ def build(refresh: bool = True) -> dict:
     spots = load_spots()
     prefetch_rain(spots)
     results, upstream, traces, cuts = [], {}, {}, {}
-    from dipcast import input_log
+    from dipcast import input_log, welsh_gap
     input_log.start()
     for r in spots.itertuples(index=False):
         try:
@@ -7990,6 +7994,7 @@ def build(refresh: bool = True) -> dict:
             traces[r.id], cuts[r.id] = spot_trace_parts(_net(), float(r.lat), float(r.lon), r.kind, r.river, r.name)
         except Exception as e:  # noqa: BLE001 - a map line must not sink the site
             log.warning("%s: no upstream trace (%s)", r.name, e)
+        f = welsh_gap.withhold(r.id, f)   # after the forecast and its log, which the 2027 reads use
         results.append({"id": r.id, "name": r.name, "kind": r.kind, "river": _river_of(r), "source": r.source,
                         "notes": r.notes, "lat": float(r.lat), "lon": float(r.lon),
                         **({"area": r.area} if getattr(r, "area", "") else {}),   # the list's groups in A-Z
@@ -8009,6 +8014,9 @@ def build(refresh: bool = True) -> dict:
             r["ecoli_scope"] = {**r["ecoli_scope"], "water_body_validated": False,
                                 "note": ("Not validated in Scotland: fitted on English samples only. " + note).strip()}
     attach_companies(results, upstream)
+    for r in results:   # their Welsh overflows are counted (src/dipcast/hafren.py), so no "not counted" line
+        if r["id"] in HAFREN_COVERS:
+            (r.get("upstream_summary") or {}).pop("wales_share", None)
     attach_access(results)
     attach_local_advice(results)   # who says not to swim here: before the level on every page, never part of it
     guides = attach_guides(results)   # practical guides from guides/: parking, paths, entry and exit
