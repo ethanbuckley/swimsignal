@@ -430,3 +430,10 @@ def test_the_index_names_each_water_whose_latest_rating_is_poor(directories):
     assert "ukd5300-41300" not in water_pages.index(d).get("poor", {})
     site["rating"] = {"value": "Poor", "year": 2026}
     assert water_pages.index(d)["poor"]["ukd5300-41300"] == 2026
+
+
+def test_the_warren_says_designation_is_not_permission():
+    warren = {"id": "ukl2400-38620", "name": "The Warren, Hay On Wye"}
+    said = "".join(water_pages.opening("wales", warren))
+    assert "does not give permission to swim" in said and "did not support" in said
+    assert "permission" not in "".join(water_pages.opening("wales", {"id": "ukl0000-00000", "name": "Elsewhere"}))
