@@ -24,6 +24,7 @@ const COUNT = true;
 function count(event) {
   const url = (document.querySelector('meta[name="swimsignal-actions"]') || {}).content || '';
   if (!COUNT || !url || get('dipcast.count') === 'off' || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;   // as countAction
   const body = JSON.stringify({ event });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
@@ -52,7 +53,7 @@ function installCard(kind, ids) {
   const body = {
     inapp: `<p>You are in the ${esc(w.inApp)} app's browser. To keep your places in ${w.ios ? 'Safari' : 'your own browser'}, copy their link, open it there and add the list.</p>`,
     prompt: '<p>One tap to your places, with the latest forecast kept for when there is no signal.</p>',
-    ios: '<ol><li>Copy the link to your places.</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open SwimSignal there, go to Saved and paste the link: the Home Screen app starts empty.</li></ol>',
+    ios: '<ol><li>Copy the link to your places.</li><li>Tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More).</li><li>Open SwimSignal there, go to Saved and paste the link: the Home Screen app starts empty.</li></ol>',
     menu: '<p>Open your browser\'s menu and choose <b>Add to Home screen</b> or <b>Install</b>.</p>',
   }[kind];
   el.innerHTML = `<h2 id="sx-install-h">${head}</h2>${body}<p class="sx-row">`

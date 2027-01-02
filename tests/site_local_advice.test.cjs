@@ -16,7 +16,7 @@ const NO = spot('port-meadow', 51.77, {local_advice: local('advice')}), OK = spo
 const DATA = {generated_at: '2026-12-22T15:17:00Z', spots: [NO, OK]};
 
 test('each kind keeps its own name, and none is called official', () => {
-  const said = {advice: 'Local advice', restricted: 'Local rule', request: "Owner's request"};
+  const said = {advice: 'Local advice', restricted: 'Local rule', request: "Owner's request", ask: 'Local note'};
   for (const [kind, name] of Object.entries(said)) {
     const o = M.official({local_advice: local(kind)});
     assert.deepEqual([o.label, o.lead, o.restricts, o.notice, o.ask], [name, name, true, false, 'Follow it first.']);
@@ -25,6 +25,13 @@ test('each kind keeps its own name, and none is called official', () => {
   assert.match(M.official({local_advice: local('restricted')}).title, /not permitted/); assert.match(M.official(NO).title, /advised against/);
   assert.equal(M.official({local_advice: {...local('restricted'), title: 'Swimming is not allowed here'}}).title, 'Swimming is not allowed here', 'an entry may give its own heading');
   assert.equal(EA.eaTodayLocal({local_advice: {...local('advice'), kind: 'ban'}}), null, 'an unknown kind is dropped, not guessed at');
+});
+
+test('an ask-first note is not called someone else\'s', () => {
+  const html = EA.eaTodayOfficial({local_advice: local('ask')});
+  assert.match(html, /The forecast below does not include this\./); assert.doesNotMatch(html, /not SwimSignal/);
+  assert.equal(M.official({local_advice: local('ask')}).first, 'The forecast below does not include this.');
+  assert.match(EA.eaTodayOfficial({local_advice: local('advice')}), /not SwimSignal's/);
 });
 
 test('the level is said as what it is a risk of, never "Low risk" alone', () => {

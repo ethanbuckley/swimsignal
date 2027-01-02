@@ -62,7 +62,7 @@ def _carried():
     return pd.DataFrame({"site_id": ["B", "C", "A"], "company": ["Y", "Y", "U"], "status": [FEED_DOWN, FEED_DOWN, 0],
                          "last_status": [1.0, 0.0, 0.0], "feed_down_since": [since, since, pd.NaT],
                          "has_live": True, "data_state": ["offline", "offline", "live"],
-                         "feed_updated_at": [pd.NaT, pd.NaT, H(0.2)], "latest_event_start": [since - pd.Timedelta(hours=2)] * 3,
+                         "feed_updated_at": [pd.NaT, pd.NaT, H(0.2)], "latest_event_start": [since - pd.Timedelta(hours=2), pd.NaT, pd.NaT],
                          "latest_event_end": pd.NaT, "weight": [0.6, 0.6, 0.3], "travel_h": [2.0, 2.0, 1.0]})
 
 

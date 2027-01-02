@@ -1,0 +1,49 @@
+/* A lake's year from space (space.js). No gradients or pills (docs/DESIGN.md). It sits on the deep water of a place's page, so it uses that page's tokens. */
+html.wl .ls { margin-top: 44px; }
+html.wl.nx .ls > h2 { margin: 0 0 14px; }
+html.wl .ls-wait { color: var(--muted); min-height: 60vw; }
+html.wl .ls-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+html.wl .ls-stage { position: relative; margin: 0; overflow: hidden; border-radius: 18px; background: #06232a; aspect-ratio: 4 / 5; }
+html.wl .ls-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+html.wl .ls-under:not([src]) { visibility: hidden; }
+html.wl .ls-over { opacity: 0; } html.wl .ls-over.in { opacity: 1; transition: opacity .5s ease; }
+html.wl .ls-when { position: absolute; z-index: 1; left: 12px; bottom: 12px; margin: 0; padding: 10px 14px; border-radius: 12px; color: #fff; background: rgba(3, 20, 25, .68); }
+html.wl .ls-date { display: block; font-size: clamp(1.25rem, 5.4vw, 1.875rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+html.wl .ls-ago { display: block; font-size: 0.9375rem; opacity: .92; }
+html.wl .ls-stage.low .ls-when { top: 12px; bottom: auto; }
+html.wl .ls-mark { position: absolute; z-index: 1; width: 0; height: 0; pointer-events: none; }
+html.wl .ls-mark i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(3, 20, 25, .7), inset 0 0 0 1.5px rgba(3, 20, 25, .7); }
+html.wl .ls-mark b { position: absolute; left: 15px; top: -12px; white-space: nowrap; font-size: 0.8125rem; font-weight: 600; line-height: 1; padding: 6px 9px; border-radius: 9px; color: #fff; background: rgba(3, 20, 25, .72); }
+html.wl .ls-mark.flip b { left: auto; right: 15px; }
+html.wl .ls-full { position: absolute; z-index: 2; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: rgba(3, 20, 25, .62); cursor: pointer; }
+html.wl .ls-full svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.wl .ls-side { min-width: 0; }
+html.wl .ls-status { margin: 0 0 14px; font-size: 1rem; line-height: 1.45; max-width: 34em; }
+html.wl .ls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.wl .ls-head h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+html.wl .ls-play { min-width: 84px; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+html.wl .ls-strip { list-style: none; margin: 8px 0 0; padding: 3px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; position: relative; }
+html.wl .ls-strip li { flex: 0 0 88px; scroll-snap-align: start; }
+html.wl .ls-strip button { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+html.wl .ls-strip img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+html.wl .ls-strip span { display: block; padding-top: 5px; }
+html.wl .ls-strip button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+html.wl .ls-strip button[aria-pressed="true"] img { outline: 2px solid var(--brand); outline-offset: 1px; }
+html.wl .ls-note { margin: 14px 0 0; font-size: 0.9375rem; color: var(--muted); max-width: 34em; }
+html.wl .ls-how summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; font-size: 0.9375rem; font-weight: 600; color: var(--link); }
+html.wl .ls-how p { margin: 0 0 10px; font-size: 0.875rem; color: var(--muted); max-width: 38em; }
+html.wl .ls-credit { margin: 4px 0 0; font-size: 0.8125rem; color: var(--muted); }
+html.wl .ls-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #031419; color: #fff; }
+html.wl .ls-pan { position: absolute; inset: 0 0 72px 0; overflow: auto; display: flex; }
+html.wl .ls-pan img { margin: auto; max-width: 100%; max-height: 100%; }
+html.wl .ls-pan.big img { max-width: none; max-height: none; width: max(200%, 1600px); height: auto; margin: 0; flex: 0 0 auto; align-self: flex-start; }
+html.wl .ls-dialog p { position: absolute; left: 14px; bottom: 16px; right: 200px; margin: 0; font-size: 0.75rem; line-height: 1.4; color: #b9d1d3; }
+html.wl .ls-dialog button { position: absolute; bottom: 14px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(214, 240, 240, .3); border-radius: 9px; background: transparent; color: #fff; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+html.wl .ls-close { right: 12px; } html.wl .ls-zoom { right: 98px; }
+@media (min-width: 900px) {
+  html.wl .ls-wait { min-height: 420px; }
+  html.wl .ls-grid { grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 32px; align-items: start; }
+  html.wl .ls-stage { aspect-ratio: var(--ar); }
+  html.wl .ls-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { html.wl .ls-over.in { transition: none; } }

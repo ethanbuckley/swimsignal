@@ -4,7 +4,7 @@
 html.nx .nx-controls .nx-select, html.nx .nx-controls .nx-ctl { min-width: 0; }
 html.nx .nx-controls .nx-select select { padding-left: 12px; padding-right: 34px; text-overflow: ellipsis; }
 /* The weather at the hour, and whether a place suits. One line's height is kept while the figures are read. */
-.jw-wx { display: block; min-height: 1.4em; margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+.jw-wx { display: block; min-height: 1.4em; margin: 6px 0 0; font-size: 0.875rem; line-height: 1.4; color: var(--muted); font-weight: 400; }
 .jw-wx b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .jw-fit { display: block; margin-top: 2px; color: var(--ink); }
 .jw-kinds { margin: 2px 0 10px; }
@@ -24,9 +24,9 @@ html.nx .jw-compare-go, html.nx .jw-further { display: flex; width: 100%; margin
 .ret-watch .ret-add { align-items: end; }
 .ret-on li.is-changed { font-weight: 600; }
 .jw-suits { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-.jw-suits h3 { margin: 0; font-size: 17px; }
+.jw-suits h3 { margin: 0; font-size: 1.0625rem; }
 .jw-outside .nx-row { padding-left: 0; }
-.jw-none { display: block; font-size: 14px; font-weight: 600; }
+.jw-none { display: block; font-size: 0.875rem; font-weight: 600; }
 @media (max-width: 599px) {
   html.nx .nx-controls { gap: 8px; } html.nx .nx-controls .nx-ctl { flex: 0 1 auto; padding: 0 12px; }
   html.nx .nx-controls .nx-select > .ic { right: 8px; } html.nx .nx-controls .nx-select select { padding-right: 28px; }

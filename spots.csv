@@ -39,13 +39,13 @@ bw-ukd1101-45800,Derwent Water at Crow Park,54.59499,-3.14218,lake,,designated,E
 bw-ukd4308-46501,River Ribble at Edisford Bridge,53.86847,-2.41728,river,River Ribble,designated,Environment Agency designated bathing water,Lancashire
 lune-devils-bridge,"River Lune, Devil's Bridge, Kirkby Lonsdale",54.1984,-2.5907,river,River Lune,curated,,Cumbria and the Lake District
 lune-crook-o-lune,"River Lune, Crook o' Lune, Caton",54.0747,-2.7315,river,River Lune,curated,,Lancashire
-wharfe-bolton-abbey,"River Wharfe, Bolton Abbey (Cavendish Pavilion)",53.987,-1.889,river,River Wharfe,curated,"Do not swim at the Strid, 1 km upstream",Yorkshire
+wharfe-bolton-abbey,"River Wharfe, Bolton Abbey (Cavendish Pavilion)",53.9936,-1.88328,river,River Wharfe,curated,"Do not swim at the Strid, upstream in Strid Wood",Yorkshire
 wharfe-burnsall,"River Wharfe, Burnsall",54.047,-1.953,river,River Wharfe,curated,,Yorkshire
 wharfe-appletreewick,"River Wharfe, Appletreewick",54.0331,-1.9207,river,River Wharfe,curated,,Yorkshire
 wharfe-linton-falls,"River Wharfe, Linton Falls, Grassington",54.068,-2.0,river,River Wharfe,curated,,Yorkshire
 ure-aysgarth,"River Ure, Aysgarth Falls",54.2925,-1.9855,river,River Ure,curated,,Yorkshire
-ribble-stainforth-force,"River Ribble, Stainforth Force",54.102,-2.279,river,River Ribble,curated,,Yorkshire
-gordale-janets-foss,"Janet's Foss, Gordale Beck, Malham",54.068,-2.137,river,Gordale Beck,curated,,Yorkshire
+ribble-stainforth-force,"River Ribble, Stainforth Force",54.10007,-2.27916,river,River Ribble,curated,,Yorkshire
+gordale-janets-foss,"Janet's Foss, Gordale Beck, Malham",54.06582,-2.13617,river,Gordale Beck,curated,,Yorkshire
 semerwater,Semerwater,54.279,-2.133,lake,,curated,,Yorkshire
 ullswater-glenridding,"Ullswater, Glenridding",54.544,-2.948,lake,,curated,,Cumbria and the Lake District
 ullswater-pooley-bridge,"Ullswater, Pooley Bridge",54.61,-2.816,lake,,curated,,Cumbria and the Lake District
@@ -58,17 +58,17 @@ wastwater,Wastwater,54.439,-3.296,lake,,curated,,Cumbria and the Lake District
 grasmere,Grasmere (lake),54.45,-3.02,lake,,curated,,Cumbria and the Lake District
 rydal-water,Rydal Water,54.447,-2.989,lake,,curated,,Cumbria and the Lake District
 loughrigg-tarn,Loughrigg Tarn,54.4306,-3.0117,lake,,curated,,Cumbria and the Lake District
-derwent-water-calfclose,"Derwent Water, Calfclose Bay",54.586,-3.133,lake,,curated,,Cumbria and the Lake District
+derwent-water-calfclose,"Derwent Water, Calfclose Bay",54.58225,-3.13122,lake,,curated,,Cumbria and the Lake District
 elter-water,Elter Water,54.43,-3.033,lake,,curated,,Cumbria and the Lake District
 blea-tarn,"Blea Tarn, Langdale",54.4306,-3.0914,lake,,curated,,Cumbria and the Lake District
-duddon-birks-bridge,"River Duddon, Birks Bridge",54.372,-3.19,river,River Duddon,curated,,Cumbria and the Lake District
+duddon-birks-bridge,"River Duddon, Birks Bridge",54.38381,-3.18069,river,River Duddon,curated,,Cumbria and the Lake District
 eden-armathwaite,"River Eden, Armathwaite",54.8068,-2.7682,river,River Eden,curated,,Cumbria and the Lake District
 eden-lazonby,"River Eden, Lazonby",54.755,-2.702,river,River Eden,curated,,Cumbria and the Lake District
 tees-low-force,"River Tees, Low Force",54.6463,-2.1511,river,River Tees,curated,,North East
 coquet-rothbury,"River Coquet, Rothbury",55.309,-1.911,river,River Coquet,curated,,North East
 allen-plankey-mill,"River Allen, Plankey Mill",54.953,-2.3215,river,River Allen,curated,,North East
 derwent-slippery-stones,"River Derwent, Slippery Stones (Howden)",53.4527,-1.7467,river,River Derwent,curated,,Peak District and Sheffield
-dove-dovedale,"River Dove, Dovedale stepping stones",53.054,-1.786,river,River Dove,curated,,Peak District and Sheffield
+dove-dovedale,"River Dove, Dovedale stepping stones",53.05929,-1.77564,river,River Dove,curated,,Peak District and Sheffield
 hatchmere,"Hatchmere, Delamere",53.245,-2.672,lake,,curated,,Severn and the Welsh borders
 wye-hereford,"River Wye, Bishop's Meadow, Hereford",52.051,-2.717,river,River Wye,curated,,Severn and the Welsh borders
 wye-symonds-yat,"River Wye, Symonds Yat",51.844,-2.642,river,River Wye,curated,,Severn and the Welsh borders
@@ -77,8 +77,8 @@ avon-warleigh-weir,"River Avon, Warleigh Weir, Bath",51.3766,-2.3006,river,River
 frome-tellisford-weir,"River Frome, Tellisford Weir",51.2979,-2.2808,river,River Frome,curated,,South West
 dart-spitchwick,"River Dart, Spitchwick (Deeper Marsh)",50.5253,-3.8145,river,River Dart,curated,,South West
 dart-sharrah-pool,"River Dart, Sharrah Pool",50.5301,-3.8401,river,River Dart,curated,,South West
-plym-cadover-bridge,"River Plym, Cadover Bridge",50.464,-4.028,river,River Plym,curated,,South West
-teign-fingle-bridge,"River Teign, Fingle Bridge",50.696,-3.778,river,River Teign,curated,,South West
+plym-cadover-bridge,"River Plym, Cadover Bridge",50.46368,-4.0367,river,River Plym,curated,,South West
+teign-fingle-bridge,"River Teign, Fingle Bridge",50.6956,-3.7808,river,River Teign,curated,,South West
 barle-tarr-steps,"River Barle, Tarr Steps",51.077,-3.618,river,River Barle,curated,,South West
 cam-grantchester,"River Cam, Grantchester Meadows",52.1874,0.1021,river,River Cam,curated,,East of England
 great-ouse-houghton,"River Great Ouse, Houghton Mill",52.3283,-0.1143,river,River Great Ouse,curated,,East of England
@@ -105,3 +105,15 @@ esk-tongue-pot,"River Esk, Tongue Pot, Upper Eskdale",54.42162,-3.19256,river,Ri
 lark-mildenhall,"River Lark, Jubilee Fields, Mildenhall",52.34058,0.51309,river,River Lark,curated,,East of England
 windermere-beech-hill,"Windermere, Beech Hill",54.32068,-2.94314,lake,,curated,,Cumbria and the Lake District
 high-dam,"High Dam, Finsthwaite",54.28949,-2.98084,lake,,curated,,Cumbria and the Lake District
+ouse-york-blue-bridge,"River Ouse at Blue Bridge, York",53.95095,-1.07887,river,River Ouse,curated,,Yorkshire
+ouse-york-clifton-ings,"River Ouse at Clifton Ings, York",53.9687,-1.1054,river,River Ouse,curated,,Yorkshire
+kailpot-crag,Kailpot Crag,54.57535,-2.87864,lake,,curated,,Cumbria and the Lake District
+river-coquet-at-warkworth,River Coquet at Warkworth,55.347,-1.62087,river,River Coquet,curated,,North East
+ladyburn-lake,Ladyburn Lake,55.29426,-1.57715,lake,,curated,,North East
+river-stour-at-fordwich,River Stour at Fordwich,51.29537,1.12562,river,River Stour,curated,,South and South East
+dundas-aqueduct,Dundas Aqueduct,51.36144,-2.31066,river,River Avon,curated,,South West
+anchor-church,Anchor Church,52.84158,-1.49775,river,River Trent,curated,,Midlands
+river-onny-at-onny-meadows,River Onny at Onny Meadows,52.43709,-2.83219,river,River Onny,curated,,Severn and the Welsh borders
+river-great-ouse-at-olney,River Great Ouse at Olney,52.15502,-0.69272,river,River Great Ouse,curated,,East of England
+redmire-force,Redmire Force,54.30567,-1.93498,river,River Ure,curated,,Yorkshire
+lugg-meadow,Lugg Meadow,52.06627,-2.68656,river,River Lugg,curated,,Severn and the Welsh borders

@@ -240,10 +240,10 @@ def test_enterococci_lines_follow_where_the_file_gives_them(tmp_path):
 
 def test_the_committed_file_holds_enterococci_for_most_beaches_and_the_same_e_coli_figures():
     doc = json.loads(rain_history.PATH.read_text())
-    assert doc["version"] == "1.3.0"
+    assert doc["version"] == "1.3.1"
     eng = doc["nations"]["england"]
     assert (eng["after_rain"]["share_over_500"], eng["dry"]["share_over_500"]) == (0.0568, 0.0059)   # as in 1.2.0
-    assert (eng["after_rain"]["ie"]["share_over_185"], eng["dry"]["ie"]["share_over_185"]) == (0.1002, 0.0211)
+    assert (eng["after_rain"]["ie"]["share_over_185"], eng["dry"]["ie"]["share_over_185"]) == (0.0998, 0.0209)   # 1.3.1: corrected counts
     with_ie = sum(1 for s in doc["sites"].values() if "ie" in s["after_rain"] or "ie" in s["dry"])
     assert with_ie == 768 and len(doc["sites"]) == 794
     for s in doc["sites"].values():

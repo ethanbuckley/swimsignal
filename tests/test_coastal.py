@@ -232,6 +232,12 @@ def test_latest_sample_pairs_both_results_from_one_visit_and_keeps_its_time():
     assert coastal.sample_window(datetime.fromisoformat("2026-12-10T12:00:00+00:00")).isoformat() == "2026-08-01"
 
 
+def test_a_poor_ratings_advice_gives_the_season_of_the_waters_nation():
+    line = lambda i: coastal.earlier_ratings({"id": i, "rating": {"value": "Poor", "year": 2026}})[0]   # noqa: E731
+    assert "from 15 May to 30 September" in line("ukc2102-03600")
+    assert "from 1 May to 30 September" in line("ukl2202-36450")   # Wales: from 1 May since 2026
+
+
 def test_sample_states_are_explicit_and_a_failed_archive_never_reads_as_none(tmp_path):
     now = datetime.fromisoformat("2026-10-03T22:00:00+01:00")
     other = "ukc2102-03700"

@@ -207,6 +207,15 @@ const placeKey = t => String(t ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').
 const placeIndex = doc => (doc && Array.isArray(doc.places) ? doc.places : [])
   .filter(p => Array.isArray(p) && typeof p[0] === 'string' && inGB(p[1], p[2]))
   .map(([name, lat, lon]) => ({ name, lat, lon, key: placeKey(name), bare: placeKey(name.split(',')[0]) }));
+// England and Wales's places with Scotland's (data/places_scotland.json), as one file. Each runs from cities to villages, so
+// they are joined by how far down its own file a place is: Edinburgh comes before Edington. A Scottish name that England
+// or Wales has too says it is Scotland's.
+function placesJoined(doc, scotland) {
+  const own = (doc && Array.isArray(doc.places) && doc.places) || [], more = (scotland && Array.isArray(scotland.places) && scotland.places) || [];
+  const used = new Set(own.map(p => placeKey(String(p[0]).split(',')[0])));
+  const rank = (list, name) => list.map((p, i) => [i / list.length, [name(p), p[1], p[2]]]);
+  return { places: [...rank(own, p => p[0]), ...rank(more, p => used.has(placeKey(p[0])) ? `${p[0]}, Scotland` : p[0])].sort((a, b) => a[0] - b[0]).map(x => x[1]) };
+}
 // Up to n places for what has been typed: names that begin with it, then names with a later word
 // that does ("Bridge" finds "Pooley Bridge"), each in the file's order.
 function placeMatches(index, text, n = 8) {
@@ -288,6 +297,18 @@ const PLAN_GROUPS = 4;
 const planAdvised = s => { const f = typeof eaTodayRestricts === 'function' ? eaTodayRestricts
   : typeof require === 'function' ? require('./eatoday.js').eaTodayRestricts : null;
   return !!f && f(s); };
+// Whether canoes, kayaks and paddleboards are not allowed at a spot, or its owner has suspended or does not encourage them:
+// a guide's fact marked no_paddling (guides.py, boat_note). For a paddle or a board (OUTING_FINISH_ACTS) it is never suggested.
+const planNoBoats = (s, act) => OUTING_FINISH_ACTS.includes(act) && !!(s.boat_note && s.boat_note.no);
+// Whether a spot is closed to swimmers on a day, by the season its guide gives (guides.py, season_note): two days of the
+// year, both closed, over the new year where the first is the later; or one date, closed from then until the guide changes.
+// Never suggested then.
+function planClosed(s, day) {
+  const c = s.season && s.season.closed, d = String(day || '').slice(5);
+  if (!Array.isArray(c) || !d) return false;
+  if (c.length === 1) return day >= c[0];
+  return c[0] <= c[1] ? d >= c[0] && d <= c[1] : d >= c[0] || d <= c[1];
+}
 function planGroup(level) {
   const R = planRules();
   return level === 'low' ? 0 : R.plainLevel(level) ? 1 : R.rank(level) >= 1 ? 2 : 3;
@@ -452,7 +473,7 @@ function planAnswer(found, p, byId, milesOf, n = 5) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
-    planGroup, planAdvised, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
+  module.exports = { FAR_MILES, farFromSpots, farSaid, MILE_KM, RADII, COMPARE_MAX, PLAN_WHEN, PLAN_DEFAULT, OUTING_ACTS, OUTING_MEETS, OUTING_FINISH_ACTS, PLAN_SENT, PLAN_LEVELS, readPlan, planDayOff, planHash, planKept, planOuting, planOutingKey, planInvited, planFromSpot, planHasOuting, ACTS_KEY, readActs, actDefault, planFromPlace, planCompareIds, planShared, planSharedWho, placeKey, placeIndex, placesJoined, placeMatches, placeNamed, placeOnly, looksLikePostcode, postcodeIndex, postcodePlace, waterIndex, waterMatches,
+    planGroup, planAdvised, planNoBoats, planClosed, planSpots, planRivers, planPlaces, planApart, planAnswer, searchKey, betterDay, reachFor, milesAway, planStart, planAreas, planFromArea,
     NEAR_MILES, NEAR_MAX, townsNamed, spotsNear, nearHead, milesFrom };
 }

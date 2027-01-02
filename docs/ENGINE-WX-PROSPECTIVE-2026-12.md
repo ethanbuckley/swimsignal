@@ -113,3 +113,28 @@ What the dry run shows:
   exposure is built from.
 
 Next check: 21 Mar 2027, with the score run described in section 2. The owner is the forecast engine research session.
+
+## Amendment 1 (31 December 2026): the comparator without live status
+
+Written before any outcome of the window was compared with any arm. The candidate, its files and hashes, the window,
+the measure and the success rule are unchanged.
+
+**What went wrong.** Live status was switched on on 15 December, the day before this plan was frozen, and the plan
+does not mention it. Where an overflow's status is known, the logged `p_cal` is now the live-status candidate's
+figure. The frozen arms use rain without status. So section 3's comparison sets two changes against each other at
+once, different rain and no status, and cannot say what the rain does. The dry run in section 4 used days before the
+switch and could not show this.
+
+**The change.**
+
+- **Decides:** mm4 against the forecast without live status. It is rebuilt from the same log row: `p_cal_single` at
+  leads 0 and 1, the members' mean at leads 2 and 3 (`p_cal_single` where a member is missing). Where a status was
+  not known this equals `p_cal`, and the script checks that before it rewrites anything.
+- **Also reported:** the comparison as first written, against `p_cal` as published.
+- **How:** `python scripts/engine/no_status_reference.py <copy of dipcast.duckdb> <new file>`, then run the frozen
+  `replay_arms.py score` once with `--db <new file>` and once with `--db <the copy>`, into two output folders. Pass
+  `--last 2027-03-16`.
+
+**What a pass would mean now.** mm4 rain beats production's rain in a forecast without live status. It would not show
+that putting mm4 rain into the live-status candidates helps, and replacing production with mm4 alone would lose the
+status. Adoption would need that combination tested first.

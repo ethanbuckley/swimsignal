@@ -3,6 +3,14 @@
 checked = 2026-12-22
 how = "desk"
 
+# The canoeing rule below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "Canoeing is allowed only downstream of Tarr Steps, from 15 October to 31 March, when the river is above 25 cm on the marker. It is not permitted above Tarr Steps. The page does not name kayaks or paddleboards."
+status = "confirmed"
+source = "https://www.exmoor-nationalpark.gov.uk/exmoor-for-everyone/things-to-do/canoeing-and-kayaking/canoeing-on-the-river-barle"
+source_name = "Exmoor National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "There is a car park at Tarr Steps."

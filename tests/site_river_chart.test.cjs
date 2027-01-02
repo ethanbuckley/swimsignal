@@ -113,8 +113,7 @@ test('the inspector reads real readings only', () => {
 test('the section: today only, a current reading, a file the build wrote', () => {
   const html = RC.slot(spot, true, NOW);
   assert.match(html, /<h2 id="rc-h">River level<\/h2>/);
-  assert.match(html, /<b>Usual level, rising<\/b>/);   // the Conditions row's word, not one of its own
-  assert.match(html, /0\.51 m, measured Sat 19 Dec, 14:00/);
+  assert.doesNotMatch(html, /Usual level, rising/);   // the row above has it: said once
   assert.match(html, /aria-pressed="true">48 hours/);
   assert.match(html, /<li><span class="sr"><span class="vt vt-estimate">Forecast for tomorrow: usual for this gauge<\/span><\/span>/);   // model.js's day name
   assert.match(html, /<span class="rc-day" aria-hidden="true"><small>Sun 20<\/small><b>Usual<\/b><\/span>/);
@@ -246,9 +245,9 @@ test('since the peak: nothing without facts or a usual range; the water-quality 
   assert.equal(RC.rcSince({}), '');
   assert.equal(RC.rcSince({ recovery: facts({ range: null, ever_above: null }) }), '');
   const h = RC.rcSince({ recovery: facts({ ever_above: false }) });
-  assert.match(h, /No reading was above the usual range/);
+  assert.doesNotMatch(h, /Since the highest reading|No reading was above/);   // never above it: the caution alone
   assert.match(h, /not a measure of water quality/);
-  assert.match(RC.slot({ ...spot, river_state: { ...rs, recovery: facts({ ever_above: false }) } }, true, NOW), /Since the highest reading/);
+  assert.match(RC.slot({ ...spot, river_state: { ...rs, recovery: facts({ ever_above: false }) } }, true, NOW), /not a measure of water quality/);
 });
 test('since the peak: a lake is called a lake', () => {
   const h = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30 }) }, true);
@@ -267,7 +266,6 @@ test('since the peak: the figures say what the sentence says, once for a screen 
   assert.match(back, /<b>1\.95 m<\/b><small>Tue 15 Dec, 03:15<\/small>/);
   assert.match(back, /<b>Back inside<\/b><small>Since Wed 16 Dec, 18:30\. Top is 1\.80 m<\/small>/);
   assert.match(back, /class="rc-figs" aria-hidden="true"/);
-  assert.match(RC.rcSince({ recovery: facts({ ever_above: false, missing: 7 }) }), /<b>Not above it<\/b>[\s\S]*7 of 672 readings are missing/);
   const above = RC.rcSince({ recovery: facts({ above_from: '2026-12-20T10:15:00Z', above_now: true, over_top_mm: 30, now_mm: 1830, below_peak_mm: 120 }) });
   assert.match(above, /<b>0\.03 m above<\/b>/);
   assert.match(above, /<p class="meta" aria-hidden="true">When it will be back inside is not forecast here\./);

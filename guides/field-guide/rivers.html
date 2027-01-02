@@ -1,0 +1,62 @@
+<!--
+heading: Why do rivers rise after rain?
+teaser: Change the rain and the ground, and watch a river answer.
+title: Why do rivers rise after rain?
+desc: Change the rain, the ground and the land, and watch an invented river answer. Why the same rain can barely move a river one week and fill it the next.
+slug: why-rivers-rise-after-rain
+script: rivers.js
+-->
+<h1>Why do rivers rise after rain?</h1>
+<p class="lead">Rain that the ground cannot hold runs off into streams, and the streams meet in the river. The wetter the ground is to begin with, the more runs off. So the same rain can barely move a river one week and fill it the next.</p>
+
+<div class="try">
+<div class="scene"><canvas id="scene" role="img" aria-label="A drawing of a hillside, cut open to show its soil, beside a river. The words under it say what it shows."></canvas></div>
+<section class="g-deep" aria-label="An invented river to try">
+<div class="said"><output id="said" for="rain"></output><button class="play" id="play" type="button">Play</button></div>
+<div class="moves">
+<form id="set">
+<div class="set"><label for="rain">Rain, over 6 hours <b id="rain-n"></b></label><input type="range" id="rain" name="rain" min="0" max="50" step="1" value="25"><p class="hint" id="rain-say"></p></div>
+<fieldset class="set"><legend>The ground before it</legend><div class="seg"><label><input type="radio" name="wet" value="dry"><span>Dry</span></label><label><input type="radio" name="wet" value="damp" checked><span>Damp</span></label><label><input type="radio" name="wet" value="soaked"><span>Soaked</span></label></div></fieldset>
+<fieldset class="set"><legend>The land</legend><div class="seg"><label><input type="radio" name="land" value="hills" checked><span>Steep hills</span></label><label><input type="radio" name="land" value="chalk"><span>Chalk</span></label><label><input type="radio" name="land" value="town"><span>Town</span></label></div><p class="hint" id="land-say"></p></fieldset>
+</form>
+<div class="graph"><h2 id="graph-h">How deep the river is, in metres</h2><svg id="graph" role="img" aria-labelledby="graph-h graph-d"><title id="graph-d">A graph. The slider under it reads it out hour by hour.</title></svg>
+<label class="sr" for="time">Hours since the rain began</label><input type="range" id="time" min="0" max="36" step="0.5" value="0">
+<ul class="key"><li><i class="box" style="--c:#7db4d8"></i>rain, each hour</li><li><i style="--c:#8dc9ee"></i>the river</li><li id="ghost-key" hidden><i class="dash" style="--c:#a9cacc"></i><span>before your last change</span></li></ul></div>
+</div>
+</section>
+</div>
+<svg class="g-end" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C180 4 330 6 520 17s350 15 540 4 270-13 380-3v16H0Z"/></svg>
+
+<section class="part"><h2>What is happening</h2><div class="three">
+<div><h3>The ground fills first</h3><p>Soil is full of small gaps. While they hold air, rain soaks into them and little of it reaches the river that day.</p></div>
+<div><h3>Then the rain runs off</h3><p>Once the gaps are full of water, more rain has nowhere to go but downhill. Set the ground to soaked, and 25 mm does about what 45 mm does on dry ground.</p></div>
+<div><h3>The river is late</h3><p>Water from the top of the valley has the furthest to come. The river goes on rising after the rain has stopped, and it falls more slowly than it rose.</p></div>
+</div></section>
+
+<section class="part"><h2>The same rain, twice</h2><div>
+<p>This happened on the River Wharfe at Addingham, in Yorkshire. On both days about 25 mm of rain fell on the hills above.</p>
+<div class="pair" id="pair"></div>
+<p>We picked these two because they are far apart, so they make the difference look bigger than usual. Between 1975 and 2014 there were 31 days like them, with 20 to 30 mm of rain and little on the days either side. After a drier fortnight the river's flow rose by about 19 cubic metres a second, and after a wetter one by about 28. Those are the middle values of each half. A cubic metre of water weighs a tonne.</p>
+<details class="fold"><summary>The figures, day by day</summary><div class="tw"><table id="pair-table"></table></div></details>
+</div></section>
+
+<section class="part"><h2>Before a swim</h2><div><ul>
+<li><b>A dry morning does not mean a quiet river.</b> The rain may have fallen last night, or on hills you cannot see from the bank.</li>
+<li><b>Look at which way the level is going.</b> A higher river is faster, and it is harder to get out of. It can bring branches down with it.</li>
+<li><b>The same rain can set off storm overflows.</b> <a href="../what-is-a-storm-overflow/">How a storm overflow works</a>.</li>
+</ul>
+<p>A river spot's page on SwimSignal has a River level tile. It gives the latest reading at the nearest gauge and the range that is usual there. <a href="{site}spot/wharfe-burnsall/">See the Wharfe at Burnsall</a>. A usual level does not mean that the water is safe.</p></div></section>
+
+<section class="part"><h2>What this leaves out</h2><div><p>The river you can move is invented. It drains 50 square kilometres, an area about 7 kilometres by 7, and it is not a forecast for any real one.</p><ul>
+<li>The rain falls evenly for 6 hours over the whole valley. Real rain moves, and stops and starts.</li>
+<li>Each kind of land is one number for how much water the ground has room for and one for how fast it lets the water go. Real ground changes from field to field.</li>
+<li>There are no reservoirs, snow, weirs or tides, and no plants drinking the water.</li>
+<li>Water that soaks in takes days or weeks to reach the river, longest of all through chalk. The graph stops at 36 hours, before you would see it.</li>
+</ul></div></section>
+
+<section class="part"><h2>Where it comes from</h2><div><ul class="src">
+<li><b>The two Wharfe days.</b> River flow: average each day at Addingham, Environment Agency <a href="https://environment.data.gov.uk/hydrology/station/f5b37267-c78d-4e3e-9fca-0a380d46ffc8">Hydrology Data Explorer</a>, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Read on 27 December 2026.</li>
+<li><b>The rain, the 31 days and the days a year.</b> National River Flow Archive, UK Centre for Ecology &amp; Hydrology, <a href="https://nrfa.ceh.ac.uk/data/station/info/27043">station 27043, Wharfe at Addingham</a>: rain over the land above it, and average flow each day for the 31 days. Read on 25 December 2026. Days a year are the average for 1991 to 2020.</li>
+<li><b>How much runs off.</b> A simple form of the runoff curve in the US Department of Agriculture's <i>National Engineering Handbook</i>, part 630, chapter 10. We set the room in the ground by eye.</li>
+<li><b>From flow to depth.</b> Manning's equation, for a channel 12 metres wide that drops 3 metres in a kilometre.</li>
+</ul></div></section>

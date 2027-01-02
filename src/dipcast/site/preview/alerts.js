@@ -46,7 +46,7 @@ async function send(push, sub, ids, weekly = weeklyOn()) {
   if (!res.ok) throw new Error(`the alert service answered ${res.status}`);
   try { localStorage.setItem(PUSH_KEY, JSON.stringify({ endpoint: sub.endpoint, spots, weekly, at: Date.now(), ...(off.length ? { off } : {}) })); } catch (e) { /* only saves a re-send */ }
 }
-async function turnOn(push, ids) {
+async function turnOn(push, ids, weekly) {
   const answer = await Notification.requestPermission();
   if (answer !== 'granted') throw Object.assign(new Error('notifications are not allowed for this site'), { answer });
   const reg = await worker(true); if (!reg) throw new Error('the offline copy is not running, so notifications cannot be set up');
@@ -54,7 +54,7 @@ async function turnOn(push, ids) {
   const sub = had || await deadline(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(push.key) }),
     'the browser could not finish setting up notifications. Check your connection and try again. On iPhone, use the Home Screen app');
   // An address made just now that the service did not take is dropped again, or a reload would say "on" with nothing sent.
-  try { await send(push, sub, ids); } catch (e) { if (!had) await sub.unsubscribe().catch(() => {}); throw e; }
+  try { await send(push, sub, ids, weekly); } catch (e) { if (!had) await sub.unsubscribe().catch(() => {}); throw e; }
 }
 async function turnOff(push) {
   const sub = await subscription(); if (!sub) return false;

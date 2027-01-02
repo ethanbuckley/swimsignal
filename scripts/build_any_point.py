@@ -129,8 +129,10 @@ from dipcast.model.transport import (
     RIVER_FORMS,
     history_days,
     live_now_risk,
+    lost_spill,
     river_velocity,
     running,
+    spill_end,
     upstream_lengths,
 )
 from dipcast.network.rivers import _TO_WGS, RiverNetwork, Snap
@@ -1330,9 +1332,11 @@ def write_overflow_days(out: Path, ov: pd.DataFrame, ids: list[str], idv: str, p
     # holds it in full until its water has passed), so the page works it out from `ended_h`. `live` is
     # the weight with no travel time, kept for a page from before 4 Oct 2026 that reads it.
     _, live = live_now_risk(sub.assign(weight=1.0, travel_h=0.0), now)
-    since_end = ((now - pd.to_datetime(sub["latest_event_end"], utc=True)).dt.total_seconds() / 3600.0).to_numpy(dtype=float)
+    since_end = ((now - spill_end(sub)).dt.total_seconds() / 3600.0).to_numpy(dtype=float)
     ended_h = [None if run or not 0 <= h <= ENDED_KEEP_H else round(float(h), 1)
                for run, h in zip(running(sub), since_end, strict=True)]
+    start = pd.to_datetime(sub["latest_event_start"], utc=True) if "latest_event_start" in sub else None
+    no_end = {str(i): start.iloc[i].isoformat() for i in np.flatnonzero(lost_spill(sub)) if ended_h[i] is not None}
     companies = sorted(sub["company"].fillna("unknown").astype(str).unique())
     cpos = {c: i for i, c in enumerate(companies)}
     from dipcast.ingest.live import FEED_DOWN, NO_FEED, STALE, with_data_states
@@ -1370,7 +1374,7 @@ def write_overflow_days(out: Path, ov: pd.DataFrame, ids: list[str], idv: str, p
         "scale": P_SCALE,
         "p": [[None if np.isnan(v) else round(float(v) * P_SCALE) for v in row] for row in p],
         "live": [round(float(v) * P_SCALE) for v in np.asarray(live, dtype=float)],
-        "ended_h": ended_h,
+        "ended_h": ended_h, "no_end": no_end,
         "status": [int(s) for s in sub["status"]],
         "company": [cpos[str(c)] for c in sub["company"].fillna("unknown")],
         "companies": companies, "feed_down_since": since, "feed_stale_since": stale_since, "no_feed": no_feed,
@@ -1390,7 +1394,8 @@ def write_overflow_days(out: Path, ov: pd.DataFrame, ids: list[str], idv: str, p
                  "the overflow's rain cell had no data that day (the ok mask). ended_h: hours from the end of the "
                  "overflow's latest spill to generated_at (null while it runs, with no end, or over 216 h): a spill "
                  "counts in full until its water has passed the point, its end plus the travel time there, then "
-                 "decays with T90, for 48 h. live: the same weight with no travel time, in thousandths, for older "
+                 "decays with T90, for 48 h. no_end: overflows, by index, whose spill was given a start and no end, with "
+                 "that start; their ended_h runs from when the spill was last known to be running. live: the same weight with no travel time, in thousandths, for older "
                  "pages. status: "
                  "1 discharging, 0 not, -1 monitor offline, -2 no live feed, -3 company feed down. feed_stale_since: "
                  "companies whose feed answered but had not updated within 6 h, with the last update (null: no time); "

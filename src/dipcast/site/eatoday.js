@@ -76,7 +76,8 @@ const eaTodayNotices = d => (d && Array.isArray(d.official) ? d.official : [])
 // `local_advice`, src/dipcast/local_advice.py), as one more item, after any official notice. It always counts as
 // restricting swimming. What it is called keeps advice, a rule and an owner's request apart.
 const EA_TODAY_LOCAL = { advice: ['local advice', 'Swimming is advised against here', 'Advised against'], restricted: ['local rule', 'Swimming is not permitted here without a sign that allows it', 'Not permitted'],
-  request: ["owner's request", 'The owner has asked people not to swim here', 'Asked not to swim'] };
+  request: ["owner's request", 'The owner has asked people not to swim here', 'Asked not to swim'],
+  ask: ['local note', 'Ask before you swim here', 'Ask first'] };
 function eaTodayLocal(d) {
   const a = d && d.local_advice;
   return a && EA_TODAY_LOCAL[a.kind] && [a.line, a.brief, a.by].every(x => typeof x === 'string' && x) && eaTodayDay(a.checked)
@@ -91,6 +92,12 @@ function eaTodayChecked(o) {
     : o.state === 'changed' ? `Not re-checked since ${day}: the ${o.publisher}'s record has changed since it was reviewed.`
     : `Not re-checked since ${day}.`;
 }
+// The sentence under the notices. An "ask first" note is SwimSignal's own wording, from what it did and did not find,
+// so it is not called another's.
+function eaTodaySep(d) {
+  if (!eaTodayNotices(d).length && eaTodayLocal(d)?.local === 'ask') return 'The forecast below does not include this.';
+  return `${eaTodayRestricts(d) ? `Follow this ${eaTodayWhat(d)} first` : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.`;
+}
 function eaTodayOfficial(d) {
   const items = eaTodayAdvice(d);
   if (!items.length) return '';
@@ -99,7 +106,7 @@ function eaTodayOfficial(d) {
     + items.map(o => `<li><p class="o-line">${eaTodayEsc(o.line)}</p><p class="o-src">`
       + (/^https:\/\/[^\s"<>]+$/.test(o.link || '') ? `<a href="${eaTodayEsc(o.link)}">Open the ${eaTodayEsc(o.publisher)} page</a>. ` : '')
       + `${eaTodayEsc(eaTodayChecked(o))}</p></li>`).join('')
-    + `</ul><p class="o-sep">${r ? `Follow this ${eaTodayWhat(d)} first` : 'Read this notice first'}. It is not SwimSignal's, and the forecast below does not include it.</p></section>`;
+    + `</ul><p class="o-sep">${eaTodaySep(d)}</p></section>`;
 }
 // In the answer's coverage line, in place of "SwimSignal cannot see today's official advice here"
 // when a reviewed notice shows above: what was checked and when, then where the latest is. '' without one.
@@ -199,5 +206,5 @@ if (typeof document === 'object' && document && typeof document.addEventListener
 
 if (typeof module === 'object' && module.exports) {
   module.exports = { EA_TODAY_WIDGET, EA_TODAY_SITE, eaTodayId, eaTodayUrl, eaTodayWhen, eaTodayPage, eaTodayFold, eaTodayOpen, eaTodayListen,
-    eaTodayAdvice, eaTodayNotices, eaTodayLocal, eaTodayNoun, eaTodayTitle, eaTodayWhat, eaTodayMark, eaTodayLead, eaTodayRestricts, eaTodayFirst, eaTodayLabel, eaTodayChecked, eaTodayOfficial, eaTodayApart, eaTodayCover, eaTodayLatest, eaTodayAct, eaTodayBrief, eaTodayTag };
+    eaTodayAdvice, eaTodayNotices, eaTodayLocal, eaTodayNoun, eaTodayTitle, eaTodayWhat, eaTodayMark, eaTodayLead, eaTodayRestricts, eaTodayFirst, eaTodayLabel, eaTodayChecked, eaTodayOfficial, eaTodaySep, eaTodayApart, eaTodayCover, eaTodayLatest, eaTodayAct, eaTodayBrief, eaTodayTag };
 }

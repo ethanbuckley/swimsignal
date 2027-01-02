@@ -266,6 +266,31 @@ def test_spot_share_card_carries_no_level():
     assert card("no overflows", "No monitored overflow found upstream") != card("low", HEADLINES[0])
 
 
+def test_share_card_says_all_of_its_line_and_its_credit(monkeypatch):
+    """Nothing is cut off: a plain level's words with their date, and a long original's address on the photo's credit
+    (1 January 2027: both ended in "…" on the live site)."""
+    from PIL import ImageDraw
+
+    from dipcast import share_art
+
+    said, real = [], ImageDraw.ImageDraw.text
+
+    def text(self, xy, words, *a, **k):
+        said.append(words)
+        return real(self, xy, words, *a, **k)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", text)
+    photo = {"title": "At Brighton 2025 003 - Brighton West Pier", "credit": "Mike Peel", "taken": "2025-09-06",
+             "source": "https://commons.wikimedia.org/wiki/File:At_Brighton_2025_003_-_Brighton_West_Pier.jpg",
+             "licence": "https://creativecommons.org/licenses/by-sa/4.0/", "licence_name": "CC BY-SA 4.0"}
+    cards.draw_spot("Blea Tarn, Langdale", "Lake", "no overflows", "No monitored overflow found upstream", GEN,
+                    credit=share_art.photo_credit(photo))
+    assert not [x for x in said if x.endswith("…")]
+    assert "No monitored overflow found upstream" in said   # no date, and no spill forecast named
+    assert not [x for x in said if "sewage spill forecast" in x or "2027" in x and "overflow" in x]
+    assert "Brighton_West_Pier.jpg" in " ".join(said)
+
+
 def test_write_spot_cards(tmp_path):
     """A card for each spot with a page and a level in this run's alerts.json; none from another run's file,
     and old cards go."""
@@ -276,7 +301,7 @@ def test_write_spot_cards(tmp_path):
     out = tmp_path / "spot"
     made = cards.write_spot_cards(out, spots, alerts, GEN)
     assert made == {"a": "A river: Five-day sewage spill forecast. Open the page for today's level."}
-    assert sorted(p.name for p in out.iterdir()) == ["a.png"]
+    assert sorted(p.name for p in out.iterdir()) == ["a.jpg"]
     assert cards.write_spot_cards(out, spots, {**alerts, "generated_at": "2026-10-13T08:00:00+01:00"}, GEN) == {}
     assert not out.exists()
 

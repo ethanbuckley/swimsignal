@@ -127,6 +127,18 @@ def observations(fetch: Path, name: str) -> tuple[pd.DataFrame, dict]:
     return df[df["time"].notna()], info
 
 
+def with_enterococci(rows: pd.DataFrame, ie: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """E. coli rows with their sample's intestinal enterococci (`ie`, `ie_qual`), and how many enterococci results
+    matched no row. The archive's sample id is unique only within its sampling point, so the key is both: joining on
+    the id alone gave 172 of the 2012 to 2021 rows another beach's count (found 26 December 2026)."""
+    key = ["wqa_point", "sample_id"]
+    one = ie.sort_values("value").drop_duplicates(key, keep="last")
+    out = rows.merge(one[[*key, "value", "qual"]].rename(columns={"value": "ie", "qual": "ie_qual"}),
+                     on=key, how="left", validate="many_to_one")
+    matched = pd.MultiIndex.from_frame(one[key]).isin(pd.MultiIndex.from_frame(rows[key]))
+    return out, int((~matched).sum())
+
+
 def one_per_minute(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Section 2's rule for two results at one site and minute: equal, keep one; different, keep the higher."""
     key = ["site_id", "time"]

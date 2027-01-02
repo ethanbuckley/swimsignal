@@ -179,7 +179,7 @@ WHY = ('<p>We tested what helps to tell when beach samples will come back high. 
        'what was measured, and when.</p>')
 # Which tile stands in which group, in order (water_tiles.tiles). A tile in no group goes in the last one.
 GROUPS = (("quality", "Water quality", ("rating", "samples", "lab", "overflows", "rain", "rain-word", "gauges", "forecast")),
-          ("in-the-water", "In the water", ("sea", "waves", "waves-ahead", "tide-times", "tide", "daylight")),
+          ("in-the-water", "In the water", ("webcam", "sea", "sea-buoy", "waves", "waves-ahead", "tide-times", "tide", "daylight")),
           ("before", "Before you get in", ("cold", "stings", "lifeguards")),
           ("at-the-place", "Getting in and out", ("toilets", "access", "after")),
           ("nature", "Nature nearby", ("outdoors", "wildlife", "sealife")))
@@ -224,7 +224,7 @@ STYLE = """<style>
   @media (max-width:619px) { .bq-deep .wt-grid { grid-template-columns:minmax(0, 1fr); } }
   @media (min-width:620px) { .bq-deep .wt-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (min-width:960px) { .bq-deep .wt-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  .bq-scale { display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; margin-top:8px; font-size:13px; line-height:1.3; }
+  .bq-scale { display:grid; grid-template-columns:repeat(4, 1fr); gap:3px; margin-top:8px; font-size:0.8125rem; line-height:1.3; }
   .bq-scale span { padding-top:14px; color:var(--soft, var(--muted)); background:linear-gradient(var(--rule, var(--line)) 0 0) 0 0/100% 8px no-repeat; }
   .bq-scale .on { color:inherit; font-weight:600; background-image:linear-gradient(currentColor 0 0); }
   .bq-years { display:block; width:100%; max-width:340px; height:auto; margin-top:10px; font:400 11px/1 var(--font-text); fill:var(--soft, var(--muted)); }
@@ -234,8 +234,8 @@ STYLE = """<style>
   .bq-deep .wt-face .wf-dot { fill:#8cc4cc; } .bq-deep .wt-face .wf-lim { fill:none; stroke:#8cc4cc; } .bq-deep .wt-face :is(.wf-ax, .wf-yr) { fill:var(--soft); } .bq-deep .wt-face .wf-ax-line { fill:var(--on); }
   .bq-bars { display:grid; gap:10px; margin-top:8px; } .bq-bar { display:grid; grid-template-columns:1fr auto; gap:4px 12px; font-size:var(--fs-note); }
   .bq-bar > i { grid-column:1 / -1; height:8px; border-radius:4px; background:var(--rule, var(--line)); overflow:hidden; } .bq-bar i i { display:block; height:100%; background:#8cc4cc; }
-  .bq-ahead { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; max-width:340px; margin-top:6px; text-align:center; font-size:13px; color:var(--soft, var(--muted)); }
-  .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#6fa8d6; }
+  .bq-ahead { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; align-items:end; max-width:340px; margin-top:6px; text-align:center; font-size:0.8125rem; color:var(--soft, var(--muted)); }
+  .bq-ahead b { display:block; color:var(--on, var(--ink)); } .bq-ahead i { display:block; margin:3px 0 5px; border-radius:3px 3px 0 0; background:#7db4d8; }
   .bq-deep summary:focus-visible { outline-color:#fff; }
   @media (min-width:960px) { main.doc.wide section.bq:not(.bq-deep) .wt-grid { grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); } main.doc.wide section.bq:not(.bq-deep) + section.co { margin-top:40px; } }
   /* The other groups are lists, not boxes: on a phone a row each, its name on the left and its figure on the right. */
@@ -246,6 +246,14 @@ STYLE = """<style>
     main.doc.wide .bq:not(.bq-deep) section.wt > h2.wt-name { color:var(--ink); font-size:var(--fs-body); }
     .bq:not(.bq-deep) .wt-face .fig { max-width:190px; font-size:var(--fs-body); font-weight:600; letter-spacing:-.01em; line-height:1.3; text-align:right; } .bq:not(.bq-deep) .wt-face .fig small { margin-left:4px; font-weight:400; }
     .bq:not(.bq-deep) .wt-face .say, .bq:not(.bq-deep) section.wt > .wt-body { grid-column:1 / -1; } .bq:not(.bq-deep) button.wt-h::after { position:absolute; right:2px; top:20px; margin:0; } }
+  .opening:has(> div:empty) { display:none; }
+  section.co.bh { margin-top:0; } .bh-head > h1 { margin:8px 0 2px; font-size:2.25rem; letter-spacing:-.025em; line-height:1.1; }
+  .bh-head .official { margin:8px 0 12px; font-size:var(--fs-note); } .bh .co-top { margin-top:16px; }
+  main.doc:has(.co.bh) { padding-top:12px; } .bh-head .wt-top { margin-top:0; }
+  @media (min-width:900px) { section.co.bh:not(.bh-nopic) { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); column-gap:32px; align-content:start; }
+    section.co.bh:not(.bh-nopic) > * { grid-column:1; } section.co.bh > figure.co-pic { grid-column:2; grid-row:1 / span 3; margin:8px 0 0; align-self:start; }
+    section.co.bh:not(.bh-nopic) > .co-view, section.co.bh:not(.bh-nopic) > .co-folds { grid-column:1 / -1; } section.co.bh .co-light { margin-bottom:8px; } }
+  .wt-spill { max-width:720px; margin:12px 0; padding:2px 0 2px 12px; border-left:3px solid var(--ink); text-wrap:pretty; }
   .bq-glance:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 24px; margin:12px 0 4px; }
   .bq-glance div { min-width:0; } .bq-glance dt { font-size:var(--fs-meta); color:var(--muted); } .bq-glance dd { margin:0; font-weight:600; font-size:var(--fs-head); letter-spacing:-.015em; font-variant-numeric:tabular-nums; }
   @media (max-width:619px) { .bq-glance:not([hidden]) { column-gap:14px; } main.doc.wide section.bq + section.co { margin-top:32px; } }

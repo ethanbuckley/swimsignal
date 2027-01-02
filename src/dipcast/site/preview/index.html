@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="preview/waterline.css">
 <link rel="stylesheet" href="preview/hours.css">
 <link rel="stylesheet" href="preview/lakewind.css">
+<link rel="stylesheet" href="preview/space.css">
 <link rel="stylesheet" href="preview/howtoday.css">
 <link rel="stylesheet" href="preview/marks.css">
 <link rel="stylesheet" href="preview/returning.css">
@@ -33,7 +34,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<a class="skip" href="#main">Skip to the forecast</a>
+<a class="skip" href="#main">Skip to content</a>
 <div id="app"><header class="bar"><a class="brand" href="preview/">SwimSignal</a></header><main id="main" class="home"><section class="opening"><h1>Where do you swim?</h1><p class="lede">Reading the forecast…</p></section></main></div>
 <p id="said" class="sr" role="status" aria-live="polite"></p>
 <!-- A built page is readable seconds before its scripts are in. A button pressed in that time is kept here and pressed again
@@ -41,6 +42,13 @@
 <script>window.PVEarly = (function (d) {
   var E = { press: null, on: true }, app = d.getElementById('app');
   if (/[?&]view=(plan|map|saved)\b/.test(location.search)) d.documentElement.classList.add('pv-opening');
+  // A place's page is built for today. A link to another day showed today's level for the seconds before the scripts were
+  // in, on a slow phone (1 January 2027), so it waits; after 15 s without them the built page is shown as it is.
+  var day = (/[?&]day=(\d{4}-\d\d-\d\d)\b/.exec(location.search) || [])[1];
+  if (day && app.querySelector('a.w-col') && !app.querySelector('a.w-col[data-day="' + day + '"][aria-current="date"]')) {
+    d.documentElement.classList.add('pv-opening');
+    setTimeout(function () { d.documentElement.classList.remove('pv-opening'); }, 15000);
+  }
   app.addEventListener('click', function (e) {
     if (!E.on || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest) return;
     var b = e.target.closest('button, a[href^="#"]'); if (!b) return;
@@ -106,8 +114,11 @@
 <!-- The conditions by the hour on a place's page (docs/HOURLY-CONDITIONS-2026-12.md). -->
 <script src="preview/hours.js"></script>
 <script src="preview/lakewind.js"></script>
+<script src="preview/space.js"></script>
 <!-- One swim from start to finish: its hour, and places side by side (docs/SWIM-JOURNEY-2026-12.md). -->
 <script src="preview/journey.js"></script>
+<script src="preview/savedback.js"></script>
+<script src="preview/swimwindow.js"></script>
 <script src="preview/returning.js"></script>
 <script src="preview/share.js"></script>
 <script src="preview/keep.js"></script>

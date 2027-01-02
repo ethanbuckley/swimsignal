@@ -254,3 +254,30 @@ def test_an_outage_raises_no_alert_for_the_sources_and_asks_for_each_file_once()
 def test_a_sources_own_file_missing_from_a_site_that_is_up_is_a_problem():
     got, _ = _outage({"data/ireland.json"})
     assert "could not run" in got["data: Irish EPA"][0]
+
+
+def test_one_company_losing_live_status_is_its_own_problem():
+    def got(company, row, companies=("South West Water", "Southern Water")):
+        doc = {"live_status": {"companies": list(companies)}, "build": {"live_status": {"companies": {company: row}}}}
+        return m.check_company_status(company)(m.Site(lambda url, tries=3, headers=None: m.json.dumps(doc).encode()), AT)
+    assert got("South West Water", {"total": 1342, "known": 1330, "feed_age_h": 0.1}) == []
+    assert got("South West Water", {"total": 1342, "known": 0, "feed_age_h": 37.2}) == [
+        "the forecast uses South West Water's live readings at only 0 of 1342 overflows (usually about 98%): "
+        "its feed last updated 37 hours ago"]
+    assert got("South West Water", {"total": 1342, "known": 0, "feed_age_h": 8.0}) is None   # may catch up
+    assert "Southern Water" in got("Southern Water", {"total": 1007, "known": 0, "feed_age_h": 0.2})[0]  # after a gap
+    assert got("Southern Water", {"total": 1007, "known": 900, "feed_age_h": 0.2}) == []
+    assert got("Thames Water", {"total": 573, "known": 0, "feed_age_h": 0.2}) == []   # not under the switch
+    assert "live status: South West Water" in m.CHECKS
+
+
+def test_polls_warn_before_the_eight_hour_gap_and_not_at_the_usual_pace():
+    def polls(age_h):
+        stamp = (AT - dt.timedelta(hours=age_h)).isoformat()
+        body = m.json.dumps({"build": {"live_feeds": {"polled_at": stamp}}}).encode()
+        return m.check_polls(m.Site(lambda url, tries=3, headers=None: body), AT)
+
+    assert polls(3.5) == []          # a build every 2.5 to 3 hours, plus its own run time
+    assert polls(4.5) == []
+    assert "4.6 hours ago" in polls(4.6)[0]
+    assert m.CHECKS["overflow polls"] is m.check_polls

@@ -221,6 +221,7 @@ source = { editable = "." }
 dependencies = [
     { name = "duckdb" },
     { name = "geopandas" },
+    { name = "h5py" },
     { name = "httpx" },
     { name = "networkx" },
     { name = "numcodecs" },
@@ -268,6 +269,7 @@ requires-dist = [
     { name = "arviz", marker = "extra == 'bayes'", specifier = ">=0.19" },
     { name = "duckdb", specifier = ">=1.0" },
     { name = "geopandas", specifier = ">=1.0" },
+    { name = "h5py", specifier = ">=3.10" },
     { name = "h5py", marker = "extra == 'era5'", specifier = ">=3.10" },
     { name = "h5py", marker = "extra == 'radar'", specifier = ">=3.10" },
     { name = "httpx", specifier = ">=0.27" },

@@ -1,0 +1,11 @@
+# River Stour at Fordwich. Desk check, 2027-01-01, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place."
+danger = "Cold water and hidden currents or hazards. Do not jump or dive in. This is general advice."
+status = "confirmed"
+source = "https://www.gov.uk/government/news/stay-safe-around-rivers"
+source_name = "Environment Agency"

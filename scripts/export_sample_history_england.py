@@ -73,17 +73,15 @@ def main(argv: list[str] | None = None) -> int:
     if set(old["year"]) & set(new["year"]):
         raise SystemExit("the two sets share a year")
     ie_info = None
-    if a.old_ie:   # the same samples' intestinal enterococci, joined by the archive's own sample id
+    if a.old_ie:   # the same samples' intestinal enterococci, joined by sampling point and the archive's sample id
         sys.path.insert(0, str(REPO / "scripts" / "coastal_baselines"))
         import build
         ie, ie_info = build.observations(a.old_ie, "enterococci")
         if ie_info["groups_short_of_total"]:
             raise SystemExit(f"the enterococci fetch is short: {ie_info['groups_short_of_total'][:3]}")
-        ie = ie.sort_values("value").drop_duplicates("sample_id", keep="last").set_index("sample_id")
-        old["ie"], old["ie_qual"] = old["sample_id"].map(ie["value"]), old["sample_id"].map(ie["qual"])
+        old, not_joined = build.with_enterococci(old, ie)
         ie_info = {"results": ie_info["results"], "joined": int(old["ie"].notna().sum()),
-                   "ecoli_samples_without": int(old["ie"].isna().sum()),
-                   "not_joined": int((~ie.index.isin(old["sample_id"])).sum())}
+                   "ecoli_samples_without": int(old["ie"].isna().sum()), "not_joined": not_joined}
     samples = _rows(old, ie=a.old_ie is not None)
     for k, v in _rows(new, ie=True).items():
         samples.setdefault(k, []).extend(v)

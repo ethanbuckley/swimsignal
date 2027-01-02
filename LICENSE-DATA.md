@@ -59,6 +59,23 @@ OpenStreetMap's contributors, keep the licence with it, and offer any database y
 Since 17 December 2026 it also holds the named pubs, ice cream sellers and baths or saunas within 1 km, under the
 same licence.
 
+## data/raw/around_maps.json is under the Open Database Licence
+
+`scripts/make_around_maps.py` writes one small drawn map for each forecast place with an "Around here" list: its water,
+woods, parks, buildings, roads, paths and railway, and a few names. The shapes come from
+[Overture Maps](https://overturemaps.org/)' open release, which for these layers is mostly OpenStreetMap's data, with
+some buildings from other open sources. It is a database derived from OpenStreetMap, © OpenStreetMap contributors,
+under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and the file's own header says
+so. The build copies a place's map into the `around_map` field of that place's file, and that field is under the ODbL
+too. If you use, share or adapt either, credit OpenStreetMap's contributors and Overture Maps, keep the licence with
+it, and offer any database you make from it under the ODbL too.
+
+## data/research/lake_year_outlines.v1.json is under the Open Database Licence
+
+Shapes of the ponds, tarns and lochs the "From space" pictures are framed on, from OpenStreetMap by way of Overture
+Maps, cut and simplified (`scripts/make_lake_year_outlines.py`). © OpenStreetMap contributors, ODbL 1.0,
+<https://www.openstreetmap.org/copyright>. They are used to choose and check the pictures and are not drawn on them.
+
 ## data/raw/designations.json is under the Open Government Licence
 
 `scripts/make_designations.py` writes, for each forecast place and each English or Welsh bathing water, the national
@@ -114,3 +131,21 @@ database derived from OpenStreetMap, © OpenStreetMap contributors, under the
 [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each item also carries its own source and
 licence. `data/raw/facilities.json` (`scripts/make_facilities.py`) is from OpenStreetMap and under the same licence.
 None of them feeds `spots.csv`.
+
+## The swim map's pictures and map (`src/dipcast/site/swims/`)
+
+These files are not under this repository's MIT licence.
+
+- `img/lakes.webp` and the outlines in `data.js`: contains OS data © Crown copyright and database right 2026, and
+  © Environment Agency copyright and/or database right. Open Government Licence v3.0.
+- `img/bg-dusk`, `bg-mist`, `bg-sea`, `bg-stream`, `bg-jetty` and their `th-` copies: Pixabay photos by SteveSmith1955,
+  Martincmarais, JamesStevens, Emphyrio and one whose name the page did not show, cropped and recoloured, under the
+  Pixabay Content License. That licence does not allow the photos to be passed on by themselves.
+- `img/bg-ripples`: Ethan Buckley's photo. All rights reserved.
+- `newsreader*.woff2`: SIL Open Font License, `newsreader-LICENSE.txt`.
+
+## guides/place-photos/ is other people's photographs
+
+Each picture there is from Wikimedia Commons under the Creative Commons licence named in the place's entry in
+data/raw/venues.json or data/raw/swim_places.json, with the photographer's name and the source page. Each is a resized
+copy. The page that shows it gives the same credit and licence link.

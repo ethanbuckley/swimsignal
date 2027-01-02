@@ -2,7 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-from dipcast import venue_pages
+from dipcast import swim_places, venue_pages
 
 VENUES = venue_pages.read()
 
@@ -39,3 +39,16 @@ def test_the_build_lists_venues_beside_the_waters(tmp_path):
     assert [w[1] for w in index["waters"]] == [v["id"] for v in VENUES[:2]]
     assert all((tmp_path / "water" / v["id"] / "index.html").exists() for v in VENUES[:2])
     assert VENUES[0]["id"] in (tmp_path / "water" / "index.html").read_text()
+
+
+def test_a_photo_is_held_credited_and_copied_beside_its_page(tmp_path):
+    with_photo = [x for x in VENUES + swim_places.read() if x.get("photo")]
+    assert with_photo
+    for x in with_photo:
+        p = x["photo"]
+        assert (venue_pages.PHOTOS / p["file"]).is_file() and p["credit"] and (p["licence"].startswith("CC ") or p["licence"] == "CC0")   # CC0: Creative Commons public domain
+        assert p["source"].startswith("https://commons.wikimedia.org/") and p["licence_url"].startswith("https://creativecommons.org/")
+        assert p["licence_url"] in venue_pages.figure(x)
+    v = next(x for x in VENUES if x.get("photo"))
+    _build_site().write_water_pages(tmp_path, {}, root="https://example.test/", venues=[v])
+    assert (tmp_path / "water" / v["id"] / "photo.jpg").is_file()

@@ -65,7 +65,7 @@ function baseline() {
   const nearest = (spots, at, n) => spots.map(p => ({ id: p.id, km: km(at, p) })).sort((a, b) => a.km - b.km).slice(0, n);
   return q => {
     q = q.trim(); if (q.length < 2) return [];
-    const hits = M.findSpots(snap.spots, q, M.townNamed(places.places, q)).slice(0, 8);
+    const hits = M.rankSpots(M.findSpots(snap.spots, q, M.townNamed(places.places, q)), q).slice(0, 8);
     const pc = M.postcodeKeys(q); let points = [];
     if (pc) { const at = (pc.sector && postcodes.sectors[pc.sector]) || postcodes.districts[pc.district];
       if (at) points.push({ name: pc.district, lat: at[0], lon: at[1] }); }

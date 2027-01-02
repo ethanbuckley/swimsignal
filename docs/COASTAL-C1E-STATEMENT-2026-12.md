@@ -160,3 +160,25 @@ development evidence, not a blind confirmation.
    **7 December 2026:** it did not (not shown at any lead, intervals include 0), so the read for C1e is not run.
 
 Nothing on the site's forecasts changes. No beach has a forecast.
+
+## Correction, 26 December 2026: 172 rows carried another beach's count
+
+The join described above used the archive's sample id alone. An id is unique only within its sampling point, so 172 of
+the 65,350 rows (at 107 beaches) took the enterococci count of a sample somewhere else. 28 of them read over 185 where
+their own count is not; none went the other way. The join now uses the sampling point and the id. The results above are
+left as logged on 4 December.
+
+Rerun on the corrected rows with the same frozen file, seeds and code. This is a check on rows already read, not a
+second read, and it is not logged in `reads.jsonl`. The old join, rerun the same way, gives the logged difference and
+interval again.
+
+| | Logged, 4 December | Corrected |
+|---|---|---|
+| Over 185 | 2,557 | 2,529 |
+| C1e minus C0e, Brier | -0.00093 (-0.00158 to -0.00042) | -0.00093 (-0.00157 to -0.00043) |
+| Seasons with the difference below zero | 9 of 10 | 9 of 10 |
+| AUC of C1e | 0.750 | 0.752 |
+| Over 100, difference | -0.00204 (-0.00339 to -0.00098) | -0.00204 (-0.00338 to -0.00099) |
+
+The verdict does not change. The frozen model was fitted on the 2022 to 2026 rows, which join on site and minute, so
+its coefficients are not affected.

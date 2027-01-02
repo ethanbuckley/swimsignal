@@ -110,8 +110,9 @@ def test_the_older_app_keeps_the_same_token_names():
     names = lambda t: {k for k in t if k[1] not in APP_ONLY}
     assert names(app) == names(prose), ("only in index.html", sorted(names(app) - names(prose)),
                                         "only in page.css", sorted(names(prose) - names(app)))
-    # "30 on phones", at one step in both.
-    assert app[("@media (max-width: 800px)", "--fs-title")] == prose[("@media (max-width: 800px)", "--fs-title")] == "30px"
+    # "30 on phones", at one step in both. The prose pages give it in rem, so it grows with the browser's text size.
+    assert app[("@media (max-width: 800px)", "--fs-title")] == "30px"
+    assert prose[("@media (max-width: 800px)", "--fs-title")] == "1.875rem"
 
 
 def test_rules_use_the_tokens():

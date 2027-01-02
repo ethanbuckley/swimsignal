@@ -53,9 +53,13 @@ PROFILE = re.compile(r"https://www\.daera-ni\.gov\.uk/[^\s\"'<>]+\Z")
 # The layer's coded values and DAERA's names for them, from its field domain on 4 Oct 2026.
 INDICATORS = {"Excellent": "Excellent water quality", "Good": "Good water quality",
               "Satisfactory": "Satisfactory water quality", "NoBathing": "Temporary advice against bathing"}
-# Season-long advice DAERA states on its "About bathing water quality" page, read 4 Oct 2026, shown
-# until the end of the year it names. Keyed by the layer's Unique_Site_ID_Code.
-SEASON_ADVICE = {30203: (2026, "DAERA advises against bathing here for the 2026 bathing season, after a Poor rating in 2025.")}
+# Season-long advice DAERA states on its "About bathing water quality" page, read 4 Oct 2026. Keyed by the layer's
+# Unique_Site_ID_Code: the year of the season, the words during that year, and the words once the year has turned. A
+# warning is never dropped because it is old: until 25 Dec 2026 this one would have left the page at the New Year,
+# although DAERA rated the water Poor again on 8 October 2026. Only a person who has read DAERA's page changes it.
+SEASON_ADVICE = {30203: (2026, "DAERA advises against bathing here for the 2026 bathing season, after a Poor rating in 2025.",
+                         "DAERA advised against bathing here for the whole 2026 bathing season and rated the water Poor in 2025 and "
+                         "2026. Its advice for later seasons has not been read here: check with DAERA before you swim.")}
 CACHE = config.CACHE / "northern_ireland.json"
 ORG = "https://services-eu1.arcgis.com/kswen6BYexuc1SUk/arcgis/rest/services/"
 PREDICTIONS = ORG + "Bathing_Waters_Predictive_Modelling_view/FeatureServer/0/query"
@@ -339,8 +343,8 @@ def card_lines(s: dict, snapshot: dict, today=None) -> list[str]:
         if extra:
             lines.append(extra)
     advice = SEASON_ADVICE.get(s.get("code"))
-    if advice and today.year <= advice[0]:
-        lines.append(f'{escape(advice[1])} <a href="{ABOUT}">DAERA\'s note</a>')
+    if advice:
+        lines.append(f'{escape(advice[1] if today.year <= advice[0] else advice[2])} <a href="{ABOUT}">DAERA\'s note</a>')
     water = water_line(s)
     if water:
         lines.append(escape(water))

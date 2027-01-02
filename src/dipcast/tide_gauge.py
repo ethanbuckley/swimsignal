@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from datetime import UTC, date, datetime, timedelta
 from html import escape
 from pathlib import Path
@@ -45,6 +46,15 @@ READINGS = {"national": "Gauge readings: Environment Agency, the UK national tid
                         "Licence v3.0.",
             "ie": "Gauge readings: Marine Institute, Irish National Tide Gauge Network, CC BY 4.0."}
 
+# Gauges fitted to their own past readings (scripts/coast_measured/make_tide_own.py). OFF unless DIPCAST_OWN_TIDE_GAUGES
+# is "on": the pages are then exactly as without them.
+OWN_ENV = "DIPCAST_OWN_TIDE_GAUGES"
+OWN_FILE = FILE.with_name("tide_gauges_own.json")
+_GESLA = 'taken from <a href="https://doi.org/10.5281/zenodo.22712060">GESLA 4.1</a> (CC BY 4.0) and fitted by SwimSignal.'
+OWN_CREDITS = {"regional": "Gauge readings: Regional Coastal Monitoring Programmes of England. Contains public sector "
+                           "information licensed under the Open Government Licence v3.0, " + _GESLA,
+               "ie_own": "Gauge readings: Marine Institute, Irish National Tide Gauge Network, CC BY 4.0, " + _GESLA}
+
 _doc: dict | None = None
 
 
@@ -56,6 +66,13 @@ def read() -> dict:
             _doc = json.loads(FILE.read_text())
         except (OSError, ValueError):
             _doc = {"gauges": {}, "failing": {"high": [], "low": []}}
+        if os.environ.get(OWN_ENV, "off").strip().lower() in ("on", "1"):
+            try:
+                more = json.loads(OWN_FILE.read_text(encoding="utf-8"))
+                _doc = {**_doc, "gauges": {**_doc["gauges"], **more["gauges"]},
+                        "failing": {item: _doc["failing"].get(item, []) + more["failing"][item] for item in ("high", "low")}}
+            except (OSError, ValueError, KeyError):
+                pass   # without the file, the gauges the page already had
     return _doc
 
 
@@ -146,10 +163,15 @@ def section(chosen: dict | None, distance: str, nation: str, now: datetime) -> l
            f"and 9 times in 10 within {round(hi['p90_min'])}")
     if "low" in items:
         err += f"; low water typically within {round(lo['median_min'])}, and 9 times in 10 within {round(lo['p90_min'])}"
-    note = (f"SwimSignal worked these out from the tide in the Copernicus Marine sea model at the gauge, with six small "
-            "tides the model leaves out added, moved by the gauge's own average difference from its readings over a year. On days that work had not used, "
-            f"{err}. Moved to another gauge about 10 km away, a correction like this held at only half of them, so the "
-            "tide at this beach can turn earlier or later. Tide only: wind and air pressure move the sea too. It says "
+    how = ("SwimSignal worked these out from the gauge's own readings, June 2023 to May 2025. Over the next 12 months, "
+           "which that work had not used, " if g.get("own") else
+           "SwimSignal worked these out from the tide in the Copernicus Marine sea model at the gauge, with six small "
+           "tides the model leaves out added, moved by the gauge's own average difference from its readings over a year. On days that work had not used, ")
+    elsewhere = ("The tide at this beach can turn earlier or later than at the gauge." if g.get("own") else
+                 "Moved to another gauge about 10 km away, a correction like this held at only half of them, so the "
+                 "tide at this beach can turn earlier or later.")
+    note = (f"{how}"
+            f"{err}. {elsewhere} Tide only: wind and air pressure move the sea too. It says "
             "nothing about whether to swim.")
     if "low" not in items:
         note += " Low water is left out: it missed the check at this gauge or one within 15 km."
@@ -157,4 +179,4 @@ def section(chosen: dict | None, distance: str, nation: str, now: datetime) -> l
             f"<p>At the {escape(g['name'])} tide gauge, {distance} of this beach. These are the gauge's times, not this "
             "beach's.</p>",
             f'<ul class="lines" data-days="{SHOWN}">' + "".join(rows) + "</ul>",
-            f'<p class="small">{note} {READINGS[g["network"]]} {CREDIT}</p>']
+            f'<p class="small">{note} {OWN_CREDITS[g["network"]] if g.get("own") else READINGS[g["network"]] + " " + CREDIT}</p>']

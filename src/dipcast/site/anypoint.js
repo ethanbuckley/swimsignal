@@ -255,11 +255,18 @@ const AnyPoint = (() => {
     const contrib = rows.map((_, k) => w[k] * extra[k]);
     const nowRisk = 1 - contrib.reduce((acc, c) => acc * (1 - Math.min(1, Math.max(0, c))), 1);
     const down = status.map((s, k) => s === -3 && !run[k]), hasLive = status.map(s => s !== -2);
-    const recent = contrib.map((c, k) => c > 0 && !run[k] && status[k] !== -3);
+    // A spill lost sight of (transport.lost_spill, `no_end`: its start by overflow): counted, but not as finished.
+    const noEnd = od.no_end || {}, lost = contrib.map((c, k) => c > 0 && !run[k] && String(rows[k].i) in noEnd);
+    const recent = contrib.map((c, k) => c > 0 && !run[k] && status[k] !== -3 && !lost[k]);
     const quiet = state.map((st, k) => st === 'live' && status[k] === 0 && !recent[k]);
     const stale = state.map((st, k) => st === 'stale' && !run[k] && !recent[k]);
     const reporting = run.map((x, k) => x || recent[k] || quiet[k]);
     const monitored = counted(reporting), fd = {}, fs = {}, fr = {}, frSince = {};
+    // Discharging on a reading that is not current (forecast.live_counts, old_spills).
+    const old = {}, oldSince = {};
+    rows.forEach((r, k) => { if (!here[k] || !run[k] || state[k] === 'live') return; const c = company[k];
+      const t = status[k] === -3 ? (od.feed_down_since || {})[c] : ownStale[k] ? staleRows[String(r.i)] : staleSince[c];
+      old[c] = (old[c] || 0) + 1; if (t && (!oldSince[c] || Date.parse(t) > Date.parse(oldSince[c]))) oldSince[c] = t; });
     // The weight of the overflows counted here, and of those reporting live (forecast.live_counts), so the page
     // can tell how much of what matters here is watched (levels.js, nowWatched), as on a listed spot's page. Without
     // them a tap on the Dee at Chester, 1 of 18 reporting and the Dŵr Cymru overflows with the weight unwatched,
@@ -272,11 +279,12 @@ const AnyPoint = (() => {
       if (stale[k] && ownStale[k]) { const c = company[k], t = staleRows[String(r.i)];
         fr[c] = (fr[c] || 0) + 1; if (t && (!frSince[c] || Date.parse(t) > Date.parse(frSince[c]))) frSince[c] = t; } });
     const now = { risk: r3(nowRisk), label: riskLabel(nowRisk), discharging_upstream: counted(run),
-      recent_upstream: counted(recent), monitored_upstream: monitored,
+      recent_upstream: counted(recent), lost_upstream: counted(lost), monitored_upstream: monitored,
       monitored_weight: weightOf(k => reporting[k]), upstream_weight: weightOf(() => true),
       feed_down_upstream: counted(down),
       feed_down: Object.keys(fd).sort().map(c => ({ company: c, overflows: fd[c], since: (od.feed_down_since || {})[c] ?? null })),
       stale_upstream: counted(stale),
+      old_spills: Object.keys(old).sort().map(c => ({ company: c, overflows: old[c], since: oldSince[c] ?? null })),
       feed_stale: Object.keys(fs).sort().map(c => ({ company: c, overflows: fs[c], since: staleSince[c] ?? null,
           ...(aged.has(c) && !(c in (od.feed_stale_since || {})) ? { aged_here: true } : {}) }))
         .concat(Object.keys(fr).sort().map(c => ({ company: c, overflows: fr[c], since: frSince[c] ?? null, records: true }))) };
@@ -290,6 +298,7 @@ const AnyPoint = (() => {
         data_state: state[k], feed_updated_at: state[k] !== 'stale' ? null : ownStale[k] ? staleRows[String(i)] ?? null : staleSince[company[k]] ?? null,
         ...(state[k] === 'stale' && status[k] === 0 && !ownStale[k] && aged.has(company[k]) && !(company[k] in (od.feed_stale_since || {})) ? { aged_here: true } : {}),
         ...(status[k] === -3 ? { last_status: lastRunning.has(i) ? 1 : null, feed_down_since: (od.feed_down_since || {})[company[k]] ?? null } : {}),
+        ...(lost[k] ? { no_end_since: noEnd[String(i)] } : {}),
         snap_confidence: low.has(i) ? 'low' : null, distance_km: r1(r.dist / 1000), lake_distance_km: r1(r.dlake / 1000),
         travel_h: r1(travel[k]), weight: r3(w[k]), p_spill_today: r3(Number.isNaN(pd[0]) ? 0 : pd[0]),
         p_spill_tomorrow: r3(Number.isNaN(pd[1]) ? 0 : pd[1]), p_spill_days: pd.map(x => Number.isNaN(x) ? null : r3(x)),

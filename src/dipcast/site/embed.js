@@ -189,6 +189,7 @@ const Embed = (() => {
   function countable(q, loc, ref, nav, stored) {
     if (q.has('screen') || q.has('preview')) return false;
     if (stored === 'off' || nav.globalPrivacyControl === true || nav.doNotTrack === '1') return false;
+    if (nav.webdriver === true || /HeadlessChrome/.test(nav.userAgent || '')) return false;   // a test or a script, not a reader
     try { if (ref && new URL(ref).origin === loc.origin) return false; } catch (e) { /* no referrer to read */ }
     return true;
   }

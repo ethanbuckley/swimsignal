@@ -1,0 +1,58 @@
+<!--
+heading: Why is a lake cold below the surface?
+teaser: Lower a thermometer through the year.
+title: Why is a lake cold below the surface?
+desc: Lower a thermometer into a deep lake, month by month, in still air and in a gale, and find where the warm water stops.
+slug: why-lakes-are-cold-below
+script: lakes.js
+-->
+<h1>Why is a lake cold below the surface?</h1>
+<p class="lead">The sun warms the top of a lake, and warm water is lighter than cold, so it stays on top. By July a deep lake has a warm layer a few metres thick, floating on water that has hardly warmed since spring.</p>
+
+<div class="try">
+<div class="scene lake"><canvas id="scene" role="img" aria-label="A drawing of a lake cut open, with a swimmer at the top and a thermometer on a line. The words under it say what it shows."></canvas></div>
+<section class="g-deep" aria-label="A deep lake to try">
+<div class="said"><output id="said"></output><button class="play" id="play" type="button">Pause</button></div>
+<div class="moves two">
+<form id="set">
+<div class="set"><label for="depth">Thermometer <b id="depth-n"></b></label><input type="range" id="depth" name="depth" min="0" max="20" step="0.5" value="8"><p class="hint">You can also drag it on the drawing.</p></div>
+</form>
+<form id="set2">
+<div class="set"><label for="month">Month <b id="month-n"></b></label><input type="range" id="month" name="month" min="0" max="11" step="1" value="6"></div>
+<fieldset class="set"><legend>The last day or two</legend><div class="seg"><label><input type="radio" name="wind" value="still"><span>Sunny, still</span></label><label><input type="radio" name="wind" value="breeze" checked><span>A breeze</span></label><label><input type="radio" name="wind" value="gale"><span>A gale</span></label></div></fieldset>
+</form>
+</div>
+</section>
+</div>
+<svg class="g-end" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C180 4 330 6 520 17s350 15 540 4 270-13 380-3v16H0Z"/></svg>
+
+<section class="part"><h2>What is happening</h2><div class="three">
+<div><h3>Warm water floats</h3><p>A thousand litres at 20° weigh about 1.8 kg less than the same amount at 4°. That is a small difference, but it is enough to keep the warm water on top.</p></div>
+<div><h3>Wind stirs only the top</h3><p>Waves mix the first few metres into one even temperature. They cannot easily push light water down into heavy water, so the mixing stops where the cold begins.</p></div>
+<div><h3>Autumn mixes it all</h3><p>As the top cools it gets heavier and sinks. By winter the lake is about the same temperature from top to bottom, and in spring it starts again.</p></div>
+</div></section>
+
+<section class="part"><h2>Before a swim</h2><div><ul>
+<li><b>The temperature you read is for the top.</b> A lake's page on SwimSignal gives an estimate for water near the surface. It says nothing about the water a few metres down.</li>
+<li><b>Your feet may be colder than your shoulders.</b> On a still, sunny day the warmest water can be a layer less than a metre deep.</li>
+<li><b>A jump or a dive can take you through the warm layer.</b> Get in slowly first and find out how cold it is.</li>
+<li><b>After a strong wind the lake can be colder than last week.</b> The wind mixes cold water up. In a long lake it also pushes the warm water to one end, and cold water rises at the other.</li>
+</ul>
+<p>Water below 15° is cold water, the RNLI says, and the shock of it can make you gasp and breathe fast. <a href="https://rnli.org/water-safety/know-the-risks/cold-water-shock">What the RNLI says to do</a>. A warm surface does not make a lake safe.</p>
+<p>The Environment Agency has measured many English lakes from May to September since 2000. <a href="{site}lake-temperatures.html">Measured lake temperatures</a> has the usual range for each month.</p></div></section>
+
+<section class="part"><h2>What this leaves out</h2><div><p>The lake is drawn to look like Windermere's south basin. Its surface from May to September is measured: the middle one of the Environment Agency's readings there for each month, 2000 to 2025.</p><ul>
+<li>Everything below the surface, and the surface from October to April, is drawn to the usual shape of a deep lake. These are not readings.</li>
+<li>One line stands for a whole month. The warm layer is thinner early in summer, thicker by September, and different every year.</li>
+<li>The still day and the gale are examples. A real change depends on how long the sun or the wind goes on.</li>
+<li>Many ponds and shallow lakes are different. The wind can stir them to the bottom, so they may have no cold layer at all.</li>
+<li>The drawing stops at 20 metres. The lake goes on down to about 40.</li>
+</ul></div></section>
+
+<section class="part"><h2>Where it comes from</h2><div><ul class="src">
+<li><b>The surface, May to September.</b> Environment Agency Water Quality Archive, Windermere south basin, 763 readings from May 2000 to 2025, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</li>
+<li><b>That Windermere has layers from spring to autumn and is mixed in winter.</b> UK Centre for Ecology &amp; Hydrology, <a href="https://doi.org/10.5285/010e6614-5253-4a15-8a2d-b53851d46991">depth profiles for Windermere south basin, 1947 to 2025</a>. We used its notes. We have not used its readings, which need an account to download.</li>
+<li><b>The weight of water.</b> Tanaka and others, 2001, <a href="https://doi.org/10.1088/0026-1394/38/4/3"><i>Recommended table for the density of water</i></a>, Metrologia 38.</li>
+<li><b>Cold water rising after a wind.</b> Mortimer, 1952, <a href="https://doi.org/10.1098/rstb.1952.0005"><i>Water movements in lakes during summer stratification</i></a>, Philosophical Transactions of the Royal Society B 236. It was worked out on Windermere.</li>
+<li><b>Cold water.</b> <a href="https://rnli.org/water-safety/know-the-risks/cold-water-shock">RNLI, cold water shock</a>.</li>
+</ul></div></section>

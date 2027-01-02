@@ -2,6 +2,23 @@
 checked = 2026-12-23
 how = "desk"
 
+# The canoeing rule below was read on 26 December 2026.
+# The warning below repeats a source already read for the guides; added 1 January 2027.
+[[fact]]
+topic = "entry"
+text = "Devon Wildlife Trust says the Dart flows fast through the reserve, that its power after heavy rain can be fearsome, and that care is needed in and around the river."
+danger = "Devon Wildlife Trust warns that the Dart flows fast here, especially after heavy rain."
+status = "confirmed"
+source = "https://www.devonwildlifetrust.org/nature-reserves/dart-valley"
+source_name = "Devon Wildlife Trust"
+
+[[fact]]
+topic = "paddle"
+text = "The River Dart's owners welcome canoeists from 1 October to 31 March, below Dartmeet. The park authority asks people not to canoe outside those dates. Get in and out only at Dartmeet, Newbridge, Holne Weir or the Dartbridge cafe. The river can rise very quickly after rain. The page does not name paddleboards."
+status = "confirmed"
+source = "https://www.dartmoor.gov.uk/enjoy-dartmoor/outdoor-activities/canoeing"
+source_name = "Dartmoor National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "The Dart Valley reserve's eastern entrance is from the National Park car park at New Bridge. The reserve's page does not name Sharrah Pool."

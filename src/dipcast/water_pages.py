@@ -112,7 +112,26 @@ TRIAL_WORDS = ("SwimSignal's Scottish places are a trial: checked on Scottish Wa
 NOT_FORECAST, FORECAST, TRIAL_FORECAST = "not forecast by SwimSignal", "forecast by SwimSignal", "trial forecast by SwimSignal"
 
 
+# What stands against swimming at an official water, by its id: printed straight after the opening words, so a
+# designation is not read as permission. Read 2 January 2027.
+ACCESS = {
+    "ukl2400-38620": (   # The Warren, Hay-on-Wye
+        "<strong>Access: being an official bathing water does not give permission to swim.</strong> When the Welsh "
+        "Government designated The Warren in June 2024, it said the owner needs consent from Natural Resources Wales to "
+        "allow bathing, because the site is protected for wildlife, and that there was none. The owner, the Hay Warren "
+        "Trust, did not support the designation. We have found nothing newer. "
+        '<a href="https://www.gov.wales/written-statement-designation-warren-bathing-water">Welsh Government statement</a> '
+        'and <a href="https://www.gov.wales/bathing-water-review-wales-2024-summary-response-html">consultation summary</a>.'),
+}
+
+
 def opening(nation: str, site: dict, place: dict | None = None, sea: bool = False) -> list[str]:
+    """opening_words, then the water's access line if it has one."""
+    access = ACCESS.get(site.get("id"))
+    return opening_words(nation, site, place, sea) + ([f'<p class="official">{access}</p>'] if access else [])
+
+
+def opening_words(nation: str, site: dict, place: dict | None = None, sea: bool = False) -> list[str]:
     """The dateline and the opening words, on the prose page and the tiled one alike. With a forecast place that is
     this water (forecast_place), they say SwimSignal forecasts it, link the place's page, and keep the trial's words;
     no level is given, since a level changes by the day and this page is written once a build. sea: the page shows waves
@@ -124,8 +143,8 @@ def opening(nation: str, site: dict, place: dict | None = None, sea: bool = Fals
              'the signs at the water before you swim.')
     if sea and not place:   # short, with the official page's link in it (water_tiles.main leaves out the line for one)
         return [f'<p class="dateline">{kind} in {escape(n["place"])}</p>',
-                f'<p class="official">SwimSignal makes no pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
-                f'{escape(n["official"])}</a> and the signs before you swim.</p>']
+                f'<p class="official">No pollution forecast here. Check <a href="{escape(official_href(nation, site), quote=True)}">'
+                f'{escape(n["official"])}</a> and the signs.</p>']
     if not place:
         return [f'<p class="dateline">{kind} in {escape(n["place"])} · {NOT_FORECAST}</p>',
                 f'<p>SwimSignal makes no forecast for this water. {below}</p>']
@@ -712,9 +731,10 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
     search (by name, and nearest to a town or postcode) and Plan a swim's beaches and sea. A position is the site's
     own, or `points`' ({nation: {id: [lat, lon]}}, data/raw/bathing_water_points.json, the sampling points in England
     and Wales). guards: the RNLI's list (lifeguards.read) in place of the file, for the tests. Names, kinds, positions
-    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page)."""
+    and a lifeguard unit's place only: nothing in it goes stale between builds (a unit's season is on the RNLI's page).
+    "poor": {id: year} for each water whose latest official rating is Poor, so every list that names it can say so."""
     from dipcast import coast_hours
-    out = []
+    out, poor = [], {}
     for nation, site, _ in waters(directories):
         if written is not None and site["id"] not in written:
             continue
@@ -725,24 +745,33 @@ def index(directories: dict, written: set[str] | None = None, points: dict | Non
             row += [round(at[0], 4), round(at[1], 4), INDEX_KINDS.get(str(site.get("kind") or ""), ""),
                     1 if guard and guard["here"] else 0]
         out.append(row)
+        r = site.get("rating") or {}
+        if nation != "northern_ireland" and designated(nation, site) and r.get("value") == "Poor" and r.get("year"):
+            poor[site["id"]] = r["year"]
     waves = coast_hours.daily(datetime.now(UTC))   # with its days' dates, so a kept copy never passes for today's
-    return {"waters": out, **({"waves": waves} if waves else {})}
+    return {"waters": out, **({"waves": waves} if waves else {}), **({"poor": poor} if poor else {})}
 
 
 # Saving a water (22 December 2026): the page's own button, kept in this browser under SAVED_KEY as [[id, name], ...],
 # the list the Saved page and Home read (preview/app.js, savedWaters). Apart from the saved spots, whose ids go to the
 # alert service when alerts are on: these waters have no forecast, so no alert.
 SAVED_KEY = "swimsignal.waters"
-SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">Save</button> '
+SAVE_BUTTON = ('<p class="wt-save" hidden><button type="button" data-save-water="{id}" data-name="{name}" aria-pressed="false">'
+               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Save</span></button> '
                '<span class="small" role="status"></span></p>')
-SAVE_SCRIPT = """<script>(() => {
+SAVE_SCRIPT = """<script src="preview/savedback.js"></script>
+<script>(() => {
   const b = document.querySelector('[data-save-water]'); if (!b) return;
   const said = b.parentNode.querySelector('[role=status]'), id = b.dataset.saveWater, KEY = 'swimsignal.waters';
   const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(x => Array.isArray(x) && typeof x[0] === 'string') : []; } catch (e) { return []; } };
-  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Saved' : 'Save'; };
+  const show = () => { const on = read().some(x => x[0] === id); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Saved' : 'Save'; };
   try { localStorage.getItem(KEY); } catch (e) { return; }
+  const count = () => window.PVBack, ids = () => read().map(x => x[0]);   // counting (preview/savedback.js), where it loaded
+  if (count() && ids().includes(id)) count().looked([id], ids());
   b.addEventListener('click', () => { const on = read().some(x => x[0] === id), rest = read().filter(x => x[0] !== id);
-    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); said.textContent = on ? 'Removed.' : 'Kept in this browser, on your Saved page.'; }
+    try { localStorage.setItem(KEY, JSON.stringify(on ? rest : [...rest, [id, b.dataset.name]])); const ua = navigator.userAgent, app = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/.test(ua) ? 'Instagram' : '';
+      said.textContent = on ? 'Removed.' : !app ? 'Kept in this browser, on your Saved page.' : 'Saved inside the ' + app + ' app only. To keep it in ' + (/iP(hone|ad|od)/.test(ua) ? 'Safari' : 'your browser') + ', open this page there from the app’s menu and save it again.';
+      if (!on && count()) { count().send('save', id); count().saved(id); } }
     catch (e) { said.textContent = 'This browser is not keeping site data.'; }
     show(); });
   addEventListener('storage', show); show(); b.parentNode.hidden = false;
@@ -750,6 +779,17 @@ SAVE_SCRIPT = """<script>(() => {
 
 
 HUB_TITLE = "Bathing waters in the UK and Ireland"
+# The list is over 900 names long: a box that keeps the names holding what is typed, and the headings that still have one.
+HUB_FIND = """<script>(() => {
+  const box = document.querySelector('.find'), q = box.querySelector('input'), said = box.querySelector('[role=status]');
+  const plain = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/['\u2019]/g, '');
+  const lists = [...document.querySelectorAll('ul.hub')].map(u => [u.previousElementSibling, u, [...u.children].map(li => [li, plain(li.textContent)])]);
+  q.addEventListener('input', () => { const t = plain(q.value.trim()); let n = 0;
+    lists.forEach(([h, u, rows]) => { let here = 0; rows.forEach(([li, s]) => { const on = s.includes(t); li.hidden = !on; if (on) here++; });
+      u.hidden = !here; if (h && h.tagName === 'H2') h.hidden = !here; n += here; });
+    said.textContent = !t ? '' : n ? `${n} found` : 'No water with that name is listed here.'; });
+  box.hidden = false;
+})();</script>"""
 
 
 def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: str = "") -> str:
@@ -782,18 +822,22 @@ def hub_page(directories: dict, written: set[str], mark: str, root: str, extra: 
 {share_tags(title, desc, url, root)}<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="page.css"><link rel="preload" href="fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>ul.hub {{ list-style:none; padding:0; columns:2; column-gap:24px; }} ul.hub li {{ break-inside:avoid; padding:4px 0; }}
-.n {{ color:var(--muted); font-size:var(--fs-note); }} @media (max-width: 480px) {{ ul.hub {{ columns:1; }} }}</style></head>
+.n {{ color:var(--muted); font-size:var(--fs-note); }} nav.toc ol {{ display:flex; flex-wrap:wrap; gap:6px 18px; list-style:none; padding:0; margin:0 0 20px; }}
+.find input {{ display:block; width:min(100%, 320px); margin:6px 0 16px; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:var(--radius); background:var(--card, #fff); color:inherit; }}
+[hidden] {{ display:none !important; }} @media (max-width: 480px) {{ ul.hub {{ columns:1; }} }}</style></head>
 <body><header class="top"><a class="brand" href="./">{mark}SwimSignal</a><nav aria-label="Site"><a href="plan/">Plan a swim</a><a href="saved/">Saved</a><a href="about.html">About</a></nav></header>
 <main class="doc">
 <h1>Bathing waters</h1>
 <p class="lead">{n} bathing and monitored waters, each with what its official body publishes: ratings, samples and
 notices, with dates. SwimSignal forecasts only some of them, and says so on each page. <a href="spots.html">The places it forecasts</a>.</p>
 <nav class="toc" aria-label="Nations"><ol>{"".join(toc)}</ol></nav>
+<div class="find" hidden><label for="find">Find a water by name</label><input id="find" type="search" autocomplete="off"><p class="small" role="status"></p></div>
 {"".join(groups)}
 {extra}
 </main>
 <footer class="site-foot"><div class="rule"><p>Not a water test: check the official page and the signs at the water before you swim.</p>
 <p><a href="about.html">About SwimSignal</a> · <a href="terms.html#data">Data credits</a> · <a href="privacy.html">Privacy</a></p></div></footer>
+{HUB_FIND}
 </body></html>
 """
 

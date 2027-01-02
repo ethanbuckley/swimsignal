@@ -10,13 +10,14 @@ kind: what it is, never run together:
   restricted  the authority or owner says swimming is not permitted; `title` replaces the page's heading for this kind
               ("... without a sign that allows it"), which is the Peak District's rule
   request     the owner has asked people not to swim; reported, with its date, and access today is not confirmed
+  ask         swimmers should ask whoever runs the place before going in; no rule either way was found
 
 A place whose guide or access note says swimming is advised against or not permitted must be here, or in EXEMPT with the
 reason (tests/test_local_advice.py).
 """
 
 CHECKED = "2026-12-22"
-KINDS = {"advice", "restricted", "request"}
+KINDS = {"advice", "restricted", "request", "ask"}
 
 _PEAK = {
     "kind": "restricted", "by": "Peak District National Park Authority",
@@ -85,6 +86,13 @@ LOCAL_ADVICE: dict[str, dict] = {
                 "is from 2013. This is advice, not a ban.",
         "link": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/289771/"
                 "LIT_7923_c83d71.pdf"},
+    # Advice for the whole council area: it does not name this place.
+    "scot-tummel-linn": {
+        "kind": "advice", "by": "Perth and Kinross Council", "checked": "2026-12-25",
+        "brief": "The council's best advice is not to go into the water",
+        "line": "Perth and Kinross Council says the best advice is not to go into the water. A small burn can become a fast "
+                "rapid when a dam releases water. Its page does not name this place. This is advice, not a ban.",
+        "link": "https://www.pkc.gov.uk/article/19209/Water-safety-advice"},
     **{sid: _THAMES for sid in ("thames-lechlade", "thames-buscot-weir", "thames-clifton-hampden", "thames-henley", "thames-hurley")},
     **{sid: _PEAK for sid in ("dove-dovedale", "derwent-slippery-stones", "osm-burbage-padley-gorge", "osm-wye-chee-dale",
                               "osm-dane-three-shires-head", "osm-lathkill-dale", "osm-bradford-youlgrave")},
@@ -95,12 +103,25 @@ LOCAL_ADVICE: dict[str, dict] = {
         "line": "Hatch Mere is a Cheshire Wildlife Trust nature reserve, and the Trust's rules say no swimming in the lake. It "
                 "ended access for swimmers in November 2019, to protect public health and wildlife.",
         "link": "https://www.cheshirewildlifetrust.org.uk/nature-reserves/hatchmere"},
+    "ladyburn-lake": {
+        "kind": "ask", "by": "Northumberland County Council", "checked": "2027-01-01",
+        "brief": "Ask at the visitor centre before swimming here",
+        "line": "We suggest you ask at the visitor centre before you swim. Northumberland County Council offers watersports on this lake with "
+                "a permit, and its park page does not mention swimming. We found no rule either way, so this is not a ban.",
+        "link": "https://www.northumberland.gov.uk/parks/country-parks-visitor-centres-coastal-sites/druridge-bay-country-park-and-cafe"},
     "frome-tellisford-weir": {
         "kind": "request", "by": "ITV News",
         "brief": "A co-owner of the weir said in June 2022 that people should not swim here",
         "line": "In June 2022 a co-owner of Tellisford Weir told ITV News that people should not swim here, because the water is "
                 "dirty. The report does not mention a ban. We found nothing newer, so whether you may swim today is not confirmed.",
         "link": "https://www.itv.com/news/westcountry/2022-06-18/owner-warns-of-somerset-beauty-spot-that-is-too-polluted-to-swim-in"},
+    "avon-warleigh-weir": {
+        "kind": "advice", "by": "Warleigh Weir Project", "checked": "2026-12-25",
+        "brief": "The Warleigh Weir Project, which manages the site, says swimming here is dangerous",
+        "line": "The Warleigh Weir Project, which manages this private land, says swimming here is dangerous and at your own risk. "
+                "It lists sudden floods, snags under the water and banks that cannot be climbed, and says there are no lifeguards "
+                "and no right of access across the field to the river. This is a warning, not a ban.",
+        "link": "https://warleighweir.co.uk/safety/"},
     "dart-spitchwick": {
         "kind": "request", "by": "Totnes Today",
         "brief": "Signs from the estate asked people in September 2023 not to swim here",

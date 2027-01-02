@@ -137,16 +137,17 @@ function guideGaps(g) {
 }
 
 // A historical photo (status "historical", guides.py): someone else's published photograph under an open licence,
-// Geograph's under CC BY-SA 2.0. Its line names the photographer, the day it was taken, its title linked to its page,
+// from Geograph or Wikimedia Commons, under a licence GUIDE_LICENCES names. Its line names the photographer, the day it was taken, its title linked to its page,
 // the licence linked to its deed, what was changed, and that the copy here is under the same licence. Then, beside it
 // every time, what it cannot show: it is not SwimSignal's, and it shows that day, not today's access, permission,
 // water level or conditions. A licence the page does not know is not linked or named.
-const GUIDE_LICENCES = { 'https://creativecommons.org/licenses/by-sa/2.0/': 'CC BY-SA 2.0' };
+const GUIDE_LICENCES = { 'https://creativecommons.org/licenses/by-sa/2.0/': 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by/2.0/': 'CC BY 2.0',
+  'https://creativecommons.org/licenses/by-sa/3.0/': 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/4.0/': 'CC BY-SA 4.0' };
 function guideHistorical(p) {
   const lic = GUIDE_LICENCES[p.licence], page = guideHttps(p.source)
     ? `<a href="${guideEsc(p.source)}">${guideEsc(p.title || 'the photo')}</a> on ${guideEsc(p.source_name || 'its publisher')}` : guideEsc(p.title || '');
   const terms = lic ? ` Licensed under <a href="${guideEsc(p.licence)}">${lic}</a>; ${guideEsc(String(p.changes || '').replace(/[.\s]+$/, ''))}. `
-    + `This copy is also under ${lic}.` : '';
+    + (lic.startsWith('CC BY-SA') ? `This copy is also under ${lic}.` : '') : '';
   return `<span class="g-who">Historical photo</span> by ${guideEsc(p.credit)}, taken ${guideDay(p.taken)}: ${page}.${terms} `
     + 'Not taken by SwimSignal. It shows that day only, not today\'s access, permission, water level or conditions.';
 }

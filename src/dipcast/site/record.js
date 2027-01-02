@@ -25,7 +25,7 @@
 const Record = (() => {
   const node = typeof module === 'object' && module.exports;
   const R = node ? require('./levels.js')
-    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
+    : { ORDER, COVER, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, setToday, today, readerDay, fromDay, rank, risk, level, dayHeadline, nowBecause, daily, ecoliBand, poorLowEcoli, ECOLI_POOR_SAID, ecoliUntested, ECOLI_OFF_SAID, poorAdvice, walesShare };   // levels.js's globals
   // The reader's day, as the swimmer pages take it (levels.js, readerDay and fromDay): with the build's date, between
   // midnight and the next build this page called yesterday "Today" (docs/RELIABILITY-CHECKS-2026-11.md, "Midnight";
   // these pages were left on the build's day then, and moved on 11 December 2026). Each row keeps its own date.
@@ -69,6 +69,7 @@ const Record = (() => {
   const CANNOT_SEE = [
     'The sewage spill risk covers monitored storm overflows only. It knows nothing about a particular farm, road, boat, misconnected drain or incident. On rivers, the E. coli estimate allows for rain washing in pollution from other sources, but only on average.',
     'It does not count the treated sewage that sewage works let into rivers every day, only their storm overflows.',
+    'It does not count private sewage, from septic tanks and small treatment plants at properties off the mains. Nothing records when it flows.',
     'It does not count wildlife or other bathers. On a lake it does not use the wind, which decides where river water goes. The method page says what you can do instead.',
     WALES_CANNOT_SEE,
     'Its level does not include the Environment Agency\'s short-notice advice against bathing after pollution or an algal bloom. On a bathing water\'s page, opening "Today\'s EA advice" loads the Agency\'s own panel, which has it.',
@@ -166,7 +167,7 @@ const Record = (() => {
       const band = R.ecoliBand(s, x);
       // Out of season no figure: the words the spot's page gives in its place (levels.js, ECOLI_OFF).
       if (band && R.ecoliUntested(x)) rows.push(row('Water quality', esc(R.ECOLI_OFF_SAID)));
-      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${cap(band)} risk.`));
+      else if (band) rows.push(row('Water quality', `Chance a water sample would show E. coli over 900 per 100 ml: <b>${Math.round(x.p_ecoli_gt900 * 100)}%</b>. ${R.poorLowEcoli(s, x) ? R.ECOLI_POOR_SAID : `${cap(band)} risk.`}`));
     } else if (R.daily(s)) rows.push(row('Sewage spills upstream', 'No forecast for this day in this update.'));
     if (x && !nil(x.rain_48h_mm)) rows.push(row('Rain here', `${Math.round(x.rain_48h_mm)} mm in the 2 days to midday on ${esc(longDate(iso))}.`));
     if (R.daily(s)) rows.push(row('How far ahead', j === 0 ? 'The day this forecast was issued for.'
@@ -174,6 +175,23 @@ const Record = (() => {
     return h + (rows.length ? `<dl class="fields">${rows.join('')}</dl>` : '');
   }
 
+  // What a checked spot's flood alerts say, here and on the event-day pack. q escapes what the Agency wrote, for HTML.
+  function floodSaid(s, q = t => t) {
+    // Those whose area covers the spot are named, "in force here". Alerts for other water
+    // (flood_alerts_other) or not matched to this spot (flood_alerts_unmatched) are not "none in force"
+    // either: said as a count, never by name, and then nothing says "none".
+    const fl = s.flood_alerts.filter(f => f && f.severity), rest = (s.flood_alerts_other || 0) + (s.flood_alerts_unmatched || 0);
+    const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
+    // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
+    // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
+    // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
+    // A build before the field: words true of both.
+    const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
+      within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
+      outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
+      || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
+    return fl.length ? [...fl.map(f => `${q(f.severity)} in force here: ${q(f.area)}.`), others].filter(Boolean).join(' ') : rest ? others : none;
+  }
   // ------------------------------------------------------------------ 3. the inputs, their ages and sources
   // Each: what, what it said, when (a time or a day), and whose. Ages are counted from when the page is
   // read (now), as the spot page's are, so a printed record says how old each part was when printed.
@@ -213,24 +231,8 @@ const Record = (() => {
     if (wt && !nil(wt.temp_c) && wt.observed_at) add('Water temperature', `${Math.round(wt.temp_c)}°C, measured ${esc(wt.where || '')}${wt.river ? ` on the ${esc(wt.river)}` : ''}`
       + `${nil(wt.river_km) ? '' : `, ${wt.river_km} km ${esc(wt.direction || 'away')}`}. Not part of the pollution level.`, when(wt.observed_at), 'the Environment Agency\'s water-quality sensor');
     if (s.flood_alerts === null) add('Flood alerts', 'Not checked: the Environment Agency did not answer when this forecast was made. Check flood warnings.', '', 'the Environment Agency');
-    else if (Array.isArray(s.flood_alerts)) {
-      // Those whose area covers the spot are named, "in force here". Alerts for other water
-      // (flood_alerts_other) or not matched to this spot (flood_alerts_unmatched) are not "none in force"
-      // either: said as a count, never by name, and then nothing says "none".
-      const fl = s.flood_alerts.filter(f => f && f.severity), rest = (s.flood_alerts_other || 0) + (s.flood_alerts_unmatched || 0);
-      const others = rest ? `${rest} other ${rest === 1 ? 'alert or warning is' : 'alerts or warnings are'} in force for other water or could not be matched to this spot: check the Environment Agency's flood map.` : '';
-      // None at all: said as the search that found none (build_site.attach_flow_state, flood_alerts_search):
-      // the national list, with none in force in England, or the EA's own search of this spot within 10 km.
-      // outlines_10km: the spot's own search went unanswered, and the national list and the areas' outlines stood in.
-      // A build before the field: words true of both.
-      const none = {england: 'The Environment Agency listed no flood alerts or warnings in force anywhere in England when the forecast was made.',
-        within_10km: 'The Environment Agency\'s search within 10 km returned no flood alerts or warnings in force when the forecast was made.',
-        outlines_10km: 'None of the flood alerts or warnings the Environment Agency listed as in force was for an area within 10 km when the forecast was made.'}[s.flood_alerts_search]
-        || 'The Environment Agency listed no flood alerts or warnings in force within 10 km when the forecast was made.';
-      add('Flood alerts', fl.length ? [...fl.map(f => `${esc(f.severity)} in force here: ${esc(f.area)}.`), others].filter(Boolean).join(' ') + ' A separate hazard, not part of the pollution level.'
-        : rest ? others : none,
-        `Checked with the forecast, ${at(data.generated_at)}`, 'the Environment Agency');
-    }
+    else if (Array.isArray(s.flood_alerts)) add('Flood alerts', floodSaid(s, esc) + ((s.flood_alerts || []).some(f => f && f.severity) ? ' A separate hazard, not part of the pollution level.' : ''),
+      `Checked with the forecast, ${at(data.generated_at)}`, 'the Environment Agency');
     return `<dl class="fields r-inputs">${out.join('')}</dl>`;
   }
 
@@ -305,7 +307,7 @@ const Record = (() => {
     draw();
   }
 
-  return { view, opening, accuracy, levelBlock, inputs, topOverflows, fromHash, toHash, gauge, start, CANNOT_SEE, cannotSee };
+  return { view, opening, accuracy, levelBlock, inputs, floodSaid, topOverflows, fromHash, toHash, gauge, start, CANNOT_SEE, cannotSee };
 })();
 
 if (typeof module === 'object' && module.exports) module.exports = Record;

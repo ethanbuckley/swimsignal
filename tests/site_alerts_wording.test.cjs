@@ -39,10 +39,10 @@ test('no notifications in this browser: the saved cards say nothing, whatever th
 test('iPhone outside the Home Screen app: the Alerts tile says what to do once, as the line under Save does', () => {
   const h = tile({can: false, ios: true});
   const steps = h.replace(/<\/?b>/g, '');
-  assert.equal((steps.match(/tap Share, then Add to Home Screen, open SwimSignal from there/g) || []).length, 1);
-  assert.match(steps, /On iPhone and iPad, alerts work only in the Home Screen app: tap Share, then Add to Home Screen, open SwimSignal from there and save your spots in it\./);
+  assert.equal((steps.match(/tap Share \(it may be in the menu by the web address\), then Add to Home Screen \(it may be under View More\), open SwimSignal from there/g) || []).length, 1);
+  assert.match(steps, /On iPhone and iPad, alerts work only in the Home Screen app: tap Share \(it may be in the menu by the web address\), then Add to Home Screen \(it may be under View More\), open SwimSignal from there and save your spots in it\./);
   // The line under Save on a spot's page (#653) gives the same steps in the same order.
-  assert.match(Li.saveAlertHint({push: true, can: 'ios'}).text, /tap Share, then Add to Home Screen, open SwimSignal from there and save this spot in it\.$/);
+  assert.match(Li.saveAlertHint({push: true, can: 'ios'}).text, /tap Share \(it may be in the menu by the web address\), then Add to Home Screen \(it may be under View More\), open SwimSignal from there and save this spot in it\.$/);
 });
 
 test('an outing with notifications blocked says how to allow them, then the calendar', () => {

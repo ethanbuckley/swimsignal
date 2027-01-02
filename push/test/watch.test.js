@@ -41,6 +41,9 @@ test('pollution: a rise to high, a step from high to very high, and nothing for 
   assert.deepEqual(at('low', 'high', 'very high'), { a: { up: true } }, 'worse is told even within the quiet 20 hours');
   assert.deepEqual(at('low', 'high', 'moderate', 'high'), {}, 'back over the line within 20 hours');
   assert.deepEqual(at('low', 'very high', 'high', 'very high'), {}, 'the same very high again');
+  assert.deepEqual(at('low', 'high', 'very high', 'moderate', 'high'), {}, 'back and forth within 20 hours');
+  assert.deepEqual(at('low', 'high', 'very high', 'moderate', 'high', 'very high'), {}, 'very high was told of already');
+  assert.deepEqual(at('low', 'high', 'moderate', 'very high'), { a: { up: true } }, 'only high was told of');
   assert.deepEqual(at('low', 'high', null, 'high'), {}, 'a build with no level changes nothing');
   assert.deepEqual(run([T('08:00'), { a: place('A', 'low') }], [T('09:00'), { a: place('A', 'high') }], [T('12:00', 18), { a: place('A', 'low') }], [T('13:00', 18), { a: place('A', 'high') }]).changes.spots,
     { a: { up: true } }, 'the next day it is told again');

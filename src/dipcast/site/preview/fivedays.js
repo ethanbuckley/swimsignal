@@ -61,11 +61,13 @@ function levelOf(s, iso, today, nowMs, lead) {
   return { kind: 'none', said: lead > 3 ? 'not forecast' : 'no forecast', why: lead > 3 ? 'The river level is forecast three days ahead and no further.' : `No river level forecast ${where} for this day.` };
 }
 
+// Windermere's reading (lake_outflow.py) can differ from the estimate by a degree or two, so the estimate points to it.
+const outflowOf = s => { const w = s.water_temp; return w && w.close && isNum(w.temp_c) && Date.now() - Date.parse(w.observed_at) < 24 * 3600e3 ? ` The sensor ${w.where}, read ${w.temp_c.toFixed(1)}\u00a0°C: go by that first.` : ''; };
 // The water row: an estimate for every day it has (today's, then four more), with its give or take. It is never a reading
 // here: a measured temperature is a separate tile on the page.
 function waterOf(s, iso, today) {
   if (iso === today) { const e = s.water_temp_est; if (e && isNum(e.temp_c)) return { v: e.temp_c, said: `${Math.round(e.temp_c)}°`, tag: 'estimate',
-    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, give or take ${e.within_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.` }; }
+    why: `Water about ${Math.round(e.temp_c)} °C${isNum(e.within_c) ? `, typically within ${e.within_c}\u00a0°C` : ''}${isNum(e.low_c) && isNum(e.high_c) ? `, likely ${e.low_c} to ${e.high_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.${outflowOf(s)}` }; }
   const w = s.water_temp_days, d = w && (w.days || []).find(x => x.date === iso);
   if (d && isNum(d.temp_c)) return { v: d.temp_c, said: `${Math.round(d.temp_c)}°`, tag: 'estimate',
     why: `Water about ${Math.round(d.temp_c)} °C${isNum(w.give_or_take_c) ? `, give or take ${w.give_or_take_c}\u00a0°C` : ''}. An estimate from the weather, not a reading.` };

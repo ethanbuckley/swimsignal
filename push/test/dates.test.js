@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest, runCron, subKey } from '../src/index.js';
-import { cleanDates, dateFor, dateNews, dayLevels, dayOf, noticesOf } from '../src/dates.js';
+import { cleanDates, dateFor, dateNews, dayLevels, dayOf, eveningOf, noticesOf } from '../src/dates.js';
 import { noticeKey } from '../src/shared.js';
 import { FakeKV, makeUserAgent, makeVapidEnv } from './helpers.js';
 
@@ -10,8 +10,8 @@ const vapid = await makeVapidEnv();
 
 // The sentences as scripts/alerts.js writes them: `words`, and each day [level, headline, action].
 const WORDS = ['Low risk', 'Usual care: cover cuts, try not to swallow water and wash your hands before eating.',
-  'Moderate risk: sewage spills', 'Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.',
-  'High risk: sewage spills', 'Better to choose a lower day or spot. If you do swim, try not to swallow any water.'];
+  'Moderate risk: sewage spills', 'Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot.',
+  'High risk: sewage spills', 'Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.'];
 const DAY = { low: ['low', 0, 1], moderate: ['moderate', 2, 3], high: ['high', 4, 5] };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 // A build issued at 06:00 UK time on `first`, whose five days start then. levels: {spot: [five levels or null]}.
@@ -25,6 +25,8 @@ function build(first, levels = {}) {
       action: 'After heavy rain, wait a couple of days before swimming if you can.', url: `${SITE}spot/c/` } } };
 }
 const at = (iso) => Date.parse(`${iso}T05:10:00Z`);   // ten minutes after that day's build
+// A later build on `first`, issued at `hour` UTC (in June, an hour behind UK time).
+const later = (first, hour, levels) => ({ ...build(first, levels), generated_at: `${first}T${String(hour).padStart(2, '0')}:00:00.000Z` });
 
 async function setup({ clock = at('2027-06-07'), status = () => 201 } = {}) {
   const kv = new FakeKV();
@@ -98,7 +100,7 @@ test('dates are checked: none passed, none over 400 days ahead, at most 10, each
   assert.deepEqual(cleanDates([{ spot: 'a', date: '2027-06-12', note: 'x' }], '2027-06-07'), [{ spot: 'a', date: '2027-06-12' }]);
 });
 
-test('the day the date enters the forecast, one notice with its level and what to do; then one each time its level changes', async () => {
+test('the day the date enters the forecast, one notice with its level and what to do; then a move to or from high at the evening check', async () => {
   const t = await setup();
   await t.subscribe('ann', { dates: [{ spot: 'a', date: '2027-06-12' }] });
   await t.subscribe('bob', { spots: ['a'] });                                  // saved the spot, asked about no date
@@ -117,23 +119,26 @@ test('the day the date enters the forecast, one notice with its level and what t
     body: `Moderate risk: sewage spills. ${WORDS[3]} This is the first forecast for this day, and it can change.`,
     url: `${SITE}spot/a/#day=2027-06-12`, tag: 'dipspot-a-2027-06-12-moderate' });
   assert.equal(t.pushes[0].issued_at, '2027-06-08T05:00:00.000Z');
-  // A later build the same day: Saturday rises to high.
+  // A later build the same day: Saturday, four days off, rises to high. It waits for the evening.
+  const risen = { a: ['low', 'low', 'low', 'low', 'high'] };
   t.at(Date.parse('2027-06-08T09:10:00Z'));
-  const later = { ...build('2027-06-08', { a: ['low', 'low', 'low', 'low', 'high'] }), generated_at: '2027-06-08T09:00:00.000Z' };
-  await t.deliver(later);
+  assert.equal((await t.deliver(later('2027-06-08', 9, risen))).first.queued, 0);
+  // The first build from 18:00 UK time tells it, against the level last told.
+  t.at(Date.parse('2027-06-08T17:10:00Z'));
+  await t.deliver(later('2027-06-08', 17, risen));
   assert.equal(t.pushes.length, 2);
   assert.deepEqual(t.pushes[1].payload, {
     title: 'Wharfe at Cromwheel, Ilkley · Saturday 12 June',
     body: `High risk: sewage spills. Was moderate risk. ${WORDS[5]}`,
     url: `${SITE}spot/a/#day=2027-06-12`, tag: 'dipspot-a-2027-06-12-high' });
-  // Back down the next day.
+  // Back down the next morning: a fall waits for the evening too. 13 June enters the forecast: told at once.
   t.at(at('2027-06-09'));
-  await t.deliver(build('2027-06-09', { a: ['low', 'low', 'low', 'low', 'low'] }));
-  // Ann's change and Cat's first notice (13 June enters the forecast) go out in the same run, in
-  // either order: each person gets one notice, and which is sent first does not matter.
-  const last = t.pushes.slice(2);
-  assert.deepEqual(last.map((p) => p.to).sort(), ['ann', 'cat']);
-  assert.equal(last.find((p) => p.to === 'ann').payload.body, `Low risk. Was high risk. ${WORDS[1]}`);
+  await t.deliver(build('2027-06-09'));
+  assert.deepEqual(t.pushes.slice(2).map((p) => p.to), ['cat']);
+  t.at(Date.parse('2027-06-09T17:10:00Z'));
+  await t.deliver(later('2027-06-09', 17));
+  assert.equal(t.pushes.length, 4);
+  assert.deepEqual([t.pushes[3].to, t.pushes[3].payload.body], ['ann', `Low risk. Was high risk. ${WORDS[1]}`]);
   assert.deepEqual(t.pushes.slice(0, 2).map((p) => p.to), ['ann', 'ann']);
 });
 
@@ -217,11 +222,11 @@ test('several dates with news in one build make one notice; a pair dropped or ch
     body: 'Wharfe at Cromwheel, Ilkley · Sat 12 Jun: Moderate risk: sewage spills.\nSemerwater · Sat 12 Jun: No sewage risk from monitored overflows.',
     url: `${SITE}spot/a/#day=2027-06-12`, tag: 'dipspot-dates-2027-06-08T05:00:00.000Z' });
   // Queued as a change, then changed back in the build that sends it: nothing to say.
-  t.at(Date.parse('2027-06-08T09:10:00Z'));
+  t.at(Date.parse('2027-06-08T17:10:00Z'));
   const nob = ['low', 'low', 'low', 'low', null];
-  assert.equal((await t.run({ ...build('2027-06-08', { a: ['low', 'low', 'low', 'low', 'high'], b: nob }), generated_at: '2027-06-08T09:00:00.000Z' })).queued, 1);
-  t.at(Date.parse('2027-06-08T09:12:00Z'));
-  const r = await t.run({ ...build('2027-06-08', { a: ['low', 'low', 'low', 'low', 'moderate'], b: nob }), generated_at: '2027-06-08T09:01:00.000Z' });
+  assert.equal((await t.run(later('2027-06-08', 17, { a: ['low', 'low', 'low', 'low', 'high'], b: nob }))).queued, 1);
+  t.at(Date.parse('2027-06-08T17:12:00Z'));
+  const r = await t.run({ ...later('2027-06-08', 17, { a: ['low', 'low', 'low', 'low', 'moderate'], b: nob }), generated_at: '2027-06-08T17:01:00.000Z' });
   assert.deepEqual([r.sent, r.queued], [0, 0]);
   assert.equal(t.pushes.length, 1);
 });
@@ -231,7 +236,7 @@ test('the news is decided from the levels alone: new days, changed days, and day
   assert.deepEqual(prev.a, { '2027-06-07': 'low', '2027-06-08': 'low', '2027-06-09': 'low', '2027-06-10': 'moderate' });
   assert.deepEqual(prev.c['2027-06-11'], 'no overflows');
   const next = build('2027-06-08', { a: ['low', 'low', 'high', null, 'low'] });
-  const news = dateNews(next, prev);
+  const news = dateNews(next, prev, undefined, { evening: true });
   // 10 June changed; 11 June has no level in either build; 12 June is new.
   assert.deepEqual([...news].filter(([k]) => k.startsWith('a ')), [['a 2027-06-10', { from: 'moderate' }], ['a 2027-06-12', { from: null }]]);
   assert.deepEqual(dayLevels(next, prev).a, { '2027-06-08': 'low', '2027-06-09': 'low', '2027-06-10': 'high', '2027-06-12': 'low' });
@@ -344,4 +349,65 @@ test('a queued notice is dropped if the notice is back as it was before sending'
   const list = dateFor(both, SITE)({ dates: [{ spot: 'a', date: '2027-06-10' }, { spot: 'b', date: '2027-06-10' }] }, two);
   assert.equal(list.title, 'New forecasts for 2 of your dates');
   assert.equal(list.body.split('\n').filter((l) => l.includes('An official notice is new since the last forecast.')).length, 2);
+});
+
+// Builds in turn, each ten minutes after it is issued: how many date notices each queues. days: five levels for spot a.
+async function queuedBy(t, builds) {
+  const out = [];
+  for (const [first, hour, days] of builds) {
+    t.at(Date.parse(`${first}T${String(hour).padStart(2, '0')}:10:00Z`));
+    out.push((await t.deliver(later(first, hour, { a: days }))).first.queued);
+  }
+  return out;
+}
+const L = 'low', M = 'moderate', H = 'high', V = ['very high', 2, 3];
+const day5 = (level) => [L, L, L, L, level];
+
+test('a rise to high today or tomorrow is told at once; further off, or a fall, waits for the evening', async () => {
+  for (const [date, now] of [['2027-06-07', 1], ['2027-06-08', 1], ['2027-06-09', 0]]) {
+    const t = await setup();
+    await t.subscribe('ann', { dates: [{ spot: 'a', date }] });
+    const j = Number(date.slice(-2)) - 7;
+    const days = (level) => [0, 1, 2, 3, 4].map((n) => (n === j ? level : L));
+    // 09:00 UK: first run. 11:00: rises to high. 13:00: falls back.
+    assert.deepEqual(await queuedBy(t, [['2027-06-07', 8, days(L)], ['2027-06-07', 10, days(H)], ['2027-06-07', 12, days(L)]]), [0, now, 0], date);
+    // The evening: told of the fall if it was told of the rise; a rise that fell back unsent is never sent.
+    assert.deepEqual(await queuedBy(t, [['2027-06-07', 17, days(L)]]), [now], date);
+  }
+});
+
+test('low and moderate count as one step, and only the first build from 18:00 UK time is the evening check', async () => {
+  const t = await setup();
+  await t.subscribe('ann', { dates: [{ spot: 'a', date: '2027-06-11' }] });
+  assert.deepEqual(await queuedBy(t, [['2027-06-07', 8, day5(L)],
+    ['2027-06-07', 16, day5(M)],    // 17:00 UK
+    ['2027-06-07', 17, day5(M)],    // 18:00: the check; low to moderate is not news
+    ['2027-06-07', 19, day5(H)],    // after the check: waits for the next evening
+    ['2027-06-08', 8, [L, L, L, H, L]], ['2027-06-08', 17, [L, L, L, H, L]]]), [0, 0, 0, 0, 0, 1]);
+  assert.equal(t.pushes[0].payload.body, `High risk: sewage spills. Was low risk. ${WORDS[5]}`);
+});
+
+test('high to very high is a step of its own', () => {
+  const build5 = (level) => ({ ...build('2027-06-07'), spots: { a: { ...build('2027-06-07').spots.a, days: [level, level, level, level, level] } } });
+  const held = dayLevels(build5(DAY.high));
+  assert.equal(dateNews(build5(V), held).size, 0);
+  assert.equal(dateNews(build5(V), held, undefined, { soon: '2027-06-08' }).size, 2);
+  assert.equal(dateNews(build5(V), held, undefined, { evening: true }).size, 5);
+});
+
+test('the evening is 18:00 UK time on either side of a clock change', () => {
+  const of = (iso) => eveningOf(Date.parse(iso));
+  assert.deepEqual([of('2027-03-27T17:59:00Z'), of('2027-03-27T18:00:00Z')], ['2027-03-26', '2027-03-27']);   // GMT
+  assert.deepEqual([of('2027-03-28T16:59:00Z'), of('2027-03-28T17:00:00Z')], ['2027-03-27', '2027-03-28']);   // BST
+  assert.deepEqual([of('2027-10-31T17:59:00Z'), of('2027-10-31T18:00:00Z')], ['2027-10-30', '2027-10-31']);   // GMT again
+});
+
+test('a state from the last Worker records the evening and does not check on its first build', async () => {
+  const t = await setup();
+  await t.subscribe('ann', { dates: [{ spot: 'a', date: '2027-06-11' }] });
+  await t.run(build('2027-06-07'));
+  const { checked, ...old } = await t.kv.get('state', 'json');
+  assert.equal(checked, '2027-06-06');
+  await t.kv.put('state', JSON.stringify(old));
+  assert.deepEqual(await queuedBy(t, [['2027-06-07', 19, day5(H)], ['2027-06-08', 17, [L, L, L, H, L]]]), [0, 1]);
 });

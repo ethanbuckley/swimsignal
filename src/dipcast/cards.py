@@ -16,7 +16,7 @@ does.
 scripts/build_site.py writes them to site/cards/ with an unlisted page, cards/index.html, that shows
 them with their captions and download links.
 
-A third kind is not for posting: each spot's share card, cards/spot/<id>.png at 1200 x 630, the picture
+A third kind is not for posting: each spot's share card, cards/spot/<id>.jpg at 1200 x 630, the picture
 a link to the spot's page shows in a messaging app (its og:image). The spot's name, its headline from
 alerts.json and when the forecast was issued, since a preview is kept for days (write_spot_cards). scripts/make_cards.py makes them from the live site's
 data. Drawn with Pillow in the site's own faces (docs/DESIGN.md): Source Serif 4 for names and
@@ -136,7 +136,7 @@ def _shown_items(spot: dict) -> list[dict]:
 
 
 # What a place's own council, park authority or owner says, by kind (src/dipcast/local_advice.py; eatoday.js EA_TODAY_LOCAL).
-LOCAL_LEAD = {"advice": "Local advice", "restricted": "Local rule", "request": "Owner's request"}
+LOCAL_LEAD = {"advice": "Local advice", "restricted": "Local rule", "request": "Owner's request", "ask": "Local note"}
 
 
 def _local(spot: dict) -> list[dict]:
@@ -330,7 +330,8 @@ def storm_rows(spots: list[dict], generated_at: str) -> list[StormRow]:
     rows = []
     for s in spots:
         n = s.get("now") or {}
-        k = n.get("discharging_upstream") or 0
+        # A discharge from a feed that has stopped is not "discharging now" (forecast.live_counts, old_spills).
+        k = (n.get("discharging_upstream") or 0) - sum(f["overflows"] for f in n.get("old_spills") or [])
         if s.get("error") or k <= 0:
             continue
         mon = n.get("monitored_upstream")
@@ -655,9 +656,8 @@ def draw_storm(rows: list[StormRow], generated_at: str, size: str):
 # ------------------------------------------------------------------------------ a spot's share card
 # The picture a link to a spot's page shows in a messaging app or a feed (its og:image), at the size those
 # expect. It carries no forecast level (22 December 2026): an app keeps a preview for days or weeks, and a
-# level on it then reads as today's. It names the place and says where to find the level. A plain level
-# ("No monitored overflow found upstream") is a standing fact, not a day's forecast, so it stays, with when
-# it was checked. Remade with each build.
+# level on it then reads as today's. A plain level ("No monitored overflow found upstream") is a standing
+# fact, not a day's forecast, so it stays. No date either (1 January 2027). Remade with each build.
 SHARE_SIZE = (1200, 630)
 PLAIN = ("no overflows", "no river connection")   # the two plain levels, one colour as on the site
 SHARE_FORECAST = "Five-day sewage spill forecast"
@@ -678,57 +678,58 @@ def level_colours(level: str | None) -> tuple[str, str]:
     return MARKS.get(level, NA_MARK), TEXTS.get(level, NA_TEXT)
 
 
-def draw_spot(name: str, where: str, level: str | None, headline: str, generated_at: str, official: str = ""):
-    """A spot's share card as a Pillow image: its name, where it is, any official advice (official_brief) on
-    its own line first, then SHARE_FORECAST and SHARE_OPEN, never a day's level, and the caveat. A plain level
-    keeps its headline from levels.js (alerts.json), its mark and the issue time. The name steps down a
-    size before it takes a third line; raises Overflow if it still does not fit."""
-    from PIL import Image, ImageDraw
+def spot_title_words(name: str, where: str) -> tuple[str, str]:
+    """(the card's large name, the label over it): "River Wharfe, Burnsall" is "Burnsall" under "River Wharfe";
+    otherwise the name whole, under what `where` adds to it."""
+    water, comma, place = name.partition(", ")
+    if comma and water.startswith("River "):
+        return place, water
+    kicker = " · ".join(x for x in where.split(" · ") if x and x.lower() not in name.lower())
+    return name, kicker
 
-    w, h = SHARE_SIZE
-    width = w - 2 * M
-    img = Image.new("RGB", (w, h), PAPER)
-    draw = ImageDraw.Draw(img)
-    top = header(img, draw, w, 104) + 32
-    foot_top = footer(draw, w, h, [f"{CAVEAT} The latest is on the spot's page."])
-    head_f, when_f, where_f = font("sans", 44, 700), font("sans", 32, 500), font("sans", 30, 400)
-    plain = level in PLAIN
-    mark, text = level_colours(level) if plain else (None, INK)
-    headline, when = (headline, issued(generated_at)) if plain else (SHARE_FORECAST, SHARE_OPEN)
-    indent = 44 if plain else 0   # room for the mark
-    head = wrap(draw, headline, head_f, width - indent)
-    said_f = font("sans", 30, 600)
-    # The advice in full, then, where a long name and headline leave no room, the line up to its start
-    # ("Official: EA advice against bathing (harmful algae) · since 19 Jun."), and only then without where the
-    # spot is (the page says it): the advice must never cost the card. The alt text has it all.
-    short = official.split(" · checked")[0].split(" · not re-checked")[0] if official else ""
-    tries = [(s, True, official) for s in (60, 52, 44)] + ([(44, True, short), (44, False, short)] if official else [])
-    for size, show_where, o in tries:
-        said = f"{led(o)}." if o else ""
-        said_h = len(wrap(draw, said, said_f, width - 44)) * lh(said_f) + 10 if said else 0
-        name_f = font("serif", size)
-        lines = wrap(draw, name, name_f, width)
-        need = len(lines) * lh(name_f) + (8 + lh(where_f) if show_where else 0) + 24 + len(head) * lh(head_f) + said_h + 8 + lh(when_f)
-        if len(lines) <= 2 and top + need <= foot_top - 24:
-            break
-    else:
-        raise Overflow(f"{name}: the name and headline do not fit the share card")
-    y = text_block(draw, M, top + (foot_top - 24 - top - need) // 2, name, name_f, INK, width)   # in the middle of the room
-    y = (text_block(draw, M, y + 8, where, where_f, MUTED, width) if show_where else y) + 24
-    if said:   # first, in ink, never the level's colour: it is not part of the level
-        y = text_block(draw, M + 44, y, said, said_f, INK, width - 44) + 10
-    if mark:
-        dot(img, M + 12, y + lh(head_f) * 0.56, 24, mark)   # on the words' middle, a little under the line's
-    y = text_block(draw, M + indent, y, headline, head_f, text, width - indent) + 8
-    draw.text((M + indent, y), when, font=when_f, fill=INK)
-    return img
+
+def danger_words(spot: dict) -> str:
+    """The first danger in the water the spot's guide gives, as its page says it above the forecast."""
+    from dipcast.guides import danger_note
+
+    notes = danger_note(spot.get("guide"))
+    return notes[0]["text"] if notes else ""
+
+
+def draw_spot(name: str, where: str, level: str | None, headline: str, generated_at: str, official: str = "",
+              photo=None, credit: tuple[str, ...] = (), danger: str = "", restricts: bool = True, lead: str = "Official"):
+    """A spot's share card as a Pillow image (share_art.draw): its photo, its name large, and one line, never a day's
+    level and never a date. Official advice or a danger in the water takes a band above the name, and the card then
+    invites nobody in. A plain level ("No monitored overflow found upstream") says its words from levels.js in place of
+    the forecast line, since there is no spill forecast. Raises Overflow if the name does not fit."""
+    from dipcast import share_art
+
+    big, kicker = spot_title_words(name, where)
+    line = f"{SHARE_FORECAST} for swimmers"
+    if level in PLAIN:
+        line = headline   # a standing fact, with no date: an app keeps the picture
+    warn = None
+    if official and restricts:
+        warn = ("advice", "Official notice: follow it first" if lead == "Official" else f"{lead}: follow it first", f"{led(official)}.")
+    elif official:
+        warn = ("danger", "Read the official notice first", f"{led(official)}.")
+    elif danger:
+        warn = ("danger", "Danger in the water", danger)
+    if warn and level not in PLAIN:
+        line = "Read the warning before you go"
+    try:
+        return share_art.draw(big, kicker, line, photo, credit, warn)
+    except ValueError as e:
+        raise Overflow(str(e)) from e
 
 
 def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generated_at: str) -> dict[str, str]:
-    """out/<id>.png for each spot with a page and a level in alerts.json (the page's own words). Earlier
+    """out/<id>.jpg for each spot with a page and a level in alerts.json (the page's own words). Earlier
     ones go first, so a spot dropped from the lists loses its card. Returns {id: the card's alt text};
     a spot whose card failed is left out and logged, and its page keeps the shared picture."""
     import shutil
+
+    from dipcast import share_art
 
     shutil.rmtree(out, ignore_errors=True)
     if not alerts or alerts.get("generated_at") != generated_at:
@@ -740,13 +741,17 @@ def write_spot_cards(out: Path, spots: list[dict], alerts: dict | None, generate
         if not a or not re.fullmatch(r"[A-Za-z0-9_-]+", str(s["id"])):
             continue
         try:
-            o = official_card(s)
-            draw_spot(s["name"], spot_where(s), a.get("level"), a.get("headline") or "", generated_at, o).save(
-                out / f"{s['id']}.png", "PNG", optimize=True)
-            first = "Follow it first" if official_restricts(s) else "Read the official notice first"
-            says = (f"{a.get('headline')}. {issued(generated_at)}." if a.get("level") in PLAIN
+            o, restricts, danger = official_card(s), official_restricts(s), danger_words(s)
+            p = share_art.spot_photo(s)
+            share_art.save(draw_spot(s["name"], spot_where(s), a.get("level"), a.get("headline") or "", generated_at, o,
+                                     p and p["path"], share_art.photo_credit(p) if p else (), danger, restricts,
+                                     official_lead(s)),
+                           out / f"{s['id']}.jpg")
+            first = "Follow it first" if restricts else "Read the official notice first"
+            says = (f"{a.get('headline')}." if a.get("level") in PLAIN
                     else f"{SHARE_FORECAST}. {SHARE_OPEN}")
-            made[s["id"]] = f"{s['name']}: {f'{led(o)}. {first}. ' if o else ''}{says}"
+            warned = f"{led(o)}. {first}. " if o else f"Danger in the water: {danger} " if danger else ""
+            made[s["id"]] = f"{s['name']}: {warned}{says}"
         except Exception as e:  # noqa: BLE001 - one card must not stop the others, or the site
             log.warning("share card for %s not made: %s", s["id"], e)
     return made

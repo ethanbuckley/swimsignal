@@ -1765,7 +1765,7 @@
         <p class="small muted">It then opens from its own icon, without the browser's bars. No account is needed.</p>
         <p><button type="button" class="btn" id="install-btn" hidden>Add SwimSignal</button></p>
         <ul class="small">
-          <li><b>iPhone or iPad:</b> tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+          <li><b>iPhone or iPad:</b> tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More).</li>
           <li><b>Android:</b> open the browser's menu and look for <b>Install app</b> or <b>Add to Home screen</b>.</li>
         </ul>
         <p class="small muted">On iPhone and iPad the Home Screen app keeps its own saved spots: spots saved in Safari do not carry over, so save them again in the app.</p>
@@ -2265,7 +2265,7 @@ function alertsCard() {
   // push needs the Home Screen app, so most visitors there could not have alerts at all.
   // Official advice newly shown at a saved spot sends a notification too, once the build turns it on (DATA.push.advice,
   // DIPCAST_PUSH_ADVICE), in the same build that lets the Worker send them (push/README.md). Email sends no such alert.
-  const what = `${DATA.push && DATA.email ? 'A notification or an email' : DATA.push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each.`
+  const what = `${DATA.push && DATA.email ? 'A notification or an email' : DATA.push ? 'A notification' : 'An email'} when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.`
     + (DATA.push && DATA.push.advice ? ` ${DATA.email ? 'A notification also' : 'Another'} when official advice is newly shown at one of them, also at most once a day for each.` : '');
   let h = `<section class="sec tile" aria-labelledby="alerts-h" id="alerts" data-perm="${alertPerm()}"><h2 class="sec-h" id="alerts-h">Alerts</h2><p class="sub">${what}</p>`;
   if (DATA.push) {
@@ -2279,8 +2279,8 @@ function alertsCard() {
       : canPush() ? `<button type="button" class="btn" id="alerts-btn" disabled>Turn on alerts</button>`
         // Shown once alerts are on, since it needs them.
         + '<label class="rv-consent" id="alerts-week" hidden><input type="checkbox"><span>Also a weekly note on Thursday evenings: the days with the lowest pollution risk, Friday to Monday, at each saved spot.</span></label>'
-      : IN_APP ? `<p class="small tight">Alerts cannot be turned on in the ${IN_APP} app's browser. Open this page in ${OWN_BROWSER} (the ${IN_APP} app's menu has an option for it)${IOS ? ', then tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it' : ' and save your spots there'}.${DATA.email ? ' Or have them by email.' : ''}</p>`
-      : IOS && !navigator.standalone ? `<p class="small tight">On iPhone and iPad, ${DATA.email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b>, then <b>Add to Home Screen</b>, open SwimSignal from there and save your spots in it.${DATA.email ? ' Or have them by email.' : ''}</p>`
+      : IN_APP ? `<p class="small tight">Alerts cannot be turned on in the ${IN_APP} app's browser. Open this page in ${OWN_BROWSER} (the ${IN_APP} app's menu has an option for it)${IOS ? ', then tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More), open SwimSignal from there and save your spots in it' : ' and save your spots there'}.${DATA.email ? ' Or have them by email.' : ''}</p>`
+      : IOS && !navigator.standalone ? `<p class="small tight">On iPhone and iPad, ${DATA.email ? 'notifications' : 'alerts'} work only in the Home Screen app: tap <b>Share</b> (it may be in the menu by the web address), then <b>Add to Home Screen</b> (it may be under View More), open SwimSignal from there and save your spots in it.${DATA.email ? ' Or have them by email.' : ''}</p>`
       : `<p class="small tight">This browser cannot show notifications from websites.${DATA.email ? ' You can have alerts by email.' : ''}</p>`;
     h += `<details class="more consent"><summary>What turning alerts on sends</summary><p class="small">${sends}</p></details>${body}<p class="small muted msg" id="alerts-msg" aria-live="polite"></p>`;
   }
@@ -2415,7 +2415,9 @@ function summary(d) {
     return [`No storm overflow is monitored within ${d.assumptions.max_upstream_km}&nbsp;km upstream, so the days show rain instead: rain washes in runoff from farms, roads and wildlife.`,
       ...(wet ? [`The wettest day ahead is ${dayWord(wet.date).replace(/^on /, '')}, with about ${Math.round(wet.rain_48h_mm)}&nbsp;mm of rain in the 2 days to midday.`] : [])];
   }
-  if (n) out.push(`${n} upstream overflow${n === 1 ? ' is' : 's are'} discharging now: ${d.now.label} risk from ${n === 1 ? 'it' : 'them'} right now.`);
+  const o = oldSpills(d.now);
+  if (o) out.push(`${oldSpillWords(o)}. The ${d.now.label} risk right now still counts ${o.k === 1 ? 'it' : 'them'}.`);
+  else if (n) out.push(`${n} upstream overflow${n === 1 ? ' is' : 's are'} discharging now: ${d.now.label} risk from ${n === 1 ? 'it' : 'them'} right now.`);
   if (!known.length) return out.concat('No rainfall forecast has arrived, so there is no forecast for the days ahead.');
   const peak = known.reduce((a, b) => ORDER[b.label] > ORDER[a.label] ? b : a);
   // Why a day is raised: the overflows upstream. Rain at the spot can be light while the hills
@@ -2532,8 +2534,9 @@ function water(d, days) {
     const wq = off ? null : ds.map(x => ecoliBand(d, x)).reduce(higher, null);
     if (ds.length && off) return factorRow(ecoliName(true), null, ECOLI_OFF, ecoliOffSaid(d, ecoliCheck(), ds[0]) + ecoliFold(d, ds, true));
     // The value is a risk, said so: a bare "Very high" read as very good water.
-    return factorRow('E.&nbsp;coli estimate', wq, !ds.length ? 'No data' : `${cap(wq)} risk`, !ds.length ? 'No rainfall forecast has arrived, so there is no estimate.'
-      : `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml: ${ds.map(x => `<b>${Math.round(x.p_ecoli_gt900 * 100)}%</b> ${dayWord(x.date)}`).join(', ')}. ${ecoliSaid(d, ds[0])}`
+    const quiet = ds.length > 0 && ds.every(x => poorLowEcoli(d, x));   // no band over a low figure at a water rated poor
+    return factorRow('E.&nbsp;coli estimate', quiet ? null : wq, !ds.length ? 'No data' : quiet ? `${Math.round(ds[0].p_ecoli_gt900 * 100)}%` : `${cap(wq)} risk`, !ds.length ? 'No rainfall forecast has arrived, so there is no estimate.'
+      : `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml: ${ds.map(x => `<b>${Math.round(x.p_ecoli_gt900 * 100)}%</b> ${dayWord(x.date)}`).join(', ')}. ${quiet ? `${ECOLI_POOR_SAID} ` : ''}${ecoliSaid(d, ds[0])}`
       + explain('About this estimate', ecoliMore()),
       days.length === 1 ? tileLine(d, 'water', days[0].date) : '');
   }
@@ -2610,8 +2613,8 @@ const week = s => {
     const summary = 'Rain in the 2 days to midday: ' + days.map(x => `${date(x.date)}: ${nil(x.rain_48h_mm) ? 'unavailable' : Math.round(x.rain_48h_mm) + ' mm'}`).join('; ');
     return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label" aria-hidden="true">Rain mm</span><span class="week rain" aria-hidden="true">${days.map((x, i) =>
       `<span class="wk${i ? '' : ' first'}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${day(x.date)}</b></span>`).join('')}</span></span>`; }
-  if (ORDER[level(s)] === undefined) return '';
   const levels = days.map(x => risk(s, x).level);
+  if (!levels.some(Boolean)) return '';
   const summary = 'Daily pollution risk: ' + days.map((x, i) => `${date(x.date)}: ${levels[i] || 'no forecast'}`).join('; ');
   const codes = {low: 'L', moderate: 'M', high: 'H', 'very high': 'VH'};
   return `<span class="week-preview" role="img" aria-label="${esc(summary)}"><span class="week-label risk" aria-hidden="true">Risk L/M/H/VH</span><span class="week" aria-hidden="true">${days.map((x, i) => { const lv = levels[i];
@@ -2646,10 +2649,11 @@ const weatherRow = (d, iso) => { const w = weatherOn(d, iso); if (!w) return '';
 // from the winter curve tested on past winters (test: 'winter', docs/WATER-TEMP-WINTER-BACKTEST-2026-11.md), or, from a
 // file without it, the summer curve, not yet checked in those months. Each route is worded by what was measured for it and nothing more: no error is said where
 // none was measured. A sensor reading is a measurement, said as one, apart from the estimate. Only today's estimate shows.
-const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'river_air_curve', 'lake_air_curve']);   // *_air_curve: a clicked point (anypoint.js, waterAt)
+const WT_ROUTES = new Set(['river_model', 'lake_model', 'lake_curve', 'river_off_season', 'lake_off_season', 'river_air_curve', 'lake_air_curve', 'lake_weather']);   // *_air_curve: a clicked point (anypoint.js, waterAt)
 const waterEstOk = (x, kind) => !!x && (kind === 'river' || kind === 'lake') && typeof x.temp_c === 'number' && x.date === today()
   && (WT_ROUTES.has(x.route) || (!x.route && kind === 'river' && typeof x.within_c === 'number'));   // a file from before routes: the river model, rivers only
 const waterEstHow = x => !x.route || x.route === 'river_model' ? `estimated, typically within ${fmt(x.within_c ?? 2, 0)}&nbsp;°C`
+  : x.route === 'lake_weather' ? `provisional estimate; likely ${x.low_c === x.high_c ? `about ${x.low_c}` : `${x.low_c} to ${x.high_c}`}&nbsp;°C`
   : x.test === 'winter' && typeof x.typical_c === 'number' ? `provisional estimate; typically within ${fmt(x.within_c ?? 2, 0)}&nbsp;°C in a test on past winters`
   : x.route.endsWith('_off_season') || typeof x.typical_c !== 'number' ? 'provisional estimate, not yet checked in these months'
   : `provisional estimate; typical error ${fmt(x.typical_c, 1)}&nbsp;°C at ${x.route.startsWith('river') ? 'rivers' : 'lakes'} in a summer test`;
@@ -2660,6 +2664,7 @@ const WT_AIR = 'It comes from a weather model\'s air temperature for this area o
 const WT_TAIL = ' It is the water near the surface: it changes through the day and can be warmer or colder where you swim. Not part of the pollution level.';
 function waterEstMore(x) {
   const r = x.route || 'river_model';
+  if (r === 'lake_weather') return `A provisional estimate, not a measurement. It comes from the Met Office's forecast weather at this lake over about the last 200 days (air, damp, sun, wind and cloud), with the lake's size and depth. In a test at 24 English lakes it had not been fitted to, against 758 Environment Agency samples from May 2022 to December 2025, its typical error was 1.1&nbsp;°C and 92 in 100 estimates were within 2&nbsp;°C. About 8 readings in 10 fell inside the likely range.${WT_TAIL}`;
   if (r === 'river_model') return `The estimate is not a measurement. ${WT_AIR}, the size of the river and the height of the land. The model was tested on 3,798 rivers it had not seen, against the Environment Agency's own samples from May to September 2023 to 2025, using archived air: its typical error there was 1.6&nbsp;°C, and 1 time in 10 it was 2.5&nbsp;°C or more out. The forecast air used here was checked against that archive twice and ran 0.25 to 0.5&nbsp;°C cooler; today's forecast itself was not checked.${WT_TAIL}`;
   if (r === 'lake_model' || r === 'lake_curve') return `A provisional estimate, not a measurement. ${WT_AIR}${r === 'lake_model' ? ' and the size of the lake' : ' alone, as for large lakes the fuller model did worse'}. The lake model did not pass its test: against the Environment Agency's samples at 307 lakes it had not seen, May to September 2023 to 2025, its typical error was 1.8&nbsp;°C, too cold early in the season and a little warm in September. For ${r === 'lake_model' ? 'lakes under 1&nbsp;km²' : 'lakes of 1&nbsp;km² or more'} the typical error was ${fmt(x.typical_c, 1)}&nbsp;°C. A deep lake's surface can lag the air by more than a month.${WT_TAIL}`;
   const winter = x.test === 'winter' && typeof x.typical_c === 'number';
@@ -3071,10 +3076,11 @@ function nowTile(d, total) {
   const few = nowFew(d);
   if (few) return { ...base, fig: 'Unknown',
     say: `${now.recent_upstream ? recentSay(now.recent_upstream, 0, d.assumptions.recent_spill_hours) + ' ' : ''}${mon} of ${total} overflows upstream ${mon === 1 ? 'reports live, and it is not' : 'report live, and none of them is'} discharging.`
-      + ` ${few === 'count' ? 'Too few report to tell whether the rest are.' : 'The ones that matter most here do not report, so whether they are is not known.'}${clearWords(d) ? ' ' + clearWords(d) : ''}`,
+      + ` ${few === 'count' ? 'Too few report to tell whether the rest are.' : 'The ones that matter most here do not report, so whether they are is not known.'}${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,
     note: pollSay() };
-  return { ...base, fig: n, unit: mon >= total ? `of ${total} discharging` : 'discharging', figTone: n ? 'hot' : '',
-    say: `${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
+  const o = oldSpills(now);
+  return { ...base, fig: n, unit: o ? 'discharging at the last update' : mon >= total ? `of ${total} discharging` : 'discharging', figTone: n ? 'hot' : '',
+    say: `${o ? oldSpillWords(o) + '. ' : ''}${recentSay(now.recent_upstream, n, d.assumptions.recent_spill_hours)} ${mon} of ${total} report live.${lostWords(d) ? ' ' + lostWords(d) : ''}${clearWords(d) ? ' ' + clearWords(d) : ''}`,   // when it should clear (levels.js)
     note: pollSay() };   // the tile's quiet line, under what it says
 }
 // Every overflow upstream as a dot: discharging, stopped lately (a ring), quiet, or not reporting.
@@ -3141,7 +3147,7 @@ function facts(d, iso = null) {
     const i = now.risk * 100, r = Math.round(x0.risk * 100), h = d.assumptions.recent_spill_hours;
     out.push({ icon: ICON.spills, label: 'Sewage spills, right now', fig: Math.round(i), unit: 'of 100', word: `${cap(now.label)} risk`, wordTone: tone(now.label),
       vis: scaleBar(shownRisk(now.risk), SPILL_CUTS, now.label), rel: 'This sets the level above.',
-      say: `${now.discharging_upstream ? 'Spills under way upstream' : `Spills upstream in the last ${h} hours`} set it. The rain forecast alone gives ${x0.risk > 0 && r < 1 ? 'under 1' : r} of 100 for today, ${x0.label} risk.`,
+      say: `${oldSpills(now) ? oldSpillWords(oldSpills(now)) + '. The spills' : now.discharging_upstream ? 'Spills under way upstream' : `Spills upstream in the last ${h} hours`} set it. The rain forecast alone gives ${x0.risk > 0 && r < 1 ? 'under 1' : r} of 100 for today, ${x0.label} risk.`,
       more: `The sewage spill risk, a 0–100 score for sewage from upstream reaching the spot, after travel time, die-off and dilution. Right now's counts the spills the overflows' live feeds report, each until ${h} hours after its water has passed; a day's counts the spills the rain forecast makes likely. A score, not a probability. ${bandWords(SPILL_CUTS, c => Math.round(c * 100))}. <a href="#about-exposure">What this counts</a>` }); }
   else if (!d.error && x0 && hasData(x0)) { const i = x0.risk * 100;
     out.push({ icon: ICON.spills, label: 'Sewage spills', fig: i > 0 && i < .5 ? '&lt;1' : Math.round(i), unit: 'of 100', word: `${cap(x0.label)} risk`, wordTone: tone(x0.label),
@@ -3165,9 +3171,9 @@ function facts(d, iso = null) {
   else if (!d.error && ecoliTested(d) && x0 && !nil(x0.p_ecoli_gt900)) { const off = untested(x0), b = off ? null : ecoliBand(d, x0);
     if (off) out.push({ wide: true, late: true, icon: ICON.water, label: ecoliName(true), fig: ECOLI_OFF, say: ecoliOffSaid(d, ecoliCheck(), x0),
       fold: ecoliFold(d, [x0, x1].filter(x => x && !nil(x.p_ecoli_gt900))), more: ecoliMore() });
-    else out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli estimate', fig: pct(x0.p_ecoli_gt900) + '%', word: `${cap(b)} risk`, wordTone: tone(b),
-      vis: scaleBar(x0.p_ecoli_gt900, ECOLI_CUTS, b), rel: tileLine(d, 'water', iso),
-      say: `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml ${when}${x1 && !nil(x1.p_ecoli_gt900) && !untested(x1) ? `; ${pct(x1.p_ecoli_gt900)}% tomorrow` : ''}.${riverUsual(x0) ? ` ${riverUsual(x0)}` : ''} ${ecoliSaid(d, x0)}`,
+    else out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli estimate', fig: pct(x0.p_ecoli_gt900) + '%', word: poorLowEcoli(d, x0) ? '' : `${cap(b)} risk`, wordTone: tone(b),
+      vis: poorLowEcoli(d, x0) ? '' : scaleBar(x0.p_ecoli_gt900, ECOLI_CUTS, b), rel: tileLine(d, 'water', iso),
+      say: `Chance a water sample would show E.&nbsp;coli over 900 per 100&nbsp;ml ${when}${x1 && !nil(x1.p_ecoli_gt900) && !untested(x1) ? `; ${pct(x1.p_ecoli_gt900)}% tomorrow` : ''}.${riverUsualAt(d, x0) ? ` ${riverUsualAt(d, x0)}` : ''}${poorLowEcoli(d, x0) ? ` ${ECOLI_POOR_SAID}` : ''} ${ecoliSaid(d, x0)}`,
       more: ecoliMore() }); }
   else if (d.ecoli_typical && !daily(d)) { const t = d.ecoli_typical;
     out.push({ wide: true, icon: ICON.water, label: 'E.&nbsp;coli in past samples', fig: t.median === '<10' ? 'Under 10' : ecoliReading(t.median),
@@ -3298,7 +3304,7 @@ function actGo(d, iso) {
   const after = daily(d) ? d.days.slice(0, 5).filter(x => x.date > shown && hasData(x) && ORDER[risk(d, x).level] !== undefined
     && rank(risk(d, x).level) < Math.min(mine, rank('high'))) : [];
   const day = after.find(x => risk(d, x).level === 'low') || after[0];
-  return day ? `<a class="btn primary" href="#day=${day.date}" data-act-day="${day.date}">${cap(risk(d, day).level)} risk ${dayWord(day.date)}</a>` : ''; }
+  return day ? `<a class="btn primary" href="#day=${day.date}" data-act-day="${day.date}">${cap(risk(d, day).level)} sewage risk ${dayWord(day.date)}</a>` : ''; }
 // The live status's counts (levels.js, liveLine) at the foot of the five days, where they say how much of the week the
 // feeds can see. Over the level they put a grey sentence before the answer (Medway at Tonbridge, 31 Oct 2026). "Live
 // sewage spill status unavailable" stays over the level (answerWords), since it makes the level the modelled forecast.
@@ -3403,7 +3409,8 @@ function coverWords(d, iso = null, carded = false) {
   // With how many of those reporting are spilling now (30 Oct 2026, from a swimmer's question: the level did not say), and
   // the ones not reporting said as unknown, never as dry.
   const k = Math.min(mon, now.discharging_upstream || 0), spillNow = mon ? `, ${k ? `${k} spilling now` : 'none spilling now'}` : '';
-  if (daily(d) && total && !said && (!iso || iso === today()) && !liveCover(d)) out.push(mon >= total ? (total === 1 ? `The overflow upstream reports live${k ? ', spilling now' : ', not spilling now'}` : `All ${total} overflows upstream report live${spillNow}`)
+  const o = oldSpills(now);
+  if (daily(d) && total && !said && (!iso || iso === today()) && !liveCover(d)) out.push(o ? oldSpillWords(o) : mon >= total ? (total === 1 ? `The overflow upstream reports live${k ? ', spilling now' : ', not spilling now'}` : `All ${total} overflows upstream report live${spillNow}`)
     : !mon ? (total === 1 ? 'The overflow upstream does not report live, so whether it is spilling is not known' : `None of the ${total} overflows upstream report live, so whether they are spilling is not known`)
     : `${mon} of ${total} overflows upstream report live${spillNow}; ${total - mon} ${total - mon === 1 ? 'does' : 'do'} not, so could be spilling unseen`);
   const gone = daily(d) && !iso ? d.days.slice(0, 5).filter(x => !hasData(x)).map(x => dayName(x.date)) : [];
@@ -3429,13 +3436,16 @@ const eaAdviceLine = (d, stop = true) => { const reviewed = typeof eaTodayCover 
 // reach a weekend, how it looks comes first (levels.js, weekendWords), so the Show button stays last,
 // beside its day. The day is in words, as in a sentence ("tomorrow", "Friday"); the button's label
 // keeps the picker's name. The list shows every day's count in its strip of days instead (lowOn).
-// Spots with official advice (eatoday.js) are left out of the counts, and the note names them.
+// Spots with official advice (eatoday.js) are left out of the counts, and the note names them. Where none of
+// your spots is low on any day, there is no lowest day to name (bestDay counts low spots only, so it would
+// name the first day, whatever its level): the note says that none is low (31 December 2026).
 function bestDayNote(spots, yours = false) {
   const out = typeof eaTodayRestricts === 'function' ? spots.filter(s => eaTodayRestricts(s)) : [];   // a notice that restricts swimming
   spots = spots.filter(s => !out.includes(s));
   const dates = fiveDays(), b = bestDay(spots, dates), wk = weekendWords(spots, dates, yours);
   if (!b || (yours ? b.known < 2 : !b.low)) return '';
   const left = out.length ? ` (${esc(out.map(s => s.name).join(', '))} ${out.length === 1 ? 'has an official notice' : 'have official notices'}, so ${out.length === 1 ? 'is' : 'are'} not counted)` : '';
+  if (!b.low) return `None of your ${b.known} spots${yoursLevelled(b, spots)} is at low risk on any day in the forecast${left}.`;
   return `${wk ? wk + ' ' : ''}Lowest pollution risk this week: <b>${dayName(b.date)}</b>${yours ? `, when ${b.low} of your ${b.known} spots${yoursLevelled(b, spots)} ${b.low === 1 ? 'is' : 'are'} at low risk${left}.` : ''}`
     + `<span class="pick"${VIEW.day === b.date ? ' hidden' : ''}>${yours ? ' ' : ' · '}<button type="button" class="linkbtn small" data-pick-day="${b.date}" aria-label="Show ${dateLabel(b.date)}">Show</button></span>`;
 }
@@ -3595,7 +3605,7 @@ function dayDetail(d, x) {
   if (!hasData(x)) rows.push(factorRow('Sewage spills upstream', null, 'No data', 'The rainfall forecast for this day has not arrived, so there is no figure.'));
   else { const i = x.risk * 100, n = first ? d.now.discharging_upstream : 0;
     rows.push(factorRow('Sewage spills upstream', x.label, `${cap(x.label)} risk`, `${cap(spilling(x, total))}.`
-      + (n ? ` ${n} of them ${n === 1 ? 'is' : 'are'} discharging now.` : '')
+      + (n ? oldSpills(d.now) ? ` ${oldSpillWords(oldSpills(d.now))}.` : ` ${n} of them ${n === 1 ? 'is' : 'are'} discharging now.` : '')
       + ` Sewage spill risk <b>${i > 0 && i < 0.5 ? 'under 1' : Math.round(i)}</b> of 100, after travel time, die-off and dilution. <a href="#about-exposure">What this counts</a>`
       + dayOverflows(d, j), tileLine(d, 'spill', x.date))); }
   rows.push(water(d, [x]));
@@ -4305,7 +4315,7 @@ const feedWhere = (c, s) => { const w = overflowWhere(c).split(/[,:]/)[0];
 function feedRow(x) {
   const end = Date.parse(x.c.latest_event_end), mins = (end - x.start) / 60000, name = esc(overflowNames(x.c).plain);
   const when = Number.isFinite(x.start) ? new Date(x.start).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : 'Now';
-  const what = x.on ? `${name} <span class="on">is spilling now.</span>` : mins >= 0 ? `${name} spilled for ${feedSpan(mins)}.` : `${name} spilled.`;
+  const what = x.on ? `${name} <span class="on">${x.c.data_state === 'stale' ? 'was spilling at its last update.' : 'is spilling now.'}</span>` : mins >= 0 ? `${name} spilled for ${feedSpan(mins)}.` : `${name} spilled.`;
   return `<li><a href="${esc(spotPath(x.s.id))}" data-id="${esc(x.s.id)}"><span class="ft">${when}</span><span class="fw">${what}`
     + `<span class="fp">${esc(feedWhere(x.c, x.s))}${x.more ? ` and ${x.more} more of your saved spots` : ''}</span></span></a></li>`;
 }
@@ -5618,6 +5628,7 @@ function countAction(event, spotId) {
   if (!ACTIONS_URL) return;
   try { if (localStorage.getItem('dipcast.count') === 'off') return; } catch (e) { /* no storage: no choice kept to honour */ }
   if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+  if (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent || '')) return;   // a browser a test or a script is driving
   const body = JSON.stringify(spotId ? { event, spot_id: spotId } : { event });
   try { if (navigator.sendBeacon && navigator.sendBeacon(ACTIONS_URL, body)) return; } catch (e) { /* try fetch */ }
   try { fetch(ACTIONS_URL, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {}); } catch (e) { /* not counted */ }
@@ -5954,7 +5965,8 @@ const onWater = w => { const n = nameCase(w).trim().replace(/^The /, '');
 // same lake is across it (levels.js, overflowWhere). s is a source (forecast.py, source_of) with the
 // overflow's own fields from the spot's list where it has them (whereFrom).
 const sourcePlace = s => { const h = Math.round(s.travel_h), water = onWater(s.receiving_watercourse), a = s.status === 1 ? spillStart(s) : null;
-  return `<b>${overflowSaid(s)}</b>${water ? ' ' + esc(water) : ''}${s.status === 1 ? (a === null ? ', discharging now' : `, discharging since ${sinceTime(a)}`)
+  return `<b>${overflowSaid(s)}</b>${water ? ' ' + esc(water) : ''}${s.status === 1 && s.data_state === 'stale' ? `, ${statusText(1, s)}`
+    : s.status === 1 ? (a === null ? ', discharging now' : `, discharging since ${sinceTime(a)}`)
     : s.status === -3 && s.last_status === 1 ? ', discharging when its company’s feed last answered' : ''}, `
     + `${overflowWhere(s)}${travelSaid(s, () => `about ${h} hour${h === 1 ? '' : 's'}`)}`; };
 // The sentence for one risk, right now's (when = 'now') or a day's (an ISO date). One overflow is named
@@ -5983,7 +5995,7 @@ function partOfDay(iso) {
 function clearSentence(d) {
   const n = d.now || {};
   if (!n.clears_at || rank(n.label) < 1 || Date.parse(n.clears_at) <= Date.now()) return '';
-  const k = n.discharging_upstream || 0, last = n.clears_after || {}, h = Math.round(last.travel_h);
+  const k = oldSpills(n) ? 0 : n.discharging_upstream || 0, last = n.clears_after || {}, h = Math.round(last.travel_h);
   const later = d.days.slice(1, 5).find(x => hasData(x) && spillLevel(x.risk_from_later_spills ?? 0) !== 'low');
   const why = n.clears_by === 'window' ? `, as it stops counting each spill ${d.assumptions.recent_spill_hours} hours after its water has passed`
     // The overflow the sentence above already names, with its hours (sourceSentence), is not named and timed again:
@@ -6048,6 +6060,7 @@ function riverSketch(d, nowMs = Date.parse(DATA.generated_at)) {
   const said = c => { const mins = (Date.parse(c.latest_event_end) - began(c)) / 60000;
     if (drawnStatus(c) === 1) return `${cap(statusSaid(c, nowMs))}.`;
     if (recent(c)) return `Spilled ${new Date(began(c)).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}${mins >= 0 ? `, for ${feedSpan(mins)}` : ''}.`;
+    if (noEndWords(c, feedTime)) return `${cap(statusText(c.status, c))}${noEndWords(c, feedTime)}.`;
     return `${cap(statusText(c.status, c))}.${c.latest_event_end ? ` Last spill ended ${endedOn(c.latest_event_end)}.` : ''}`; };
   const row = c => `<li class="${recent(c) ? 'on' : drawnStatus(c) === -1 ? 'off' : 'quiet'}"><span class="rk">${atSpot(c) ? 'Here' : `${fmt(far(c), 1)}&nbsp;km`}</span><span class="rd" aria-hidden="true"></span>`
     + `<span class="rw"><b>${overflowSaid(c)}</b><span>${way(c)}${esc(said(c))}</span></span></li>`;
@@ -6108,9 +6121,9 @@ function overflowTile(d, total) {
     L.circleMarker([c.lat, c.lon], { radius: 5 + 8*c.weight, color: colourFor(drawnStatus(c)), fillColor: colourFor(drawnStatus(c)), fillOpacity: .5, weight: 2 })
       .bindTooltip(`${esc(nm.plain)}: ${far} km, weight ${reach}%`).addTo(contribLayer);
     return `<li${i >= SHOW ? ' class="extra"' : ''}><span class="sdot s${drawnStatus(c)}" aria-hidden="true"></span><div class="ov-main"><div class="ov-name">${PAGE_ID.test(d.id) && /^[A-Z]{3}\d{5}$/.test(c.site_id) ? `<a href="overflow/${c.site_id}/">${esc(nm.plain)}</a>` : esc(nm.plain)}</div>`
-      + `<div class="ov-meta">${nm.own ? esc(nm.own) + ' · ' : ''}${esc(companyName(c.company))} · ${statusSaid(c)}${c.latest_event_end ? ' · last ended ' + endedOn(c.latest_event_end) : ''}`
+      + `<div class="ov-meta">${nm.own ? esc(nm.own) + ' · ' : ''}${esc(companyName(c.company))} · ${statusSaid(c)}${noEndWords(c, feedTime) || !c.latest_event_end ? noEndWords(c, feedTime) : ' · last ended ' + endedOn(c.latest_event_end)}`
       + `${c.snap_confidence && c.snap_confidence !== 'high' ? ' · river match: ' + esc(c.snap_confidence) : ''} · ${overflowWhere(c)}${travelSaid(c, t => `about ${fmt(t, 0)}&nbsp;h`)}</div>${upgradeNote(c)}${dryWeatherNote(c)}</div>`
-      + `<div class="ov-reach"><b>${reach}%<small> weight</small></b><span aria-hidden="true"><i style="width:${reach}%"></i></span><small>${!reach && tooFar(d) ? 'too small to count' : c.status === 1 ? 'discharging now' : `spill ${Math.round(c.p_spill_today * 100)}% today`}</small></div></li>`; }).join('');
+      + `<div class="ov-reach"><b>${reach}%<small> weight</small></b><span aria-hidden="true"><i style="width:${reach}%"></i></span><small>${!reach && tooFar(d) ? 'too small to count' : c.status === 1 ? (c.data_state === 'stale' ? 'discharging at last update' : 'discharging now') : `spill ${Math.round(c.p_spill_today * 100)}% today`}</small></div></li>`; }).join('');
   // Folded whole, as the day-by-day numbers are: "Where the risk comes from" and the map say it in brief.
   // Opened, what the figures mean sits under the rows, since the corner's fold would sit on the fold's own.
   return `<details class="tile fold" id="overflows"><summary><span class="t-lab">${ICON.spills}<span>Overflows that matter most</span></span></summary><ul class="ovs" id="contrib">${rows}</ul>`

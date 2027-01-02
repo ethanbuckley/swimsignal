@@ -59,7 +59,7 @@ const evmapProj = (lat0, lon0) => { const k = Math.cos(lat0 * Math.PI / 180) * 1
 // last answered), a spill lately whose water the model still counts (now_contribution, the ten listed only),
 // or a current "not discharging".
 const evmapRunning = c => c.status === 1 || (c.status === -3 && c.last_status === 1);
-const evmapRecent = c => !evmapRunning(c) && c.status !== -3 && Number(c.now_contribution) > 0;
+const evmapRecent = c => !evmapRunning(c) && c.status !== -3 && !c.no_end_since && Number(c.now_contribution) > 0;
 const evmapFar = (o, d) => ((d.upstream_summary || {}).too_far || 0) > 0 && Math.round((Number(o.weight) || 0) * 100) === 0;
 
 // The mark of one overflow, and so how it is drawn, from its own status (the ten listed in the spot's file,
@@ -100,7 +100,9 @@ function evmapOverflow(o, c, d, nowMs) {
   const mark = bare ? 'unheld' : evmapFar(x, d) ? 'far' : evmapMark(x, nowMs);
   const feed = co ? `${evmapOwn(co)} live feed, via the National Storm Overflow Hub` : 'Its company\'s live feed';
   const returns = "The Environment Agency's annual returns, for its place and past spills";
-  const lately = x.latest_event_end && nowMs - evmapMs(x.latest_event_end) < 7 * 864e5 ? ` Its last reported spill ended ${E.evidenceSince(x.latest_event_end)}.` : '';
+  const open = x.no_end_since && !evmapRunning(x)
+    ? ` ${x.status === -1 ? 'It went offline during a spill that began' : 'No end was given for the spill that began'} ${E.evidenceSince(x.no_end_since)}. The model still counts that spill's water here.` : '';
+  const lately = open ? open : x.latest_event_end && nowMs - evmapMs(x.latest_event_end) < 7 * 864e5 ? ` Its last reported spill ended ${E.evidenceSince(x.latest_event_end)}.` : '';
   let at = x.feed_updated_at || null, say, src = feed;
   if (bare) { say = 'Counted by the forecast; this page could not load its details, so its status is not shown.'; src = "SwimSignal's trace"; at = null; }
   else if (mark === 'far') { say = 'Upstream, but its model weight here is too small to count.'; src = returns; at = null; }
@@ -112,7 +114,8 @@ function evmapOverflow(o, c, d, nowMs) {
   } else if (mark === 'unheld') {
     say = 'In a live feed, but this update\'s file does not give its status, so it is not known here.'; at = null;
   } else if (mark === 'spill') say = evmapRunning(x)
-    ? (x.status === 1 ? `Reported discharging ${EVMAP_POLL}${x.latest_event_start ? `, since ${E.evidenceSince(x.latest_event_start)}` : ''}.`
+    ? (x.status === 1 && x.data_state === 'stale' ? `Reported discharging at its company's last update${x.feed_updated_at ? `, ${E.evidenceSince(x.feed_updated_at)}` : ''}. Whether it still is not known.`
+      : x.status === 1 ? `Reported discharging ${EVMAP_POLL}${x.latest_event_start ? `, since ${E.evidenceSince(x.latest_event_start)}` : ''}.`
       : `Reported discharging when ${evmapOwn(co)} feed last answered; it has not answered since.`)
     : `Reported not discharging ${EVMAP_POLL}, after a spill${x.latest_event_end ? ` that ended ${E.evidenceSince(x.latest_event_end)}` : ' lately'}. The model still counts that spill's water here.`;
   else if (mark === 'live') say = `Reported not discharging ${EVMAP_POLL}.${lately}`;

@@ -64,12 +64,12 @@ function starsHtml(v, size = 18) {
 }
 // The line after a place's forecast: the stars from three, else what there is, else the way to be the first. It says
 // what visitors score, so that stars on a page with a level are not read as the water's. '' where there is nothing to say.
-function reviewHeadline(published, canWrite) {
+function reviewHeadline(published) {
   const st = reviewStars(published), sc = reviewScore(published), n = sc.n, many = `${n} visitor review${n === 1 ? '' : 's'}`, of = '<small>Access, facilities and overall experience</small>';
   if (st.avg !== null) return `<b>${st.avg.toFixed(1)}</b>${starsHtml(st.avg)}<span class="sr"> out of 5 stars, </span><u>${st.n < n ? `${st.n} of ` : ''}${many}</u>${of}`;
   if (sc.pct !== null) return `<b>${sc.pct}%</b> would swim here again <u>${many}</u>${of}`;
   if (n) return `<u>${many}</u>${of}`;
-  return canWrite ? '<u>No visitor reviews yet. Be the first</u>' : '';
+  return '';   // none yet: the section says so and asks, once (29 December 2026)
 }
 // The order the reader picks. Among equal stars the newest swim is first; a review without stars goes last.
 function reviewSorted(rows, by) {
@@ -210,7 +210,7 @@ function reviewsBeach(slot, sec, d, data) {
     + 'Reviews say what a place is like. They are not a test of the water.</p>';
   slot.append(sec);
   const line = document.getElementById('rate-line'); if (!line) return;
-  const said = reviewHeadline(reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).filter(r => !r.waiting), Boolean(data.submit) && !reviewAdvised(d));
+  const said = reviewHeadline(reviewRows((data.spots || {})[d.id], reviewsNow(), d.id).filter(r => !r.waiting));
   line.innerHTML = said ? `<a href="#reviews-slot">${said}</a>` : '';
   // The page has a <base>, so a bare # would leave it.
   line.onclick = e => { if (!e.target.closest('a')) return; e.preventDefault(); slot.scrollIntoView({ block: 'start' }); sec.focus({ preventScroll: true }); };

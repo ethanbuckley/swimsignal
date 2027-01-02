@@ -28,6 +28,7 @@ NAME = re.compile(r"[A-Za-z0-9_-]+\.webp")
 MAX_FILE = 400_000                 # bytes: the largest made is well under
 W, H = 900, 640                    # pixels, 10 m each
 _placed: set[str] = set()
+_recent: dict[str, str] = {}   # water -> the date of a newer picture on the same frame
 
 
 def held() -> Path:
@@ -64,6 +65,7 @@ def unpack(archive: Path, out: Path, sha256: str) -> int:
 def place(site: Path) -> int:
     """Copy the pictures into the site, and remember which waters have one. None held, or an older archive's: none."""
     _placed.clear()
+    _recent.clear()
     out, src, doc = site / FOLDER, held(), table()
     shutil.rmtree(out, ignore_errors=True)
     try:
@@ -79,9 +81,25 @@ def place(site: Path) -> int:
     return len(_placed)
 
 
+def use_recent(site: Path, images: Path, waters: dict) -> int:
+    """Put a newer picture (scripts/beach_recent.py, same frame) over each placed one. How many were put."""
+    _recent.clear()
+    for water, w in waters.items():
+        new = images / f"{water}.webp"
+        if water not in _placed or not new.is_file() or w.get("date", "") <= table()["waters"][water]["date"]:
+            continue
+        shutil.copyfile(new, site / FOLDER / f"{water}.webp")
+        _recent[water] = w["date"]
+    return len(_recent)
+
+
 def of(water: str) -> dict | None:
-    """The water's picture, {"date", "tilt", "at", "spots"}, or None where the site has none."""
-    return table()["waters"].get(water) if water in _placed else None
+    """The water's picture, {"date", "tilt", "at", "spots"} and "recent" where a newer one is in its place, or None
+    where the site has none."""
+    if water not in _placed:
+        return None
+    p = table()["waters"].get(water)
+    return p | {"date": _recent[water], "recent": True} if p and water in _recent else p
 
 
 def main() -> int:

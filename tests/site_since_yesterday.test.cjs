@@ -14,8 +14,8 @@ const ENTRY = { in_previous: true,
   rain: { yesterday: '2026-12-19', yesterday_mm: 7.8, before: '2026-12-18', before_mm: null } };
 const text = e => Y.lines(e, DOC).map(l => l.t).join(' ');
 
-test('the head names both issue times in UK time and the gap between them', () => {
-  assert.equal(Y.head(DOC), 'This forecast (issued 12:10 today) beside the one issued 13:08 yesterday (Saturday 19 December), 23 hours before.');
+test('the head names both issue times in UK time', () => {
+  assert.equal(Y.head(DOC), 'The forecast issued 12:10 today, beside the one issued 13:08 yesterday.');
 });
 
 test('no issue in the window: says so, and names the nearest kept before', () => {
@@ -26,13 +26,13 @@ test('no issue in the window: says so, and names the nearest kept before', () =>
 
 test('a level change says both issued levels and no reason', () => {
   const t = text(ENTRY);
-  assert.match(t, /Today's risk level is very high\. The forecast before said moderate\./);
-  assert.match(t, /17 now, none at the forecast before \(65 of 65 overflows reporting at both\)/);
+  assert.match(t, /Today's risk is very high\. The earlier forecast said moderate\./);
+  assert.match(t, /17 now, none at the forecast before \(65 of 65 monitors reporting\)/);
   assert.doesNotMatch(t, /because|due to|caused by|so the risk/i);
 });
 
-test('the gauge change is worked from the rounded readings it shows', () => {
-  assert.match(text(ENTRY), /0\.52 m at 11:30 today, 0\.55 m lower than the 1\.07 m at 11:30 yesterday/);
+test('the gauge line says the change, worked from the rounded readings', () => {
+  assert.match(text(ENTRY), /0\.55 m lower than 24 hours before/);
 });
 
 test('missing rain is said as no estimate, never zero', () => {
@@ -58,10 +58,10 @@ test('a place missing from the earlier issue, and a day it did not cover', () =>
   assert.match(text({ in_previous: true, today: { was: null, now: 'low', was_in: false } }), /did not cover today/);
 });
 
-test('the foot says coincidence is not cause and level is not water quality', () => {
+test('the foot says coincidence is not cause', () => {
   const h = Y.html(ENTRY, DOC);
-  assert.match(h, /not evidence that one caused the other/);
-  assert.match(h, /says nothing about bacteria/);
+  assert.match(h, /data-yd="rain"/); assert.doesNotMatch(Y.html(ENTRY, DOC, true), /data-yd="rain"/);   // its bars stand above
+  assert.match(h, /do not show that one caused the other/);
   assert.doesNotMatch(h, /\bsafe\b|\bclean/i);
 });
 
@@ -93,11 +93,32 @@ test('both place page layouts place the since-yesterday slot and mount it', () =
   const body = name => { const i = app.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return app.slice(i, app.indexOf('\nfunction ', i + 1)); };
   assert.match(body('pnPlaceHtml'), /SinceYesterday\.slot\(s, day === today\(\)\)/);
   assert.equal((app.match(/SinceYesterday\.slot\(/g) || []).length, 2);
-  assert.match(app, /window\.SinceYesterday\.mount\(app, s\)/);
+  assert.match(app, /window\.SinceYesterday\.mount\(app, s, P\.answer\(s, today\(\), DATA, now\(\)\)\.by\)/);
 });
 
 test('nothing is said from midnight until the first forecast of the new day, when "today" would name the day before', () => {
   assert.equal(Y.current(DOC, Date.parse('2026-12-20T23:59:00Z')), true);
   assert.equal(Y.current(DOC, Date.parse('2026-12-21T00:03:00Z')), false);
   assert.equal(Y.current({ today: '2026-07-01' }, Date.parse('2026-07-01T23:30:00Z')), false);   // 00:30 on 2 July in the UK
+});
+
+test('a level set by the rating is not called a forecast', () => {
+  const t = Y.lines(ENTRY, DOC, 'record').find(l => l.k === 'today').t;
+  assert.equal(t, "Today's risk level is very high, set by past samples. It was moderate 23 hours before.");
+  assert.equal(Y.brief(ENTRY, DOC, 'record'), "today's risk level very high, set by past samples; moderate 23 hours before; river 0.55 m lower than 24 hours before");
+  assert.match(Y.brief(ENTRY, DOC, 'spill'), /in the forecast 23 hours before/);
+});
+
+test('a place with no level at either issue says nothing about today, and shows no box with nothing in it', () => {
+  const e = { in_previous: true, today: { was: null, now: null, was_in: true } };
+  assert.deepEqual(Y.lines(e, DOC), []);
+  assert.deepEqual(Y.shown({ ...e, rain: ENTRY.rain }, DOC, true), []);
+  assert.equal(Y.shown({ ...e, rain: ENTRY.rain }, DOC, false).length, 1);
+});
+
+test('the foot is said only when something changed', () => {
+  const same = { in_previous: true, today: { was: 'low', now: 'low', was_in: true }, overflows: { was: 0, now: 0, now_reporting: 1, was_reporting: 1, upstream: 1 } };
+  assert.doesNotMatch(Y.html(same, DOC), /one caused the other/);
+  assert.match(Y.html({ ...same, today: { was: 'low', now: 'high', was_in: true } }, DOC), /one caused the other/);
+  assert.match(Y.html({ ...same, overflows: { ...same.overflows, now: 1 } }, DOC), /one caused the other/);
 });

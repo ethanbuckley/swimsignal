@@ -136,10 +136,12 @@ test('the page draws the tile over the places near a town and near you, with its
   assert.match(fn, /No listed place within \$\{D\.far\} miles is at low risk on any of these days either\./);
   assert.match(fn, /const farther = most \|\| D\.miles >= D\.far \? ''/, 'nothing farther is said while a day has one, or when the reach is already 40 miles');
   assert.doesNotMatch(fn, /the most</, 'the old line is gone');
-  assert.doesNotMatch(fn, /\bsafe\b(?! check)|\bclean\b|\bbest\b/i);
+  // "Best today" and "Best on <day>" are the one allowed use, on Ethan's card of 1 January 2027 (DESIGN.md).
+  assert.match(fn, /'Best today' : `Best on \$\{dayNm\(most\.date\)\}`/);
+  assert.doesNotMatch(fn.replace(/'Best today' : `Best on \$\{dayNm\(most\.date\)\}`/, '').replace(/^\s*\/\/.*$/gm, ''), /\bsafe\b(?! check)|\bclean\b|\bbest\b/i);
   assert.doesNotMatch(fn, /—/);
   // Another town's beaches are not measured against the first town (Leeds found Leedstown's beaches first).
-  assert.match(JS, /km\(outside\.filter\(w => !w\.from \|\| w\.from === points\[0\]\.name\)\)/);
+  assert.match(JS, /km\(outside\.filter\(w => !w\.from \|\| w\.from === points\[0\]\.name\)\.map\(away\)\)/);
   // Every size in the tile's rules is a token, and nothing the app look bans.
   const css = CSS.slice(CSS.indexOf('/* The days near a town'));
   assert.ok(css.length > 200);

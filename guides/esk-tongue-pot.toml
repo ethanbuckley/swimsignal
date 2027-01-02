@@ -1,0 +1,18 @@
+# A photo alone: nothing else about this place has been checked.
+checked = 2026-12-31
+how = "desk"
+
+[[photo]]
+file = "geograph-4959311.jpg"
+width = 640
+height = 426
+topic = "overview"
+caption = "A pool on the River Esk in Upper Eskdale, near Tongue Pot."
+credit = "Michael Graham"
+taken = 2016-05-14
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:River_Esk_-_geograph.org.uk_-_4959311.jpg"
+source_name = "Wikimedia Commons"
+title = "River Esk"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

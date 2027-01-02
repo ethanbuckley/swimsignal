@@ -110,11 +110,32 @@ async function networkFirst(req) {
     // opening as its stand-in, with its <base> at preview/, and never the app's home page: until 24 November 2026
     // the preview was left to the browser, because a slow first visit was handed the app's home page in its place.
     const root = inPreview(req.url) ? PREVIEW_ROOT() : self.registration.scope;
+    // A page the home page cannot draw (the beaches list, a beach, About, a guide) gets no stand-in. Slow is not
+    // gone, so it waits for the network; only if that fails does it say the page is not on this device. Until 31
+    // December 2026 it got the home page under its own address, with no word that the page asked for was missing.
+    if (req.mode === 'navigate' && root === self.registration.scope && !homeDraws(req.url)) return net.catch(notSaved);
     const home = req.mode === 'navigate' ? await cache.match(root) || (root === self.registration.scope ? await fromPack(root) : undefined) : undefined;
     if (!home) return net;
     const html = (await home.text()).replace('<head>', `<head>\n<base href="${root}">`);
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', [STORED]: '1' } });
   }
+}
+
+// The addresses the home page reads and draws from the data it holds: itself, a spot's page, Plan and Saved.
+const HOME_DRAWS = /^(?:|index\.html|(?:plan|saved)\/(?:index\.html)?|spot\/[A-Za-z0-9_-]+\/(?:index\.html)?)$/;
+const homeDraws = u => { const path = new URL(u).pathname, base = new URL(self.registration.scope).pathname;
+  return path.startsWith(base) && HOME_DRAWS.test(path.slice(base.length)); };
+
+// A page of its own that was never opened here, asked for with no connection. Whole in itself: no file to fetch.
+function notSaved() {
+  const at = self.registration.scope;
+  return new Response(`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Not saved for offline use · SwimSignal</title>
+<style>body{margin:0;background:#edf4f3;color:#08313a;font-family:system-ui,sans-serif;line-height:1.5}main{max-width:34rem;margin:0 auto;padding:2rem 1.25rem}h1{font-size:1.5rem;line-height:1.25}a{color:#0b5c68;display:inline-block;padding:.5rem 0}</style></head>
+<body><main><h1>This page is not saved on this device</h1>
+<p>It could not be loaded, so you may have no signal. Forecasts already saved here still open, dated with when they were made.</p>
+<p><a href="${at}">Home</a><br><a href="${at}saved/">Saved places</a><br><a href="">Try this page again</a></p></main></body></html>`,
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 const PREVIEW_ROOT = () => new URL('preview/', self.registration.scope).href;

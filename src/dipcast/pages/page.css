@@ -49,7 +49,7 @@
   /* A select's arrow, in the icons' 1.75 px stroke. */
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2348626a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-@media (max-width: 800px) { :root { --fs-title: 30px; } }   /* phones: the app's phone layout runs to 800 px, and so does this */
+@media (max-width: 800px) { :root { --fs-title: 1.875rem; } }   /* phones: the app's phone layout runs to 800 px, and so does this */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-optical-sizing:auto; }
@@ -240,20 +240,23 @@ details.ea-today iframe { display: block; width: 100%; max-width: 343px; height:
 /* About's links to the pages the header and the bar do not carry (8 December 2026). */
 .about-links { margin-top:14px; font-weight:600; line-height:1.9; }
 
-/* The phone's bar, the redesign's own (preview.css .tabbar, with About as a fifth place): below 960 px, as there. */
+/* The phone's bar, the app pages' own (next.css .nx-tabs), below 960 px, with About in the header. The page you are on has its icon on a tint, as there. */
 .phone-nav { display:none; }
 @media screen and (max-width:959px) {
-  .top nav { display:none; }
-  body { padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
-  html { scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom)); }   /* a control reached by Tab stops clear of the bar below */
-  .phone-nav { position:fixed; z-index:1200; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
-    padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--card); border-top:1px solid var(--line); }
-  .phone-nav > a, .phone-nav > button { display:grid; justify-items:center; align-content:center; gap:2px; min-height:56px;
+  .top nav a:not(:last-child) { display:none; }
+  .top nav a:last-child { margin-right:-12px; }
+  body { padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom)); }   /* a control reached by Tab stops clear of the bar below */
+  .phone-nav { position:fixed; z-index:1200; left:0; right:0; bottom:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);
+    padding-bottom:env(safe-area-inset-bottom, 0px); background:var(--card); background:color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter:saturate(1.6) blur(18px); backdrop-filter:saturate(1.6) blur(18px); border-top:1px solid var(--line); }
+  .phone-nav > a, .phone-nav > button { display:grid; justify-items:center; align-content:center; gap:3px; min-height:64px;
     border:0; background:none; font:inherit; cursor:pointer;
     color:var(--muted); text-decoration:none; font-size:var(--fs-meta); font-weight:600; }
   .phone-nav > a:focus-visible, .phone-nav > button:focus-visible { outline-offset:-3px; border-radius:var(--radius); }
-  .phone-nav > a[aria-current] { color:var(--brand); box-shadow:inset 0 3px 0 var(--brand); }
-  .phone-nav svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+  .phone-nav > a[aria-current] { color:var(--brand-deep); font-weight:700; } .phone-nav > a[aria-current] svg { background:var(--brand-tint); }
+  .phone-nav > a { position:relative; } .phone-nav .n { position:absolute; top:6px; left:calc(50% + 10px); min-width:20px; height:20px; padding:0 5px; border-radius:var(--radius); background:var(--brand); color:var(--on-fill); font-size:var(--fs-meta); font-weight:700; line-height:1.25rem; text-align:center; }
+  .phone-nav .n[hidden] { display:none; }
+  .phone-nav svg { box-sizing:content-box; width:22px; height:22px; padding:4px 17px; border-radius:999px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 }
 @media screen and (max-width:959px) and (hover: hover) { .phone-nav > a:hover, .phone-nav > button:hover { background:var(--hover); } }
 
@@ -387,12 +390,18 @@ svg.wl-map circle.here { fill: var(--card); stroke: var(--ink); stroke-width: 2.
 /* The links stand where the app's do: beside the name, with About at the far end. */
 @media (min-width: 768px) { .top .brand { font-size: var(--fs-body); font-weight: 650; } .top nav { flex: 1; margin-left: 26px; } .top nav a:last-child { margin-left: auto; margin-right: -12px; } }
 @media (min-width: 960px) { main.doc.wide { padding-top: 32px; } }
-.figs dt { font-size: clamp(22px, .5vw + 19px, 26px); } p.lead { font-size: var(--fs-body); line-height: 1.5; }
-.fig { font-size: var(--fs-head); font-weight: 600; } .fig.words { font-size: var(--fs-body); } .tile, .panel, .place-card { border-radius: var(--radius); } .top nav a[aria-current=page] { background: var(--brand-tint); color: var(--brand-deep); }
-main.doc h1 { font-size: clamp(26px, 1.2vw + 20px, 36px); font-weight: 650; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; overflow-wrap: break-word; }
-main.doc h2 { font-weight: 600; letter-spacing: -.02em; text-wrap: balance; } main.doc.wide h2 { border-top-color: var(--line); padding-top: 20px; font-size: clamp(20px, .5vw + 17px, 24px); line-height: 1.2; }
+.figs dt { font-size: clamp(1.375rem, .5vw + 1.1875rem, 1.625rem); } p.lead { font-size: var(--fs-body); line-height: 1.5; }
+.fig { font-size: var(--fs-head); font-weight: 600; } .fig.words { font-size: var(--fs-body); } .tile, .panel, .place-card { border-radius: var(--radius); } .top nav a[aria-current] { background: var(--brand-tint); color: var(--brand-deep); }
+main.doc h1 { font-size: clamp(1.625rem, 1.2vw + 1.25rem, 2.25rem); font-weight: 650; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; overflow-wrap: break-word; }
+main.doc h2 { font-weight: 600; letter-spacing: -.02em; text-wrap: balance; } main.doc.wide h2 { border-top-color: var(--line); padding-top: 20px; font-size: clamp(1.25rem, .5vw + 1.0625rem, 1.5rem); line-height: 1.2; }
 main.doc h3 { letter-spacing: -.01em; }
 .btn, button.btn { border-radius: var(--radius-mark); padding: 8px 16px; } .panel, .place-card { box-shadow: 0 0 0 1px var(--line); }
 .figs dt, .place-head { letter-spacing: -.02em; }
 @media (hover: none) { .btn:active { transform: scale(.98); } }
 @media print { .top { background: none; } main.doc h1 { font-size: var(--fs-title); } }
+
+/* The Home Screen app on an iPhone (1 January 2027): iOS 27 blurs what sits just under the status bar there, which took in this
+   header. 34 px above it clears it (seen in the Simulator). A page that runs under the status bar gets its inset and 24 px more. */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (display-mode: standalone) { header.top { padding-top: max(34px, calc(env(safe-area-inset-top) + min(env(safe-area-inset-top), 24px))); } }
+}

@@ -43,7 +43,7 @@ const words = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 test('the face leads with the day that has the most places on the river at low risk', () => {
   const f = face(place(WHARFE, 'bolton'));
   assert.ok(f, 'the tile is drawn');
-  assert.equal(words(f), 'Most at low risk Saturday 3 of 4 places on the Wharfe at low risk, more than any other day');
+  assert.equal(words(f), 'Best day along the river Saturday 3 of 4 places on the Wharfe at low risk, more than any other day');
   // With none at low risk on any day, no day is the figure.
   const high = WHARFE.map(p => ({...p, now: {...p.now, label: 'high', risk: 0.5}, days: p.days.map(d => ({...d, label: 'high', risk: 0.5}))}));
   assert.equal(words(face(place(high, 'bolton'))), 'Down the river None at low risk of 4 places on the Wharfe, on any of the next 4 days');

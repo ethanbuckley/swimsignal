@@ -134,7 +134,10 @@ def facts(site: dict) -> list[str]:
     for x in (site.get("spills_nearby") or {}).get("spilled_list") or []:
         name = escape(x.get("name") or "An overflow with no name on record")
         if x.get("running"):
-            said = 'indicating an overflow at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+            said = ('indicating an overflow at the last update' + (f', since {when(x["start"])}' if x.get("start") else '')
+                    + coastal_spills.long_note(x, site["spills_nearby"]))
+        elif x.get("end_unknown"):
+            said = f'indicated an overflow that began {when(x["start"])}. When it stopped is not known'
         else:
             lasted = coastal_spills._lasted(x.get("start"), x.get("end"))
             said = (f'indicated an overflow for {lasted}, ending {when(x["end"])}' if lasted and x.get("end")

@@ -21,9 +21,13 @@ def refresh_all(net=None) -> dict:
     live = fetch_live(expected=expected)
     # How late each feed reports a spill starting or stopping, against the snapshot save_live is about to replace
     # (spill_feed_delay.py). A log: it never stops the poll.
-    from dipcast import spill_feed_delay
+    from dipcast import change_log, spill_feed_delay
+    moved = {}
     try:
-        delays = spill_feed_delay.log_poll(live, spill_feed_delay.previous_snapshot())
+        previous = spill_feed_delay.previous_snapshot()
+        delays = spill_feed_delay.log_poll(live, previous)
+        # A start or stop time the feed has since given as another time (change_log.py). A log too, and it never raises.
+        moved = change_log.log_spills(live, previous)
     except Exception as e:  # noqa: BLE001
         delays = {"state": "error", "error": str(e)}
     save_live(live, expected)
@@ -36,7 +40,7 @@ def refresh_all(net=None) -> dict:
         from dipcast.ingest.dwr_cymru import poll
         poll()   # logs its own summary and never raises
     summary = {"live_rows": len(live), "discharging_now": int((live.status == 1).sum()),
-               "overflows": len(ov), "seconds": round(time.time() - t0, 1), "spill_feed_delay": delays}
+               "overflows": len(ov), "seconds": round(time.time() - t0, 1), "spill_feed_delay": delays, "spill_time_changes": moved}
     try:
         from dipcast.forecast_log import verify_live
         v = verify_live()

@@ -65,7 +65,7 @@ OWN_LEVEL = "own level, tested here"
 # left out). The figures logged in the shadow table are unchanged.
 SAME_LAKE = {
     "osm-windermere-waterhead": ((54.41897, -2.96235), ("ukd1203-45625", "ukd1203-45650", "ukd1203-45675", "ukd1203-45700")),
-    "derwent-water-calfclose": ((54.586, -3.133), ("ukd1101-45800",)),
+    "derwent-water-calfclose": ((54.58225, -3.13122), ("ukd1101-45800",)),
 }
 SAME_LAKE_BASIS = "this lake's sampled sites"
 HIGHER, LOWER = 2.0, 0.5   # fixed in the proposal before any 2027 sample

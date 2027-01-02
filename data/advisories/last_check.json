@@ -1,6 +1,6 @@
 {
  "note": "The advisory finder's last live check (scripts/advisory_finder.py). Written by the finder, committed by pull request; the site build reads it and makes no request.",
- "checked_at": "2026-12-21T23:15:21Z",
+ "checked_at": "2026-12-26T11:50:53Z",
  "mode": "live",
  "sources": {
   "ea-open": "ok",
@@ -22,7 +22,7 @@
     "superseded"
    ],
    "current": false,
-   "fetched_at": "2026-12-21T23:15:26Z",
+   "fetched_at": "2026-12-26T11:50:58Z",
    "superseded_by": "b9d5aeae4ac8",
    "source": "waverley-frensham"
   },
@@ -35,7 +35,7 @@
     "stale"
    ],
    "current": true,
-   "fetched_at": "2026-12-21T23:15:28Z",
+   "fetched_at": "2026-12-26T11:51:00Z",
    "superseded_by": null,
    "source": "waverley-frensham-2026"
   },

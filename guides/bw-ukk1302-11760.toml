@@ -27,6 +27,7 @@ source_name = "Cotswold Country Park and Beach"
 [[fact]]
 topic = "hours"
 text = "Closed for winter: the last day of the 2026 season was Sunday 27 September."
+closed = "from 2026-09-28"   # the opening day of 2027 is not known: change this when the park gives it
 status = "confirmed"
 source = "https://www.cotswoldcountryparkandbeach.com/admission"
 source_name = "Cotswold Country Park and Beach"

@@ -41,6 +41,7 @@ source_name = "Anglian Water"
 [[fact]]
 topic = "hours"
 text = "The 2026 beach season ran from 23 May and closed on 17 September. Stay out of the water outside the opening periods."
+closed = "from 2026-09-18"   # the opening day of 2027 is not known: change this when Anglian Water gives it
 status = "confirmed"
 source = "https://anglianwaterparks.co.uk/rutland-water-park/other-activities/beach"
 source_name = "Anglian Water"
@@ -59,18 +60,17 @@ status = "confirmed"
 source = "https://anglianwaterparks.co.uk/faqs"
 source_name = "Anglian Water"
 
-# Historical photo from Geograph, chosen 10 November 2026 (guides/photo-candidates/decisions.tsv): its subject is 313 m from the spot's pin, its camera 303 m; checked against its title, its words, its grid reference and the picture.
 [[photo]]
-file = "geograph-5571186.jpg"
+file = "commons-rutland-water-april-2014.jpg"
 width = 640
-height = 427
+height = 480
 topic = "overview"
-caption = "Rutland Water shoreline at the Sykes Lane picnic site, looking south."
-credit = "Mat Fascione"
-taken = 2017-10-15
+caption = "Rutland Water off the Sykes Lane shore on an April afternoon."
+credit = "Forester2009"
+taken = 2014-04-09
 status = "historical"
-title = "Rutland Water shoreline at the Sykes Lane picnic site"
-source = "https://www.geograph.org.uk/photo/5571186"
-source_name = "Geograph"
-licence = "https://creativecommons.org/licenses/by-sa/2.0/"
-changes = "Re-encoded as a JPEG at the same size, 640 x 427, with all metadata removed."
+source = "https://commons.wikimedia.org/wiki/File:Sunny_afternoon_on_Rutland_Water_-_April_2014_-_panoramio.jpg"
+source_name = "Wikimedia Commons"
+title = "Sunny afternoon on Rutland Water - April 2014 - panoramio"
+licence = "https://creativecommons.org/licenses/by-sa/3.0/"
+changes = "Resized and re-encoded, with all metadata removed."

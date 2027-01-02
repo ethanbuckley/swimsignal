@@ -4,6 +4,16 @@
 checked = 2026-10-29
 how = "desk"
 
+# The warning below was read on 26 December 2026.
+[[fact]]
+topic = "entry"
+text = "The council's page warns of strong currents and rocks under the water."
+danger = "North Yorkshire Council warns of strong currents and hidden rocks in the Wharfe near here."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
+source_name = "North Yorkshire Council"
+source_date = "2026-08"
+
 [[fact]]
 topic = "parking"
 text = "Burnsall Park, the field once used as the visitors' car park, is now closed. Parking in Burnsall is extremely limited, and legal spaces are very hard to find, particularly at weekends and in good weather."

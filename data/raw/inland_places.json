@@ -1,0 +1,5415 @@
+{
+ "note": "Rivers, lakes and waterfalls where guide pages say people swim, with no SwimSignal forecast or water test. Facts are summaries of the pages in url and also, read on the checked date. Positions starting osm: are (c) OpenStreetMap contributors, Open Database Licence 1.0, so this file is kept apart from SwimSignal's own data. Positions marked page come from a page about the place. A pin marks the water, not a way in.",
+ "places": [
+  {
+   "id": "swim-llyn-cau",
+   "name": "Llyn Cau",
+   "kind": "Lake",
+   "town": "Minffordd, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.69352,
+   "lon": -3.90289,
+   "position": "osm:r14413661",
+   "url": "https://uk.news.yahoo.com/12-beautiful-wild-swimming-spots-183335059.html",
+   "also": [
+    "https://www.eryri.llyw.cymru/visit/plan-your-visit/wild-swimming-and-water-activities/",
+    "https://www.wildswimming.co.uk/map/llyn-cau-cadair-idris"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Steep climb",
+     "A steep walk up from the Minffordd side car park, past streams and pools."
+    ],
+    [
+     "Water",
+     "Glacial mountain lake",
+     "A deep-set lake ringed by high cliffs."
+    ],
+    [
+     "Entry",
+     "Small stony beach",
+     "There is a small stony beach on the western side."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-cau.jpg",
+    "w": 960,
+    "h": 670,
+    "credit": "Chris Thomas-Atkin",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Llyn_Cau_-_geograph.org.uk_-_6882448.jpg",
+    "taken": "2021-06-15"
+   }
+  },
+  {
+   "id": "swim-llyn-tegid-bala-lake",
+   "name": "Llyn Tegid (Bala Lake)",
+   "kind": "Lake",
+   "town": "Bala, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.88533,
+   "lon": -3.62646,
+   "position": "osm:w154113061",
+   "url": "https://eryri.gov.wales/?p=2070",
+   "also": [
+    "https://www.eryri.llyw.cymru/visit/plan-your-visit/wild-swimming-and-water-activities/",
+    "https://eryri.gov.wales/visit/llyn-tegid/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The national park lists Llyn Tegid as a lake suited to swimming."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Foreshore & Llangywer",
+     "The park authority runs car parks on the lake foreshore and at Llangywer."
+    ],
+    [
+     "Water",
+     "Large natural lake",
+     "It is the largest natural lake in Wales and is shared with paddle craft."
+    ]
+   ],
+   "care": [
+    "Blue-green algae",
+    "The park authority says the algae is toxic to people and animals. Do not go in when there is a bloom, or if the water is not clear.",
+    "https://eryri.gov.wales/visit/llyn-tegid/algae/",
+    "Eryri National Park Authority"
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-tegid-bala-lake.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Dave Spicer",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Llyn_Tegid_-_geograph.org.uk_-_2436221.jpg",
+    "taken": "2011-05-22"
+   }
+  },
+  {
+   "id": "swim-henrhyd-falls",
+   "name": "Henrhyd Falls",
+   "kind": "Waterfall pool",
+   "town": "Coelbren, Powys",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.79429,
+   "lon": -3.66332,
+   "position": "osm:n582791663",
+   "url": "https://www.breconcottages.com/guides/wild-swimming-brecon-beacons",
+   "also": [
+    "https://www.nationaltrust.org.uk/visit/wales/henrhyd-falls",
+    "https://ohwhataknight.co.uk/blog/the-10-best-wild-swimming-spots-in-the-brecon-beacons"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Height",
+     "90 ft waterfall",
+     "A tall fall of about 90 feet with a path behind it."
+    ],
+    [
+     "Water",
+     "Small plunge pool",
+     "The pool is better for a dip than a proper swim."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-henrhyd-falls.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Celuici",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sgwd_Henrhyd,_July_2016_(02).jpg",
+    "taken": "2016-07-16"
+   },
+   "care": [
+    "Steep drops near the falls",
+    "The fire service has rescued a walker who fell about 40 metres down a ravine near the falls.",
+    "https://www.mawwfire.gov.uk/eng/newsroom/incident-casualty-rescued-at-henrhyd-falls",
+    "Mid and West Wales Fire and Rescue Service"
+   ]
+  },
+  {
+   "id": "swim-llyn-gwynant",
+   "name": "Llyn Gwynant",
+   "kind": "Lake",
+   "town": "Nant Gwynant, Gwynedd",
+   "country": "Wales",
+   "postcode": "LL55 4NW",
+   "lat": 53.04726,
+   "lon": -4.02248,
+   "position": "osm:w1493703357",
+   "url": "https://www.gwynant.com/the-lake",
+   "also": [
+    "https://uk.news.yahoo.com/12-beautiful-wild-swimming-spots-183335059.html"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "Swimmers can enter from the campsite beach and from laybys on campsite land."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "A498 lay-bys",
+     "There are lay-bys beside the lake on the A498."
+    ],
+    [
+     "Water",
+     "Cold below surface",
+     "Water a metre down can be much colder than at the top."
+    ],
+    [
+     "Bed",
+     "Sandy bottom",
+     "The sandy bed means the water is not always clear."
+    ]
+   ],
+   "care": [
+    "Sudden hydro releases",
+    "A power station upstream empties into the river at unpredictable times, which can make the water near the stone bridge suddenly turbulent.",
+    "https://www.gwynant.com/the-lake",
+    "Llyn Gwynant Campsite"
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-gwynant.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "David Medcalf",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Reflections_on_Llyn_Gwynant_-_geograph.org.uk_-_8069929.jpg",
+    "taken": "2024-12-03"
+   }
+  },
+  {
+   "id": "swim-llyn-dinas",
+   "name": "Llyn Dinas",
+   "kind": "Lake",
+   "town": "Beddgelert, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.02556,
+   "lon": -4.06333,
+   "position": "osm:w1493703407",
+   "url": "https://www.wildswimming.co.uk/map/llyn-dinas/",
+   "also": [
+    "https://www.eryri.llyw.cymru/visit/plan-your-visit/wild-swimming-and-water-activities/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Beside the main road",
+     "The lake can be reached straight from the main road."
+    ],
+    [
+     "Water",
+     "Lake about 1 km long",
+     "A valley lake about a kilometre long."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-dinas.jpg",
+    "w": 960,
+    "h": 721,
+    "credit": "Robert J Heath",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Llyn_Dinas_-_Flickr_-_Robert_J_Heath.jpg",
+    "taken": "2023"
+   }
+  },
+  {
+   "id": "swim-llyn-cwm-llwch",
+   "name": "Llyn Cwm Llwch",
+   "kind": "Lake",
+   "town": "Brecon, Powys",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.88764,
+   "lon": -3.45167,
+   "position": "osm:w985088948",
+   "url": "https://ohwhataknight.co.uk/blog/the-10-best-wild-swimming-spots-in-the-brecon-beacons",
+   "also": [
+    "https://www.breconcottages.com/guides/wild-swimming-brecon-beacons"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From Cwm Gwdi",
+     "Reached on foot on the National Trust route from Cwm Gwdi."
+    ],
+    [
+     "Water",
+     "About two acres",
+     "A small glacial lake of around two acres."
+    ],
+    [
+     "Entry",
+     "Flat rocky shore",
+     "You get in from a flat, rocky shoreline."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-cwm-llwch.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "David Medcalf",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Looking_down_on_Llyn_Cwm_Llwch_-_geograph.org.uk_-_8284584.jpg",
+    "taken": "2018-05-15"
+   }
+  },
+  {
+   "id": "swim-skenfrith-castle",
+   "name": "Skenfrith Castle",
+   "kind": "River",
+   "town": "Skenfrith, Monmouthshire",
+   "country": "Wales",
+   "postcode": "NP7 8UH",
+   "lat": 51.87827,
+   "lon": -2.79019,
+   "position": "osm:r3082606",
+   "url": "https://www.river-swimming.co.uk/otherplaces.htm",
+   "also": [
+    "https://www.nationaltrust.org.uk/visit/wales/skenfrith-castle"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Where",
+     "River Monnow by castle",
+     "The river runs right beside the National Trust castle."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-llyn-geirionydd",
+   "name": "Llyn Geirionydd",
+   "kind": "Lake",
+   "town": "Trefriw, Conwy",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.12637,
+   "lon": -3.85012,
+   "position": "page",
+   "url": "https://cdn.cyfoethnaturiol.cymru/ay0dqtbi/llyn-geirionydd-water-safety-information.pdf?rmode=pad",
+   "also": [
+    "https://uk.news.yahoo.com/12-beautiful-wild-swimming-spots-183335059.html"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "Natural Resources Wales gives safety advice for people swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Depth",
+     "Up to 12 m, cold",
+     "The water is cold and reaches about 12 metres deep."
+    ],
+    [
+     "Facilities",
+     "Car park and toilets",
+     "There is a car park and toilets, and it gets busy in summer."
+    ]
+   ],
+   "care": [
+    "Water-ski boats",
+    "Swimmers are asked to keep clear of the ski area when boats are running, or to stay near the far shore.",
+    "https://cdn.cyfoethnaturiol.cymru/ay0dqtbi/llyn-geirionydd-water-safety-information.pdf?rmode=pad",
+    "Natural Resources Wales"
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-geirionydd.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Andy Waddington",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fading_light_on_the_shores_of_Llyn_Geirionydd_-_geograph.org.uk_-_6355130.jpg",
+    "taken": "2019-12-25"
+   }
+  },
+  {
+   "id": "swim-llyn-y-fan-fawr",
+   "name": "Llyn y Fan Fawr",
+   "kind": "Lake",
+   "town": "Llanddeusant, Powys",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.88153,
+   "lon": -3.70023,
+   "position": "osm:w4673946",
+   "url": "https://ohwhataknight.co.uk/blog/the-10-best-wild-swimming-spots-in-the-brecon-beacons",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Extends Fan Fach hike",
+     "Reached by carrying on from the Llyn y Fan Fach walk or up the Nant y Llyn waterfalls."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llyn-y-fan-fawr.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Alan Hughes",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Llyn_y_Fan_Fawr_-_geograph.org.uk_-_7249236.jpg",
+    "taken": "2022-08-07"
+   }
+  },
+  {
+   "id": "swim-fairy-pools-glen-brittle",
+   "name": "Fairy Pools, Glen Brittle",
+   "kind": "Waterfall pool",
+   "town": "Carbost, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.25,
+   "lon": -6.2565,
+   "position": "page",
+   "url": "https://monkeyandmouse.co.uk/20-stunning-locations-for-paddling-and-wild-swimming-scotland/",
+   "also": [
+    "https://www.highland.gov.uk/download/downloads/id/25065/glen_brittle_location_action_plan.pdf",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Paid car park, fills up",
+     "The council plan says the car park was full by late morning in summer 2021."
+    ],
+    [
+     "Walk",
+     "About 20 to 40 minutes",
+     "A path runs from the Glumagan Na Sithichean car park up beside the burn."
+    ],
+    [
+     "Water",
+     "Very cold and clear",
+     "Mountain burns feed the pools, so expect cold water even in summer."
+    ]
+   ],
+   "care": [
+    "Do not dive in",
+    "The council's plan records head injuries and dislocations from people diving into the pools without knowing the depth.",
+    "https://www.highland.gov.uk/download/downloads/id/25065/glen_brittle_location_action_plan.pdf",
+    "Highland Council"
+   ],
+   "advice": [
+    "Slippery rocks and cold water",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that rocks, grass and mud around water can be slippery and unstable. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-fairy-pools-glen-brittle.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Drianmcdonald",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fairy_Pools,_Skye,_Scotland_02.jpg",
+    "taken": "2017-09-24"
+   }
+  },
+  {
+   "id": "swim-loch-an-eilein",
+   "name": "Loch an Eilein",
+   "kind": "Loch",
+   "town": "Aviemore, Highland",
+   "country": "Scotland",
+   "postcode": "PH22 1QT",
+   "lat": 57.14798,
+   "lon": -3.81946,
+   "position": "osm:r1765433",
+   "url": "https://wildopenwater.com/swimspot/loch-an-eilein-rothiemurchus-highland-council-scotland-united-kingdom",
+   "also": [
+    "https://www.lovecairngorms.com/five-best-picnic-spots-in-the-cairngorms",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Check first",
+     "Ask the estate",
+     "One guide says Rothiemurchus estate asks people not to swim here. We could not find that on the estate's own pages. Ask the estate before you swim."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Paid car park by loch",
+     "There is a charge to park on the Rothiemurchus estate."
+    ],
+    [
+     "Entry",
+     "Gentle pebbly beach",
+     "The easiest way in is from the car park side, where the shore shelves gently."
+    ],
+    [
+     "Walk",
+     "Short and flat",
+     "It is an easy, level walk from the car park to the water."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-an-eilein.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Spike",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_an_Eilein_Castle_01.jpg",
+    "taken": "2017-09-19"
+   }
+  },
+  {
+   "id": "swim-loch-venachar",
+   "name": "Loch Venachar",
+   "kind": "Loch",
+   "town": "Callander, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.22758,
+   "lon": -4.26247,
+   "position": "page",
+   "url": "https://wildopenwater.com/swimspot/loch-venachar-stirling-scotland-united-kingdom",
+   "also": [
+    "https://thecourier.co.uk/fp/lifestyle/outdoors/5194182/best-wild-swimming-spots-stirling",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Only about 5 cars",
+     "Space near the entry point is very limited."
+    ],
+    [
+     "Entry",
+     "Rocks near the shore",
+     "The bottom is sandy with large rocks near the edge."
+    ],
+    [
+     "Water",
+     "Can be wavy",
+     "It gets deep fairly quickly and can be choppy."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-venachar.jpg",
+    "w": 960,
+    "h": 716,
+    "credit": "davidBt",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Venachar_-_panoramio.jpg",
+    "taken": "2007"
+   }
+  },
+  {
+   "id": "swim-loch-voil",
+   "name": "Loch Voil",
+   "kind": "Loch",
+   "town": "Balquhidder, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.34394,
+   "lon": -4.46312,
+   "position": "page",
+   "url": "https://www.wildopenwater.com/swimspot/loch-voil-at-monachyle-stirling-scotland-united-kingdom",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "At Monachyle Mhor hotel",
+     "The approach is a narrow single-track road; the hotel is about 5 miles from the A84."
+    ],
+    [
+     "Walk",
+     "About 10 minutes",
+     "A short walk leads from the car park to the beach."
+    ],
+    [
+     "Entry",
+     "Gentle stony beach",
+     "The shore shelves gradually."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-voil.jpg",
+    "w": 960,
+    "h": 652,
+    "credit": "William Starkey",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Voil_-_geograph.org.uk_-_4696451.jpg",
+    "taken": "2015-10-11"
+   }
+  },
+  {
+   "id": "swim-loch-coruisk",
+   "name": "Loch Coruisk",
+   "kind": "Loch",
+   "town": "Elgol, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.20648,
+   "lon": -6.16537,
+   "position": "osm:r6343",
+   "url": "https://monkeyandmouse.co.uk/20-stunning-locations-for-paddling-and-wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Long walk or boat",
+     "Reach it by a long walk in or by boat from Elgol."
+    ],
+    [
+     "Timing",
+     "Watch the return boat",
+     "If you go by boat, leave time to get back for it."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ]
+  },
+  {
+   "id": "swim-loch-affric",
+   "name": "Loch Affric",
+   "kind": "Loch",
+   "town": "Cannich, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.25302,
+   "lon": -5.05928,
+   "position": "osm:r12812979",
+   "url": "https://www.coolstays.com/blog/travel-guides/best-places-for-wild-swimming-in-the-uk-lakes-rivers-lochs-and-coastal-spot/30499",
+   "also": [
+    "https://list.co.uk/news/12181/7-of-the-best-scottish-lochs-for-wild-swimming",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Glen Affric loch",
+     "A loch in Glen Affric, next to Loch Beinn a Mheadhoin."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-affric.jpg",
+    "w": 960,
+    "h": 636,
+    "credit": "Nigel Brown",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_across_Loch_Affric_-_geograph.org.uk_-_2420211.jpg",
+    "taken": "1992-05-18"
+   }
+  },
+  {
+   "id": "swim-harlaw-reservoir",
+   "name": "Harlaw Reservoir",
+   "kind": "Reservoir",
+   "town": "Balerno, Edinburgh",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.86928,
+   "lon": -3.31092,
+   "position": "osm:w26210122",
+   "url": "https://carnethy.com/running/pentland-swims/",
+   "also": [
+    "https://www.pentlandhills.org/safety/safety-reservoirs",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The Pentland Hills park says swimming is not banned, but asks swimmers to avoid disturbing anglers."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "No car access to shore",
+     "Expect a walk in."
+    ],
+    [
+     "Water",
+     "Peaty and dark",
+     "One regular finds it a bit warmer than other Pentland reservoirs."
+    ],
+    [
+     "Anglers",
+     "Busy March to November",
+     "It is a fishery, so keep clear of people fishing."
+    ]
+   ],
+   "care": [
+    "Sluice towers pull swimmers under",
+    "The park warns that tower sluices have undertows which can pull you under. Never jump from the dam towers, and stay off the walkways.",
+    "https://www.pentlandhills.org/safety/safety-reservoirs",
+    "Pentland Hills Regional Park"
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-harlaw-reservoir.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "M J Richardson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Harlaw_Reservoir_and_Black_Hill_-_geograph.org.uk_-_5366144.jpg",
+    "taken": "2017-04-26"
+   }
+  },
+  {
+   "id": "swim-threipmuir-reservoir",
+   "name": "Threipmuir Reservoir",
+   "kind": "Reservoir",
+   "town": "Balerno, Edinburgh",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.86085,
+   "lon": -3.32,
+   "position": "osm:w26210142",
+   "url": "https://carnethy.com/running/pentland-swims/",
+   "also": [
+    "https://www.pentlandhills.org/safety/safety-reservoirs",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The Pentland Hills park says swimming is not banned, but asks swimmers to avoid disturbing anglers."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "No car access to shore",
+     "Expect a walk in."
+    ],
+    [
+     "Boats",
+     "Anglers use engine boats",
+     "It is a busy fishery from March to November."
+    ]
+   ],
+   "care": [
+    "Sluice towers pull swimmers under",
+    "The park warns that tower sluices have undertows which can pull you under. Never jump from the dam towers, and stay off the walkways.",
+    "https://www.pentlandhills.org/safety/safety-reservoirs",
+    "Pentland Hills Regional Park"
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-threipmuir-reservoir.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Jim Smillie",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Threipmuir_Reservoir_-_geograph.org.uk_-_7997457.jpg",
+    "taken": "2025-03-15"
+   }
+  },
+  {
+   "id": "swim-stroan-loch",
+   "name": "Stroan Loch",
+   "kind": "Lake",
+   "town": "Mossdale, Dumfries and Galloway",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.01119,
+   "lon": -4.1171,
+   "position": "page",
+   "url": "https://wildopenwater.com/swimspot/loch-stroan-dumfries-galloway-scotland-united-kingdom",
+   "also": [
+    "https://forestryandland.gov.scot/visit/forest-parks/galloway-forest-park/raiders-road-forest-drive",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Cars April to October",
+     "Cars can use Raiders Road only April to October; walkers can go all year."
+    ],
+    [
+     "Toll",
+     "Charged",
+     "The forest drive charges a toll."
+    ],
+    [
+     "Water",
+     "Reedy edges",
+     "There are several ways in, with plenty of reeds around the loch."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-stroan-loch.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Billy McCrorie",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rocks_at_Stroan_Loch_-_geograph.org.uk_-_6901325.jpg",
+    "taken": "2021-07-16"
+   }
+  },
+  {
+   "id": "swim-loch-vaa",
+   "name": "Loch Vaa",
+   "kind": "Loch",
+   "town": "Boat of Garten, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.23493,
+   "lon": -3.80145,
+   "position": "osm:r14919508",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "About 2 minutes",
+     "A car park sits close to the water."
+    ],
+    [
+     "Entry",
+     "Several entry points",
+     "A path goes round the loch; the north side gets more sun."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-vaa.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Jennifer Jones",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Vaa_near_Aviemore_-_geograph.org.uk_-_3912984.jpg",
+    "taken": "2014-04-02"
+   }
+  },
+  {
+   "id": "swim-loch-duntelchaig",
+   "name": "Loch Duntelchaig",
+   "kind": "Loch",
+   "town": "Dores, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.36144,
+   "lon": -4.25451,
+   "position": "page",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://wildopenwater.com/swimspot/loch-duntelchaig-highland-council-scotland-united-kingdom",
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Limited roadside space",
+     "Use roadside clearings, not passing places; spaces fill early."
+    ],
+    [
+     "Entry",
+     "Rocky, take swim shoes",
+     "The way in is rocky but shelves gradually."
+    ],
+    [
+     "Water",
+     "Very clear",
+     "Guides describe clear water."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-duntelchaig.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Peter Wood",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Duntelchaig_and_part_of_its_shoreline_-_geograph.org.uk_-_7555768.jpg",
+    "taken": "2023-07-05"
+   }
+  },
+  {
+   "id": "swim-loch-muick",
+   "name": "Loch Muick",
+   "kind": "Loch",
+   "town": "Ballater, Aberdeenshire",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.93396,
+   "lon": -3.16505,
+   "position": "osm:w5155882",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Pebble beach at boathouse",
+     "The suggested entry is about 500 m past the bridge."
+    ],
+    [
+     "Setting",
+     "Balmoral estate loch",
+     "A wild, open loch in the hills."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-muick.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Scott Cormie",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Southern_shore_of_Loch_Muick_-_geograph.org.uk_-_8019264.jpg",
+    "taken": "2025-04-11"
+   }
+  },
+  {
+   "id": "swim-st-marys-loch",
+   "name": "St Mary's Loch",
+   "kind": "Loch",
+   "town": "Cappercleuch, Scottish Borders",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.49444,
+   "lon": -3.18611,
+   "position": "page",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Open and breezy",
+     "The largest natural loch in the Borders, exposed to wind."
+    ],
+    [
+     "Boats",
+     "Sailing club on the loch",
+     "Look out for boats, especially toward the south end."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-st-marys-loch.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Clive Nicholson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:St._Mary%27s_Loch_from_Bowerhope_-_geograph.org.uk_-_6992563.jpg",
+    "taken": "2021-09-03"
+   }
+  },
+  {
+   "id": "swim-coire-fhionn-lochan",
+   "name": "Coire Fhionn Lochan",
+   "kind": "Lake",
+   "town": "Pirnmill, North Ayrshire",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.66143,
+   "lon": -5.33741,
+   "position": "osm:w24519632",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "About 45 minutes, steep",
+     "Walk up from Thundergay on the west coast of Arran."
+    ],
+    [
+     "Entry",
+     "Sandy beach",
+     "There is a sand beach on the lochan."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-coire-fhionn-lochan.jpg",
+    "w": 960,
+    "h": 623,
+    "credit": "Raibeart MacAoidh",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Coire_Fhionn_Lochan_-_geograph.org.uk_-_4818413.jpg",
+    "taken": "2008-05-05"
+   }
+  },
+  {
+   "id": "swim-loch-trool",
+   "name": "Loch Trool",
+   "kind": "Loch",
+   "town": "Glentrool, Dumfries and Galloway",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 55.08547,
+   "lon": -4.49859,
+   "position": "osm:r6099119",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Steep wooded glen",
+     "A dark-water loch below Bruce's Stone in Galloway Forest Park."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ]
+  },
+  {
+   "id": "swim-dog-falls",
+   "name": "Dog Falls",
+   "kind": "Waterfall pool",
+   "town": "Cannich, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.31336,
+   "lon": -4.8441,
+   "position": "osm:n1865392569",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Dog Falls car park",
+     "Walk downstream to the viewpoint; the way down is under a small bridge."
+    ],
+    [
+     "Water",
+     "Gorge plunge pools",
+     "Pools sit among rapids in a narrow gorge."
+    ]
+   ],
+   "care": [
+    "Rushing rapids",
+    "The forestry agency describes rushing rapids and dark pools here.",
+    "https://www.forestryandland.gov.scot/visit/destinations/dog-falls",
+    "Forestry and Land Scotland"
+   ],
+   "advice": [
+    "Cold water and undercurrents",
+    "The Scottish Fire and Rescue Service warns that water can be very cold just below the surface, and that there can be strong undercurrents and objects you cannot see. This is general advice, not about this place.",
+    "https://www.firescotland.gov.uk/outdoors/water-safety/stay-safe-around-water",
+    "Scottish Fire and Rescue Service"
+   ],
+   "photo": {
+    "file": "swim-dog-falls.jpg",
+    "w": 960,
+    "h": 664,
+    "credit": "Nilfanion",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Affric_above_Dog_Falls.jpg",
+    "taken": "2009-07-14"
+   }
+  },
+  {
+   "id": "swim-linn-falls",
+   "name": "Linn Falls",
+   "kind": "Waterfall pool",
+   "town": "Aberlour, Moray",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.46127,
+   "lon": -3.22622,
+   "position": "osm:n3131980608",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Short, from village",
+     "The pool is behind the distillery, a short walk from the centre of Aberlour."
+    ],
+    [
+     "Water",
+     "Waterfall pool",
+     "A pool below the falls."
+    ]
+   ],
+   "advice": [
+    "Cold water and undercurrents",
+    "The Scottish Fire and Rescue Service warns that water can be very cold just below the surface, and that there can be strong undercurrents and objects you cannot see. This is general advice, not about this place.",
+    "https://www.firescotland.gov.uk/outdoors/water-safety/stay-safe-around-water",
+    "Scottish Fire and Rescue Service"
+   ],
+   "photo": {
+    "file": "swim-linn-falls.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Euan Nelson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Linn_of_Ruthrie,_Burn_of_Aberlour_-_geograph.org.uk_-_2993244.jpg",
+    "taken": "2012-06-13"
+   }
+  },
+  {
+   "id": "swim-eas-chia-aig",
+   "name": "Eas Chia-aig",
+   "kind": "Waterfall pool",
+   "town": "Clunes, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.95525,
+   "lon": -5.00129,
+   "position": "osm:n1433857505",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Access",
+     "Beside the road",
+     "The falls are by the road at the end of Loch Arkaig."
+    ],
+    [
+     "Water",
+     "Deep pool",
+     "A deep pool sits below a double waterfall."
+    ]
+   ],
+   "advice": [
+    "Cold water and undercurrents",
+    "The Scottish Fire and Rescue Service warns that water can be very cold just below the surface, and that there can be strong undercurrents and objects you cannot see. This is general advice, not about this place.",
+    "https://www.firescotland.gov.uk/outdoors/water-safety/stay-safe-around-water",
+    "Scottish Fire and Rescue Service"
+   ],
+   "photo": {
+    "file": "swim-eas-chia-aig.jpg",
+    "w": 960,
+    "h": 643,
+    "credit": "Chris Gorringe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Eas_Chia-aig_waterfalls_-_geograph.org.uk_-_8132043.jpg",
+    "taken": "2009-05-10"
+   }
+  },
+  {
+   "id": "swim-arbirlot-falls",
+   "name": "Arbirlot Falls",
+   "kind": "Waterfall pool",
+   "town": "Arbirlot, Angus",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.55481,
+   "lon": -2.65005,
+   "position": "osm:n5878842268",
+   "url": "https://www.lovefromscotland.co.uk/wild-swimming-scotland/",
+   "also": [
+    "https://www.outdooraccess-scotland.scot/practical-guide-all/watersports/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Short path from village",
+     "A short path leads from Arbirlot."
+    ],
+    [
+     "Water",
+     "Wooded waterfall pool",
+     "A fall drops into a pool among trees, a couple of miles west of Arbroath."
+    ]
+   ],
+   "advice": [
+    "Cold water and undercurrents",
+    "The Scottish Fire and Rescue Service warns that water can be very cold just below the surface, and that there can be strong undercurrents and objects you cannot see. This is general advice, not about this place.",
+    "https://www.firescotland.gov.uk/outdoors/water-safety/stay-safe-around-water",
+    "Scottish Fire and Rescue Service"
+   ],
+   "photo": {
+    "file": "swim-arbirlot-falls.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "tormentor4555",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arbirlot_bridge_%5E_falls_-_panoramio.jpg",
+    "taken": "2010"
+   }
+  },
+  {
+   "id": "swim-black-moss-pot",
+   "name": "Black Moss Pot",
+   "kind": "River",
+   "town": "Stonethwaite, Cumbria",
+   "country": "England",
+   "postcode": "CA12 5XG",
+   "lat": 54.49191,
+   "lon": -3.13291,
+   "position": "osm:w697598214",
+   "url": "https://www.wildswimming.co.uk/map/blackmoss-pot",
+   "also": [
+    "https://keswickmrt.org.uk/rescue/black-moss-pot-langstrath-77/",
+    "https://www.walkmyworld.com/posts/tray-dub"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Stonethwaite, limited",
+     "A few cars fit by the phone box; do not block village access."
+    ],
+    [
+     "Water",
+     "Deep pot below a cliff",
+     "The current under the falls can be dangerous."
+    ]
+   ],
+   "care": [
+    "Jumping injuries",
+    "A jumper was flown to hospital in 2022 after another landed on them.",
+    "https://keswickmrt.org.uk/rescue/black-moss-pot-langstrath-77/",
+    "Keswick Mountain Rescue"
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ]
+  },
+  {
+   "id": "swim-kailpot-crag",
+   "spot": "kailpot-crag",
+   "name": "Kailpot Crag",
+   "kind": "Lake",
+   "town": "Sandwick, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.57535,
+   "lon": -2.87864,
+   "position": "osm:n4997369114",
+   "url": "https://www.secretescapes.com/magazine/escapist/15-of-britains-best-wild-swimming-spots/",
+   "also": [
+    "https://another.place/the-lake/active/wild-swimming/wild-swimming-adventure-to-kailpot",
+    "https://www.wildswimming.co.uk/map/kailpot-crag-ullswater"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "A local hotel runs guided swims here. We found nothing that says permission is given."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "About 1 mile",
+     "Follow the lakeside footpath from Sandwick towards Howtown."
+    ],
+    [
+     "Water",
+     "Deep below the cliff",
+     "There is gentler entry from the beach nearby."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-kailpot-crag.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "David Dixon",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ullswater_Shore,_Kailpot_Crag_-_geograph.org.uk_-_7853817.jpg",
+    "taken": "2024-08-14"
+   }
+  },
+  {
+   "id": "swim-easedale-tarn",
+   "name": "Easedale Tarn",
+   "kind": "Tarn",
+   "town": "Grasmere, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.46927,
+   "lon": -3.06941,
+   "position": "osm:w4579440",
+   "url": "https://www.walkmyworld.com/posts/sour-milk-ghyll-easedale-tarn",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Easedale Road, Grasmere",
+     "There is a paid car park, with free roadside parking further back."
+    ],
+    [
+     "Walk",
+     "Boggy in places",
+     "Expect stepping stones and slippery rock on the loop."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-easedale-tarn.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Shaun Ferguson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Easedale_Tarn_-_geograph.org.uk_-_7669534.jpg",
+    "taken": "2022-07-18"
+   }
+  },
+  {
+   "id": "swim-styhead-tarn",
+   "name": "Styhead Tarn",
+   "kind": "Tarn",
+   "town": "Seathwaite, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.47809,
+   "lon": -3.20258,
+   "position": "osm:w4583808",
+   "url": "https://girlabouttravel.co.uk/?p=538899",
+   "also": [
+    "https://www.thegreatoutdoorsmag.com/spot/styhead-and-sprinkling-tarns-via-grains-gill-route-guide/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Seatoller car park",
+     "National Trust pay and display in Borrowdale."
+    ],
+    [
+     "Height",
+     "About 440 m up",
+     "The tarn sits below Great Gable."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ]
+  },
+  {
+   "id": "swim-sprinkling-tarn",
+   "name": "Sprinkling Tarn",
+   "kind": "Tarn",
+   "town": "Seathwaite, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.47189,
+   "lon": -3.19177,
+   "position": "osm:r8896609",
+   "url": "https://swimming.org/openwater/stunning-lake-district-tarns",
+   "also": [
+    "https://www.wildswimming.co.uk/map/sprinkling-tarn/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Steep climb",
+     "The route goes from Seathwaite past Stockley Bridge."
+    ],
+    [
+     "Water",
+     "Has an island",
+     "A high tarn popular with wild campers."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-sprinkling-tarn.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Michael Graham",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sprinkling_Tarn_-_geograph.org.uk_-_3689014.jpg",
+    "taken": "2013-09-29"
+   }
+  },
+  {
+   "id": "swim-stickle-tarn",
+   "name": "Stickle Tarn",
+   "kind": "Tarn",
+   "town": "Great Langdale, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.45938,
+   "lon": -3.10146,
+   "position": "osm:r14372158",
+   "url": "https://girlabouttravel.co.uk/?p=538899",
+   "also": [
+    "https://www.lakedistrict.gov.uk/visiting/thingstodo/water/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Steep, up Stickle Ghyll",
+     "A stepped climb of several hundred metres."
+    ],
+    [
+     "Depth",
+     "About 15 m",
+     "The tarn sits below Pavey Ark."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-stickle-tarn.jpg",
+    "w": 960,
+    "h": 581,
+    "credit": "Ian Greig",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Stickle_Tarn_and_Pavey_Ark_-_geograph.org.uk_-_2583843.jpg",
+    "taken": "2011-09-02"
+   }
+  },
+  {
+   "id": "swim-swindale-beck",
+   "name": "Swindale Beck",
+   "kind": "River",
+   "town": "Swindale Head, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.50562,
+   "lon": -2.76624,
+   "position": "osm:w1427314820",
+   "url": "https://girlabouttravel.co.uk/?p=538899",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "A few miles in",
+     "Park on the approach after Bampton Grange and walk to Swindale Head."
+    ],
+    [
+     "Water",
+     "Shallow and deeper pools",
+     "Paddling spots and cold dipping pools below the falls."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ]
+  },
+  {
+   "id": "swim-river-esk-pools",
+   "name": "River Esk pools",
+   "kind": "River",
+   "town": "Boot, Cumbria",
+   "country": "England",
+   "postcode": "CA19 1TH",
+   "lat": 54.41024,
+   "lon": -3.20752,
+   "position": "page",
+   "url": "https://walkmyworld.com/posts/tongue-pot-eskdale-waterfalls",
+   "also": [
+    "https://www.wmrt.org.uk/incidents/locations/tongue-pots/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Limited roadside",
+     "Lay-by and verges near the trailhead fill on hot days."
+    ],
+    [
+     "Walk",
+     "About 3 km to pools",
+     "Paths are boggy and stream crossings can flood."
+    ]
+   ],
+   "care": [
+    "Jumping injuries",
+    "Rescuers have treated dislocated shoulders after people jumped into Tongue Pot.",
+    "https://www.wmrt.org.uk/incidents/locations/tongue-pots/",
+    "Wasdale Mountain Rescue"
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ]
+  },
+  {
+   "id": "swim-galleny-force",
+   "name": "Galleny Force",
+   "kind": "Waterfall pool",
+   "town": "Stonethwaite, Cumbria",
+   "country": "England",
+   "postcode": "CA12 5XG",
+   "lat": 54.50802,
+   "lon": -3.1247,
+   "position": "osm:n1523942862",
+   "url": "https://www.walkmyworld.com/posts/galleny-force",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Very limited",
+     "A few cars fit by the Stonethwaite phone box."
+    ],
+    [
+     "Walk",
+     "About 1.4 km each way",
+     "An easy, mostly flat path from the village."
+    ]
+   ],
+   "advice": [
+    "Cold water and hidden rocks",
+    "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place.",
+    "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming",
+    "Lake District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-galleny-force.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "John H Darch",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Stonethwaite_Beck_below_Gallen_Force_-_geograph.org.uk_-_4706467.jpg",
+    "taken": "2015-10-17"
+   }
+  },
+  {
+   "id": "swim-linhope-spout",
+   "name": "Linhope Spout",
+   "kind": "Waterfall pool",
+   "town": "Ingram, Northumberland",
+   "country": "England",
+   "postcode": null,
+   "lat": 55.44782,
+   "lon": -2.06699,
+   "position": "osm:w683055801",
+   "url": "https://highlifenorth.com/2026/08/21/our-favourite-spots-for-wild-swimming-in-the-north-east",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "1.5 to 3 miles round",
+     "Distance depends on the route, so check a map."
+    ],
+    [
+     "Depth",
+     "About 5 m in places",
+     "Better suited to confident swimmers."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-hindhope-linn",
+   "name": "Hindhope Linn",
+   "kind": "Waterfall pool",
+   "town": "Byrness, Northumberland",
+   "country": "England",
+   "postcode": "NE19 1SW",
+   "lat": 55.29265,
+   "lon": -2.34661,
+   "position": "osm:n13708602524",
+   "url": "https://www.coolstays.com/blog/travel-guides/best-places-for-wild-swimming-in-the-uk-lakes-rivers-lochs-and-coastal-spot/30499",
+   "also": [
+    "https://www.forestryengland.uk/hindhope-linn/hindhope-linn-kielder-forest"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "About 1.25 miles",
+     "A waymarked, moderate waterfall walk."
+    ],
+    [
+     "Water",
+     "Woodland plunge pool",
+     "A quiet, secluded spot."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-river-coquet-at-warkworth",
+   "spot": "river-coquet-at-warkworth",
+   "name": "River Coquet at Warkworth",
+   "kind": "River",
+   "town": "Warkworth, Northumberland",
+   "country": "England",
+   "postcode": null,
+   "lat": 55.347,
+   "lon": -1.62087,
+   "position": "osm:w377998829",
+   "url": "https://highlifenorth.com/2026/08/21/our-favourite-spots-for-wild-swimming-in-the-north-east",
+   "also": [
+    "https://www.coquetcottages.co.uk/guides/wild-swimming-northumberland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Riverside, free",
+     "There is also free parking in the village square."
+    ],
+    [
+     "Water",
+     "Shallows and deep pools",
+     "Picnic benches sit by the river."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-river-coquet-at-warkworth.jpg",
+    "w": 960,
+    "h": 701,
+    "credit": "Humphrey Bolton",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_River_Coquet_and_Warkworth_Castle_-_geograph.org.uk_-_2122675.jpg",
+    "taken": "2010-05-28"
+   }
+  },
+  {
+   "id": "swim-ladyburn-lake",
+   "spot": "ladyburn-lake",
+   "name": "Ladyburn Lake",
+   "kind": "Lake",
+   "town": "Hadston, Northumberland",
+   "country": "England",
+   "postcode": null,
+   "lat": 55.29426,
+   "lon": -1.57715,
+   "position": "osm:w26682153",
+   "url": "https://highlifenorth.com/2026/08/21/our-favourite-spots-for-wild-swimming-in-the-north-east",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Ask first",
+     "General swimming is not a listed park activity, so ask the park before going in."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Large freshwater lake",
+     "It sits inside Druridge Bay Country Park."
+    ],
+    [
+     "Boats",
+     "Watersports lake",
+     "Sailing, paddleboards and windsurfers use it under permits."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-ladyburn-lake.jpg",
+    "w": 960,
+    "h": 459,
+    "credit": "Chris Morgan",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ladyburn_Lake_-_geograph.org.uk_-_6231763.jpg",
+    "taken": "2019-08-06"
+   }
+  },
+  {
+   "id": "swim-catrigg-force",
+   "name": "Catrigg Force",
+   "kind": "Waterfall pool",
+   "town": "Stainforth, North Yorkshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.09934,
+   "lon": -2.2581,
+   "position": "osm:n703392345",
+   "url": "https://the-yorkshireman.com/yorkshire-dales-wild-swimming/",
+   "also": [
+    "https://cro.org.uk/tag/catrigg/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From Stainforth village",
+     "The falls are reached on foot through the hills."
+    ],
+    [
+     "Water",
+     "Wooded pool",
+     "A secluded pool under the fall."
+    ]
+   ],
+   "advice": [
+    "Hidden rocks, currents and sudden depth",
+    "North Yorkshire Council's water safety warning names submerged rocks, currents you cannot see, sudden changes in depth and cold water shock. This is general advice, not about this place.",
+    "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents",
+    "North Yorkshire Council"
+   ],
+   "photo": {
+    "file": "swim-catrigg-force.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Mark Percy",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Catrigg_Force_-_geograph.org.uk_-_6574078.jpg",
+    "taken": "2020-07-22"
+   }
+  },
+  {
+   "id": "swim-wain-wath-force",
+   "name": "Wain Wath Force",
+   "kind": "Waterfall pool",
+   "town": "Keld, North Yorkshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.4093,
+   "lon": -2.18013,
+   "position": "osm:n400949628",
+   "url": "https://www.secretescapes.com/magazine/escapist/15-of-britains-best-wild-swimming-spots/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Roadside by the gate",
+     "Close to the B6270 near the river gate."
+    ],
+    [
+     "Water",
+     "Wide falls, plunge pool",
+     "A grassy bank below suits a picnic."
+    ]
+   ],
+   "advice": [
+    "Hidden rocks, currents and sudden depth",
+    "North Yorkshire Council's water safety warning names submerged rocks, currents you cannot see, sudden changes in depth and cold water shock. This is general advice, not about this place.",
+    "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents",
+    "North Yorkshire Council"
+   ],
+   "photo": {
+    "file": "swim-wain-wath-force.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "John Ferguson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wain_Wath_Force_on_the_River_Swale_-_geograph.org.uk_-_6953463.jpg",
+    "taken": "2021-09-01"
+   }
+  },
+  {
+   "id": "swim-cotter-force",
+   "name": "Cotter Force",
+   "kind": "Waterfall pool",
+   "town": "Hawes, North Yorkshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.32326,
+   "lon": -2.23469,
+   "position": "osm:n2001613921",
+   "url": "https://the-yorkshireman.com/yorkshire-dales-wild-swimming/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Holme Heads Bridge lay-by",
+     "A large lay-by gives access."
+    ],
+    [
+     "Water",
+     "Small plunge pool",
+     "On Cotterdale Beck in upper Wensleydale."
+    ]
+   ],
+   "advice": [
+    "Hidden rocks, currents and sudden depth",
+    "North Yorkshire Council's water safety warning names submerged rocks, currents you cannot see, sudden changes in depth and cold water shock. This is general advice, not about this place.",
+    "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents",
+    "North Yorkshire Council"
+   ],
+   "photo": {
+    "file": "swim-cotter-force.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "John Ryles",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cotter_Force_-_geograph.org.uk_-_4705224.jpg",
+    "taken": "2009-11-06"
+   }
+  },
+  {
+   "id": "swim-lumb-falls",
+   "name": "Lumb Falls",
+   "kind": "Waterfall pool",
+   "town": "Pecket Well, West Yorkshire",
+   "country": "England",
+   "postcode": "HX7 7AW",
+   "lat": 53.77902,
+   "lon": -2.01302,
+   "position": "osm:n472354231",
+   "url": "https://www.thewalkingnortherners.co.uk/?p=2082",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Use Hardcastle Crags",
+     "Parking by the falls is limited; Hebden Bridge also works."
+    ],
+    [
+     "Walk",
+     "About 1 hour",
+     "On foot from Hebden Bridge; the road lacks pavement in places."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-gaddings-dam",
+   "name": "Gaddings Dam",
+   "kind": "Lake",
+   "town": "Lumbutts, West Yorkshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 53.69771,
+   "lon": -2.07948,
+   "position": "osm:w4694903",
+   "url": "https://en.wikipedia.org/wiki/Gaddings_Dam",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Uphill on foot",
+     "There is no road to the water."
+    ],
+    [
+     "Facilities",
+     "None",
+     "No changing rooms or toilets."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-gaddings-dam.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Alex Liivet from Chester, United Kingdom",
+    "licence": "CC0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Beach_at_Gaddings_Dam_(51107861091).jpg",
+    "taken": "2021-04-10"
+   }
+  },
+  {
+   "id": "swim-mermaids-pool",
+   "name": "Mermaid's Pool",
+   "kind": "Lake",
+   "town": "Hayfield, Derbyshire",
+   "country": "England",
+   "postcode": "SK22 2LJ",
+   "lat": 53.39488,
+   "lon": -1.88949,
+   "position": "osm:w151042096",
+   "url": "https://sophiessuitcase.com/wild-swimming-peak-district-waterfalls/",
+   "also": [
+    "https://www.peakdistrict.gov.uk/visiting/planning-your-visit/swimming"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Bowden Bridge car park",
+     "The usual start, near Hayfield."
+    ],
+    [
+     "Walk",
+     "2.5 miles, 75 minutes",
+     "A moorland walk below Kinder Scout."
+    ]
+   ],
+   "advice": [
+    "Supervised swims advised",
+    "The Peak District park authority advises going into open water only as part of a supervised event. It says there are no lifeguards in the countryside and that water may be deep, with currents you cannot see. This is general advice, not about this place.",
+    "https://www.peakdistrict.gov.uk/visiting/planning-your-visit/swimming",
+    "Peak District National Park Authority"
+   ]
+  },
+  {
+   "id": "swim-blake-mere",
+   "name": "Blake Mere",
+   "kind": "Lake",
+   "town": "Leek, Staffordshire",
+   "country": "England",
+   "postcode": "SK17 0LP",
+   "lat": 53.14911,
+   "lon": -1.94147,
+   "position": "page",
+   "url": "https://sophiessuitcase.com/wild-swimming-peak-district-waterfalls/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Lay-by by the pool",
+     "No walk needed from the car."
+    ]
+   ],
+   "advice": [
+    "Supervised swims advised",
+    "The Peak District park authority advises going into open water only as part of a supervised event. It says there are no lifeguards in the countryside and that water may be deep, with currents you cannot see. This is general advice, not about this place.",
+    "https://www.peakdistrict.gov.uk/visiting/planning-your-visit/swimming",
+    "Peak District National Park Authority"
+   ],
+   "photo": {
+    "file": "swim-blake-mere.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "John H Darch",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Blake_Mere_-_geograph.org.uk_-_7263466.jpg",
+    "taken": "2022-08-23"
+   }
+  },
+  {
+   "id": "swim-anchor-church",
+   "spot": "anchor-church",
+   "name": "Anchor Church",
+   "kind": "River",
+   "town": "Ingleby, Derbyshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 52.84158,
+   "lon": -1.49775,
+   "position": "page",
+   "url": "https://www.wildopenwater.com/swimspot/anchor-church-derbyshire-england-united-kingdom",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Lay-by in Ingleby",
+     "The footpath starts opposite and is steep in places."
+    ],
+    [
+     "Water",
+     "Wide and slow-moving",
+     "Entry is a muddy beach or a steep bank."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-river-stour-at-fordwich",
+   "spot": "river-stour-at-fordwich",
+   "name": "River Stour at Fordwich",
+   "kind": "River",
+   "town": "Fordwich, Kent",
+   "country": "England",
+   "postcode": null,
+   "lat": 51.29537,
+   "lon": 1.12562,
+   "position": "osm:r2554070",
+   "url": "https://explorekent.org/?p=62809",
+   "also": [
+    "https://wildopenwater.com/swimspot/fordwish-river-great-stour-kent-england-united-kingdom"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Mooring platform",
+     "The guide puts the way in at a mooring platform near the Fordwich Arms."
+    ],
+    [
+     "Water",
+     "Can be weedy",
+     "An older review found the water by the bridge very weedy."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-lugg-meadow",
+   "spot": "lugg-meadow",
+   "name": "Lugg Meadow",
+   "kind": "River",
+   "town": "Hereford, Herefordshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 52.06627,
+   "lon": -2.68656,
+   "position": "osm:r11040633",
+   "url": "https://www.wildswimming.co.uk/map/lugg-meadows",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Depth",
+     "About 2 m in bends",
+     "Deeper holes sit in the river bends."
+    ],
+    [
+     "Edges",
+     "Gravel beaches",
+     "Elsewhere there are shelving gravel beaches."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-lugg-meadow.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "David Robinson",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Lugg,_Lugg_Meadows_-_geograph.org.uk_-_8415185.jpg",
+    "taken": "2026-03-24"
+   }
+  },
+  {
+   "id": "swim-river-lugg-at-bodenham",
+   "name": "River Lugg at Bodenham",
+   "kind": "River",
+   "town": "Bodenham, Herefordshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 52.1535,
+   "lon": -2.6892,
+   "position": "page",
+   "url": "https://heroesofadventure.com/listing/river-lugg-swim-bodenham-herefordshire/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Behind the church",
+     "A path behind the church and a bridge lead to the beaches."
+    ],
+    [
+     "Water",
+     "Pools and beaches",
+     "There are river pools and long sandy beaches."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-dundas-aqueduct",
+   "spot": "dundas-aqueduct",
+   "name": "Dundas Aqueduct",
+   "kind": "River",
+   "town": "Monkton Combe, Somerset",
+   "country": "England",
+   "postcode": null,
+   "lat": 51.36144,
+   "lon": -2.31066,
+   "position": "osm:w31268444",
+   "url": "https://thebathmagazine.co.uk/?p=44412",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Wide boathouse steps",
+     "Steps by the Monkton Combe School boathouse lead into shallow water."
+    ],
+    [
+     "Walk",
+     "From Brassknocker Basin",
+     "It is a short walk along the canal from the cafe at Brassknocker Basin."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-dundas-aqueduct.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Des Blenkinsopp",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Avon_below_Dundas_Aqueduct_-_geograph.org.uk_-_6600979.jpg",
+    "taken": "2020-09-10"
+   }
+  },
+  {
+   "id": "swim-dartmeet",
+   "name": "Dartmeet",
+   "kind": "River",
+   "town": "Dartmeet, Devon",
+   "country": "England",
+   "postcode": null,
+   "lat": 50.54289,
+   "lon": -3.87591,
+   "position": "osm:n29266303",
+   "url": "https://discoverashburton.info/post/dartmeet-wild-swimming-walk",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Dartmeet car park",
+     "Turn off by the bridge at the foot of the long hill on the B3357."
+    ],
+    [
+     "Walk",
+     "About 1 km",
+     "A rough path leads to large flat rocks beside deep water."
+    ]
+   ],
+   "care": [
+    "Rivers rise fast",
+    "The park authority warns that the moor's rivers can rise very rapidly.",
+    "https://dartmoor.gov.uk/enjoy-dartmoor/planning-your-visit/safety-advice-for-outdoor-activities",
+    "Dartmoor National Park Authority"
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-dartmeet.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Barry Lewis",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dartmeet_bridge,_22_September_2011.jpg",
+    "taken": "2011-09-22"
+   }
+  },
+  {
+   "id": "swim-cullever-steps",
+   "name": "Cullever Steps",
+   "kind": "River",
+   "town": "Okehampton, Devon",
+   "country": "England",
+   "postcode": null,
+   "lat": 50.71191,
+   "lon": -3.97559,
+   "position": "osm:n571597976",
+   "url": "https://www.walkmyworld.com/posts/cullever-steps",
+   "also": [
+    "https://walkmyworld.com/posts/wild-swimming-dartmoor"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Gravel by army camp",
+     "Park on the gravel area next to Okehampton Camp."
+    ],
+    [
+     "Walk",
+     "About 1.6 km return",
+     "An easy walk on a good path."
+    ],
+    [
+     "Depth",
+     "Enough to swim",
+     "Not very deep, and cold even in summer."
+    ]
+   ],
+   "care": [
+    "Military firing range",
+    "Check the Dartmoor firing times before you go.",
+    "https://www.gov.uk/government/publications/dartmoor-firing-times",
+    "GOV.UK"
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-cullever-steps.jpg",
+    "w": 960,
+    "h": 719,
+    "credit": "John Walton",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ford_at_Cullever_Steps_-_geograph.org.uk_-_5924319.jpg",
+    "taken": "2018-09-22"
+   }
+  },
+  {
+   "id": "swim-foggintor-quarry",
+   "name": "Foggintor Quarry",
+   "kind": "Quarry pool",
+   "town": "Princetown, Devon",
+   "country": "England",
+   "postcode": "PL20 6SS",
+   "lat": 50.54437,
+   "lon": -4.02543,
+   "position": "osm:w93879911",
+   "url": "https://jolyon-bird-gp82.squarespace.com/posts/foggintor-quarry",
+   "also": [
+    "https://walkmyworld.com/posts/wild-swimming-dartmoor"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "B3357 past Merrivale",
+     "Small gravel car park; leave cars outside the private access road gate."
+    ],
+    [
+     "Walk",
+     "About 2.8 km return",
+     "Almost entirely flat."
+    ],
+    [
+     "Entry",
+     "Slippery rocks",
+     "Lower yourself in rather than jumping."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-crazywell-pool",
+   "name": "Crazywell Pool",
+   "kind": "Lake",
+   "town": "Princetown, Devon",
+   "country": "England",
+   "postcode": null,
+   "lat": 50.51706,
+   "lon": -4.0015,
+   "position": "page",
+   "url": "https://www.walkmyworld.com/posts/crazywell-pool",
+   "also": [
+    "https://walkmyworld.com/posts/wild-swimming-dartmoor"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Norsworthy Bridge, free",
+     "No toilets or other facilities."
+    ],
+    [
+     "Walk",
+     "About 4 km return",
+     "A gradual climb on a good path."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-crazywell-pool.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Guy Wareham",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crazy_Well_Pool_-_geograph.org.uk_-_1935047.jpg",
+    "taken": "2010-06-25"
+   }
+  },
+  {
+   "id": "swim-kit-hill-quarry",
+   "name": "Kit Hill Quarry",
+   "kind": "Quarry pool",
+   "town": "Callington, Cornwall",
+   "country": "England",
+   "postcode": "PL17 8HR",
+   "lat": 50.52206,
+   "lon": -4.29529,
+   "position": "osm:r16243606",
+   "url": "https://walkmyworld.com/posts/kit-hill-quarry",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Free layby",
+     "Layby on Kit Hill Climb Road."
+    ],
+    [
+     "Path",
+     "Waterlogged after rain",
+     "Expect wet feet on the way in."
+    ],
+    [
+     "Entry",
+     "Gravel shallows",
+     "Water shoes help."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-river-onny-at-onny-meadows",
+   "spot": "river-onny-at-onny-meadows",
+   "name": "River Onny at Onny Meadows",
+   "kind": "River",
+   "town": "Craven Arms, Shropshire",
+   "country": "England",
+   "postcode": "SY7 9RS",
+   "lat": 52.43709,
+   "lon": -2.83219,
+   "position": "osm:n14226211128",
+   "url": "https://www.river-swimming.co.uk/otherplaces.htm",
+   "also": [
+    "https://www.shropshirehillsdiscoverycentre.co.uk/exploring-shropshire-hills/onny-meadows/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Free car park",
+     "By the Shropshire Hills Discovery Centre, with cafe and toilets."
+    ],
+    [
+     "Ground",
+     "Boggy when wet",
+     "Paths can be muddy in very wet weather."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-river-great-ouse-at-olney",
+   "spot": "river-great-ouse-at-olney",
+   "name": "River Great Ouse at Olney",
+   "kind": "River",
+   "town": "Olney, Buckinghamshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 52.15502,
+   "lon": -0.69272,
+   "position": "page",
+   "url": "https://www.wildopenwater.com/swimspot/olney-milton-keynes-england-united-kingdom",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Near rugby club",
+     "Walk across the cricket pitch to the river."
+    ],
+    [
+     "Water",
+     "Shallows and deeps",
+     "Gravel shallows with a deeper channel."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "care": [
+    "Currents and sudden drops",
+    "Buckinghamshire Fire and Rescue Service warns that water can have hidden hazards, currents and sudden drops, and says never to enter fast-flowing water.",
+    "https://bucksfire.gov.uk/safety-hub/water-safety/",
+    "Buckinghamshire Fire and Rescue Service"
+   ]
+  },
+  {
+   "id": "swim-river-usk-at-llangynidr",
+   "name": "River Usk at Llangynidr",
+   "kind": "River",
+   "town": "Llangynidr, Powys",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.87464,
+   "lon": -3.233,
+   "position": "osm:w27256556",
+   "url": "https://uk.news.yahoo.com/gorgeous-hidden-places-where-wild-111319124.html",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Anglers",
+     "Private fishing",
+     "The guide asks swimmers to keep away when people are fishing."
+    ],
+    [
+     "Walk",
+     "Canal and farmland",
+     "A walk along the canal and lanes leads to the river."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-river-usk-at-llangynidr.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "M J Roscoe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Usk_upstream_(2)_from_Llangynidr_Bridge_-_geograph.org.uk_-_5503002.jpg",
+    "taken": "2017-08-12"
+   }
+  },
+  {
+   "id": "swim-rosebush-quarry",
+   "name": "Rosebush Quarry",
+   "kind": "Quarry pool",
+   "town": "Rosebush, Pembrokeshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.93502,
+   "lon": -4.79677,
+   "position": "osm:w793887713",
+   "url": "https://www.walkmyworld.com/posts/rosebush-quarry",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "About 700 metres",
+     "A marked track climbs from the car park to the old slate quarry."
+    ],
+    [
+     "Parking",
+     "Free",
+     "No time limit."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-the-punchbowl",
+   "name": "The Punchbowl",
+   "kind": "Lake",
+   "town": "Llanfoist, Monmouthshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.79873,
+   "lon": -3.04219,
+   "position": "osm:r9830307",
+   "url": "https://www.findwildswimming.com/wild-swimming-brecon-beacons",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Small man-made lake",
+     "In a wooded bowl on the Blorenge, with an island."
+    ],
+    [
+     "Entry",
+     "Gentle and muddy",
+     "The water can run low and green in late summer."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Very steep paths",
+    "The Woodland Trust says the paths down to the lake are extremely steep.",
+    "https://woodlandtrust.org.uk/visiting-woods/woods/the-punchbowl",
+    "Woodland Trust"
+   ]
+  },
+  {
+   "id": "swim-aber-falls",
+   "name": "Aber Falls",
+   "kind": "Waterfall pool",
+   "town": "Abergwyngregyn, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.21046,
+   "lon": -3.99529,
+   "position": "osm:n258837397",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-gwynedd",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Plunge pool",
+     "A pool among boulders, not one for swimming lengths."
+    ],
+    [
+     "Parking",
+     "Paid",
+     "There is a daily charge. Free for Blue Badge holders."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Unprotected drops",
+    "Natural Resources Wales warns of unprotected drops at the waterfalls.",
+    "https://cyfoethnaturiolcymru.gov.uk/days-out/places-to-visit/north-west-wales/coedydd-aber-national-nature-reserve?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-blue-lagoon-abereiddy",
+   "name": "Blue Lagoon, Abereiddy",
+   "kind": "Quarry pool",
+   "town": "Abereiddy, Pembrokeshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.93793,
+   "lon": -5.20918,
+   "position": "osm:w251491949",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-pembrokeshire",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Flooded slate quarry",
+     "Open to the sea through a narrow channel."
+    ],
+    [
+     "Entry",
+     "Small rocky shore",
+     "You walk in from the rocks."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Do not jump in",
+    "The RNLI says the water is not always as deep as it looks, tides change and rocks can be hidden.",
+    "https://rnli.org/news-and-media/2026/august/29/st-davids-rnli-respond-to-back-injury-at-the-blue-lagoon",
+    "RNLI"
+   ],
+   "photo": {
+    "file": "swim-blue-lagoon-abereiddy.jpg",
+    "w": 960,
+    "h": 408,
+    "credit": "Cleopatra Browne",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Blue_Lagoon_-_Abereiddy.jpg",
+    "taken": "2012-03-26"
+   }
+  },
+  {
+   "id": "swim-ashgill-force",
+   "name": "Ashgill Force",
+   "kind": "Waterfall pool",
+   "town": "Garrigill, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.75868,
+   "lon": -2.37624,
+   "position": "osm:n2964031686",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-cumbria",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Small pools",
+     "The swimming is in the pools below the main fall."
+    ],
+    [
+     "Entry",
+     "A scramble",
+     "Reaching the water takes a scramble."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "photo": {
+    "file": "swim-ashgill-force.jpg",
+    "w": 960,
+    "h": 661,
+    "credit": "John Ryles",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ashgill_Force_-_geograph.org.uk_-_4699551.jpg",
+    "taken": "2009-09-18"
+   }
+  },
+  {
+   "id": "swim-cautley-spout",
+   "name": "Cautley Spout",
+   "kind": "Waterfall pool",
+   "town": "Sedbergh, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.37223,
+   "lon": -2.49314,
+   "position": "osm:n7761588185",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-cumbria",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Beck pools",
+     "Small clear pools at the foot of the falls."
+    ],
+    [
+     "Walk",
+     "Flat valley",
+     "The path from the lay-by follows the valley floor."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-whorneyside-force",
+   "name": "Whorneyside Force",
+   "kind": "Waterfall pool",
+   "town": "Great Langdale, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.43832,
+   "lon": -3.14062,
+   "position": "osm:n30814254",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-cumbria",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Clear plunge pool",
+     "In Oxendale, under the fall on Hell Gill."
+    ],
+    [
+     "Parking",
+     "National Trust",
+     "Pay and display."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ]
+  },
+  {
+   "id": "swim-talkin-tarn",
+   "name": "Talkin Tarn",
+   "kind": "Tarn",
+   "town": "Brampton, Cumbria",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.92148,
+   "lon": -2.71067,
+   "position": "osm:w218465128",
+   "url": "https://www.carlisle.gov.uk/talkintarn/Planning-Your-Visit/Water-Sports",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "With a permit from the tearoom, 1 April to 30 September, water at least 11 degrees."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden hazards",
+    "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place.",
+    "https://www.gov.uk/government/news/stay-safe-around-rivers",
+    "Environment Agency"
+   ],
+   "care": [
+    "Blue-green algae",
+    "The council says blooms happen at times and can cause illness. Check the hazard flag at the tearoom. No staff can help with rescues.",
+    "https://www.carlisle.gov.uk/talkintarn/Visitor-Information/Water-Safety-and-Quality",
+    "Carlisle City Council"
+   ]
+  },
+  {
+   "id": "swim-redmire-force",
+   "spot": "redmire-force",
+   "name": "Redmire Force",
+   "kind": "Waterfall pool",
+   "town": "Redmire, North Yorkshire",
+   "country": "England",
+   "postcode": null,
+   "lat": 54.30567,
+   "lon": -1.93498,
+   "position": "osm:n344283995",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-north-yorkshire",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Steps and a pool",
+     "Shallow water above three limestone steps and a deeper pool below."
+    ],
+    [
+     "Parking",
+     "Free roadside",
+     "In Redmire."
+    ]
+   ],
+   "advice": [
+    "Hidden rocks, currents and sudden depth",
+    "North Yorkshire Council's water safety warning names submerged rocks, currents you cannot see, sudden changes in depth and cold water shock. This is general advice, not about this place.",
+    "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents",
+    "North Yorkshire Council"
+   ],
+   "photo": {
+    "file": "swim-redmire-force.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "T  Eyre",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Ure_at_Redmire_Force_-_geograph.org.uk_-_7289735.jpg",
+    "taken": "2022-09-17"
+   }
+  },
+  {
+   "id": "swim-loch-insh",
+   "name": "Loch Insh",
+   "kind": "Loch",
+   "town": "Kincraig, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.11798,
+   "lon": -3.93025,
+   "position": "osm:r1924250",
+   "url": "https://www.visitcairngorms.com/go-wild-wild-swimming-in-the-cairngorms-with-our-10-top-tips/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Café by the water",
+     "Swimmers use it all year."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-insh.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Richard Webb",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Insh_-_geograph.org.uk_-_6927108.jpg",
+    "taken": "2021-05-30"
+   }
+  },
+  {
+   "id": "swim-an-lochan-uaine",
+   "name": "An Lochan Uaine",
+   "kind": "Loch",
+   "town": "Glenmore, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 57.17525,
+   "lon": -3.65433,
+   "position": "osm:w33283548",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-inverness",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Forest track",
+     "A walk in from the car park at Glenmore."
+    ],
+    [
+     "Entry",
+     "Stone steps",
+     "Steps lead to the shore."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-an-lochan-uaine.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Alan O'Dowd",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:An_Lochan_Uaine_(%22the_green_lochan%22)_-_geograph.org.uk_-_7508831.jpg",
+    "taken": "2023-06-06"
+   }
+  },
+  {
+   "id": "swim-loch-earn",
+   "name": "Loch Earn",
+   "kind": "Loch",
+   "town": "St Fillans, Perth and Kinross",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.38732,
+   "lon": -4.20671,
+   "position": "osm:r13237667",
+   "url": "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/05/Loch-Earn-Code-2021-webcopy.pdf",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Boats",
+     "Shared water",
+     "The park asks swimmers to wear a bright cap and tow a float."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Sudden depth",
+    "The national park says beaches shelve very quickly into deep, cold water, and a large swell can build fast.",
+    "https://www.lochlomond-trossachs.org/wp-content/uploads/2021/05/Loch-Earn-Code-2021-webcopy.pdf",
+    "Loch Lomond & The Trossachs National Park"
+   ],
+   "photo": {
+    "file": "swim-loch-earn.jpg",
+    "w": 960,
+    "h": 631,
+    "credit": "Chris Morgan",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:North_shore_of_Loch_Earn_looking_towards_St_Fillans_-_geograph.org.uk_-_2841454.jpg",
+    "taken": "2011-08-21"
+   }
+  },
+  {
+   "id": "swim-loch-morar",
+   "name": "Loch Morar",
+   "kind": "Loch",
+   "town": "Morar, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.95675,
+   "lon": -5.74739,
+   "position": "osm:r1377850",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-inverness",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Facilities",
+     "None",
+     "No facilities at the water."
+    ],
+    [
+     "Parking",
+     "Free",
+     ""
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-morar.jpg",
+    "w": 960,
+    "h": 571,
+    "credit": "Phillip Williams",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rubha_nam_Fasaichean,_shingle_beach,_hills_above_%5E_beyond_-_geograph.org.uk_-_1992091.jpg",
+    "taken": "2010-08-02"
+   }
+  },
+  {
+   "id": "swim-loch-shiel",
+   "name": "Loch Shiel",
+   "kind": "Loch",
+   "town": "Glenfinnan, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.80739,
+   "lon": -5.55085,
+   "position": "osm:r153597",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-inverness",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Rocky, then sand",
+     "A short walk from Glenfinnan station."
+    ],
+    [
+     "Facilities",
+     "Visitor centre",
+     "Toilets, a café and a pay car park nearby."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-shiel.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Alpin Stewart",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Scamodale_and_Tom_an_Taileisg_from_Loch_Shiel_-_geograph.org.uk_-_6271463.jpg",
+    "taken": "2019-05-23"
+   }
+  },
+  {
+   "id": "swim-loch-ossian",
+   "name": "Loch Ossian",
+   "kind": "Loch",
+   "town": "Corrour, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.77913,
+   "lon": -4.62403,
+   "position": "osm:r18585716",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-inverness",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From Corrour station",
+     "About 1.6 km."
+    ],
+    [
+     "Entry",
+     "Steps",
+     "Steps lead into the loch."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-ossian.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "David Medcalf",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_shoreline_of_Loch_Ossian_-_geograph.org.uk_-_7288122.jpg",
+    "taken": "2022-05-29"
+   }
+  },
+  {
+   "id": "swim-loch-arkaig",
+   "name": "Loch Arkaig",
+   "kind": "Loch",
+   "town": "Achnacarry, Highland",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.96499,
+   "lon": -5.07572,
+   "position": "osm:r6925233",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-inverness",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Slipway",
+     "A small concrete slipway at the eastern end."
+    ],
+    [
+     "Parking",
+     "Free",
+     "Forest car park."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-arkaig.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Peter Moore",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dead_tree_beside_Loch_Arkaig_-_geograph.org.uk_-_4680974.jpg",
+    "taken": "2015-09-29"
+   }
+  },
+  {
+   "id": "swim-loch-drunkie",
+   "name": "Loch Drunkie",
+   "kind": "Loch",
+   "town": "Aberfoyle, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.21023,
+   "lon": -4.34764,
+   "position": "osm:w4717883",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-stirling-and-falkirk",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From the forest drive",
+     "Paths lead down to small pebble beaches."
+    ],
+    [
+     "Parking",
+     "Toll",
+     "There is a charge to drive the forest road."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-loch-drunkie.jpg",
+    "w": 960,
+    "h": 719,
+    "credit": "Richard Sutcliffe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loch_Drunkie_-_geograph.org.uk_-_7484658.jpg",
+    "taken": "2023-05-15"
+   }
+  },
+  {
+   "id": "swim-lake-of-menteith",
+   "name": "Lake of Menteith",
+   "kind": "Lake",
+   "town": "Port of Menteith, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.17506,
+   "lon": -4.28645,
+   "position": "osm:r3243",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-stirling-and-falkirk",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Small beach",
+     "A gently shelving beach on the east shore."
+    ],
+    [
+     "Parking",
+     "Free",
+     "Across the road from the beach."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "photo": {
+    "file": "swim-lake-of-menteith.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Richard Webb",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lake_of_Menteith_-_geograph.org.uk_-_7899048.jpg",
+    "taken": "2024-10-13"
+   }
+  },
+  {
+   "id": "swim-pistyll-rhaeadr",
+   "name": "Pistyll Rhaeadr",
+   "kind": "Waterfall pool",
+   "town": "Llanrhaeadr-ym-Mochnant, Powys",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.8550952,
+   "lon": -3.3787945,
+   "position": "osm:n443837801",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-powys",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Small pool",
+     "At the foot of the falls, often shallow in summer."
+    ],
+    [
+     "Parking",
+     "Paid",
+     "Camera enforced, down a long single-track lane."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-river-teifi-at-cilgerran",
+   "name": "River Teifi at Cilgerran",
+   "kind": "River",
+   "town": "Cilgerran, Pembrokeshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.05697,
+   "lon": -4.63433,
+   "position": "osm:w305147686",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-pembrokeshire",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Launch steps",
+     "Concrete steps beside a grassy picnic spot."
+    ],
+    [
+     "Parking",
+     "Free",
+     ""
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-river-teifi-at-cilgerran.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Sandy Gerrard",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:River_Teifi_-_geograph.org.uk_-_7367872.jpg",
+    "taken": "2022-09-26"
+   }
+  },
+  {
+   "id": "swim-llyn-glaslyn",
+   "name": "Llyn Glaslyn",
+   "kind": "Lake",
+   "town": "Yr Wyddfa, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.07061,
+   "lon": -4.06561,
+   "position": "osm:w95392960",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-gwynedd",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Mountain walk",
+     "High on Yr Wyddfa."
+    ],
+    [
+     "Parking",
+     "Pre-book",
+     "Booking is needed in summer."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-rhaeadr-ddu",
+   "name": "Rhaeadr Ddu",
+   "kind": "Waterfall pool",
+   "town": "Maentwrog, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.9299979,
+   "lon": -3.9851361,
+   "position": "osm:w292629051",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-gwynedd",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Water",
+     "Pool below a fall",
+     "In the woods of Coed Felenrhyd."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-rhaeadr-ddu.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Keith Ruffles",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rhaedr_Du_-_the_%27Black_Waterfall%27_-_panoramio_-_Keith_Ruffles_(1).jpg",
+    "taken": "2010"
+   }
+  },
+  {
+   "id": "swim-pont-minllyn",
+   "name": "Pont Minllyn",
+   "kind": "River",
+   "town": "Dinas Mawddwy, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.7106531,
+   "lon": -3.6891013,
+   "position": "osm:w825184495",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-gwynedd",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Where",
+     "By the old bridge",
+     "The River Dyfi at Pont Minllyn."
+    ],
+    [
+     "Parking",
+     "Free",
+     ""
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-llynnau-diffwys",
+   "name": "Llynnau Diffwys",
+   "kind": "Lake",
+   "town": "Croesor, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.0005223,
+   "lon": -4.0003618,
+   "position": "osm:r3637603",
+   "url": "https://uk.news.yahoo.com/12-beautiful-wild-swimming-spots-183335059.html",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Remote",
+     "Small lakes high above Croesor."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-llynnau-diffwys.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Peter S",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Llynnau_Diffwys_with_Cnicht_beyond_-_geograph.org.uk_-_2427758.jpg",
+    "taken": "2011-05-08"
+   }
+  },
+  {
+   "id": "swim-river-wye-at-penallt",
+   "name": "River Wye at Penallt",
+   "kind": "River",
+   "town": "Penallt, Monmouthshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.7931857,
+   "lon": -2.6945176,
+   "position": "osm:w246048755",
+   "url": "https://wildtrailswales.com/wildtrailsguides/best-walks-for-wild-swimming-in-south-wales",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Lanes to the river",
+     "A circular walk by Penallt old church."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-river-wye-at-penallt.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Colin Smith",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Penallt_-_River_Wye_-_geograph.org.uk_-_7576443.jpg",
+    "taken": "2023-08-04"
+   }
+  },
+  {
+   "id": "swim-park-in-the-past",
+   "name": "Park in the Past",
+   "kind": "Lake",
+   "town": "Caergwrle, Flintshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 53.12479,
+   "lon": -3.04663,
+   "position": "osm:w702824062",
+   "url": "https://parkinthepast.org.uk/activities/open-water-swimming/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The operator offers open water swimming with a ticket."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Depth",
+     "35 acre lake",
+     "Swim only in the marked area."
+    ],
+    [
+     "Booking",
+     "Ticket needed",
+     "Under 18s need an adult. A tow float is required."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Deep, cold water",
+    "The operator warns that deep, cold water can cause injury.",
+    "https://parkinthepast.org.uk/activities/open-water-swimming/",
+    "Park in the Past"
+   ]
+  },
+  {
+   "id": "swim-parc-bryn-bach",
+   "name": "Parc Bryn Bach",
+   "kind": "Lake",
+   "town": "Tredegar, Blaenau Gwent",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.77939,
+   "lon": -3.2655594,
+   "position": "osm:w1030459767",
+   "url": "https://www.parcbrynbach.co.uk/open-water-swimming",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Booked sessions",
+     "The park runs open water sessions."
+    ],
+    [
+     "Lifeguards",
+     "Safety cover",
+     "The park says sessions have full safety cover."
+    ],
+    [
+     "When",
+     "Booked sessions",
+     "They start again in spring 2027."
+    ],
+    [
+     "Booking",
+     "Wetsuit and cap",
+     "Ages 11 and over."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-parc-bryn-bach.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Eirian Evans",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Parc_Bryn_Bach_lake_-_geograph.org.uk_-_7704691.jpg",
+    "taken": "2023-04-08"
+   }
+  },
+  {
+   "id": "swim-loch-leven",
+   "name": "Loch Leven",
+   "kind": "Loch",
+   "town": "Kinross, Perth and Kinross",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.19926,
+   "lon": -3.36886,
+   "position": "osm:r16291",
+   "url": "https://outaboutscotland.com/loch-leven-kinross/",
+   "also": [
+    "https://www.nature.scot/enjoying-outdoors/visit-our-nature-reserves/loch-leven-nnr/loch-leven-nnr-visiting-reserve"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not at Kirkgate Park at times",
+     "A visitor guide says not to swim from Kirkgate Park in the bird breeding season or during algae. Follow the notices."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Wildlife",
+     "National nature reserve",
+     "Many birds use the loch from September to March."
+    ],
+    [
+     "Boats",
+     "No motor or sail craft",
+     "NatureScot allows neither on the loch."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Blue-green algae",
+    "NatureScot says blooms on the surface in warm summer months can harm health. Follow the signs on site.",
+    "https://www.nature.scot/enjoying-outdoors/visit-our-nature-reserves/loch-leven-nnr/loch-leven-nnr-visiting-reserve",
+    "NatureScot"
+   ]
+  },
+  {
+   "id": "swim-loch-tay",
+   "name": "Loch Tay",
+   "kind": "Loch",
+   "town": "Kenmore, Perth and Kinross",
+   "country": "Scotland",
+   "postcode": "PH15 2HN",
+   "lat": 56.58707,
+   "lon": -4.00271,
+   "position": "page",
+   "url": "https://outdoorscot.co.uk/wild-swimming/loch-tay-kenmore",
+   "also": [
+    "https://www.visitscotland.com/blog/active-sport/wild-swimming-locations"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "2 monitored upstream",
+     "Scottish Water has published no 2025 spill counts for either. It monitors only some overflows, so there may be others."
+    ],
+    [
+     "Entry",
+     "Gravel beach at Kenmore",
+     "A guide gives the village car park, then the pier end. Swim west of the pier, away from boats."
+    ],
+    [
+     "Shared with",
+     "Boats",
+     "Busy near the boat hire in summer."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Blue-green algae",
+    "Perth and Kinross Council says blooms on lochs can make swimmers ill. Stay out of any scum, and keep children and pets away from it.",
+    "https://www.pkc.gov.uk/article/23232/Blue-green-algae",
+    "Perth and Kinross Council"
+   ]
+  },
+  {
+   "id": "swim-loch-beinn-a-mheadhoin",
+   "name": "Loch Beinn a' Mheadhoin",
+   "kind": "Loch",
+   "town": "Glen Affric, Highland",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 57.28382,
+   "lon": -4.91969,
+   "position": "osm:r1020560",
+   "url": "https://theculturetrip.com/articles/8-incredible-spots-for-wild-swimming-in-scotland",
+   "also": [
+    "https://list.co.uk/news/12181/7-of-the-best-scottish-lochs-for-wild-swimming",
+    "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Glen Affric loch",
+     "Next to Loch Affric, with a small dam at one end."
+    ],
+    [
+     "Walk",
+     "Forest car park",
+     "Forestry and Land Scotland has a site here."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "The water level changes",
+    "The forestry agency says the loch's level changes with how much water the power station needs.",
+    "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain",
+    "Forestry and Land Scotland"
+   ]
+  },
+  {
+   "id": "swim-milarrochy-bay",
+   "name": "Milarrochy Bay",
+   "kind": "Loch",
+   "town": "Loch Lomond, near Balmaha, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.09666,
+   "lon": -4.5559,
+   "position": "osm:w511403855",
+   "url": "https://www.lochlomond-trossachs.org/things-to-do/water-activities/swimming/",
+   "also": [
+    "https://www.cameronhouse.co.uk/blog/wild-swimming-spots-around-loch-lomond-and-the-trossachs-national-park/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "8 monitored upstream",
+     "They are on rivers that feed Loch Lomond. Four of them recorded 342 spills in 2025. The other four have no 2025 count. Source: Scottish Water."
+    ],
+    [
+     "Setting",
+     "East Loch Lomond",
+     "The national park calls it a popular site for swimming."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Boats and sudden swell",
+    "The national park says to avoid busy boating areas, and that a large swell can build quickly on Loch Lomond when the wind changes.",
+    "https://www.lochlomond-trossachs.org/things-to-do/water-activities/swimming/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
+  },
+  {
+   "id": "swim-loch-lubnaig",
+   "name": "Loch Lubnaig",
+   "kind": "Loch",
+   "town": "near Callander, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.28849,
+   "lon": -4.28901,
+   "position": "osm:w4717908",
+   "url": "https://www.lochlomond-trossachs.org/things-to-see/lochs-in-the-national-park/loch-lubnaig/",
+   "also": [
+    "https://tripscot.co.uk/lochs/loch-lubnaig",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "None found upstream",
+     "SwimSignal found no monitored overflow upstream. Farm run-off, wildlife and unmonitored sewage are not covered."
+    ],
+    [
+     "Entry",
+     "South end",
+     "A guide gives the south end shore, which is shallow and stony, as the main place to get in."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Steep drops near the shore",
+    "The national park's water safety page shows steep, sudden drops close to shore in this loch.",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
+  },
+  {
+   "id": "swim-loch-achray",
+   "name": "Loch Achray",
+   "kind": "Loch",
+   "town": "Trossachs, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.22814,
+   "lon": -4.40169,
+   "position": "osm:w4717723",
+   "url": "https://www.lochlomond-trossachs.org/things-to-see/lochs-in-the-national-park/three-lochs-forest-drive/",
+   "also": [
+    "https://www.cameronhouse.co.uk/blog/wild-swimming-spots-around-loch-lomond-and-the-trossachs-national-park/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "None found upstream",
+     "SwimSignal found no monitored overflow upstream. Farm run-off, wildlife and unmonitored sewage are not covered."
+    ],
+    [
+     "Setting",
+     "Popular with swimmers",
+     "The national park says swimmers and anglers use this loch a lot."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Sudden depth changes",
+    "The national park warns that its lochs can drop steeply, sometimes very close to the shore. This is general advice, not about this spot.",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
+  },
+  {
+   "id": "swim-upper-lake-glendalough",
+   "name": "Upper Lake, Glendalough",
+   "kind": "Lake",
+   "town": "Glendalough, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.0064,
+   "lon": -6.35,
+   "position": "approx",
+   "url": "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+   "also": [
+    "https://www.dochara.com/things-to-do/swimming-surfing/freshwater-swimming-in-ireland/",
+    "https://www.irishcentral.com/travel/best-of-ireland/best-places-wild-swimming-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Allowed",
+     "The national park says swimming is not forbidden but needs extreme caution."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Inflatables",
+     "Banned",
+     "The park bans inflatables on its lakes. A swimmer's pull buoy is allowed."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Steep drop-off by the beach",
+    "The park warns of a steep drop-off close to the beach, and that the water stays dangerously cold in summer. Keep children within their depth.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-upper-lake-glendalough.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Matthew Chadwick",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Glendalough_Upper_Lake_-_geograph.org.uk_-_5909462.jpg",
+    "taken": "2018-07-26"
+   }
+  },
+  {
+   "id": "swim-lough-bray-upper",
+   "name": "Lough Bray Upper",
+   "kind": "Lake",
+   "town": "Glencree, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.17746,
+   "lon": -6.30154,
+   "position": "osm:w4892153",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_bray/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Short",
+     "A short walk from the road. The guide says the water is dark and deep and the approach slippery."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-bray-upper.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Matthew Chadwick",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Bray_Upper_-_geograph.org.uk_-_5909373.jpg",
+    "taken": "2018-07-26"
+   }
+  },
+  {
+   "id": "swim-lough-ouler",
+   "name": "Lough Ouler",
+   "kind": "Lake",
+   "town": "Wicklow Mountains, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.05962,
+   "lon": -6.37379,
+   "position": "osm:w317658875",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_ouler",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Steep, about 50 minutes",
+     "Uphill from the Glenmacnass waterfall car park. One guide warns of submerged rocks."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-ouler.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Colm Linnane",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Ouler,_Wicklow_Mountains_-_geograph.org.uk_-_8121111.jpg",
+    "taken": "2025-03-16"
+   }
+  },
+  {
+   "id": "swim-lough-dan",
+   "name": "Lough Dan",
+   "kind": "Lake",
+   "town": "Roundwood, Co. Wicklow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 53.06949,
+   "lon": -6.27908,
+   "position": "osm:w4896046",
+   "url": "https://outsider.ie/ireland/wild-swimming-spots-wicklow/",
+   "also": [
+    "https://www.outdoorswimming.ie/leinster/wicklow/lough_dan/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Private estate",
+     "About 40 to 50 minutes across a private estate that is open to walkers. No dogs or fires."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Mountain lake",
+    "The national park says its mountain lakes stay dangerously cold in summer, and that wind, currents and hidden drop-offs can overwhelm strong swimmers. It has no approved swimming spots or lifeguards.",
+    "https://www.nationalparks.ie/wicklow/swimming-in-mountain-lakes-and-rivers/",
+    "Wicklow Mountains National Park"
+   ],
+   "photo": {
+    "file": "swim-lough-dan.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Laurel Lodged",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lough_Dan_looking_north_May_2015_01.JPG",
+    "taken": "2015-05-30"
+   }
+  },
+  {
+   "id": "swim-annagh-lough",
+   "name": "Annagh Lake",
+   "kind": "Lake",
+   "town": "Butlersbridge, Co. Cavan",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 54.0597,
+   "lon": -7.39237,
+   "position": "osm:r2894637",
+   "url": "https://www.outdoorswimming.ie/ulster/cavan/annagh_lake",
+   "also": [
+    "https://www.irishtimes.com/life-and-style/health-family/fitness/32-great-outdoor-swimming-spots-around-ireland-one-in-every-county-1.4543620"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not a designated area",
+     "A council officer said in June 2025 that County Cavan has no designated bathing areas."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Car park",
+     "A car park, picnic table and grass by the swimming area."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ]
+  },
+  {
+   "id": "swim-thomastown-weir-pool",
+   "name": "The Weir Pool, Thomastown",
+   "kind": "River",
+   "town": "Thomastown, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.52151,
+   "lon": -7.14175,
+   "position": "osm:w1205352711",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices and the weir",
+    "The council has issued bathing notices for this river before. Check for one, and stay away from the weir.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-advisory-update-graiguenamanagh-inistioge-and-thomastown.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-inistioge",
+   "name": "River Nore at Inistioge",
+   "kind": "River",
+   "town": "Inistioge, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.48837,
+   "lon": -7.06564,
+   "position": "osm:r14690218",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices",
+    "The council issues bathing notices for the river here. Check for one before you go.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-advisory-update-graiguenamanagh-inistioge-and-thomastown.html",
+    "Kilkenny County Council"
+   ],
+   "photo": {
+    "file": "swim-inistioge.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "GerryGunnigan",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:County_Kilkenny_-_Inistioge_Bridge_-_20160902145752.jpg",
+    "taken": "2016-09-02"
+   }
+  },
+  {
+   "id": "swim-kilkenny-weir",
+   "name": "The Weir, Bleach Road, Kilkenny",
+   "kind": "River",
+   "town": "Kilkenny City",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.66098,
+   "lon": -7.25496,
+   "position": "osm:w159245452",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices and the weir",
+    "The council has banned swimming here before after water tests. Check for a notice, and stay away from the weir.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-prohibition-update-the-weir-and-bishops-meadows.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-bishopsmeadows",
+   "name": "Bishopsmeadows, Kilkenny",
+   "kind": "River",
+   "town": "Kilkenny City",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.66445,
+   "lon": -7.25499,
+   "position": "osm:n13785162883",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://kclr96fm.com/we-may-find-out-today-if-ban-on-popular-kilkenny-city-swim-spot-will-be-lifted/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Water notices",
+    "The council has banned swimming here before after water tests. Check for a notice before you go.",
+    "https://kilkennycoco.ie/eng/news/council_news/bathing-prohibition-update-the-weir-and-bishops-meadows.html",
+    "Kilkenny County Council"
+   ]
+  },
+  {
+   "id": "swim-graiguenamanagh",
+   "name": "River Barrow at Graiguenamanagh",
+   "kind": "River",
+   "town": "Graiguenamanagh, Co. Kilkenny",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.53929,
+   "lon": -6.95396,
+   "position": "osm:n11669536869",
+   "url": "https://www.kilkennycoco.ie/eng/news/press_releases/lifeguard-services-are-being-provided-at-swimming-areas-across-the-county.html",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-kilkenny/",
+    "https://outsider.ie/ireland/101-of-the-best-wild-swimming-spots-in-ireland"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Kilkenny County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "The council has run summer cover. Check this year's dates."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ],
+   "photo": {
+    "file": "swim-graiguenamanagh.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Eirian Evans",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_down_the_River_Barrow_from_Graignamanach_Bridge_-_geograph.org.uk_-_6407040.jpg",
+    "taken": "2013-08-29"
+   }
+  },
+  {
+   "id": "swim-bagenalstown",
+   "name": "River Barrow at Bagenalstown",
+   "kind": "River",
+   "town": "Bagenalstown, Co. Carlow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.70342,
+   "lon": -6.9675,
+   "position": "osm:n3267865733",
+   "url": "https://carlow.ie/environment/water-safety/lifeguards",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-Carlow/"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Carlow County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "Weekends in June and daily in July and August, 2pm to 8pm, weather permitting."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ]
+  },
+  {
+   "id": "swim-clashganny",
+   "name": "River Barrow at Clashganny",
+   "kind": "River",
+   "town": "Near Borris, Co. Carlow",
+   "country": "Ireland",
+   "postcode": null,
+   "lat": 52.55774,
+   "lon": -6.92411,
+   "position": "osm:w92946681",
+   "url": "https://carlow.ie/environment/water-safety/lifeguards",
+   "also": [
+    "https://www.travelextra.ie/wild-swimming-in-irelands-county-Carlow/",
+    "https://www.irishtimes.com/life-and-style/health-family/fitness/32-great-outdoor-swimming-spots-around-ireland-one-in-every-county-1.4543620"
+   ],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Council bathing area",
+     "Carlow County Council lists it as a place it puts lifeguards on."
+    ],
+    [
+     "Lifeguards",
+     "In summer only",
+     "Weekends in June and daily in July and August, 2pm to 8pm, weather permitting."
+    ]
+   ],
+   "advice": [
+    "Cold water and lifeguards",
+    "Cold water can take your breath away, even if you swim well. The government's water safety advice is to swim at bathing areas where lifeguards are on duty. This is general advice, not about this place.",
+    "https://www.gov.ie/en/publication/a00ea-summer-water-safety",
+    "Government of Ireland"
+   ],
+   "care": [
+    "Boats, locks and weirs",
+    "Waterways Ireland, which manages this waterway, prohibits swimming in the boat channel. In 2018 it also said not to swim near bridges, locks, weirs or jetties. Stay inside the council's bathing area.",
+    "https://afloat.ie/safety/water-safety/item/39526-waterways-ireland-warns-over-dangers-of-swimming-in-navigations",
+    "Waterways Ireland, reported by Afloat"
+   ],
+   "photo": {
+    "file": "swim-clashganny.jpg",
+    "w": 960,
+    "h": 1440,
+    "credit": "Colin Park",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_River_Barrow_at_Clashganny_-_geograph.org.uk_-_6502592.jpg",
+    "taken": "2001-07-25"
+   }
+  }
+ ]
+}

@@ -157,6 +157,13 @@ const ECOLI_OFF = 'Out of season';
 // figure's; the figure, its band and the level are unchanged. No safety, colour or level from it.
 const RIVER_USUAL = { higher: 'That is higher than usual here.', lower: 'That is lower than usual here.', about: 'That is about usual here.' };
 const riverUsual = x => RIVER_USUAL[(x || {}).ecoli_usual] || '';
+// At a water rated poor, a figure in the low or moderate band must not read as good news (31 Dec 2026): its own samples
+// are often over 900, and some were on days the estimate was this low. No band word or colour beside it, no "lower"
+// or "about usual" ("higher than usual" stays, being no comfort), and this sentence instead. The figure, the level and
+// every cut-off are as they were.
+const ECOLI_POOR_SAID = 'Do not take a low figure here as good news. Samples at waters rated poor have been over 900 on days with estimates like this.';
+const poorLowEcoli = (s, x) => advisedAgainst(s) && ['low', 'moderate'].includes(ecoliLevel(s, x));
+const riverUsualAt = (s, x) => poorLowEcoli(s, x) && x.ecoli_usual !== 'higher' ? '' : riverUsual(x);
 // From October to April the build can put `ecoli_usual_winter` on today's day at a river spot (river_usual.py,
 // winter_direction), behind a switch that is off (DIPCAST_RIVER_WINTER_LINE; docs/RIVER-WINTER-LINE-2026-11.md). The
 // word comes from the river model without soil moisture, whose order was tested on winter samples it never saw
@@ -296,6 +303,20 @@ const nowUnknownWhy = s => !Math.min(overflows(s), (s.now || {}).monitored_upstr
 const nowFew = s => { const n = s.now || {}, total = overflows(s), mon = Math.min(total, n.monitored_upstream ?? total);
   if (!total || !mon || (n.discharging_upstream || 0) > 0) return '';
   return mon < total * NOW_WATCHED_SHARE ? 'count' : nowWatched(s) < NOW_WATCHED_SHARE ? 'weight' : ''; };
+// The overflows counted as discharging whose reading is not current (forecast.live_counts, old_spills): the feed has
+// stopped, so they were spilling at its last update and nothing says whether they still are. South West Water's feed
+// stopped on 30 December 2026 and the page went on saying "3 discharging now". The level still counts them.
+// null where there is none; `all` where no discharge here is a current reading.
+const oldSpills = now => { const n = now || {}, f = n.old_spills || [], dis = n.discharging_upstream || 0;
+  const k = Math.min(dis, f.reduce((a, x) => a + x.overflows, 0)); if (!k) return null;
+  const at = f.map(x => Date.parse(x.since)).filter(Number.isFinite);
+  const when = at.length ? new Date(Math.min(...at)).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
+  const who = f.map(x => x.company).join(' and ');
+  return { k, dis, all: k === dis, who, when,
+    stopped: `${who}'s live feed has ${when ? `not updated since ${when}` : 'given no time for its last update'}` }; };
+// What that leaves to say: "South West Water's live feed has not updated since 30 Dec, 00:28: 3 overflows were
+// spilling then, and whether they are now is not known".
+const oldSpillWords = o => `${o.stopped}: ${o.k === 1 ? '1 overflow upstream was spilling then, and whether it is' : `${o.k} overflows upstream were spilling then, and whether they are`} now is not known`;
 // The live status behind a spot, in counts, said wherever a level is shown (review of PR #463, 30 Oct 2026:
 // at the Wye at Symonds Yat, "Low risk from sewage spills" over five low days read as an observation, though
 // none of its 14 overflows reports live). The statuses are what the companies' feeds said at the last poll
@@ -322,6 +343,9 @@ const liveLine = (s, at = '') => { const c = liveCover(s); if (!c) return '';
   const k = Math.min(c.mon, (s.now || {}).discharging_upstream || 0), rest = c.total - c.mon;
   if (c.kind === 'none') return `${LIVE_NONE}: ${c.total === 1 ? 'the overflow upstream does not report live' : `none of the ${c.total} overflows upstream reports live`}`;
   const poll = `at the last poll${at ? ` (${at})` : ''}`;
+  const o = oldSpills(s.now);
+  if (o) { const fresh = o.dis - o.k, others = c.total - o.dis;
+    return `${oldSpillWords(o)}${fresh ? `; ${fresh} more spilling ${poll}` : ''}${rest ? `; ${rest} of the ${others + fresh} others ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen` : ''}`; }
   const said = c.total === 1 ? `${k ? 'spilling' : 'not spilling'} ${poll}` : `${k ? `${k} spilling` : 'none spilling'} ${poll}`;
   return `${liveHead(s)}: ${said}${rest ? `; ${rest} ${rest === 1 ? 'does' : 'do'} not report, so could be spilling unseen` : ''}`; };
 // The live status over a level on today's view, for the spot's answer (index.html, answerParts): `live`, the line at the top
@@ -346,18 +370,26 @@ function risk(s, x, isNow = false) {
   const lv = [sp, wq, rec, alg, smp].reduce(higher, null);
   if (lv === null) return { level: null, by: null };
   const by = rec && rank(rec) >= rank(lv) ? 'record' : lv === sp ? 'spill' : lv === wq ? 'water' : lv === smp ? 'sample' : 'algae';
-  return lift && by === 'spill' ? { level: lv, by, now: true } : { level: lv, by };
+  if (by !== 'spill' || !(lift || isNow)) return { level: lv, by };
+  const o = oldSpills(s.now);
+  return { level: lv, by, ...(lift ? { now: true } : {}), ...(o && o.all ? { old: true } : {}) };
 }
 // Right now, today and tomorrow: what the headline and the map colour go by, and the worst of them.
 const near = s => [[risk(s, s.now, true), 'right now'], [risk(s, s.days[0]), 'today'], [risk(s, s.days[1]), 'tomorrow']];
 const worstNear = s => near(s).reduce((a, b) => rank(b[0].level) > rank(a[0].level) ? b : a);
 const worst = s => worstNear(s)[0].level;
+// No level for today from the rain forecast, and nothing else that raises it: right now's spills and tomorrow being low do
+// not make today low. A raised level stands, as at least that. Without this a build whose rain data was missing for a
+// spot called it "Low risk on every day with a forecast", with no such day, and counted it as back to low risk.
+const todayUnseen = s => daily(s) && rank(worst(s)) <= 0 && !(s.days || []).slice(0, 1).some(hasData);
+// Whether today's or tomorrow's level could be higher than shown, for want of rain data: the alerts keep the level before it.
+const atLeast = s => daily(s) && (s.days || []).slice(0, 2).some(x => !hasData(x));
 const level = s => {
   if (s.error && String(s.error).startsWith('forecast failed')) return NO_FORECAST;
   if (!daily(s)) { const raised = standingLevel(s).level;
     if (s.error && !isolated(s)) return raised || NOT_COVERED;   // no water within reach: not covered
     return rank(raised) >= 1 ? raised : isolated(s) ? NO_RIVER : NO_OVERFLOWS; }
-  return worst(s) ?? NO_FORECAST;
+  return todayUnseen(s) ? NO_FORECAST : worst(s) ?? NO_FORECAST;
 };
 // A later day (2 to 4 days ahead) worse than now, today and tomorrow: [its risk, the day]; the worst
 // of them, the first where two are as bad.
@@ -368,7 +400,7 @@ const laterDay = s => { if (!daily(s)) return null; const w = rank(worst(s));
 const laterWords = s => { const x = laterDay(s); return x ? `${cap(x[0].level)} risk ${dayWord(x[1].date)}` : ''; };
 // What set a level, in a forecast's words: "high E. coli likely". "Very poor water quality" read as
 // the result of a test, which nothing here is. Today raised by right now's spills says so.
-const because = r => r.by === 'spill' ? (r.now ? 'sewage spills right now' : 'sewage spills')
+const because = r => r.by === 'spill' ? (r.old ? 'sewage spills at the last update' : r.now ? 'sewage spills right now' : 'sewage spills')
   : r.by === 'water' ? (r.level === 'moderate' ? 'E.\u00a0coli may be raised' : r.level === 'very high' ? 'high E.\u00a0coli likely' : 'raised E.\u00a0coli likely')
   : r.by === 'sample' ? 'a recent EA sample over 900 E.\u00a0coli'
   : r.by === 'algae' ? 'algae at the last check' : 'rated poor';
@@ -472,14 +504,31 @@ function ecoliNotes(s, check, x) {
 // estimate does count the other sources, as an average from the rain at the spot and the time of year,
 // so that day says so. iso is a picked day; without it, today. methods.html#limits has each limit and
 // what a swimmer can do instead.
+// Private sewage (septic tanks and small treatment plants) has no record of when it flows, so it is in no level
+// (31 December 2026, after a reader's point about Grasmere and Windermere). Every spot's list of what is not counted
+// names it; where a public source says it matters at that lake, one more line says so. Keyed on the lake the forecast
+// places the spot in (location.watercourse). The figures and links are in methods.html#private-sewage; check both
+// together. The Environment Agency's figures are of phosphorus, never to be read as bacteria.
+// The lakes where the Environment Agency's Catchment Data Explorer lists private sewage treatment as a confirmed
+// reason the water body is not in good status (data/raw/rnags.json, read 1 Dec 2026). About plants, algae and oxygen.
+const PRIVATE_LISTED = ['Ullswater', 'Derwent Water', 'Loweswater'];
+const PRIVATE_BASIN = { 'Windermere (N Basin)': ['north', '10 to 13%', '5 to 9%'], 'Windermere (S Basin)': ['south', '10 to 14%', '6 to 10%'] };
+function privateSewageHere(s) {
+  const lake = (s.location || {}).watercourse, b = PRIVATE_BASIN[lake];
+  if (b) return `Private sewage reaches Windermere. The Environment Agency estimated in 2023 where the ${b[0]} basin's phosphorus came from. Private treatment works gave ${b[1]} and septic tanks ${b[2]}. Phosphorus is a nutrient, not bacteria.`;
+  if (lake === 'Grasmere') return 'Many properties around Grasmere are not on mains sewers. In 2025 the South Cumbria Rivers Trust chose it for work on private sewage.';
+  if (PRIVATE_LISTED.includes(lake)) return `The Environment Agency lists private sewage as a reason ${lake} is not in good condition. That is about the lake's ecology, not a measure of bacteria.`;
+  return '';
+}
 function levelScope(s, iso = null) {
   if (!daily(s)) return '';
   const x = (s.days || []).slice(0, 5).find(d => d.date === (iso || today()));
   const out = ['This forecast counts sewage from the monitored storm overflows upstream, and the rain that makes them spill.',
     // Treated sewage from sewage works, let out every day, is a source of its own (11 Oct 2026: it was missing here).
-    ecoliLevel(s, x) ? 'It counts treated sewage from sewage works, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.'
-      : 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers.'];
+    ecoliLevel(s, x) ? 'It counts treated sewage from sewage works, private sewage, runoff, wildlife and other bathers only as an average. That average comes from the rain here and the time of year.'
+      : 'It does not count treated sewage from sewage works, runoff from farmland and roads, wildlife or other bathers. Nor does it count private sewage, from septic tanks and small treatment plants.'];
   if ((s.location || {}).mode === 'lake') out.push('In a lake, the wind decides where river water goes. The forecast does not use wind.');
+  if (privateSewageHere(s)) out.push(privateSewageHere(s));
   return out.join(' ');
 }
 // A spot whose forecast could not be made (s.error): failed in this update, an isolated lake, or out of the model's reach.
@@ -494,6 +543,7 @@ const coverage = s => COVER[String(s.error).startsWith('forecast failed') ? NO_F
 // high Tuesday would otherwise leave nothing above the five days to say so.
 function headParts(s) {
   const l = level(s);
+  if (l === NO_FORECAST && daily(s)) return ['No forecast for today', '', laterWords(s)];   // a worse later day is still named
   if (COVER[l]) return [COVER[l], '', ''];
   if (!daily(s)) { const by = standingLevel(s).by;
     return [`${cap(l)} risk`, by === 'algae' ? 'algae at the last check' : by === 'sample' ? because({ by })
@@ -590,6 +640,8 @@ function tileLine(s, kind, iso = null) {
     : lifted ? `${recent ? 'Recent spills' : 'Spills right now'} raise today's level to ${L} risk.`
     : when !== 'right now' ? `${day} sewage spill risk raises the level to ${L} risk.`
     : recent ? `Recent spills raise the level to ${L} risk right now.` : `Spills right now raise the level to ${L} risk.`;
+  // The E. coli tile at a water rated poor with a low figure names only what raises the level (ECOLI_POOR_SAID).
+  if (kind === 'water' && x && poorLowEcoli(s, x)) return raiser;
   // A spills tile under a level set by spills on another day: the raiser says it all.
   return (kind === 'spill' && by === 'spill' ? '' : `On its own: ${t} risk. `) + raiser;
 }
@@ -606,8 +658,19 @@ function tileLine(s, kind, iso = null) {
 function clearWords(s, nowMs = Date.now()) {
   const n = (s && s.now) || {};
   if (!n.clears_at || rank(nowSpill(s)) < 1 || !(Date.parse(n.clears_at) > nowMs)) return '';
-  const one = (n.discharging_upstream || 0) + (n.recent_upstream || 0) <= 1;
+  const one = (n.discharging_upstream || 0) + (n.recent_upstream || 0) + (n.lost_upstream || 0) <= 1;
   return `It is not known when the water from the spill${one ? '' : 's'} upstream will have passed here.`;
+}
+// The spills right now's level counts that were given a start and no end (transport.lost_spill), most often because the
+// monitor went offline while discharging. Counted from when each was last known to be running, as any other spill, so
+// they are said apart from the spills that ended. Empty where there is none.
+// noEndWords: the same said of one overflow (`no_end_since`, forecast.lost_since), after its status; `when` words the time.
+const noEndWords = (c, when) => { const began = !c.no_end_since || c.status === 1 || (c.status === -3 && c.last_status === 1) ? '' : when(c.no_end_since);
+  return !began ? '' : c.status === -1 ? `. It went offline during a spill that began ${began}` : `. No end was given for the spill that began ${began}`; };
+function lostWords(s) {
+  const n = ((s && s.now) || {}).lost_upstream || 0;
+  return !n ? '' : n === 1 ? '1 spill upstream has no reported end, so it may have run on unseen. It still counts here.'
+    : `${n} spills upstream have no reported end, so they may have run on unseen. They still count here.`;
 }
 // ------------------------------------------------------------------------------ how old the rain is
 // forecast.py's assumptions.rain_issued_at and rain_age_h: when the oldest rain forecast behind the spot
@@ -674,10 +737,10 @@ function backToLow(s, nowMs = Date.now()) {
 // headline's level may be tomorrow's while today is low; the others hold whichever day it is.
 const ACTION = {
   low: 'Usual care: cover cuts, try not to swallow water and wash your hands before eating.',
-  moderate: 'Take more care: young children, older people and anyone with a weakened immune system may want a lower day or spot.',
-  high: 'Better to choose a lower day or spot. If you do swim, try not to swallow any water.',
+  moderate: 'Take more care: young children, older people and anyone with a weakened immune system may want a lower-risk day or spot.',
+  high: 'Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.',
 };
-const veryHighAction = when => `Avoid swimming here${when ? ' ' + when : ''}: choose a lower day or spot.`;
+const veryHighAction = when => `Avoid swimming here${when ? ' ' + when : ''}: choose a lower-risk day or spot.`;
 // A water rated poor: advice against bathing in season, and still rated poor out of it.
 const POOR_ACTION = 'Choose a spot with a better rating if you can.';
 // Algae set the level: the bacteria advice would miss the point.
@@ -986,10 +1049,10 @@ function shoreSaid(w, shore, short = false) {
 }
 
 if (typeof module === 'object' && module.exports) {
-  module.exports = { nameCase, plainName, overflowNames, ORDER, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, RAIN_OLD_H, rainAgeLine, backToLow,
+  module.exports = { nameCase, plainName, overflowNames, ORDER, atLeast, NOT_COVERED, NO_FORECAST, NO_OVERFLOWS, NO_RIVER, OTHER_RISKS, privateSewageHere, SPILL_CUTS, ECOLI_CUTS, spillLevel, shownRisk, tooFar, allUpstream, tooFarSaid, WEIGHT_SAID, setToday, today, dayWord, readerDay, fromDay, rank, risk, nowUnknown, nowUnknownWhy, nowFew, nowWatched, NOW_WATCHED_SHARE, oldSpills, oldSpillWords, LIVE_NONE, liveCover, liveHead, liveLine, liveParts, MODELLED_FROM, level, dayLevel, headParts, headline, levelScope, nowBecause, dayBecause, dayHeadline, tileLine, weekNext, laterWords, coverage, COVER, FOUND_NONE, ISOLATED_WHY, plainLevel, inBathingSeason, poorReason, poorAdvice, daily, ecoliBand, ecoliLevel, ecoliUntested, bestDay, weekendWords, yoursLevelled, lowAnswerDay, lowAnswerWords, mostWords, clearWords, lostWords, noEndWords, RAIN_OLD_H, rainAgeLine, backToLow,
     ACTION, POOR_ACTION, ALGAE_ACTION, PLAIN_ACTION, actionFor, levelAction, dayAction, HEAD_SCOPE, spillSet, worstNear,
     SAMPLE_LINE, SAMPLE_DAYS, sampleLevel, standingLevel, eaUnchecked, EA_UNCHECKED, walesShare, walesWords, trialWords, ecoliNotes,
-    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
+    ECOLI_OFF, ECOLI_EXPERIMENTAL, ECOLI_FOLD, ECOLI_OFF_SAID, RIVER_USUAL, riverUsual, ECOLI_POOR_SAID, poorLowEcoli, riverUsualAt, RIVER_USUAL_WINTER, RIVER_USUAL_WINTER_SAID, RIVER_USUAL_WINTER_AHEAD, RIVER_USUAL_WINTER_AHEAD_SAID, riverUsualWinter, riverUsualWinterSaid, ecoliOffSaid, RAIN_USUAL, RAIN_USUAL_SAID, rainUsual, LAKE_ORDER, LAKE_ORDER_SAID, LAKE_ORDER_UP_SAID, lakeOrder, afterRainLine, lakeRange, LAKE_RANGE_BASIS, LAKE_RANGE_OFF, LAKE_RANGE_WITHHELD, lakeRangeRow,
     companyName, atSpot, overflowWhere, travelSaid, SPILL_LONG_H, spillStart, longSpill, LONG_SPILL, isolated,
     thunderSaid, UV_BANDS, uvSaid, SHORE_FROM, SHORE_WIND_KMH, SHORE_LEE_M, shoreSaid };
 }

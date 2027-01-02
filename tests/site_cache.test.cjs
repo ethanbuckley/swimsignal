@@ -192,3 +192,24 @@ test('the preview is not among the files every visitor stores at install', () =>
   const sw = readFileSync(join(__dirname, '../src/dipcast/site/sw.js'), 'utf8');
   assert.doesNotMatch(sw.split('const SHELL')[1].split('];')[0], /preview\//);
 });
+
+test('with no connection, a page the home page cannot draw says it is not saved; a spot\'s page still gets the home page', async () => {
+  const offline = async () => { throw new TypeError('offline'); };
+  const { context } = worker(offline, { [SCOPE]: new Response('<head></head><p>home</p>') });
+  const nav = path => context.networkFirst({ url: SCOPE + path, mode: 'navigate', method: 'GET' });
+  for (const path of ['', '?view=map', 'saved/', 'plan/', 'spot/wharfe-burnsall/?day=2026-12-31']) {
+    assert.match(await (await nav(path)).text(), /<p>home<\/p>/, path || 'home');
+  }
+  for (const path of ['beaches/', 'discover/', 'about.html', 'water/swim-bude-sea-pool/', 'river/river-foss/']) {
+    const res = await nav(path), body = await res.text();
+    assert.equal(res.status, 503, path);
+    assert.match(body, /This page is not saved on this device/, path);
+    assert.doesNotMatch(body, /<p>home<\/p>/, path);
+  }
+});
+
+test('a page of its own that is stored still opens from the store with no connection', async () => {
+  const { context } = worker(async () => { throw new TypeError('offline'); }, { [SCOPE + 'about.html']: new Response('<p>about</p>') });
+  const res = await context.networkFirst({ url: SCOPE + 'about.html', mode: 'navigate', method: 'GET' });
+  assert.match(await res.text(), /<p>about<\/p>/);
+});

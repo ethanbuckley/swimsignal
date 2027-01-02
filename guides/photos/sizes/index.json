@@ -1,4 +1,48 @@
 {
+"commons-dovedale-stepping-stones.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+851
+],
+"sm": [
+200,
+133
+]
+},
+"commons-henleaze-lake.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+673
+],
+"sm": [
+200,
+105
+]
+},
+"commons-rutland-water-april-2014.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+960
+],
+"sm": [
+200,
+150
+]
+},
+"commons-windermere-mmb77.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+786
+],
+"sm": [
+200,
+123
+]
+},
 "cromwheel-upstream-2021.jpg": {
 "sm": [
 200,
@@ -23,10 +67,27 @@
 150
 ]
 },
+"geograph-1413834.jpg": {
+"sm": [
+200,
+150
+]
+},
 "geograph-1529447.jpg": {
 "sm": [
 200,
 143
+]
+},
+"geograph-1841422.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+960
+],
+"sm": [
+200,
+150
 ]
 },
 "geograph-1964288.jpg": {
@@ -148,6 +209,17 @@
 "sm": [
 200,
 134
+]
+},
+"geograph-2947362.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+960
+],
+"sm": [
+200,
+150
 ]
 },
 "geograph-344377.jpg": {
@@ -378,6 +450,17 @@
 150
 ]
 },
+"geograph-4959311.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+853
+],
+"sm": [
+200,
+133
+]
+},
 "geograph-5003778.jpg": {
 "from": "Wikimedia Commons",
 "lg": [
@@ -423,17 +506,6 @@
 300
 ]
 },
-"geograph-5213419.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-768
-],
-"sm": [
-200,
-150
-]
-},
 "geograph-5413007.jpg": {
 "from": "Geograph",
 "lg": [
@@ -473,10 +545,15 @@
 112
 ]
 },
-"geograph-5571186.jpg": {
+"geograph-5676710.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+720
+],
 "sm": [
 200,
-133
+112
 ]
 },
 "geograph-5771861.jpg": {
@@ -517,6 +594,17 @@
 "sm": [
 200,
 113
+]
+},
+"geograph-6032408.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+853
+],
+"sm": [
+200,
+133
 ]
 },
 "geograph-6036497.jpg": {
@@ -615,15 +703,15 @@
 129
 ]
 },
-"geograph-6715303.jpg": {
-"from": "Geograph",
+"geograph-6675349.jpg": {
+"from": "Wikimedia Commons",
 "lg": [
-1024,
-852
+1280,
+828
 ],
 "sm": [
 200,
-166
+129
 ]
 },
 "geograph-6768283.jpg": {
@@ -699,6 +787,12 @@
 150
 ]
 },
+"geograph-7084957.jpg": {
+"sm": [
+200,
+133
+]
+},
 "geograph-7139473.jpg": {
 "from": "Wikimedia Commons",
 "lg": [
@@ -769,6 +863,17 @@
 "sm": [
 200,
 150
+]
+},
+"geograph-7453404.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+1280,
+832
+],
+"sm": [
+200,
+130
 ]
 },
 "geograph-7454873.jpg": {
@@ -904,6 +1009,17 @@
 150
 ]
 },
+"geograph-7854104.jpg": {
+"from": "Wikimedia Commons",
+"lg": [
+960,
+640
+],
+"sm": [
+200,
+133
+]
+},
 "geograph-7870771.jpg": {
 "from": "Geograph",
 "lg": [
@@ -956,17 +1072,6 @@
 150
 ]
 },
-"geograph-8000810.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-730
-],
-"sm": [
-200,
-143
-]
-},
 "geograph-8024836.jpg": {
 "from": "Geograph",
 "lg": [
@@ -1001,17 +1106,6 @@
 ]
 },
 "geograph-8120688.jpg": {
-"from": "Geograph",
-"lg": [
-1024,
-768
-],
-"sm": [
-200,
-150
-]
-},
-"geograph-8166277.jpg": {
 "from": "Geograph",
 "lg": [
 1024,

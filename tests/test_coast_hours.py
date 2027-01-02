@@ -112,8 +112,8 @@ def test_the_page_names_which_forecast_is_missing_and_keeps_the_section_out_of_t
     html = beach.page()
     assert html.count('id="by-the-hour"') == 1 and html.index('id="by-the-hour"') < html.index('class="wt-grid"')
     said = words(html[html.index("<main"):html.index("</main>")])
-    assert "SwimSignal makes no pollution forecast here." in said and "makes no forecast for this water" not in said
-    assert "Check the Environment Agency's bathing water profile and the signs before you swim." in said
+    assert "No pollution forecast here." in said and "makes no forecast for this water" not in said
+    assert "Check the Environment Agency's bathing water profile and the signs." in said
     assert html.count('class="official"') == 1   # the official page, linked once at the top
     assert c.DOI in html[html.index(">Sources</h2>"):] and "Crown copyright" in said and "https://open-meteo.com/" in html
     assert c.STYLE in html and c.SCRIPT in html and water_tiles.SCRIPT in html
@@ -354,3 +354,12 @@ def test_the_wind_is_at_the_sea_and_the_air_at_the_beach(monkeypatch):
     assert asked["r"][3] == asked["a"][3] + 1 and "g_u" not in asked   # rain is the hour after
     v = d["waters"]["x"]
     assert d["coarse_from"] == 60 and v["w"][0] == v["w"][100] == 11 and v["a"][100] == 5.0 and v["u"][59] == 5.0 and v["u"][60] is None
+
+
+def test_the_weather_by_the_hour_follows_the_water_quality(monkeypatch):
+    # It was below the wildlife, the last thing before the visitors' notes (docs/DESIGN.md, 29 December 2026).
+    shown(monkeypatch)
+    monkeypatch.setattr(c, "weather", lambda water: c.WEATHER.format(water=water))
+    html = beach.page()
+    at = [html.index(x) for x in ('id="quality"', 'id="weather"', 'id="in-the-water"', 'id="today-slot"', ">Sources</h2>", 'class="wt-credits"')]
+    assert at == sorted(at) and html.count('id="weather"') == 1

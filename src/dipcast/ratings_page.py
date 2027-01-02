@@ -142,8 +142,8 @@ def body(all_rows: list[dict], by_year: dict | None = None) -> str:
            f"year, from its samples of up to four seasons. {len(all_rows)} waters in England and Wales have a {year} "
            f"rating. {len(poor)} are rated Poor, {len(down)} were rated lower than in {year - 1} and {len(up)} higher.</p>",
            "<p>A rating describes past seasons. It is not a forecast and not a test of today's water. Where a water "
-           "is rated Poor, advice against bathing applies from 15 May to 30 September while it stays Poor, and should "
-           "be shown on signs at the water. Each name below opens that "
+           "is rated Poor, advice against bathing applies while it stays Poor, from 15 May to 30 September in England "
+           "and from 1 May to 30 September in Wales, and should be shown on signs at the water. Each name below opens that "
            "water's page, with its samples and the official body's own page.</p>",
            # Exhibit 10 holds every beach's samples split by rain (docs/DESIGN.md, 11 December 2026).
            '<p>For a beach, how often its past samples were over 500 E. coli after rain, and after dry days: '

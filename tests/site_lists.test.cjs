@@ -122,6 +122,7 @@ test('a pasted link opens a list only when it is a link to a list on this site',
   assert.deepEqual(S.pastedList(`  \n${live}\t `, here), S.pastedList(live, here));   // spaces and a line break around it, as a paste brings
   assert.deepEqual(S.pastedList('https://www.swimsignal.co.uk/saved/#spots=a,b', 'https://swimsignal.co.uk'), {hash: '#spots=a,b'});   // a link from before lists
   assert.deepEqual(S.pastedList('http://localhost:8812/saved/index.html#list=W&spots=a', here), {hash: '#list=W&spots=a'});   // the page's own host
+  assert.deepEqual(S.pastedList('https://swimsignal.co.uk/?view=saved#list=W&spots=a', here), {hash: '#list=W&spots=a'});   // as Share this list copies it
   assert.deepEqual(S.pastedList('https://swimsignal.co.uk/saved#list=W&spots=a', here), {hash: '#list=W&spots=a'});   // typed without the last slash
   assert.deepEqual(S.pastedList('https://example.org/swimsignal/saved/#list=W&spots=a', 'https://example.org/swimsignal/'), {hash: '#list=W&spots=a'});   // under a folder
   assert.deepEqual(S.pastedList('https://swimsignal.co.uk/saved/' + S.shareHash('Plan', ['a'], '2026-10-27'), here), {hash: '#list=Plan&day=2026-10-27&spots=a'});

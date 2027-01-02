@@ -29,6 +29,11 @@ test('a day matches only when everything asked for is known and met', () => {
   const { P, R, data, spot } = page(), s = spot(HENLEY), p = { days: [6, 0], max: 'low', water: 0, air: 0, wind: 0 }, at = (o, x = s) => R.suits(P, x, SAT, { ...p, ...o }, data, NOW);
   assert.equal(at({}).state, 'match');
   assert.deepEqual(plain(at({ wind: 15, air: 15 })), { state: 'no', why: ['air under 15 °C'] });
+  // The most risk they would look at is met by that level and the ones under it, and by nothing over it.
+  const LV = ['low', 'moderate', 'high', 'very high'], RISK = [0.05, 0.3, 0.5, 0.9];
+  LV.forEach((label, i) => { const x = { ...s, days: s.days.map(d => (d.date === SAT ? { ...d, label, risk: RISK[i] } : d)) };
+    assert.equal(at({}, x).state, i ? 'no' : 'match', `low only: ${label}`);
+    assert.equal(at({ max: 'moderate' }, x).state, i > 1 ? 'no' : 'match', `moderate at most: ${label}`); });
   assert.deepEqual(plain(at({ water: 8 })), { state: 'unknown', why: ['water temperature'] });
   assert.equal(at({}, { ...s, weather: null }).state, 'match');
   assert.deepEqual(plain(at({ air: 5, wind: 40 }, { ...s, weather: null }).why), ['air temperature', 'wind forecast']);
@@ -229,4 +234,137 @@ test('ten places: six rows and a way to the rest; another day picked is named an
 test('a notification button says which place and day it is for', () => {
   const { R } = page(); assert.match(R.notifyHtml('off', false, SAT, {}, HENLEY), new RegExp(`data-id="${HENLEY}" data-day="${SAT}"`));
   assert.match(R.notifyHtml('on', true, SAT, {}, HENLEY), new RegExp(`notify-stop" data-id="${HENLEY}" data-day="${SAT}"`));
+});
+
+test('away five days or more: the level of the day looked is beside today\'s, never "nothing has changed"', () => {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const day = n => new Date(Date.parse(cur.day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const look = (back, level) => ({ ...cur, day: day(-back), at: NOW - back * 864e5, forecast: new Date(Date.parse(cur.forecast) - back * 864e5).toISOString(), days: cur.days.map((d, i) => ({ date: day(i - back), level })), wx: [] });
+  const now = level => ({ ...cur, days: cur.days.map(d => ({ ...d, level })) }), said = (back, a, b) => plain(R.sinceFor(P, { cur: look(back, a), prev: null }, now(b), NOW, [], []));
+  for (const back of [5, 10]) {
+    assert.deepEqual(said(back, 'low', 'very high').items, ['Today: very high risk. It was low risk on the day you looked.']);
+    assert.equal(said(back, 'low', 'very high').top, 1);
+    assert.equal(said(back, 'high', 'low').top, 2);
+    assert.deepEqual(said(back, 'low', 'low').items, []);
+  }
+  assert.deepEqual(said(4, 'low', 'high').items, ['Today: forecast up from low to high risk.']);   // four days away, today was still in the forecast looked at
+});
+
+test('a spill that began and ended between two looks is said, and a hole in the record stops "nothing has changed"', () => {
+  const { R } = page(), m = t => Math.floor(t / 6e4), h = 36e5, since = NOW - 72 * h;
+  const file = (spills, holes = [], from = NOW - 336 * h) => ({ from: m(from), to: m(NOW), spills, places: { [HENLEY]: { o: spills.map((x, i) => i), h: holes.map(([a, b]) => [m(a), m(b)]) } } });
+  const said = f => plain(R.between(f, HENLEY, since, NOW));
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 28 * h), 1]]])).line, /^Overflows upstream that spilled and stopped in between: 1, the last /);
+  assert.equal(said(file([[[m(NOW - 80 * h), m(NOW - 70 * h), 1]]])).line, '');                                   // began before the look
+  assert.equal(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 59, 1]]])).line, '');                              // under an hour
+  assert.match(said(file([[[m(NOW - 30 * h), m(NOW - 30 * h) + 30, 1], [m(NOW - 20 * h), m(NOW - 20 * h) + 30, 0]]])).line, /: 1\.$/);   // two pieces; the last end not exact
+  assert.equal(said(file([], [[NOW - 40 * h, NOW - 20 * h]])).gap, true);
+  assert.equal(said(file([], [[NOW - 100 * h, NOW - 90 * h]])).gap, false);
+  assert.equal(said(file([], [], NOW - 48 * h)).gap, true);                                                        // the record starts after the look
+  assert.deepEqual(said(null), { line: '', gap: false });
+});
+
+// A note of HENLEY now, or of a look `hours` ago, with fields changed.
+function looks() {
+  const { P, R, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const day = n => new Date(Date.parse(cur.day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const note = (hours, over = {}) => (hours ? { ...cur, at: NOW - hours * 36e5, forecast: new Date(Date.parse(cur.forecast) - hours * 36e5).toISOString(), discharging: null, river: null, water: null, wx: [], ...over }
+    : { ...cur, discharging: null, river: null, water: null, wx: [], ...over });
+  return { R, PV: P, note, day };
+}
+
+test('a spill that started after the look and is still reported is said, and one from before it is not', () => {
+  const { R, PV, note } = looks(), m = t => Math.floor(t / 6e4), h = 36e5, since = NOW - 14 * h;
+  const file = starts => ({ from: m(NOW - 336 * h), to: m(NOW), spills: [], places: { [HENLEY]: { o: [], h: [], s: starts.map(m) } } });
+  const items = f => { const was = note(14), cur = note(0); return plain(R.changesOf(PV, was, cur, NOW, [], [], f)).items; };
+  assert.ok(items(file([NOW - 20 * h])).every(t => !/started spilling/.test(t)));
+  assert.match(items(file([NOW - 6 * h, since - h]))[0], /^1 overflow upstream started spilling (today|yesterday) at \d\d:\d\d and is still reported spilling\.$/);
+  assert.match(items(file([NOW - 6 * h, NOW - 5 * h]))[0], /^2 overflows upstream have started .* the first (today|yesterday) at /);
+});
+
+test('rain at the gauge is said only where it is well off the forecast the look showed', () => {
+  const { R, PV, note, day } = looks(), yesterday = day(-1);
+  const said = (forecast, measured, over = {}) => {
+    const was = note(20, { wx: [{ date: yesterday, mm: forecast }] }), cur = note(0);
+    const file = { from: 0, to: 0, spills: [], places: { [HENLEY]: { o: [], h: [], g: { n: 'Grimwith', away: '2 miles north-east', d: { [yesterday]: measured }, part: '', ...over } } } };
+    return plain(R.changesOf(PV, was, cur, NOW, [], [], file)).items.filter(t => /rain than forecast/.test(t))[0] || '';
+  };
+  assert.match(said(7, 18), /^More rain than forecast: the gauge at Grimwith, 2 miles north-east, measured 18\u00a0mm yesterday\. The forecast you saw had 7\u00a0mm\.$/);
+  assert.equal(said(7, 11), '');                                  // under 5 mm more
+  assert.equal(said(30, 40), '');                                 // not half as much again
+  assert.match(said(20, 2), /^Less rain than forecast/);
+  assert.equal(said(20, 2, { part: yesterday }), '');             // a part day cannot be less
+  assert.match(said(7, 18, { part: yesterday }), /measured already 18|measured already/);
+  assert.equal(said(undefined, 18), '');                          // an old note with no forecast kept
+});
+
+test('a river change is said against the gauge’s usual range', () => {
+  const { R, PV, note } = looks();
+  const river = (m, over = {}) => ({ river: { m, station: 'Addingham', at: '', low: 0.2, high: 1.2, ...over } });
+  const said = (a, b) => plain(R.changesOf(PV, note(14, a), note(0, b), NOW)).items.filter(t => /^River /.test(t))[0] || '';
+  assert.equal(said(river(0.5), river(0.6)), '');                                        // 10 cm of a 1 m range
+  assert.equal(said(river(0.5), river(0.74)), 'River up 24\u00a0cm at Addingham.');
+  assert.match(said(river(1.15), river(1.25)), /^River up 10\u00a0cm at Addingham, now above its usual range\.$/);
+  assert.match(said(river(1.3), river(1.0)), /^River down 30\u00a0cm at Addingham, no longer above/);
+});
+
+test('weekend hours on Home: only with limits set, and none under a high risk or a warning', () => {
+  const run = (limits, label, extra = {}) => {
+    const { ctx, R, P, data, spot } = page();
+    ctx.localStorage = { getItem: k => (k === 'swimchoose.limits' ? limits : null), setItem() {}, removeItem() {} };
+    vm.runInContext(src('preview/swimwindow.js'), ctx);
+    const sat = P.dates(data).find(d => new Date(d + 'T12:00:00Z').getUTCDay() === 6), from = Date.parse(`${sat}T09:00:00Z`) / 36e5;
+    ctx.PVReturn.init({ P, data: () => data, now: () => NOW, spot, saved: () => [], add: () => true, note() {}, link: () => '#', route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+    const s = { ...spot(HENLEY), official: undefined, flood_alerts: [], danger_note: [], classification: null, days: spot(HENLEY).days.map(d => ({ ...d, label, risk: { low: 0.05, 'very high': 0.9 }[label] })), ...extra };
+    const row = [from, [10, 10, 10], [15, 15, 15], [0, 0, 0], [null, null, null]];
+    return R.dayHours(ctx.PVWindow, s, sat, row, JSON.parse(limits), NOW);
+  };
+  const L = '{"wind":12,"dry":true}';
+  assert.equal(run(L, 'low'), '9am to 12pm');
+  assert.equal(run('{"wind":3}', 'low'), 'no hours fit');
+  assert.equal(run(L, 'very high'), 'no hours, very high sewage risk forecast');
+  assert.equal(run(L, 'low', { flood_alerts: [{}] }), 'no hours, a flood alert is in force');
+});
+
+test('an estimated water temperature is said only where it moved 2 degrees; a reading, 1', () => {
+  const { R, PV, note } = looks(), read = c => ({ c, at: NOW, where: 'nearby' });
+  const said = (a, b) => plain(R.changesOf(PV, note(14, a), note(0, b), NOW)).items.filter(t => /^Water temperature/.test(t)).length;
+  assert.equal(said({ water: 9 }, { water: 8 }), 0);
+  assert.equal(said({ water: 10 }, { water: 8 }), 1);
+  assert.equal(said({ water: 9, measured: read(9) }, { water: 8, measured: read(8) }), 1);
+});
+
+test('a press under "Since you looked" counts once the first day, then once on a later day, by name alone', () => {
+  const { ctx, P, data } = page(), kept = {}, sent = [], clicks = [];
+  ctx.localStorage = { getItem: k => kept[k] ?? null, setItem(k, v) { kept[k] = v; }, removeItem() {} };
+  let now = NOW;
+  vm.runInNewContext(`${src('preview/returning.js').match(/const USED = [\s\S]*?\n}/)[0]}\nthis.used = changesUsed;`, Object.assign(clicks, { localStorage: ctx.localStorage, today: () => new Date(now).toISOString().slice(0, 10), count: e => sent.push(e) }));
+  clicks.used(); clicks.used(); now += 864e5; clicks.used(); clicks.used();
+  assert.deepEqual(sent, ['changes', 'changesback']);
+});
+
+test('with a change at a saved place Home says it over the places, once, one line a place', () => {
+  const { ctx, P, data, spot } = page(), cur = plain(P.briefNote(spot(HENLEY), data, NOW));
+  const was = { ...cur, day: '2026-10-01', at: NOW - 30 * 864e5, forecast: '2026-10-01T06:00:00Z', official: 'EA advice against bathing', days: [], wx: [] };
+  ctx.localStorage = { getItem: k => (k === 'dipcast.morning' ? JSON.stringify({ [HENLEY]: { prev: null, cur: was } }) : null), setItem() {}, removeItem() {} };
+  const V = ctx.PVReturn;
+  V.init({ P, data: () => data, now: () => NOW, spot, saved: () => [HENLEY], add: () => true, note() {}, link: () => '#', route: () => ({}), draw() {}, count() {}, alertsChanged() {} });
+  assert.match(V.changedTop(), /ret-changed/);
+  assert.doesNotMatch(V.homeSlot(), /ret-changed/);
+  assert.doesNotMatch(V.hello(cur.day).html, /Something has changed/);
+});
+
+test('each kind of change line is cut to a short headline with a dated day; an unknown one is shown whole', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext('var noon = iso => new Date(iso + "T12:00:00"), localDay = ms => new Date(ms).toISOString().slice(0, 10), dayName = iso => noon(iso).toLocaleDateString("en-GB", { weekday: "long" });', ctx);
+  vm.runInContext(`{ ${src('preview/returning.js').match(/const dated = [\s\S]*?\nfunction shortly[\s\S]*?\n}/)[0]}; this.short = shortly; }`, ctx);
+  const r = { day: '2026-12-26', today: '2027-01-01' }, say = t => plain(ctx.short(t, r));
+  assert.deepEqual(say('Today: very high risk. It was high risk on the day you looked.'), ['Very high sewage risk today, Fri 1 Jan', 'It was high on Sat 26 Dec, the day you looked']);
+  assert.deepEqual(say('Saturday: forecast up from moderate to high risk.'), ['Sat 2 Jan: up to high sewage risk', 'It was moderate when you looked']);
+  assert.deepEqual(say('4 overflows upstream have started spilling since you looked and are still reported spilling, the first yesterday at 05:48.'), ['4 overflows upstream started spilling', 'Still reported spilling. The first started yesterday at 05:48']);
+  assert.deepEqual(say('1 overflow upstream started spilling today at 05:48 and is still reported spilling.'), ['1 overflow upstream started spilling', 'Still reported spilling. Started today at 05:48']);
+  assert.deepEqual(say('Overflows upstream that spilled and stopped in between: at least 3, the last today at 05:00.'), ['At least 3 overflows spilled and stopped', 'Upstream, since you looked. The last ended today at 05:00']);
+  assert.deepEqual(say('More rain than forecast: the gauge at Folly Gates, 3 km north, measured 17\u00a0mm yesterday. The forecast you saw had 4\u00a0mm.'), ['17\u00a0mm of rain yesterday', 'Forecast was 4\u00a0mm. Gauge at Folly Gates, 3 km north']);
+  assert.deepEqual(say('River up 22\u00a0cm at Countess Way, now above its usual range.'), ['River up 22\u00a0cm', 'At Countess Way, now above its usual range']);
+  assert.deepEqual(say('Official notice now shown: X.'), ['Official notice now shown: X.', '']);
 });

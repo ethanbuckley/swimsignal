@@ -1,0 +1,1052 @@
+{
+ "swim-llyn-cau": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-llyn-tegid-bala-lake": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-henrhyd-falls": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-llyn-gwynant": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-llyn-dinas": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-llyn-cwm-llwch": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-skenfrith-castle": {
+  "state": "partial",
+  "method": "river",
+  "nation": "Wales",
+  "count": 2,
+  "with_record": 2,
+  "spills": 49,
+  "hours": 638,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "DCW00092",
+    "name": "Pontrilas sewage works overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 15.8,
+    "spills": 37,
+    "hours": 553,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00090",
+    "name": "Peterchurch sewage works overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 30.5,
+    "spills": 12,
+    "hours": 85,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-llyn-geirionydd": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-llyn-y-fan-fawr": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-fairy-pools-glen-brittle": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-an-eilein": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-venachar": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-voil": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-coruisk": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-affric": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-harlaw-reservoir": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-threipmuir-reservoir": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-stroan-loch": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-vaa": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-duntelchaig": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-muick": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-st-marys-loch": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-coire-fhionn-lochan": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-trool": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-dog-falls": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-linn-falls": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-eas-chia-aig": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-arbirlot-falls": {
+  "state": "listed",
+  "method": "area",
+  "nation": "Scotland",
+  "count": 1,
+  "with_record": 1,
+  "spills": 13,
+  "hours": 7,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "CSO007382",
+    "name": "Arbirlot sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 13,
+    "hours": 7,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-black-moss-pot": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-kailpot-crag": {
+  "state": "listed",
+  "method": "area",
+  "nation": "England",
+  "count": 1,
+  "with_record": 1,
+  "spills": 82,
+  "hours": 144,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "UUP00808",
+    "name": "Glenridding sewage works overflow",
+    "company": "United Utilities",
+    "km": 6.4,
+    "spills": 82,
+    "hours": 144,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-easedale-tarn": {
+  "state": "none",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-styhead-tarn": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-sprinkling-tarn": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-stickle-tarn": {
+  "state": "none",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-swindale-beck": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-river-esk-pools": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-galleny-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-linhope-spout": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-hindhope-linn": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-river-coquet-at-warkworth": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 20,
+  "with_record": 20,
+  "spills": 602,
+  "hours": 4247,
+  "low_monitor": 1,
+  "nearest": [
+   {
+    "id": "NWL01192",
+    "name": "Shilbottle sewage works overflow",
+    "company": "Northumbrian Water",
+    "km": 3.8,
+    "spills": 74,
+    "hours": 347,
+    "monitor_pct": 100
+   },
+   {
+    "id": "NWL01191",
+    "name": "Shilbottle A015 storm overflow 2",
+    "company": "Northumbrian Water",
+    "km": 3.8,
+    "spills": 27,
+    "hours": 46,
+    "monitor_pct": 79
+   },
+   {
+    "id": "NWL01336",
+    "name": "Swarland Old sewage works overflow",
+    "company": "Northumbrian Water",
+    "km": 14.6,
+    "spills": 18,
+    "hours": 124,
+    "monitor_pct": 97
+   }
+  ]
+ },
+ "swim-ladyburn-lake": {
+  "state": "listed",
+  "method": "area",
+  "nation": "England",
+  "count": 2,
+  "with_record": 2,
+  "spills": 71,
+  "hours": 603,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "NWL00634",
+    "name": "Hadston pumping station overflow",
+    "company": "Northumbrian Water",
+    "km": 0.9,
+    "spills": 15,
+    "hours": 157,
+    "monitor_pct": 100
+   },
+   {
+    "id": "NWL01390",
+    "name": "Togston sewage works overflow",
+    "company": "Northumbrian Water",
+    "km": 3.7,
+    "spills": 56,
+    "hours": 446,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-catrigg-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-wain-wath-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-cotter-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-lumb-falls": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-gaddings-dam": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-mermaids-pool": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-blake-mere": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-anchor-church": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 149,
+  "with_record": 144,
+  "spills": 2225,
+  "hours": 12545,
+  "low_monitor": 6,
+  "nearest": [
+   {
+    "id": "SVT01573",
+    "name": "Milton sewage works storm tank overflow",
+    "company": "Severn Trent Water",
+    "km": 1.6,
+    "spills": 76,
+    "hours": 806,
+    "monitor_pct": 100
+   },
+   {
+    "id": "SVT00903",
+    "name": "Findern sewage works storm tank overflow",
+    "company": "Severn Trent Water",
+    "km": 5.1,
+    "spills": 34,
+    "hours": 219,
+    "monitor_pct": 96
+   },
+   {
+    "id": "SVT00902",
+    "name": "Findern sewage works overflow",
+    "company": "Severn Trent Water",
+    "km": 5.1,
+    "spills": null,
+    "hours": null,
+    "monitor_pct": null
+   }
+  ]
+ },
+ "swim-river-stour-at-fordwich": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 36,
+  "with_record": 34,
+  "spills": 259,
+  "hours": 1449,
+  "low_monitor": 5,
+  "nearest": [
+   {
+    "id": "SWS00323",
+    "name": "Fordwich Road Sturry pumping station overflow",
+    "company": "Southern Water",
+    "km": 0.4,
+    "spills": 5,
+    "hours": 16,
+    "monitor_pct": 100
+   },
+   {
+    "id": "SWS00139",
+    "name": "Canterbury storm sewage overflow",
+    "company": "Southern Water",
+    "km": 1.4,
+    "spills": 7,
+    "hours": 42,
+    "monitor_pct": 100
+   },
+   {
+    "id": "SWS00480",
+    "name": "Kingsmead Road Canterbury storm overflow",
+    "company": "Southern Water",
+    "km": 3.5,
+    "spills": 1,
+    "hours": 0,
+    "monitor_pct": 93
+   }
+  ]
+ },
+ "swim-lugg-meadow": {
+  "state": "partial",
+  "method": "river",
+  "nation": "England",
+  "count": 7,
+  "with_record": 7,
+  "spills": 363,
+  "hours": 2287,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "DCW00082",
+    "name": "Moreton-On-Lugg sewage works overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 8.3,
+    "spills": 31,
+    "hours": 499,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00069",
+    "name": "Leominster Worcester Road",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 32.2,
+    "spills": 58,
+    "hours": 332,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00009",
+    "name": "No 1 Castlefields Leominster storm overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 32.9,
+    "spills": 5,
+    "hours": 1,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-river-lugg-at-bodenham": {
+  "state": "partial",
+  "method": "river",
+  "nation": "England",
+  "count": 11,
+  "with_record": 10,
+  "spills": 426,
+  "hours": 2034,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "DCW00069",
+    "name": "Leominster Worcester Road",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 12.6,
+    "spills": 58,
+    "hours": 332,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00009",
+    "name": "No 1 Castlefields Leominster storm overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 13.3,
+    "spills": 5,
+    "hours": 1,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00105",
+    "name": "Shobdon",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 25.7,
+    "spills": 122,
+    "hours": 700,
+    "monitor_pct": 95
+   }
+  ]
+ },
+ "swim-dundas-aqueduct": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 186,
+  "with_record": 166,
+  "spills": 3289,
+  "hours": 23060,
+  "low_monitor": 3,
+  "nearest": [
+   {
+    "id": "WSX10090",
+    "name": "Wessex Water overflow (no name published)",
+    "company": "Wessex Water",
+    "km": 2.1,
+    "spills": null,
+    "hours": null,
+    "monitor_pct": null
+   },
+   {
+    "id": "WXW00729",
+    "name": "Monkton Combe Mill Lane",
+    "company": "Wessex Water",
+    "km": 2.1,
+    "spills": 49,
+    "hours": 46,
+    "monitor_pct": 95
+   },
+   {
+    "id": "WXW00449",
+    "name": "Freshford storm tank overflow",
+    "company": "Wessex Water",
+    "km": 2.6,
+    "spills": 32,
+    "hours": 361,
+    "monitor_pct": 100
+   }
+  ],
+  "test": {
+   "id": "bw-ukk2301-36051",
+   "name": "River Frome at Farleigh Hungerford",
+   "km": 5.3,
+   "how": "tributary",
+   "rating": "poor",
+   "year": 2026,
+   "taken": "2026-09-21T13:30+01:00",
+   "ecoli": {
+    "value": 590
+   },
+   "enterococci": null
+  }
+ },
+ "swim-dartmeet": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-cullever-steps": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-foggintor-quarry": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-crazywell-pool": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-kit-hill-quarry": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-river-onny-at-onny-meadows": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 3,
+  "with_record": 3,
+  "spills": 217,
+  "hours": 3498,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "SVT00558",
+    "name": "Church Stretton sewage works storm tank overflow",
+    "company": "Severn Trent Water",
+    "km": 10.8,
+    "spills": 162,
+    "hours": 3257,
+    "monitor_pct": 98
+   },
+   {
+    "id": "SVT02699",
+    "name": "Church Stretton sewage works overflow",
+    "company": "Severn Trent Water",
+    "km": 10.8,
+    "spills": 35,
+    "hours": 178,
+    "monitor_pct": 100
+   },
+   {
+    "id": "SVT01929",
+    "name": "Rushbury sewage works overflow",
+    "company": "Severn Trent Water",
+    "km": 16.5,
+    "spills": 20,
+    "hours": 63,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-river-great-ouse-at-olney": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 63,
+  "with_record": 62,
+  "spills": 908,
+  "hours": 8045,
+  "low_monitor": 9,
+  "nearest": [
+   {
+    "id": "AWS01481",
+    "name": "Weston Underwood sewage works overflow",
+    "company": "Anglian Water",
+    "km": 4.3,
+    "spills": 21,
+    "hours": 110,
+    "monitor_pct": 100
+   },
+   {
+    "id": "AWS01482",
+    "name": "Weston Underwood sewage works overflow",
+    "company": "Anglian Water",
+    "km": 4.3,
+    "spills": 2,
+    "hours": 0,
+    "monitor_pct": 100
+   },
+   {
+    "id": "AWS00436",
+    "name": "Filgrave sewage works overflow",
+    "company": "Anglian Water",
+    "km": 5.4,
+    "spills": 1,
+    "hours": 0,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-river-usk-at-llangynidr": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-rosebush-quarry": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-the-punchbowl": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-aber-falls": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-blue-lagoon-abereiddy": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-ashgill-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-cautley-spout": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-whorneyside-force": {
+  "state": "none",
+  "method": "river",
+  "nation": "England"
+ },
+ "swim-talkin-tarn": {
+  "state": "none",
+  "method": "area",
+  "nation": "England"
+ },
+ "swim-redmire-force": {
+  "state": "listed",
+  "method": "river",
+  "nation": "England",
+  "count": 7,
+  "with_record": 7,
+  "spills": 296,
+  "hours": 1124,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "YWS00315",
+    "name": "Aysgarth Falls sewage works overflow",
+    "company": "Yorkshire Water",
+    "km": 3.7,
+    "spills": 4,
+    "hours": 4,
+    "monitor_pct": 100
+   },
+   {
+    "id": "YWS00037",
+    "name": "West Burton sewage works overflow",
+    "company": "Yorkshire Water",
+    "km": 4.1,
+    "spills": 88,
+    "hours": 318,
+    "monitor_pct": 100
+   },
+   {
+    "id": "YWS00046",
+    "name": "Thoralby sewage works overflow",
+    "company": "Yorkshire Water",
+    "km": 5.9,
+    "spills": 46,
+    "hours": 272,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-loch-insh": {
+  "state": "listed",
+  "method": "area",
+  "nation": "Scotland",
+  "count": 1,
+  "with_record": 1,
+  "spills": 15,
+  "hours": 179,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "CSO007003",
+    "name": "Newtonmore sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 15,
+    "hours": 179,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-an-lochan-uaine": {
+  "state": "untraced",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-earn": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-morar": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-shiel": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-ossian": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-arkaig": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-loch-drunkie": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-lake-of-menteith": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ },
+ "swim-pistyll-rhaeadr": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-river-teifi-at-cilgerran": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-llyn-glaslyn": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-rhaeadr-ddu": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-pont-minllyn": {
+  "state": "welsh",
+  "method": "river",
+  "nation": "Wales"
+ },
+ "swim-llynnau-diffwys": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-brandy-cove": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales",
+  "test": {
+   "id": "ukl1800-37300",
+   "name": "Caswell Bay",
+   "km": 0.7,
+   "how": "beach",
+   "rating": "Excellent",
+   "year": 2026,
+   "taken": "2026-09-17T11:00:00+01:00",
+   "ecoli": {
+    "value": 10.0,
+    "qualifier": "<"
+   },
+   "enterococci": {
+    "value": 10.0,
+    "qualifier": "<"
+   }
+  }
+ },
+ "swim-porth-iago": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-river-wye-at-penallt": {
+  "state": "partial",
+  "method": "river",
+  "nation": "Wales",
+  "count": 15,
+  "with_record": 15,
+  "spills": 290,
+  "hours": 2200,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "DCW00072",
+    "name": "Lydbrook sewage works overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 19.7,
+    "spills": 24,
+    "hours": 252,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00071",
+    "name": "Lower Lydbrook (River Wye)",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 22.0,
+    "spills": 1,
+    "hours": 0,
+    "monitor_pct": 100
+   },
+   {
+    "id": "DCW00053",
+    "name": "Lydbrook pumping station overflow",
+    "company": "Dwr Cymru Welsh Water",
+    "km": 22.0,
+    "spills": 10,
+    "hours": 14,
+    "monitor_pct": 100
+   }
+  ]
+ },
+ "swim-park-in-the-past": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-parc-bryn-bach": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales"
+ },
+ "swim-porthor-whistling-sands": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales",
+  "test": {
+   "id": "ukl1200-39950",
+   "name": "Aberdaron",
+   "km": 3.8,
+   "how": "beach",
+   "rating": "Excellent",
+   "year": 2026,
+   "taken": "2026-09-17T10:56:00+01:00",
+   "ecoli": {
+    "value": 10.0,
+    "qualifier": "<"
+   },
+   "enterococci": {
+    "value": 10.0,
+    "qualifier": "<"
+   }
+  }
+ },
+ "swim-porthdinllaen": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales",
+  "test": {
+   "id": "ukl1200-39960",
+   "name": "Morfa Nefyn",
+   "km": 0.8,
+   "how": "beach",
+   "rating": "Excellent",
+   "year": 2026,
+   "taken": "2026-09-17T10:16:00+01:00",
+   "ecoli": {
+    "value": 10.0,
+    "qualifier": "<"
+   },
+   "enterococci": {
+    "value": 10.0,
+    "qualifier": "<"
+   }
+  }
+ },
+ "swim-cwm-yr-eglwys": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales",
+  "test": {
+   "id": "ukl1403-38600",
+   "name": "Newport North",
+   "km": 3.9,
+   "how": "beach",
+   "rating": "Good",
+   "year": 2026,
+   "taken": "2026-09-08T10:09:31+01:00",
+   "ecoli": {
+    "value": 36.0,
+    "qualifier": "="
+   },
+   "enterococci": {
+    "value": 36.0,
+    "qualifier": "="
+   }
+  }
+ },
+ "swim-pwll-du-bay-gower": {
+  "state": "welsh",
+  "method": "area",
+  "nation": "Wales",
+  "test": {
+   "id": "ukl1800-37300",
+   "name": "Caswell Bay",
+   "km": 1.8,
+   "how": "beach",
+   "rating": "Excellent",
+   "year": 2026,
+   "taken": "2026-09-17T11:00:00+01:00",
+   "ecoli": {
+    "value": 10.0,
+    "qualifier": "<"
+   },
+   "enterococci": {
+    "value": 10.0,
+    "qualifier": "<"
+   }
+  }
+ },
+ "swim-loch-leven": {
+  "state": "listed",
+  "method": "area",
+  "nation": "Scotland",
+  "count": 6,
+  "with_record": 4,
+  "spills": 136,
+  "hours": 2034,
+  "low_monitor": 0,
+  "nearest": [
+   {
+    "id": "CSO006914",
+    "name": "Kinross sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 132,
+    "hours": 2032,
+    "monitor_pct": 98
+   },
+   {
+    "id": "CSO006555",
+    "name": "New Road overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": 4,
+    "hours": 2,
+    "monitor_pct": 100
+   },
+   {
+    "id": "CSO006925",
+    "name": "Milnathort sewage works overflow",
+    "company": "Scottish Water",
+    "km": null,
+    "spills": null,
+    "hours": null,
+    "monitor_pct": null
+   }
+  ]
+ },
+ "swim-loch-beinn-a-mheadhoin": {
+  "state": "none",
+  "method": "area",
+  "nation": "Scotland"
+ }
+}

@@ -3,6 +3,15 @@
 checked = 2026-10-26
 how = "desk"
 
+# The warning below repeats a source already read for the guides; added 1 January 2027.
+[[fact]]
+topic = "entry"
+text = "The Environment Agency's profile says the banks along this stretch are steep and the water is deep."
+danger = "The Environment Agency says the banks here are steep and the water is deep."
+status = "confirmed"
+source = "https://environment.data.gov.uk/bwq/profiles/profile.html?site=uki2203-11942"
+source_name = "Environment Agency bathing water profile"
+
 [[fact]]
 topic = "entry"
 text = "There is a concrete river access ramp beside the towpath, where samples are taken. The banks along this stretch are steep and the water is deep; there is a narrow green bank and a narrow, sloped strip of grass between the towpath and the Thames Path."

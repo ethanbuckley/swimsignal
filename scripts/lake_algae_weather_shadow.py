@@ -11,8 +11,9 @@ With DIPCAST_ALGAE_WEATHER_SHADOW=1, once a UK day from May to September, at the
    the frozen R1, R2, W1 and W chances from docs/lake-algae-weather/frozen.json.
 3. One row per bathing water (algae_weather_shadow_v1), and one row for each day's attempt (algae_weather_days_v1).
 
-Both tables are in the state database, which the build keeps already. Rows are only added. It is a shadow: nothing
-here reaches the site, and nothing here can stop a build."""
+Both tables are in the state database, which the build keeps already. Rows are only added. Logging publishes nothing by itself.
+With DIPCAST_ALGAE_OUTLOOK=1 as well, the place pages show the day's logged W chance (attach_outlook,
+docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Nothing here can stop a build."""
 
 from __future__ import annotations
 
@@ -306,6 +307,51 @@ def log_day(now, *, version=None, **kw) -> dict:
     except Exception as e:  # noqa: BLE001 - a shadow must never fail the build
         log.warning("%s: %s", RULE, e)
         return {"on": True, "state": "error", "error": (str(e) or type(e).__name__)[:300]}
+
+
+# ------------------------------------------------------------------ what the place pages show
+def today_chances(now, path=None) -> dict:
+    """bw_id -> {} for each of the 18 lakes, with `date` and `chance` (the logged W chance) where today's row is in
+    the log. The number on the page is the number that is scored; nothing is worked out a second time. Out of season,
+    or before the day's step, every lake's entry is empty. {} if the frozen files changed."""
+    doc = frozen()
+    if doc is None:
+        return {}
+    out = {s["bw_id"]: {} for s in doc[1]}
+    today = pd.Timestamp(now).tz_convert(TZ).date()
+    if today.month not in MONTHS:
+        return out
+    lock, con = _db(path)
+    with lock:
+        try:
+            ensure_tables(con)
+            rows = con.execute(f"SELECT bw_id, p_w FROM {LOG} WHERE issue_day = ? AND p_w IS NOT NULL "
+                               "ORDER BY issued_at", [today]).fetchall()
+        finally:
+            con.close()
+    for bw_id, p in rows:
+        if bw_id in out and not out[bw_id]:   # the day's first row, as the read takes it
+            out[bw_id] = {"date": today.isoformat(), "chance": round(float(p), 3)}
+    return out
+
+
+def attach_outlook(results: list[dict], now, path=None) -> int:
+    """Set r["algae_outlook"] on the 18 lakes when DIPCAST_ALGAE_OUTLOOK=1. Never raises. Returns the number of
+    lakes given a chance today."""
+    from dipcast import config
+    if not config.ALGAE_OUTLOOK:
+        return 0
+    try:
+        got = today_chances(now, path)
+    except Exception as e:  # noqa: BLE001 - an outlook beside the forecast must not stop a build
+        log.warning("algae outlook: %s", e)
+        return 0
+    n = 0
+    for r in results:
+        if r.get("id") is not None and str(r["id"]).removeprefix("bw-") in got:
+            r["algae_outlook"] = got[str(r["id"]).removeprefix("bw-")]
+            n += "chance" in r["algae_outlook"]
+    return n
 
 
 # ------------------------------------------------------------------ the read (31 January 2028 and after)

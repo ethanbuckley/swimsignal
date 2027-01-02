@@ -7,8 +7,8 @@ someone types a starting point, so a town's name never leaves the device.
     uv run python scripts/make_places.py --scotland opname_csv_gb.zip
 
 --scotland writes data/raw/places_scotland.json instead, the same kinds of place in Scotland. It is a file of
-its own so that places.json, which the site reads, is unchanged: only the new location search reads it
-(src/dipcast/site/placesearch.js, not yet on any page).
+its own so that places.json, which Home's search reads, is unchanged: the wider search (src/dipcast/site/placesearch.js) and Plan a swim's
+start (src/dipcast/site/plan.js, placesJoined) read it.
 
 Kept: every city, town, village, suburban area (Headingley, Didsbury) and "other settlement" in
 England and Wales, about 26,000 names. OS files London's districts (Hackney, Hampstead) and many

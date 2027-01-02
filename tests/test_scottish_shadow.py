@@ -5,6 +5,8 @@ with the setting off or published with it on. Rows from the trimmed API answer o
 (fixtures/scottish_water_nrt.json, source: Scottish Water); networks, rain and outcomes are made up."""
 
 import ast
+import os
+import subprocess
 import copy
 import json
 from datetime import date
@@ -338,8 +340,33 @@ def test_no_shadow_file_is_published_or_read_by_the_site():
     # release asset, a Pages path) fails here.
     allowed = {"# scottish water shadow (scotland plan s4, s5): 1 polls and scores in state only, publishes nothing; unset = off.",
                "dipcast_scottish_water: ${{ vars.dipcast_scottish_water }}"}
+    # The one exception: an encrypted copy, so that the log does not live only in the Actions cache.
+    allowed.add("- name: keep a locked copy of the scottish shadow's log (once a day)")
     lines = [ln.strip() for ln in workflow.lower().splitlines() if "scottish" in ln]
     assert set(lines) <= allowed, lines
+
+
+def test_the_only_copy_that_leaves_the_runner_is_encrypted():
+    script = (ROOT / "scripts" / "state_backup_scotland.sh").read_text()
+    uploads = [ln.strip() for ln in script.splitlines() if "release upload" in ln]
+    assert uploads == ['gh release upload state "$tmp/$asset" --clobber']
+    assert 'openssl cms -encrypt' in script and '-out "$tmp/$asset" "$cert"' in script
+
+
+def test_the_locked_copy_is_made_from_whatever_files_are_there(tmp_path):
+    state, bin_, sent = tmp_path / "state", tmp_path / "bin", tmp_path / "sent"
+    for d in (state, bin_, sent):
+        d.mkdir()
+    (state / "scottish_water_forecasts.duckdb").write_bytes(b"log")   # the others may not be written yet
+    gh = bin_ / "gh"
+    gh.write_text('#!/bin/sh\n[ "$1" = api ] || cp "$4" "$SENT"/\n')
+    gh.chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}", "SENT": str(sent)}
+    r = subprocess.run([str(ROOT / "scripts" / "state_backup_scotland.sh"), str(state)], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    (copy,) = sent.iterdir()
+    assert copy.name.startswith("scotland-shadow-") and b"log" not in copy.read_bytes()[-64:]
 
 
 def test_run_never_raises(tmp_path, monkeypatch):

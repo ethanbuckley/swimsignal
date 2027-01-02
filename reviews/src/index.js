@@ -538,7 +538,7 @@ async function notesNow(env) {
     { 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || 'null', Vary: 'Origin' });
 }
 
-const NEEDS_TODAY = new Set(['jellyfish', 'shallow', 'temp']);   // the ticks that came with 0007
+const NEEDS_TODAY = new Set(['jellyfish', 'shallow', 'temp', 'swam', 'paddled', 'looked', 'murky']);   // the ticks that came with 0007 or after
 const VISIT_FIELDS = new Set(Object.keys(VISIT_KINDS));
 const VISIT_SHOWN = 6;   // most ticks on one note: a note of every tick says nothing
 

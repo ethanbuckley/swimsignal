@@ -47,7 +47,8 @@ function page(all, roots) {
     navigator: {onLine: true}, localStorage: store, sessionStorage: store, addEventListener() {}, setTimeout, clearTimeout,
     ROOT: new URL(root), map: null, TOUCH: false, STILL: false});
   ctx.window = ctx;
-  vm.runInContext(`Date.now = () => ${NOW};`, ctx);
+  // The whole clock, not Date.now alone: a day is given its year once the year has turned (new Date()).
+  vm.runInContext(`Date = class extends Date { constructor(...a) { super(...(a.length ? a : [${NOW}])); } static now() { return ${NOW}; } };`, ctx);
   for (const f of ['eatoday.js', 'experience.js', 'levels.js', 'lists.js', 'guide.js', 'plan.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/dipcast/site', f), 'utf8'), ctx);
   vm.runInContext(spots.reached(PAGE, roots, ['ROOT', 'map', 'TOUCH', 'STILL']), ctx);

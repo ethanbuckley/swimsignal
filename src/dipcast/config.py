@@ -144,6 +144,8 @@ LAKE_SAT_SHADOW = os.environ.get("DIPCAST_LAKE_SAT_SHADOW", "") == "1"
 # May to September, the frozen weather and comparator chances at the 18 lake bathing waters, from one Open-Meteo request
 # on spare calls, in the state database. Logs only. Off unless DIPCAST_ALGAE_WEATHER_SHADOW=1, which Ethan sets.
 ALGAE_WEATHER_SHADOW = os.environ.get("DIPCAST_ALGAE_WEATHER_SHADOW", "") == "1"
+# Show that log's W chance on the 18 lake pages (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Needs the log above.
+ALGAE_OUTLOOK = os.environ.get("DIPCAST_ALGAE_OUTLOOK", "") == "1"
 # The ml-combined-v2-live shadow (shadow_ml_v2.py, docs/ML-COMBINED-V2-LIVE-2026-12.md): with this on, a build logs
 # the frozen model's chance over 900 for today at each river bathing water in its file, beside production's, to the
 # state table shadow_ml_v2_live, May to September. Logs only; changes no forecast. Off unless DIPCAST_ML_V2_SHADOW=1,
@@ -175,16 +177,39 @@ RIVER_WINTER_LINE = os.environ.get("DIPCAST_RIVER_WINTER_LINE", "") == "1"
 # DIPCAST_LAKE_SAT=1; Ethan decides whether to set it. Off, the build reads nothing from Landsat and no page differs.
 LAKE_SAT = os.environ.get("DIPCAST_LAKE_SAT", "") == "1"
 
+# Today's water at English lakes with no thermometer from the weather instead of the air curve (lake_weather.py,
+# docs/LAKE-TEMPERATURE-WEATHER-2026-12.md). Off unless switches.toml sets "1". Turning it on or off is Ethan's.
+LAKE_WEATHER = os.environ.get("DIPCAST_LAKE_WEATHER", "") == "1"
+
 # A lake from space on lake places (build_site.attach_lake_satview, docs/LAKE-SATVIEW-2026-12.md): the newest clear
 # Sentinel-2 picture all year, and at lakes that often appear green (amendment 2) that lake-level line with the date of
 # the latest clear image. The weekly call is read but no longer shown. Off unless
 # DIPCAST_LAKE_SATVIEW=1; Ethan decides whether to set it. Off, the build reads nothing and no page or file differs.
 LAKE_SATVIEW = os.environ.get("DIPCAST_LAKE_SATVIEW", "") == "1"
 
+# A lake's year from space on lake places (build_site.attach_lake_space, docs/LAKE-SPACE-2026-12.md): one wide
+# Sentinel-2 picture a month and the newest with the lake clear, with the place ringed. Pictures only; nothing is
+# measured. Off unless DIPCAST_LAKE_SPACE=1. Off, the build reads nothing extra.
+LAKE_SPACE = os.environ.get("DIPCAST_LAKE_SPACE", "") == "1"
+
+# The latest clear satellite picture of a beach in place of its summer one (docs/BEACH-RECENT-2026-12.md;
+# scripts/beach_recent.py). Off unless DIPCAST_BEACH_RECENT=1. Off, the build reads nothing extra.
+BEACH_RECENT = os.environ.get("DIPCAST_BEACH_RECENT", "") == "1"
+
 # The upstream explorer (build_site.write_upstream_explorer, docs/UPSTREAM-EXPLORER-2026-12.md): 48 hours of rain, river
 # levels and reported spills above a place, played back, from the demonstration's saved records. Off unless
 # DIPCAST_UPSTREAM_EXPLORER=1; Ethan decides whether to set it. Off, no page or file differs.
 UPSTREAM_EXPLORER = os.environ.get("DIPCAST_UPSTREAM_EXPLORER", "") == "1"
+
+# The swim map (build_site.write_swim_map, src/dipcast/site/swims/): a map of the swims in someone's own journal, the
+# eleven Lake District lakes, and a picture to share. "1" gives those three. "all" adds the yearly summary and the A3
+# print. Off unless set; Ethan decides whether to set it. Off, no page or file differs.
+SWIM_MAP = os.environ.get("DIPCAST_SWIM_MAP", "").strip() if os.environ.get("DIPCAST_SWIM_MAP", "").strip() in ("1", "all") else ""
+
+# "Compared with your last swim" on a place's page (preview/app.js, swimCompareHtml): today's water, wind, rain and
+# river level beside what the swim journal on that device kept with the last swim. The journal then keeps the day's wind
+# too. Nothing is sent. Off unless DIPCAST_SWIM_COMPARE=1; Ethan decides whether to set it. Off, the data says nothing new.
+SWIM_COMPARE = os.environ.get("DIPCAST_SWIM_COMPARE", "") == "1"
 
 # The same word on the next four days as well (river_usual.winter_lead_ok, docs/RIVER-WINTER-DAYS-STATEMENT-2026-12.md,
 # read 14 December 2026: leads 1 to 4 pass). Off unless DIPCAST_RIVER_WINTER_DAYS=1, and only does anything while

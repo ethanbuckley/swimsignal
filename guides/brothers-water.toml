@@ -4,6 +4,15 @@
 checked = 2026-10-28
 how = "desk"
 
+# The warning below repeats a source already read for the guides; added 1 January 2027.
+[[fact]]
+topic = "entry"
+text = "The park authority's swimming page warns of cold water shock, and of rocks and other hazards under the water that you cannot see. This is its advice for the lakes; it does not single out Brotherswater."
+danger = "The park authority warns of cold water and hidden rocks in the lakes."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
 [[fact]]
 topic = "parking"
 text = "Pay and display parking at Cow Bridge, next to Brothers Water; free for National Trust members."
@@ -28,6 +37,7 @@ source_name = "Lake District National Park Authority"
 [[fact]]
 topic = "paddle"
 text = "Canoes, kayaks and paddleboards are not allowed on Brothers Water."
+no_paddling = true
 status = "confirmed"
 source = "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/"
 source_name = "Lake District National Park Authority"

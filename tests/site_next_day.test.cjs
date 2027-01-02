@@ -49,6 +49,27 @@ test('a build across midnight: the spots started before it are moved to the new 
   assert.deepEqual(P.dates({ spots: [early, late] }), D.slice(1));
 });
 
+test('a build across midnight: alerts.json and the issue\'s record take the new day\'s level, not the old one\'s', () => {
+  // One spot worked out before midnight in a build dated the 22nd: low on the 21st, high from the 22nd.
+  const { execFileSync } = require('node:child_process'), os = require('node:os');
+  const D = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
+  const s = { ...spot('early', ['low', 'high', 'high', 'moderate', 'moderate']), river: 'Test' };
+  s.days.forEach((x, i) => { x.date = D[i]; });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'midnight-')), src = path.join(dir, 'spots.json'), out = path.join(dir, 'alerts.json');
+  const scripts = path.join(__dirname, '../scripts');
+  try {
+    fs.writeFileSync(src, JSON.stringify({ generated_at: '2026-12-22T00:05:00+00:00', spots: [s] }));
+    execFileSync(process.execPath, [path.join(scripts, 'alerts.js'), src, out, 'https://example.org/']);
+    const a = JSON.parse(fs.readFileSync(out, 'utf8')).spots.early;
+    assert.equal(a.level, 'high'); assert.equal(a.rank, 2);
+    assert.match(a.headline, /^High risk today/);
+    assert.equal(a.best.date, '2026-12-24');   // the lowest of the days after today
+    const r = JSON.parse(execFileSync(process.execPath, [path.join(scripts, 'issue_records.cjs'), src], { encoding: 'utf8' })).records.early;
+    assert.equal(r.level, 'high');
+    assert.deepEqual(r.days.map(x => x.date), D.slice(1));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('the rows before the day leave the five days, with the overflows\' chances by day', () => {
   const s = spot('a', ['high', 'low', 'low', 'moderate', 'low']);
   L.fromDay(s, '2026-10-17', '2026-10-16');
@@ -142,4 +163,17 @@ test('before midnight the days are the build\'s; once stale, still the device\'s
   assert.match(old('dayRows(DATA.spots[0])'), /<span class="sr">Tuesday 20 October: high risk\.<\/span>/);
   assert.match(text(stale('freshness()')), /^Stale\. This forecast is 8 h 36 min old/);
   assert.doesNotMatch(stale('freshness()'), /today's update is due/);
+});
+
+test('the page promises a second alert, from high to very high, exactly where alerts.json turns it on', () => {
+  const os = require('node:os'), { execFileSync } = require('node:child_process');
+  const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const promise = 'at most once a day for each, and once more if it goes from high to very high risk';
+  for (const f of ['src/dipcast/site/preview/app.js', 'src/dipcast/site/index.html', 'src/dipcast/site/preview/returning.js']) assert.ok(read(f).includes(promise), f);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'worse-')), src = path.join(dir, 'spots.json'), out = path.join(dir, 'alerts.json');
+  try {
+    fs.writeFileSync(src, JSON.stringify({ generated_at: '2026-12-22T00:05:00+00:00', spots: [] }));
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'alerts.js'), src, out, 'https://example.org/']);
+    assert.equal(JSON.parse(fs.readFileSync(out, 'utf8')).worse_alerts, true);
+  } finally { fs.rmSync(dir, { recursive: true }); }
 });

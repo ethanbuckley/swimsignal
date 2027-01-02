@@ -1,0 +1,18 @@
+# A photo alone: nothing else about this place has been checked.
+checked = 2026-12-31
+how = "desk"
+
+[[photo]]
+file = "geograph-1413834.jpg"
+width = 500
+height = 375
+topic = "overview"
+caption = "The waterways at Barcombe Mills."
+credit = "Simon Carey"
+taken = 2009-07-25
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:Waterway_Junctions,_Barcombe_Mills_-_geograph.org.uk_-_1413834.jpg"
+source_name = "Wikimedia Commons"
+title = "Waterway Junctions, Barcombe Mills"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

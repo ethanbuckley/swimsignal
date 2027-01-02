@@ -3,6 +3,15 @@
 checked = 2026-10-03
 how = "desk"
 
+# The rule for boats and boards below was read on 26 December 2026.
+[[fact]]
+topic = "paddle"
+text = "The byelaws for Hampstead Heath say no one may use a boat on its ponds without written consent. They do not name paddleboards or canoes."
+no_paddling = true
+status = "confirmed"
+source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/hampstead-heath-byelaws"
+source_name = "City of London Corporation"
+
 [[fact]]
 topic = "parking"
 text = "East Heath Car Park: 110 spaces and a disabled parking area. £3.50 an hour for up to 4 hours, then £11.30 an hour; pay by RingGo (location 79453). Blue Badge parking is free once registered. Open 7am, locked from 9pm."
@@ -48,6 +57,7 @@ source_name = "City of London Corporation"
 [[fact]]
 topic = "hours"
 text = "Open April to October only, and closed to public swimming at other times. The City's pages give no exact closing date for 2026."
+closed = "11-01 to 03-31"   # no exact day is given
 status = "confirmed"
 source = "https://www.cityoflondon.gov.uk/things-to-do/green-spaces/hampstead-heath/activities-at-hampstead-heath/swimming-at-hampstead-heath/swimming-opening-times"
 source_name = "City of London Corporation"

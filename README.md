@@ -4,7 +4,7 @@ SwimSignal forecasts the risk of sewage pollution at river and lake swim spots
 in England, for today and the next four days. It is free, with no adverts and
 no accounts.
 
-- Site: https://swimsignal.co.uk/. It covers 124 named spots in England, 20 more
+- Site: https://swimsignal.co.uk/. It covers 136 named spots in England, 20 more
   in Scotland while that trial runs, and you can click any other point on a river
   or lake. (`tests/test_readme_counts.py` checks these counts against the spot files.)
 - Code: this repository, under the MIT licence. The code and the Python package
@@ -1386,7 +1386,7 @@ address and the ids of its saved spots, and nothing else. Each build writes
 (`scripts/alerts.js`, which needs Node; the runners have it). Every 2 minutes
 the Worker compares it with the previous one and queues a notification for any
 saved spot that has just turned high or very high, at most once a spot in 20
-hours, and sends them 15 a run (about 450 an hour on Cloudflare's free plan). The page shows the switch only when the repository variables
+hours (once more if a spot told of as high goes to very high), and sends them 15 a run (about 450 an hour on Cloudflare's free plan). The page shows the switch only when the repository variables
 `DIPCAST_PUSH_URL` and `DIPCAST_VAPID_PUBLIC_KEY` are set, and the privacy
 notice gains its alerts section only then. On an iPhone, alerts work only in
 the Home Screen app. The same Worker can send the alerts by email, from the
@@ -1437,7 +1437,10 @@ git); runs `scripts/build_site.py`, which polls the nine live feeds, rebuilds
 the overflow table, forecasts every spot with `forecast_point`, scores logged
 forecasts against the accumulated polls, and writes `site/`; saves the state
 back to the cache and, when the release copy is over 12 hours old, to the
-release (GitHub runs the schedule only a few times a day, at irregular times);
+release (`scripts/state_release.py`: each file is checked there before the old
+copy goes, and the databases go up as compressed parts, because a release file
+must be under 2 GiB; `python scripts/state_release.py restore DIR` gets them
+back). (GitHub runs the schedule only a few times a day, at irregular times);
 and deploys `site/` to GitHub Pages, or to Cloudflare Pages once the secret
 `CLOUDFLARE_API_TOKEN` is set (`docs/HOSTING-MOVE-2026-10.md`, the move for
 paid pilots). Nothing is committed by the job except

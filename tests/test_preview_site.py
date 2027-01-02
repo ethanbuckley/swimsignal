@@ -46,8 +46,8 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/")
     out = tmp_path / "preview"
     assert sorted(p.name for p in out.iterdir()) == ["alerts.js", "app.js", "fivedays.js", "hero-photos.json", "host.js", "hours.css", "hours.js", "howtoday.css", "howtoday.js", "index.html", "journey.css", "journey.js", "keep.js", "lakes", "lakewind.css", "lakewind.js", "map.js", "map.json", "marks.css", "marks.js",
-                                                     "model.js", "next.css", "preview.css", "rain.js", "returning.css", "returning.js", "river.js", "share.css", "share.js",
-                                                     "spot", "towns.json", "waterline.css", "wildlife.js", "yesterday.js"]
+                                                     "model.js", "next.css", "preview.css", "rain.js", "returning.css", "returning.js", "river.js", "savedback.js", "share.css", "share.js", "space.css", "space.js",
+                                                     "spot", "swimwindow.js", "towns.json", "waterline.css", "wildlife.js", "yesterday.js"]
     for name in bs.PREVIEW_FILES:   # copied as they are: no stamp, no counter, no tile key
         assert (out / name).read_bytes() == (bs.PREVIEW / name).read_bytes(), name
     assert list(json.loads((out / "hero-photos.json").read_text())) == ["a"]
@@ -58,7 +58,7 @@ def test_the_build_publishes_the_preview_beside_the_live_pages(tmp_path):
     assert '<base href="../">' in page and 'data-home="preview/"' in page
     for src in ("levels.js", "eatoday.js", "experience.js", "lists.js", "plan.js", "reviews.js", "visits.js", "illness.js", "reliability.js", "seasonal.js", "evidence.js", "measured.js", "timeline.js", "since.js", "findwindow.js", "journal.js", "passport.js", "anypoint.js", "guide.js", "spotdate.js", "outing.js", "outingwatch.js",
                 "fonts/Figtree-latin.woff2", "icons/icon.svg", "preview/preview.css", "preview/host.js",
-                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/fivedays.js", "preview/wildlife.js", "preview/hours.js", "preview/lakewind.js", "preview/lakewind.css", "preview/journey.js", "preview/journey.css", "preview/returning.js", "preview/returning.css", "preview/howtoday.js", "preview/howtoday.css", "preview/marks.js", "preview/marks.css"):
+                "preview/app.js", "preview/model.js", "preview/map.js", "preview/alerts.js", "preview/river.js", "preview/rain.js", "preview/fivedays.js", "preview/wildlife.js", "preview/hours.js", "preview/lakewind.js", "preview/lakewind.css", "preview/space.js", "preview/space.css", "preview/journey.js", "preview/journey.css", "preview/returning.js", "preview/returning.css", "preview/howtoday.js", "preview/howtoday.css", "preview/marks.js", "preview/marks.css"):
         assert f'"{src}"' in page, src
         assert (tmp_path / src).is_file(), src
     for src in ("../icons/fells.webp", "../icons/fells-wide.webp", "../fonts/Figtree-latin.woff2"):
@@ -164,7 +164,7 @@ def test_each_place_has_a_page_of_its_own_with_its_head_and_a_base(tmp_path):
     assert head.count("<base ") == 1 and 'data-home="preview/"' in page
     assert f"<title>{bs.spot_title(SPOTS[0])}</title>" in head and "SwimSignal preview" not in head   # the live page's own title
     assert '<link rel="canonical" href="https://example.org/preview/spot/a/">' in head
-    assert '<meta property="og:image" content="https://example.org/cards/spot/a.png?v=202611241321">' in head
+    assert '<meta property="og:image" content="https://example.org/cards/spot/a.jpg?v=202611241321">' in head
     assert '<meta property="og:image:alt" content="River A: low risk today">' in head
     assert bs.PREVIEW_NOINDEX in head and "application/ld+json" not in page   # a preview: out of search engines
     assert (tmp_path / "spot" / "a" / "index.html").is_file()   # the live page is still the place's page
@@ -201,7 +201,7 @@ def test_the_built_pages_hold_what_the_script_would_draw(tmp_path):
     place = (tmp_path / "preview" / "spot" / "a" / "index.html").read_text()
     assert '<div id="app" data-built>' in place
     assert '<h1 id="title" tabindex="-1">River Aire, Somewhere</h1>' in place
-    assert '<span class="lv-word">Moderate risk</span> <span class="lv-of">from sewage spills</span>' in place
+    assert '<span class="lv-cat">Sewage pollution forecast</span> <span class="lv-word">Moderate risk</span>' in place
     # The issue time without an age (the place's own page says it after the date since PR #1069).
     assert re.search(r"Issued 13:21(?: ·|</p>)", place) and " ago" not in place.split('<div id="app"')[1].split("<script")[0]
     # A reader without scripts is told when the forecast was issued, and is not told the page needs JavaScript.
@@ -288,7 +288,7 @@ def test_switched_on_the_redesign_has_the_sites_addresses_and_classic_addresses_
         assert ("noindex" in head) is (name == "saved"), name   # Saved is this browser's own list, as the app's page is
     assert f"<title>{bs.HOME_TITLE}</title>" in home and '<link rel="canonical" href="https://example.org/">' in home
     assert '<link rel="canonical" href="https://example.org/spot/a/">' in place and '"@type":"Place"' in place
-    assert '<meta property="og:image" content="https://example.org/cards/spot/a.png?v=1">' in place
+    assert '<meta property="og:image" content="https://example.org/cards/spot/a.jpg?v=1">' in place
     assert '<link rel="canonical" href="https://example.org/plan/">' in (site / "plan" / "index.html").read_text()
     # The same addresses are in the sitemap as before, and the place still has its sign beside its page.
     assert "<loc>https://example.org/spot/a/</loc>" in (site / "sitemap.xml").read_text()
@@ -329,8 +329,10 @@ def test_each_redesign_page_asks_for_its_first_picture_before_anything_else():
     lane = ('<div id="app"><img class="w-ph" src="guides/photos/geograph-1.jpg" srcset="guides/photos/geograph-1.jpg 640w, '
             'guides/photos/sizes/geograph-1-lg.webp 1024w" sizes="20vw" width="640" height="480" alt="">')
     home = bs.with_first_picture(shell.replace('<div id="app">', lane, 1), home=True)
-    assert ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
-            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css') in home
+    link = ('<link rel="preload" href="guides/photos/geograph-1.jpg" as="image" imagesrcset="guides/photos/geograph-1.jpg 640w, '
+            'guides/photos/sizes/geograph-1-lg.webp 1024w" imagesizes="20vw" fetchpriority="high">')
+    assert bs.HOME_ONLY.format(link) + '\n<link rel="stylesheet" href="preview/preview.css' in home, "not asked for on Plan, Map or Saved"
+    assert home.count("geograph-1-lg.webp") == 2, "the link's and the picture's own, no static link"
     place = shell.replace('<div id="app">', '<div id="app"><figure class="w-fig"><img src="guides/photos/geograph-8120688.jpg" width="640" height="480" alt="">', 1)
     out = bs.with_first_picture(place)
     assert '<link rel="preload" href="guides/photos/geograph-8120688.jpg" as="image" fetchpriority="high">\n<link rel="stylesheet" href="preview/preview.css' in out

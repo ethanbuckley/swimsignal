@@ -223,13 +223,23 @@ def status_known(ov: pd.DataFrame, now: pd.Timestamp, table: pd.DataFrame) -> pd
 
 def coverage(ov: pd.DataFrame, now: pd.Timestamp) -> dict:
     """For the build's health block, and the monitor's alert: of the switched companies' overflows whose status is live
-    in this poll, how many have a status the model will use (status_known). One stretch over MAX_GAP_H between readings
+    in this poll, how many have a status the model will use (status_known), and the same by company. One stretch over MAX_GAP_H between readings
     leaves an overflow's status unused for the seven days after it, with nothing else to show for it."""
-    live = ov[ov["company"].isin(switch_companies()) & (ov["data_state"] == "live")]
-    if live.empty:
-        return {"live": 0, "known": 0}
-    status = status_known(live, now, _status_for(now.tz_convert(LOCAL_TZ).date()))
-    return {"live": len(live), "known": int(status["status_known"].sum())}
+    ours = ov[ov["company"].isin(switch_companies())]
+    if "has_live" in ours:
+        ours = ours[ours["has_live"].astype(bool)]
+    if ours.empty:
+        return {"live": 0, "known": 0, "companies": {}}
+    known = status_known(ours, now, _status_for(now.tz_convert(LOCAL_TZ).date()))["status_known"]
+    # By company, over every overflow with a live feed matched to it, current or not: a whole feed going stale takes
+    # its overflows out of `live`, so the total above cannot show it (South West Water, 30 to 31 December 2026).
+    companies = {}
+    for name, rows in ours.assign(_known=known.to_numpy()).groupby("company"):
+        updated = pd.to_datetime(rows["feed_updated_at"], utc=True).max() if "feed_updated_at" in rows else pd.NaT
+        companies[name] = {"total": len(rows), "known": int(rows["_known"].sum()),
+                           "feed_age_h": None if pd.isna(updated) else
+                           round((now.tz_convert("UTC") - updated).total_seconds() / 3600, 1)}
+    return {"live": int((ours["data_state"] == "live").sum()), "known": int(known.sum()), "companies": companies}
 
 
 # ------------------------------------------------------------------ the shadow forecast

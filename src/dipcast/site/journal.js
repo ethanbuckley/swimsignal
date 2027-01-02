@@ -54,7 +54,9 @@ function jnSeenOk(s) {
   return { head, level: JN_LEVELS.includes(s.level) || JN_PLAIN.includes(s.level) ? s.level : null, issued: jnWhen(s.issued),
     rain: jnNum(s.rain, 0, 2000), dis, of: dis === null ? null : of, mon,
     river: jnObj(s.river) && jnNum(s.river.m, -50, 100) !== null ? { m: s.river.m, word: jnText(s.river.word, 40) } : null,
-    temp: jnObj(s.temp) && jnNum(s.temp.c, -5, 45) !== null ? { c: s.temp.c, ...(s.temp.est === true ? { est: true } : {}) } : null };
+    temp: jnObj(s.temp) && jnNum(s.temp.c, -5, 45) !== null ? { c: s.temp.c, ...(s.temp.est === true ? { est: true } : {}) } : null,
+    // The day's strongest forecast wind in km/h (29 Dec 2026, for "Compared with your last swim"): only where kept.
+    ...(jnNum(s.wind, 0, 400) !== null ? { wind: s.wind } : {}) };
 }
 
 // One swim, or null. The one-tap log kept { id, date, level }: those three stay, so an older copy of the
@@ -114,6 +116,8 @@ const jnWater = (d, date) => {
   return typeof wt.temp_c === 'number' && !Number.isNaN(Date.parse(wt.observed_at)) && typeof wt.river_km === 'number'
     && ['upstream', 'downstream'].includes(wt.direction) ? { c: wt.temp_c } : null;
 };
+// The wind, only where the page asks for it to be kept (preview/app.js, DIPCAST_SWIM_COMPARE); else nothing is added.
+const jnWind = (d, date) => typeof journalWindShown === 'function' ? journalWindShown(d, date) : null;
 function journalSeen(d, date, today, issued, time) {
   if (journalSeenWhy(d, date, time, today, issued)) return null;
   const R = jnRules(), x = (Array.isArray(d.days) ? d.days.slice(0, 5) : []).find(y => y && y.date === date);
@@ -130,7 +134,7 @@ function journalSeen(d, date, today, issued, time) {
   const mon = Math.min(total, now.monitored_upstream ?? total);   // a build with no count: all, as levels.js reads it
   return jnSeenOk({ head, level, issued, rain: x && typeof x.rain_48h_mm === 'number' ? Math.round(x.rain_48h_mm * 10) / 10 : null,
     dis: known ? now.discharging_upstream || 0 : null, of: known ? total : null, mon: known ? mon : null,
-    river: !rs.stale && rs.water !== 'lake' && typeof rs.level_m === 'number' ? { m: rs.level_m, word: JN_RIVER[rs.label] || '' } : null, temp });
+    river: !rs.stale && rs.water !== 'lake' && typeof rs.level_m === 'number' ? { m: rs.level_m, word: JN_RIVER[rs.label] || '' } : null, temp, wind: jnWind(d, date) });
 }
 // The figures kept with a swim, as phrases: the rain, the overflows, the river and the water.
 // The overflows: out of all of them only where all reported live; where some did not, how many did first, in the
@@ -147,6 +151,7 @@ function journalSeenWords(s) {
     : s.mon === s.of ? `none of the ${s.of} overflows upstream discharging` : 'no overflow upstream reported discharging');
   if (s.river) out.push(`river ${s.river.m.toFixed(2)} m${s.river.word ? ', ' + s.river.word : ''}`);
   if (s.temp) out.push(s.temp.est ? `water about ${Math.round(s.temp.c)}°C, estimated` : `water ${Math.round(s.temp.c)}°C`);
+  if (typeof s.wind === 'number') out.push(`wind up to ${Math.round(s.wind * 0.621371)} mph`);
   return out;
 }
 // A level in its text colour, never a filled label (docs/DESIGN.md): the plain one with no overflows in its teal.
@@ -237,14 +242,16 @@ const jnCell = v => {
   return `"${t.replace(/"/g, '""')}"`;
 };
 function journalCsv(list, spots = new Map()) {
+  const windy = list.some(e => e.seen && typeof e.seen.wind === 'number');
   const rows = journalSort(list).reverse().map(e => {
     const s = e.seen || {}, spot = spots.get(e.id);
     const said = e.seen ? e.seen.head : e.level ? `${jnCap(e.level)} risk` : '';
     return [e.date, e.time, (spot && spot.name) || e.name || e.id, e.id, e.minutes, said, s.issued || '', s.rain, s.of,
       s.of ? s.mon : null, s.of ? s.dis : null, s.river ? s.river.m : null, s.temp ? s.temp.c : null,
-      s.temp ? (s.temp.est ? 'estimated' : 'measured') : '', e.photos || null, e.note, e.wild || ''];
+      s.temp ? (s.temp.est ? 'estimated' : 'measured') : '', e.photos || null, e.note, e.wild || '',
+      ...(windy ? [typeof s.wind === 'number' ? Math.round(s.wind * 0.621371) : null] : [])];
   });
-  return '\ufeff' + [JOURNAL_CSV_HEAD, ...rows].map(r => r.map(jnCell).join(',')).join('\r\n') + '\r\n';
+  return '\ufeff' + [windy ? [...JOURNAL_CSV_HEAD, 'Wind forecast, up to (mph)'] : JOURNAL_CSV_HEAD, ...rows].map(r => r.map(jnCell).join(',')).join('\r\n') + '\r\n';
 }
 
 // ------------------------------------------------------------------------------ what the page shows

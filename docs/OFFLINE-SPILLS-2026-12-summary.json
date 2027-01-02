@@ -1,0 +1,164 @@
+{
+ "primary": {
+  "spot_builds": 71454,
+  "same_risk_as_live": 68917,
+  "builds": 746,
+  "spots": 91,
+  "from": "2026-10-17 09:35:00.199823+00:00",
+  "to": "2026-12-25 22:34:48.646659+00:00",
+  "match_level": 0.987,
+  "offline": {
+   "risk_changed": 434,
+   "diff_max": 0.313,
+   "diff_min": 0.0,
+   "level_changed": 66,
+   "level_changed_builds": 56,
+   "level_changed_days": 10,
+   "level_changed_by_spot": {
+    "lune-crook-o-lune": 23,
+    "lune-devils-bridge": 19,
+    "grasmere": 9,
+    "ribble-brungerley": 9,
+    "bw-ukd4308-46501": 4,
+    "dart-spitchwick": 1,
+    "dart-sharrah-pool": 1
+   },
+   "level_moves": {
+    "0->1": 9,
+    "1->2": 44,
+    "2->3": 13
+   },
+   "headline_changed": 59,
+   "headline_raised_from_low": 4,
+   "headline_changed_by_spot": {
+    "lune-crook-o-lune": 23,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 9,
+    "grasmere": 4,
+    "bw-ukd4308-46501": 4
+   }
+  },
+  "all": {
+   "risk_changed": 722,
+   "diff_max": 0.313,
+   "diff_min": 0.0,
+   "level_changed": 75,
+   "level_changed_builds": 64,
+   "level_changed_days": 16,
+   "level_changed_by_spot": {
+    "lune-crook-o-lune": 24,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 12,
+    "grasmere": 9,
+    "bw-ukd4308-46501": 6,
+    "bassenthwaite": 3,
+    "dart-spitchwick": 1,
+    "dart-sharrah-pool": 1
+   },
+   "level_moves": {
+    "0->1": 9,
+    "1->2": 49,
+    "2->3": 17
+   },
+   "headline_changed": 64,
+   "headline_raised_from_low": 4,
+   "headline_changed_by_spot": {
+    "lune-crook-o-lune": 24,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 11,
+    "bw-ukd4308-46501": 6,
+    "grasmere": 4
+   }
+  },
+  "lost_spills": 67,
+  "lost_spills_by_company": {
+   "United Utilities": 64,
+   "South West Water": 2,
+   "Southern Water": 1
+  }
+ },
+ "all": {
+  "spot_builds": 94657,
+  "same_risk_as_live": 82498,
+  "builds": 1005,
+  "spots": 91,
+  "from": "2026-09-13 17:43:08.792012+00:00",
+  "to": "2026-12-25 22:34:48.646659+00:00",
+  "match_level": 0.9438,
+  "offline": {
+   "risk_changed": 514,
+   "diff_max": 0.692,
+   "diff_min": 0.0,
+   "level_changed": 121,
+   "level_changed_builds": 86,
+   "level_changed_days": 13,
+   "level_changed_by_spot": {
+    "ribble-stainforth-force": 55,
+    "lune-crook-o-lune": 23,
+    "lune-devils-bridge": 19,
+    "grasmere": 9,
+    "ribble-brungerley": 9,
+    "bw-ukd4308-46501": 4,
+    "dart-spitchwick": 1,
+    "dart-sharrah-pool": 1
+   },
+   "level_moves": {
+    "0->1": 51,
+    "0->2": 13,
+    "1->2": 44,
+    "2->3": 13
+   },
+   "headline_changed": 114,
+   "headline_raised_from_low": 55,
+   "headline_changed_by_spot": {
+    "ribble-stainforth-force": 55,
+    "lune-crook-o-lune": 23,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 9,
+    "grasmere": 4,
+    "bw-ukd4308-46501": 4
+   }
+  },
+  "all": {
+   "risk_changed": 839,
+   "diff_max": 0.692,
+   "diff_min": 0.0,
+   "level_changed": 132,
+   "level_changed_builds": 96,
+   "level_changed_days": 21,
+   "level_changed_by_spot": {
+    "ribble-stainforth-force": 55,
+    "lune-crook-o-lune": 24,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 12,
+    "grasmere": 11,
+    "bw-ukd4308-46501": 6,
+    "bassenthwaite": 3,
+    "dart-spitchwick": 1,
+    "dart-sharrah-pool": 1
+   },
+   "level_moves": {
+    "0->1": 53,
+    "0->2": 13,
+    "1->2": 49,
+    "2->3": 17
+   },
+   "headline_changed": 121,
+   "headline_raised_from_low": 57,
+   "headline_changed_by_spot": {
+    "ribble-stainforth-force": 55,
+    "lune-crook-o-lune": 24,
+    "lune-devils-bridge": 19,
+    "ribble-brungerley": 11,
+    "grasmere": 6,
+    "bw-ukd4308-46501": 6
+   }
+  },
+  "lost_spills": 82,
+  "lost_spills_by_company": {
+   "United Utilities": 79,
+   "South West Water": 2,
+   "Southern Water": 1
+  }
+ }
+}

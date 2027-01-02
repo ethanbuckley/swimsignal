@@ -15,7 +15,9 @@ import re
 from pathlib import Path
 
 FILE = re.compile(r"[a-z0-9][a-z0-9-]{0,78}\.jpe?g")   # guide.js, guideFile
-LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0"}   # guide.js, GUIDE_LICENCES
+# guides.py, LICENCES, and guide.js, GUIDE_LICENCES
+LICENCES = {"https://creativecommons.org/licenses/by-sa/2.0/": "CC BY-SA 2.0", "https://creativecommons.org/licenses/by/2.0/": "CC BY 2.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/": "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/4.0/": "CC BY-SA 4.0"}
 
 
 def sizes(root: Path | None = None) -> dict[str, dict]:

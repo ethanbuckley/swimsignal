@@ -1,0 +1,376 @@
+# The Lake District guide (src/dipcast/region_guide.py). The pages named beside each fact were checked on the day in
+# `read`, through a browser or a reading tool, not by a person at the lake. No prices: they change. Nothing here says a swim is safe.
+slug = "lake-district"
+title = "The Lake District"
+lead = "{n} lakes where the National Park Authority allows swimming. Say what matters to you, and see which ones fit."
+description = "Choose a Lake District lake to swim in. Twelve lakes compared by boats, buses, toilets, official tests and sewage overflows, with where to get in and today's pollution risk."
+read = 2026-12-27
+word = ["lake", "lakes"]          # what the reader chooses between
+tester = "The Environment Agency"   # who tests and rates the official bathing waters
+off = ["Where you can’t swim", "The park authority does not allow swimming in Ennerdale Water, Haweswater and Thirlmere. They are drawn in grey on the map."]
+data = "Lake outlines, ratings, water temperature and rain: Environment Agency, Open Government Licence."
+hero = "crummock"
+unsure = "We left out Loughrigg Tarn, Elter Water, Blea Tarn, and the shores at Glenridding, Lakeside YMCA, Beech Hill and Sandwick, because we found no official page that shows a way in for the public. That does not mean swimming is banned there."
+care = ["Never swim alone. Wear a bright cap and tow a float.", "Get in slowly, and check the depth as you walk in.", "Where there are motorboats, swim along the shore.", "If you think there is algae in the water, stay out."]
+rules = ["Lakes activities guide, National Park Authority", "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/lakes-activities-guide/", "Swimming in the Lake District, National Park Authority", "https://lakedistrict.gov.uk/explore/things-to-do/on-the-water/swimming-in-the-lake-district/"]
+
+# A choice the reader can make. `from` says how the build decides: a lake's own `has`, or today's data (rated, clear).
+[[choice]]
+key = "quiet"
+label = "No motorboats"
+say = "Powered craft are not allowed."
+[[choice]]
+key = "bus"
+label = "Reach it by bus"
+say = "A bus goes to the lake or a village beside it. Some run only in season."
+[[choice]]
+key = "loos"
+label = "Toilets nearby"
+say = "Some close in winter."
+[[choice]]
+key = "path"
+label = "Accessible path"
+say = "An official page describes an accessible path to at least one shore. Read its note on slopes and gravel before you go."
+[[choice]]
+key = "rated"
+label = "Rated good or excellent"
+say = "The Environment Agency tests official bathing waters from May to September. Most lakes here have no official site."
+[[choice]]
+key = "clear"
+label = "No sewage overflow found"
+say = "We found no monitored storm overflow upstream. Farm runoff, septic tanks and algae can still affect it."
+
+[[lake]]
+id = "windermere"
+name = "Windermere"
+line = "The largest of the twelve, and the busiest with boats. It also has three official bathing waters with a clear way in, buses and toilets."
+boats = "Motorboats, sailing boats, canoes and paddleboards. The speed limit is 10 knots, and 6 in some places."
+has = ["bus", "loos", "path"]
+[[lake.shore]]
+id = "bw-ukd1203-45700"
+name = "Fell Foot"
+say = "A National Trust park at the south end. The beach is gravel, and shows most when the lake is low. Red and yellow buoys mark a boat channel: keep out of it."
+there = "Three car parks on site, then paths downhill to the shore. The number 6 bus stops outside all year."
+loos = "In the North car park and by the café. Changing rooms and showers need a paid day pass."
+source = ["Fell Foot, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/fell-foot", "Access", "https://www.nationaltrust.org.uk/visit/lake-district/fell-foot/access-at-fell-foot", "Water safety", "https://www.nationaltrust.org.uk/visit/lake-district/fell-foot/water-safety-at-fell-foot", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45700"]
+[[lake.shore]]
+id = "bw-ukd1203-45675"
+name = "Rayrigg Meadow"
+say = "A lakeside park near Bowness, with swimming areas listed by the council. The gravel shelves gently, with larger rocks at the water's edge."
+there = "Rayrigg Meadow car park, LA23 1BP. An accessible path leads to the shore."
+loos = "At the car park, with a Changing Places room."
+source = ["Rayrigg Meadow, Westmorland and Furness Council", "https://www.westmorlandandfurness.gov.uk/parks-culture-and-leisure/parks-and-open-spaces/parks-and-public-gardens/rayrigg-meadow", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45675", "Public toilets, Windermere Town Council", "https://www.windermere-tc.gov.uk/council-services/public-toilets/"]
+[[lake.shore]]
+id = "bw-ukd1203-45650"
+name = "Millerground"
+say = "A gravel beach that shelves very gently, with larger rocks towards the water, just north of Rayrigg Meadow."
+there = "Rayrigg Meadow car park, LA23 1BP, which the town council names as Millerground's."
+loos = "At Rayrigg Meadow car park, with a Changing Places room that needs a Radar key."
+source = ["Public toilets, Windermere Town Council", "https://www.windermere-tc.gov.uk/council-services/public-toilets/", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1203-45650"]
+[[lake.shore]]
+id = "osm-windermere-waterhead"
+name = "Jenkins Field, Waterhead"
+say = "National Trust land at the north end, with about 450 m of shore. The Trust says the best beach is at the far end. Cruise boats use the pier next to it."
+there = "Waterhead car park, pay and display. The 555 bus stops at Waterhead, for the pier."
+loos = "At the car park, with an accessible one."
+source = ["Explore from Waterhead, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/stagshaw-garden-and-ambleside/explore-from-waterhead", "Car parks, National Park Authority", "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/", "Bus 555", "https://bustimes.org/services/555-kendal-keswick-3"]
+[lake.photo]
+file = "windermere.webp"
+caption = "Mist over Windermere"
+focus = 85
+credit = "Martincmarais"
+source = "https://pixabay.com/photos/windermere-1390212/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "coniston"
+name = "Coniston Water"
+short = "Coniston"
+line = "Three official bathing waters on one lake, each with its own car park. At one of them the owner says swimmers are welcome."
+boats = "Motorboats up to 10 mph, sailing boats, canoes and paddleboards."
+has = ["bus", "loos", "path"]
+[[lake.shore]]
+id = "bw-ukd1230-45750"
+name = "Coniston Boating Centre"
+say = "\"You are welcome to swim\" from here, the centre says. A gravel beach. The water here is busy with boats, so stay near the shore."
+there = "The centre's own car park, half a mile from the village. Buses 505 and X12 stop in Coniston."
+loos = "Next to the car park, with an accessible one."
+source = ["Coniston Boating Centre", "https://www.conistonboatingcentre.co.uk/visiting-information/", "Getting there", "https://www.conistonboatingcentre.co.uk/visiting-information/location-and-travel/", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45750"]
+[[lake.shore]]
+id = "bw-ukd1230-45775"
+name = "Monk Coniston"
+say = "Grass and a gravel beach at the head of the lake. A step-free path joins it to the village. An optional way back along the shore has soft shingle that may not be passable after heavy rain."
+there = "Monk Coniston car park, LA21 8AH, on the lakeshore."
+loos = "At the car park. They close in winter."
+source = ["Monk Coniston, National Park Authority", "https://lakedistrict.gov.uk/route/monk-coniston/", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45775"]
+[[lake.shore]]
+id = "bw-ukd1230-45725"
+name = "Brown Howe"
+say = "A gravel beach on the south-west shore, by the car park. We found no page that describes the path between them."
+there = "Brown Howe car park, LA12 8DW, pay and display."
+loos = "At the car park. They close in winter."
+source = ["Car parks, National Park Authority", "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/", "Beach, Environment Agency", "https://environment.data.gov.uk/bwq/profiles/profile.html?site=ukd1230-45725"]
+[lake.photo]
+file = "coniston.webp"
+caption = "The gravel shore at the north end of Coniston Water"
+credit = "DS Pugh"
+taken = "2026"
+source = "https://commons.wikimedia.org/wiki/File:North_end_of_Coniston_Water_-_geograph.org.uk_-_8366623.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+
+[[lake]]
+id = "ullswater"
+name = "Ullswater"
+line = "A long lake with a steamer that runs from end to end. You can come by bus all year."
+boats = "Motorboats up to 10 mph, steamers, sailing boats, canoes and paddleboards."
+has = ["bus", "loos"]
+[[lake.shore]]
+id = "ullswater-pooley-bridge"
+name = "Gale Bay, near Pooley Bridge"
+say = "A boardwalk leads onto a shingle shore at the north end."
+there = "Pay and display car parks in Pooley Bridge, and the 508 bus from Penrith all year. A path follows the shore for 0.9 km, then a rough one for 150 m."
+loos = "Behind the information centre in Pooley Bridge."
+source = ["Pooley Bridge to Gale Bay, National Park Authority", "https://lakedistrict.gov.uk/route/pooley-bridge-to-gale-bay/"]
+[lake.photo]
+file = "ullswater.webp"
+caption = "Sun on the fells beside Ullswater"
+credit = "Emphyrio"
+source = "https://pixabay.com/photos/ullswater-4676399/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "derwentwater"
+name = "Derwentwater"
+line = "Keswick's own lake, with wooded islands. Pick your shore with care: the official bathing water by the town is rated poor."
+boats = "Motorboats up to 10 mph, cruise launches, sailing boats, canoes and paddleboards."
+has = ["bus"]
+avoid = "bw-ukd1101-45800"
+[[lake.shore]]
+id = "derwent-water-calfclose"
+name = "Calfclose Bay"
+say = "A bay on the eastern shore, south of Keswick. We found no official rating for it. The National Trust says the path round the bay is badly eroded, with deep shingle, tree roots and a 40% slope."
+there = "Great Wood car park, CA12 5UP, with the shore 250 m away across the road. Or walk 30 minutes from Keswick. The 78 bus from Keswick stops at Ashness, by the bay."
+loos = "None named at the car park."
+source = ["Car parks in Borrowdale, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/borrowdale-and-derwent-water/car-parks-in-borrowdale-and-derwent-water", "Calfclose Bay, Keswick Launch", "https://keswick-launch.co.uk/explore/listing/calfclose-bay/", "Broomhill Point trail, National Trust", "https://static.nationaltrust.org.uk/trails/visit/lake-district/borrowdale-and-derwent-water/accessible-trail-to-broomhill-point-viewpoint-walking.pdf", "Bus 78", "https://bustimes.org/services/78-keswick-seatoller"]
+[lake.photo]
+file = "derwentwater.webp"
+caption = "A jetty on Derwentwater"
+credit = "Pixabay photo 7539198"
+source = "https://pixabay.com/photos/7539198/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "buttermere"
+name = "Buttermere"
+line = "Fells on both sides and no motorboats. A path of 4.5 miles goes all the way round, so you can choose your own way in."
+boats = "No motorboats or sailing boats. The National Trust says permits for canoes and paddleboards are suspended, so check with it before you bring one."
+boats_source = ["Boating in the Buttermere valley, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"]
+has = ["quiet", "bus", "loos"]
+[[lake.shore]]
+id = "buttermere"
+name = "From Buttermere village"
+say = "Each year, from April to June, a short stretch of the north shore path closes to protect nesting sandpipers. Follow the signs."
+there = "Two car parks in and near the village; the National Trust one is at CA13 9UZ. Buses 77 and 77A ran from Keswick from late March to 1 November in 2026."
+loos = "In the village car park, with an accessible one."
+source = ["Buttermere valley, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley", "Walks", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/things-to-do-in-buttermere-valley", "Car parks, National Park Authority", "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/", "Buses 77 and 77A", "https://scenicbuses.co.uk/routes/explore-the-lake-district/honister-rambler-77-77a-keswick-buttermere-braithwaite/faqs/"]
+[lake.photo]
+file = "buttermere.webp"
+caption = "The lone tree at Buttermere"
+focus = 12
+credit = "SteveSmith1955"
+source = "https://pixabay.com/photos/buttermere-7051403/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "crummock"
+name = "Crummock Water"
+short = "Crummock"
+line = "Buttermere's larger neighbour, reached through a wood at its north end."
+boats = "No motorboats or sailing boats. The National Trust says permits for canoes and paddleboards are suspended, so check with it before you bring one."
+boats_source = ["Boating in the Buttermere valley, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"]
+has = ["quiet"]
+[[lake.shore]]
+id = "crummock-water"
+name = "From Lanthwaite Wood"
+say = "A forest road of about 1.25 km leads through the wood to the shore. It is rough in places."
+there = "Lanthwaite Wood car park, CA13 0RT, with 30 spaces."
+loos = "None named here. The nearest we found are in Buttermere village."
+source = ["Lanthwaite Wood walk, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/lanthwaite-wood-and-crummock-water-walk", "Lanthwaite Wood route, National Park Authority", "https://lakedistrict.gov.uk/route/lanthwaite-wood-crummock-water/"]
+[lake.photo]
+file = "crummock.webp"
+caption = "Crummock Water and Mellbreak from the south-east shore"
+focus = 0
+credit = "Antiquary"
+taken = "2017"
+source = "https://commons.wikimedia.org/wiki/File:Crummock_Water_with_Mellbreak.jpg"
+licence = "https://creativecommons.org/licenses/by/4.0/"
+
+[[lake]]
+id = "loweswater"
+name = "Loweswater"
+line = "A small lake at the quiet western edge, with woodland along one side. Come here for the walk as much as the water."
+boats = "No motorboats or sailing boats. The National Trust says boating of any kind is not encouraged here."
+boats_source = ["Boating in the Buttermere valley, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/boating-and-fishing-in-the-buttermere-valley"]
+has = ["quiet", "path"]
+[[lake.shore]]
+id = "loweswater"
+name = "From Maggie's Bridge"
+say = "A path runs beside the shore for about half a kilometre. The park authority says it is accessible for wheelchairs."
+there = "Maggie's Bridge car park, CA13 0RU. It has few spaces."
+loos = "None named here."
+source = ["Buttermere valley, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley", "Corpse road walk, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/buttermere-valley/corpse-road-and-tumuli-walk", "Loweswater route, National Park Authority", "https://lakedistrict.gov.uk/route/loweswater/"]
+[lake.photo]
+file = "loweswater.webp"
+caption = "Fells reflected in Loweswater"
+credit = "Michael Walsh"
+taken = "2014"
+source = "https://commons.wikimedia.org/wiki/File:Loweswater_-_panoramio_(3).jpg"
+licence = "https://creativecommons.org/licenses/by/3.0/"
+
+[[lake]]
+id = "wastwater"
+name = "Wastwater"
+line = "The furthest west of the twelve. No motorboats, and the fells at Wasdale Head close the view up the lake."
+boats = "No motorboats or sailing boats. Canoes, paddleboards and rowing boats are allowed."
+has = ["quiet", "loos"]
+[[lake.shore]]
+id = "wastwater"
+name = "From Lake Head or Overbeck"
+say = "The National Trust has a car park at each. Lake Head, north of the lake, is the larger. We found no page that describes the path from them to the water."
+there = "Lake Head car park, CA20 1EX, or Overbeck. Both are pay and display. A bus ran at weekends in summer 2026: check whether it is back."
+loos = "A large block at Lake Head."
+source = ["Car parks in Wasdale, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/wasdale/car-parks-in-wasdale", "Wasdale Explorer, National Park Authority", "https://lakedistrict.gov.uk/explore/places-to-go/explore-wasdale-wastwater-and-west-coast/wasdale-explorer/"]
+[lake.photo]
+file = "wastwater.webp"
+caption = "Wastwater, looking to the fells at Wasdale Head"
+credit = "PublicDomainPictures"
+source = "https://pixabay.com/photos/cloud-71646/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "grasmere"
+name = "Grasmere"
+line = "A small lake beside a village with a bus all year. The island in the middle is off limits."
+boats = "No motorboats, sailing boats or rowing boats. Canoes and paddleboards are allowed."
+has = ["quiet", "bus", "loos"]
+[[lake.shore]]
+id = "grasmere"
+name = "Penny Rock"
+say = "A beach at the foot of the lake, by the river's way out."
+there = "White Moss car park, LA22 9SE, then a path by the River Rothay. The step-free way still has a 14 cm step at the first footbridge. The 555 bus stops in Grasmere village."
+loos = "At White Moss, 40 m from the lower car park."
+source = ["White Moss Common, National Park Authority", "https://lakedistrict.gov.uk/route/white-moss-common/", "Walks at Grasmere, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/allan-bank-and-grasmere/walking-at-allan-bank-and-grasmere"]
+[lake.photo]
+file = "grasmere.webp"
+caption = "Grasmere and its island at sunrise"
+credit = "Herrcut"
+source = "https://pixabay.com/photos/grasmere-2955770/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "rydal"
+name = "Rydal Water"
+short = "Rydal"
+line = "No boats or boards of any kind. Swimming is for individuals, for recreation only."
+boats = "None allowed."
+has = ["quiet", "bus", "loos"]
+[[lake.shore]]
+id = "rydal-water"
+name = "Jobson's Close"
+say = "A woodland shore. A low path runs along the lake, with places to stop."
+there = "White Moss car park, LA22 9SE, then 1.5 km on foot, with steep parts and four shallow fords. Pelter Bridge car park is closer, small and often full. The 555 bus stops at the church in Rydal."
+loos = "At White Moss, 40 m from the lower car park."
+source = ["White Moss Common to Steps End, National Park Authority", "https://lakedistrict.gov.uk/route/white-moss-common-to-steps-end/", "Car parks", "https://lakedistrict.gov.uk/explore/visitor-facilities/car-parks-and-parking/", "Bus 555", "https://bustimes.org/services/555-kendal-keswick-3"]
+[lake.photo]
+file = "rydal.webp"
+caption = "Fells reflected in Rydal Water"
+credit = "ebor"
+source = "https://pixabay.com/photos/lake-district-5246024/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "brothers"
+name = "Brothers Water"
+line = "The smallest of the twelve, below Kirkstone Pass. No boats or boards of any kind."
+boats = "None allowed."
+has = ["quiet", "bus"]
+[[lake.shore]]
+id = "brothers-water"
+name = "From Cow Bridge"
+say = "A surfaced path leads from the car park to the lake and along its wooded shore."
+there = "Cow Bridge car park, pay and display. The 508 bus stops here daily from Easter to October."
+loos = "None here. The nearest are in Patterdale and Glenridding."
+source = ["Brothers Water, National Park Authority", "https://lakedistrict.gov.uk/route/brothers-water/", "Hartsop trail, National Trust", "https://www.nationaltrust.org.uk/visit/lake-district/aira-force-and-gowbarrow-park/hartsop-to-hayeswater-gill-trail"]
+[lake.photo]
+file = "brothers.webp"
+caption = "Trees reflected in Brothers Water"
+credit = "Emphyrio"
+source = "https://pixabay.com/photos/brothers-water-4676401/"
+licence = "https://pixabay.com/service/license-summary/"
+
+[[lake]]
+id = "bassenthwaite"
+name = "Bassenthwaite Lake"
+short = "Bassenthwaite"
+line = "A national nature reserve. The park authority asks visitors to bear that in mind, and swimmers not to dive."
+boats = "A few motorboats. Sailing boats, canoes, paddleboards and rowing boats need a permit."
+has = []
+[[lake.shore]]
+id = "bassenthwaite"
+name = "The western shore"
+say = "Most public ways to the water are here: Ouse Bridge, Peel Wyke, Beck Wythop, Blackstock Point and Woodend."
+there = "Car parks and laybys along the western shore."
+loos = "None named."
+source = ["Bassenthwaite nature reserve, National Park Authority", "https://lakedistrict.gov.uk/protect/nature/lake-district-national-park-national-nature-reserves/bassenthwaite-national-nature-reserve/"]
+[lake.photo]
+file = "bassenthwaite.webp"
+caption = "Reeds at the edge of Bassenthwaite Lake"
+credit = "Michael Walsh"
+taken = "2011"
+source = "https://commons.wikimedia.org/wiki/File:Bassenthwaite,_Keswick,_Cumbria,_UK_-_panoramio.jpg"
+licence = "https://creativecommons.org/licenses/by/3.0/"
+
+# The map: where each name goes, in the picture's own units (map.json), and which way it runs from there.
+[labels]
+bassenthwaite = [144, 40, "r"]
+loweswater = [6, 104, "r"]
+crummock = [80, 156, "r"]
+buttermere = [104, 183, "r"]
+derwentwater = [186, 130, "r"]
+ullswater = [400, 164, "l"]
+brothers = [296, 212, "l"]
+wastwater = [84, 290, "r"]
+grasmere = [230, 268, "l"]
+rydal = [276, 272, "r"]
+coniston = [190, 396, "l"]
+windermere = [404, 396, "l"]
+[[no]]
+key = "ennerdale"
+name = "Ennerdale"
+label = [4, 210, "r"]
+[[no]]
+key = "thirlmere"
+name = "Thirlmere"
+label = [230, 172, "r"]
+[[no]]
+key = "haweswater"
+name = "Haweswater"
+label = [408, 240, "l"]
+[[town]]
+name = "Keswick"
+at = [170, 101]
+[[town]]
+name = "Ambleside"
+at = [281, 295]
+
+[months]
+say = "The columns show how warm the water usually is where Windermere flows out, at Newby Bridge. The park authority says that tarns are generally cooler."
+rain_at = "near Ambleside"
+# Water at Newby Bridge, where the lake runs out, sensor E08160A, days with 20 or more readings, April 2017 to December
+# 2025: the middle day and the range that 8 days in 10 fell in, in °C. Rain at Brathay Hall, whole months from 2011 to
+# 2025, in mm. Hours from sunrise to sunset in the middle of the month at 54.45 N. No reading from 2026 is used.
+mid = [5.9, 5.8, 6.3, 9.2, 13.3, 16.1, 18.2, 17.7, 15.8, 12.7, 9.9, 7.4]
+lo = [5.2, 4.5, 5.0, 7.3, 10.5, 14.0, 16.1, 16.6, 14.5, 11.5, 8.3, 6.5]
+hi = [6.8, 6.4, 7.5, 11.5, 17.2, 19.9, 21.5, 19.8, 18.1, 14.2, 11.2, 8.3]
+rain = [215, 195, 152, 96, 113, 97, 139, 197, 164, 241, 227, 295]
+light = [7.8, 9.6, 11.7, 14.0, 16.0, 17.2, 16.7, 14.9, 12.6, 10.4, 8.4, 7.3]

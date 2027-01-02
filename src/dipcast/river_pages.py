@@ -42,7 +42,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 from shapely.geometry import Point
 
-from dipcast import config, river_passport
+from dipcast import config, river_passport, york_page
 from dipcast.network.rivers import RiverNetwork, bng_to_lonlat, lonlat_to_bng
 from dipcast.overflow_names import overflow_names
 
@@ -538,7 +538,7 @@ def live_state(j: Join) -> str:
     if not r.get("has_live") or r.get("data_state") == "no_feed":
         return "none"
     if r.get("data_state") == "offline":
-        return "offline"
+        return "recent" if r.get("_recent") else "offline"   # a monitor offline now still reported that spill
     if r.get("data_state") == "live" and r.get("status") == 1:
         return "discharging"
     if r.get("_recent"):
@@ -559,6 +559,8 @@ def latest_spill(row: dict, now: pd.Timestamp) -> list[dict]:
     s, e = _t(row.get("latest_event_start")), _t(row.get("latest_event_end"))
     if row.get("status") == 1 and row.get("data_state") == "live" and s is not None:
         return [{"start": s, "end": None, "running": True, "end_known": False}]
+    if s is not None and (e is None or e < s) and row.get("status") in (-1, 0):   # no end given (transport.lost_spill)
+        return [{"start": s, "end": None, "running": False, "end_known": False, "end_after": _t(row.get("last_seen_spilling")) or s}]
     if s is None or e is None or e < s:
         return []
     return [{"start": s, "end": e, "running": False, "end_known": True}]
@@ -931,6 +933,16 @@ def km_said(km: float) -> str:
     return f"{km:.0f} km" if km >= 10 else f"{km:.1f} km"
 
 
+def monitor_offline(j: Join) -> bool:
+    return bool(j.row.get("has_live")) and j.row.get("data_state") == "offline"
+
+
+def feed_stopped(j: Join) -> bool:
+    """It was discharging when its company's feed last updated, and the feed has stopped since (South West Water, 30
+    December 2026). Whether it still is, nobody knows, so the page must not say it stopped."""
+    return bool(j.row.get("has_live")) and j.row.get("data_state") == "stale" and j.row.get("status") == 1
+
+
 def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
     """(name, sentence) for an overflow in the river's list."""
     plain = said_name(j.row.get("site_name"), j.site_id)
@@ -956,6 +968,11 @@ def overflow_said(j: Join, now: pd.Timestamp) -> tuple[str, str]:
                 f"Spilled {times(len(spills))} in the last {config.RECENT_SPILL_HOURS:.0f} hours. The last {stop}.")
     else:
         said = f"Spilled in the last {config.RECENT_SPILL_HOURS:.0f} hours."
+    if st == "recent" and monitor_offline(j):
+        unended = bool(spills) and not spills[-1].get("end_known") and not spills[-1].get("running")
+        said += " Its monitor went offline during that spill." if unended else " Its monitor is offline now."
+    if feed_stopped(j):
+        said += " Its company's live feed stopped updating while it was discharging, so it may still be."
     return plain, f"{said} {where}. {j.row.get('company', '')}."
 
 
@@ -1006,6 +1023,11 @@ def short_label(s: str, n: int = 40) -> str:
 UNKNOWN_END = "Where it flows next is not in the map data"
 
 
+# A downstream channel the map names for a place rather than a river. The Ouse and the Trent meet at Trent Falls and
+# become the Humber, so "joins the Trent Falls" is wrong.
+MOUTH_SAID = {"Trent Falls": "Trent at Trent Falls"}
+
+
 def end_said(stem: Stem) -> str:
     if stem.end_kind == "unknown":
         return UNKNOWN_END
@@ -1013,7 +1035,7 @@ def end_said(stem: Stem) -> str:
         return "Reaches the sea"
     if not stem.into:
         return "Below here the map data gives the channel no name"
-    return f"Meets the {stem.into}" if stem.end_kind == "meets" else f"Then {stem.into}"
+    return f"Meets the {MOUTH_SAID.get(stem.into, stem.into)}" if stem.end_kind == "meets" else f"Then {stem.into}"
 
 
 PLACE_CHAR_W = 7.0   # a place name's width per character, in drawing units (Figtree 700 at 15 px measures about 6.7)
@@ -1186,25 +1208,32 @@ def river_line_svg(stem: Stem, joins: list[Join], water: list[dict], places: lis
 
 def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], tribs, now: pd.Timestamp,
          overflow_pages: set[str], foot: str = "", along: list[dict] | None = None, root: str = ROOT,
-         passport: tuple[str, str] = ("", ""), possible: str = "") -> str:
+         passport: tuple[str, str] = ("", ""), possible: str = "", york: dict | None = None) -> str:
     """The page's HTML. `foot` is the site's foot (water.html's); the caller adds the shared header and phone bar.
     `along` is the forecast along the river (along_rows); without it the page has no such section. `passport` is
     river_passport.sections' two parts (after the places, and at the foot); empty without it."""
     states = [live_state(j) for j in joins]
     n_dis, n_rec = states.count("discharging"), states.count("recent")
-    n_none = sum(s in ("none", "offline", "stale") for s in states)
+    n_off = sum(s == "recent" and monitor_offline(j) for s, j in zip(states, joins, strict=True))   # spilled, and offline since
+    n_none = sum(s in ("none", "offline", "stale") for s in states) + n_off
+    n_old = sum(map(feed_stopped, joins))
+    old_rec = sum(s == "recent" and feed_stopped(j) for s, j in zip(states, joins, strict=True))
+    old_said = (f" {n_old} more {'was' if n_old == 1 else 'were'} discharging when the company's feed stopped updating; "
+                f"what {'it is' if n_old == 1 else 'they are'} doing now is not known." if n_old else "")
+    off_said = (f" {n_off} of them {'has a monitor that is' if n_off == 1 else 'have monitors that are'} offline now, so {'it' if n_off == 1 else 'they'} may have run on unseen." if n_off else "")
     on = sum(1 for j in joins if not j.via)
     as_of = now.tz_convert(LONDON).strftime("%H:%M on %A %-d %B")
     e = html.escape
     end = end_said(stem)
     # "49 km long, joins the River Mersey": until 20 December 2026 "49 km from the top to the River Mersey", which read
     # as a distance to somewhere rather than the river's length.
-    into = (f", joins the {e(stem.into)}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
+    into = (f", joins the {e(MOUTH_SAID.get(stem.into, stem.into))}" if end.startswith("Meets") else ", reaches the sea" if end == "Reaches the sea"
             else f", then {e(stem.into)}" if stem.into else "")
     tiles = [
-        ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}."
+        ("Spilling now", f"{n_dis}", f"of {len(joins)} overflows were discharging at {now.tz_convert(LONDON).strftime('%H:%M')}.{old_said}"
          if joins else "No storm overflow on this river in the companies' lists."),
-        ("Spilled in the last 48 hours", f"{n_rec}", "stopped since, by the companies' live feeds."),
+        ("Spilled in the last 48 hours", f"{n_rec}", "stopped since, by the companies' live feeds." if not (n_off or old_rec)
+         else f"by the companies' live feeds.{off_said}" + (f" {old_rec} of them may not have stopped, because the feed has." if old_rec else "")),
         ("Storm overflows", f"{len(joins)}", f"{on} on the river itself, {len(joins) - on} up the streams that feed it, within {config.MAX_UPSTREAM_KM:.0f} km."),
         ("No current reading", f"{n_none}", "offline, out of date or not in a live feed, so a spill there would not show here."),
     ]
@@ -1250,6 +1279,32 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
     head = stem.title or stem.name
     title = page_title(head)
     desc = description(stem, joins, n_dis, n_rec, as_of, bool(along))
+    dateline = (f'{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · '
+                f'updated {e(as_of)}')
+    intro = (f'{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow '
+             f'on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water '
+             f"may be now.")
+    if stem.slug == york_page.OUSE:   # York's opens with the river itself; what the page counts follows in one row
+        opening = (york_page.river_section(stem.slug, places, day_bar, day_word, york)
+                   + '<section class="rv"><h2>Sewage overflows on the Ouse</h2>'
+                   + york_page.overflow_stats([(str(n_dis), "spilling now"), (str(n_rec), "more in the last 48 hours"),
+                                               (str(len(joins)), "overflows in all")])
+                   + f'<details class="more"><summary>What this counts</summary><p>{intro} {PLACED_NOTE} {n_none} have no current reading.</p>'
+                   f'<p>{dateline}</p></details></section>')
+    else:
+        opening = (f'<div class="opening"><div><h1>{e(head)}</h1>\n<p class="dateline">{dateline}</p>\n<p>{intro}</p>\n</div></div>\n'
+                   f'<div class="wt-grid">{tile_html}</div>\n{york_page.river_section(stem.slug, saved=york)}')
+    play_note = (f'<p class="rl-note">{e(NOTICE)} It moves down at the forecast\'s one speed for every river, '
+                 f'{config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>')
+    spills_section = f'<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>'
+    places_section = f'<section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>'
+    if stem.slug == york_page.OUSE:   # York's page keeps its long parts behind a tap, and shows its one place at the top
+        play_note = (f'<p class="rl-note">A model estimate of where spill water may be, not a measurement.</p>'
+                     f'<details class="more"><summary>How it is estimated</summary>{play_note}</details>')
+        spills_section = (f'<section class="rv"><h2>Which overflows spilled</h2><details class="more"><summary>'
+                          f'{len(items)} in the last 48 hours, one by one</summary><ul class="ovs">{"".join(items)}</ul></details></section>'
+                          if items else spills_section)
+        places_section = ""
     url = f"{root}{FOLDER}/{stem.slug}/"
     return f"""<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1259,19 +1314,16 @@ def page(stem: Stem, joins: list[Join], water: list[dict], places: list[dict], t
 <style>{RIVER_CSS}{ALONG_CSS}{PLAY_CSS if play["o"] else NONE_CSS}{PASSPORT_CSS if passport[0] or passport[1] else ""}</style>{PLAY_NOSCRIPT if play["o"] else ""}{structured_data(stem, url, now, root, title)}</head>
 <body class="wide"><header class="top"><a class="brand" href="./">{BRAND_SVG}SwimSignal</a><nav aria-label="Site"><a href="index.html?map=1">Map</a><a href="plan/">Plan a swim</a><a href="saved/">Saved places</a><a href="about.html">About</a></nav></header>
 <main class="doc wide">
-<div class="opening"><div><h1>{e(head)}</h1>
-<p class="dateline">{(e(stem.welsh) + " in Welsh · ") if stem.welsh else ""}River · {km_said(stem.length_km)} long{into} · updated {e(as_of)}</p>
-<p>{"The sewage spill risk along the " + e(stem.name) + " for the next five days, every" if along else "Every"} storm overflow on the {e(stem.name)} and up the streams that feed it, which of them spilled in the last 48 hours, and where that water may be now. Spills are as the water companies' live feeds report them. {PLACED_NOTE}</p>
-</div></div>
-<div class="wt-grid">{tile_html}</div>
+{opening}
 {along_section(stem, along, places)}
 <section class="rv"><h2>Down the river</h2>
-<p class="rl-note">{e(NOTICE)} It moves down at the forecast's one speed for every river, {config.RIVER_VELOCITY_MS * 3.6:.2f} km an hour, so its times are approximate. It fades as bacteria die off.</p>
+{play_note}
 <div class="rl-sec"{' id="rp"' if play["o"] else ""}>{control}{svg}
 <p class="key"><span><i class="k-dis"></i>Discharging</span><span><i class="k-rec"></i>Spilled in the last 48 hours</span><span><i class="k-q"></i>No spill in 48 hours</span><span><i class="k-u"></i>No current reading</span><span><i class="k-w"></i>Where spill water may be</span>{unsure_key}{place_key}</p>
-{('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}</section>
-<section class="rv"><h2>Overflows that spilled in the last 48 hours</h2>{spill_list}</section>{possible}
-<section class="rv"><h2>Places on the {e(stem.name)}</h2>{places_html}</section>
+{('<div class="rp-said" aria-live="polite">' + play_words(play, 0) + '</div>') if play["o"] else ""}</div>{play_script(play)}
+{"" if stem.slug == york_page.OUSE else f'<p class="rl-note">{PLACED_NOTE}</p>'}</section>
+{spills_section}{possible}
+{places_section}
 {passport[0]}{passport[1]}
 <p class="small">River network: OS Open Rivers, contains OS data © Crown copyright and database right. Overflow spills: the water companies' live feeds via the National Storm Overflow Hub. A spill not in a feed, or at an overflow with no current reading, does not show. Farm runoff and other sources are not counted. This page is not a test of the water.</p>
 </main>
@@ -1317,7 +1369,7 @@ BRAND_SVG = ('<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" he
 RIVER_CSS = """
 /* The tiles: water.html's (an English beach's tiles), so a river page's tiles are a beach page's. */
 :root { --river:#b9d3dc; --veryhigh:#c2302f; --ov-quiet:#5b6470; --ov-none:#7b848c; }
-.wt-grid { --radius-tile:18px; --fs-fig:30px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 8px; }
+.wt-grid { --radius-tile:18px; --fs-fig:1.875rem; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:0 0 8px; }
 @media (min-width: 620px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
 section.wt { position:relative; display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 16px 16px;
   background:var(--card); border:1px solid var(--line); border-radius:var(--radius-tile); }
@@ -1342,7 +1394,7 @@ p.wt-face { display:grid; gap:4px; margin:0; }
 .rl .place { fill:var(--card); stroke:var(--brand); stroke-width:3; } .rl .pl { font-size:15px; font-weight:700; fill:var(--ink); }
 .rl a:hover .pl, .rl a:focus .pl { fill:var(--brand); text-decoration:underline; } .rl .lv { font-size:13px; font-weight:600; }
 .rl-note { font-size:var(--fs-note); color:var(--muted); margin:0; max-width:640px; }
-.key { font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:10px 0 0; }
+.key { font-size:0.8125rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:10px 0 0; }
 .key span { display:inline-flex; align-items:center; gap:6px; }
 .key i { display:inline-block; width:11px; height:11px; border-radius:50%; box-sizing:border-box; }
 .k-dis { background:var(--veryhigh); } .k-rec { border:2.4px solid var(--veryhigh); } .k-q { background:var(--ov-quiet); width:7px !important; height:7px !important; }
@@ -1357,8 +1409,8 @@ details.more summary { cursor:pointer; color:var(--brand); font-weight:600; padd
 .dot-dis { background:var(--veryhigh); } .dot-rec { border:2.4px solid var(--veryhigh); }
 .pls li { padding:12px 0; border-top:1px solid var(--line); } .pls .o-tag { display:block; margin:3px 0 4px; padding-left:7px; border-left:3px solid var(--notice-line); font-size:var(--fs-note); color:var(--ink); } .pls a { font-weight:700; } .pkm { color:var(--muted); font-size:var(--fs-note); margin-left:6px; }
 .days { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; margin-top:8px; max-width:560px; }
-.d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:13px; color:var(--muted); } .bar { height:6px; border-radius:3px; }
-.dw { font-size:13px; font-weight:600; }
+.d { display:flex; flex-direction:column; gap:3px; } .dn { font-size:0.8125rem; color:var(--muted); } .bar { height:6px; border-radius:3px; }
+.dw { font-size:0.8125rem; font-weight:600; }
 /* Under 360 px five columns are narrower than "Moderate" or "upstream" (57 px at 13 px), so the word ran out of its
    cell. There the days go in rows of three: the words stay whole and keep "risk". */
 @media (max-width: 359px) { .days { grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:8px; } }
@@ -1570,7 +1622,7 @@ def structured_data(stem: Stem, url: str, now: pd.Timestamp, root: str, title: s
     and no count: nothing a reader could take for a measurement of the water."""
     place = {"@type": "RiverBodyOfWater", "@id": f"{url}#place", "name": stem.name, "url": url,
              "description": f"A river in the OS Open Rivers network, {km_said(stem.length_km)} from its top"
-                            + (f" to the {stem.into}." if stem.end_kind == "meets" and stem.into else "."),
+                            + (f" to the {MOUTH_SAID.get(stem.into, stem.into)}." if stem.end_kind == "meets" and stem.into else "."),
              "containedInPlace": {"@type": "Country", "name": "United Kingdom"}}
     if stem.welsh:
         place["alternateName"] = stem.welsh
@@ -1596,12 +1648,12 @@ ALONG_CSS = """
 .fa .fa-nc { opacity:.55; }
 .fa-lead { margin:6px 0 0; max-width:640px; }
 #along .key span i { border-radius:2px; }   /* the along key's level swatches only: the river line's marks are round */
-table.fa-t { border-collapse:collapse; width:100%; max-width:720px; font-size:13px; margin:8px 0; }
+table.fa-t { border-collapse:collapse; width:100%; max-width:720px; font-size:0.8125rem; margin:8px 0; }
 .fa-t caption { text-align:left; color:var(--muted); padding:4px 0; }
 .fa-t th, .fa-t td { text-align:left; padding:6px 6px 6px 0; border-top:1px solid var(--line); vertical-align:top; }
 .fa-t th[scope=row] { font-weight:600; } .fa-t th[scope=row] span { display:block; font-weight:400; color:var(--muted); }
 .fa-t td i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px; }
-@media (max-width: 619px) { .fa-t td { font-size:12px; } .fa-t td i { display:block; width:100%; height:5px; margin:0 0 3px; } }
+@media (max-width: 619px) { .fa-t td { font-size:0.75rem; } .fa-t td i { display:block; width:100%; height:5px; margin:0 0 3px; } }
 """
 
 
@@ -1887,9 +1939,14 @@ def plan_rivers(net: RiverNetwork, eidx, names, levels: dict, table: pd.DataFram
             r.stem.slug = f"{slug(r.stem.title)}-{n}"
             n += 1
         used.add(r.stem.slug)
+        r.stem.title = TITLE_SAID.get(r.stem.slug, r.stem.title)
         r.stem.on_links = len(r.on_links)
         out.append((r.stem, r.places))
     return out
+
+
+# A page's name said another way than the town it was told apart by. The address is made from the town, and stays.
+TITLE_SAID = {"river-ouse-haywards-heath": "River Ouse (Sussex)"}   # as its listed place says it, "River Ouse (Sussex)"
 
 
 def qualify(stems: list[Stem]) -> None:
@@ -1987,7 +2044,7 @@ def places_on(net: RiverNetwork, eidx, stem: Stem, levels: dict) -> list[dict]:
 def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict, now: pd.Timestamp, overflow_pages: set[str],
                 foot: str, wrap: Callable[[str, str], str], spills: Spills | None = None, anypoint: Path | None = None,
                 root: str = ROOT, min_overflows: int = MIN_OVERFLOWS, say: Callable[[str], None] = lambda _: None,
-                passport=None) -> list[dict]:
+                passport=None, york: dict | None = None) -> list[dict]:
     """Write out/river/<slug>/index.html for every river with a listed place or at least `min_overflows` monitored
     overflows on it (plan_rivers), and return a row for each page written: {slug, title, river, km, into, region,
     overflows, on_links, states, places (ids), spills_in_window, water, along}. `table` is the overflow table with the
@@ -2035,11 +2092,12 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
             except Exception as ex:  # noqa: BLE001 - the page stands without its passport
                 say(f"river pages: no passport for {stem.slug}: {ex}")
         possible = possible_section(stem.slug, stem.name, by_site, now, overflow_pages)
-        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp, possible),
+        (d / "index.html").write_text(wrap(page(stem, joins, water, places, tribs, now, overflow_pages, foot, along, root, pp, possible, york),
                                            f"{FOLDER}/{stem.slug}/"))
         states = Counter(live_state(j) for j in joins)
         rows.append(dict(slug=stem.slug, title=stem.title or stem.name, river=stem.name, km=round(stem.length_km, 1), top=stem.links[0],
                          into=stem.into, region=region(joins), overflows=len(joins), on_links=stem.on_links,
+                         welsh=stem.welsh, line=find_line(net, eidx, stem),
                          on_river=sum(1 for j in joins if not j.via), states=dict(states),
                          places=[p["id"] for p in places], tributaries=len(tribs), **pp_n,
                          spills_in_window=sum(len(window_spills(j, now)) for j in joins if live_state(j) in ("discharging", "recent")),
@@ -2053,6 +2111,8 @@ def build_pages(out: Path, net: RiverNetwork, table: pd.DataFrame, levels: dict,
     (out / FOLDER / "index.html").write_text(wrap(index_page(rows, now, foot), f"{FOLDER}/"))
     import shutil
     shutil.copy(PLAY_JS, out / PLAY_JS.name)   # the time control, beside page.css (a page's base is the site's root)
+    if any(r["slug"] in york_page.GAUGES for r in rows):   # the script that reads York's gauges, on the Ouse's and Foss's pages
+        shutil.copy(Path(__file__).with_name("site") / york_page.JS, out / york_page.JS)
     return rows
 
 
@@ -2142,7 +2202,7 @@ INDEX_JS = """<script>
     var t = plain(q.value), n = 0;
     groups.forEach(function (g) {
       var k = 0;
-      g.li.forEach(function (x) { var on = x.name.indexOf(t) >= 0; x.el.hidden = !on; if (on) k++; });
+      g.li.forEach(function (x) { var on = t.split(' ').every(function (w) { return x.name.indexOf(w) >= 0; }); x.el.hidden = !on; if (on) k++; });
       g.el.hidden = !k; n += k;
     });
     $('rtoc').hidden = !!t;
@@ -2163,6 +2223,23 @@ ul.rivers { list-style:none; padding:0; margin:8px 0 20px; columns:2; column-gap
 ul.rivers li { break-inside:avoid; margin:0; padding:9px 0; border-top:1px solid var(--line); }
 ul.rivers a { font-weight:600; } .n { color:var(--muted); font-size:var(--fs-note); }
 """
+
+
+FIND_KM = 2.0   # the search's points down a river, this far apart: a town's rivers are those passing within 4 km of it
+
+
+def find_line(net: RiverNetwork, eidx, stem: Stem) -> list[list[float]]:
+    """[lat, lon] from the river's top to its mouth, about every FIND_KM, to three places (about 100 m)."""
+    n = max(1, math.ceil(stem.length_km / FIND_KM))
+    pts = (point_at(net, eidx, stem, stem.length_km * i / n) for i in range(n + 1))
+    return [[round(lat, 3), round(lon, 3)] for lon, lat in pts]
+
+
+def find_index(rows: list[dict]) -> dict:
+    """river/find.json, for the site's search (preview/model.js, riversNamed and riversNear): every river page as
+    [slug, title, river's name, Welsh name, length km, overflows, points]."""
+    return {"rivers": [[r["slug"], r["title"], r["river"], r.get("welsh") or "", r["km"], r["overflows"], r["line"]]
+                       for r in rows]}
 
 
 def index(rows: list[dict]) -> dict:

@@ -5,7 +5,7 @@ Checked 12 Nov: the secret `READ_TOKEN` is set (`wrangler secret list`), the rep
 is set (since 10 Nov 01:09 UTC), and the live pages carry `<meta name="swimsignal-actions">`. Deployed again on
 21 December 2026, with every name in `EVENTS`, `savedback`, `watch`, `prefs`, `share`, `sharedopen` and `install` included.
 
-A Cloudflare Worker that counts seventeen things done on swimsignal.co.uk, as daily totals. It answers one question that
+A Cloudflare Worker that counts twenty-one things done on swimsignal.co.uk, as daily totals. It answers one question that
 Cloudflare Web Analytics (sampled page views) cannot: are people using the site, and is that rising week on week. It
 cannot say how many people come back: it keeps nothing that could tell two visitors apart, by design. `savedback` says
 on how many browser-days a saved place was looked at again (docs/RETURNING-2026-12.md, "Counting it").
@@ -16,7 +16,7 @@ on how many browser-days a saved place was looked at again (docs/RETURNING-2026-
 |----------|---------------------------------------------------------------------------|--------------|
 | `spot`   | a spot's page opens (`openSpot`: a link, a marker, a list row, Back to it) | yes |
 | `day`    | a day is picked in the five-day strip on a spot's page (not the summary put back) | yes |
-| `save`   | Save is pressed and the spot goes into a list (not when it is removed)    | yes |
+| `save`   | Save is pressed and the spot goes into a list, or a bathing water is saved (not when either is removed) | yes (a water's id for a beach) |
 | `plan`   | Plan a swim shows results for a starting place; once per place per page load, so a new day or distance is the same plan | no |
 | `alerts` | alerts are turned on in the Alerts tile, or the email sign-up is accepted | no |
 | `dayalert` | on a spot's page, "Alert me if Saturday's forecast changes" is pressed and the alert service accepts it (`mountClear`, kind `date`); not on the press alone, not when stopped | no |
@@ -31,6 +31,10 @@ on how many browser-days a saved place was looked at again (docs/RETURNING-2026-
 | `share` | a share button is pressed (`keep.js`, `share.js`); the press, not a message sent | no |
 | `sharedopen` | a page is loaded from a shared link (`via=share`, or a list after `#list=`); a list link loaded again counts again | no |
 | `install` | the browser says SwimSignal was added to a Home Screen; an iPhone never says so | no |
+| `changes` | a place or \"more changes\" pressed under Home's \"Since you looked\", the first time from a browser (`returning.js`, `changesUsed`) | no |
+| `changesback` | the same on a later day; at most once a day for a browser. Days, not people | no |
+| `finder` | Choose where to swim shows places near a start, on a device that has not used it before (`choose/app.js`, `countUse`) | no |
+| `finderback` | it does so again on a later day; at most once a day for a browser. Days a browser came back, not people | no |
 | `embed` | SwimSignal's forecast card (`embed.html?spot=<id>`) is shown on another website (`embed.js`, `countShown`); not the live sign, not the builder's own preview (`&preview`), not a frame on SwimSignal itself. Sent only when the build sets `DIPCAST_EMBED_COUNT=1` | yes |
 
 The six after `alerts` came with the redesign of 11 Nov 2026 (PRs #673 to #676). None carries a spot's id. `embed` (14 Dec
@@ -113,7 +117,8 @@ on 24 November 2026 without it, so from then until 8 December nothing but page v
 in the earlier app's `src/dipcast/site/index.html`, and a test holds the two the same. The spill feed's `feed` has no
 place in the redesign. The page side sends nothing where the browser has objected: the
 "Don't count my visits" choice on the home page (`dipcast.count`, the same key as the page-view counter), Global
-Privacy Control or Do Not Track. It stores nothing on the device. It uses `navigator.sendBeacon` with a text body
+Privacy Control or Do Not Track, and, since 29 December 2026, where a test or a script drives the browser. It stores
+nothing on the device (a saved beach's last-shown day is kept by `preview/savedback.js`). It uses `navigator.sendBeacon` with a text body
 (about 50 bytes), so there is no CORS preflight, and falls back to `fetch` with `keepalive` and no credentials.
 
 **Anyone can inflate the totals.** The Worker refuses posts whose `Origin` is not `https://swimsignal.co.uk`, which

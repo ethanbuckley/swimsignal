@@ -21,3 +21,11 @@ test('one figure when the range rounds to one, and the credit where the samples 
   const [line] = P.waterDates({ day: '2026-12-23', low: 7, high: 7, years: [2007, 2025], ukceh: true }, '2026-12-23', NOW);
   assert.match(line, /8 in 10 read about 7 °C\. Includes UKCEH data/);
 });
+
+test('an estimate above the range says the water was mostly colder, in winter and only then', () => {
+  const at = (temp_c, route = 'lake_off_season', date = '2026-12-23') => P.waterDates(D, '2026-12-23', NOW, { temp_c, route, date });
+  assert.match(at(9)[1], /^Today's estimate is above that\. .*mostly colder than the estimate\.$/);
+  assert.strictEqual(at(8).length, 1);
+  assert.strictEqual(at(9, 'lake_model').length, 1);
+  assert.strictEqual(at(9, 'lake_off_season', '2026-12-22').length, 1);
+});

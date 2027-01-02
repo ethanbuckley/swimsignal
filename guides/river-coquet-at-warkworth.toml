@@ -1,0 +1,26 @@
+# River Coquet at Warkworth. Desk check, 2027-01-01, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "The Environment Agency warns that inland water can be very cold in any weather, that depth varies, and that there can be currents and hazards you cannot see. Do not jump or dive in. This is general advice, not about this place."
+danger = "Cold water and hidden currents or hazards. Do not jump or dive in. This is general advice."
+status = "confirmed"
+source = "https://www.gov.uk/government/news/stay-safe-around-rivers"
+source_name = "Environment Agency"
+
+[[photo]]
+file = "swim-river-coquet-at-warkworth.jpg"
+width = 960
+height = 701
+topic = "overview"
+caption = "The River Coquet and Warkworth Castle, 2010."
+credit = "Humphrey Bolton"
+taken = 2010-05-28
+status = "historical"
+title = "The River Coquet and Warkworth Castle"
+source = "https://commons.wikimedia.org/wiki/File:The_River_Coquet_and_Warkworth_Castle_-_geograph.org.uk_-_2122675.jpg"
+source_name = "Wikimedia Commons"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded as a JPEG."

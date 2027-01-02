@@ -1,0 +1,26 @@
+# Kailpot Crag. Desk check, 2027-01-01, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "The Lake District park authority warns that deep lakes and tarns can be cold even on a hot day, that there can be rocks and hazards you cannot see, and that boats may not see swimmers. This is general advice, not about this place."
+danger = "Cold water, hidden rocks and boats. This is the park authority's general advice."
+status = "confirmed"
+source = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
+source_name = "Lake District National Park Authority"
+
+[[photo]]
+file = "swim-kailpot-crag.jpg"
+width = 960
+height = 640
+topic = "overview"
+caption = "Ullswater Shore, Kailpot Crag, 2024."
+credit = "David Dixon"
+taken = 2024-08-14
+status = "historical"
+title = "Ullswater Shore, Kailpot Crag"
+source = "https://commons.wikimedia.org/wiki/File:Ullswater_Shore,_Kailpot_Crag_-_geograph.org.uk_-_7853817.jpg"
+source_name = "Wikimedia Commons"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded as a JPEG."

@@ -1,6 +1,6 @@
 # SwimSignal push alerts
 
-This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high, or gone from high to very high (the only rise a water rated poor can have, since its level is never below high), it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours: the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
+This is a Cloudflare Worker that sends Web Push notifications for SwimSignal. A visitor turns on alerts on the Saved page, and their browser registers with the Worker along with the ids of their saved spots. Every 2 minutes the Worker reads the site's `data/alerts.json` and either revalidates a pending batch or identifies newly high spots. When a saved spot has just become high, or gone from high to very high (the only rise a water rated poor can have, since its level is never below high), it queues one notification for each visitor who saved it, and at most one for each spot in 20 hours, with [one exception](#a-second-alert-from-high-to-very-high): the site is rebuilt several times a day, and a spot near the line can cross it more than once. Once turned on, official advice newly shown at a saved spot queues one too, whatever the spot's level ([Official advice at a saved spot](#official-advice-at-a-saved-spot)). Visitors who ask also get a weekly note on Thursday evenings with the lowest-risk days ahead ([The weekly note](#the-weekly-note)). It has no npm dependencies. The encryption (RFC 8291) and sender signature (RFC 8292) use the Web Crypto API built into Workers. The same Worker can send these alerts by email too; that part is off until it is set up ([Email alerts](#email-alerts)). It also asks GitHub to build the site every 30 minutes, once a token is set ([Starting the site's build](#starting-the-sites-build)).
 
 ## What it stores
 
@@ -56,7 +56,7 @@ A notification on Thursday evenings, for those who ask: at each saved spot, the 
 
 ### What it says
 
-The title is "Lowest pollution risk this week", the Saved page's own words. Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
+The title is "Lowest pollution risk this week", the Saved page's own words. Where the lowest level at every spot in the note is high or worse, the title is "High pollution risk, Friday to Monday" ("Very high" where every one is very high) and a first line says "No day in the forecast is below high risk at any of these places." Then one line a spot, the lowest level first, at most five, then "And N more on your Saved page.":
 
 ```
 Nidd at the Lido, Knaresborough: low risk every day from tomorrow to Monday.
@@ -66,7 +66,7 @@ Wharfe at Cromwheel, Ilkley: at least high risk every day.
 
 The device adds the forecast's issue time, as it does for an alert. Tapping opens the spot, or the Saved page when there are several. The words are made in the build: `scripts/alerts.js` gives each spot in `alerts.json` a `best` (`date`, `level`, `words`) with levels.js's day words and level words, so the note says what the page says. A water rated poor says "at least high risk every day". A spot whose level is the same every day (no monitored overflow upstream, an isolated lake) has no `best`, so no line; a browser with no line to send gets no note.
 
-When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", so a high day cannot read as a good one.
+When no day is low, the note gives the lowest level in the same form, "Friday, high risk", rather than sending nothing. A note that came only in good weeks would be silent in bad ones, and that silence would look the same as a note that failed to arrive. The level always carries "risk", and in a week with nothing below high the title and first line say so, so a high day cannot read as a good one.
 
 ### When
 
@@ -99,6 +99,23 @@ Merge first, then deploy from an up-to-date main within about 3 minutes: `git sw
 The most likely mistake is deploying from a checkout that does not have the merge yet. It happens because the local main stays behind GitHub until it is pulled, and wrangler deploys whatever is on disk: the old Worker, with no error. Before deploying, `ls src/weekly.js` (from `push/`) should list the file.
 
 On a Thursday after 18:00 UK time, `npx wrangler tail` shows `weekly: 2026-10-08: N weekly notes to send`, and two minutes later `weekly: sent N, removed 0, failed 0; 0 still queued`.
+
+## When rain data is missing
+
+A place can lack rain data for today or tomorrow in one build and have it in the next. Its level can then be lower than it would be with the rain, so `scripts/alerts.js` marks it `"at_least": true`. The Worker does not count that lower level as a fall: it keeps the level before it, so the rain's return is not announced as a new rise. A mark also stops a "back to low" message. A place that rises to high even without the rain is still told of.
+
+## A second alert, from high to very high
+
+Until December 2026 someone told in the morning that a spot was at high risk heard nothing more if it was very high by the afternoon. Now they get one more alert (Ethan's decision, 25 December 2026).
+
+- **One more, not one each time.** `state.alerted` keeps when a spot was last told of and `state.told` keeps the level that alert was for. Within 20 hours only a spot told of as high and now very high is told of again. That second alert starts the 20 hours again, so nothing more goes out for 20 hours after it. A test runs all 256 orders of four levels, repeated for 19 hours, and none sends more than two.
+- **It makes a sound.** The service worker sets no `renotify`, so a notification with the first one's tag would replace it silently. The second one's tag carries the issue time of the forecast that raised it (`dipspot-<id>-w<time>`).
+- **Checked again when sent.** Back at high before it goes, nothing is sent: the first alert already said so.
+- **Only while the pages say so.** The Worker sends it only while `alerts.json` has `"worse_alerts": true`, which `scripts/alerts.js` writes in the same version of the site that says "and once more if it goes from high to very high risk" on the Alerts tile. Deploy the Worker first, then merge. To undo both, revert the merge.
+- **Email does the same**, when it is on. A first email still waiting is replaced, so only one goes.
+- [Watch my swims](#watch-my-swims) already told of a worse level. It now keeps the level it told of (`l` in its state), so going between moderate and very high in one day is told of once. Before, it was told of each time.
+
+One limit: an alert that waits in the queue goes out in the newest forecast's words. If a spot is told of as high, the queue stops for a while and the spot is very high by the time it goes, the message says very high, and the second alert can then say it again. That is still two at most.
 
 ## Official advice at a saved spot
 
@@ -157,7 +174,7 @@ To turn it off, delete the variable: the next build removes the words and the fl
 
 ## Alerts for a date
 
-"Tell me when 12 June enters the forecast, and again if its level or an official notice changes." An event organiser picks a spot and a day on the organisers' page. A browser that already has alerts on can then ask for a notification when that day first enters the forecast, four days before it, and one more each time that day's level changes or official advice at the spot appears, lifts or changes. It may ask about up to 10 pairs of a spot and a date. Each pair is forgotten once its date has passed. The code is `src/dates.js`; the page's side is in `src/dipcast/site/organisers.js`.
+"Tell me when 12 June enters the forecast, and again if it goes to or from high risk or an official notice changes." An event organiser picks a spot and a day on the organisers' page. A browser that already has alerts on can then ask for a notification when that day first enters the forecast, four days before it, and after that only when the day goes to or from high or very high, or official advice at the spot appears, lifts or changes. It may ask about up to 10 pairs of a spot and a date. Each pair is forgotten once its date has passed. The code is `src/dates.js`; the page's side is in `src/dipcast/site/organisers.js`.
 
 ### What it says
 
@@ -166,18 +183,25 @@ The title is the spot and the day; the body is that day's headline and what to d
 ```
 Wharfe at Cromwheel, Ilkley · Saturday 12 June
 Moderate risk: sewage spills. Take more care: young children, older people and anyone with a
-weakened immune system may want a lower day or spot. This is the first forecast for this day, and it can change.
+weakened immune system may want a lower-risk day or spot. This is the first forecast for this day, and it can change.
 ```
 
-A change says what it was: `High risk: sewage spills. Was moderate risk. Better to choose a lower day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
+A change says what the reader was last told: `High risk: sewage spills. Was moderate risk. Better to choose a lower-risk day or spot. …`. Several pairs with news in one build make one notification, a line each. Tapping opens the spot's page on that day (`spot/<id>/#day=<date>`), for an outing and an event alike; several pairs in one notification open the first one's. A spot with nothing upstream (or an isolated lake) has the same level every day, so it is told once, when the day enters the forecast, and again only if an official notice there changes.
 
 An official notice (`official` in `alerts.json`: today the EA's advice against bathing at Frensham Great Pond) holds for the spot, not one day, so a notice that appears, lifts or changes is news on every asked-for day already in the forecast, whether or not the level moved. The line says which: `An official notice is new since the last forecast.`, `The official notice shown before is no longer shown.` or `The official notice has changed since the last forecast.` While a notice shows, the body starts with its marker and what to do is the notice, as for a level change: "Follow it first" only where `alerts.json` marks it `official_restricts` (its reviewer said it restricts swimming), else "Read the official notice first". Its tag carries a short mark of the notice, so it does not silently replace the earlier notification for the same level on the device.
 
 ### How it decides
 
-Once a build, for everyone at once, as the high-risk alerts are. `alerts.json` now carries the forecast's five `dates`, and at each spot whose level changes from day to day each day's `[level, headline, action]` (the sentences as places in `words`, to keep the file small: 45 KB against 38 KB on 6 Oct 2026's data). `state` keeps each spot's level on each day, and each spot's official notice (`notices`). When a new build arrives and the queue is empty, a day whose level is new or different, or whose spot's notice appeared, lifted or changed, is news, and each browser that asked about that pair gets one notice in the alerts' own queue. Sending checks the latest `alerts.json` again, as an alert does: a pair no longer asked for, or a day back at the level and notice it had, sends nothing.
+Once a build, for everyone at once, as the high-risk alerts are. `alerts.json` now carries the forecast's five `dates`, and at each spot whose level changes from day to day each day's `[level, headline, action]` (the sentences as places in `words`, to keep the file small: 45 KB against 38 KB on 6 Oct 2026's data). `state` keeps, for each spot and day, the level last told or first seen (`days`), each spot's official notice (`notices`), and the date of the last evening check (`checked`). When a new build arrives and the queue is empty, a day is news if:
 
-A day with no level in one build (its rain forecast late) keeps its last level in `state`, so it is not "new" again in the next. A pair asked for while its day is already in the forecast hears only of changes after that: the page already shows the day.
+- it is new to the forecast;
+- its spot's notice appeared, lifted or changed;
+- it has risen to high or very high, or from high to very high, and it is today or tomorrow; or
+- it has moved to or from high or very high (or between the two) and this build is the evening check, the first one from 18:00 UK time (`EVENING_HOUR`).
+
+Low and moderate count as the same step, so a move between them sends nothing. Each build is compared with the level last told, not with the build before, so a rise that falls back before the evening check sends nothing. A level often moves back within hours, and a message for every change was often out of date by the swim. Each browser that asked about a pair with news gets one notice in the alerts' own queue. Sending checks the latest `alerts.json` again, as an alert does: a pair no longer asked for, or a day back at the step and notice it had, sends nothing.
+
+A day with no level in one build (its rain forecast late) keeps its last level in `state`, so it is not "new" again in the next. A pair asked for while its day is already in the forecast hears only of changes after that: the page already shows the day. The changes are measured from the level last told, which can differ from what the page showed when the browser asked, if a change was waiting for the evening.
 
 A notice is compared without its check (`noticeKey` in `src/shared.js`): the daily "checked 26 Oct" moving on, or the check going stale ("not re-checked since"), is the same notice and not news. A `state` from before notices has no `notices`, so the first build after deploying compares none and only records them; notices are news from the build after.
 
@@ -217,6 +241,8 @@ How you will know it worked:
 - `curl -s https://swimsignal.co.uk/data/spots.json | python3 -c "import json,sys; print(json.load(sys.stdin)['push'])"` prints a dictionary with `'dates': True`.
 - On the organisers' page, in a browser with alerts on, pick a spot and a day more than five days ahead: "Alert me about this date" appears under the dates to plan for. Press it: the page says "Alerts are on for this date."
 - When that day enters the forecast, `npx wrangler tail` shows `cron: ...: 0 spots rose to high, 0 alerts to send, 1 date notices`, and two minutes later `cron: sent 1, removed 0, failed 0; 0 still queued`.
+
+A later change to when date alerts are sent ([How it decides](#how-it-decides)) needs the Worker deployed again. Merge first, because the site's words change with the merge, then at once `git switch main && git pull`, `cd push`, `grep -c EVENING_HOUR src/dates.js` (a number above 0; `0` means the pull did not bring the change) and `npx wrangler deploy`. The first build after that only records the day in `state` (`checked`), so the first evening check is the first build after the next 18:00. To check, after one new build: `npx wrangler kv key get state --binding PUSH --remote | grep -c '"checked"'` prints `1`. To undo, revert the merge and `npx wrangler rollback`. The old Worker then compares with the levels held, so browsers may get one notice for changes that were waiting.
 
 The most likely mistake is setting the variable before step 3. It happens because the variable takes effect at the next build, which can come before you have deployed, and an old Worker cannot read a request with dates alone. The page then says "Could not change alerts for this date: spots must be an array." Deploy, and the same button works.
 
@@ -386,7 +412,7 @@ And it adds what the browser chose:
 | Waves, 0.5 m or 1 m (off to start with) | the highest forecast between 07:00 and 19:00, today or tomorrow, reaches the height at a saved UK sea beach. From 18:00 only tomorrow counts | the build has no hourly waves for the beach |
 | River levels, only with `DIPCAST_PUSH_WATCH = "river"` | the river at the place's own gauge goes above its usual range or is rising fast | the gauge is not in `GAUGES` (`src/dipcast/watch.py`): tides move some gauges, and there the words come and go twice a day |
 
-One message a place in 20 hours for each kind of change, except that a worse level is always told. Several changes in one build are one message. Before sending, each is checked again against the newest forecast and the browser's list, and what no longer holds is left out. A message never says a place is safe and never says to swim (a test checks).
+One message a place in 20 hours for each kind of change, except that a level worse than the one last told of is always told. Several changes in one build are one message. Before sending, each is checked again against the newest forecast and the browser's list, and what no longer holds is left out. A message never says a place is safe and never says to swim (a test checks).
 
 Not covered: pollution at beaches, which have no SwimSignal forecast; wind; and the tide.
 

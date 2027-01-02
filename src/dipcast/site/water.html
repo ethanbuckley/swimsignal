@@ -72,12 +72,20 @@
   @media (max-width: 619px) { .wt-grid > section.wt:last-child:nth-child(odd) { grid-column:1 / -1; } }
   @media (min-width: 620px) and (max-width: 959px) { .wt-grid > section.wt:last-child:nth-child(3n+1) { grid-column:1 / -1; } }
   @media (min-width: 960px) { .wt-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); margin-top:8px; } }
+  /* A real photo of a much-visited beach (water_photos.py): a wide band after the advice and any spill line, or after the
+     waves section where the page opens on one, so two pictures never stack. */
+  .wt-photo { max-width:720px; margin:0 0 20px; } .wt-photo img { display:block; width:100%; height:auto; aspect-ratio:21 / 9; object-fit:cover; border-radius:12px; }
+  .wt-photo figcaption { margin:6px 0 0; color:var(--muted); font-size:var(--fs-note); line-height:1.45; }
+  @media (max-width:640px) { .wt-photo img { aspect-ratio:16 / 9; } }
   .wt-save { margin:0 0 16px; }
-  .wt-save button { min-height:44px; padding:0 20px; border:1.5px solid var(--brand); border-radius:999px; background:none; color:var(--link, var(--brand)); font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
-  .wt-save button[aria-pressed=true] { background:var(--brand); color:var(--card); }
+  .wt-save button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
+  .wt-save svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; }
+  .wt-save button[aria-pressed=true] svg { fill:currentColor; }
   @media print { .wt-save { display:none; } }
   /* A beach: the way back to the list and Save on one row over the name, so its picture is nearer the top of a phone. */
   .wt-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 16px; margin:0 0 8px; min-height:44px; }
+  @media (min-width:960px) { .wt-top { justify-content:flex-start; } .wt-talk { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:0 72px; align-items:start; } }
+  .wt-credits { font-size:var(--fs-meta); line-height:1.5; color:var(--muted); } main.doc .wt-credits p { margin:0 0 8px; font-size:inherit; }
   .wt-top p { margin:0; } .wt-back a { display:inline-flex; align-items:center; min-height:44px; font-size:var(--fs-note); }
   .wt-top .wt-save:not([hidden]) { display:contents; } .wt-top .wt-save [role=status] { flex:1 0 100%; text-align:right; } .wt-top .wt-save [role=status]:empty { display:none; }
   .wt-top ~ p { margin-bottom:12px; }

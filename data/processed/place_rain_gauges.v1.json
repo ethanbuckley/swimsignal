@@ -1,6 +1,12 @@
 {
  "fetched_at": "2026-12-23T10:55:57+00:00",
  "gauges": {
+  "004942": {
+   "lat": 55.347,
+   "lon": -1.63019,
+   "measure": "004942-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
   "006403": {
    "lat": 55.23791,
    "lon": -1.91898,
@@ -31,6 +37,12 @@
    "measure": "051250-rainfall-tipping_bucket_raingauge-t-15_min-mm",
    "name": "Ivelet Grainsholme Farm"
   },
+  "05973": {
+   "lat": 53.96665,
+   "lon": -1.11509,
+   "measure": "05973-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
+  },
   "062046": {
    "lat": 54.07144,
    "lon": -1.91362,
@@ -60,6 +72,12 @@
    "lon": -1.59795,
    "measure": "082509-rainfall-tipping_bucket_raingauge-t-15_min-mm",
    "name": "Redmires"
+  },
+  "1023SE": {
+   "lat": 51.29466,
+   "lon": 1.10897,
+   "measure": "1023SE-rainfall-tipping_bucket_raingauge-t-15_min-mm",
+   "name": null
   },
   "1121": {
    "lat": 52.71832,
@@ -700,6 +718,10 @@
    "589359",
    3.77
   ],
+  "dundas-aqueduct": [
+   "53108",
+   2.62
+  ],
   "eden-armathwaite": [
    "604142",
    9.91
@@ -743,6 +765,14 @@
   "high-dam": [
    "587552",
    3.46
+  ],
+  "kailpot-crag": [
+   "600683",
+   5.04
+  ],
+  "ladyburn-lake": [
+   "004942",
+   6.76
   ],
   "lark-mildenhall": [
    "E24591",
@@ -848,6 +878,14 @@
    "E8530",
    1.18
   ],
+  "ouse-york-blue-bridge": [
+   "05973",
+   2.94
+  ],
+  "ouse-york-clifton-ings": [
+   "05973",
+   0.67
+  ],
   "plym-cadover-bridge": [
    "47112",
    2.86
@@ -859,6 +897,14 @@
   "ribble-stainforth-force": [
    "571894",
    0.43
+  ],
+  "river-coquet-at-warkworth": [
+   "004942",
+   0.59
+  ],
+  "river-stour-at-fordwich": [
+   "1023SE",
+   1.16
   ],
   "rydal-water": [
    "586898",

@@ -1,0 +1,127 @@
+# The sea pool guide (src/dipcast/region_guide.py). Each fact comes from that pool's place record, which was read on
+# the page named under it. No prices. Nothing here says a swim is safe. 
+slug = "sea-pools"
+title = "Sea pools"
+lead = "{n} pools filled by the sea, from Devon to Fife. Each one has its own rules about the tide."
+description = "Tidal pools and marine lakes to swim in: when each is open, lifeguards, the tide warnings and how to get there."
+read = 2026-12-31
+word = ["pool", "pools"]
+tester = "The operator"
+off = ["Other pools with a page", "Bude Sea Pool in Cornwall, Walpole Bay Tidal Pool in Kent, Cellardyke Tidal Pool in Fife and St Monans Tidal Pool in Fife have pages too. We have no photo of them that we can use, so they have no card here."]
+off_source = ["Bude Sea Pool", "water/swim-bude-sea-pool/", "Walpole Bay Tidal Pool", "water/swim-walpole-bay-tidal-pool/", "Cellardyke Tidal Pool", "water/swim-cellardyke-tidal-pool/", "St Monans Tidal Pool", "water/swim-st-monans-tidal-pool/"]
+data = "Relief: Ordnance Survey Terrain 50."
+hero = "shoalstone"
+unsure = "SwimSignal has no forecast or water test at these pools."
+care = ["Check the tide before you travel. The sea covers or floods some pools.", "Check the depth before you get in, and do not dive.", "The water is cold most of the year.", "Do not swim alone."]
+rules = ["the pages listed under each pool", "guide/sea-pools/#choose"]
+rules_lead = "Opening and tide rules are from"
+rules_title = "Before you pick a pool"
+[[rule]]
+title = "The tide decides"
+say = "At Clevedon the sea tops the wall on high spring tides, and at Weston the tide can come over the causeway. Read the pool's page and a tide table before you go."
+source = ["Clevedon Marine Lake", "https://www.clevedonmarinelake.co.uk/got-a-question", "Weston Marine Lake", "https://n-somerset.gov.uk/my-services/libraries-leisure-open-spaces/beaches-coast/marine-lake-safety"]
+[[rule]]
+title = "There may be nobody watching"
+say = "Clevedon and Weston have no lifeguards. Shoalstone has them for part of the summer. Check the dates."
+source = ["Shoalstone Pool", "https://www.shoalstonepool.com/visit/"]
+[[choice]]
+key = "year"
+label = "Open all year"
+say = "The operator or council lists it as open all year."
+[[choice]]
+key = "free"
+label = "Free to swim"
+say = "Some ask for a donation."
+[[choice]]
+key = "loos"
+label = "Toilets listed"
+say = "An official page lists toilets nearby."
+[[lake]]
+id = "shoalstone"
+name = "Shoalstone Pool"
+line = "A 53 m seawater pool on the shore at Brixham, with lifeguards in summer."
+has = ["free"]
+[[lake.shore]]
+id = "swim-shoalstone-pool"
+page = "water"
+name = "Brixham, Devon"
+say = "Open every day from May to September. Lifeguards are on duty 10am to 6pm from late May to early September, so check this season's dates. The operator says not to swim alone, or when thunderstorms are forecast."
+there = "Shoalstone, Brixham."
+loos = "Our record does not say."
+source = ["Shoalstone Pool, shoalstonepool.com", "https://www.shoalstonepool.com/visit/"]
+[lake.photo]
+file = "shoalstone.webp"
+focus = 50
+caption = "Shoalstone Pool"
+credit = "Neil Owen"
+taken = "2021"
+source = "https://commons.wikimedia.org/wiki/File:Shoalstone_Pool_-_geograph.org.uk_-_7069259.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "pittenweem"
+name = "West Braes Tidal Pool"
+line = "An outdoor pool on the sea's edge at Pittenweem in Fife, restored by the community."
+has = ["loos"]
+[[lake.shore]]
+id = "swim-pittenweem-tidal-pool"
+page = "water"
+name = "Pittenweem, Fife"
+say = "We found no statement of lifeguards, so plan as if there are none."
+there = "West Braes park."
+loos = "The council lists toilets with the car park."
+source = ["West Braes Tidal Pool, welcometofife.com", "https://welcometofife.com/inspire-me-post/five-fife-dookin-spots"]
+[lake.photo]
+file = "pittenweem.webp"
+focus = 50
+caption = "West Braes Tidal Pool"
+credit = "Richard Sutcliffe"
+taken = "2023"
+source = "https://commons.wikimedia.org/wiki/File:Pittenweem_Outdoor_Pool_-_geograph.org.uk_-_7511861.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "clevedon"
+name = "Clevedon Marine Lake"
+line = "A large marine lake on the Somerset shore, open all year with a shallow edge."
+has = ["year", "free"]
+[[lake.shore]]
+id = "swim-clevedon-marine-lake"
+page = "water"
+name = "Clevedon, Somerset"
+say = "About 1 m deep all round the edge. Stay out when the sea tops the wall, which happens on high spring tides, about every two weeks. Do not dive. There are no lifeguards, and it closes at times for events."
+there = "Salthouse Fields car park, BS21 7TR, pay and display."
+loos = "Our record does not say."
+source = ["Clevedon Marine Lake, clevedonmarinelake.co.uk", "https://www.clevedonmarinelake.co.uk/got-a-question"]
+[lake.photo]
+file = "clevedon.webp"
+focus = 50
+caption = "Clevedon Marine Lake"
+credit = "Sebastian Doe"
+taken = "2019"
+source = "https://commons.wikimedia.org/wiki/File:Clevedon_Marine_Lake_-_geograph.org.uk_-_6647893.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[[lake]]
+id = "weston"
+name = "Weston Marine Lake"
+line = "A shallow marine lake on the front at Weston-super-Mare, open all year."
+has = ["year", "free"]
+[[lake.shore]]
+id = "swim-weston-marine-lake"
+page = "water"
+name = "Weston-super-Mare, Somerset"
+say = "Mostly under 1 m at the edges, and the depth changes with the tide. No jumping or diving. Soft silt can trap you. Stay out when the tide is over the causeway, and supervise children. There are no lifeguards."
+there = "On the seafront at Weston-super-Mare."
+loos = "Our record does not say."
+source = ["Weston Marine Lake, n-somerset.gov.uk", "https://n-somerset.gov.uk/my-services/libraries-leisure-open-spaces/beaches-coast/marine-lake-safety"]
+[lake.photo]
+file = "weston.webp"
+focus = 50
+caption = "Weston Marine Lake"
+credit = "David Martin"
+taken = "2019"
+source = "https://commons.wikimedia.org/wiki/File:Hotels_overlooking_the_marine_lake,_Weston-super-Mare_-_geograph.org.uk_-_6079199.jpg"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+[labels]
+shoalstone = [401, 1486, "r"]
+pittenweem = [495, 196, "l"]
+clevedon = [493, 1258, "r"]
+weston = [448, 1276, "l"]

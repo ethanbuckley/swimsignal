@@ -33,7 +33,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import numpy as np
 
-from dipcast import beach_pictures, config, daylight, hourly, tide_gauge, tide_stream, tide_times
+from dipcast import apart, beach_pictures, config, daylight, hourly, tide_gauge, tide_stream, tide_times
 
 log = logging.getLogger(__name__)
 
@@ -240,6 +240,24 @@ def current(cache: Path, now: datetime, store=Store, wind=read_wind) -> dict:
     return {**out, "note": "; ".join(notes)}
 
 
+def _not_asked(*_):
+    raise RuntimeError("not asked again")
+
+
+def read_apart(cache: Path, now: datetime, read=current) -> dict:
+    """current() in a process of its own, so that a native crash in a reader cannot end the build (apart.py). When that
+    fails, the kept figures, on current()'s own rules. Never raises."""
+    crashes: list[str] = []
+    try:
+        doc = apart.call(read, cache, now, timeout=COLLECT_S - 10, notes=crashes)
+    except Exception as e:  # noqa: BLE001 - conditions beside the record must not sink the build
+        doc = current(cache, now, store=_not_asked, wind=_not_asked)
+        doc["note"] = f"not read ({type(e).__name__}), the kept figures stand where they still serve"
+    if crashes:
+        doc["note"] = "; ".join([*crashes, doc.get("note") or ""]).strip("; ")
+    return doc
+
+
 # ------------------------------------------------------------------ one read a build, in a thread
 _thread: threading.Thread | None = None
 _doc: dict = {}
@@ -253,7 +271,7 @@ def start(now: datetime | None = None, cache: Path | None = None) -> None:
 
     def run() -> None:
         global _doc
-        _doc = current(cache or config.CACHE / CACHE_NAME, now or datetime.now(UTC))
+        _doc = read_apart(cache or config.CACHE / CACHE_NAME, now or datetime.now(UTC))
     _thread = threading.Thread(target=run, name="coast-hours", daemon=True)
     _thread.start()
 
@@ -449,9 +467,11 @@ def picture(water: str, name: str) -> tuple[dict | None, str]:
     if not p:
         return None, ""
     d, (x, y), w, h = date.fromisoformat(p["date"]), p["at"], beach_pictures.W, beach_pictures.H
+    # a winter pass can show brown or dark water near a beach; that is not a sewage reading
+    note = " It cannot show whether the water is clean." if p.get("recent") else ""
     return {"tilt": p["tilt"], "spots": p["spots"], "at": p["at"]}, f'''<figure class="co-pic"><div class="co-frame"><img src="{beach_pictures.FOLDER}/{escape(water)}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="Satellite picture of {escape(name)} and the sea off it, north at the top">
 <div class="co-over" aria-hidden="true"></div><span class="co-here" style="left:{x / w:.1%};top:{y / h:.1%}"></span><span class="co-scale" aria-hidden="true">1 km</span></div>
-<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.</figcaption></figure>'''
+<figcaption>The ring is the beach. Picture from {d.day} {d:%b %Y}, not today\'s sea.{note}</figcaption></figure>'''
 
 
 def credits(water: str) -> list[str]:
@@ -495,6 +515,7 @@ def section(water: str, at: tuple[float, float] | None, now: datetime, nation: s
     data = escape(json.dumps(f, separators=(",", ":"), ensure_ascii=False), quote=True)
     return f'''<section class="co" id="by-the-hour" aria-labelledby="co-h" data-co="{data}">
 <div class="co-top"><h2 id="co-h">Waves and wind</h2><div class="co-days" role="group" aria-label="Day" hidden></div></div>
+<div class="co-light" hidden></div>
 <div class="co-view">{pic}<div class="co-tell">
 <p class="co-now"><span class="co-when">{hour:%a} {hour.day} {hour:%b}, {hour:%H:%M}</span> <span class="co-kind">Predicted</span></p>
 <dl class="co-figs">{figs}</dl>
@@ -532,21 +553,29 @@ STYLE = """<style>
   main.doc.wide section.co .co-top h2 { margin:0; padding:0; border:0; }
   p.co-now { margin:0 0 10px; color:var(--muted); font-size:var(--fs-note); } .co-now .co-when { color:var(--ink); font-weight:600; }
   .co-figs { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:16px; margin:0; } .co-figs dt { color:var(--muted); font-size:var(--fs-note); }
-  .co-figs dd { margin:0; font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .co-figs dd { margin:0; font-size:1.625rem; font-weight:700; letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; }
   .co-figs dd.co-sub { margin-top:2px; color:var(--muted); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.35; }
   .co-days { display:flex; gap:8px; margin:0; } .co-days[hidden], .co-strip[hidden] { display:none; }
-  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:none; color:inherit;
+  .co-days button { min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:inherit;
     font:600 var(--fs-note)/1 var(--font-text); cursor:pointer; }
   .co-days button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:var(--card); }
   p.co-where { color:var(--muted); font-size:var(--fs-note); }
   p.co-where { margin:6px 0 0; text-wrap:pretty; }
+  .co-light { margin:0 0 16px; max-width:720px; font-variant-numeric:tabular-nums; } .co-light[hidden] { display:none; }
+  .co-light p { margin:0 0 6px; color:var(--muted); font-size:var(--fs-note); text-wrap:pretty; } .co-light p b { color:var(--ink); }
+  .co-cols { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); } .co-cols.named { grid-template-columns:auto; }
+  .co-cols > * { display:grid; grid-template-rows:1.5rem 1.875rem 1.875rem; align-items:center; justify-items:center; padding:2px 0; border:0; background:none; color:inherit; font:600 1.0625rem/1.2 var(--font-text); }
+  .co-cols > span { justify-items:start; padding-right:8px; color:var(--muted); font-size:var(--fs-meta); font-weight:400; }
+  .co-cols button { border-bottom:3px solid var(--line); cursor:pointer; } .co-cols button[aria-pressed=true] { border-bottom-color:var(--ink); background:var(--card); }
+  .co-cols time { color:var(--muted); font-size:var(--fs-meta); font-weight:400; }
+  .co-cols i { display:inline-block; margin-left:2px; font-style:normal; font-weight:400; color:var(--muted); }
   .co-strip { margin:20px 0 4px; } .co-name { margin:0 0 4px; font-size:var(--fs-note); font-weight:600; }
   .co-plot { position:relative; height:128px; margin:0 14px; cursor:pointer; }
   .co-plot svg { position:absolute; inset:24px 0 0; width:100%; height:104px; overflow:visible; }
   .co-night { fill:var(--ink); opacity:.07; } .co-fill { fill:var(--brand); opacity:.16; }
   .co-curve { fill:none; stroke:var(--brand); stroke-width:2; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; }
   .co-mark { stroke:var(--ink); stroke-width:2; vector-effect:non-scaling-stroke; }
-  .co-turn { position:absolute; top:0; transform:translateX(-50%); font-size:var(--fs-note); line-height:20px; white-space:nowrap; }
+  .co-turn { position:absolute; top:0; transform:translateX(-50%); font-size:var(--fs-note); line-height:1.25rem; white-space:nowrap; }
   .co-turn.first { transform:none; } .co-turn.last { transform:translateX(-100%); }
   .co-slide { display:block; box-sizing:border-box; width:calc((100% - 28px) * 23 / 24 + 28px); height:44px; margin:0; padding:0; border:0; border-radius:0;
     appearance:none; -webkit-appearance:none; background:linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat; cursor:pointer; }
@@ -564,7 +593,7 @@ STYLE = """<style>
   .co-plot:not(:has(.co-turn)) { height:104px; } .co-plot:not(:has(.co-turn)) svg { top:0; }
   .co-near li span { grid-column:1; color:var(--muted); font-size:var(--fs-note); } .co-near li b { grid-column:2; grid-row:1 / 3; align-self:center; font-variant-numeric:tabular-nums; }
   section.co-weather details { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
-  section.co-weather summary { min-height:44px; display:list-item; line-height:44px; font-weight:600; cursor:pointer; }
+  section.co-weather summary { min-height:44px; display:list-item; line-height:2.75rem; font-weight:600; cursor:pointer; }
   section.co details h3 { margin:16px 0 6px; } section.co details p { max-width:720px; }
   .co-near[hidden], .co-all[hidden] { display:none; }
   .co-hours { position:relative; overflow-x:auto; }
@@ -576,16 +605,17 @@ STYLE = """<style>
   .co-frame img, .co-over, .co-over svg { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; margin:0; border-radius:0; }
   .co-over path { fill:none; stroke:#fff; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; } .co-over path.halo { stroke:rgba(4, 28, 34, .6); stroke-width:15; }
   .co-tag { position:absolute; transform:translateX(-50%); padding:3px 8px; border-radius:8px; background:rgba(4, 28, 34, .82); text-align:center;
-    font-size:13px; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
+    font-size:0.8125rem; font-weight:600; line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; } .co-tag span { display:block; font-weight:400; }
+  .co-stamp { position:absolute; right:12px; top:10px; padding:4px 10px; border-radius:999px; background:#fff; color:#0d2a30; font-size:0.8125rem; font-weight:600; font-variant-numeric:tabular-nums; }
   .co-tag.above { transform:translate(-50%, -100%); }
   .co-here { position:absolute; width:16px; height:16px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; box-shadow:0 0 0 2px rgba(4, 28, 34, .8), inset 0 0 0 2px rgba(4, 28, 34, .8); }
-  .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:12px; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
+  .co-scale { position:absolute; left:12px; bottom:8px; box-sizing:border-box; width:11.11%; min-width:0; border-bottom:3px solid #fff; font-size:0.75rem; font-weight:600; line-height:1.5; text-align:center; white-space:nowrap; text-shadow:0 0 3px #041c22, 0 0 3px #041c22; }
   .co-pic figcaption { margin:8px 0 0; color:var(--muted); font-size:var(--fs-note); line-height:1.45; }
   @media (min-width: 900px) { .co-view:has(.co-pic) { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); column-gap:28px; align-items:start; } }
-  @media (max-width: 619px) { section.co-weather { padding:16px; } .co-figs { gap:12px; } .co-figs dd { font-size:22px; } .co-figs dd.co-sub { font-size:var(--fs-meta); } .co-days button { padding:0 12px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
-    .co-pic { margin:0 -16px 12px; } .co-frame { border-radius:0; } .co-pic figcaption { margin:6px 16px 0; } .co-tag { padding:2px 7px; font-size:12px; line-height:1.2; }
+  @media (max-width: 619px) { section.co-weather { padding:16px; } .co-figs { gap:12px; } .co-figs dd { font-size:1.375rem; } .co-figs dd.co-sub { font-size:var(--fs-meta); } .co-days button { padding:0 12px; } .co-turn b { display:block; } .co-turn { text-align:center; } .co-turn.first { text-align:left; }
+    .co-pic { margin:0 -16px 12px; } .co-frame { border-radius:0; } .co-pic figcaption { margin:6px 16px 0; } .co-tag { padding:2px 7px; font-size:0.75rem; line-height:1.2; }
     .co-plot { height:148px; } .co-plot svg { top:44px; } section.co-weather summary { line-height:1.4; padding:12px 0; } }
-  .co-weather[hidden] { display:none; } main.doc.wide .co-weather > h2 { margin:0 0 12px; padding:0; border:0; } main.doc.wide .co-weather h3 { margin:0; font-size:17px; }
+  .co-weather[hidden] { display:none; } main.doc.wide .co-weather > h2 { margin:0 0 12px; padding:0; border:0; } main.doc.wide .co-weather h3 { margin:0; font-size:1.0625rem; }
   @media print { .co-days, .co-strip, .co-all, .co-near { display:none; } }
 </style>"""
 
@@ -617,7 +647,9 @@ SCRIPT = r"""<script>(() => {
     box.innerHTML = '<svg viewBox="0 0 900 640">' + set.map(([, , to, d, [x, y]]) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + Math.round(to - f.pic.tilt) + ')"><path class="halo" d="' + d + '"/><path d="' + d + '"/></g>').join('') + '</svg>'
       + set.map(([name, said, , , [x, y]]) => { const [rx, ry] = f.pic.at, dx = Math.abs(rx - x), above = dx < 125 && ry - y > 30 && ry - y < 190 && y > 160
           && !f.pic.spots.some(([a, b]) => Math.abs(a - x) < 230 && b < y && y - b < 340);   // the ring would be under the words
-        return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join(''); };
+        return '<span class="co-tag' + (above ? ' above' : '') + '" style="left:' + x / 9 + '%;top:' + (above ? y - 55 : y + 55) / 6.4 + '%">' + name + '<span>' + said + '</span></span>'; }).join('');
+    // The picture comes before the day's buttons on a beach's page, so it says the hour its marks are for.
+    if (typeof s !== 'undefined' && s.classList.contains('bh')) box.insertAdjacentHTML('beforeend', '<span class="co-stamp">' + $('.co-when').textContent + '</span>'); };
   const gap = k => f.h[k] < 0.05 || f.p[k] === null ? '' : f.p[k] + ' seconds between waves' + (f.s[k] >= 0.3 && f.q[k] >= 10 ? ', with long swell of ' + f.s[k].toFixed(1) + ' m, ' + f.q[k] + ' seconds apart' : '') + (f.d[k] === null ? '' : ', from the ' + point(f.d[k])) + '. ';
   // The same in figures: a name, the figure and one line under it. Every word here is the script's own, never a name read from the page.
   const figs = k => { const calm = f.h[k] < 0.05, out = [['Waves, about', calm ? 'Hardly any' : f.h[k].toFixed(1) + ' m',
@@ -625,9 +657,34 @@ SCRIPT = r"""<script>(() => {
     out.push(f.w && f.w[k] !== null ? ['Wind', f.w[k] + ' mph', 'from the ' + point(f.f[k]) + ', gusts to ' + f.g[k]] : ['Wind', 'Not known', 'We could not read the wind.']);
     if (f.c) out.push(['Tide\'s stream', f.b[k] === null ? 'Hardly any' : f.c[k].toFixed(1) + ' mph', f.b[k] === null ? '' : 'moving ' + point(f.b[k])]);
     return out; };
-  let hour = first, day = days.findIndex(d => hour <= d.b), slide;
+  let hour = first, day = days.findIndex(d => hour <= d.b), slide, opened = false;
+  // The hours of a day with light in them that have not passed: what a swimmer picks from.
+  const mins = h => h.slice(0, 2) * 60 + +h.slice(3);
+  const lit = i => { const sun = f.light[i], out = []; if (!sun || !days[i]) return out;
+    for (let k = Math.max(days[i].a, Math.max(0, now)); k <= days[i].b; k++) { const m = mins(clock(at(k))); if (m >= mins(sun[0]) && m <= mins(sun[1])) out.push(k); }
+    return out; };
+  const picks = ks => ks.filter((k, i) => !(i % Math.ceil(ks.length / 6)));   // at most six of them, evenly
+  const light = () => {
+    const box = $('.co-light'), ks = lit(day); box.hidden = !ks.length; box.textContent = ''; if (!ks.length) return;
+    const shown = picks(ks), sun = f.light[day];
+    const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+    const head = el('p'), b = el('b', (day === today ? 'Today' : day === today + 1 ? 'Tomorrow' : days[day].d.replace(',', '')) + ' in daylight');
+    const high = f.tide ? f.tide.times.filter(t => t[1] === 'high' && t[0] >= at(days[day].a) && t[0] < at(days[day].b + 1)
+      && mins(clock(t[0])) >= mins(sun[0]) && mins(clock(t[0])) <= mins(sun[1])).map(t => clock(t[0])) : [];
+    head.append(b, ', ' + sun[0] + ' to ' + sun[1] + (high.length ? '. High water ' + high.join(' and ') : '') + (opened && day !== today ? '. Today\'s light has gone' : '') + '.');
+    const cols = el('div'); cols.className = 'co-cols named';
+    const key = el('span'); key.setAttribute('aria-hidden', 'true'); key.append(el('span', ''), el('span', 'Waves, m')); if (f.w) key.append(el('span', 'Wind, mph'));
+    cols.append(key);
+    for (const k of shown) { const x = el('button'), wd = el('span', f.w ? num(f.w[k]) : ''); x.type = 'button'; x.dataset.k = k;
+      if (f.w && f.w[k] !== null && f.f[k] !== null) { const a = el('i', '\u2191'); a.style.transform = 'rotate(' + Math.round(f.f[k] + 180) + 'deg)'; a.setAttribute('aria-hidden', 'true'); wd.append(a); }
+      x.append(el('time', clock(at(k))), el('span', f.h[k].toFixed(1)), wd);
+      x.setAttribute('aria-label', clock(at(k)) + ', ' + waves(k) + '. ' + wind(k));
+      x.addEventListener('click', () => { hour = k; say(); }); cols.append(x); }
+    box.append(head, cols);
+  };
   const say = () => {
-    $('.co-when').textContent = hour === now ? 'Now' : days[day].d.replace(',', '') + ', ' + clock(at(hour));
+    for (const x of s.querySelectorAll('.co-cols button')) x.setAttribute('aria-pressed', +x.dataset.k === hour);
+    $('.co-when').textContent = hour === now ? 'Now, ' + clock(at(hour)) : days[day].d.replace(',', '') + ', ' + clock(at(hour));
     $('.co-figs').innerHTML = figs(hour).map(([n, v, sub]) => '<div><dt>' + n + '</dt><dd>' + v + '</dd><dd class="co-sub">' + sub + '</dd></div>').join('');
     const long = f.s[hour] >= 0.3 && f.q[hour] >= 10, swell = $('[data-swell]'); swell.hidden = !long;
     swell.textContent = long ? 'Long swell ' + f.s[hour].toFixed(1) + ' m, every ' + f.q[hour] + ' seconds.' : '';
@@ -671,12 +728,14 @@ SCRIPT = r"""<script>(() => {
         a.href = 'water/' + encodeURIComponent(w[1]) + '/'; a.textContent = w[0]; m.textContent = w[2]; v.textContent = w[3][day] < 0.05 ? 'Hardly any' : 'About ' + w[3][day].toFixed(1) + ' m'; li.append(a, m, v); ul.append(li); }
       box.append(h, ul, p); }
     for (const [i, x] of [...$('.co-days').children].entries()) x.setAttribute('aria-pressed', i === day);
-    say();
+    light(); say();
   };
   const today = days.findIndex(d => now <= d.b);
   days.forEach((d, i) => { const x = document.createElement('button'); x.type = 'button'; x.hidden = i < today;
     x.textContent = i === today ? 'Today' : i === today + 1 ? 'Tomorrow' : d.d.replace(',', '');
-    x.addEventListener('click', () => { day = i; hour = i === today ? first : d.a + 12; draw(); }); $('.co-days').append(x); });
+    x.addEventListener('click', () => { day = i; const p = picks(lit(i)); hour = i === today ? first : p.length ? p[Math.floor(p.length / 2)] : d.a + 12; draw(); }); $('.co-days').append(x); });
   for (const c of ['.co-days', '.co-strip', '.co-all']) $(c).hidden = false;
+  // With no daylight left today the page opens on tomorrow: the hour now is in the dark. "Today" still reads it.
+  if (day === today && !lit(today).length && lit(today + 1).length) { day = today + 1; const p = picks(lit(day)); hour = p[Math.floor(p.length / 2)]; opened = true; }
   draw();
 })();</script>"""

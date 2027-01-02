@@ -6,6 +6,6 @@
 .sx-install li { list-style: decimal; margin-top: 4px; }
 .sx-install p { margin-top: 8px; }
 .sx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.sx-row select { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); color: var(--ink); font: inherit; font-size: 16px; }
+.sx-row select { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); color: var(--ink); font: inherit; font-size: 1rem; }
 .sx-card { max-width: min(92vw, 440px); max-height: 92vh; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); }
 .sx-card img { display: block; width: 100%; height: auto; margin: 10px 0; -webkit-touch-callout: default; }

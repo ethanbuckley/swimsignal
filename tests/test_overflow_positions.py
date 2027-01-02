@@ -172,6 +172,24 @@ def test_the_build_lists_an_uncounted_outfall_at_a_spot():
     assert bs.near_uncounted(results, {"bw-uke4200-08904": [{"site_id": "YWS00033"}]}, ov) == []
 
 
+def test_the_build_measures_from_the_traced_point_as_well_as_the_pin():
+    """Burnsall: the pin was 207 m from the car park CSO and the traced point 76 m, so a check from the
+    pin alone never listed it (25 Dec 2026)."""
+    bs = _build_site()
+    ov = pd.DataFrame({"site_id": ["YWS00177"], "lat": [54.04514], "lon": [-1.952927], "link_id": ["below"]})
+    pin = {"id": "wharfe-burnsall", "lat": 54.047, "lon": -1.953}
+    traced = pin | {"location": {"snapped": {"lat": 54.04569, "lon": -1.95223}}}
+    assert bs.near_uncounted([pin], {}, ov) == []
+    assert bs.near_uncounted([pin | {"location": {"snapped": None}}], {}, ov) == []
+    assert bs.near_uncounted([traced], {}, ov) == [{"spot": "wharfe-burnsall", "site_id": "YWS00177", "metres": 76}]
+
+
+def test_the_outfalls_at_three_swims_are_placed_above_them():
+    """Burnsall, Barton Farm and Armathwaite: each outfall sat just below the traced point and was not counted."""
+    j = pd.read_csv(overflows.JOINS, comment="#").set_index("site_id")
+    assert {"YWS00177", "WXW00884", "UUP01919"} <= set(j.index) and j.index.is_unique
+
+
 def test_a_settled_join_at_a_spot_is_not_listed():
     """Abbey Mill CSO, Knaresborough: placed by the joins file 29 m below the Lido and kept uncounted,
     per the EA's profile. The joins file settles it, so the build does not list it."""

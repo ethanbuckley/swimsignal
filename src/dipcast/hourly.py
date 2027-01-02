@@ -28,7 +28,7 @@ import httpx
 import numpy as np
 from pyproj import CRS, Transformer
 
-from dipcast import daylight
+from dipcast import apart, daylight
 
 log = logging.getLogger(__name__)
 
@@ -195,14 +195,18 @@ def current(points: list[tuple[float, float]], cache: Path, now: datetime, ask=f
     return doc
 
 
-def write(out: Path, spots: list[dict], cache: Path, now: datetime | None = None, ask=fetch) -> dict:
+def write(out: Path, spots: list[dict], cache: Path, now: datetime | None = None, ask=None) -> dict:
     """data/hourly/<id>.json, one file a listed place. Returns what the health file says of it. Never raises."""
     now = now or datetime.now(UTC)
+    crashes: list[str] = []
+    if ask is None:   # the read in a process of its own: a native crash there must not end the build (apart.py)
+        ask = lambda points, at: apart.call(fetch, points, at, timeout=2 * BUDGET_S + 60, notes=crashes)
+    said = lambda health: {**health, "note": "; ".join(crashes)} if crashes else health
     shutil.rmtree(out, ignore_errors=True)   # no file left from an older answer or a place that has gone
     try:
         doc = current([(s["lat"], s["lon"]) for s in spots], cache, now, ask)
         if doc is None:
-            return {"files": 0}
+            return said({"files": 0})
         out.mkdir(parents=True)
         head, n = {k: v for k, v in doc.items() if k != "cells"}, 0
         start = datetime.fromisoformat(doc["start"])
@@ -215,8 +219,8 @@ def write(out: Path, spots: list[dict], cache: Path, now: datetime | None = None
                 {"schema": SCHEMA, "id": s["id"], **head, "light": daylight.days(s["lat"], s["lon"], start, HOURS // 24 + 1),
                  "hourly": figures, "credit": CREDIT}, ensure_ascii=False, separators=(",", ":")))
             n += 1
-        return {"files": n, "made_at": doc["made_at"], "coarse_from": doc["coarse_from"]}
+        return said({"files": n, "made_at": doc["made_at"], "coarse_from": doc["coarse_from"]})
     except Exception as e:  # noqa: BLE001 - weather beside the forecast must not sink the build
         log.warning("hourly weather not written: %s", e)
         shutil.rmtree(out, ignore_errors=True)
-        return {"files": 0, "error": str(e)}
+        return said({"files": 0, "error": str(e)})

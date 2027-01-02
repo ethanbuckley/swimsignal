@@ -37,7 +37,7 @@ test('the page is out of search engines, shares only the rules, and keeps the li
   assert.match(PAGE, /<meta name="robots" content="noindex, nofollow">/);
   assert.deepEqual([...PAGE.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]),
     ['levels.js', 'eatoday.js', 'experience.js', 'lists.js', 'plan.js', 'preview/host.js', 'reviews.js', 'visits.js', 'illness.js',
-      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/journey.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
+      'reliability.js', 'seasonal.js', 'evidence.js', 'measured.js', 'timeline.js', 'since.js', 'findwindow.js', 'journal.js', 'passport.js', 'anypoint.js', 'guide.js', 'spotdate.js', 'outing.js', 'outingwatch.js', 'preview/model.js', 'preview/marks.js', 'preview/river.js', 'preview/yesterday.js', 'preview/howtoday.js', 'preview/alerts.js', 'preview/map.js', 'preview/rain.js', 'preview/fivedays.js', 'preview/wildlife.js', 'preview/hours.js', 'preview/lakewind.js', 'preview/space.js', 'preview/journey.js', 'preview/savedback.js', 'preview/swimwindow.js', 'preview/returning.js', 'preview/share.js', 'preview/keep.js', 'preview/app.js']);
   // Every address is read against the site's root, as the live pages' are: the page says where that is, and where it is under it.
   assert.match(PAGE, /<html lang="en-GB" data-home="preview\/" class="nx pn wl">/); assert.match(PAGE, /<base href="\.\.\/">\n<title>/);
   assert.ok(PAGE.indexOf('<base href="../">') < PAGE.indexOf('href="fonts/'), 'the <base> comes before the first relative address');
@@ -117,6 +117,12 @@ test('a place with no daily forecast is its own answer, never low, and still fol
   const E = M.elsewhere([s, t], s, SAT, 20, s.id, 'moderate');
   assert.deepEqual(E.low, []); assert.equal(E.plain[0].id, 'tarn');
   assert.deepEqual(M.nextSteps(t, SAT, [s, t]), [], 'nothing to steer away from');
+});
+
+// 31 Dec 2026: Loweswater has no overflow upstream, so no levelScope line; its note sits under "Not covered".
+test('a lake with no daily forecast still says what is known about private sewage there', () => {
+  const t = {...tarn(), location: {mode: 'lake', watercourse: 'Loweswater'}}, d = data([t]);
+  assert.match(M.ledger(t, SAT, d, NOW).find(r => r.key === 'cover').lines.join(' '), /private sewage as a reason Loweswater is not in good condition/);
 });
 
 test('official advice comes first, is kept apart from the level and is never listed as low', () => {
@@ -269,7 +275,12 @@ test('search finds a place by name, river or area, and reads a postcode as its s
   assert.deepEqual(ids('Yorkshire', M.townNamed(places, 'Yorkshire')), ['cr', 'yk']);
   assert.deepEqual(M.findWaters([['Chichester Harbour', 'c', 'England'], ['Chester Beach', 'b', 'England']], 'chester').map(w => w.id), ['b']);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'dipcast', 'site', 'preview', 'app.js'), 'utf8'),
-    /P\.findSpots\(DATA\.spots, q, !!PLACES && P\.townNamed\(PLACES\.places, q\)\)/);
+    /P\.findSpots\(DATA\.spots, q, PLACES \? P\.townNamed\(PLACES\.places, q\) : null\)/);
+  // Before the towns file is read (null): the same list as after it, where word starts would add only an area's places.
+  assert.deepEqual(ids('York', null), ['yk']);
+  assert.deepEqual(ids('Wharf', null), ['cr']);            // no whole word anywhere: word starts
+  assert.deepEqual(ids('Yorkshire', null), ['cr', 'yk']);
+  assert.deepEqual(M.findSpots([...live, p('ym', 'Yorkmill Pool', '', 'Midlands')], 'York', null).map(x => x.id), ['cr', 'yk', 'ym']);   // a name also starts with it: word starts
   assert.deepEqual(M.postcodeKeys('ls29 9bz'), {district: 'LS29', sector: 'LS29 9'});
   assert.equal(M.postcodeKeys('Ilkley'), null);
 });
@@ -308,7 +319,7 @@ test('the alerts say what the live page says, and nothing is asked of the browse
     assert.ok(JS.includes(said), `the preview lost: ${said}`); assert.ok(LIVE.includes(said), `the live page no longer says: ${said}`);
   }
   // The two opening sentences are put together on the live page (a notification, or an email): their ends are its own.
-  for (const [mine, end] of [["push ? 'A notification' : 'An email'} when one of your saved spots reaches", ' when one of your saved spots reaches high or very high risk, at most once a day for each.'],
+  for (const [mine, end] of [["push ? 'A notification' : 'An email'} when one of your saved spots reaches", ' when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk.'],
     ["email ? 'A notification also' : 'Another'} when official advice is newly shown", ' when official advice is newly shown at one of them, also at most once a day for each.']]) {
     assert.ok(JS.includes(mine) && JS.includes(end), mine); assert.ok(LIVE.includes(end), `the live page no longer says: ${end}`);
   }
@@ -421,7 +432,7 @@ test('the build draws each page with the page\'s own script, as at the moment th
   assert.deepEqual(Object.keys(built.spots), ['a', 'tarn'], 'a place whose id cannot be a folder has no page');
   const page = built.spots.a;
   assert.match(page, /<h1 id="title" tabindex="-1">River Aire, Somewhere<\/h1>/);
-  assert.match(page, /<h2 class="level lv-moderate" id="answer-h"><span class="lv-word">Moderate risk<\/span> <span class="lv-of">from sewage spills<\/span><\/h2>/);   // today, as issued
+  assert.match(page, /<h2 class="level lv-moderate" id="answer-h"><span class="lv-cat">Sewage pollution forecast<\/span> <span class="lv-word">Moderate risk<\/span><\/h2>/);   // today, as issued
   assert.match(page, /guides\/photos\/geograph-1\.jpg/);
   assert.match(page, /One monitored storm overflow within 60 km upstream/); assert.doesNotMatch(page, /Reading the overflows upstream|Reading what is known/);
   assert.match(page, /Issued 13:21(?: ·|<\/p>)/);   // the place's own page since PR #1069 says it after the date assert.doesNotMatch(page, / ago\b/, 'an age would be wrong by the time the page is read');
@@ -1176,7 +1187,7 @@ test('Places near me and a place page list the bathing waters outside the foreca
 test('the home page says how many official waters have no forecast here, counted from the file, and says nothing until it is read', () => {
   assert.match(JS, /<p class="meta nx-outside" id="outside-n">\$\{nxOutside\(\)\}<\/p>/);
   const fn = JS.slice(JS.indexOf('function nxOutside'), JS.indexOf('\n}', JS.indexOf('function nxOutside')));
-  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => !P\.isExtra\(w\)\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `Official records for about \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters, with no SwimSignal pollution forecast: search by name or town\./);
+  assert.match(fn, /const n = WATERS && WATERS\.waters \? WATERS\.waters\.filter\(w => !P\.isExtra\(w\)\)\.length : 0;/); assert.match(fn, /return n < 100 \? '' : `About \$\{num\(Math\.round\(n \/ 100\) \* 100\)\} more bathing waters have a page with their official records, and no SwimSignal pollution forecast\. Search by name or town\./);
 });
 
 test('a picked area opens on its own name and count, and a phone moves a focused search field to the top', () => {
@@ -1547,10 +1558,11 @@ test('a later day says the live readings count only while the switch covers the 
   assert.doesNotMatch(all + some, /\bsafe\b|\bclean\b|—/);
 });
 
-test("a place's Upstream list says not discharging only on a current feed time, and its counts follow", () => {
+test("a place's Upstream list says not discharging only on a current feed time, and its counts follow", t => {
   // Cross-PR review, 20 Dec 2026: markOf and statusSaid read a missing or bad feed time as current. The list now
   // uses the map's rule (model.js mapMark, statusNow): a full time with its zone, not after now, at most 6 h old.
   const N = Date.parse('2026-12-20T15:40:00Z'), H6 = 6 * 3600e3;
+  t.mock.timers.enable({ apis: ['Date'], now: N });   // a day is given its year once the year has turned, so the clock is held in the test's own
   const s = { id: 'here', name: 'Here', river: 'River Test', days: [] };
   const row = (id, f, extra = {}) => ({ site_id: id, site_name: `${id}/CSO`, company: 'Yorkshire Water', distance_km: 1, status: 0, data_state: 'live',
     feed_updated_at: f, latest_event_end: '2026-12-19T10:00:00Z', ...extra });

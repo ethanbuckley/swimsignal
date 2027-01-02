@@ -255,8 +255,10 @@ def test_before_the_read_date_no_outcome_is_joined(tmp_path, monkeypatch):
     assert out["counts"]["covariates"] == {"sw2025": 2, "filled": 2}
     assert m.read(tmp_path, today=date(2027, 3, 1), counts_only=True)["read"] == "not run: counts only"
     assert not (tmp_path / "work").exists()
-    # The script's default is today's date, which is before the read date: counts only.
+    # The script gives no date, so the read takes today's: held here before the read date, counts only.
     import sys
+    read = m.read
+    monkeypatch.setattr(m, "read", lambda *a, **k: read(*a, today=date(2027, 2, 2), **k))
     sys.path.insert(0, str(ROOT / "scripts"))
     import scotland_map_arm_read
     assert scotland_map_arm_read.main(["--state", str(tmp_path)])["read"].startswith("not run")

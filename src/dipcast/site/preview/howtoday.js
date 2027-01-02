@@ -73,7 +73,7 @@ function slot(detail, nowMs) {
   return `<section class="ht" id="howtoday" aria-labelledby="ht-h"><h2 id="ht-h">How today compares</h2>
     <ul class="ht-rows n${rows.length}">${rows.map(q => `<li class="ht-${q.key}"><div class="ht-t"><h3>${esc(q.name)} <span>${esc(q.fig)}</span></h3><p class="ht-head">${esc(q.head)}</p><p class="ht-said">${esc(q.said)}</p></div>${htChart(q)}</li>`).join('')}</ul>
     <p class="ht-key"><span><i class="k-yr"></i>one mark a year</span>${rows.some(q => !q.zero) ? '<span><i class="k-band"></i>middle 8 in 10</span>' : ''}<span><i class="k-now"></i>now</span></p>
-    ${lack.length ? `<p class="ht-lack">No comparison here for ${esc(list(lack))}: there is no current reading with a long enough record. That is a gap, not a good sign.</p>` : ''}
+    ${lack.length ? `<p class="ht-lack">No comparison here for ${esc(list(lack))}: no current reading has a long enough record. That is a gap, not a good sign.</p>` : ''}
     ${h.calendar ? `<details class="wl-fold ht-cal" data-ht-cal="${esc(h.calendar)}"><summary>Past months and years</summary><div class="ht-body"><p class="ht-wait" role="status">Reading the past months.</p></div></details>` : ''}
     <details class="wl-fold ht-how"><summary>How this is worked out, and its limits</summary>${htHow(h, rows)}</details></section>`;
 }

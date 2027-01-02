@@ -128,10 +128,36 @@ Three new names, sent once `COUNT_RETURNING` is true. The Worker must be deploye
 `savedback` counts browsers that came back on a day. It does not count people. Someone who returns on three days of a week adds
 three, and someone who uses a phone and a laptop on one day adds two. So for a week, the number of different browsers that came
 back is at least the busiest day's count and at most the sum of the days. The counter keeps nothing that could tell two visitors
-apart, by design. The page works it out from the notes it already keeps for "What has changed"; nothing is stored for counting.
+apart, by design. For forecast places the page works it out from the notes it already keeps for "What has changed".
+
+**Saved beaches and test traffic (29 December 2026).** Until this date neither Save button for a bathing water (the one on
+its page, the one on the map's card) sent anything, and a browser that saved only beaches was never counted as coming back.
+Both now send `save` with the water's id (no forecast place has a water page's Save button, so the id tells a beach from a
+spot; the Worker is unchanged). A saved beach has no note of a past look, so `preview/savedback.js` keeps the day each was
+last shown (`swimsignal.waters.seen`) and the day a return was last counted (`dipcast.savedback`), which spots and beaches
+share. A beach saved before this date is counted from its second day of being shown after it. Figures before this date
+leave beaches out, so do not compare `save` or `savedback` across it as like with like.
+
+Browsers driven by a test or a script (`navigator.webdriver`, headless Chrome) are no longer counted, in actions or page
+views. A person testing in an ordinary browser still is, until they turn counting off there: the button under "Saved spots,
+offline use and your data", or opening any page once with `?count=off` on its address. Earlier figures cannot be cleaned:
+the counter keeps nothing that says who did what.
 
 ## Not done, or not known
 
 - Not checked in Safari, with a screen reader, or on a real phone with a real notification.
 - Places saved in one browser do not follow a swimmer to another.
 - Many places have no water temperature for the days ahead, so a water preference often reads "Cannot say".
+
+## What came and went (December 2026)
+
+Home compared two moments: the last look and now. A spill that began and ended between them was in neither. The build
+now writes `data/since-visit.json` (`src/dipcast/since_visit.py`): each stopped spill of the last 14 days at overflows
+counted (weight 0.1 or more) upstream of a listed place. It is one file for everyone, so asking for it does not say
+which places are saved. It is made from the poll history the build already holds.
+
+- A line appears where an overflow's spills since the look add up to 60 minutes or more. The hour is a judgement.
+- It gives a count and, where the feed gave the end, when the last one stopped.
+- Where a company's feed went unread for 12 hours or more, or the look is older than the file, Home says "No change
+  seen" and that reports are missing, not "Nothing notable has changed".
+- Without the file (offline, or the build could not write it) Home says what it said before.

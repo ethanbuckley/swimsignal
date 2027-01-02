@@ -449,3 +449,41 @@ def test_the_build_names_every_beach_page_it_wrote_so_its_notes_are_kept(tmp_pat
         (tmp_path / water_pages.FOLDER / name / "index.html").write_text("x")
     (tmp_path / water_pages.FOLDER / "index.html").write_text("the list of them")
     assert build_site.water_page_ids(tmp_path) == ["a-1", "b-2"]
+
+
+@pytest.mark.parametrize(("nation", "nearby", "said"), [
+    ("england", {"spilled": 1, "running": 1}, "A sewage overflow near here or upstream was still spilling</b> at the last update"),
+    ("england", {"spilled": 3, "running": 0}, "3 sewage overflows near here or upstream reported a spill</b> in the 48 hours"),
+    ("scotland", {"spilled": 2, "running": 0}, "2 monitors near here or upstream indicated a sewage overflow</b> in the 48 hours"),
+    ("england", {"spilled": 0, "running": 0}, ""),
+    ("wales", {"spilled": 1, "running": 1}, ""),
+    ("scotland", {"unavailable": True}, ""),
+])
+def test_spill_now_is_said_only_where_one_was_reported(nation, nearby, said):
+    from dipcast import water_tiles
+
+    site = {"id": "x-1", "spills_nearby": {"window_h": 48, "to": "2026-12-31T19:31:00+00:00", **nearby}}
+    html = water_tiles.spill_now(nation, site)
+    assert (said in html and 'water/x-1/#overflows' in html) if said else html == ""
+
+
+def test_spill_now_leaves_out_a_monitor_that_has_read_as_spilling_for_weeks():
+    from dipcast import water_tiles
+
+    base = {"window_h": 48, "to": "2026-12-31T19:31:00+00:00"}
+    stuck = {"id": "x-1", "spills_nearby": {**base, "spilled": 1, "running": 1, "long": 1}}
+    assert water_tiles.spill_now("england", stuck) == ""
+    both = {"id": "x-1", "spills_nearby": {**base, "spilled": 2, "running": 1, "long": 1}}
+    assert "A sewage overflow near here or upstream reported a spill</b>" in water_tiles.spill_now("england", both)
+    assert "may be faulty" in water_tiles._stuck(stuck["spills_nearby"])
+
+
+@pytest.mark.parametrize(("start", "faulty"), [("2026-09-28T10:15:00+00:00", True), ("2026-12-20T10:15:00+00:00", False)])
+def test_a_long_running_spill_is_still_named_with_the_doubt_said(start, faulty):
+    from dipcast import coastal_spills
+
+    site = {"spills_nearby": {"to": "2026-12-31T19:31:00+00:00",
+                              "spilled_list": [{"name": "X", "km": 0.6, "running": True, "start": start}]}}
+    said = coastal_spills.facts(site)[0]
+    assert "<b>X</b>" in said and ("may be faulty" in said) is faulty
+

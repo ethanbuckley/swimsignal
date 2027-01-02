@@ -37,6 +37,9 @@ PLACES = ["bw-uke4100-08901", "rydal-water", "bw-ukj2310-11945", "scot-lomond-ro
 BEACH = "ukj2100-15000"  # Hove
 MIN_LISTED = 140       # places with a forecast: 142 on 22 December
 MAX_AGE_H = 6          # forecast, overflow poll and alerts file: builds normally run at least every 3 hours
+# The overflow feeds are read when the site builds, at most about 3.25 hours apart from 5 to 31 December 2026. A gap over
+# 8 hours stops the forecast using live readings for a week (model.live_status.MAX_GAP_H), so warn with time to act.
+POLL_MAX_AGE_H = 4.5
 MIN_STATUS_SHARE = 0.6  # live overflows whose readings the forecast can use: about 0.89 from 12 to 22 December
 APPROVED = pathlib.Path(__file__).resolve().parents[1] / "data" / "advisories" / "approved.json"
 
@@ -162,9 +165,6 @@ def check_feeds(site, at):
     build = site.json("data/spots.json")["build"]
     feeds = build["live_feeds"]
     out = []
-    h = age_h(feeds["polled_at"], at)
-    if h > MAX_AGE_H:
-        out.append(f"overflow feeds were last read {h:.1f} hours ago (limit {MAX_AGE_H})")
     down, short = feeds.get("down") or [], feeds.get("short") or {}
     if not in_launch_week(at):
         # About 1 build in 15 has one company's feed empty or short, and the next build is usually whole again.
@@ -181,6 +181,15 @@ def check_feeds(site, at):
     return out
 
 
+def check_polls(site, at):
+    """An alert of its own, so that an open "overflow feeds" alert about one company cannot hide it."""
+    h = age_h(site.json("data/spots.json")["build"]["live_feeds"]["polled_at"], at)
+    if h <= POLL_MAX_AGE_H:
+        return []
+    return [f"overflow feeds were last read {h:.1f} hours ago (limit {POLL_MAX_AGE_H}). After 8 hours the forecast "
+            "stops using live readings for a week. To act: Actions, \"Build and publish site\", Run workflow"]
+
+
 def check_live_status(site, at):
     """The forecast uses an overflow's own readings only with no gap over 8 hours in seven days. After one pause in
     site builds it stops doing so at every overflow for a week, and the pages look the same."""
@@ -195,6 +204,37 @@ def check_live_status(site, at):
     if got["known"] >= MIN_STATUS_SHARE * got["live"]:
         return []
     return [f"the forecast uses live readings at only {got['known']} of {got['live']} overflows that report them"]
+
+
+# Each company's usual share of overflows with a live feed whose readings the forecast uses, measured on 31 December
+# 2026 and on the forecast log of the week before. One company is a few per cent of the total, so check_live_status
+# cannot see it lose all of them.
+STATUS_NORMAL = {"Anglian Water": 0.95, "Northumbrian Water": 0.93, "Severn Trent Water": 0.98, "South West Water": 0.98,
+                 "Southern Water": 0.97, "Thames Water": 0.95, "United Utilities": 0.95, "Wessex Water": 0.97,
+                 "Yorkshire Water": 0.95}
+STATUS_OF_NORMAL = 0.75   # alert under three quarters of the company's usual share
+STALE_GRACE_H = 12        # a feed stale for under this has mostly caught up by the next build
+
+
+def check_company_status(company):
+    """One company's live readings have dropped out of the forecast, because its feed stopped or had a gap over 8
+    hours. A check per company, so that one open alert cannot hide another company's."""
+    def check(site, at):
+        data = site.json("data/spots.json")
+        if company not in (data.get("live_status") or {}).get("companies", []):
+            return []
+        got = ((data["build"].get("live_status") or {}).get("companies") or {}).get(company)
+        if got is None or not got["total"]:
+            return None
+        share, age = got["known"] / got["total"], got.get("feed_age_h")
+        if share >= STATUS_OF_NORMAL * STATUS_NORMAL[company]:
+            return []
+        if age is not None and 6 < age <= STALE_GRACE_H:
+            return None     # neither a fault yet nor a recovery
+        why = f": its feed last updated {age:.0f} hours ago" if age is not None and age > 6 else ""
+        return [f"the forecast uses {company}'s live readings at only {got['known']} of {got['total']} overflows "
+                f"(usually about {STATUS_NORMAL[company]:.0%}){why}"]
+    return check
 
 
 def check_warnings(site, at, approved=None):
@@ -347,6 +387,32 @@ def check_archive(site, at):
     return [] if got.get("state") == "ok" else [f"the forecast archive did not save: {got.get('error') or got.get('state')}"]
 
 
+# The `state` release holds the second copy of the forecast log, which every future test of the forecast reads
+# (scripts/state_release.py puts it there about twice a day). A release file must be under 2 GiB.
+STATE_COPY_MAX_AGE_H = 30          # published once over 12 h old, at a build; builds are at most about 10 h apart
+STATE_FILE_MAX_BYTES = 1_600_000_000
+
+
+def check_state_copy(site, at, api=None):
+    if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
+        return None                # no way to ask GitHub from here
+    api = api or github
+    release = api("GET", "releases/tags/state")["id"]
+    assets = {a["name"]: a for a in api("GET", f"releases/{release}/assets?per_page=100")}
+    problems = []
+    if "state-publish-failed.json" in assets:
+        problems.append("the last copy of the state to the `state` release failed: see the step "
+                        "'Publish state to the rolling release' in the build's log")
+    copy = assets.get("dipcast.duckdb.manifest.json") or assets.get("dipcast.duckdb")
+    if copy is None:
+        problems.append("the `state` release has no copy of the forecast log")
+    elif age_h(copy["updated_at"], at) > STATE_COPY_MAX_AGE_H:
+        problems.append(f"the release's copy of the forecast log is {age_h(copy['updated_at'], at):.0f} hours old")
+    problems += [f"{n} is {a['size'] / 1e9:.1f} GB; a release file must be under 2 GiB"
+                 for n, a in sorted(assets.items()) if a["size"] > STATE_FILE_MAX_BYTES]
+    return problems
+
+
 def check_counter(site, at):
     url, token = os.environ.get("ACTIONS_URL"), os.environ.get("ACTIONS_READ_TOKEN")
     if not url or not token:
@@ -395,7 +461,8 @@ def check_links(site, at):
 
 
 CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_places,
-          "forecast age": check_forecast, "overflow feeds": check_feeds, "live status": check_live_status,
+          "forecast age": check_forecast, "overflow feeds": check_feeds, "overflow polls": check_polls, "live status": check_live_status,
+          **{f"live status: {c}": check_company_status(c) for c in STATUS_NORMAL},
           "official warnings": check_warnings,
           "beach waves": check_beach,
           "data: sea temperature": check_sea_temperature, "data: Irish EPA": check_ireland,
@@ -405,6 +472,7 @@ CHECKS = {"homepage": check_home, "search": check_search, "place pages": check_p
           "data: soil moisture": check_soil, "data: river readings": check_rivers,
           "data: weather and waves": check_weather,
           "data: forecast archive": check_archive,
+          "forecast log copy": check_state_copy,
           "visit counter": check_counter, "links and assets": check_links}
 
 

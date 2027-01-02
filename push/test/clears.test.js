@@ -11,7 +11,7 @@ import { FakeKV, makeUserAgent, makeVapidEnv } from './helpers.js';
 const SITE = 'https://swimsignal.example/', ORIGIN = 'https://swimsignal.example';
 const vapid = await makeVapidEnv();
 const LEVELS = ['low', 'moderate', 'high', 'very high'], HEADS = ['Low risk for the next five days', 'Moderate risk today: sewage spills', 'High risk today: sewage spills', 'Very high risk today: sewage spills'];
-const ACTS = ['Usual care: cover cuts, try not to swallow water and wash your hands before eating.', 'Take more care.', 'Better to choose a lower day or spot.', 'Avoid swimming here today: choose a lower day or spot.'];
+const ACTS = ['Usual care: cover cuts, try not to swallow water and wash your hands before eating.', 'Take more care.', 'Better to choose a lower-risk day or spot.', 'Avoid swimming here today: choose a lower-risk day or spot.'];
 const spot = (name, rank, id, extra = {}) => ({ name, rank, level: LEVELS[rank], headline: HEADS[rank], action: ACTS[rank], url: `${SITE}spot/${id}/`, ...extra });
 // A build: two spots at the ranks given; `on`: the build turned the alert on.
 const build = (generated_at, { a = 3, b = 1, on = true, extra = {} } = {}) => ({ generated_at, dates: [generated_at.slice(0, 10)], words: [],

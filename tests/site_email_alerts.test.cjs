@@ -20,7 +20,7 @@ test('no alert service, no tile', () => {
 
 test('push alone keeps its words', () => {
   const h = card({push: PUSH});
-  assert.match(h, /<p class="sub">A notification when one of your saved spots reaches high or very high risk, at most once a day for each\.<\/p>/);
+  assert.match(h, /<p class="sub">A notification when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk\.<\/p>/);
   assert.match(h, /id="alerts-btn"/);
   assert.doesNotMatch(h, /alert-mail|email/i);
   assert.match(card({push: PUSH}, {ios: true, push: false}), /On iPhone and iPad, alerts work only in the Home Screen app: .*save your spots in it\.<\/p>/);
@@ -28,8 +28,8 @@ test('push alone keeps its words', () => {
 
 test('alerts for official advice are said only once the build turns them on, and never as an email', () => {
   const advice = {...PUSH, advice: true};
-  assert.match(card({push: advice}), /<p class="sub">A notification when one of your saved spots reaches high or very high risk, at most once a day for each\. Another when official advice is newly shown at one of them, also at most once a day for each\.<\/p>/);
-  assert.match(card({push: advice, email: EMAIL}), /<p class="sub">A notification or an email when one of your saved spots reaches high or very high risk, at most once a day for each\. A notification also when official advice is newly shown at one of them, also at most once a day for each\.<\/p>/);
+  assert.match(card({push: advice}), /<p class="sub">A notification when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk\. Another when official advice is newly shown at one of them, also at most once a day for each\.<\/p>/);
+  assert.match(card({push: advice, email: EMAIL}), /<p class="sub">A notification or an email when one of your saved spots reaches high or very high risk, at most once a day for each, and once more if it goes from high to very high risk\. A notification also when official advice is newly shown at one of them, also at most once a day for each\.<\/p>/);
   for (const data of [{push: PUSH}, {push: PUSH, email: EMAIL}, {email: EMAIL}]) assert.doesNotMatch(card(data), /official advice/);
   // What turning them on sends is unchanged: nothing more is sent or kept for them.
   const sends = h => h.slice(h.indexOf('What turning alerts on sends'), h.indexOf('</details>'));

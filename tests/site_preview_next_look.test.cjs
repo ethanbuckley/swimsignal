@@ -9,10 +9,10 @@ const nxWhyWith = answer => {
   return new Function('P', 'DATA', 'now', `${src}; return nxWhy;`)({ answer }, {}, () => 0);
 };
 
-test('a low level beside an expected spill says why: little reaches here, with the spill risk', () => {
+test('a low level beside an expected spill says why: little reaches here, and gives no score to be read as a chance', () => {
   const why = nxWhyWith(() => ({ level: 'low', score: 2, why: ['The overflow upstream is expected to spill today.'] }))({}, '2026-12-19');
-  assert.equal(why, 'The overflow upstream is expected to spill today, but little of it is modelled to reach here after travel, die-off and dilution: sewage spill risk 2 of 100.');
-  assert.match(nxWhyWith(() => ({ level: 'low', score: 0, why: ['About 2 of the 3 overflows upstream are expected to spill today.'] }))({}, 'd'), /sewage spill risk under 1 of 100\.$/);
+  assert.equal(why, 'The overflow upstream is expected to spill today. The model expects very little of it to reach here.');
+  assert.match(nxWhyWith(() => ({ level: 'low', score: 0, why: ['About 2 of the 3 overflows upstream are expected to spill today.'] }))({}, 'd'), /The model expects very little of it to reach here\.$/);
 });
 
 test('any other reason is left as the place page words it', () => {

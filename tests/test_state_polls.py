@@ -92,4 +92,4 @@ def test_site_yml_runs_it_after_full_builds_and_it_cannot_fail_the_build():
     assert "steps.build.outputs.pages_only != 'true' && steps.state-release.outputs.published != 'true'" in step
     # Not in a run that has just put the whole state up.
     full = wf.split("        id: state-release\n", 1)[1].split("\n      - ", 1)[0]
-    assert full.index("gh release upload state") < full.index('echo "published=true" >> "$GITHUB_OUTPUT"')
+    assert full.index("scripts/state_release.py publish") < full.index('echo "published=true" >> "$GITHUB_OUTPUT"')

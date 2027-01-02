@@ -173,7 +173,8 @@ def test_the_forecast_half_reads_no_page_source():
 # The modules outside the script that read a page source, and the functions of each that do. Every use of them in
 # the script must be on the pages' side. A module new to this list fails the first test below: decide which side
 # reads it before adding it.
-READERS = {"cards": "RERUN", "signs": "pages", "overflow_record": "pages", "profile": "pages", "quality": "pages",
+READERS = {"cards": "RERUN", "share_art": "RERUN",   # the icon on a share card, drawn for spots and waters
+           "signs": "pages", "overflow_record": "pages", "profile": "pages", "quality": "pages",
            "water_pages": "pages",   # water/<id>/, from site/water.html: write_pages writes them, so a page-only build does too
            "ratings_page": "pages",   # ratings.html, from site/ratings.html: write_pages writes it too
            "notebook": "pages"}   # notebook/, with site/notebook.js: write_pages writes it (write_notebook)
@@ -262,6 +263,9 @@ def bs(monkeypatch, tmp_path):
     from dipcast import reviews
     for k in [k for k in __import__("os").environ if k.startswith("DIPCAST_")]:
         monkeypatch.delenv(k)
+    # conftest.py's two, just cleared: without them each run asked the EA for rain readings and Cefas for wave readings.
+    monkeypatch.setenv("DIPCAST_BEACH_GAUGES", "off")
+    monkeypatch.setenv("DIPCAST_WAVENET", "off")
     monkeypatch.setattr(build_site, "_overflows", lambda: None)   # the river network is not in the repository
     monkeypatch.setattr(reviews, "CACHE", tmp_path / "reviews-cache")
     return build_site

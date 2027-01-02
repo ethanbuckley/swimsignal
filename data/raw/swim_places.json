@@ -267,6 +267,640 @@
      "It is a quiet beach."
     ]
    ]
+  },
+  {
+   "id": "swim-clevedon-marine-lake",
+   "name": "Clevedon Marine Lake",
+   "kind": "Marine lake",
+   "town": "Clevedon, Somerset",
+   "country": "England",
+   "postcode": "BS21 7TR",
+   "lat": 51.43557,
+   "lon": -2.86897,
+   "position": "osm:w37005518",
+   "url": "https://www.clevedonmarinelake.co.uk/got-a-question",
+   "checked": "2026-12-31",
+   "care": [
+    "Stay out when the sea tops the wall",
+    "It happens on high spring tides, about every two weeks. Do not dive."
+   ],
+   "tiles": [
+    [
+     "When",
+     "All year",
+     "Closed at times for events. Check their programme."
+    ],
+    [
+     "Cost",
+     "Free",
+     "Donations asked."
+    ],
+    [
+     "Lifeguards",
+     "None",
+     ""
+    ],
+    [
+     "Size",
+     "Shallow edge",
+     "1 m deep all round the edge."
+    ],
+    [
+     "Parking",
+     "Salthouse Fields",
+     "BS21 7TR. Pay and display."
+    ]
+   ],
+   "photo": {
+    "file": "swim-clevedon-marine-lake.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Sebastian Doe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Clevedon_Marine_Lake_-_geograph.org.uk_-_6647893.jpg",
+    "taken": "2019-07-31"
+   }
+  },
+  {
+   "id": "swim-weston-marine-lake",
+   "name": "Weston Marine Lake",
+   "kind": "Marine lake",
+   "town": "Weston-super-Mare, Somerset",
+   "country": "England",
+   "postcode": "BS23 2BE",
+   "lat": 51.35299,
+   "lon": -2.9897,
+   "position": "osm:w55796160",
+   "url": "https://n-somerset.gov.uk/my-services/libraries-leisure-open-spaces/beaches-coast/marine-lake-safety",
+   "checked": "2026-12-31",
+   "care": [
+    "No jumping or diving",
+    "Soft silt can trap you. Stay out when the tide is over the causeway. Supervise children."
+   ],
+   "tiles": [
+    [
+     "When",
+     "All year",
+     ""
+    ],
+    [
+     "Cost",
+     "Free",
+     ""
+    ],
+    [
+     "Lifeguards",
+     "None",
+     ""
+    ],
+    [
+     "Size",
+     "Mostly under 1 m",
+     "At the edges. Depth changes with the tide."
+    ]
+   ],
+   "photo": {
+    "file": "swim-weston-marine-lake.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "David Martin",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotels_overlooking_the_marine_lake,_Weston-super-Mare_-_geograph.org.uk_-_6079199.jpg",
+    "taken": "2019-02-27"
+   }
+  },
+  {
+   "id": "swim-shoalstone-pool",
+   "name": "Shoalstone Pool",
+   "kind": "Tidal pool",
+   "town": "Brixham, Devon",
+   "country": "England",
+   "postcode": "TQ5 9FT",
+   "lat": 50.40127,
+   "lon": -3.49895,
+   "position": "osm:w116517519",
+   "url": "https://www.shoalstonepool.com/visit/",
+   "checked": "2026-12-31",
+   "care": [
+    "Do not swim alone",
+    "Or when thunderstorms are forecast."
+   ],
+   "tiles": [
+    [
+     "When",
+     "May to September",
+     "Every day."
+    ],
+    [
+     "Cost",
+     "Free",
+     "A donation is asked."
+    ],
+    [
+     "Lifeguards",
+     "10am to 6pm",
+     "From late May to early September. Check this season's dates."
+    ],
+    [
+     "Size",
+     "53 m",
+     "Seawater."
+    ]
+   ],
+   "photo": {
+    "file": "swim-shoalstone-pool.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Neil Owen",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shoalstone_Pool_-_geograph.org.uk_-_7069259.jpg",
+    "taken": "2021-08-24"
+   }
+  },
+  {
+   "id": "swim-pittenweem-tidal-pool",
+   "name": "West Braes Tidal Pool",
+   "kind": "Tidal pool",
+   "town": "Pittenweem, Fife",
+   "country": "Scotland",
+   "postcode": "KY10 2PT",
+   "lat": 56.21024,
+   "lon": -2.73809,
+   "position": "osm:w915041321",
+   "url": "https://welcometofife.com/inspire-me-post/five-fife-dookin-spots",
+   "checked": "2026-12-31",
+   "care": null,
+   "tiles": [
+    [
+     "Lifeguards",
+     "Not stated",
+     "Plan as if there are none."
+    ],
+    [
+     "Size",
+     "Outdoor pool",
+     "On the sea's edge, restored by the community."
+    ],
+    [
+     "Parking",
+     "West Braes park",
+     "The council lists a car park and toilets."
+    ]
+   ],
+   "photo": {
+    "file": "swim-pittenweem-tidal-pool.jpg",
+    "w": 960,
+    "h": 662,
+    "credit": "Richard Sutcliffe",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pittenweem_Outdoor_Pool_-_geograph.org.uk_-_7511861.jpg",
+    "taken": "2023-06-11"
+   }
+  },
+  {
+   "id": "swim-brandy-cove",
+   "name": "Brandy Cove",
+   "kind": "Beach",
+   "town": "Bishopston, Swansea",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.56731,
+   "lon": -4.04221,
+   "position": "osm:w1493808535",
+   "url": "https://www.findwildswimming.com/wild-swimming-in-swansea",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "On foot only",
+     "There is nothing on site."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-brandy-cove.jpg",
+    "w": 960,
+    "h": 660,
+    "credit": "Alan Hughes",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brandy_Cove,_Gower_-_geograph.org.uk_-_7638893.jpg",
+    "taken": "2023-10-24"
+   }
+  },
+  {
+   "id": "swim-porth-iago",
+   "name": "Porth Iago",
+   "kind": "Beach",
+   "town": "Aberdaron, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.850823,
+   "lon": -4.7229627,
+   "position": "osm:w1266066534",
+   "url": "https://www.thebeachguide.co.uk/north-wales/gwynedd/porth-iago.htm",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "Down the dunes",
+     "A short scramble from the coast path. The farm track is sometimes closed."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ]
+  },
+  {
+   "id": "swim-porthor-whistling-sands",
+   "name": "Porthor (Whistling Sands)",
+   "kind": "Beach",
+   "town": "Aberdaron, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.83599,
+   "lon": -4.7225,
+   "position": "osm:w27695241",
+   "url": "https://wales.org/stunning-wild-swimming-spots-in-wales/",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Setting",
+     "Sandy beach",
+     "National Trust beach known for sand that squeaks."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Rocks under the water",
+    "The National Trust says there are one or two rocks under the water.",
+    "https://www.nationaltrust.org.uk/visit/wales/porthor/outdoor-activities-at-porthor",
+    "National Trust"
+   ]
+  },
+  {
+   "id": "swim-porthdinllaen",
+   "name": "Porthdinllaen",
+   "kind": "Beach",
+   "town": "Morfa Nefyn, Gwynedd",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.94355,
+   "lon": -4.56795,
+   "position": "osm:w297342348",
+   "url": "https://www.nationaltrust.org.uk/visit/wales/porthdinllaen/visiting-porthdinllaen",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Boats",
+     "Working bay",
+     "Fishing boats and small craft use the water."
+    ],
+    [
+     "Facilities",
+     "Pub on the beach",
+     "No public bins."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "Boats in the bay",
+    "Boats are launched here, with a 4 knot limit near the shore.",
+    "https://www.nationaltrust.org.uk/visit/wales/porthdinllaen/launching-sea-craft-at-porthdinllaen",
+    "National Trust"
+   ],
+   "photo": {
+    "file": "swim-porthdinllaen.jpg",
+    "w": 960,
+    "h": 640,
+    "credit": "Jeff Buck",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Overlooking_Porthdinllaen_-_geograph.org.uk_-_6312886.jpg",
+    "taken": "2019-09-13"
+   }
+  },
+  {
+   "id": "swim-cwm-yr-eglwys",
+   "name": "Cwm yr Eglwys",
+   "kind": "Beach",
+   "town": "Dinas Cross, Pembrokeshire",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 52.02302,
+   "lon": -4.89555,
+   "position": "osm:n259372905",
+   "url": "https://www.visitwales.com/attraction/beach/cwm-yr-eglwys-beach-536511",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Entry",
+     "Slipway",
+     "Parking in the village."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "care": [
+    "The tide covers the beach",
+    "Visit Wales says the beach is mostly covered at high tide.",
+    "https://www.visitwales.com/attraction/beach/cwm-yr-eglwys-beach-536511",
+    "Visit Wales"
+   ],
+   "photo": {
+    "file": "swim-cwm-yr-eglwys.jpg",
+    "w": 960,
+    "h": 540,
+    "credit": "Kevin Waterhouse",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cwm-yr-Eglwys_Beach_-_geograph.org.uk_-_7233055.jpg",
+    "taken": "2017-06-06"
+   }
+  },
+  {
+   "id": "swim-pwll-du-bay-gower",
+   "name": "Pwll Du Bay, Gower",
+   "kind": "Beach",
+   "town": "Bishopston, Swansea",
+   "country": "Wales",
+   "postcode": null,
+   "lat": 51.5645,
+   "lon": -4.05711,
+   "position": "osm:n269520805",
+   "url": "https://exploresouthwales.com/explore/pwll-du-beach",
+   "also": [],
+   "checked": "2027-01-01",
+   "tiles": [
+    [
+     "Access",
+     "Not confirmed",
+     "We found nothing from the owner or council that allows or bans swimming here."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "On foot only",
+     "Three narrow paths lead down. No facilities."
+    ]
+   ],
+   "advice": [
+    "Cold water, currents and hidden objects",
+    "Natural Resources Wales warns of cold water shock, strong currents, especially near waterfalls and rapids, and hidden objects in the water. This is general advice, not about this place.",
+    "https://naturalresourceswales.gov.uk/days-out/the-countryside-codes/the-wild-swimming-code/?lang=en",
+    "Natural Resources Wales"
+   ],
+   "photo": {
+    "file": "swim-pwll-du-bay-gower.jpg",
+    "w": 960,
+    "h": 720,
+    "credit": "Alan Hughes",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ring_Rock,_Pwlldu_Bay_-_geograph.org.uk_-_7601511.jpg",
+    "taken": "2023-09-13"
+   }
+  },
+  {
+   "id": "swim-the-trinkie",
+   "name": "The Trinkie",
+   "kind": "Tidal pool",
+   "town": "Wick, Highland",
+   "country": "Scotland",
+   "postcode": "KW1 5TN",
+   "lat": 58.428802,
+   "lon": -3.069999,
+   "position": "osm:w1167920630",
+   "url": "https://hiddenscotland.com/listings/the-trinkie",
+   "also": [
+    "https://www.johnogroat-journal.co.uk/news/pictures-wick-swimmers-celebrate-another-summer-solstice-at-438425/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Water",
+     "Sea pool",
+     "Cut from an old quarry. Waves come over the walls."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Parking",
+     "Road end",
+     "On the south side of Wick Bay."
+    ]
+   ]
+  },
+  {
+   "id": "swim-north-baths-wick",
+   "name": "North Baths",
+   "kind": "Tidal pool",
+   "town": "Wick, Highland",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 58.4421,
+   "lon": -3.0773,
+   "position": "osm:search",
+   "url": "https://venture-north.co.uk/heritage/sites/north-baths-outdoor-swimming-pool",
+   "also": [
+    "https://www.northhighlandinitiative.co.uk/nhi-funding-supports-friends-of-the-north-baths/",
+    "https://www.johnogroat-journal.co.uk/news/pictures-a-perfect-start-to-christmas-day-caithness-wil-453725/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Entry",
+     "Rocks",
+     "Take care on the rocks and wear shoes. A guide says the way in is over boulders."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Walk",
+     "From the town",
+     "A short walk from Wick town centre."
+    ]
+   ]
+  },
+  {
+   "id": "swim-castle-pool-st-andrews",
+   "name": "Castle Pool",
+   "kind": "Tidal pool",
+   "town": "St Andrews, Fife",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.341904,
+   "lon": -2.789167,
+   "position": "osm:w134642442",
+   "url": "https://curiousedinburgh.org/?p=8761",
+   "also": [
+    "https://www.lovefromscotland.co.uk/wild-swimming-scotland/"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Where",
+     "Castle Sands",
+     "A rock pool on the beach below the castle."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Care",
+     "In disrepair",
+     "The stonework is crumbling. Volunteers raising money for repairs say there is often not enough water to swim safely at low tide."
+    ]
+   ]
+  },
+  {
+   "id": "swim-east-haven",
+   "name": "East Haven",
+   "kind": "Beach",
+   "town": "East Haven, Angus",
+   "country": "Scotland",
+   "postcode": "",
+   "lat": 56.5164,
+   "lon": -2.6677,
+   "position": "osm:search",
+   "url": "https://visitangus.com/wildswimming/",
+   "also": [
+    "https://www.wildopenwater.com/swimspot/east-haven-angus-council-scotland-united-kingdom-2"
+   ],
+   "checked": "2027-01-01",
+   "care": null,
+   "advice": [
+    "Cold water shock and tides",
+    "HM Coastguard says to check the weather and tide times, not to swim alone, to get in slowly and to stay within your depth. In trouble, float on your back. For someone else, call 999 and ask for the Coastguard. This is general advice, not about this place.",
+    "https://hmcoastguard.uk/safety-spotlight-sea-swimming-and-cold-water-shock",
+    "HM Coastguard"
+   ],
+   "tiles": [
+    [
+     "Care",
+     "Tide and rocks",
+     "A guide says a rising tide can cut off the way back, with rocks at both ends of the bay."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ]
+   ]
   }
  ]
 }

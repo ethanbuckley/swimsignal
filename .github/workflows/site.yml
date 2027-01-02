@@ -1,4 +1,6 @@
 name: Build and publish site
+# Only an urgent manual run is named, so that a build in its gap can see it (scripts/build_gap.py). Blank = GitHub's own name.
+run-name: ${{ inputs.urgent && 'Urgent site build' || '' }}
 
 on:
   schedule:
@@ -14,16 +16,20 @@ on:
         description: "Leave unticked. Ticked only by next-build, the build's own request for the next build."
         type: boolean
         default: false
+      urgent:
+        description: "Urgent correction: do not wait for the gap between builds."
+        type: boolean
+        default: false
   push:
     branches: [main]
     # The two hand-checked data files change what is counted where, so a push of either builds too
     # (until 12 Oct 2026 they waited for the next scheduled run, a median 2.9 h).
-    # The five scripts build_site.py runs as files are listed too: #413's fix to build_any_point.py
+    # The scripts build_site.py runs as files are listed too: #413's fix to build_any_point.py
     # (27 Oct 2026) did not rebuild the site.
     paths: [spots.csv, spots-osm.csv, "src/**", scripts/build_site.py, .github/workflows/site.yml,
             data/raw/overflow_joins.csv, data/raw/network_fixes.csv,
             scripts/build_any_point.py, scripts/alerts.js, scripts/prerender_spots.js, scripts/prerender_verification.js,
-            scripts/prerender_preview.js]
+            scripts/prerender_preview.js, scripts/choose_map.cjs]
 
 concurrency:
   group: site
@@ -39,15 +45,18 @@ env:
   DIPCAST_STATE: ${{ github.workspace }}/state
   DIPCAST_CACHE: ${{ github.workspace }}/state/cache   # rainfall cache persists with the state
   PYTHONUNBUFFERED: "1"
+  # A native crash (exit 139) prints every thread's Python stack to the log. The build crashed this way on
+  # 29 and 31 Dec 2026 and 1 Jan 2027, and the logs could not say where.
+  PYTHONFAULTHANDLER: "1"
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The two long steps have a limit each (tests 15, build 25), and this is their sum with 5 minutes for the
+    # The long steps have a limit each (tests 15, gap 8, build 25), and this is their sum with 5 minutes for the
     # rest. Until 24 Nov 2026 the job had one limit of 25 for both: that day the tests took 9.2 minutes and the
     # build, with the side-arm cache stale after a merge and Open-Meteo and the EA slow, about 15.9, and the job
     # was cancelled seconds from the end with nothing published (run 45426174017, tests/test_site_limits.py).
-    timeout-minutes: 45
+    timeout-minutes: 53
     permissions:
       contents: write     # release assets for state, heartbeat commit
       actions: read       # whether Test Python passed this commit (step tested)
@@ -181,7 +190,8 @@ jobs:
             echo "::error title=state release::could not read the state release: $out"
             exit 1
           fi
-          gh release download state -D state --clobber
+          # Checked against the release's digests; the databases are put back from their compressed parts.
+          uv run python scripts/state_release.py restore state
 
       - name: Fetch the river network (113 MB, too large for git)
         env:
@@ -226,6 +236,22 @@ jobs:
           python3 scripts/page_only.py age site/data/spots.json || full "that forecast is too old to keep"
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
+      - name: Leave a gap since the last full build
+        # A full build asks the Environment Agency hundreds of times, and builds run back to back were refused more
+        # often (HTTP 403 or 429). So a full build waits until 6 minutes after the last one's build step ended.
+        # An urgent correction does not wait: put [urgent] in the merge's title or message, or tick "urgent" on a manual
+        # run. One that is queued behind a waiting build also ends that build's wait. The repository variable
+        # BUILD_GAP_MIN sets another gap; 0 turns it off with no merge. Any failure here means no wait.
+        if: steps.published.outputs.ready != 'true'   # a page-only build asks the providers for nothing
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAP_MIN: ${{ vars.BUILD_GAP_MIN }}
+          URGENT: ${{ inputs.urgent }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: python3 scripts/build_gap.py
+
       - name: Build forecasts and site
         id: build
         timeout-minutes: 25   # the build's own; the longest in 200 runs to 24 Nov 2026 that finished took 13.9
@@ -269,6 +295,9 @@ jobs:
           # The engine trial's automatic end (an ISO time, docs/ENGINE-SHADOW-TRIAL-2026-12.md): from then the build issues
           # nothing even with the switch on. Unset = no end.
           DIPCAST_ENGINE_SHADOW_UNTIL: ${{ vars.DIPCAST_ENGINE_SHADOW_UNTIL }}
+          # The algae log's chance on the 18 lake pages, May to September (docs/LAKE-ALGAE-OUTLOOK-2026-12.md): 1 shows
+          # it; unset = switches.toml decides. The log itself is switched on there.
+          DIPCAST_ALGAE_OUTLOOK: ${{ vars.DIPCAST_ALGAE_OUTLOOK }}
           # Live-status switch (docs/LIVE-STATUS-BACKTEST-2026-11.md): 1 publishes the live-status candidate for the nine
           # English companies' overflows where the polled status is known; unset = off, production published. Ethan
           # decides; its record says to switch only after the 23 Nov 2026 shadow read, which the switch would end.
@@ -304,16 +333,18 @@ jobs:
       - name: Publish state to the rolling release (durable copy, when over 12 hours old)
         id: state-release
         if: steps.build.outputs.pages_only != 'true'
-        continue-on-error: true
+        continue-on-error: true   # the monitor raises the alarm (launch_monitor.py, "data: forecast log copy")
+        timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
           CHAIN: ${{ inputs.chain }}   # true only in a run next-build asked for: not a manual run
         run: |
           # GitHub runs the schedule a few times a day at irregular times, so a fixed clock window
           # was missed for a week at a time. Publish when the release copy of any of these files is
-          # over max_h hours old or missing (a failed --clobber upload deletes it), and on every
+          # over max_h hours old or missing, and on every
           # manual run. A run next-build asked for is not manual: with SELF_PACE on, 48 a day.
-          # All files go up together, so the copy is one run's snapshot. The next step then brings the four
+          # All files go up together, so the copy is one run's snapshot. scripts/state_release.py puts each one up
+          # and checks it before the old copy goes, and splits the databases, which a single 2 GiB file cannot hold. The next step then brings the four
           # spill poll files (about 6 MB of 970 MB) up to date after every other full build.
           max_h=12
           files=(state/live_history.parquet state/live_latest.parquet state/dipcast.duckdb state/verification_live.json)
@@ -329,35 +360,40 @@ jobs:
           for f in state/engine-*.parquet state/engine_report.json; do
             if [ -f "$f" ]; then files+=("$f"); fi
           done
+          # What the sources changed, a file a month (src/dipcast/change_log.py): every month's, for the same reason.
+          for f in state/changes-*.parquet; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          # The model inputs behind the logged forecasts, two files a month (src/dipcast/input_log.py): every month's.
+          # Last, because the publish stops at the first file that fails: a fault here then holds nothing else back.
+          for f in state/inputs-*.parquet; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
           # The files republish the water companies' feeds (CC BY 4.0) and EA samples (OGL v3), so the
           # notes carry the credits, and are rewritten on every publish.
-          notes="Live polls, forecast log and live scores, replaced by the site workflow: the polls after every full build, the rest twice a day. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
+          notes="Live polls, forecast log and live scores, replaced by the site workflow: the polls after every full build, the rest twice a day. The databases (*.duckdb) are compressed parts: get them with python scripts/state_release.py restore DIR. Contains storm overflow status from the English water companies via the National Storm Overflow Hub (CC BY 4.0) and Environment Agency data (© Environment Agency copyright and/or database right, OGL v3.0), combined by SwimSignal. Full credits and licences: the site's terms page, section Data sources and credits."
           if ! assets=$(gh release view state --json assets); then
             gh release create state --title "Rolling state" --notes "$notes" --latest=false
             assets='{"assets":[]}'
           fi
+          # A database is on the release as its manifest and parts.
+          names=()
+          for f in "${files[@]#state/}"; do
+            case "$f" in *.duckdb) names+=("$f.manifest.json") ;; *) names+=("$f") ;; esac
+          done
+          # Unchanged files are not uploaded again, so their dates stay old: the age that counts is the forecast log's.
           stale=$(jq -r --argjson h "$max_h" --args '
               (now - $h*3600 | todate) as $cutoff | (.assets | map({(.name): .updatedAt}) | add // {}) as $up
-              | [$ARGS.positional[] | select(($up[.] // "") < $cutoff)] | join(" ")
-            ' "${files[@]#state/}" <<<"$assets") || stale="(could not read the release's assets)"
+              | [($ARGS.positional[] | select($up[.] == null)),
+                 ("dipcast.duckdb.manifest.json" | select(($up[.] // "") < $cutoff and $up[.] != null)),
+                 ("state-publish-failed.json" | select($up[.] != null))] | join(" ")
+            ' "${names[@]}" <<<"$assets") || stale="(could not read the release's assets)"
           manual=false
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$CHAIN" != true ]; then manual=true; fi
           if [ "$manual" = true ] || [ -n "$stale" ]; then
             echo "Publishing ${#files[@]} files. Over $max_h h old or missing in the release: ${stale:-none (manual run)}"
-            # The forecast log only grows. A copy with fewer logged forecasts than the release's
-            # means this run started from a lost or partial state: refuse rather than replace it.
-            count='import sys, duckdb; print(duckdb.connect(sys.argv[1], read_only=True).execute("SELECT count(*) FROM forecast_overflows").fetchone()[0])'
-            if jq -e '.assets | any(.name == "dipcast.duckdb")' <<<"$assets" >/dev/null; then
-              gh release download state -p dipcast.duckdb -D "$RUNNER_TEMP/release-state" --clobber
-              old_n=$(uv run python -c "$count" "$RUNNER_TEMP/release-state/dipcast.duckdb")
-              new_n=$(uv run python -c "$count" state/dipcast.duckdb)
-              echo "forecast_overflows rows: release $old_n, this run $new_n"
-              if [ "$new_n" -lt "$old_n" ]; then
-                echo "::error title=state release::this run's forecast log has $new_n rows, the release's $old_n; not replacing it"
-                exit 1
-              fi
-            fi
-            gh release upload state "${files[@]}" --clobber
+            # The logs only grow: a database with fewer rows than the release's copy, in any table, is refused.
+            uv run python scripts/state_release.py publish "${files[@]}"
             gh release edit state --notes "$notes"
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
@@ -372,6 +408,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/state_polls_upload.sh
+
+      - name: Keep a locked copy of the Scottish shadow's log (once a day)
+        # Encrypted: the release is public and the feed's licence is unconfirmed (scripts/state_backup_scotland.sh).
+        if: steps.build.outputs.pages_only != 'true'
+        continue-on-error: true
+        timeout-minutes: 3   # the site is published after this step
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/state_backup_scotland.sh
 
       - name: Heartbeat commit once the last is 25 days old (GitHub disables schedules after 60 idle days)
         # Also in next-build's runs: with SELF_PACE on, the group is always busy, so a scheduled run waits and

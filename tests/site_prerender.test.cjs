@@ -56,9 +56,9 @@ test("a spot's opening: its name, its headline from levels.js, its five days, is
   const raised = {...SPOT, days: SPOT.days.map((x, i) => i === 1 ? {...x, risk: 0.5, label: 'high'} : x)};
   const rh = spots.prerender({generated_at: '2026-09-29T08:00:00+01:00', spots: [raised]}, 'https://example.org/swim/').a;
   assert.ok(rh.includes('<h2 class="big high" id="risk-headline">High risk from sewage spills</h2><p class="issued when">Tomorrow, Wednesday 30 September · Issued 08:00</p>'
-    + '<div class="act-card" id="act-card"><p class="act-do"><strong>Better to choose a lower day or spot.</strong> If you do swim, try not to swallow any water.</p>'
+    + '<div class="act-card" id="act-card"><p class="act-do"><strong>Better to choose a lower-risk day or spot.</strong> If you do swim, try not to swallow any water.</p>'
     + '<p class="act-why">Sewage spills tomorrow. Low risk by Friday.</p>'
-    + '<div class="act-go"><a class="btn primary" href="#day=2026-10-02" data-act-day="2026-10-02">Low risk on Friday</a></div></div>'), rh);
+    + '<div class="act-go"><a class="btn primary" href="#day=2026-10-02" data-act-day="2026-10-02">Low sewage risk on Friday</a></div></div>'), rh);
   // Raised by a poor rating, which is not a forecast of spills: "High risk" over its cause, as before.
   const poor = {...SPOT, source: 'designated', classification: {class: 'poor', year: 2025}};
   assert.match(spots.prerender({generated_at: '2026-09-29T08:00:00+01:00', spots: [poor]}, 'https://example.org/swim/').a,

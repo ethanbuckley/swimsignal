@@ -175,7 +175,7 @@ test('a wildlife note must say what was seen, and always waits for the operator,
 test('the public list names the ticks this Worker takes, so the site offers wildlife only once it is deployed', async () => {
   const env = makeEnv();
   const out = await (await get(env, '/published')).json();
-  assert.deepEqual(out.visit_kinds, Object.keys(VISIT_KINDS).filter((k) => !['jellyfish', 'shallow', 'temp'].includes(k)), 'three wait for TODAY_REPORTS');
+  assert.deepEqual(out.visit_kinds, Object.keys(VISIT_KINDS).filter((k) => !['jellyfish', 'shallow', 'temp', 'swam', 'paddled', 'looked', 'murky'].includes(k)), 'these wait for TODAY_REPORTS');
   assert.equal(out.today_reports, false);
   assert.ok(out.visit_kinds.includes('wildlife'));
 });

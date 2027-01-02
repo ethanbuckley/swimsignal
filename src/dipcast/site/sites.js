@@ -88,8 +88,8 @@ const Sites = (() => {
       return `<span class="week rain" role="img" aria-label="Rain in the 2 days to midday: ${esc(said)}">${days.map((x, i) =>
         `<span class="wk${mark(x, i)}"><i style="--h:${nil(x.rain_48h_mm) ? 3 : Math.round(3 + 21 * Math.min(1, x.rain_48h_mm / 40))}px"></i><b>${initial(x.date)}</b></span>`).join('')}</span>`;
     }
-    if (R.ORDER[R.level(s)] === undefined) return '';
     const lv = days.map(x => R.risk(s, x).level);
+    if (!lv.some(Boolean)) return '';
     const said = days.map((x, i) => `${shortDay(x.date)} ${lv[i] ? lv[i] + ' risk' : 'no forecast'}`).join(', ');
     return `<span class="week" role="img" aria-label="Pollution risk, next five days: ${esc(said)}">${days.map((x, i) =>
       `<span class="wk${mark(x, i)}"><i class="${lv[i] ? tone(lv[i]) : ''}"></i><b>${initial(x.date)}</b></span>`).join('')}</span>`;

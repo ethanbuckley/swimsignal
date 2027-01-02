@@ -291,7 +291,7 @@ def test_a_spot_with_a_share_card_previews_it_and_the_rest_keep_the_shared_pictu
     alt = "Wharfe: Very high risk right now: sewage spills. Forecast issued Fri 16 Oct, 21:03."
     bs.write_pages(tmp_path, SPOTS, root="https://example.org/swim/", spot_cards={"wharfe-ilkley": alt}, cards_v="202610162103")
     head = (tmp_path / "spot" / "wharfe-ilkley" / "index.html").read_text().split("</head>")[0]
-    assert '<meta property="og:image" content="https://example.org/swim/cards/spot/wharfe-ilkley.png?v=202610162103">' in head
+    assert '<meta property="og:image" content="https://example.org/swim/cards/spot/wharfe-ilkley.jpg?v=202610162103">' in head
     assert f'<meta property="og:image:alt" content="{alt}">' in head and '<meta property="og:image:width" content="1200">' in head
     assert "very high" not in re.search(r'<meta name="description" content="([^"]*)"', head)[1].lower()
     for page in ["spot/tarn/index.html", "index.html", "plan/index.html"]:
@@ -341,19 +341,19 @@ def test_the_build_draws_the_share_cards_from_this_runs_levels(tmp_path):
     (tmp_path / "data").mkdir()
     gen = "2026-10-16T21:03:00+01:00"
     (tmp_path / "data" / "alerts.json").write_text(json.dumps({"generated_at": gen, "spots": {"wharfe-ilkley": {"level": "low", "headline": "Low risk"}}}))
-    assert list(bs.write_spot_cards(tmp_path, SPOTS, gen)) == ["wharfe-ilkley"] and (tmp_path / "cards" / "spot" / "wharfe-ilkley.png").exists()
+    assert list(bs.write_spot_cards(tmp_path, SPOTS, gen)) == ["wharfe-ilkley"] and (tmp_path / "cards" / "spot" / "wharfe-ilkley.jpg").exists()
     assert bs.write_spot_cards(tmp_path, SPOTS, gen, alerts_ok=False) == {}   # this run's alerts.json failed: none, never an old level
     assert bs.write_spot_cards(tmp_path, None, gen) == {}   # nonsense in: nothing, no exception
 
 
 # About's opening place (5 Dec 2026): a river spot as levels.js reads one, low but for a high Thursday.
-ABOUT_SPOT = {"id": "avon-warleigh-weir", "name": "River Avon, Warleigh Weir, Bath", "kind": "river", "source": "curated",
+ABOUT_SPOT = {"id": "cam-grantchester", "name": "River Cam, Grantchester Meadows", "kind": "river", "source": "curated",
               "upstream_summary": {"overflows": 3}, "location": {"mode": "river"}, "now": {"label": "low", "discharging_upstream": 0},
               "contributors": [], "days": [{"date": d, "risk": 0.5 if i == 2 else 0.01, "label": "high" if i == 2 else "low"}
                                            for i, d in enumerate(["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"])]}
-ABOUT_PHOTO = {"file": "geograph-7215142.jpg", "w": 640, "h": 480, "topic": "overview", "status": "historical",
-               "caption": "Warleigh Weir on the River Avon, looking south-south-east.", "credit": "Rod Allday", "taken": "2022-06-21",
-               "source": "https://www.geograph.org.uk/photo/7215142", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
+ABOUT_PHOTO = {"file": "geograph-7512554.jpg", "w": 640, "h": 360, "topic": "overview", "status": "historical",
+               "caption": "River Cam at Grantchester Meadows, looking north-north-east.", "credit": "Sandy Gerrard", "taken": "2023-04-03",
+               "source": "https://www.geograph.org.uk/photo/7512554", "licence": "https://creativecommons.org/licenses/by-sa/2.0/"}
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="the prerender runs the page's own scripts in Node")
@@ -367,14 +367,14 @@ def test_about_opens_on_a_place_as_its_own_page_drew_it(tmp_path):
     tops, issued = bs.prerender_spots(tmp_path, "https://example.org/"), bs.built_issue_time(tmp_path)
     r = {**ABOUT_SPOT, "guide": {"photos": [ABOUT_PHOTO]}}
     fig = bs.about_place(r, tops[bs.ABOUT_PLACE], issued)
-    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/avon-warleigh-weir/"><img src="guides/photos/geograph-7215142.jpg" '
-                          'width="640" height="480" alt="Warleigh Weir on the River Avon, looking south-south-east."></a>')
+    assert fig.startswith('<figure class="place"><div class="place-card"><a href="spot/cam-grantchester/"><img src="guides/photos/geograph-7512554.jpg" '
+                          'width="640" height="360" alt="River Cam at Grantchester Meadows, looking north-north-east."></a>')
     assert re.findall(r'<li class="([a-z]+)">', fig) == ["low", "low", "high", "low", "low"]
     assert '<span class="sr">Thursday 1 October: high risk.</span><span aria-hidden="true">Thu</span>' in fig
     assert '<p class="place-head low">Low risk from sewage spills</p>' in fig   # the page's own headline, word for word
     assert "What its page said when the forecast was issued, at 08:00 on Tuesday 29 September 2026." in fig
-    assert ('Photo 21 Jun 2022, Rod Allday, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
-            '<a href="https://www.geograph.org.uk/photo/7215142">Geograph</a>.</figcaption>') in fig
+    assert ('Photo 3 Apr 2023, Sandy Gerrard, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, '
+            '<a href="https://www.geograph.org.uk/photo/7512554">Geograph</a>.</figcaption>') in fig
     bare = bs.about_place(r, None, None)
     assert "wk5" not in bare and "place-head" not in bare and "Its page has the five-day forecast." in bare
     assert bs.about_place(None, None, issued) == "" and bs.about_place(ABOUT_SPOT, tops[bs.ABOUT_PLACE], issued) == ""
@@ -609,9 +609,9 @@ def test_the_privacy_notice_covers_research_sessions_with_their_retention(tmp_pa
     assert '<h2 id="research">Research sessions</h2>' in privacy
     for kept in ["or 21 days after your session, whichever comes first", "no more than 7 days",
                  "no later than 31 January 2027", "including after your contact details are deleted",
-                 "Only genuinely anonymised findings are published", "removed or corrected under your rights to erasure"]:
+                 "Only genuinely anonymised findings are published", "removed or corrected under your rights to erasure", "Research by email", "never later than 30 April 2027"]:
         assert kept in privacy, kept
-    assert "Apart from what is kept for research sessions (above), SwimSignal holds none" in privacy
+    assert "Apart from what is kept for research sessions, research by email and when the operator contacts an organisation (all above), SwimSignal holds none" in privacy
 
 
 def test_the_privacy_notice_describes_alerts_only_when_they_are_on(tmp_path):
@@ -737,10 +737,10 @@ def test_the_alerts_file_uses_the_page_rules(tmp_path):
     assert out["dates"] == ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"]
     words = out["words"]
     assert [[d[0], words[d[1]], words[d[2]]] if d else None for d in out["spots"]["a"]["days"]] == [
-        ["high", "High risk: sewage spills", "Better to choose a lower day or spot. If you do swim, try not to swallow any water."],
+        ["high", "High risk: sewage spills", "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water."],
         ["low", "Low risk", "Usual care: cover cuts, try not to swallow water and wash your hands before eating."], None, None, None]
     assert out["spots"]["a"] == {"name": "A river", "rank": 2, "level": "high", "headline": "High risk today: sewage spills",
-                                 "action": "Better to choose a lower day or spot. If you do swim, try not to swallow any water.",
+                                 "action": "Better to choose a lower-risk day or spot. If you do swim, try not to swallow any water.",
                                  "url": "https://example.org/swim/spot/a/",
                                  "best": {"date": "2026-09-30", "level": "low", "words": "tomorrow, low risk"},
                                  "days": out["spots"]["a"]["days"]}
@@ -1256,7 +1256,7 @@ def test_tips_add_a_page_a_link_in_every_foot_and_a_privacy_section_only_when_on
     assert ">Support SwimSignal</a>" in spot
     privacy = (tmp_path / "privacy.html").read_text()
     assert '<h2 id="tips">If you leave a tip</h2>' in privacy and bs.SUPPORT_RIGHTS[1] in privacy
-    assert "Last updated 22 December 2026 (page-view counter, tips)." in privacy   # after the counter's own note
+    assert "Last updated 1 January 2027 (page-view counter, tips)." in privacy   # after the counter's own note
     assert "(tips)" not in (tmp_path / "terms.html").read_text()
     assert 'href="support.html">How to tip' in (tmp_path / "about.html").read_text()
     assert "support.html" in (tmp_path / "sitemap.xml").read_text()
@@ -1264,7 +1264,7 @@ def test_tips_add_a_page_a_link_in_every_foot_and_a_privacy_section_only_when_on
     bs.write_pages(tmp_path, SPOTS[:1], root="https://example.org/swim/")   # turned off again
     assert not (tmp_path / "support.html").exists()
     assert not any("Support SwimSignal" in p.read_text() for p in tmp_path.rglob("*.html"))
-    assert "Last updated 22 December 2026." in (tmp_path / "privacy.html").read_text()
+    assert "Last updated 1 January 2027." in (tmp_path / "privacy.html").read_text()
 
 
 def test_map_tiles_stay_on_openstreetmap_unless_a_known_provider_has_a_key(monkeypatch):
@@ -1314,7 +1314,7 @@ def test_another_tile_provider_reaches_the_map_the_privacy_notice_and_the_terms(
     privacy = (tmp_path / "privacy.html").read_text()
     assert "OpenStreetMap Foundation" not in privacy and "fetched from OpenStreetMap" not in privacy
     assert '<li><b>CARTO</b>, for the map images. Its <a href="https://carto.com/privacy/">privacy policy</a>' in privacy
-    assert "Last updated 22 December 2026 (page-view counter, map images, tips)." in privacy
+    assert "Last updated 1 January 2027 (page-view counter, map images, tips)." in privacy
     terms = (tmp_path / "terms.html").read_text()
     assert bs.OSM_TERMS not in terms and "map tiles from CARTO:" in terms
 
@@ -1586,11 +1586,11 @@ def test_information_pages_offer_mobile_navigation_and_map_handoff(tmp_path):
         for href in ('index.html', 'index.html?map=1', 'plan/', 'saved/'):
             assert f'href="{href}"' in page
     app = (ROOT / "src/dipcast/site/index.html").read_text()
-    # About in place of More (8 December 2026): one link, in both bars, and no menu. On About it is marked.
+    # About in place of More (8 December 2026): one link and no menu. In the header since 25 December, and marked there on About.
     assert 'More' not in page.split('<nav class="phone-nav"')[1] and 'popover' not in page and 'popover' not in app
     assert '<a href="about.html">' in app.split('<nav class="bottom-nav"')[1].split('</nav>')[0]
-    about = (tmp_path / "about.html").read_text().split('<nav class="phone-nav"')[1]
-    assert '<a href="about.html" aria-current="page">' in about
+    about = (tmp_path / "about.html").read_text().split('<header class="top">')[1].split("</header>")[0]
+    assert '<a aria-current="page" href="about.html">' in about
     # The pages that had no bar on a phone, since page.css hides their header's links there.
     spot = SPOTS[0]["id"]
     for path in (f"spot/{spot}/profile/index.html", f"spot/{spot}/sign/index.html", "404.html"):

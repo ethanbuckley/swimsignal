@@ -699,7 +699,7 @@ def test_end_to_end_exposure_replicates_production_and_gfs_replaces_every_overfl
     wx.clear_build()
     now = pd.Timestamp.now(tz="UTC").floor("h")
     ov, model, hist = _overflows(), fc._model(), 2
-    days = fc.day_grid(now, hist, 4)
+    days = fc.day_grid(now.tz_convert(fc.LOCAL_TZ), hist, 4)   # local days, as forecast_point: UTC days get no rain once the clocks change
     weights, travel = np.array([0.5, 0.3, 0.9]), np.array([10.0, 30.0, 4.0])
     rain = _om_rain(cells_for_sites(ov["lat"], ov["lon"]), now)
     # production, as forecast_point

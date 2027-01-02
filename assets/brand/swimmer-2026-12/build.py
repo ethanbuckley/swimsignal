@@ -1,14 +1,12 @@
 """Build the SwimSignal swimmer mark (approved by Ethan, 19 December 2026) as plain SVG files,
-and with --site the site's icons and share card from them.
+and with --site the site's icons from them.
 
 The mark is drawn by hand as three shapes (arm, wave, head). The wordmark is Figtree
 (SIL Open Font License 1.1) at weight 750, turned into outlines so the files need no font.
 Run from the repository root:  python3 assets/brand/swimmer-2026-12/build.py [--site]
 --site needs Google Chrome (headless) and Pillow; it writes src/dipcast/site/icons/icon.svg,
-icon-192.png, icon-512.png, apple-touch-icon.png and share.jpg, and this folder's png/ renders.
+icon-192.png, icon-512.png and apple-touch-icon.png, and this folder's png/ renders.
 """
-import base64
-import re
 import subprocess
 import sys
 import tempfile
@@ -174,28 +172,7 @@ def site(icon_svg: str):
         out = ICONS / name
         shoot(img(OUT / "swimsignal-app-icon.svg", n, n), n, n, out)
         Image.open(out).convert("RGB").save(out, optimize=True)
-    # The link-preview card, 1200 x 630: our own lake photograph (share-photo.jpg), darkened on the
-    # left, with the lockup, the headline and one line on how the forecast works, in Figtree.
-    font = (ROOT / "src/dipcast/pages/fonts/Figtree-latin.woff2").as_uri()
-    # The reversed lockup without its teal panel, to sit on the photograph.
-    lockup = re.sub(r"<rect [^>]*/>", "", (OUT / "swimsignal-lockup-reversed.svg").read_text(), count=1)
-    lockup = "data:image/svg+xml;base64," + base64.b64encode(lockup.encode()).decode()
-    card = f'''<html><head><style>@font-face{{font-family:F;src:url({font}) format("woff2");font-weight:300 900}}
-body{{margin:0;width:1200px;height:630px;overflow:hidden;font-family:F;color:#fff;position:relative}}
-h1,p,img,div{{margin:0;position:absolute}}
-h1{{left:66px;top:142px;font-size:96px;line-height:1.02;font-weight:850}}
-p{{left:68px;top:462px;font-size:36px;line-height:1.28;font-weight:500}}</style></head>
-<body><img src="{(OUT / "share-photo.jpg").as_uri()}" width="1200" height="630">
-<div style="left:0;top:0;width:1200px;height:630px;background:linear-gradient(90deg,rgba(3,32,42,.93) 0%,rgba(3,32,42,.76) 52%,rgba(3,32,42,0) 84%)"></div>
-<img src="{lockup}" width="340" style="left:52px;top:47px">
-<h1>Your wild<br>swimming<br>companion</h1>
-<p>Machine learning forecasts sewage spills<br>five days ahead and traces them<br>down the river</p></body></html>'''
-    # A JPEG, so a photograph stays small enough for the apps that skip a large preview.
-    out = ICONS / "share.jpg"
-    with tempfile.TemporaryDirectory() as t:
-        shot = Path(t) / "share.png"
-        shoot(card, 1200, 630, shot)
-        Image.open(shot).convert("RGB").save(out, quality=88, optimize=True, progressive=True)
+    # The link-preview card (icons/share.jpg) is drawn by scripts/make_share_image.py (1 January 2027).
     # This folder's renders.
     png = OUT / "png"
     png.mkdir(exist_ok=True)
@@ -211,7 +188,7 @@ p{{left:68px;top:462px;font-size:36px;line-height:1.28;font-weight:500}}</style>
         "url(../../../", f"url({ROOT.as_uri()}/"), 1440, 1700, png / "preview-1440.png")
     shoot((OUT / "preview.html").read_text().replace('src="', f'src="{OUT.as_uri()}/').replace(
         "url(../../../", f"url({ROOT.as_uri()}/"), 375, 3000, png / "preview-375.png")
-    print("site icons, share.jpg and png/ renders written")
+    print("site icons and png/ renders written")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,12 @@
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LIVE_STATUS = "1"
 
+# The algae log's chance for today on the 18 lake pages, May to September: "about 3 in 10" that a check would see some
+# algae. The model passed on 672 checks of 2025-26 (docs/LAKE-ALGAE-WEATHER-2026-12.md); its prospective read is
+# 31 Jan 2028 (docs/LAKE-ALGAE-OUTLOOK-2026-12.md). Needs DIPCAST_ALGAE_WEATHER_SHADOW. "1".
+# On since 26 Dec 2026 (Ethan, decision card: "Merge and switch outlook on").
+DIPCAST_ALGAE_OUTLOOK = "1"
+
 # Each overflow's own spill record (C1 offsets). Passed twice: -1.1% live, -2.6% on September EA. "1" covers every
 # company the read supports; a list of names covers those named (docs/OWN-RECORD-2026-12-switch.md, PR #965).
 # Changes model_version, so live scores split at that date.
@@ -58,7 +64,18 @@ DIPCAST_LAKE_SAT = "1"
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_LAKE_SATVIEW = "1"
 
+# A lake's year from space on lake places: one wide picture a month and the newest with the lake clear, the clearest
+# recent one first (docs/LAKE-SPACE-2026-12.md, PR #1269). The first fill takes about four days. "1".
+# On since 26 Dec 2026 (Ethan asked for it to be switched on).
+DIPCAST_LAKE_SPACE = "1"
+
 # --- Waiting on a read or a decision before on ------------------------------------------------------------------------
+
+# Today's water at 19 English lakes of 4.5 ha or more with no thermometer (25 listed places), from the forecast weather
+# instead of the air curve, with a likely range. Tested on 24 English lakes not used to fit it
+# (docs/LAKE-TEMPERATURE-WEATHER-2026-12.md). The first build reads about 200 days of weather, about 90 seconds. "1".
+# On since 31 Dec 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_LAKE_WEATHER = "1"
 
 # Regional spill routing at Northumbrian and Wessex. Passed the unseen 2022 backtest at both, leads 1 and 2; the
 # record waits for the live shadow's read on or after 26 Dec 2026 (docs/REGIONAL-ROUTING-2026-11.md, PR #970). "1".
@@ -116,8 +133,79 @@ DIPCAST_ML_V2_SHADOW = "1"
 # On since 15 Dec 2026 (Ethan: "All ready ones").
 DIPCAST_ALGAE_WEATHER_SHADOW = "1"
 
+# A link to a live webcam on 24 places' pages, with the day the camera last worked (docs/WEBCAMS-2026-12.md). A link only:
+# no picture or player. A row goes 21 days after its last check, so scripts/check_webcams.cjs must run weekly. "1".
+# On since 26 Dec 2026 (Ethan, decision card: "Yes, put them live").
+DIPCAST_WEBCAMS = "1"
+
 # --- Pilot, off ------------------------------------------------------------------------------------------------------
 
 # A page for each lake with two or more listed places (lake/windermere/ and four more, and lake/), for search.
 # docs/SEARCH-2026-12.md. "1".
 DIPCAST_LAKE_PAGES = ""
+
+# The swim map at swims/, linked from the Saved page. "1" for the map, the eleven lakes and the shared picture. "all"
+# adds the yearly summary and the A3 print.
+DIPCAST_SWIM_MAP = "1"
+
+# "Compared with your last swim" on a place's page: today's water, wind, rain and river level beside what the swim
+# journal on the reader's device kept with their last swim. "1".
+DIPCAST_SWIM_COMPARE = "1"
+
+# Tide times at beaches near 12 more gauges (England's regional coastal programmes and Ireland's Marine Institute),
+# each tide fitted to the gauge's own past readings. No request: data/raw/tide_gauges_own.json. A beach near a new
+# gauge that failed the check loses its times. docs/DESIGN.md, "Tide times from more gauges". "on".
+# On since 28 Dec 2026 (Ethan, decision card, 25 Dec: "Yes, both, after launch").
+DIPCAST_OWN_TIDE_GAUGES = "on"
+
+# Sea temperature on beach pages measured at England's regional wave buoys, up to six hours old, with its age. Reads one
+# small file a buoy each build from Copernicus Marine's open store. docs/DESIGN.md. "on".
+# On since 28 December 2026 (Ethan, decision card: "Yes, up to 6 hours").
+DIPCAST_BUOY_TEMPERATURE = "on"
+
+# --- Ready, off until Ethan says so ------------------------------------------------------------------------------------
+
+# Saved beaches compared side by side for a chosen day on Saved, and the chosen day's wind in Plan's list of beaches.
+# Read in the browser from water/quick.json, which the build already writes: no request by the build. docs/DESIGN.md. "1".
+# On since 29 December 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_BEACH_COMPARE = "1"
+
+# "Choose where to swim" (choose/): a full-screen map with a day, the nearest places and the swimmer's own limits, and a
+# link to it from Home, Plan and Map. Made from the build's own files, so no request. docs/DESIGN.md. "1".
+DIPCAST_CHOOSE_MAP = "1"
+
+# Swim hours on "Choose where to swim": the daylight hours that fit a swimmer's limits, hour by hour, with limits for
+# water temperature and distance (docs/DESIGN.md, "Swim hours"). Writes choose/hours.json from the build's own files.
+# Needs DIPCAST_CHOOSE_MAP. "1".
+# On since 1 January 2027 (Ethan, decision card: "Yes, put it live"). To turn it off, set it back to "".
+DIPCAST_SWIM_WINDOW = "1"
+
+# The latest clear satellite picture of a beach in place of its summer one, on the same frame
+# (docs/BEACH-RECENT-2026-12.md, PR #1279). The first fill takes about two weeks. "1".
+# On since 27 Dec 2026 (Ethan's card, "Yes, switch on").
+DIPCAST_BEACH_RECENT = "1"
+
+# A guide to one region's waters for someone choosing where to swim, the Lake District first (guide/lake-district/,
+# src/dipcast/region_guide.py). "1" writes guide/ and its link on spots.html; empty, no page.
+# On since 27 Dec 2026 (Ethan's card, "Both guides now").
+DIPCAST_REGION_GUIDES = "1"
+
+# The Water Field Guide (field-guide/): three drawings a reader can change, on rivers after rain, storm overflows and
+# why a lake is cold below the surface. Static, no request. docs/DESIGN.md. "1".
+# On since 27 Dec 2026 (Ethan's card, "Publish it").
+DIPCAST_FIELD_GUIDE = "1"
+
+# discover/: one page leading to the region guides, the Water Field Guide, the ways to find a place and the data pages,
+# with a Discover link in the header and the phone's bar (in About's place there) and a Guides block on Home.
+# src/dipcast/discover_page.py. "1".
+# On since 27 Dec 2026.
+DIPCAST_DISCOVER = "1"
+
+# water-from/: where a place's water comes from, the land that drains to it and one past storm, Ilkley first
+# (docs/WATER-FROM-2026-12.md). Made from committed files; no request by the build. "1" since 31 December 2026.
+DIPCAST_WATER_FROM = "1"
+
+# warm-up/: "When will my water warm up?", the usual year at river and lake spots and, for rivers, the range of dates a
+# temperature has usually been reached. No request by the build. src/dipcast/warmup_page.py. "1".
+# On since 31 December 2026 (Ethan, decision card: "Yes, put it live").
+DIPCAST_WARMUP = "1"

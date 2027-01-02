@@ -17,9 +17,11 @@
 // a browser (savedback), "Watch this swim" pressed (watch), and what suits you kept (prefs).
 // Three for sharing (21 Dec 2026), none with a spot: a share button pressed
 // (share), a shared link opened (sharedopen), and SwimSignal added to a Home Screen (install).
+// Two for Home's "Since you looked" (1 Jan 2027), none with a spot: a place or "more changes" pressed there, the first
+// time from a browser (changes) and again on a later day (changesback).
 // Last (14 Dec 2026): SwimSignal's forecast card shown on another website (embed), with the place's id, sent only
 // once the build switches it on (DIPCAST_EMBED_COUNT); README, "What it counts".
-export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'embed'];
+export const EVENTS = ['spot', 'day', 'save', 'plan', 'alerts', 'dayalert', 'lowalert', 'logswim', 'feed', 'search', 'mapday', 'savedback', 'watch', 'prefs', 'share', 'sharedopen', 'install', 'changes', 'changesback', 'finder', 'finderback', 'embed'];
 const WITH_SPOT = new Set(['spot', 'day', 'save', 'embed']);
 const SPOT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 export const WRITE_CAP = 600;     // KV writes a UTC day for this Worker (README, "Writes")

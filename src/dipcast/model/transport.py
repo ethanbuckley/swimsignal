@@ -1357,6 +1357,40 @@ def running(ov: pd.DataFrame) -> np.ndarray:
     return (status.eq(1) | (status.eq(FEED_DOWN) & last.eq(1))).to_numpy(dtype=bool)
 
 
+def lost_spill(ov: pd.DataFrame) -> np.ndarray:
+    """Whether each overflow's latest spill was lost sight of: the feed gives its start, says the overflow is not
+    discharging or its monitor is offline (or said so when it last answered), and never said when the spill stopped (no
+    end, or only the end of an earlier spill). Most are monitors that went offline while discharging
+    (docs/OFFLINE-SPILLS-2026-12.md)."""
+    if "latest_event_start" not in ov:
+        return np.zeros(len(ov), dtype=bool)
+    start = pd.to_datetime(ov["latest_event_start"], utc=True)
+    end = pd.to_datetime(ov["latest_event_end"], utc=True)
+    from dipcast.ingest.live import FEED_DOWN
+    status = pd.to_numeric(ov["status"], errors="coerce")
+    if "last_status" in ov:
+        status = status.where(status != FEED_DOWN, pd.to_numeric(ov["last_status"], errors="coerce"))
+    return (status.isin([0, -1]) & start.notna() & (end.isna() | (end < start))).to_numpy(dtype=bool)
+
+
+def spill_end(ov: pd.DataFrame) -> pd.Series:
+    """When each overflow's latest spill stopped: the end its feed gives, or for a spill lost sight of (`lost_spill`)
+    the last time it was known to be running. That is the last poll that saw it discharging
+    (`last_seen_spilling`, ingest.live.last_seen_spilling), or its start where no poll did.
+
+    It may have run on after that, which nobody can see. Taking it to be still running would hold a level up for as
+    long as the monitor stays offline, which can be months. Taking it to have never happened, as was done until
+    27 Dec 2026, dropped it from the level at the moment the monitor failed. A fixed time in the past does neither: the
+    spill leaves the count as any other does, recent_h after its water has passed."""
+    end = pd.to_datetime(ov["latest_event_end"], utc=True)
+    lost = lost_spill(ov)
+    if not lost.any():
+        return end
+    start = pd.to_datetime(ov["latest_event_start"], utc=True)
+    seen = pd.to_datetime(ov["last_seen_spilling"], utc=True) if "last_seen_spilling" in ov else pd.Series(pd.NaT, index=ov.index, dtype=start.dtype)
+    return end.where(~lost, seen.where(seen > start, start))
+
+
 def _counted(ov: pd.DataFrame, now: pd.Timestamp, recent_h: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The spills live_now_risk counts right now, with any weight: running (`running`, which keeps a
     spill running at the last poll before its company's feed failed), or finished with its water
@@ -1364,7 +1398,7 @@ def _counted(ov: pd.DataFrame, now: pd.Timestamp, recent_h: float) -> tuple[np.n
     hours from now to its end (taking a running spill to end now: 0, or negative for one that ended)
     and its travel time (`travel_h`, 0 where unknown)."""
     active = running(ov)
-    end = pd.to_datetime(ov["latest_event_end"], utc=True)
+    end = spill_end(ov)
     hrs_since = ((now - end).dt.total_seconds() / 3600.0).to_numpy(dtype=float)
     w = np.clip(ov["weight"].to_numpy(dtype=float), 0.0, None)
     travel = np.nan_to_num(ov["travel_h"].to_numpy(dtype=float), nan=0.0)

@@ -1,0 +1,18 @@
+# A photo alone: nothing else about this place has been checked.
+checked = 2026-12-31
+how = "desk"
+
+[[photo]]
+file = "geograph-7453404.jpg"
+width = 640
+height = 416
+topic = "overview"
+caption = "The River Rivelin at the old packhorse bridge, near the plunge pool."
+credit = "Neil Theasby"
+taken = 2023-04-10
+status = "historical"
+source = "https://commons.wikimedia.org/wiki/File:Old_packhorse_bridge_over_The_River_Rivelin_-_geograph.org.uk_-_7453404.jpg"
+source_name = "Wikimedia Commons"
+title = "Old packhorse bridge over The River Rivelin"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded, with all metadata removed."

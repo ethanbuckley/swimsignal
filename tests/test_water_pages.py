@@ -38,7 +38,7 @@ def test_each_page_names_its_own_share_card_and_the_card_exists(tmp_path, direct
     ids = bs.write_water_pages(tmp_path, directories, root=SITE)
     for i in ids:
         html = (tmp_path / "water" / i / "index.html").read_text()
-        src = re.search(rf'<meta property="og:image" content="{SITE}(cards/water/[^"?]+\.png)\?v=[0-9a-f]+">', html)
+        src = re.search(rf'<meta property="og:image" content="{SITE}(cards/water/[^"?]+\.jpg)\?v=[0-9a-f]+">', html)
         assert src and (tmp_path / src.group(1)).exists(), i
         assert "icons/share.jpg" not in html, i
 
@@ -232,7 +232,7 @@ def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
              {"id": "far", "name": "River Fowey, Golitha Falls", "lat": 50.49, "lon": -4.5}]
     bs.write_water_pages(tmp_path, directories, root=SITE, spots=spots)
     html = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text())
-    near = html.split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    near = html.split("<h2>Nearby</h2>")[1].split("Every bathing water on the map")[0]
     assert '<a href="spot/dee-near/">River Dee, Somewhere</a>, ' in near and "far" not in near
     assert re.search(r"River Dee, Somewhere</a>, (under a mile|\d+ miles?) (north|south|east|west)", near)
     # A level changes by the day and the page is written once a build: none is given, in words or in colour.
@@ -242,7 +242,7 @@ def test_a_page_lists_what_is_near_with_no_level(tmp_path, directories):
     # With no forecast place and no other water in reach the section holds the map link alone, with no line about miles.
     alone = {"scotland": {**directories["scotland"], "sites": [s for s in directories["scotland"]["sites"] if s["id"] == "sepa-233616"]}}
     bs.write_water_pages(tmp_path, alone, root=SITE, spots=[spots[1]])
-    only = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text()).split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    only = main_of((tmp_path / "water" / "sepa-233616" / "index.html").read_text()).split("<h2>Nearby</h2>")[1].split("Every bathing water on the map")[0]
     assert "See this water on the map" in only and "Miles in a straight line" not in only and "<ul" not in only
     # A water with no known position has no Nearby section.
     assert water_pages.near_html(water_pages.nearby(None, "x", spots, [])) == []
@@ -269,7 +269,7 @@ def test_a_water_that_is_a_trial_place_links_its_forecast_and_no_level(tmp_path,
     assert not LEVEL_WORDS.search(re.sub(r"<[^>]+>", " ", main)) and not re.search(r"\bsafe\b", text, re.I)
     assert not re.search(r'class="[^"]*\b(lv|level|risk)[-\w]*"', main)
     # Nearby leaves out the place that is this water (the opening links it) and keeps the others.
-    near = main.split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    near = main.split("<h2>Nearby</h2>")[1].split("Every bathing water on the map")[0]
     assert f"spot/{sid}/" not in near and 'href="spot/dee-near/"' in near
     # The share picture's foot says the same.
     assert water_cards.foot(html) == water_cards.TRIAL_FOOT
@@ -294,7 +294,7 @@ def test_a_place_with_no_overflow_upstream_is_never_promised_a_forecast(tmp_path
     head = main_of(html).split("<h2")[0]
     assert "five days" not in head and water_pages.NOT_FORECAST in head and "Other risks apply" in head
     assert f'<a href="spot/{sid}/">' in head and water_cards.foot(html) == water_cards.FOOT
-    near = main_of(html).split("<h2>Nearby</h2>")[1].split("<h2>More waters</h2>")[0]
+    near = main_of(html).split("<h2>Nearby</h2>")[1].split("Every bathing water on the map")[0]
     assert "does forecast" not in near and near.count("(no forecast)") == 1
     assert re.search(r"Somewhere</a>, [^<]*\(no forecast\)", near)
 
@@ -381,7 +381,7 @@ def test_a_page_with_a_history_has_the_figure_and_one_without_has_none(tmp_path,
         if has:
             seen += 1
             if nation in water_tiles.TILED:   # in the last sample's sheet (water_tiles.py)
-                assert main.index('<section class="wt" id="samples"') < main.index('<figure class="wf">') < main.index('<h2>More waters</h2>')
+                assert main.index('<section class="wt" id="samples"') < main.index('<figure class="wf">') < main.index('Every bathing water on the map')
             else:
                 assert main.index("<h2>On record for this water</h2>") < main.index('<figure class="wf">') < main.index("<h2>What these lines are</h2>")
             assert not LEVEL_WORDS.search(unescape(re.sub(r"<[^>]+>", " ", main.split('<figure class="wf">')[1].split("</figure>")[0])))
@@ -420,3 +420,20 @@ def test_the_index_gives_each_placed_water_its_kind_and_whether_the_rnli_lists_l
     assert rows["IEWEBWC010_0000_0040"][5:] == ["sea", 0], "the RNLI runs no lifeguards in the Republic"
     assert rows["daera-30203"][5] == "inland" and rows["daera-30061"][5] == "sea"
     assert rows["ukh3304-11906"] == ["Canvey Island Foreshore", "ukh3304-11906", "England"], "no position, nothing more"
+
+
+def test_the_index_names_each_water_whose_latest_rating_is_poor(directories):
+    # Search and the Beaches page listed a beach rated Poor with its waves alone (25 December 2026).
+    import copy
+    d = copy.deepcopy(directories)
+    site = next(s for s in d["england"]["sites"] if s["id"] == "ukd5300-41300")
+    assert "ukd5300-41300" not in water_pages.index(d).get("poor", {})
+    site["rating"] = {"value": "Poor", "year": 2026}
+    assert water_pages.index(d)["poor"]["ukd5300-41300"] == 2026
+
+
+def test_the_warren_says_designation_is_not_permission():
+    warren = {"id": "ukl2400-38620", "name": "The Warren, Hay On Wye"}
+    said = "".join(water_pages.opening("wales", warren))
+    assert "does not give permission to swim" in said and "did not support" in said
+    assert "permission" not in "".join(water_pages.opening("wales", {"id": "ukl0000-00000", "name": "Elsewhere"}))

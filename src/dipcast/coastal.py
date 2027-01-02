@@ -58,6 +58,7 @@ def parse(catalogue, predictions, now, advice_available=True):
             continue
         key = item.get("eubwidNotation", "")
         name = value(item.get("name"))
+        name = name.replace("`", "'") if isinstance(name, str) else name   # "Norman`s Bay" as the Agency has it
         if not ID.fullmatch(key) or not isinstance(name, str) or not name.strip() or key in seen:
             raise ValueError("invalid or duplicate bathing water")
         seen.add(key)
@@ -341,6 +342,14 @@ def stale_ratings(snapshot, today):
 
 POOR_LINE = ("Advice against bathing applies here while the rating is Poor, from 15 May to 30 September, and should "
              "be shown on signs at the water")   # levels.js's words for a river or lake rated poor (POOR_NOTE)
+# The season in Wales has started on 1 May since 2026 (Welsh Government, summary of responses, Bathing Water Designation
+# 2026: "The bathing season in Wales will be extended by two weeks, starting on 1 May 2026"; read 25 Dec 2026).
+POOR_LINE_WALES = POOR_LINE.replace("15 May", "1 May")
+
+
+def poor_line(site: dict) -> str:
+    """What a Poor rating means, with the season of the water's own nation: Welsh ids start "ukl" (NUTS)."""
+    return POOR_LINE_WALES if str(site.get("id") or "").startswith("ukl") else POOR_LINE
 
 
 def earlier_ratings(site):
@@ -348,7 +357,7 @@ def earlier_ratings(site):
     ratings as runs of years (only when the history's newest year is the rating's)."""
     rating, rows = site.get("rating"), site.get("rating_history")
     line = rating_history_line(rows) if rating and rows and rows[0][0] == rating["year"] else None
-    poor = [f"<b>{escape(POOR_LINE)}</b>"] if rating and rating.get("value") == "Poor" else []
+    poor = [f"<b>{escape(poor_line(site))}</b>"] if rating and rating.get("value") == "Poor" else []
     return poor + ([escape(line)] if line else [])
 
 
