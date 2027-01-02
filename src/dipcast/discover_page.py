@@ -180,7 +180,7 @@ CSS = """
   .dv-find { position:relative; margin:-48px 12px 0; padding:14px; background:var(--bg); border-radius:var(--radius); box-shadow:0 6px 24px rgba(7,31,40,.14); }
   .dv-ways { display:flex; flex-wrap:wrap; gap:10px; margin:0; }
   .dv-ways form { display:flex; flex:1 1 260px; gap:8px; max-width:420px; margin:0; }
-  .dv-ways input { flex:1; min-width:0; min-height:48px; padding:0 14px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
+  .dv-ways input { -webkit-appearance:none; appearance:none; flex:1; min-width:0; min-height:48px; padding:0 14px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
   .dv-ways button, .dv-types button, .dv-towns button { min-height:48px; padding:0 18px; font:600 var(--fs-note)/1.2 var(--font-text); color:var(--link); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); cursor:pointer; }
   .dv-ways .dv-go { background:var(--brand); border-color:var(--brand); color:#fff; }
   main.doc .dv-towns { list-style:none; display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:10px 0 0; }
