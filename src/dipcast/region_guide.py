@@ -3,7 +3,8 @@
 A guide is one file, guides/regions/<slug>.toml, with its pictures beside it in guides/regions/<slug>/. The file holds
 the lakes, the shores where a person can get in, and who says so: each fact was read on the page named under it on the
 day in `read`. The page adds what the build knows today: official ratings, notices, the sewage risk by day, and past
-spill days by month. Levels are written with their dates and the script shows only the reader's own day, so a copy kept
+spill days by month. A shore with `page = "water"` is a water page the forecast does not cover: it
+gets a link and any official rating, and no level. Levels are written with their dates and the script shows only the reader's own day, so a copy kept
 overnight never shows yesterday's level as today's.
 
 The reader picks what matters (no motorboats, a bus, toilets, an accessible path, a good rating, no overflow found upstream) and the lakes
@@ -69,13 +70,16 @@ def slugs(source: Path = SOURCE) -> list[str]:
     return sorted(f.stem for f in source.glob("*.toml"))
 
 
-def fill(g: dict, spots: dict[str, dict], levels: dict[str, dict]) -> dict:
+def fill(g: dict, spots: dict[str, dict], levels: dict[str, dict], waters: dict[str, dict] | None = None) -> dict:
     """The guide with what the build knows of each shore, without those it must leave out (`left`: id and why)."""
     lakes, left = [], []
     for lake in g["lake"]:
         shores = []
         for h in lake["shore"]:
-            s, lv = spots.get(h["id"]) or {}, levels.get(h["id"]) or {}
+            if h.get("page") == "water":   # a page in water/: no forecast there
+                s, lv = (waters or {}).get(h["id"]) or {}, {}
+            else:
+                s, lv = spots.get(h["id"]) or {}, levels.get(h["id"]) or {}
             why = ("no place page" if not s else "local advice" if h["id"] in LOCAL_ADVICE else
                    "official notice" if any(o.get("restricts") and o.get("state") != "gone" for o in s.get("official") or []) else
                    "rated poor" if rating(s).get("class") == "poor" else "")
@@ -174,7 +178,7 @@ def _range(shores: list[dict]) -> str:
 def _shore(h: dict, lake: dict) -> str:
     r = h["rating"]
     rated = f'<p class="rg-rated">Official bathing water, rated {escape(r["class"])} in {r["year"]}.</p>' if r.get("class") else ""
-    return (f'<li><div class="rg-row"><h4><a href="spot/{q(h["id"])}/">{escape(h["name"])}</a></h4>{_today(h)}</div>'
+    return (f'<li><div class="rg-row"><h4><a href="{"water" if h.get("page") == "water" else "spot"}/{q(h["id"])}/">{escape(h["name"])}</a></h4>{_today(h)}</div>'
             f'<p>{escape(h["say"])}</p>{rated}'
             f'<details><summary>Getting there and toilets</summary><dl><div><dt>Getting there</dt><dd>{escape(h["there"])}</dd></div>'
             f'<div><dt>Toilets</dt><dd>{escape(h["loos"])}</dd></div></dl><p class="rg-src">{_sources(h["source"])}</p></details></li>')
@@ -192,11 +196,12 @@ def _lake(g: dict, lake: dict, labels: dict[str, str], size: tuple[int, int]) ->
     more = f' <span class="rg-src">{_sources(lake["boats_source"])}</span>' if lake.get("boats_source") else ""
     n = len(lake["shore"])
     ways = f"{number(n).capitalize()} ways in" if n > 1 else lake.get("about", "Where to get in")   # `about`: a shore with no page that describes the way in
+    boats = f'<p class="rg-boats"><b>Boats</b> {escape(lake["boats"])}{more}</p>' if lake.get("boats") else ""
     poor = f'<p class="rg-notice">{escape(lake["poor"])}</p>' if lake["poor"] else ""
     return (f'<article class="rg-lake" id="{lake["id"]}" data-has="{" ".join(lake["has"])}">'
             f'<div class="rg-photo">{_picture(g["slug"], lake["photo"], *size, "(min-width:960px) 56vw, 100vw")}'
             f'<div class="rg-over"><h3>{escape(lake["name"])}</h3><p>{escape(lake["line"])}</p></div></div>'
-            f'<div class="rg-panel"><ul class="rg-tags">{tags}</ul>{poor}<details class="rg-more" open><summary><span>{ways}</span>{_range(lake["shore"])}</summary><p class="rg-boats"><b>Boats</b> {escape(lake["boats"])}{more}</p>'
+            f'<div class="rg-panel"><ul class="rg-tags">{tags}</ul>{poor}<details class="rg-more" open><summary><span>{ways}</span>{_range(lake["shore"])}</summary>{boats}'
             f'<ul class="rg-shores">{"".join(_shore(h, lake) for h in lake["shore"])}</ul></details></div>'
             f'<p class="rg-by">{escape(lake["photo"]["caption"])}. {_credit(lake["photo"])}</p></article>')
 
@@ -297,29 +302,33 @@ def page(g: dict, mark: str, root: str, sizes: dict[str, tuple[int, int]]) -> st
     w, h = sizes[hero["file"][:-5]]
     lakes = "".join(_lake(g, lake, labels, sizes[lake["photo"]["file"][:-5]]) for lake in g["lake"])
     one, many = g["word"]
+    key = ('<p class="rg-key" hidden>The level by each name is today’s risk of sewage pollution, from our forecast. It misses most spills, '
+           'and it does not cover cold, depth or algae.</p>') if any(h["days"] for lake in g["lake"] for h in lake["shore"]) else ""
     care = "".join(f"<li>{escape(c)}</li>" for c in g["care"])
-    body = f"""<div class="rg-hero"><img src="{base}.webp" srcset="{base}-sm.webp 720w, {base}.webp {w}w{big}" sizes="(max-aspect-ratio:4/3) 134vh, 100vw" width="{w}" height="{h}" alt="{q(hero["caption"])}" fetchpriority="high">
+    at = f' style="object-position:{g["hero_focus"]}% 60%"' if "hero_focus" in g else ""   # what a phone's crop must keep
+    body = f"""<div class="rg-hero"><img src="{base}.webp" srcset="{base}-sm.webp 720w, {base}.webp {w}w{big}" sizes="(max-aspect-ratio:4/3) 134vh, 100vw" width="{w}" height="{h}" alt="{q(hero["caption"])}" fetchpriority="high"{at}>
 <div class="rg-title rg-wrap"><h1>{escape(g["title"])}</h1><p>{escape(g["lead"].replace("{n}", number(n).capitalize()))}</p><a class="rg-go" href="{path}#choose">Choose a {one}</a>{_rules_link(g, path)}</div></div>
 <div class="rg-split rg-wrap" id="choose"><section class="rg-pick" aria-label="Choose a {one}"><h2>What matters to you?</h2>
 <div class="rg-chips" hidden>{chips}</div><p class="rg-count" aria-live="polite" data-one="{q(one)}" data-many="{q(many)}">All {number(n)} {many}. Tap a name to read about it.</p>
 {_map(g, path)}</section>
-<div class="rg-lakes"><p class="rg-key" hidden>The level by each name is today’s risk of sewage pollution, from our forecast. It misses most spills, and it does not cover cold, depth or algae.</p>{lakes}
+<div class="rg-lakes">{key}{lakes}
 <p class="rg-none" hidden>No {one} fits all of those. Take one away.</p></div></div>
 {_rules(g)}{_months(g)}
 <section class="rg-last rg-wrap"><div><h2>{escape(g["off"][0])}</h2><p>{escape(g["off"][1])}</p>
 <p>{escape(g["unsure"])}</p>{f'<p class="rg-src">{_sources(g["off_source"])}</p>' if g.get("off_source") else ""}</div>
 <div><h2>Before you get in</h2><ul>{care}</ul></div></section>
-<p class="rg-end rg-wrap">Swimming and boat rules are from {_sources(g["rules"])}. We read the pages named here {read_on(g)}. Check there before you travel. Maps contain OS data © Crown copyright and database right 2026. {escape(g["data"])} Opening photo: {_credit(hero)}.</p>
+<p class="rg-end rg-wrap">{escape(g.get("rules_lead", "Swimming and boat rules are from"))} {_sources(g["rules"])}. We read the pages named here {read_on(g)}. Check there before you travel. Maps contain OS data © Crown copyright and database right 2026. {escape(g["data"])} Opening photo: {_credit(hero)}.</p>
 <a class="rg-back" href="{path}#choose" hidden>{one.capitalize()} map</a>"""
     return _html(g, mark, root, body)
 
 
-def write(site: Path, spots: list[dict], levels: dict[str, dict], mark: str, root: str, wrap=lambda html: html, source: Path = SOURCE) -> list[dict]:
+def write(site: Path, spots: list[dict], levels: dict[str, dict], mark: str, root: str, wrap=lambda html: html, source: Path = SOURCE,
+          waters: dict[str, dict] | None = None) -> list[dict]:
     """Every guide's page with its pictures and font. Returns the guides written, as filled."""
     from PIL import Image
     by, made = {s["id"]: s for s in spots}, []
     for slug in slugs(source):
-        g = fill(read(slug, source), by, levels)
+        g = fill(read(slug, source), by, levels, waters)
         if len(g["lake"]) < 3:   # fewer is not a guide
             continue
         out = site / FOLDER / slug
