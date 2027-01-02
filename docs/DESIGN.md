@@ -11535,3 +11535,14 @@ figures in boxes on paper; in a feed they read as forms, and a figure in a kept 
 - **One list.** On a slow phone "York" first listed 16 places, the Yorkshire ones among them, then two once the towns
   file arrived. Before the file is read the words are now matched whole where word starts would add only an area's
   places, and the files are asked for when the search box is tapped.
+
+## Discover: find water near you (January 2027)
+
+The page opens on one photograph (a guide's own, credited) with the finder lapping over its foot. The first four cards are
+a river, a lake, a waterfall and a sea pool picked by hand (discover_page.PICKS); the rule in first_cards fills any gap.
+Nothing there ranks places. "Guides" are the region guides (guides/regions/): Lake District, Scotland, Wales and sea
+pools, two to a row and one on a phone. "Lists" (discover_collections.py) are the official waters and bookable venues,
+made from records the site already publishes; they are smaller and not called guides.
+
+A region guide's shore may say `page = "water"`: a place the forecast does not cover, linked to water/<id>/ with any
+official rating and no level. The Wales and sea pool maps are drawn from OS Terrain 50.
