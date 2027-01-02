@@ -54,11 +54,23 @@ import SwiftUI
         if name != nil && UserDefaults.standard.bool(forKey: "fresh") { try? FileManager.default.removeItem(at: f) }
         return f
     }()
+    /// A test or a screenshot begins with some waters saved. A person begins with none, and chooses.
+    static let demo = Live.off || UserDefaults.standard.string(forKey: "kept") != nil
+    private static var examples: [String] {
+        guard demo else { return [] }
+        return ["wharfe-burnsall", "bw-ukd1203-45650", "grasmere", "avon-warleigh-weir", "thames-port-meadow"]
+    }
+    /// A place opened for the first time needs its file. If the website has moved on to a newer reading, take that.
+    func bring(_ id: String) async {
+        await Live.fetch(id, issued: Feed.shared.issuedRaw)
+        if Feed.shared.lacks(id) { await refresh(also: id) }
+    }
     init() {
         let k = Self.read()
         saved = k.saved
         swims = k.swims
         watched = k.watched
+        Live.shared.set(saved, forKey: "saved")  // for the widget, before anything is changed
         if let s = UserDefaults.standard.string(forKey: "scene").flatMap(Situation.init), s != .live { set(s) }
     }
     func set(_ s: Situation) {
@@ -74,17 +86,31 @@ import SwiftUI
     }
     private static func read() -> Kept {
         (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
-            ?? Kept(
-                saved: ["wharfe-burnsall", "bw-ukd1203-45650", "grasmere", "avon-warleigh-weir", "thames-port-meadow"],
-                swims: [], watched: [])
+            ?? Kept(saved: examples, swims: [], watched: [])
+    }
+    /// Asks for a newer forecast. The screens are drawn again only when one has arrived.
+    func refresh(also: String? = nil) async {
+        let wanted = saved + watched.map(\.id) + [also].compactMap { $0 }
+        guard !busy, await Live.refresh(saved: wanted, newerThan: Feed.shared.issuedRaw) else { return }
+        Feed.shared.reload(saved: saved)
+        moment = Feed.shared.moment
     }
     private func keep() {
+        Live.shared.set(saved, forKey: "saved")
         guard writes else { return }
         try? JSONEncoder().encode(Kept(saved: saved, swims: swims, watched: watched)).write(
             to: Self.file, options: [.atomic, .completeFileProtection])
     }
     var heads: [Head] { saved.compactMap { Feed.shared.by[$0] } }
-    func toggle(_ id: String) { if let i = saved.firstIndex(of: id) { saved.remove(at: i) } else { saved.append(id) } }
+    func toggle(_ id: String) {
+        if let i = saved.firstIndex(of: id) {
+            saved.remove(at: i)
+        } else {
+            saved.append(id)
+            // So that it opens with no signal, like the others.
+            Task { await Live.fetch(id, issued: Feed.shared.issuedRaw) }
+        }
+    }
 }
 
 enum Tab: String { case today, plan, explore, journal }
@@ -108,6 +134,9 @@ struct Root: View {
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var active
     @State private var refused = false
+    /// Shown once, to a person who has saved nothing yet.
+    @State private var welcome =
+        UserDefaults.standard.bool(forKey: "welcome") || (!UserDefaults.standard.bool(forKey: "welcomed") && !Store.demo)
     /// The table of changes and watched swims, `-tab waters` in a test. What it opens waits until it has gone.
     @State private var table = UserDefaults.standard.string(forKey: "tab") == "waters"
     @State private var after: (() -> Void)?
@@ -138,6 +167,7 @@ struct Root: View {
                     opened = nil
                     store.wake()
                 }
+                .task(id: active) { if active == .active { await store.refresh() } }
                 // White words in the status bar over the photographs and the map, which are dark in both appearances.
                 .preferredColorScheme(tab == .today || tab == .explore ? .dark : phone)
                 .fullScreenCover(item: allowed) { PlaceScreen(target: $0, phone: phone) }
@@ -173,6 +203,9 @@ struct Root: View {
                         chosen = $0
                         choosing = false
                     }.preferredColorScheme(phone)
+                }
+                .sheet(isPresented: $welcome, onDismiss: { UserDefaults.standard.set(true, forKey: "welcomed") }) {
+                    Welcome { welcome = false }.preferredColorScheme(phone)
                 }
                 .alert("No signal", isPresented: $refused) {
                     Button("OK", role: .cancel) {}

@@ -196,7 +196,9 @@ enum When {
 
 final class Feed {
     static let shared = Feed()
-    private let raw: (index: FeedIndex, hours: MapHours, read: Date)
+    private var raw: (index: FeedIndex, hours: MapHours, read: Date)
+    /// The reading came from the website and is kept on the phone, not the one inside the app.
+    private var live = false
     private(set) var index: FeedIndex, hours: MapHours, by: [String: Head], now: Date
     private(set) var situation = Situation.live
     /// With no signal, the waters the phone had saved. Nil when it has a signal.
@@ -212,12 +214,39 @@ final class Feed {
         }
     }
     init() {
-        index = Feed.read("index")!
-        hours = Feed.read("hours")!
-        by = Dictionary(uniqueKeysWithValues: index.places.map { ($0.id, $0) })
-        now = When.date(index.read_at)
-        raw = (index, hours, now)
+        let (i, h, l) = Feed.latest()
+        (index, hours, live) = (i, h, l)
+        by = Dictionary(uniqueKeysWithValues: i.places.map { ($0.id, $0) })
+        now = When.date(i.read_at)
+        raw = (i, h, now)
         set(.live, saved: [])
+    }
+    /// The newer of the reading kept from the website and the one the app was built with.
+    private static func latest() -> (FeedIndex, MapHours, Bool) {
+        let index: FeedIndex = read("index")!
+        let hours: MapHours = read("hours")!
+        if let i = Live.kept("index").flatMap({ try? JSONDecoder().decode(FeedIndex.self, from: $0) }),
+            let h = Live.kept("hours").flatMap({ try? JSONDecoder().decode(MapHours.self, from: $0) }),
+            When.date(i.issued_at) >= When.date(index.issued_at)
+        {
+            return (i, h, true)
+        }
+        return (index, hours, false)
+    }
+    /// After a newer reading has arrived. What is shown is worked out again from it.
+    func reload(saved: [String]) {
+        let (i, h, l) = Feed.latest()
+        live = l
+        raw = (i, h, When.date(i.read_at))
+        set(situation, saved: saved)
+    }
+    var issuedRaw: String { raw.index.issued_at }
+    /// The place's file has to be fetched and is not on the phone.
+    func lacks(_ id: String) -> Bool { live && Live.kept(id) == nil }
+    /// A place comes from the same reading as the list, or not at all.
+    private func file(_ id: String) -> Place? {
+        guard live else { return Feed.read(id) }
+        return Live.kept(id).flatMap { try? JSONDecoder().decode(Place.self, from: $0) }
     }
     /// The files here are one reading, and nothing renews them. `-frozen YES` holds the clock at the time they were
     /// read, for the screenshots and the tests. A situation is staged from that time too.
@@ -231,7 +260,7 @@ final class Feed {
     /// The app shows the day the files were read because the phone's own day is not in them, or a situation is on.
     private(set) var held = false
     /// Changes when the hour does, or when the forecast becomes too old for the way it is shown.
-    var moment: String { "\(When.ymd.string(from: clock)) \(When.hh.string(from: clock)) \(age > 6) \(savedCopy)" }
+    var moment: String { "\(raw.index.issued_at) \(When.ymd.string(from: clock)) \(When.hh.string(from: clock)) \(age > 6) \(savedCopy)" }
     /// Every view that shows the feed is made again after this.
     func set(_ s: Situation, saved: [String]) {
         situation = s
@@ -266,7 +295,7 @@ final class Feed {
     var today: String { index.dates[0] }
     func place(_ id: String) -> Place? {
         if let p = full[id] { return p }
-        guard canOpen(id), let r: Place = Feed.read(id) else { return nil }
+        guard canOpen(id), let r = file(id) else { return nil }
         let p = situation.place(
             r, head: by[id] ?? r.head, today: today,
             issued: When.ymd.string(from: issued), past: past, readAt: index.read_at)

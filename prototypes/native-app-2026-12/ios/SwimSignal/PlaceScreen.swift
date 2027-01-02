@@ -8,6 +8,8 @@ struct PlaceScreen: View {
     @State private var scrolled = false
     @Environment(\.dynamicTypeSize) private var type
     @State private var place: Place?
+    /// The place's own file is not on the phone and could not be fetched.
+    @State private var missing = false
     @State private var hours: [Hour] = []
     /// The day chosen when there are no hours to choose it with.
     @State private var tapped: Int?
@@ -20,12 +22,25 @@ struct PlaceScreen: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.deeper.ignoresSafeArea()
-            if let p = place { content(p) }
+            if let p = place {
+                content(p)
+            } else if missing {
+                VStack(spacing: 14) {
+                    Text("This place's forecast could not be fetched.").font(.fig(19, .bold))
+                    Text("Check your signal and open it again. This is not a sign that the water is fine.")
+                    Button("Back") { dismiss() }.buttonStyle(.bordered).controlSize(.large)
+                }.multilineTextAlignment(.center).foregroundStyle(Color.foam).padding(30).frame(maxHeight: .infinity)
+            }
         }
         // White words in the status bar while the photograph is under them.
         .environment(\.colorScheme, phone).preferredColorScheme(scrolled ? phone : .dark)
         .task {
-            guard place == nil, let p = Feed.shared.place(target.id) else { return }
+            guard place == nil else { return }
+            await store.bring(target.id)
+            guard let p = Feed.shared.place(target.id) else {
+                missing = true
+                return
+            }
             hours = Feed.shared.hours(p)
             if target.day > 0 || target.hour != nil {
                 let d = p.days[min(target.day, p.days.count - 1)].date

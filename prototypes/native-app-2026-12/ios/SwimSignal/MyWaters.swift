@@ -12,7 +12,7 @@ extension Store {
             return NextSwim(head: p, day: d, hour: h, was: w.was, example: false)
         }.filter { $0.at > f.now.addingTimeInterval(-3600) }.sorted { $0.at < $1.at }
         if !own.isEmpty || !watched.isEmpty { return own }
-        guard let p = heads.first, p.days.count > 1 else { return [] }
+        guard Self.demo, let p = heads.first, p.days.count > 1 else { return [] }
         return [NextSwim(head: p, day: 1, hour: 11, was: p.days[1].level?.rawValue ?? "none", example: true)]
     }
 }

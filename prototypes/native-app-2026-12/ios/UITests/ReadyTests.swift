@@ -175,4 +175,12 @@ final class ReadyTests: XCTestCase {
         XCTAssertTrue(row.label.contains("Official advice"), row.label)
         XCTAssertFalse(row.label.contains("Low"), row.label)
     }
+
+    func testFirstOpeningSaysWhatTheForecastIsNotAndLetsAWaterBeChosen() {
+        start("-welcome", "YES")
+        let said = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'does not tell you that a swim is safe'"))
+        XCTAssertTrue(said.firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(said.firstMatch.waitForNonExistence(timeout: 5))
+    }
 }

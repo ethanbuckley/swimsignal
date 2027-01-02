@@ -184,6 +184,7 @@ struct Waters: View {
             }
         }
     }
+    @State private var about = false
     var body: some View {
         let dark = scheme == .dark
         ScrollView {
@@ -191,12 +192,21 @@ struct Waters: View {
                 HStack {
                     Text("My Waters").font(.fig(34, .bold)).tracking(-0.7)
                     Spacer()
+                    Button {
+                        about = true
+                    } label: {
+                        Image(systemName: "info.circle").font(.system(size: 18, weight: .medium)).frame(
+                            width: 44, height: 44
+                        ).foregroundStyle(Color.dim).contentShape(.rect)
+                    }.buttonStyle(.plain).accessibilityLabel("About SwimSignal")
+                    #if DEBUG
                     Button(action: settings) {
                         Image(systemName: "gearshape").font(.system(size: 18, weight: .medium)).frame(
                             width: 44, height: 44
                         ).foregroundStyle(Color.dim).contentShape(.rect)
                     }.buttonStyle(.plain).accessibilityLabel("Developer settings")
-                }
+                    #endif
+                }.sheet(isPresented: $about) { About() }
                 Notice()
                 if type.isAccessibilitySize {
                     ForEach(store.heads) { tall($0) }
@@ -314,7 +324,7 @@ struct Journal: View {
         let example: Bool
     }
     private var rows: [Row] {
-        store.swims.isEmpty
+        store.swims.isEmpty && Store.demo
             ? [
                 ("grasmere", "2026-12-13T10:30Z", 9, 5.5, "Mist on the far side until we got out."),
                 ("wharfe-burnsall", "2026-11-28T09:45Z", 14, 7.0, "Water up on last week. Stayed by the bank."),
@@ -373,6 +383,10 @@ struct Journal: View {
                             }.fixedSize()
                         }
                     }
+                }
+                if r.isEmpty {
+                    Text("No swims logged yet. Use the plus button after a swim. It stays on this phone.").foregroundStyle(
+                        Color.dim)
                 }
                 ForEach(r) { s in
                     VStack(alignment: .leading, spacing: 0) {
