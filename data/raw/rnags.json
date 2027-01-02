@@ -130,7 +130,12 @@
 "river-coquet-at-warkworth":{"id":"GB103022076693","by":"river line","m":389},
 "ladyburn-lake":null,
 "river-stour-at-fordwich":{"id":"GB107040019743","by":"river line","m":39},
-"dundas-aqueduct":{"id":"GB70910178","by":"river line","m":1}
+"dundas-aqueduct":{"id":"GB70910178","by":"river line","m":1},
+"anchor-church":{"id":"GB104028047420","by":"river line","m":120},
+"river-onny-at-onny-meadows":{"id":"GB109054044330","by":"river line","m":157},
+"river-great-ouse-at-olney":{"id":"GB105033047923","by":"river line","m":32},
+"redmire-force":{"id":"GB104027069463","by":"river line","m":0},
+"lugg-meadow":{"id":"GB109055036790","by":"river line","m":130}
 },
 "water_bodies":{
 "GB102021072830":{"name":"Till from Source to Linhope Burn","type":"River","pressures":[]},

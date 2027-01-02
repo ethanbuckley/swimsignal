@@ -50,6 +50,9 @@ DEC23_CHECKED = "2026-12-23"
 # Listed on 1 January 2027 (docs/SPOT-ADDITIONS-2027-01-01.md): places that had a page and no forecast.
 JAN1_SPOTS = {"kailpot-crag", "river-coquet-at-warkworth", "ladyburn-lake", "river-stour-at-fordwich", "dundas-aqueduct"}
 JAN1_CHECKED = "2027-01-01"
+# Five places with a page and no forecast (docs/SPOT-ADDITIONS-2027-01-02.md).
+JAN2_SPOTS = {"anchor-church", "river-onny-at-onny-meadows", "river-great-ouse-at-olney", "redmire-force", "lugg-meadow"}
+JAN2_CHECKED = "2027-01-02"
 LADYBURN = "https://www.northumberland.gov.uk/parks/country-parks-visitor-centres-coastal-sites/druridge-bay-country-park-and-cafe"
 LAKES_SWIM_NOW = "https://www.lakedistrict.gov.uk/visiting/things-to-do/water/swimming"
 
@@ -68,11 +71,12 @@ def access_note(spot: dict) -> dict | None:
                         "byelaws, and asks swimmers to keep away from water intakes, abstraction points and spillways. "
                         "That is not a check of this entry point, its currents or the cold: follow the Code and any "
                         "signs at the water."}
-    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS | DEC23_SPOTS | DEC31_SPOTS | JAN1_SPOTS:
+    if spot.get("source") != "openstreetmap" and spot.get("id") not in PEAK_SPOTS | NOV10_SPOTS | DEC_SPOTS | DEC23_SPOTS | DEC31_SPOTS | JAN1_SPOTS | JAN2_SPOTS:
         return None
     checked = (NOV_CHECKED if spot["id"] in NOV_SPOTS else NOV10_CHECKED if spot["id"] in NOV10_SPOTS
                else DEC_CHECKED if spot["id"] in DEC_SPOTS else DEC23_CHECKED if spot["id"] in DEC23_SPOTS
-               else DEC31_CHECKED if spot["id"] in DEC31_SPOTS else JAN1_CHECKED if spot["id"] in JAN1_SPOTS else CHECKED)
+               else DEC31_CHECKED if spot["id"] in DEC31_SPOTS else JAN1_CHECKED if spot["id"] in JAN1_SPOTS
+               else JAN2_CHECKED if spot["id"] in JAN2_SPOTS else CHECKED)
     note = {"status": "unconfirmed", "checked_at": checked,
             "text": "Permission to enter the water at this point has not been confirmed. A mapped swimming place or public footpath does not establish swimming permission. Check current signs and the landowner's rules."}
     if spot["id"] in PEAK_SPOTS:
@@ -123,7 +127,7 @@ def access_note(spot: dict) -> dict | None:
     elif spot["id"] == "ladyburn-lake":
         note.update(url=LADYBURN,
                     text="Northumberland County Council offers sailing, canoeing, paddleboarding and windsurfing on this lake, with a permit. Its park page does not mention swimming, so ask at the visitor centre before going in.")
-    elif spot["id"] in JAN1_SPOTS:
+    elif spot["id"] in JAN1_SPOTS | JAN2_SPOTS:
         note.update(text="Permission to enter the water at this point has not been confirmed. We found nothing from the owner or council that allows or bans swimming here. Check current signs.")
     return note
 

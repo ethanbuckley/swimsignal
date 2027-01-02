@@ -1,0 +1,26 @@
+# Redmire Force. Desk check, 2027-01-02, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "North Yorkshire Council's water safety warning names submerged rocks, currents you cannot see, sudden changes in depth and cold water shock. This is general advice, not about this place."
+danger = "Hidden rocks, currents and sudden depth. This is general advice."
+status = "confirmed"
+source = "https://www.northyorks.gov.uk/your-north-yorkshire-august-2026/water-safety-warning-over-hidden-rocks-and-strong-currents"
+source_name = "North Yorkshire Council"
+
+[[photo]]
+file = "swim-redmire-force.jpg"
+width = 960
+height = 720
+topic = "overview"
+caption = "Redmire Force."
+credit = "T  Eyre"
+taken = 2022-09-17
+status = "historical"
+title = "River Ure at Redmire Force - geograph.org.uk - 7289735"
+source = "https://commons.wikimedia.org/wiki/File:River_Ure_at_Redmire_Force_-_geograph.org.uk_-_7289735.jpg"
+source_name = "Wikimedia Commons"
+licence = "https://creativecommons.org/licenses/by-sa/2.0/"
+changes = "Resized and re-encoded as a JPEG."

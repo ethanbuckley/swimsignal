@@ -157,6 +157,7 @@ data/raw/*
 # National parks, National Landscapes, open access land and protected nature sites near each place (Natural England, OGL v3.0; scripts/make_designations.py).
 !data/raw/designations.json
 # Open-licence wildlife records near each place, and hand-checked notes (scripts/make_wildlife.py, wildlife.py)
+!data/raw/hafren_dyfrdwy_2025.json
 !data/raw/wildlife.json
 !data/raw/wildlife_notes.json
 !data/raw/sea_life.json

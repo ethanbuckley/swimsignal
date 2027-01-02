@@ -1,0 +1,11 @@
+# River Great Ouse at Olney. Desk check, 2027-01-02, from the pages of the place page it replaces. Nothing seen on site.
+checked = 2027-01-01
+how = "desk"
+
+[[fact]]
+topic = "entry"
+text = "Buckinghamshire Fire and Rescue Service warns that water can have hidden hazards, currents and sudden drops, and says never to enter fast-flowing water."
+danger = "Currents and sudden drops. This is general advice."
+status = "confirmed"
+source = "https://bucksfire.gov.uk/safety-hub/water-safety/"
+source_name = "Buckinghamshire Fire and Rescue Service"
