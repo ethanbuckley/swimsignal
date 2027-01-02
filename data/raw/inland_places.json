@@ -4678,6 +4678,157 @@
     "https://www.forestryandland.gov.scot/visit/loch-beinn-a-mheadhain",
     "Forestry and Land Scotland"
    ]
+  },
+  {
+   "id": "swim-milarrochy-bay",
+   "name": "Milarrochy Bay",
+   "kind": "Loch",
+   "town": "Loch Lomond, near Balmaha, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.09666,
+   "lon": -4.5559,
+   "position": "osm:w511403855",
+   "url": "https://www.lochlomond-trossachs.org/things-to-do/water-activities/swimming/",
+   "also": [
+    "https://www.cameronhouse.co.uk/blog/wild-swimming-spots-around-loch-lomond-and-the-trossachs-national-park/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "8 monitored upstream",
+     "They are on rivers that feed Loch Lomond. Four of them recorded 342 spills in 2025. The other four have no 2025 count. Source: Scottish Water."
+    ],
+    [
+     "Setting",
+     "East Loch Lomond",
+     "The national park calls it a popular site for swimming."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Boats and sudden swell",
+    "The national park says to avoid busy boating areas, and that a large swell can build quickly on Loch Lomond when the wind changes.",
+    "https://www.lochlomond-trossachs.org/things-to-do/water-activities/swimming/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
+  },
+  {
+   "id": "swim-loch-lubnaig",
+   "name": "Loch Lubnaig",
+   "kind": "Loch",
+   "town": "near Callander, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.28849,
+   "lon": -4.28901,
+   "position": "osm:w4717908",
+   "url": "https://www.lochlomond-trossachs.org/things-to-see/lochs-in-the-national-park/loch-lubnaig/",
+   "also": [
+    "https://tripscot.co.uk/lochs/loch-lubnaig",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "None found upstream",
+     "SwimSignal found no monitored overflow upstream. Farm run-off, wildlife and unmonitored sewage are not covered."
+    ],
+    [
+     "Entry",
+     "South end",
+     "A guide gives the south end shore, which is shallow and stony, as the main place to get in."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Steep drops near the shore",
+    "The national park's water safety page shows steep, sudden drops close to shore in this loch.",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
+  },
+  {
+   "id": "swim-loch-achray",
+   "name": "Loch Achray",
+   "kind": "Loch",
+   "town": "Trossachs, Stirling",
+   "country": "Scotland",
+   "postcode": null,
+   "lat": 56.22814,
+   "lon": -4.40169,
+   "position": "osm:w4717723",
+   "url": "https://www.lochlomond-trossachs.org/things-to-see/lochs-in-the-national-park/three-lochs-forest-drive/",
+   "also": [
+    "https://www.cameronhouse.co.uk/blog/wild-swimming-spots-around-loch-lomond-and-the-trossachs-national-park/"
+   ],
+   "checked": "2027-01-02",
+   "tiles": [
+    [
+     "Access",
+     "Right to swim",
+     "Scotland's access rights cover swimming, if you act responsibly."
+    ],
+    [
+     "Lifeguards",
+     "None found",
+     "Plan as if there are none."
+    ],
+    [
+     "Sewage overflows",
+     "None found upstream",
+     "SwimSignal found no monitored overflow upstream. Farm run-off, wildlife and unmonitored sewage are not covered."
+    ],
+    [
+     "Setting",
+     "Popular with swimmers",
+     "The national park says swimmers and anglers use this loch a lot."
+    ]
+   ],
+   "advice": [
+    "Cold water and sudden depth",
+    "Forestry and Land Scotland warns that open water in Scotland is very cold even in summer, and that the depth can plummet close to the shore. This is general advice, not about this place.",
+    "https://forestryandland.gov.scot/watersafety",
+    "Forestry and Land Scotland"
+   ],
+   "care": [
+    "Sudden depth changes",
+    "The national park warns that its lochs can drop steeply, sometimes very close to the shore. This is general advice, not about this spot.",
+    "https://www.lochlomond-trossachs.org/plan-your-visit/respect-park-stay-safe/fun-stay-safe-water/",
+    "Loch Lomond & The Trossachs National Park"
+   ]
   }
  ]
 }
